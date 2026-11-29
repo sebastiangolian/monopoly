@@ -5,8 +5,14 @@ import type { GameState } from './state'
 
 const idx = (name: string) => SPACES.findIndex((s) => s.name === name)
 
-function setup(owners: Record<number, number> = {}, patch: Partial<GameState> = {}) {
-  return { ...createGame(['Ann', 'Bob']), owners, ...patch }
+function setup(owners: Record<number, number> = {}, patch: Partial<GameState> = {}, firstPlayerPosition = 0) {
+  const game = createGame(['Ann', 'Bob'])
+  return {
+    ...game,
+    players: game.players.map((player) => player.id === 0 ? { ...player, position: firstPlayerPosition } : player),
+    owners,
+    ...patch,
+  }
 }
 
 describe('rent calculation', () => {
@@ -39,28 +45,28 @@ describe('rent calculation', () => {
 
 describe('purchases', () => {
   it('offers a decision on an unowned property, then buy deducts price and assigns owner', () => {
-    const s = rollAndMove(setup(), [1, 0]) // Mediterranean
+    const s = rollAndMove(setup({}, {}, 1), [1, 1]) // Baltic
     expect(s.phase).toBe('decision')
     const bought = buy(s)
     expect(bought.players[0].cash).toBe(1440)
-    expect(bought.owners[1]).toBe(0)
+    expect(bought.owners[3]).toBe(0)
     expect(bought.phase).toBe('endTurn')
   })
   it('pass leaves the property unowned', () => {
-    const s = pass(rollAndMove(setup(), [1, 0]))
-    expect(s.owners[1]).toBeUndefined()
+    const s = pass(rollAndMove(setup({}, {}, 1), [1, 1]))
+    expect(s.owners[3]).toBeUndefined()
     expect(s.players[0].cash).toBe(1500)
   })
   it('refuses a purchase the player cannot afford', () => {
-    const base = setup()
-    const s = rollAndMove({ ...base, players: [{ ...base.players[0], cash: 10 }, base.players[1]] }, [1, 0])
+    const base = setup({}, {}, 1)
+    const s = rollAndMove({ ...base, players: [{ ...base.players[0], cash: 10 }, base.players[1]] }, [1, 1])
     expect(canBuy(s)).toBe(false)
     expect(buy(s)).toBe(s)
   })
   it('keeps ownership across turn changes', () => {
-    const s = endTurn(buy(rollAndMove(setup(), [1, 0])))
+    const s = endTurn(buy(rollAndMove(setup({}, {}, 1), [1, 1])))
     expect(s.current).toBe(1)
-    expect(s.owners[1]).toBe(0)
+    expect(s.owners[3]).toBe(0)
   })
 })
 
