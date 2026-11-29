@@ -3,6 +3,10 @@ export type Player = {
   name: string
   cash: number
   position: number
+  /** Token colour (CSS colour), distinct per player. */
+  color: string
+  /** Sent to Jail (by three doubles or Go To Jail); full Jail rules are not implemented yet. */
+  inJail: boolean
 }
 
 /** Rent a player could not fully pay; kept so a later bankruptcy flow can resolve it. */
@@ -22,5 +26,7 @@ export type GameState = {
   owners: Readonly<Record<number, number>>
   debts: readonly Debt[]
   dice: readonly [number, number] | null
+  /** Consecutive doubles rolled by the active player this turn. */
+  doublesCount: number
   message: string
 }

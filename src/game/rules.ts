@@ -5,6 +5,13 @@ import type { GameState, Player } from './state'
 
 export const STARTING_CASH = 1500
 export const GO_SALARY = 200
+export const MIN_PLAYERS = 2
+export const MAX_PLAYERS = 4
+export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835'] as const
+/** Board index of the Jail / Just Visiting corner. */
+export const JAIL_POSITION = SPACES.findIndex((s) => s.type === 'corner' && s.kind === 'jail')
+const GO_TO_JAIL_POSITION = SPACES.findIndex((s) => s.type === 'corner' && s.kind === 'goToJail')
+const JAIL_AFTER_DOUBLES = 3
 
 type Purchasable = Extract<BoardSpace, { type: 'property' | 'railroad' | 'utility' }>
 
@@ -13,14 +20,26 @@ export function isPurchasable(space: BoardSpace): space is Purchasable {
 }
 
 export function createGame(names: readonly string[]): GameState {
+  if (names.length < MIN_PLAYERS || names.length > MAX_PLAYERS) {
+    throw new RangeError(`A game needs ${MIN_PLAYERS}–${MAX_PLAYERS} players.`)
+  }
+  const players = names.map((name, id) => ({
+    id,
+    name: name.trim() || `Player ${id + 1}`,
+    cash: STARTING_CASH,
+    position: 0,
+    color: PLAYER_COLORS[id],
+    inJail: false,
+  }))
   return {
-    players: names.map((name, id) => ({ id, name, cash: STARTING_CASH, position: 0 })),
+    players,
     current: 0,
     phase: 'roll',
     owners: {},
     debts: [],
     dice: null,
-    message: `${names[0]} to roll.`,
+    doublesCount: 0,
+    message: `${players[0].name} to roll.`,
   }
 }
 
@@ -66,6 +85,21 @@ function updatePlayer(state: GameState, id: number, patch: Partial<Player>): Pla
   return state.players.map((p) => (p.id === id ? { ...p, ...patch } : p))
 }
 
+/**
+ * Ends the landing action: after doubles the same player rolls again,
+ * otherwise the turn waits for `endTurn`.
+ */
+function settle(state: GameState): GameState {
+  const player = state.players[state.current]
+  const doubles = state.dice !== null && state.dice[0] === state.dice[1]
+  if (!doubles || player.inJail) return { ...state, phase: 'endTurn' }
+  return { ...state, phase: 'roll', message: `${state.message} Doubles — ${player.name} rolls again.` }
+}
+
+function sendToJail(state: GameState, playerId: number): GameState {
+  return { ...state, players: updatePlayer(state, playerId, { position: JAIL_POSITION, inJail: true }) }
+}
+
 /** Roll and move the active player; resolves rent or opens a buy decision. */
 export function rollAndMove(state: GameState, dice: readonly [number, number]): GameState {
   if (state.phase !== 'roll') return state
@@ -73,28 +107,42 @@ export function rollAndMove(state: GameState, dice: readonly [number, number]): 
     throw new RangeError('Each die must be an integer between 1 and 6.')
   }
   const total = dice[0] + dice[1]
+  const doublesCount = dice[0] === dice[1] ? state.doublesCount + 1 : 0
   const player = state.players[state.current]
+
+  if (doublesCount >= JAIL_AFTER_DOUBLES) {
+    return {
+      ...sendToJail({ ...state, dice, doublesCount }, player.id),
+      phase: 'endTurn',
+      message: `${player.name} rolled doubles three times in a row and goes to Jail.`,
+    }
+  }
+
   const raw = player.position + total
   const position = raw % SPACES.length
   const salary = raw >= SPACES.length ? GO_SALARY : 0
   let next: GameState = {
     ...state,
     dice,
-    players: updatePlayer(state, player.id, { position, cash: player.cash + salary }),
+    doublesCount,
+    players: updatePlayer(state, player.id, { position, cash: player.cash + salary, inJail: false }),
     phase: 'endTurn',
   }
   const space = SPACES[position]
   const landed = `${player.name} rolled ${total} and landed on ${space.name}.`
   const ownerId = next.owners[position]
 
+  if (position === GO_TO_JAIL_POSITION) {
+    return { ...sendToJail(next, player.id), message: `${landed} ${player.name} goes to Jail.` }
+  }
   if (isPurchasable(space) && ownerId === undefined) {
     return { ...next, phase: 'decision', message: `${landed} Buy it for $${space.price}?` }
   }
   if (isPurchasable(space) && ownerId !== player.id) {
     next = payRent(next, player.id, ownerId, calculateRent(position, next.owners, total))
-    return { ...next, message: `${landed} ${next.message}` }
+    return settle({ ...next, message: `${landed} ${next.message}` })
   }
-  return { ...next, message: landed }
+  return settle({ ...next, message: landed })
 }
 
 /** Moves up to `amount` from debtor to creditor; the shortfall is recorded as a debt. */
@@ -132,23 +180,21 @@ export function buy(state: GameState): GameState {
   if (!canBuy(state)) return state
   const player = state.players[state.current]
   const space = SPACES[player.position] as Purchasable
-  return {
+  return settle({
     ...state,
     players: updatePlayer(state, player.id, { cash: player.cash - space.price }),
     owners: { ...state.owners, [player.position]: player.id },
-    phase: 'endTurn',
     message: `${player.name} bought ${space.name} for $${space.price}.`,
-  }
+  })
 }
 
 export function pass(state: GameState): GameState {
   if (state.phase !== 'decision') return state
   const player = state.players[state.current]
-  return {
+  return settle({
     ...state,
-    phase: 'endTurn',
     message: `${player.name} passed on ${SPACES[player.position].name}.`,
-  }
+  })
 }
 
 export function endTurn(state: GameState): GameState {
@@ -159,6 +205,7 @@ export function endTurn(state: GameState): GameState {
     current,
     phase: 'roll',
     dice: null,
+    doublesCount: 0,
     message: `${state.players[current].name} to roll.`,
   }
 }
