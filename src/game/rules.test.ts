@@ -86,6 +86,10 @@ describe('paying rent', () => {
 })
 
 describe('turn flow', () => {
+  it.each([[0, 3], [7, 2], [-1, 4], [1.5, 2]])('rejects invalid dice %s and %s', (first, second) => {
+    expect(() => rollAndMove(setup(), [first, second])).toThrow(RangeError)
+  })
+
   it('moves, wraps past GO collecting salary, and rotates players', () => {
     const base = setup()
     const s = rollAndMove({ ...base, players: [{ ...base.players[0], position: 38 }, base.players[1]] }, [2, 2])
