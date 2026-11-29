@@ -69,6 +69,9 @@ function updatePlayer(state: GameState, id: number, patch: Partial<Player>): Pla
 /** Roll and move the active player; resolves rent or opens a buy decision. */
 export function rollAndMove(state: GameState, dice: readonly [number, number]): GameState {
   if (state.phase !== 'roll') return state
+  if (dice.length !== 2 || dice.some((die) => !Number.isInteger(die) || die < 1 || die > 6)) {
+    throw new RangeError('Each die must be an integer between 1 and 6.')
+  }
   const total = dice[0] + dice[1]
   const player = state.players[state.current]
   const raw = player.position + total
