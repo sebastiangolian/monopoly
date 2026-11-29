@@ -1,6 +1,8 @@
 # Monopoly
 
-Monopoly progressive web app built with React, TypeScript and Vite. Deployed to GitHub Pages at `/monopoly/`.
+Monopoly progressive web app built with React, TypeScript and Vite.
+
+**Live demo:** [https://sebastiangolian.github.io/monopoly/](https://sebastiangolian.github.io/monopoly/)
 
 ## Development
 
@@ -20,7 +22,7 @@ The repository must have Pages enabled with **Source: GitHub Actions** (Settings
 gh api -X POST repos/<owner>/monopoly/pages -f build_type=workflow
 ```
 
-The app is then served at `https://<owner>.github.io/monopoly/`.
+The app is served at [https://sebastiangolian.github.io/monopoly/](https://sebastiangolian.github.io/monopoly/).
 
 ## PWA
 
