@@ -34,8 +34,189 @@ body {
 
 .app__main {
   flex: 1;
-  padding: 1rem;
-  max-width: 960px;
+  padding: 0.5rem;
   width: 100%;
   margin: 0 auto;
+}
+
+/* ---- Board ---- */
+
+.board {
+  --board-border: #1b1b1b;
+  --board-paper: #cde6d0;
+  /* Square board: as wide as the viewport allows, but never taller than the screen. */
+  width: min(100%, calc(100dvh - 6rem), 900px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.6fr repeat(9, 1fr) 1.6fr;
+  grid-template-rows: 1.6fr repeat(9, 1fr) 1.6fr;
+  border: 2px solid var(--board-border);
+  background: var(--board-paper);
+  color: #111;
+  container-type: inline-size;
+}
+
+.board__center {
+  grid-row: 2 / 11;
+  grid-column: 2 / 11;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2cqw;
+  text-align: center;
+  border: 1px solid var(--board-border);
+  font-size: clamp(0.7rem, 2.4cqw, 1.2rem);
+}
+
+.board__placeholder {
+  margin: 0;
+  opacity: 0.6;
+}
+
+.space {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2cqw;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.3cqw;
+  overflow: hidden;
+  border: 1px solid var(--board-border);
+  background: var(--board-paper);
+  text-align: center;
+  font-size: clamp(5px, 1.35cqw, 11px);
+  line-height: 1.1;
+}
+
+.space__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.space__icon {
+  font-size: 2.2em;
+  line-height: 1;
+}
+
+.space__note {
+  font-size: 0.9em;
+  opacity: 0.8;
+}
+
+/* Corners are larger: bigger text and icons. */
+.space--corner {
+  font-size: clamp(6px, 1.7cqw, 13px);
+  font-weight: 700;
+  background: #f4e8b8;
+}
+
+.space--corner .space__icon {
+  font-size: 2.6em;
+}
+
+/* Space types */
+.space--railroad {
+  background: #d8d8d8;
+}
+
+.space--utility {
+  background: #e8f1ff;
+}
+
+.space--tax {
+  background: #f6dede;
+}
+
+.space--card {
+  background: #ffe1a8;
+}
+
+/* Property colour band sits on the edge that faces the board centre. */
+.space--property {
+  justify-content: flex-end;
+}
+
+.space__band {
+  position: absolute;
+  background: var(--group-color);
+}
+
+.space--bottom .space__band,
+.space--top .space__band {
+  left: 0;
+  right: 0;
+  height: 22%;
+}
+
+.space--left .space__band,
+.space--right .space__band {
+  top: 0;
+  bottom: 0;
+  width: 22%;
+}
+
+.space--bottom .space__band {
+  top: 0;
+}
+.space--top .space__band {
+  bottom: 0;
+}
+.space--left .space__band {
+  right: 0;
+}
+.space--right .space__band {
+  left: 0;
+}
+
+.space--bottom.space--property {
+  padding-top: 24%;
+}
+.space--top.space--property {
+  padding-bottom: 24%;
+}
+.space--left.space--property {
+  padding-right: 24%;
+}
+.space--right.space--property {
+  padding-left: 24%;
+}
+
+.space--group-brown {
+  --group-color: #8b4f2a;
+}
+.space--group-lightBlue {
+  --group-color: #8fd3f4;
+}
+.space--group-pink {
+  --group-color: #e0509c;
+}
+.space--group-orange {
+  --group-color: #f28c28;
+}
+.space--group-red {
+  --group-color: #d62828;
+}
+.space--group-yellow {
+  --group-color: #f7d51d;
+}
+.space--group-green {
+  --group-color: #1f9d55;
+}
+.space--group-darkBlue {
+  --group-color: #1d4ed8;
+}
+
+/* On narrow screens drop secondary details so names stay readable. */
+@container (max-width: 520px) {
+  .space__note {
+    display: none;
+  }
+  .space__icon {
+    font-size: 1.8em;
+  }
 }

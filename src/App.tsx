@@ -1,3 +1,4 @@
+import Board from './components/Board'
 import Header from './components/Header'
 
 export default function App() {
@@ -5,7 +6,9 @@ export default function App() {
     <div className="app">
       <Header title="Monopoly" />
       <main className="app__main">
-        <p>The game board will appear here.</p>
+        <Board>
+          <p className="board__placeholder">Game status and controls will appear here.</p>
+        </Board>
       </main>
     </div>
   )
