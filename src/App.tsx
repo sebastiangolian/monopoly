@@ -4,7 +4,7 @@ import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Header from './components/Header'
 import Setup from './components/Setup'
-import { buy, canBuy, createGame, endTurn, pass, rollAndMove } from './game/rules'
+import { buy, canBuy, canPayBail, createGame, endTurn, pass, payBail, rollAndMove, rollForDoubles } from './game/rules'
 import type { GameState } from './game/state'
 
 const die = () => 1 + Math.floor(Math.random() * 6)
@@ -36,7 +36,10 @@ export default function App() {
             game={game}
             spaceName={space.name}
             canBuy={canBuy(game)}
+            canPayBail={canPayBail(game)}
             onRoll={() => update((g) => rollAndMove(g, [die(), die()]))}
+            onPayBail={() => update(payBail)}
+            onRollForDoubles={() => update((g) => rollForDoubles(g, [die(), die()]))}
             onBuy={() => update(buy)}
             onPass={() => update(pass)}
             onEndTurn={() => update(endTurn)}

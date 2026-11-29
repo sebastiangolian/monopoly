@@ -5,8 +5,10 @@ export type Player = {
   position: number
   /** Token colour (CSS colour), distinct per player. */
   color: string
-  /** Sent to Jail (by three doubles or Go To Jail); full Jail rules are not implemented yet. */
+  /** Sent to Jail (by three doubles or Go To Jail). */
   inJail: boolean
+  /** Failed doubles attempts made in the current Jail stay; reset on release. */
+  jailAttempts: number
 }
 
 /** Rent a player could not fully pay; kept so a later bankruptcy flow can resolve it. */
@@ -16,7 +18,8 @@ export type Debt = {
   amount: number
 }
 
-export type Phase = 'roll' | 'decision' | 'endTurn'
+/** `jail`: the active player starts their turn in Jail and must choose bail or a doubles attempt. */
+export type Phase = 'jail' | 'roll' | 'decision' | 'endTurn'
 
 export type GameState = {
   players: readonly Player[]

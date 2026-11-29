@@ -1,18 +1,32 @@
 import { SPACES } from '../board/spaces'
-import { ownedBy } from '../game/rules'
+import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, jailAttemptsLeft, ownedBy } from '../game/rules'
 import type { GameState } from '../game/state'
 
 type GamePanelProps = {
   game: GameState
   spaceName: string
   canBuy: boolean
+  canPayBail: boolean
   onRoll: () => void
+  onPayBail: () => void
+  onRollForDoubles: () => void
   onBuy: () => void
   onPass: () => void
   onEndTurn: () => void
 }
 
-export default function GamePanel({ game, spaceName, canBuy, onRoll, onBuy, onPass, onEndTurn }: GamePanelProps) {
+export default function GamePanel({
+  game,
+  spaceName,
+  canBuy,
+  canPayBail,
+  onRoll,
+  onPayBail,
+  onRollForDoubles,
+  onBuy,
+  onPass,
+  onEndTurn,
+}: GamePanelProps) {
   const space = SPACES[game.players[game.current].position]
   const price = 'price' in space ? space.price : 0
 
@@ -29,7 +43,21 @@ export default function GamePanel({ game, spaceName, canBuy, onRoll, onBuy, onPa
         )}
       </p>
       <p className="panel__message" aria-live="polite">{game.message}</p>
+      {game.phase === 'jail' && (
+        <p className="panel__jail" role="status">
+          🔒 In Jail — bail ${JAIL_BAIL}; {jailAttemptsLeft(game.players[game.current])} of {MAX_JAIL_ATTEMPTS} doubles
+          attempts remaining. Failing the last attempt costs ${JAIL_BAIL} and you move by that roll.
+        </p>
+      )}
       <div className="panel__actions">
+        {game.phase === 'jail' && (
+          <>
+            <button onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : 'Not enough cash'}>
+              Pay ${JAIL_BAIL} bail
+            </button>
+            <button onClick={onRollForDoubles}>Roll for doubles</button>
+          </>
+        )}
         {game.phase === 'roll' && (
           <button onClick={onRoll}>{game.doublesCount > 0 ? 'Roll again' : 'Roll dice'}</button>
         )}
@@ -51,7 +79,11 @@ export default function GamePanel({ game, spaceName, canBuy, onRoll, onBuy, onPa
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined}>
               <span className="token" style={{ background: p.color }} aria-hidden="true" />{' '}
               <strong>{p.name}</strong> — ${p.cash}
-              {p.inJail && <span className="panel__jail"> 🔒 In Jail</span>}
+              {p.inJail && (
+                <span className="panel__jail">
+                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                </span>
+              )}
               {owed > 0 && <span className="panel__debt"> (owes ${owed})</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? 'No properties' : owned.map((i) => SPACES[i].name).join(', ')}
