@@ -220,3 +220,41 @@ body {
     font-size: 1.8em;
   }
 }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  font-size: 0.85rem;
+  overflow: auto;
+  max-height: 100%;
+}
+.panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.panel__players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.panel__players li {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+.panel__players li.is-current {
+  border-color: #1d4ed8;
+  background: rgba(29, 78, 216, 0.08);
+}
+.panel__owned {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+.panel__debt {
+  color: #d62828;
+}
