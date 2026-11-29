@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { SPACES } from '../board/spaces'
-import { JAIL_POSITION, buy, calculateRent, canBuy, createGame, endTurn, pass, rollAndMove } from './rules'
+import {
+  JAIL_BAIL,
+  JAIL_POSITION,
+  buy,
+  calculateRent,
+  canBuy,
+  canPayBail,
+  createGame,
+  endTurn,
+  pass,
+  payBail,
+  rollAndMove,
+  rollForDoubles,
+} from './rules'
 import type { GameState } from './state'
 
 const idx = (name: string) => SPACES.findIndex((s) => s.name === name)
@@ -200,5 +213,115 @@ describe('doubles and Jail', () => {
     expect(s.players[0].position).toBe(2)
     expect(s.players[0].cash).toBe(1700)
     expect(s.phase).toBe('roll')
+  })
+})
+
+describe('Jail rules', () => {
+  /** Bob (player 1) starts his turn in Jail; Ann owns whatever `owners` says. */
+  function jailed(owners: Record<number, number> = {}, bobPatch: Partial<GameState['players'][number]> = {}) {
+    const base = setup(owners)
+    return {
+      ...base,
+      current: 1,
+      phase: 'jail' as const,
+      players: base.players.map((p) =>
+        p.id === 1 ? { ...p, position: JAIL_POSITION, inJail: true, ...bobPatch } : p,
+      ),
+    }
+  }
+
+  it('starts the next player in the Jail phase after Go To Jail', () => {
+    let s = endTurn(rollAndMove(setup({}, {}, 26), [2, 2])) // Ann goes to Jail
+    expect(s.current).toBe(1)
+    s = endTurn(rollAndMove(s, [1, 3])) // Bob moves on; back to jailed Ann
+    expect(s.current).toBe(0)
+    expect(s.phase).toBe('jail')
+  })
+  it('does not let the ordinary roll bypass Jail', () => {
+    const s = jailed()
+    expect(rollAndMove(s, [1, 2])).toBe(s)
+    expect(s.players[1].position).toBe(JAIL_POSITION)
+  })
+  it('paying bail releases the player and allows a normal roll', () => {
+    const s = payBail(jailed())
+    expect(s.players[1].cash).toBe(1500 - JAIL_BAIL)
+    expect(s.players[1].inJail).toBe(false)
+    expect(s.phase).toBe('roll')
+    const moved = rollAndMove(s, [1, 2])
+    expect(moved.players[1].position).toBe(JAIL_POSITION + 3)
+  })
+  it('paying bail then rolling doubles grants the usual extra roll', () => {
+    const s = rollAndMove(payBail(jailed()), [1, 1])
+    expect(s.doublesCount).toBe(1)
+    expect(s.phase === 'roll' || s.phase === 'decision').toBe(true)
+  })
+  it('refuses bail the player cannot afford', () => {
+    const s = jailed({}, { cash: 49 })
+    expect(canPayBail(s)).toBe(false)
+    expect(payBail(s)).toBe(s)
+  })
+  it('doubles release the player and move by the total without an extra roll', () => {
+    const s = rollForDoubles(jailed({}, { jailAttempts: 1 }), [2, 2]) // 10 -> 14 Virginia Avenue
+    expect(s.players[1].position).toBe(JAIL_POSITION + 4)
+    expect(s.players[1].inJail).toBe(false)
+    expect(s.players[1].jailAttempts).toBe(0)
+    expect(s.players[1].cash).toBe(1500)
+    expect(s.phase).toBe('decision')
+    expect(buy(s).phase).toBe('endTurn') // no doubles re-roll
+  })
+  it('doubles on a quiet space end the turn instead of rolling again', () => {
+    const s = rollForDoubles(jailed({ [idx('Electric Company')]: 0 }), [1, 1]) // pays rent
+    expect(s.doublesCount).toBe(0)
+    expect(s.phase).toBe('endTurn')
+  })
+  it('a failed first or second attempt ends the turn without movement or salary', () => {
+    let s = rollForDoubles(jailed(), [1, 2])
+    expect(s.phase).toBe('endTurn')
+    expect(s.players[1].position).toBe(JAIL_POSITION)
+    expect(s.players[1].inJail).toBe(true)
+    expect(s.players[1].jailAttempts).toBe(1)
+    expect(s.players[1].cash).toBe(1500)
+    s = rollForDoubles({ ...endTurn(endTurn(s)), current: 1, phase: 'jail' }, [3, 4])
+    expect(s.players[1].jailAttempts).toBe(2)
+    expect(s.players[1].position).toBe(JAIL_POSITION)
+    expect(s.players[1].cash).toBe(1500)
+    expect(s.phase).toBe('endTurn')
+  })
+  it('a failed attempt neither buys property nor charges rent', () => {
+    const s = rollForDoubles(jailed({ [JAIL_POSITION + 3]: 0 }), [1, 2])
+    expect(s.players[0].cash).toBe(1500)
+    expect(s.players[1].cash).toBe(1500)
+    expect(s.owners[JAIL_POSITION + 3]).toBe(0)
+  })
+  it('a failed third attempt charges bail and moves by that roll', () => {
+    const s = rollForDoubles(jailed({}, { jailAttempts: 2 }), [1, 2]) // 10 -> 13 States Avenue
+    expect(s.players[1].cash).toBe(1500 - JAIL_BAIL)
+    expect(s.players[1].position).toBe(JAIL_POSITION + 3)
+    expect(s.players[1].inJail).toBe(false)
+    expect(s.players[1].jailAttempts).toBe(0)
+    expect(s.phase).toBe('decision')
+  })
+  it('a third failure pays rent on an owned landing space after the bail', () => {
+    const states = idx('States Avenue')
+    const s = rollForDoubles(jailed({ [states]: 0 }, { jailAttempts: 2 }), [1, 2])
+    const rent = calculateRent(states, { [states]: 0 }, 3)
+    expect(s.players[1].cash).toBe(1500 - JAIL_BAIL - rent)
+    expect(s.players[0].cash).toBe(1500 + rent)
+    expect(s.phase).toBe('endTurn')
+  })
+  it('a third failure landing on a property can be bought', () => {
+    const s = buy(rollForDoubles(jailed({}, { jailAttempts: 2 }), [1, 2]))
+    expect(s.owners[JAIL_POSITION + 3]).toBe(1)
+    expect(s.players[1].cash).toBe(1500 - JAIL_BAIL - 140)
+  })
+  it('ignores Jail actions outside the Jail phase and validates dice', () => {
+    const s = setup()
+    expect(rollForDoubles(s, [1, 1])).toBe(s)
+    expect(payBail(s)).toBe(s)
+    expect(() => rollForDoubles(jailed(), [0, 7])).toThrow(RangeError)
+  })
+  it('resets the attempt counter when a player is sent back to Jail', () => {
+    const s = rollAndMove({ ...setup({}, {}, 26) }, [2, 2])
+    expect(s.players[0].jailAttempts).toBe(0)
   })
 })

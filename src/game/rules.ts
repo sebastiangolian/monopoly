@@ -12,6 +12,8 @@ export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835'] as con
 export const JAIL_POSITION = SPACES.findIndex((s) => s.type === 'corner' && s.kind === 'jail')
 const GO_TO_JAIL_POSITION = SPACES.findIndex((s) => s.type === 'corner' && s.kind === 'goToJail')
 const JAIL_AFTER_DOUBLES = 3
+export const JAIL_BAIL = 50
+export const MAX_JAIL_ATTEMPTS = 3
 
 type Purchasable = Extract<BoardSpace, { type: 'property' | 'railroad' | 'utility' }>
 
@@ -30,6 +32,7 @@ export function createGame(names: readonly string[]): GameState {
     position: 0,
     color: PLAYER_COLORS[id],
     inJail: false,
+    jailAttempts: 0,
   }))
   return {
     players,
@@ -91,22 +94,26 @@ function updatePlayer(state: GameState, id: number, patch: Partial<Player>): Pla
  */
 function settle(state: GameState): GameState {
   const player = state.players[state.current]
-  const doubles = state.dice !== null && state.dice[0] === state.dice[1]
-  if (!doubles || player.inJail) return { ...state, phase: 'endTurn' }
+  // doublesCount is only non-zero after a doubles roll that grants another roll
+  // (it stays 0 for doubles rolled to leave Jail).
+  if (state.doublesCount === 0 || player.inJail) return { ...state, phase: 'endTurn' }
   return { ...state, phase: 'roll', message: `${state.message} Doubles — ${player.name} rolls again.` }
 }
 
 function sendToJail(state: GameState, playerId: number): GameState {
-  return { ...state, players: updatePlayer(state, playerId, { position: JAIL_POSITION, inJail: true }) }
+  return { ...state, players: updatePlayer(state, playerId, { position: JAIL_POSITION, inJail: true, jailAttempts: 0 }) }
+}
+
+function assertDice(dice: readonly [number, number]) {
+  if (dice.length !== 2 || dice.some((die) => !Number.isInteger(die) || die < 1 || die > 6)) {
+    throw new RangeError('Each die must be an integer between 1 and 6.')
+  }
 }
 
 /** Roll and move the active player; resolves rent or opens a buy decision. */
 export function rollAndMove(state: GameState, dice: readonly [number, number]): GameState {
   if (state.phase !== 'roll') return state
-  if (dice.length !== 2 || dice.some((die) => !Number.isInteger(die) || die < 1 || die > 6)) {
-    throw new RangeError('Each die must be an integer between 1 and 6.')
-  }
-  const total = dice[0] + dice[1]
+  assertDice(dice)
   const doublesCount = dice[0] === dice[1] ? state.doublesCount + 1 : 0
   const player = state.players[state.current]
 
@@ -118,6 +125,17 @@ export function rollAndMove(state: GameState, dice: readonly [number, number]): 
     }
   }
 
+  return moveActivePlayer(state, dice, doublesCount)
+}
+
+/** Moves the active player by the dice total and resolves the landing space. */
+function moveActivePlayer(
+  state: GameState,
+  dice: readonly [number, number],
+  doublesCount: number,
+): GameState {
+  const player = state.players[state.current]
+  const total = dice[0] + dice[1]
   const raw = player.position + total
   const position = raw % SPACES.length
   const salary = raw >= SPACES.length ? GO_SALARY : 0
@@ -125,7 +143,12 @@ export function rollAndMove(state: GameState, dice: readonly [number, number]): 
     ...state,
     dice,
     doublesCount,
-    players: updatePlayer(state, player.id, { position, cash: player.cash + salary, inJail: false }),
+    players: updatePlayer(state, player.id, {
+      position,
+      cash: player.cash + salary,
+      inJail: false,
+      jailAttempts: 0,
+    }),
     phase: 'endTurn',
   }
   const space = SPACES[position]
@@ -143,6 +166,67 @@ export function rollAndMove(state: GameState, dice: readonly [number, number]): 
     return settle({ ...next, message: `${landed} ${next.message}` })
   }
   return settle({ ...next, message: landed })
+}
+
+/** Bail is affordable only with enough cash; bankruptcy is out of scope. */
+export function canPayBail(state: GameState): boolean {
+  return state.phase === 'jail' && state.players[state.current].cash >= JAIL_BAIL
+}
+
+/** Pay bail at the start of a Jail turn: release the player, who then rolls normally. */
+export function payBail(state: GameState): GameState {
+  if (!canPayBail(state)) return state
+  const player = state.players[state.current]
+  return {
+    ...state,
+    players: updatePlayer(state, player.id, {
+      cash: player.cash - JAIL_BAIL,
+      inJail: false,
+      jailAttempts: 0,
+    }),
+    phase: 'roll',
+    dice: null,
+    doublesCount: 0,
+    message: `${player.name} pays $${JAIL_BAIL} bail and is released. Roll to move.`,
+  }
+}
+
+/** Doubles attempts the player still has in the current Jail stay. */
+export function jailAttemptsLeft(player: Player): number {
+  return MAX_JAIL_ATTEMPTS - player.jailAttempts
+}
+
+/**
+ * Attempt to roll doubles out of Jail. Doubles release and move the player without an extra roll;
+ * a miss ends the turn, except the third miss which charges bail and moves by the roll.
+ */
+export function rollForDoubles(state: GameState, dice: readonly [number, number]): GameState {
+  if (state.phase !== 'jail') return state
+  assertDice(dice)
+  const player = state.players[state.current]
+
+  if (dice[0] === dice[1]) {
+    const moved = moveActivePlayer(state, dice, 0)
+    return { ...moved, message: `${player.name} rolled doubles and leaves Jail. ${moved.message}` }
+  }
+  const attempts = player.jailAttempts + 1
+  if (attempts < MAX_JAIL_ATTEMPTS) {
+    return {
+      ...state,
+      dice,
+      players: updatePlayer(state, player.id, { jailAttempts: attempts }),
+      phase: 'endTurn',
+      message: `${player.name} failed to roll doubles (attempt ${attempts} of ${MAX_JAIL_ATTEMPTS}) and stays in Jail.`,
+    }
+  }
+  // Third failure: bail is charged automatically (as much as the player can pay).
+  const fee = Math.min(player.cash, JAIL_BAIL)
+  const charged: GameState = {
+    ...state,
+    players: updatePlayer(state, player.id, { cash: player.cash - fee }),
+  }
+  const moved = moveActivePlayer(charged, dice, 0)
+  return { ...moved, message: `${player.name} failed a third time and pays $${fee} bail. ${moved.message}` }
 }
 
 /** Moves up to `amount` from debtor to creditor; the shortfall is recorded as a debt. */
@@ -200,12 +284,15 @@ export function pass(state: GameState): GameState {
 export function endTurn(state: GameState): GameState {
   if (state.phase !== 'endTurn') return state
   const current = (state.current + 1) % state.players.length
+  const next = state.players[current]
   return {
     ...state,
     current,
-    phase: 'roll',
+    phase: next.inJail ? 'jail' : 'roll',
     dice: null,
     doublesCount: 0,
-    message: `${state.players[current].name} to roll.`,
+    message: next.inJail
+      ? `${next.name} is in Jail: pay $${JAIL_BAIL} bail or try to roll doubles.`
+      : `${next.name} to roll.`,
   }
 }
