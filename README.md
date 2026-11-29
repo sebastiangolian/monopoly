@@ -14,7 +14,13 @@ npm run preview  # preview the production build locally
 ## Deployment
 
 Every push to `main` triggers `.github/workflows/deploy.yml`, which builds the app and publishes it to GitHub Pages.
-The repository must have Pages enabled with **Source: GitHub Actions** (Settings → Pages).
+The repository must have Pages enabled with **Source: GitHub Actions** (Settings → Pages). If the deploy job fails with `Failed to create deployment (status: 404)`, Pages is not enabled yet:
+
+```sh
+gh api -X POST repos/<owner>/monopoly/pages -f build_type=workflow
+```
+
+The app is then served at `https://<owner>.github.io/monopoly/`.
 
 ## PWA
 
