@@ -4,6 +4,8 @@ Monopoly progressive web app built with React, TypeScript and Vite.
 
 **Live demo:** [https://sebastiangolian.github.io/monopoly/](https://sebastiangolian.github.io/monopoly/)
 
+**Project roadmap:** [ROADMAP.md](./ROADMAP.md)
+
 ## Development
 
 ```sh
