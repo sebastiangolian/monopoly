@@ -3,28 +3,43 @@ import { SPACES } from './board/spaces'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Header from './components/Header'
+import Setup from './components/Setup'
 import { buy, canBuy, createGame, endTurn, pass, rollAndMove } from './game/rules'
+import type { GameState } from './game/state'
 
 const die = () => 1 + Math.floor(Math.random() * 6)
 
 export default function App() {
-  const [game, setGame] = useState(() => createGame(['Player 1', 'Player 2']))
+  const [game, setGame] = useState<GameState | null>(null)
+
+  if (!game) {
+    return (
+      <div className="app">
+        <Header title="Monopoly" />
+        <main className="app__main">
+          <Setup onStart={(names) => setGame(createGame(names))} />
+        </main>
+      </div>
+    )
+  }
+
   const player = game.players[game.current]
   const space = SPACES[player.position]
+  const update = (fn: (g: GameState) => GameState) => setGame((g) => (g ? fn(g) : g))
 
   return (
     <div className="app">
       <Header title="Monopoly" />
       <main className="app__main">
-        <Board>
+        <Board players={game.players} activePlayerId={player.id}>
           <GamePanel
             game={game}
             spaceName={space.name}
             canBuy={canBuy(game)}
-            onRoll={() => setGame((g) => rollAndMove(g, [die(), die()]))}
-            onBuy={() => setGame(buy)}
-            onPass={() => setGame(pass)}
-            onEndTurn={() => setGame(endTurn)}
+            onRoll={() => update((g) => rollAndMove(g, [die(), die()]))}
+            onBuy={() => update(buy)}
+            onPass={() => update(pass)}
+            onEndTurn={() => update(endTurn)}
           />
         </Board>
       </main>
