@@ -7,8 +7,10 @@ type GamePanelProps = {
   spaceName: string
   canBuy: boolean
   canPayBail: boolean
+  canUseJailCard: boolean
   onRoll: () => void
   onPayBail: () => void
+  onUseJailCard: () => void
   onRollForDoubles: () => void
   onBuy: () => void
   onPass: () => void
@@ -20,8 +22,10 @@ export default function GamePanel({
   spaceName,
   canBuy,
   canPayBail,
+  canUseJailCard,
   onRoll,
   onPayBail,
+  onUseJailCard,
   onRollForDoubles,
   onBuy,
   onPass,
@@ -43,6 +47,15 @@ export default function GamePanel({
         )}
       </p>
       <p className="panel__message" aria-live="polite">{game.message}</p>
+      {game.lastCard && (
+        <div className={`card-draw card-draw--${game.lastCard.deck}`} role="status">
+          <strong className="card-draw__deck">
+            {game.lastCard.deck === 'chance' ? 'Chance' : 'Community Chest'}
+          </strong>
+          <p className="card-draw__text">{game.lastCard.text}</p>
+          <p className="card-draw__outcome">{game.lastCard.outcome}</p>
+        </div>
+      )}
       {game.phase === 'jail' && (
         <p className="panel__jail" role="status">
           🔒 In Jail — bail ${JAIL_BAIL}; {jailAttemptsLeft(game.players[game.current])} of {MAX_JAIL_ATTEMPTS} doubles
@@ -55,6 +68,7 @@ export default function GamePanel({
             <button onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : 'Not enough cash'}>
               Pay ${JAIL_BAIL} bail
             </button>
+            {canUseJailCard && <button onClick={onUseJailCard}>Use Get Out of Jail Free card</button>}
             <button onClick={onRollForDoubles}>Roll for doubles</button>
           </>
         )}
@@ -83,6 +97,9 @@ export default function GamePanel({
                 <span className="panel__jail">
                   {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
                 </span>
+              )}
+              {p.jailFreeCards.length > 0 && (
+                <span title="Get Out of Jail Free"> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
               {owed > 0 && <span className="panel__debt"> (owes ${owed})</span>}
               <div className="panel__owned">

@@ -4,7 +4,20 @@ import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Header from './components/Header'
 import Setup from './components/Setup'
-import { buy, canBuy, canPayBail, createGame, endTurn, pass, payBail, rollAndMove, rollForDoubles } from './game/rules'
+import { shuffled } from './game/cards'
+import {
+  buy,
+  canBuy,
+  canPayBail,
+  canUseJailCard,
+  createGame,
+  endTurn,
+  pass,
+  payBail,
+  rollAndMove,
+  rollForDoubles,
+  useJailCard,
+} from './game/rules'
 import type { GameState } from './game/state'
 
 const die = () => 1 + Math.floor(Math.random() * 6)
@@ -17,7 +30,7 @@ export default function App() {
       <div className="app">
         <Header title="Monopoly" />
         <main className="app__main">
-          <Setup onStart={(names) => setGame(createGame(names))} />
+          <Setup onStart={(names) => setGame(createGame(names, { shuffle: (items) => shuffled(items) }))} />
         </main>
       </div>
     )
@@ -37,8 +50,10 @@ export default function App() {
             spaceName={space.name}
             canBuy={canBuy(game)}
             canPayBail={canPayBail(game)}
+            canUseJailCard={canUseJailCard(game)}
             onRoll={() => update((g) => rollAndMove(g, [die(), die()]))}
             onPayBail={() => update(payBail)}
+            onUseJailCard={() => update(useJailCard)}
             onRollForDoubles={() => update((g) => rollForDoubles(g, [die(), die()]))}
             onBuy={() => update(buy)}
             onPass={() => update(pass)}

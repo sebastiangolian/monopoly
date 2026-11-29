@@ -309,3 +309,17 @@ body {
   flex: 1;
   min-width: 0;
 }
+
+.card-draw {
+  margin: 0.5rem 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  border: 2px solid currentColor;
+  background: #fff;
+  color: #222;
+}
+.card-draw--chance { border-color: #f57c00; }
+.card-draw--communityChest { border-color: #1e88e5; }
+.card-draw__deck { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
+.card-draw__text { margin: 0.25rem 0; font-style: italic; }
+.card-draw__outcome { margin: 0; font-size: 0.9rem; }

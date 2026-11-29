@@ -23,6 +23,8 @@ function setup(owners: Record<number, number> = {}, patch: Partial<GameState> = 
   return {
     ...game,
     players: game.players.map((player) => player.id === 0 ? { ...player, position: firstPlayerPosition } : player),
+    // Empty decks keep these tests about movement/rent: card spaces then do nothing.
+    decks: { chance: { draw: [], discard: [] }, communityChest: { draw: [], discard: [] } },
     owners,
     ...patch,
   }
