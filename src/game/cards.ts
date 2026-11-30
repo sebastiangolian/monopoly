@@ -66,3 +66,20 @@ export function shuffled<T>(items: readonly T[], random: () => number = Math.ran
   }
   return result
 }
+
+
+/** Fisher–Yates shuffle that advances and returns a serializable PRNG state. */
+export function shuffledWithSeed<T>(
+  items: readonly T[],
+  seed: number,
+): { items: T[]; seed: number } {
+  let nextSeed = seed >>> 0
+  const random = () => {
+    nextSeed = (nextSeed + 0x6d2b79f5) >>> 0
+    let value = nextSeed
+    value = Math.imul(value ^ (value >>> 15), value | 1)
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61)
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296
+  }
+  return { items: shuffled(items, random), seed: nextSeed }
+}
