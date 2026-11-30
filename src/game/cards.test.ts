@@ -150,6 +150,7 @@ describe('money cards', () => {
     const s = rollAndMove({ ...base, players: [{ ...base.players[0], cash: 5 }, base.players[1]] }, [3, 4])
     expect(s.players[0].cash).toBe(0)
     expect(s.debt).toEqual({ debtorId: 0, creditorId: null, amount: 10 })
+    expect(s.phase).toBe('debt')
     expect(s.lastCard?.outcome).toBe('Ann owes $15 but can pay only $5 ($10 unpaid).')
     expect(s.message).not.toContain('rent')
   })
