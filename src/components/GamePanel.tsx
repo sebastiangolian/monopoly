@@ -77,7 +77,7 @@ export default function GamePanel({
           <p><strong>Creditor:</strong> {game.debt.creditorId === null ? 'Bank' : game.players.find((p) => p.id === game.debt?.creditorId)?.name ?? 'Unknown player'}</p>
           <p><strong>Amount owed:</strong> ${game.debt.amount}</p>
           <p>Play is paused until this debt is resolved.</p>
-          {game.debt.creditorId === null && (
+          {game.debt.creditorId === null && !canPayDebt && (
             confirmBankruptcy ? (
               <div role="group" aria-label="Confirm bankruptcy">
                 <p>Declare bankruptcy to the bank? Your properties will be released and you will leave the game. This cannot be undone.</p>
