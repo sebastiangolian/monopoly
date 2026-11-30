@@ -2,7 +2,7 @@ import { SPACES } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import { BASE_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
-import type { DeckName, GameState, Player } from './state'
+import { playersAfterActiveInTurnOrder, type DeckName, type GameState, type Player } from './state'
 
 export const STARTING_CASH = 1500
 export const GO_SALARY = 200
@@ -308,34 +308,52 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       const paid = chargePayment(state, player.id, null, effect.amount)
       return settle(finish(paid, paid.message))
     }
-    case 'collectFromEach':
     case 'payEach': {
-      const collecting = effect.type === 'collectFromEach'
+      const others = playersAfterActiveInTurnOrder(state.players, state.current)
+      const payments = others.map((other) => ({
+        debtorId: player.id,
+        creditorId: other.id,
+        amount: effect.amount,
+      }))
+      let next: GameState = { ...state, pendingPayments: payments.slice(1) }
+      if (payments.length > 0) {
+        const [first, ...remaining] = payments
+        next = chargePayment(next, first.debtorId, first.creditorId, first.amount)
+        if (next.debt) next = { ...next, pendingPayments: remaining }
+        else {
+          for (let i = 0; i < remaining.length; i++) {
+            const payment = remaining[i]
+            next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
+            if (next.debt) {
+              next = { ...next, pendingPayments: remaining.slice(i + 1) }
+              break
+            }
+          }
+        }
+      }
+      const outcome = `${player.name} pays ${effect.amount} to each other player.`
+      const shortfall = next.debt && next.debt.debtorId === player.id
+        ? ` ${player.name} still owes ${next.debt.amount} to ${state.players.find((p) => p.id === next.debt?.creditorId)?.name ?? 'the bank'}.`
+        : ''
+      return settle(finish(next, outcome + shortfall))
+    }
+    case 'collectFromEach': {
       let next = state
       const others = state.players.filter((p) => p.id !== player.id)
       for (let i = 0; i < others.length; i++) {
         const other = others[i]
-        next = collecting
-          ? transferMoney(next, other.id, player.id, effect.amount)
-          : transferMoney(next, player.id, other.id, effect.amount)
+        next = transferMoney(next, other.id, player.id, effect.amount)
         if (next.debt) {
-          const pendingPayments = others.slice(i + 1).map((remaining) => collecting
-            ? { debtorId: remaining.id, creditorId: player.id, amount: effect.amount }
-            : { debtorId: player.id, creditorId: remaining.id, amount: effect.amount })
+          const pendingPayments = others.slice(i + 1).map((remaining) => ({
+            debtorId: remaining.id,
+            creditorId: player.id,
+            amount: effect.amount,
+          }))
           next = { ...next, pendingPayments }
           break
         }
       }
-      const outcome = collecting
-        ? `${player.name} collects $${effect.amount} from each other player.`
-        : `${player.name} pays $${effect.amount} to each other player.`
-      const shortfalls = next.debt && !state.debt ? [next.debt] : []
-      const details = shortfalls.map((debt) => {
-        const debtor = state.players.find((p) => p.id === debt.debtorId)!
-        const creditor = state.players.find((p) => p.id === debt.creditorId)!
-        return `${debtor.name} could not pay $${debt.amount} to ${creditor.name}.`
-      })
-      return settle(finish(next, [outcome, ...details].join(' ')))
+      return settle(finish(next, `${player.name} collects ${effect.amount} from each other player.`))
     }
     case 'moveTo':
       return moveTo(SPACES.findIndex((s) => s.name === effect.space), true, 'normal')
