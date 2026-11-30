@@ -97,6 +97,20 @@ describe('paying rent', () => {
     expect(s.players[0].cash).toBe(1500)
     expect(s.phase).toBe('endTurn')
   })
+  it('charges tax when dice land on a tax space', () => {
+    const s = rollAndMove(setup({}, {}, 1), [1, 2]) // Income Tax
+    expect(s.players[0].cash).toBe(1300)
+    expect(s.debts).toEqual([])
+    expect(s.phase).toBe('endTurn')
+  })
+
+  it('records unpaid tax as a bank debt without making cash negative', () => {
+    const base = setup({}, {}, 1)
+    const s = rollAndMove({ ...base, players: [{ ...base.players[0], cash: 50 }, base.players[1]] }, [1, 2])
+    expect(s.players[0].cash).toBe(0)
+    expect(s.debts).toEqual([{ debtorId: 0, creditorId: null, amount: 150 }])
+  })
+
   it('records unpaid rent instead of going negative', () => {
     const base = setup({ 3: 1 })
     const s = rollAndMove({ ...base, players: [{ ...base.players[0], cash: 1 }, base.players[1]] }, [2, 1])
