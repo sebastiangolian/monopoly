@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { SPACES } from '../board/spaces'
 import { CARDS, shuffled, shuffledWithSeed } from './cards'
 import { JAIL_POSITION, buy, canUseJailCard, createGame, endTurn, rollAndMove, useJailCard } from './rules'
@@ -72,14 +72,12 @@ describe('drawing from card spaces', () => {
         [deck]: { draw: [], discard: discarded },
       },
     }
-    vi.spyOn(Math, 'random').mockReturnValue(0)
     const again = rollAndMove(emptied, roll)
-    vi.restoreAllMocks()
-
-    // Fisher–Yates with a zero-valued random source reverses this two-card pile.
-    expect(again.lastCard?.text).toBe(CARDS[deck][6].text)
-    expect(again.decks[deck].draw).toEqual([4])
-    expect(again.decks[deck].discard).toEqual([6])
+    const expected = shuffledWithSeed(discarded, emptied.randomState)
+    expect(again.lastCard?.text).toBe(CARDS[deck][expected.items[0]].text)
+    expect(again.decks[deck].draw).toEqual(expected.items.slice(1))
+    expect(again.decks[deck].discard).toEqual([expected.items[0]])
+    expect(again.randomState).toBe(expected.seed)
   })
 })
 
