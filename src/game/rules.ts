@@ -456,15 +456,15 @@ export function chargePayment(
   amount: number,
   label = '',
 ): GameState {
-  if (state.debt || amount < 0) return state
+  if (state.debt || !Number.isFinite(amount) || amount < 0) return state
   const debtor = state.players.find((p) => p.id === debtorId)
   const creditor = creditorId === null ? undefined : state.players.find((p) => p.id === creditorId)
   if (!debtor || (creditorId !== null && !creditor)) return state
 
-  const paid = Math.min(debtor.cash, amount)
+  const paid = Math.min(Math.max(0, debtor.cash), amount)
   const unpaid = amount - paid
   const players = state.players.map((p) => {
-    if (p.id === debtorId) return { ...p, cash: p.cash - paid }
+    if (p.id === debtorId) return { ...p, cash: Math.max(0, p.cash - paid) }
     if (p.id === creditorId) return { ...p, cash: p.cash + paid }
     return p
   })
