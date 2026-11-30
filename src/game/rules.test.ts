@@ -5,6 +5,7 @@ import {
   JAIL_POSITION,
   buy,
   calculateRent,
+  chargePayment,
   canBuy,
   canPayBail,
   createGame,
@@ -113,6 +114,26 @@ describe('all board spaces', () => {
       expect(state.phase).toBe('endTurn')
     },
   )
+})
+
+describe('shared payment handling', () => {
+  it('pays a player creditor and records only the unpaid remainder', () => {
+    const base = setup({}, {
+      players: createGame(['Ann', 'Bob']).players.map((p) => p.id === 0 ? { ...p, cash: 12 } : p),
+    })
+    const s = chargePayment(base, 0, 1, 20, 'rent')
+    expect(s.players.map((p) => p.cash)).toEqual([0, 1512])
+    expect(s.debt).toEqual({ debtorId: 0, creditorId: 1, amount: 8 })
+    expect(s.phase).toBe('debt')
+  })
+
+  it('does not allow another charge while a debt is outstanding', () => {
+    const base = setup()
+    const debt = chargePayment({ ...base, players: base.players.map((p) => p.id === 0 ? { ...p, cash: 5 } : p) }, 0, null, 10)
+    expect(chargePayment(debt, 0, null, 5)).toBe(debt)
+    expect(debt.players[0].cash).toBe(0)
+    expect(debt.players[0].cash).toBeGreaterThanOrEqual(0)
+  })
 })
 
 describe('paying rent', () => {
@@ -389,6 +410,14 @@ describe('Jail rules', () => {
     expect(s.players[1].inJail).toBe(false)
     expect(s.players[1].jailAttempts).toBe(0)
     expect(s.phase).toBe('decision')
+  })
+  it('a third failure with insufficient cash creates a bail debt and pauses before movement', () => {
+    const s = rollForDoubles(jailed({}, { cash: 20, jailAttempts: 2 }), [1, 2])
+    expect(s.players[1].cash).toBe(0)
+    expect(s.debt).toEqual({ debtorId: 1, creditorId: null, amount: JAIL_BAIL - 20 })
+    expect(s.phase).toBe('debt')
+    expect(s.players[1].position).toBe(JAIL_POSITION)
+    expect(s.players[1].inJail).toBe(true)
   })
   it('a third failure pays rent on an owned landing space after the bail', () => {
     const states = idx('States Avenue')
