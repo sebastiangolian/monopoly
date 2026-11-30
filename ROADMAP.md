@@ -1,110 +1,135 @@
-# Monopoly MVP Roadmap
+# Monopoly Roadmap
 
-This document tracks the planned scope for the first complete, playable version of the Monopoly app. It is the product-level roadmap; GitHub Issues remain the source of truth for implementation details and acceptance criteria for each task.
+This document is the product-level plan for taking the app from its current state to a complete, fully playable Monopoly game. Every stage below has its own numbered GitHub Issue, which is the source of truth for scope and acceptance criteria.
 
 ## Product goal
 
-Deliver a complete local multiplayer Monopoly game for **2–4 players on one device**, playable from a new game through to a winner being declared.
+A complete local multiplayer Monopoly game for **2–4 players on one device** (hot-seat), following the classic rules: buying and rent, Jail, Chance and Community Chest, houses and hotels, mortgages, auctions, trading, bankruptcy and a declared winner. Games survive a page reload, and the app works as an installable, offline-capable PWA on GitHub Pages.
 
-The app is built with React, TypeScript and Vite and is deployed as a PWA on GitHub Pages.
+The app is built with React, TypeScript and Vite.
 
 ## Current status
 
-- Core board UI and responsive layout: implemented.
-- GitHub Pages deployment and PWA setup: implemented.
-- Turn flow, player movement, property ownership, purchases and rent: implemented.
-- Core Jail rules and player actions: implemented.
-- **Current stage: [Issue #14 – Chance and Community Chest card decks and effects](https://github.com/sebastiangolian/monopoly/issues/14) (in progress).**
+Done:
 
-The roadmap below contains six stages in total, including the current stage. The sequence is a working plan and may be adjusted when implementation reveals dependencies or rule gaps.
+- Project scaffold, GitHub Pages deployment and PWA setup ([#1](https://github.com/sebastiangolian/monopoly/issues/1), [#4](https://github.com/sebastiangolian/monopoly/issues/4)).
+- Responsive board UI ([#3](https://github.com/sebastiangolian/monopoly/issues/3)).
+- Turn loop, movement, GO salary, doubles and 2–4 players ([#7](https://github.com/sebastiangolian/monopoly/issues/7), [#10](https://github.com/sebastiangolian/monopoly/issues/10)).
+- Property purchases and undeveloped rent ([#8](https://github.com/sebastiangolian/monopoly/issues/8)).
+- Jail rules: bail, doubles attempts, Get Out of Jail Free ([#12](https://github.com/sebastiangolian/monopoly/issues/12)).
+- Chance and Community Chest decks and effects ([#14](https://github.com/sebastiangolian/monopoly/issues/14)).
+- Income Tax and Luxury Tax are charged (full special-space coverage is Stage 2).
 
-## Implementation stages
+**Next stage: [Stage 1 – Housekeeping (#16)](https://github.com/sebastiangolian/monopoly/issues/16).**
 
-### 1. Chance and Community Chest — in progress
+## Stages
 
-Issue: [#14](https://github.com/sebastiangolian/monopoly/issues/14)
+Stages are small and ordered by dependency: each one builds on the previous one. The order may change when implementation reveals new dependencies; update this table when it does.
 
-- Add typed Chance and Community Chest decks with deterministic, testable draw order.
-- Implement supported card effects: payments and collections, movement, GO salary, nearest railroad/utility rent, moving back three spaces, Go To Jail and Get Out of Jail Free.
-- Reuse shared landing-space logic so card movement correctly triggers purchases, rent and other supported effects.
-- Show the drawn card and any resulting player action in the UI.
-- Cover card effects and interactions with unit tests.
+| Stage | Issue | Milestone | Status |
+|---:|---|---|---|
+| 1 | [Housekeeping: deterministic reshuffle, CI concurrency and payment naming](https://github.com/sebastiangolian/monopoly/issues/16) | A | Next |
+| 2 | [Complete and test every special board space](https://github.com/sebastiangolian/monopoly/issues/17) | A | Planned |
+| 3 | [Unaffordable payments and bankruptcy to the bank](https://github.com/sebastiangolian/monopoly/issues/18) | A | Planned |
+| 4 | [Bankruptcy to another player](https://github.com/sebastiangolian/monopoly/issues/19) | A | Planned |
+| 5 | [Payments involving several players and bankruptcy outside your own turn](https://github.com/sebastiangolian/monopoly/issues/20) | A | Planned |
+| 6 | [Victory, final standings and new game](https://github.com/sebastiangolian/monopoly/issues/21) | A | Planned |
+| 7 | [Mortgage properties](https://github.com/sebastiangolian/monopoly/issues/22) | B | Planned |
+| 8 | [Unmortgage properties and transfer mortgaged properties](https://github.com/sebastiangolian/monopoly/issues/23) | B | Planned |
+| 9 | [Full rent tables and developed-property rent](https://github.com/sebastiangolian/monopoly/issues/24) | B | Planned |
+| 10 | [Build houses](https://github.com/sebastiangolian/monopoly/issues/25) | B | Planned |
+| 11 | [Hotels and building shortages](https://github.com/sebastiangolian/monopoly/issues/26) | B | Planned |
+| 12 | [Sell buildings and raise funds before bankruptcy](https://github.com/sebastiangolian/monopoly/issues/27) | B | Planned |
+| 13 | [Property repair cards](https://github.com/sebastiangolian/monopoly/issues/28) | B | Planned |
+| 14 | [Board indicators and property details](https://github.com/sebastiangolian/monopoly/issues/29) | B | Planned |
+| 15 | [Auctions for declined properties](https://github.com/sebastiangolian/monopoly/issues/30) | C | Planned |
+| 16 | [Auction properties returned to the bank](https://github.com/sebastiangolian/monopoly/issues/31) | C | Planned |
+| 17 | [Trading between players](https://github.com/sebastiangolian/monopoly/issues/32) | C | Planned |
+| 18 | [Save and resume the game](https://github.com/sebastiangolian/monopoly/issues/33) | D | Planned |
+| 19 | [Game log and action feedback](https://github.com/sebastiangolian/monopoly/issues/34) | D | Planned |
+| 20 | [Mobile and responsive review](https://github.com/sebastiangolian/monopoly/issues/35) | D | Planned |
+| 21 | [Accessibility pass](https://github.com/sebastiangolian/monopoly/issues/36) | D | Planned |
+| 22 | [End-to-end tests for full-game flows](https://github.com/sebastiangolian/monopoly/issues/37) | D | Planned |
+| 23 | [PWA, offline play and error handling](https://github.com/sebastiangolian/monopoly/issues/38) | D | Planned |
+| 24 | [Release 1.0](https://github.com/sebastiangolian/monopoly/issues/39) | D | Planned |
 
-### 2. Taxes and remaining special spaces
+### Milestone A – Playable from start to winner (Stages 1–6)
 
-- Implement Income Tax and Luxury Tax with clear, centralized rules.
-- Ensure every special board space has an explicit, tested landing effect.
-- Verify that special-space effects interact correctly with turns, player cash and the existing landing flow.
+A game can be played to the end without houses, mortgages or auctions.
 
-### 3. Houses, hotels and developed-property rent
+1. **Housekeeping.** Deterministic deck reshuffle, CI concurrency per ref, separate card payments from rent.
+2. **Special spaces.** Exhaustive, tested landing effects for GO, taxes, Just Visiting, Free Parking and Go To Jail.
+3. **Unaffordable payments and bankruptcy to the bank.** One payment pipeline, a blocking `debt` phase instead of recorded debts, elimination from turn order.
+4. **Bankruptcy to another player.** Cash, properties and Jail cards go to the creditor.
+5. **Several-player payments.** *Pay each player* and *collect from every player* when someone cannot pay; bankruptcy during another player's turn.
+6. **Victory and new game.** Game-over phase, winner, final standings, new game and restart.
 
-- Allow players to build houses and upgrade to hotels when the rules permit.
-- Enforce even building across properties in a color group, available building supply and affordability.
-- Calculate rent correctly for undeveloped properties, houses and hotels.
-- Add UI for building, development costs and current development levels.
-- Add domain and integration tests for building restrictions and rent calculations.
+### Milestone B – Mortgages and buildings (Stages 7–14)
 
-### 4. Debt, bankruptcy and player elimination
+The full property economy.
 
-- Handle payments a player cannot afford, including rent, taxes and card effects.
-- Define the supported ways to raise funds and settle outstanding debt.
-- Implement bankruptcy transfers and remove bankrupt players from active turn order.
-- Handle edge cases such as a player becoming bankrupt during another player's turn.
-- Test cash, ownership, turn order and game-state consistency after elimination.
+7. **Mortgage.** Mortgage value, no rent on mortgaged properties, *Manage properties* panel; usable to pay debts.
+8. **Unmortgage.** Value plus 10% interest; mortgaged properties transferred in bankruptcy.
+9. **Rent tables.** Classic rent per development level and house costs; building state in `GameState`.
+10. **Houses.** Complete group, no mortgages, even building, 32-house supply.
+11. **Hotels.** Upgrade from 4 houses, 12-hotel supply, building shortages.
+12. **Selling buildings.** Half price, even selling, hotel breakdown, mortgage-only-without-buildings rule, liquidation in bankruptcy.
+13. **Repair cards.** General repairs (Chance) and street repairs (Community Chest).
+14. **Board indicators.** Owner, buildings and mortgage status on the board; property details dialog.
 
-### 5. Victory condition and game lifecycle
+### Milestone C – Auctions and trading (Stages 15–17)
 
-- Detect when only one non-bankrupt player remains.
-- Present a clear winner/game-over state and final player standings.
-- Prevent further gameplay actions after the game ends.
-- Provide a reliable new-game/restart flow for 2–4 players.
-- Test complete game-ending and restart transitions.
+The remaining official rules that involve several players.
 
-### 6. UX polish, quality and release
+15. **Auctions.** Declined properties are auctioned among all players.
+16. **Bank auctions.** Properties returned to the bank by bankruptcy are auctioned.
+17. **Trading.** Properties, cash and Jail cards between players, with a hand-over confirmation.
 
-- Review responsive behavior on mobile and desktop, including board controls and player panels.
-- Improve feedback for dice rolls, movement, card draws, purchases, rent and other important actions.
-- Add or complete end-to-end tests for the most important full-game flows.
-- Check accessibility, loading/error states and PWA behavior.
-- Ensure CI runs tests and production build successfully; verify the deployed GitHub Pages version.
+### Milestone D – Persistence, polish and release (Stages 18–24)
 
-## MVP acceptance criteria
+18. **Save and resume.** Versioned autosave in `localStorage`.
+19. **Game log and feedback.** Event log, dice and movement feedback with reduced-motion support.
+20. **Responsive review.** Every screen on phone, tablet and desktop.
+21. **Accessibility.** Keyboard play, focus management, screen-reader labels, contrast.
+22. **End-to-end tests.** Playwright with injected dice and deck order for the main full-game flows, run in CI.
+23. **PWA and errors.** Offline play, update prompt, error boundary.
+24. **Release 1.0.** Final checks, README *How to play*, `v1.0.0` tag, deployed app verified.
 
-The MVP is considered complete when:
+## Definition of done (version 1.0)
 
-- [ ] A new game can be started with 2–4 local players.
-- [ ] The full board is visible and player tokens are rendered in the correct spaces.
-- [ ] Players can take turns, roll dice and move according to the supported rules.
-- [ ] Passing or landing on GO awards the salary exactly once.
-- [ ] Doubles and Jail rules work, including the supported ways to leave Jail.
-- [ ] Properties can be bought and rent is charged correctly.
-- [ ] Chance and Community Chest cards have working effects.
-- [ ] Income Tax and Luxury Tax are handled.
-- [ ] Houses and hotels can be built legally and affect rent.
-- [ ] Unaffordable payments and bankruptcy are resolved without corrupting game state.
-- [ ] Bankrupt players are eliminated from active play.
+- [x] A new game can be started with 2–4 local players.
+- [x] The full board is visible and player tokens are rendered in the correct spaces.
+- [x] Players can take turns, roll dice and move according to the rules.
+- [x] Passing or landing on GO awards the salary exactly once.
+- [x] Doubles and Jail rules work, including every way to leave Jail.
+- [x] Properties can be bought and undeveloped rent is charged correctly.
+- [x] Chance and Community Chest cards have working effects.
+- [ ] Every special space has a tested landing effect, including Income Tax and Luxury Tax.
+- [ ] Unaffordable payments are resolved by raising funds or bankruptcy, without corrupting game state.
+- [ ] Bankrupt players are eliminated and their assets go to the right creditor.
 - [ ] The game declares the winner and supports starting a new game.
-- [ ] The main gameplay flow works on mobile and desktop.
-- [ ] Automated tests and the production build pass in GitHub Actions.
-- [ ] The deployed GitHub Pages app is checked after the final release changes.
+- [ ] Properties can be mortgaged and unmortgaged.
+- [ ] Houses and hotels can be built and sold legally and affect rent; repair cards use them.
+- [ ] Declined and bank-returned properties are auctioned.
+- [ ] Players can trade properties, cash and Jail cards.
+- [ ] A game survives a page reload.
+- [ ] The main screens work on mobile and desktop and are keyboard accessible.
+- [ ] Unit tests, end-to-end tests and the production build pass in GitHub Actions.
+- [ ] The deployed GitHub Pages app is checked after the release.
 
-## Explicitly out of scope for the first MVP
-
-Unless a later decision changes the scope, defer these features until after the first complete local game:
+## Out of scope for version 1.0
 
 - Online multiplayer and matchmaking.
-- Persistent save/resume across sessions.
-- Auctions.
-- Player-to-player trading.
-- Mortgages and unmortgaging.
-- Advanced animations and presentation effects.
-- Exhaustive implementation of every official-edition edge case that is not needed for the agreed core gameplay.
+- Computer-controlled (AI) players.
+- House rules such as a Free Parking jackpot, and other editions or localized boards.
+- Accounts, cloud saves and multiple save slots.
+- Advanced animations and sound.
 
 ## Delivery principles
 
-1. Keep game rules in the domain layer and make state transitions deterministic where practical.
-2. Give each implementation stage its own focused GitHub Issue with observable acceptance criteria.
-3. Reuse shared movement, landing, payment and turn logic rather than duplicating rule handling.
-4. Add tests alongside each gameplay feature; do not postpone all testing until the final stage.
-5. After each PR, review the implementation and CI results, verify deployment when relevant, and update this roadmap to reflect what actually shipped.
-6. Treat this roadmap as a plan, not a guarantee: update scope and ordering when repository state or implementation findings require it.
+1. Keep game rules in the domain layer as pure, deterministic state transitions; inject dice and deck order.
+2. One stage = one GitHub Issue = one focused pull request with observable acceptance criteria.
+3. Reuse the shared movement, landing, payment and turn logic instead of duplicating rule handling.
+4. Add tests with each feature; do not postpone testing to the final stages.
+5. After each merged pull request, update the stage status and *Current status* in this roadmap to reflect what actually shipped.
+6. Treat this roadmap as a plan, not a guarantee: change scope and order when the repository state or implementation findings require it.
