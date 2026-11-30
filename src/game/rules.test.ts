@@ -8,10 +8,12 @@ import {
   chargePayment,
   canBuy,
   canPayBail,
+  canPayDebt,
   createGame,
   endTurn,
   pass,
   payBail,
+  payDebt,
   rollAndMove,
   rollForDoubles,
   transferMoney,
@@ -133,6 +135,77 @@ describe('shared payment handling', () => {
     expect(chargePayment(debt, 0, null, 5)).toBe(debt)
     expect(debt.players[0].cash).toBe(0)
     expect(debt.players[0].cash).toBeGreaterThanOrEqual(0)
+  })
+})
+
+describe('debt resolution', () => {
+  it('requires the debtor to have enough cash and resumes the saved turn phase', () => {
+    const base = setup({}, {}, 1)
+    const indebted = rollAndMove({
+      ...base,
+      players: base.players.map((p) => p.id === 0 ? { ...p, cash: 50 } : p),
+    }, [1, 2])
+    expect(indebted.phase).toBe('debt')
+    expect(indebted.debtResumePhase).toBe('endTurn')
+    expect(canPayDebt(indebted)).toBe(false)
+    expect(endTurn(indebted)).toBe(indebted)
+    const funded = {
+      ...indebted,
+      players: indebted.players.map((p) => p.id === 0 ? { ...p, cash: 150 } : p),
+    }
+    expect(canPayDebt(funded)).toBe(true)
+    const paid = payDebt(funded)
+    expect(paid.debt).toBeNull()
+    expect(paid.players[0].cash).toBe(0)
+    expect(paid.phase).toBe('endTurn')
+    expect(endTurn(paid).current).toBe(1)
+  })
+
+  it('resumes the doubles re-roll after a rent debt is paid', () => {
+    const base = setup({ 3: 1 }, {}, 1)
+    const indebted = rollAndMove({
+      ...base,
+      players: base.players.map((p) => p.id === 0 ? { ...p, cash: 1 } : p),
+    }, [1, 1])
+    expect(indebted.debt).toEqual({ debtorId: 0, creditorId: 1, amount: 3 })
+    expect(indebted.debtResumePhase).toBe('roll')
+    const funded = { ...indebted, players: indebted.players.map((p) => p.id === 0 ? { ...p, cash: 3 } : p) }
+    const paid = payDebt(funded)
+    expect(paid.phase).toBe('roll')
+    expect(paid.current).toBe(0)
+    expect(paid.debt).toBeNull()
+  })
+
+  it('releases and moves a player after an unaffordable forced bail is paid', () => {
+    const indebted = rollForDoubles(jailed({}, { cash: 20, jailAttempts: 2 }), [1, 2])
+    const funded = { ...indebted, players: indebted.players.map((p) => p.id === 1 ? { ...p, cash: 30 } : p) }
+    const paid = payDebt(funded)
+    expect(paid.debt).toBeNull()
+    expect(paid.players[1].inJail).toBe(false)
+    expect(paid.players[1].jailAttempts).toBe(0)
+    expect(paid.players[1].position).toBe(JAIL_POSITION + 3)
+    expect(paid.phase).toBe('decision')
+  })
+
+  it('processes queued payments before resuming the interrupted phase', () => {
+    const base = setup()
+    const indebted = chargePayment(
+      { ...base, players: base.players.map((p) => p.id === 0 ? { ...p, cash: 0 } : p) },
+      0,
+      null,
+      10,
+    )
+    const queued = {
+      ...indebted,
+      debtResumePhase: 'endTurn' as const,
+      pendingPayments: [{ debtorId: 1, creditorId: 0, amount: 25 }],
+      players: indebted.players.map((p) => p.id === 0 ? { ...p, cash: 10 } : p),
+    }
+    const paid = payDebt(queued)
+    expect(paid.debt).toBeNull()
+    expect(paid.players.map((p) => p.cash)).toEqual([25, 1475])
+    expect(paid.phase).toBe('endTurn')
+    expect(paid.pendingPayments).toEqual([])
   })
 })
 
