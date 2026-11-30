@@ -54,6 +54,7 @@ export function createGame(
     : shuffledWithSeed(cardIds.communityChest, chance.seed)
   return {
     players,
+    bankruptcySummary: null,
     current: 0,
     phase: 'roll',
     owners: {},
@@ -554,46 +555,85 @@ export function payDebt(state: GameState): GameState {
 }
 
 /**
- * Declare bankruptcy to the bank. The player's assets are released, held Jail
- * cards return to their source decks, and the player is removed from play.
+ * Declare bankruptcy to the current creditor. A player creditor receives the
+ * debtor's remaining assets; the bank releases properties and recycles Jail
+ * cards. Both paths use the same elimination and debt-cleanup transition.
  */
 export function declareBankruptcy(state: GameState): GameState {
-  if (state.phase !== 'debt' || !state.debt || state.debt.creditorId !== null) return state
-  const { debtorId } = state.debt
+  if (state.phase !== 'debt' || !state.debt) return state
+  const { debtorId, creditorId } = state.debt
   const debtor = state.players.find((player) => player.id === debtorId)
-  if (!debtor || debtor.bankrupt) return state
+  const creditor = creditorId === null
+    ? undefined
+    : state.players.find((player) => player.id === creditorId)
+  if (!debtor || debtor.bankrupt || (creditorId !== null && (!creditor || creditor.bankrupt || creditor.id === debtorId))) {
+    return state
+  }
 
+  const transferredProperties = ownedBy(state.owners, debtorId)
+  const owners: Record<number, number> = {}
+  for (const [space, ownerId] of Object.entries(state.owners)) {
+    if (ownerId !== debtorId) owners[Number(space)] = ownerId
+    else if (creditor) owners[Number(space)] = creditor.id
+  }
+  // Held Jail cards are absent from both deck piles. Transfer them between player hands
+  // without returning them to draw/discard; only bank bankruptcy recycles the cards.
   const decks = { ...state.decks }
-  for (const deckName of debtor.jailFreeCards) {
-    const jailFreeId = CARDS[deckName].findIndex((card) => card.effect.type === 'jailFree')
-    if (jailFreeId >= 0) {
-      decks[deckName] = {
-        ...decks[deckName],
-        discard: [...decks[deckName].discard, jailFreeId],
+  if (!creditor) {
+    for (const deckName of debtor.jailFreeCards) {
+      const jailFreeId = CARDS[deckName].findIndex((card) => card.effect.type === 'jailFree')
+      if (jailFreeId >= 0) {
+        decks[deckName] = {
+          ...decks[deckName],
+          discard: [...decks[deckName].discard, jailFreeId],
+        }
       }
     }
   }
 
+  let players = updatePlayer(state, debtorId, {
+    bankrupt: true,
+    cash: 0,
+    position: -1,
+    inJail: false,
+    jailAttempts: 0,
+    jailFreeCards: [],
+  })
+  if (creditor) {
+    players = players.map((player) => player.id === creditor.id
+      ? {
+          ...player,
+          cash: player.cash + debtor.cash,
+          jailFreeCards: [...player.jailFreeCards, ...debtor.jailFreeCards],
+        }
+      : player)
+  }
+
+  const transferredPropertyNames = transferredProperties.map((index) => SPACES[index].name)
+  const assetSummary = creditor
+    ? `${creditor.name} receives ${debtor.cash}, ${transferredPropertyNames.length} properties (${transferredPropertyNames.join(', ') || 'none'}) and ${debtor.jailFreeCards.length} Get Out of Jail Free card(s).`
+    : 'Their properties are now unowned and Jail cards return to their decks.'
+
   return {
     ...state,
-    players: updatePlayer(state, debtorId, {
-      bankrupt: true,
-      cash: 0,
-      position: -1,
-      inJail: false,
-      jailAttempts: 0,
-      jailFreeCards: [],
-    }),
-    owners: Object.fromEntries(
-      Object.entries(state.owners).filter(([, ownerId]) => ownerId !== debtorId),
-    ),
+    players,
+    bankruptcySummary: {
+      debtorName: debtor.name,
+      creditorName: creditor?.name ?? null,
+      cash: creditor ? debtor.cash : 0,
+      properties: creditor ? transferredPropertyNames : [],
+      jailFreeCards: creditor ? [...debtor.jailFreeCards] : [],
+    },
+    owners,
     decks,
     debt: null,
     debtResumePhase: null,
     pendingPayments: [],
     debtContinuation: null,
     phase: 'endTurn',
-    message: `${debtor.name} is bankrupt to the bank. Their properties are now unowned.`,
+    message: creditor
+      ? `${debtor.name} is bankrupt to ${creditor.name}. ${assetSummary}`
+      : `${debtor.name} is bankrupt to the bank. ${assetSummary}`,
   }
 }
 

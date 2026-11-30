@@ -53,7 +53,17 @@ export type Debt = {
 /** `debt` blocks play until the outstanding obligation is resolved. */
 export type Phase = 'debt' | 'jail' | 'roll' | 'decision' | 'endTurn'
 
+export type BankruptcySummary = {
+  debtorName: string
+  creditorName: string | null
+  cash: number
+  properties: readonly string[]
+  jailFreeCards: readonly DeckName[]
+}
+
 export type GameState = {
+  /** Most recent bankruptcy, retained for a clear post-resolution UI summary. */
+  bankruptcySummary: BankruptcySummary | null
   players: readonly Player[]
   current: number
   phase: Phase

@@ -55,6 +55,21 @@ export default function GamePanel({
         )}
       </p>
       <p className="panel__message" aria-live="polite">{game.message}</p>
+      {game.bankruptcySummary && (
+        <section className="panel__debt panel__bankruptcy" role="status" aria-labelledby="bankruptcy-summary-heading">
+          <h2 id="bankruptcy-summary-heading">Bankruptcy: {game.bankruptcySummary.debtorName}</h2>
+          <p><strong>Creditor:</strong> {game.bankruptcySummary.creditorName ?? 'Bank'}</p>
+          {game.bankruptcySummary.creditorName ? (
+            <>
+              <p><strong>Cash transferred:</strong> ${game.bankruptcySummary.cash}</p>
+              <p><strong>Properties transferred ({game.bankruptcySummary.properties.length}):</strong> {game.bankruptcySummary.properties.length ? game.bankruptcySummary.properties.join(', ') : 'None'}</p>
+              <p><strong>Get Out of Jail Free cards transferred ({game.bankruptcySummary.jailFreeCards.length}):</strong> {game.bankruptcySummary.jailFreeCards.length ? game.bankruptcySummary.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</p>
+            </>
+          ) : (
+            <p>The debtor leaves the game; properties are released and Jail Free cards return to their decks.</p>
+          )}
+        </section>
+      )}
       {game.lastCard && (
         <div className={`card-draw card-draw--${game.lastCard.deck}`} role="status">
           <strong className="card-draw__deck">
@@ -77,10 +92,10 @@ export default function GamePanel({
           <p><strong>Creditor:</strong> {game.debt.creditorId === null ? 'Bank' : game.players.find((p) => p.id === game.debt?.creditorId)?.name ?? 'Unknown player'}</p>
           <p><strong>Amount owed:</strong> ${game.debt.amount}</p>
           <p>Play is paused until this debt is resolved.</p>
-          {game.debt.creditorId === null && !canPayDebt && (
+          {!canPayDebt && (
             confirmBankruptcy ? (
               <div role="group" aria-label="Confirm bankruptcy">
-                <p>Declare bankruptcy to the bank? Your properties will be released and you will leave the game. This cannot be undone.</p>
+                <p>{game.debt.creditorId === null ? "Declare bankruptcy to the bank? Your properties will be released and you will leave the game." : `Declare bankruptcy to ${game.players.find((p) => p.id === game.debt?.creditorId)?.name ?? "your creditor"}? Your remaining cash, properties and Get Out of Jail Free cards will be transferred to them, and you will leave the game.`} This cannot be undone.</p>
                 <button onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>Confirm bankruptcy</button>
                 <button onClick={() => setConfirmBankruptcy(false)}>Cancel</button>
               </div>
@@ -125,7 +140,7 @@ export default function GamePanel({
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined}>
               <span className="token" style={{ background: p.color }} aria-hidden="true" />{' '}
-              <strong>{p.name}</strong> — ${p.cash}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
               {p.inJail && (
                 <span className="panel__jail">
                   {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
