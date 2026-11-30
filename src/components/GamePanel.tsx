@@ -54,7 +54,7 @@ export default function GamePanel({
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
         <strong>{game.players[game.current].name}</strong>'s turn
         {game.dice && (
-          <span className="panel__dice" aria-label={\`Dice: ${game.dice[0]} and ${game.dice[1]}\`}>
+          <span className="panel__dice" aria-label={`Dice: ${game.dice[0]} and ${game.dice[1]}`}>
             {' '}🎲 {game.dice[0]} + {game.dice[1]} = {game.dice[0] + game.dice[1]}
             {game.dice[0] === game.dice[1] && ' (doubles)'}
           </span>
@@ -83,7 +83,7 @@ export default function GamePanel({
         </section>
       )}
       {game.lastCard && (
-        <div className={\`card-draw card-draw--${game.lastCard.deck}\`} role="status">
+        <div className={`card-draw card-draw--${game.lastCard.deck}`} role="status">
           <strong className="card-draw__deck">
             {game.lastCard.deck === 'chance' ? 'Chance' : 'Community Chest'}
           </strong>
@@ -120,7 +120,7 @@ export default function GamePanel({
           {!canPayDebt && (
             confirmBankruptcy ? (
               <div role="group" aria-label="Confirm bankruptcy">
-                <p>{game.debt.creditorId === null ? "Declare bankruptcy to the bank? Your properties will be released and you will leave the game." : \`Declare bankruptcy to ${playerName(game.debt.creditorId)}? Your remaining cash, properties and Get Out of Jail Free cards will be transferred to them, and you will leave the game.\`} This cannot be undone.</p>
+                <p>{game.debt.creditorId === null ? "Declare bankruptcy to the bank? Your properties will be released and you will leave the game." : `Declare bankruptcy to ${playerName(game.debt.creditorId)}? Your remaining cash, properties and Get Out of Jail Free cards will be transferred to them, and you will leave the game.`} This cannot be undone.</p>
                 <button onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>Confirm bankruptcy</button>
                 <button onClick={() => setConfirmBankruptcy(false)}>Cancel</button>
               </div>
