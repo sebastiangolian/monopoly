@@ -221,8 +221,8 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
 function drawCard(state: GameState, deckName: DeckName, landed: string): GameState {
   let { draw, discard } = state.decks[deckName]
   if (draw.length === 0) {
-    // Cycle used cards back in, keeping their order. Held Jail cards are in neither pile.
-    draw = discard
+    // Reshuffle used cards before recycling them. Held Jail cards are in neither pile.
+    draw = shuffled(discard)
     discard = []
   }
   if (draw.length === 0) {
