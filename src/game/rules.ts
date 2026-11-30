@@ -1,7 +1,7 @@
 import { SPACES } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import { BASE_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
-import { CARDS, type Card } from './cards'
+import { CARDS, shuffled, type Card } from './cards'
 import type { DeckName, GameState, Player } from './state'
 
 export const STARTING_CASH = 1500
@@ -28,7 +28,7 @@ const DECK_LABELS: Record<DeckName, string> = { chance: 'Chance', communityChest
 export type Shuffle = <T>(items: readonly T[]) => T[]
 
 export function createGame(names: readonly string[], options: { shuffle?: Shuffle } = {}): GameState {
-  const shuffle: Shuffle = options.shuffle ?? ((items) => [...items])
+  const shuffle: Shuffle = options.shuffle ?? shuffled
   if (names.length < MIN_PLAYERS || names.length > MAX_PLAYERS) {
     throw new RangeError(`A game needs ${MIN_PLAYERS}–${MAX_PLAYERS} players.`)
   }
