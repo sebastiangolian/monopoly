@@ -42,6 +42,7 @@ export function createGame(
     color: PLAYER_COLORS[id],
     inJail: false,
     jailAttempts: 0,
+    bankrupt: false,
     jailFreeCards: [],
   }))
   const cardIds = { chance: CARDS.chance.map((_, i) => i), communityChest: CARDS.communityChest.map((_, i) => i) }
@@ -56,7 +57,7 @@ export function createGame(
     current: 0,
     phase: 'roll',
     owners: {},
-    debt: [],
+    debt: null,
     decks: {
       chance: { draw: chance.items, discard: [] },
       communityChest: { draw: communityChest.items, discard: [] },
@@ -116,6 +117,7 @@ function updatePlayer(state: GameState, id: number, patch: Partial<Player>): Pla
  * otherwise the turn waits for `endTurn`.
  */
 function settle(state: GameState): GameState {
+  if (state.debt) return { ...state, phase: 'debt' }
   const player = state.players[state.current]
   // doublesCount is only non-zero after a doubles roll that grants another roll
   // (it stays 0 for doubles rolled to leave Jail).
@@ -216,8 +218,7 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
     case 'tax': {
       const fee = Math.min(player.cash, space.amount)
       const unpaid = space.amount - fee
-      const debt =
-        unpaid > 0 ? [...state.debt, { debtorId: player.id, creditorId: null, amount: unpaid }] : state.debt
+      const debt = unpaid > 0 ? { debtorId: player.id, creditorId: null, amount: unpaid } : state.debt
       const outcome =
         unpaid > 0
           ? `${player.name} owes ${space.amount} tax but can pay only ${fee} (${unpaid} unpaid).`
@@ -328,7 +329,7 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       const outcome = collecting
         ? `${player.name} collects $${effect.amount} from each other player.`
         : `${player.name} pays $${effect.amount} to each other player.`
-      const shortfalls = next.debt.slice(state.debt.length)
+      const shortfalls = next.debt && !state.debt ? [next.debt] : []
       const details = shortfalls.map((debt) => {
         const debtor = state.players.find((p) => p.id === debt.debtorId)!
         const creditor = state.players.find((p) => p.id === debt.creditorId)!
@@ -468,7 +469,7 @@ export function transferMoney(
     if (p.id === creditorId) return { ...p, cash: p.cash + paid }
     return p
   })
-  const debt = unpaid > 0 ? [...state.debt, { debtorId, creditorId, amount: unpaid }] : state.debt
+  const debt = unpaid > 0 ? { debtorId, creditorId, amount: unpaid } : state.debt
   const message =
     unpaid > 0
       ? `${debtor.name} owes ${creditor.name} $${amount} but could pay only $${paid} ($${unpaid} unpaid).`
