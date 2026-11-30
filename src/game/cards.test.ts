@@ -79,7 +79,7 @@ describe('drawing from card spaces', () => {
         [3, 4],
       )
 
-    const afterFullDeck = Array.from({ length: CARDS.chance.length }).reduce(
+    const afterFullDeck = Array.from({ length: CARDS.chance.length }).reduce<GameState> (
       (state) => drawChance(state as GameState),
       initial as GameState,
     )
