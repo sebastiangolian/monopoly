@@ -145,6 +145,20 @@ describe('movement cards', () => {
     expect(s.players[0].position).toBe(u)
     expect(s.players[0].cash).toBe(1500 - 70)
   })
+  it('charges Income Tax when Go back 3 lands on the tax space', () => {
+    const s = chanceFrom('Go back 3', 0, [3, 4]) // Chance 7 -> Income Tax 4
+    expect(s.players[0].position).toBe(idx('Income Tax'))
+    expect(s.players[0].cash).toBe(1300)
+    expect(s.debts).toEqual([])
+    expect(s.phase).toBe('endTurn')
+  })
+
+  it('opens Buy/Pass when the nearest utility is unowned', () => {
+    const s = chanceFrom('Advance to the nearest Utility', 0, [3, 4])
+    expect(s.players[0].position).toBe(idx('Electric Company'))
+    expect(s.phase).toBe('decision')
+  })
+
   it('goes back three spaces without salary and resolves the destination', () => {
     const s = chanceFrom('Go back 3', 15, [3, 4]) // Chance 22 -> 19 New York Avenue
     expect(s.players[0].position).toBe(idx('New York Avenue'))
