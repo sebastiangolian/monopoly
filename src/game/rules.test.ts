@@ -864,6 +864,78 @@ describe('off-turn debt resolution', () => {
     expect(bankrupt.debtResumePhase).toBe('roll')
   })
 
+  it('resumes the interrupted doubles turn after the final queued payment', () => {
+    const base = queuedDebt()
+    const state = {
+      ...base,
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 20 } : player),
+      debt: { debtorId: 1, creditorId: 2, amount: 20 },
+      pendingPayments: [{ debtorId: 3, creditorId: 0, amount: 10 }],
+      dice: [4, 4] as const,
+      doublesCount: 1,
+      debtResumePhase: 'roll' as const,
+    }
+
+    const afterPayment = payDebt(state)
+
+    expect(afterPayment.current).toBe(0)
+    expect(afterPayment.phase).toBe('roll')
+    expect(afterPayment.dice).toEqual([4, 4])
+    expect(afterPayment.doublesCount).toBe(1)
+    expect(afterPayment.debt).toBeNull()
+    expect(afterPayment.pendingPayments).toEqual([])
+
+    const nextRoll = rollAndMove(afterPayment, [2, 2])
+    expect(nextRoll.current).toBe(0)
+    expect(nextRoll.doublesCount).toBe(2)
+  })
+
+  it('resumes the active turn after bankruptcy once the remaining queue is clear', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const state = {
+      ...base,
+      current: 0,
+      phase: 'debt' as const,
+      dice: [3, 3] as const,
+      doublesCount: 1,
+      debtResumePhase: 'roll' as const,
+      debt: { debtorId: 1, creditorId: 0, amount: 50 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+    }
+
+    const afterBankruptcy = declareBankruptcy(state)
+
+    expect(afterBankruptcy.current).toBe(0)
+    expect(afterBankruptcy.phase).toBe('roll')
+    expect(afterBankruptcy.dice).toEqual([3, 3])
+    expect(afterBankruptcy.doublesCount).toBe(1)
+    expect(afterBankruptcy.debt).toBeNull()
+    expect(afterBankruptcy.debtResumePhase).toBeNull()
+    expect(rollAndMove(afterBankruptcy, [2, 2]).doublesCount).toBe(2)
+  })
+
+  it('resumes the normal end-of-turn phase when a non-doubles payment queue finishes', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const state = {
+      ...base,
+      current: 0,
+      phase: 'debt' as const,
+      dice: [2, 3] as const,
+      doublesCount: 0,
+      debtResumePhase: 'endTurn' as const,
+      debt: { debtorId: 1, creditorId: null, amount: 10 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 10 } : player),
+    }
+
+    const resumed = payDebt(state)
+
+    expect(resumed.current).toBe(0)
+    expect(resumed.phase).toBe('endTurn')
+    expect(resumed.dice).toEqual([2, 3])
+    expect(resumed.doublesCount).toBe(0)
+    expect(endTurn(resumed).current).toBe(1)
+  })
+
   it('removes queued claims whose creditor has been bankrupted', () => {
     const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
     const state = {
