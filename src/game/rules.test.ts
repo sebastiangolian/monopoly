@@ -201,6 +201,15 @@ describe('doubles and Jail', () => {
     expect(s.players[0].position).toBe(2)
     expect(s.phase).toBe('roll')
   })
+  it('keeps the doubles re-roll after paying Income Tax', () => {
+    const s = rollAndMove(setup(), [2, 2]) // GO -> Income Tax
+    expect(s.players[0].position).toBe(idx('Income Tax'))
+    expect(s.players[0].cash).toBe(1500 - INCOME_TAX_AMOUNT)
+    expect(s.debts).toEqual([])
+    expect(s.doublesCount).toBe(1)
+    expect(s.current).toBe(0)
+    expect(s.phase).toBe('roll')
+  })
   it('a non-doubles roll after doubles ends the turn normally and resets the count', () => {
     let s = rollAndMove(setup(), [1, 1])
     s = rollAndMove(s, [1, 4]) // 2 -> 7 Chance
