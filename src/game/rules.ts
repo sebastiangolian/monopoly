@@ -56,7 +56,7 @@ export function createGame(
     current: 0,
     phase: 'roll',
     owners: {},
-    debts: [],
+    debt: [],
     decks: {
       chance: { draw: chance.items, discard: [] },
       communityChest: { draw: communityChest.items, discard: [] },
@@ -216,15 +216,15 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
     case 'tax': {
       const fee = Math.min(player.cash, space.amount)
       const unpaid = space.amount - fee
-      const debts =
-        unpaid > 0 ? [...state.debts, { debtorId: player.id, creditorId: null, amount: unpaid }] : state.debts
+      const debt =
+        unpaid > 0 ? [...state.debt, { debtorId: player.id, creditorId: null, amount: unpaid }] : state.debt
       const outcome =
         unpaid > 0
           ? `${player.name} owes ${space.amount} tax but can pay only ${fee} (${unpaid} unpaid).`
           : `${player.name} pays ${space.amount} tax.`
       return settle({
         ...state,
-        debts,
+        debt,
         players: updatePlayer(state, player.id, { cash: player.cash - fee }),
         message: `${landed} ${outcome}`,
       })
@@ -308,13 +308,13 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
     case 'pay': {
       const fee = Math.min(player.cash, effect.amount)
       const unpaid = effect.amount - fee
-      const debts =
-        unpaid > 0 ? [...state.debts, { debtorId: player.id, creditorId: null, amount: unpaid }] : state.debts
+      const debt =
+        unpaid > 0 ? [...state.debt, { debtorId: player.id, creditorId: null, amount: unpaid }] : state.debt
       const outcome =
         unpaid > 0
           ? `${player.name} owes $${effect.amount} but can pay only $${fee} ($${unpaid} unpaid).`
           : `${player.name} pays $${effect.amount}.`
-      return settle(finish({ ...state, debts, players: updatePlayer(state, player.id, { cash: player.cash - fee }) }, outcome))
+      return settle(finish({ ...state, debt, players: updatePlayer(state, player.id, { cash: player.cash - fee }) }, outcome))
     }
     case 'collectFromEach':
     case 'payEach': {
@@ -328,7 +328,7 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       const outcome = collecting
         ? `${player.name} collects $${effect.amount} from each other player.`
         : `${player.name} pays $${effect.amount} to each other player.`
-      const shortfalls = next.debts.slice(state.debts.length)
+      const shortfalls = next.debt.slice(state.debt.length)
       const details = shortfalls.map((debt) => {
         const debtor = state.players.find((p) => p.id === debt.debtorId)!
         const creditor = state.players.find((p) => p.id === debt.creditorId)!
@@ -458,6 +458,7 @@ export function transferMoney(
   creditorId: number,
   amount: number,
 ): GameState {
+  if (state.debt) return state
   const debtor = state.players.find((p) => p.id === debtorId)!
   const creditor = state.players.find((p) => p.id === creditorId)!
   const paid = Math.min(debtor.cash, amount)
@@ -467,12 +468,12 @@ export function transferMoney(
     if (p.id === creditorId) return { ...p, cash: p.cash + paid }
     return p
   })
-  const debts = unpaid > 0 ? [...state.debts, { debtorId, creditorId, amount: unpaid }] : state.debts
+  const debt = unpaid > 0 ? [...state.debt, { debtorId, creditorId, amount: unpaid }] : state.debt
   const message =
     unpaid > 0
       ? `${debtor.name} owes ${creditor.name} $${amount} but could pay only $${paid} ($${unpaid} unpaid).`
       : `${debtor.name} pays ${creditor.name} $${amount}.`
-  return { ...state, players, debts, message }
+  return { ...state, players, debt, phase: debt ? 'debt' : state.phase, message }
 }
 
 /** Charges rent and preserves rent-specific wording for the transfer. */
