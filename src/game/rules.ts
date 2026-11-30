@@ -216,19 +216,8 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
     case 'card':
       return drawCard(state, space.deck, landed)
     case 'tax': {
-      const fee = Math.min(player.cash, space.amount)
-      const unpaid = space.amount - fee
-      const debt = unpaid > 0 ? { debtorId: player.id, creditorId: null, amount: unpaid } : state.debt
-      const outcome =
-        unpaid > 0
-          ? `${player.name} owes ${space.amount} tax but can pay only ${fee} (${unpaid} unpaid).`
-          : `${player.name} pays ${space.amount} tax.`
-      return settle({
-        ...state,
-        debt,
-        players: updatePlayer(state, player.id, { cash: player.cash - fee }),
-        message: `${landed} ${outcome}`,
-      })
+      const paid = chargePayment(state, player.id, null, space.amount, 'tax')
+      return settle({ ...paid, message: `${landed} ${paid.message}` })
     }
     case 'property':
     case 'railroad':
@@ -307,14 +296,8 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
         ),
       )
     case 'pay': {
-      const fee = Math.min(player.cash, effect.amount)
-      const unpaid = effect.amount - fee
-      const debt = unpaid > 0 ? { debtorId: player.id, creditorId: null, amount: unpaid } : state.debt
-      const outcome =
-        unpaid > 0
-          ? `${player.name} owes $${effect.amount} but can pay only $${fee} ($${unpaid} unpaid).`
-          : `${player.name} pays $${effect.amount}.`
-      return settle(finish({ ...state, debt, players: updatePlayer(state, player.id, { cash: player.cash - fee }) }, outcome))
+      const paid = chargePayment(state, player.id, null, effect.amount)
+      return settle(finish(paid, paid.message))
     }
     case 'collectFromEach':
     case 'payEach': {
@@ -441,26 +424,43 @@ export function rollForDoubles(state: GameState, dice: readonly [number, number]
       message: `${player.name} failed to roll doubles (attempt ${attempts} of ${MAX_JAIL_ATTEMPTS}) and stays in Jail.`,
     }
   }
-  // Third failure: bail is charged automatically (as much as the player can pay).
-  const fee = Math.min(player.cash, JAIL_BAIL)
-  const charged: GameState = {
-    ...state,
-    players: updatePlayer(state, player.id, { cash: player.cash - fee }),
+  // Third failure: mandatory bail uses the shared payment flow. An unaffordable
+  // bail pauses the turn before the player leaves Jail.
+  const charged = chargePayment(
+    { ...state, dice, players: updatePlayer(state, player.id, { jailAttempts: attempts }) },
+    player.id,
+    null,
+    JAIL_BAIL,
+    'bail',
+  )
+  if (charged.debt) {
+    return { ...charged, message: `${player.name} failed a third time. ${charged.message}` }
   }
-  const moved = moveActivePlayer(charged, dice, 0)
-  return { ...moved, message: `${player.name} failed a third time and pays $${fee} bail. ${moved.message}` }
+  const released = {
+    ...charged,
+    players: updatePlayer(charged, player.id, { inJail: false, jailAttempts: 0 }),
+  }
+  const moved = moveActivePlayer(released, dice, 0)
+  return { ...moved, message: `${player.name} failed a third time. ${charged.message} ${moved.message}` }
 }
 
-/** Transfers up to `amount` between players; any shortfall remains a recorded debt. */
-export function transferMoney(
+/**
+ * Shared payment flow for every mandatory charge. Pays available cash, credits
+ * a player creditor when applicable, and pauses the game with one blocking debt
+ * when the debtor cannot cover the full amount.
+ */
+export function chargePayment(
   state: GameState,
   debtorId: number,
-  creditorId: number,
+  creditorId: number | null,
   amount: number,
+  label = '',
 ): GameState {
-  if (state.debt) return state
-  const debtor = state.players.find((p) => p.id === debtorId)!
-  const creditor = state.players.find((p) => p.id === creditorId)!
+  if (state.debt || amount < 0) return state
+  const debtor = state.players.find((p) => p.id === debtorId)
+  const creditor = creditorId === null ? undefined : state.players.find((p) => p.id === creditorId)
+  if (!debtor || (creditorId !== null && !creditor)) return state
+
   const paid = Math.min(debtor.cash, amount)
   const unpaid = amount - paid
   const players = state.players.map((p) => {
@@ -468,33 +468,28 @@ export function transferMoney(
     if (p.id === creditorId) return { ...p, cash: p.cash + paid }
     return p
   })
-  const debt = unpaid > 0 ? { debtorId, creditorId, amount: unpaid } : state.debt
-  const message =
-    unpaid > 0
-      ? `${debtor.name} owes ${creditor.name} $${amount} but could pay only $${paid} ($${unpaid} unpaid).`
-      : `${debtor.name} pays ${creditor.name} $${amount}.`
+  const debt = unpaid > 0 ? { debtorId, creditorId, amount: unpaid } : null
+  const subject = label ? ` ${label}` : ''
+  const message = unpaid > 0
+    ? creditor
+      ? `${debtor.name} owes ${creditor.name} $${amount}${subject} but could pay only $${paid} ($${unpaid} unpaid).`
+      : `${debtor.name} owes $${amount}${subject} but can pay only $${paid} ($${unpaid} unpaid).`
+    : creditor
+      ? `${debtor.name} pays ${creditor.name} $${amount}${subject}.`
+      : `${debtor.name} pays $${amount}${subject}.`
+
   return { ...state, players, debt, phase: debt ? 'debt' : state.phase, message }
 }
 
-/** Charges rent and preserves rent-specific wording for the transfer. */
-export function payRent(
-  state: GameState,
-  debtorId: number,
-  creditorId: number,
-  amount: number,
-): GameState {
-  const next = transferMoney(state, debtorId, creditorId, amount)
-  const debtor = state.players.find((p) => p.id === debtorId)!
-  const creditor = state.players.find((p) => p.id === creditorId)!
-  const paid = Math.min(debtor.cash, amount)
-  const unpaid = amount - paid
-  const message =
-    unpaid > 0
-      ? `${debtor.name} owes ${creditor.name} $${amount} rent but could pay only $${paid} ($${unpaid} unpaid).`
-      : `${debtor.name} pays ${creditor.name} $${amount} rent.`
-  return { ...next, message }
+/** Transfers money between players through the shared payment flow. */
+export function transferMoney(state: GameState, debtorId: number, creditorId: number, amount: number): GameState {
+  return chargePayment(state, debtorId, creditorId, amount)
 }
 
+/** Charges rent through the shared payment flow. */
+export function payRent(state: GameState, debtorId: number, creditorId: number, amount: number): GameState {
+  return chargePayment(state, debtorId, creditorId, amount, 'rent')
+}
 export function canBuy(state: GameState): boolean {
   if (state.phase !== 'decision') return false
   const player = state.players[state.current]
