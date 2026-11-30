@@ -11,7 +11,6 @@ export const MAX_PLAYERS = 4
 export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835'] as const
 /** Board index of the Jail / Just Visiting corner. */
 export const JAIL_POSITION = SPACES.findIndex((s) => s.type === 'corner' && s.kind === 'jail')
-const GO_TO_JAIL_POSITION = SPACES.findIndex((s) => s.type === 'corner' && s.kind === 'goToJail')
 const JAIL_AFTER_DOUBLES = 3
 export const JAIL_BAIL = 50
 export const MAX_JAIL_ATTEMPTS = 3
@@ -186,6 +185,11 @@ type RentRule = 'normal' | 'doubleRailroad' | 'tenTimesDice'
  * Shared landing logic for dice and card movement: the active player is already on their new
  * space (salary already paid). Resolves Go To Jail, card draws, rent, or opens a buy decision.
  */
+function assertNever(value: never): never {
+  throw new Error(`Unhandled board space: ${JSON.stringify(value)}`)
+}
+
+/** Shared landing logic for dice and card movement: salary is already paid before this runs. */
 function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): GameState {
   const player = state.players[state.current]
   const position = player.position
@@ -193,39 +197,55 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
   const ownerId = state.owners[position]
   const diceTotal = state.dice ? state.dice[0] + state.dice[1] : 0
 
-  if (position === GO_TO_JAIL_POSITION) {
-    return { ...sendToJail(state, player.id), message: `${landed} ${player.name} goes to Jail.` }
+  switch (space.type) {
+    case 'corner':
+      switch (space.kind) {
+        case 'go':
+          return settle({ ...state, message: landed })
+        case 'jail':
+          return settle({ ...state, message: landed })
+        case 'freeParking':
+          return settle({ ...state, message: landed })
+        case 'goToJail':
+          return { ...sendToJail(state, player.id), message: `${landed} ${player.name} goes to Jail.` }
+        default:
+          return assertNever(space.kind)
+      }
+    case 'card':
+      return drawCard(state, space.deck, landed)
+    case 'tax': {
+      const fee = Math.min(player.cash, space.amount)
+      const unpaid = space.amount - fee
+      const debts =
+        unpaid > 0 ? [...state.debts, { debtorId: player.id, creditorId: null, amount: unpaid }] : state.debts
+      const outcome =
+        unpaid > 0
+          ? `${player.name} owes ${space.amount} tax but can pay only ${fee} (${unpaid} unpaid).`
+          : `${player.name} pays ${space.amount} tax.`
+      return settle({
+        ...state,
+        debts,
+        players: updatePlayer(state, player.id, { cash: player.cash - fee }),
+        message: `${landed} ${outcome}`,
+      })
+    }
+    case 'property':
+    case 'railroad':
+    case 'utility':
+      if (ownerId === undefined) {
+        return { ...state, phase: 'decision', message: `${landed} Buy it for $${space.price}?` }
+      }
+      if (ownerId !== player.id) {
+        let rent = calculateRent(position, state.owners, diceTotal)
+        if (rule === 'doubleRailroad') rent *= 2
+        if (rule === 'tenTimesDice') rent = diceTotal * 10
+        const paid = payRent(state, player.id, ownerId, rent)
+        return settle({ ...paid, message: `${landed} ${paid.message}` })
+      }
+      return settle({ ...state, message: landed })
+    default:
+      return assertNever(space)
   }
-  if (space.type === 'card') {
-    return drawCard(state, space.deck, landed)
-  }
-  if (space.type === 'tax') {
-    const fee = Math.min(player.cash, space.amount)
-    const unpaid = space.amount - fee
-    const debts =
-      unpaid > 0 ? [...state.debts, { debtorId: player.id, creditorId: null, amount: unpaid }] : state.debts
-    const outcome =
-      unpaid > 0
-        ? `${player.name} owes ${space.amount} tax but can pay only ${fee} (${unpaid} unpaid).`
-        : `${player.name} pays ${space.amount} tax.`
-    return settle({
-      ...state,
-      debts,
-      players: updatePlayer(state, player.id, { cash: player.cash - fee }),
-      message: `${landed} ${outcome}`,
-    })
-  }
-  if (isPurchasable(space) && ownerId === undefined) {
-    return { ...state, phase: 'decision', message: `${landed} Buy it for $${space.price}?` }
-  }
-  if (isPurchasable(space) && ownerId !== player.id) {
-    let rent = calculateRent(position, state.owners, diceTotal)
-    if (rule === 'doubleRailroad') rent *= 2
-    if (rule === 'tenTimesDice') rent = diceTotal * 10
-    const paid = payRent(state, player.id, ownerId, rent)
-    return settle({ ...paid, message: `${landed} ${paid.message}` })
-  }
-  return settle({ ...state, message: landed })
 }
 
 /** Draws the top card of `deckName` for the active player and applies it. */
