@@ -942,6 +942,7 @@ describe('off-turn debt resolution', () => {
     expect(endTurn(finished)).toBe(finished)
     expect(rollAndMove(finished, [1, 1])).toBe(finished)
     expect(declareBankruptcy(finished)).toBe(finished)
+    expect(transferMoney(finished, 0, 0, 100)).toBe(finished)
   })
 
   it('waits for the last queued payment before declaring the winner', () => {
