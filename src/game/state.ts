@@ -25,6 +25,8 @@ export type Player = {
   inJail: boolean
   /** Failed doubles attempts made in the current Jail stay; reset on release. */
   jailAttempts: number
+  /** A player who has declared bankruptcy is permanently out of the game. */
+  bankrupt: boolean
   /** Held Get Out of Jail Free cards, each remembering the deck it returns to. */
   jailFreeCards: readonly DeckName[]
 }
@@ -37,8 +39,8 @@ export type Debt = {
   amount: number
 }
 
-/** `jail`: the active player starts their turn in Jail and must choose bail or a doubles attempt. */
-export type Phase = 'jail' | 'roll' | 'decision' | 'endTurn'
+/** `debt` blocks play until the active player's outstanding obligation is resolved. */
+export type Phase = 'debt' | 'jail' | 'roll' | 'decision' | 'endTurn'
 
 export type GameState = {
   players: readonly Player[]
@@ -46,7 +48,8 @@ export type GameState = {
   phase: Phase
   /** Space index -> id of the owning player. Absent = unowned. */
   owners: Readonly<Record<number, number>>
-  debts: readonly Debt[]
+  /** The single outstanding obligation that currently blocks the game, if any. */
+  debt: Debt | null
   decks: Readonly<Record<DeckName, Deck>>
   /** Seed state for deterministic future deck shuffles. */
   randomState: number
