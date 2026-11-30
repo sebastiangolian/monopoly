@@ -403,7 +403,8 @@ export function jailAttemptsLeft(player: Player): number {
 
 /**
  * Attempt to roll doubles out of Jail. Doubles release and move the player without an extra roll;
- * a miss ends the turn, except the third miss which charges bail and moves by the roll.
+ * a miss ends the turn, except the third miss which charges mandatory bail before moving.
+ * If bail is unaffordable, the resulting debt pauses the game while the player remains jailed.
  */
 export function rollForDoubles(state: GameState, dice: readonly [number, number]): GameState {
   if (state.phase !== 'jail') return state
