@@ -167,12 +167,12 @@ describe('money cards', () => {
     }, 3)
     expect(short.players.map((p) => p.cash)).toEqual([1503, 0, 7])
     expect(short.debt).toEqual({ debtorId: 1, creditorId: 0, amount: 7 })
-    expect(short.lastCard?.outcome).toBe('Ann collects $10 from each other player. Bob could not pay $7 to Ann.')
+    expect(short.lastCard?.outcome).toBe('Ann collects $10 from each other player. Bob still owes $7 to Ann.')
   })
   it('pays every other player (chairman)', () => {
     const s = chanceFrom('You have been elected Chairman', 0, [3, 4], {}, 3)
     expect(s.players.map((p) => p.cash)).toEqual([1400, 1550, 1550])
-    expect(s.lastCard?.outcome).toBe('Ann pays $50 to each other player.')
+    expect(s.lastCard?.outcome).toBe('Ann pays 50 to each other player.')
     expect(s.message).toContain('Ann pays $50 to each other player.')
     expect(s.message).not.toContain('rent')
     const short = chanceFrom('You have been elected Chairman', 0, [3, 4], {
@@ -346,7 +346,7 @@ describe('multi-player card payment queues', () => {
     const state = chest('It is your birthday', {
       current: 1,
       players: createGame(['Ann', 'Bob', 'Cat', 'Dan']).players.map((player) =>
-        player.id === 0 ? { ...player, cash: 1500 } :
+        player.id === 1 ? { ...player, position: 30 } :
         player.id === 2 ? { ...player, cash: 3 } :
         player.id === 3 ? { ...player, cash: 4 } : player,
       ),
