@@ -749,3 +749,64 @@ describe('pay each player card', () => {
     expect(settled.players.every((player) => player.cash >= 0)).toBe(true)
   })
 })
+
+
+describe('collect from each player card', () => {
+  function collectFromEachGame(cash: readonly number[] = [1500, 1500, 1500, 1500]) {
+    const game = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    return {
+      ...game,
+      players: game.players.map((player) => ({ ...player, cash: cash[player.id] })),
+      decks: {
+        ...game.decks,
+        communityChest: { draw: [8], discard: [] },
+      },
+    }
+  }
+
+  it('collects a separate payment from each opponent in circular turn order', () => {
+    const collected = rollAndMove(collectFromEachGame(), [1, 1])
+
+    expect(collected.players.map((player) => player.cash)).toEqual([1530, 1490, 1490, 1490])
+    expect(collected.debt).toBeNull()
+    expect(collected.pendingPayments).toEqual([])
+    expect(collected.phase).toBe('endTurn')
+  })
+
+  it('pauses at each payer who cannot cover the amount and resumes the remaining queue', () => {
+    const firstDebt = rollAndMove(collectFromEachGame([1500, 5, 0, 20]), [1, 1])
+
+    expect(firstDebt.players.map((player) => player.cash)).toEqual([1505, 0, 0, 20])
+    expect(firstDebt.debt).toEqual({ debtorId: 1, creditorId: 0, amount: 5 })
+    expect(firstDebt.pendingPayments).toEqual([
+      { debtorId: 2, creditorId: 0, amount: 10 },
+      { debtorId: 3, creditorId: 0, amount: 10 },
+    ])
+    expect(firstDebt.phase).toBe('debt')
+    expect(firstDebt.players.every((player) => player.cash >= 0)).toBe(true)
+
+    const bobFunded = {
+      ...firstDebt,
+      players: firstDebt.players.map((player) => player.id === 1 ? { ...player, cash: 5 } : player),
+    }
+    const secondDebt = payDebt(bobFunded)
+
+    expect(secondDebt.players[0].cash).toBe(1510)
+    expect(secondDebt.debt).toEqual({ debtorId: 2, creditorId: 0, amount: 10 })
+    expect(secondDebt.pendingPayments).toEqual([
+      { debtorId: 3, creditorId: 0, amount: 10 },
+    ])
+
+    const caraFunded = {
+      ...secondDebt,
+      players: secondDebt.players.map((player) => player.id === 2 ? { ...player, cash: 10 } : player),
+    }
+    const settled = payDebt(caraFunded)
+
+    expect(settled.players.map((player) => player.cash)).toEqual([1530, 0, 0, 10])
+    expect(settled.debt).toBeNull()
+    expect(settled.pendingPayments).toEqual([])
+    expect(settled.phase).toBe('endTurn')
+    expect(settled.players.every((player) => player.cash >= 0)).toBe(true)
+  })
+})
