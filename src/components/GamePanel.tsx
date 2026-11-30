@@ -56,7 +56,7 @@ export default function GamePanel({
       </p>
       <p className="panel__message" aria-live="polite">{game.message}</p>
       {game.bankruptcySummary && (
-        <section className="panel__bankruptcy" role="status" aria-labelledby="bankruptcy-summary-heading">
+        <section className="panel__debt panel__bankruptcy" role="status" aria-labelledby="bankruptcy-summary-heading">
           <h2 id="bankruptcy-summary-heading">Bankruptcy: {game.bankruptcySummary.debtorName}</h2>
           <p><strong>Creditor:</strong> {game.bankruptcySummary.creditorName ?? 'Bank'}</p>
           {game.bankruptcySummary.creditorName ? (
