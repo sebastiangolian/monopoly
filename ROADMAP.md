@@ -24,7 +24,7 @@ Done:
 - Chance and Community Chest decks and effects ([#14](https://github.com/sebastiangolian/monopoly/issues/14)).
 - Income Tax and Luxury Tax are charged (full special-space coverage is Stage 2).
 
-**Next stage: [Stage 5 – Payments involving several players and bankruptcy outside your own turn (#20)](https://github.com/sebastiangolian/monopoly/issues/20).**
+**Next stage: [Stage 6 – Victory, final standings and new game (#21)](https://github.com/sebastiangolian/monopoly/issues/21).**
 
 Repository administration follow-up: `Automatically delete head branches` is still disabled, and seven feature branches associated with merged PRs remain. These settings/cleanup actions were identified during Stage 1 but could not be applied through the available GitHub operations; they do not affect the implemented game/domain changes.
 
@@ -38,7 +38,7 @@ Stages are small and ordered by dependency: each one builds on the previous one.
 | 2 | [Complete and test every special board space](https://github.com/sebastiangolian/monopoly/issues/17) | A | Done |
 | 3 | [Unaffordable payments and bankruptcy to the bank](https://github.com/sebastiangolian/monopoly/issues/18) | A | Done |
 | 4 | [Bankruptcy to another player](https://github.com/sebastiangolian/monopoly/issues/19) | A | Done |
-| 5 | [Payments involving several players and bankruptcy outside your own turn](https://github.com/sebastiangolian/monopoly/issues/20) | A | Planned |
+| 5 | [Payments involving several players and bankruptcy outside your own turn](https://github.com/sebastiangolian/monopoly/issues/20) | A | Done |
 | 6 | [Victory, final standings and new game](https://github.com/sebastiangolian/monopoly/issues/21) | A | Planned |
 | 7 | [Mortgage properties](https://github.com/sebastiangolian/monopoly/issues/22) | B | Planned |
 | 8 | [Unmortgage properties and transfer mortgaged properties](https://github.com/sebastiangolian/monopoly/issues/23) | B | Planned |
@@ -67,7 +67,7 @@ A game can be played to the end without houses, mortgages or auctions.
 2. **Special spaces.** Exhaustive, tested landing effects for GO, taxes, Just Visiting, Free Parking and Go To Jail.
 3. **Unaffordable payments and bankruptcy to the bank.** One payment pipeline, a blocking `debt` phase instead of recorded debts, elimination from turn order. Raising funds and bank auctions remain deferred.
 4. **Bankruptcy to another player.** Remaining cash, all properties and held Jail cards transfer to the creditor; ownership immediately affects rent, and the debtor is eliminated from turn order. The GamePanel summarizes the transfer. No scope changes from issue #19: mortgaged-property transfer rules remain deferred to Stage 8 (#23).
-5. **Several-player payments.** *Pay each player* and *collect from every player* when someone cannot pay; bankruptcy during another player's turn.
+5. **Several-player payments.** *Pay each player* and *collect from every player* use an ordered queue following turn order after the active player. A non-active debtor can pay or declare bankruptcy during another player's turn; the queue advances through subsequent debtors, removes bankrupt players' obligations, and resumes the interrupted turn with dice and doubles intact. When eliminations leave one survivor, the game enters the `gameOver` phase and exposes `winnerId` for Stage 6. The GamePanel identifies the current debtor, creditor, amount, next player to act and remaining payment queue. **Scope notes:** no Stage 5 acceptance criteria were dropped; the `gameOver`/winner state hook was introduced as the integration point required by this stage, while final standings and starting a new game remain in Stage 6.
 6. **Victory and new game.** Game-over phase, winner, final standings, new game and restart.
 
 ### Milestone B – Mortgages and buildings (Stages 7–14)
