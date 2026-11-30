@@ -309,8 +309,7 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
     case 'pay': {
       const fee = Math.min(player.cash, effect.amount)
       const unpaid = effect.amount - fee
-      const debt =
-        unpaid > 0 ? [...state.debt, { debtorId: player.id, creditorId: null, amount: unpaid }] : state.debt
+      const debt = unpaid > 0 ? { debtorId: player.id, creditorId: null, amount: unpaid } : state.debt
       const outcome =
         unpaid > 0
           ? `${player.name} owes $${effect.amount} but can pay only $${fee} ($${unpaid} unpaid).`
