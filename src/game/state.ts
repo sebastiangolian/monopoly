@@ -1,3 +1,19 @@
+export type DeckName = 'chance' | 'communityChest'
+
+/** Card ids (indexes into `CARDS[deck]`): `draw` is drawn from the front; used cards go to `discard`. */
+export type Deck = {
+  draw: readonly number[]
+  discard: readonly number[]
+}
+
+/** The most recently drawn card, kept for display until the next roll or turn. */
+export type CardDraw = {
+  deck: DeckName
+  text: string
+  /** What the card did to the player, e.g. "Collects $50." */
+  outcome: string
+}
+
 export type Player = {
   id: number
   name: string
@@ -9,12 +25,15 @@ export type Player = {
   inJail: boolean
   /** Failed doubles attempts made in the current Jail stay; reset on release. */
   jailAttempts: number
+  /** Held Get Out of Jail Free cards, each remembering the deck it returns to. */
+  jailFreeCards: readonly DeckName[]
 }
 
 /** Rent a player could not fully pay; kept so a later bankruptcy flow can resolve it. */
 export type Debt = {
   debtorId: number
-  creditorId: number
+  /** `null` = the bank. */
+  creditorId: number | null
   amount: number
 }
 
@@ -28,6 +47,8 @@ export type GameState = {
   /** Space index -> id of the owning player. Absent = unowned. */
   owners: Readonly<Record<number, number>>
   debts: readonly Debt[]
+  decks: Readonly<Record<DeckName, Deck>>
+  lastCard: CardDraw | null
   dice: readonly [number, number] | null
   /** Consecutive doubles rolled by the active player this turn. */
   doublesCount: number

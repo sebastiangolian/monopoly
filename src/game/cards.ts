@@ -1,0 +1,68 @@
+import type { DeckName } from './state'
+
+/** What a card does. Space names refer to `board/spaces.ts`. */
+export type CardEffect =
+  | { type: 'collect'; amount: number }
+  | { type: 'pay'; amount: number }
+  | { type: 'collectFromEach'; amount: number }
+  | { type: 'payEach'; amount: number }
+  /** Advance (clockwise) to a named space; passing or landing on GO pays the salary. */
+  | { type: 'moveTo'; space: string }
+  /** Advance to the nearest railroad (owner is paid twice the normal rent) or utility (10x dice). */
+  | { type: 'nearest'; kind: 'railroad' | 'utility' }
+  | { type: 'moveBack'; spaces: number }
+  | { type: 'goToJail' }
+  | { type: 'jailFree' }
+
+export type Card = { text: string; effect: CardEffect }
+
+/**
+ * Standard core cards. Property-repair cards are left out (houses and hotels are out of scope),
+ * so each deck has 15 cards. A card's id is its index in its deck's array.
+ */
+export const CARDS: Readonly<Record<DeckName, readonly Card[]>> = {
+  chance: [
+    { text: 'Advance to GO. Collect $200.', effect: { type: 'moveTo', space: 'GO' } },
+    { text: 'Advance to Illinois Avenue.', effect: { type: 'moveTo', space: 'Illinois Avenue' } },
+    { text: 'Advance to St. Charles Place.', effect: { type: 'moveTo', space: 'St. Charles Place' } },
+    { text: 'Advance to the nearest Utility.', effect: { type: 'nearest', kind: 'utility' } },
+    { text: 'Advance to the nearest Railroad. Pay the owner twice the rent.', effect: { type: 'nearest', kind: 'railroad' } },
+    { text: 'Advance to the nearest Railroad. Pay the owner twice the rent.', effect: { type: 'nearest', kind: 'railroad' } },
+    { text: 'Bank pays you a dividend of $50.', effect: { type: 'collect', amount: 50 } },
+    { text: 'Get Out of Jail Free.', effect: { type: 'jailFree' } },
+    { text: 'Go back 3 spaces.', effect: { type: 'moveBack', spaces: 3 } },
+    { text: 'Go to Jail. Do not pass GO, do not collect $200.', effect: { type: 'goToJail' } },
+    { text: 'Speeding fine. Pay $15.', effect: { type: 'pay', amount: 15 } },
+    { text: 'Take a trip to Reading Railroad.', effect: { type: 'moveTo', space: 'Reading Railroad' } },
+    { text: 'Take a walk on the Boardwalk.', effect: { type: 'moveTo', space: 'Boardwalk' } },
+    { text: 'You have been elected Chairman of the Board. Pay each player $50.', effect: { type: 'payEach', amount: 50 } },
+    { text: 'Your building loan matures. Collect $150.', effect: { type: 'collect', amount: 150 } },
+  ],
+  communityChest: [
+    { text: 'Advance to GO. Collect $200.', effect: { type: 'moveTo', space: 'GO' } },
+    { text: 'Bank error in your favour. Collect $200.', effect: { type: 'collect', amount: 200 } },
+    { text: "Doctor's fee. Pay $50.", effect: { type: 'pay', amount: 50 } },
+    { text: 'From sale of stock you get $50.', effect: { type: 'collect', amount: 50 } },
+    { text: 'Get Out of Jail Free.', effect: { type: 'jailFree' } },
+    { text: 'Go to Jail. Do not pass GO, do not collect $200.', effect: { type: 'goToJail' } },
+    { text: 'Holiday fund matures. Collect $100.', effect: { type: 'collect', amount: 100 } },
+    { text: 'Income tax refund. Collect $20.', effect: { type: 'collect', amount: 20 } },
+    { text: 'It is your birthday. Collect $10 from every player.', effect: { type: 'collectFromEach', amount: 10 } },
+    { text: 'Life insurance matures. Collect $100.', effect: { type: 'collect', amount: 100 } },
+    { text: 'Hospital fees. Pay $100.', effect: { type: 'pay', amount: 100 } },
+    { text: 'School fees. Pay $50.', effect: { type: 'pay', amount: 50 } },
+    { text: 'Receive $25 consultancy fee.', effect: { type: 'collect', amount: 25 } },
+    { text: 'You have won second prize in a beauty contest. Collect $10.', effect: { type: 'collect', amount: 10 } },
+    { text: 'You inherit $100.', effect: { type: 'collect', amount: 100 } },
+  ],
+}
+
+/** Fisher–Yates shuffle driven by an injectable random source (`() => [0, 1)`). */
+export function shuffled<T>(items: readonly T[], random: () => number = Math.random): T[] {
+  const result = [...items]
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[result[i], result[j]] = [result[j], result[i]]
+  }
+  return result
+}

@@ -1,7 +1,8 @@
 import { SPACES } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import { BASE_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
-import type { GameState, Player } from './state'
+import { CARDS, shuffled, type Card } from './cards'
+import type { DeckName, GameState, Player } from './state'
 
 export const STARTING_CASH = 1500
 export const GO_SALARY = 200
@@ -21,7 +22,13 @@ export function isPurchasable(space: BoardSpace): space is Purchasable {
   return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
 }
 
-export function createGame(names: readonly string[]): GameState {
+const DECK_LABELS: Record<DeckName, string> = { chance: 'Chance', communityChest: 'Community Chest' }
+
+/** Reorders card ids when a game starts; inject a seeded/identity function for deterministic decks. */
+export type Shuffle = <T>(items: readonly T[]) => T[]
+
+export function createGame(names: readonly string[], options: { shuffle?: Shuffle } = {}): GameState {
+  const shuffle: Shuffle = options.shuffle ?? shuffled
   if (names.length < MIN_PLAYERS || names.length > MAX_PLAYERS) {
     throw new RangeError(`A game needs ${MIN_PLAYERS}–${MAX_PLAYERS} players.`)
   }
@@ -33,6 +40,7 @@ export function createGame(names: readonly string[]): GameState {
     color: PLAYER_COLORS[id],
     inJail: false,
     jailAttempts: 0,
+    jailFreeCards: [],
   }))
   return {
     players,
@@ -40,6 +48,11 @@ export function createGame(names: readonly string[]): GameState {
     phase: 'roll',
     owners: {},
     debts: [],
+    decks: {
+      chance: { draw: shuffle(CARDS.chance.map((_, i) => i)), discard: [] },
+      communityChest: { draw: shuffle(CARDS.communityChest.map((_, i) => i)), discard: [] },
+    },
+    lastCard: null,
     dice: null,
     doublesCount: 0,
     message: `${players[0].name} to roll.`,
@@ -139,10 +152,11 @@ function moveActivePlayer(
   const raw = player.position + total
   const position = raw % SPACES.length
   const salary = raw >= SPACES.length ? GO_SALARY : 0
-  let next: GameState = {
+  const next: GameState = {
     ...state,
     dice,
     doublesCount,
+    lastCard: null,
     players: updatePlayer(state, player.id, {
       position,
       cash: player.cash + salary,
@@ -151,21 +165,188 @@ function moveActivePlayer(
     }),
     phase: 'endTurn',
   }
+  return landOn(next, `${player.name} rolled ${total} and landed on ${SPACES[position].name}.`)
+}
+
+/** How rent is worked out when a card sends the player to a railroad or utility. */
+type RentRule = 'normal' | 'doubleRailroad' | 'tenTimesDice'
+
+/**
+ * Shared landing logic for dice and card movement: the active player is already on their new
+ * space (salary already paid). Resolves Go To Jail, card draws, rent, or opens a buy decision.
+ */
+function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): GameState {
+  const player = state.players[state.current]
+  const position = player.position
   const space = SPACES[position]
-  const landed = `${player.name} rolled ${total} and landed on ${space.name}.`
-  const ownerId = next.owners[position]
+  const ownerId = state.owners[position]
+  const diceTotal = state.dice ? state.dice[0] + state.dice[1] : 0
 
   if (position === GO_TO_JAIL_POSITION) {
-    return { ...sendToJail(next, player.id), message: `${landed} ${player.name} goes to Jail.` }
+    return { ...sendToJail(state, player.id), message: `${landed} ${player.name} goes to Jail.` }
+  }
+  if (space.type === 'card') {
+    return drawCard(state, space.deck, landed)
+  }
+  if (space.type === 'tax') {
+    const fee = Math.min(player.cash, space.amount)
+    const unpaid = space.amount - fee
+    const debts =
+      unpaid > 0 ? [...state.debts, { debtorId: player.id, creditorId: null, amount: unpaid }] : state.debts
+    const outcome =
+      unpaid > 0
+        ? `${player.name} owes ${space.amount} tax but can pay only ${fee} (${unpaid} unpaid).`
+        : `${player.name} pays ${space.amount} tax.`
+    return settle({
+      ...state,
+      debts,
+      players: updatePlayer(state, player.id, { cash: player.cash - fee }),
+      message: `${landed} ${outcome}`,
+    })
   }
   if (isPurchasable(space) && ownerId === undefined) {
-    return { ...next, phase: 'decision', message: `${landed} Buy it for $${space.price}?` }
+    return { ...state, phase: 'decision', message: `${landed} Buy it for $${space.price}?` }
   }
   if (isPurchasable(space) && ownerId !== player.id) {
-    next = payRent(next, player.id, ownerId, calculateRent(position, next.owners, total))
-    return settle({ ...next, message: `${landed} ${next.message}` })
+    let rent = calculateRent(position, state.owners, diceTotal)
+    if (rule === 'doubleRailroad') rent *= 2
+    if (rule === 'tenTimesDice') rent = diceTotal * 10
+    const paid = payRent(state, player.id, ownerId, rent)
+    return settle({ ...paid, message: `${landed} ${paid.message}` })
   }
-  return settle({ ...next, message: landed })
+  return settle({ ...state, message: landed })
+}
+
+/** Draws the top card of `deckName` for the active player and applies it. */
+function drawCard(state: GameState, deckName: DeckName, landed: string): GameState {
+  let { draw, discard } = state.decks[deckName]
+  if (draw.length === 0) {
+    // Reshuffle used cards before recycling them. Held Jail cards are in neither pile.
+    draw = shuffled(discard)
+    discard = []
+  }
+  if (draw.length === 0) {
+    return settle({ ...state, message: `${landed} The ${DECK_LABELS[deckName]} deck is empty.` })
+  }
+  const [id, ...rest] = draw
+  const card = CARDS[deckName][id]
+  const keep = card.effect.type === 'jailFree'
+  const withDeck: GameState = {
+    ...state,
+    decks: {
+      ...state.decks,
+      [deckName]: { draw: rest, discard: keep ? discard : [...discard, id] },
+    },
+  }
+  return applyCard(withDeck, deckName, card, `${landed} Drew ${DECK_LABELS[deckName]}: "${card.text}"`)
+}
+
+function applyCard(state: GameState, deck: DeckName, card: Card, intro: string): GameState {
+  const player = state.players[state.current]
+  const effect = card.effect
+  const finish = (next: GameState, outcome: string): GameState => ({
+    ...next,
+    lastCard: { deck, text: card.text, outcome },
+    message: `${intro} ${outcome}`,
+  })
+  /** Moves the player to `target`, paying GO salary when `forward` and the move wraps past GO. */
+  const moveTo = (target: number, forward: boolean, rule: RentRule): GameState => {
+    const salary = forward && target < player.position ? GO_SALARY : 0
+    const outcome = `${player.name} moves to ${SPACES[target].name}${salary ? ` and collects $${salary} for passing GO` : ''}.`
+    const moved: GameState = {
+      ...state,
+      players: updatePlayer(state, player.id, { position: target, cash: player.cash + salary }),
+      phase: 'endTurn',
+      lastCard: { deck, text: card.text, outcome },
+    }
+    return landOn(moved, `${intro} ${outcome}`, rule)
+  }
+
+  switch (effect.type) {
+    case 'collect':
+      return settle(
+        finish(
+          { ...state, players: updatePlayer(state, player.id, { cash: player.cash + effect.amount }) },
+          `${player.name} collects $${effect.amount}.`,
+        ),
+      )
+    case 'pay': {
+      const fee = Math.min(player.cash, effect.amount)
+      const unpaid = effect.amount - fee
+      const debts =
+        unpaid > 0 ? [...state.debts, { debtorId: player.id, creditorId: null, amount: unpaid }] : state.debts
+      const outcome =
+        unpaid > 0
+          ? `${player.name} owes $${effect.amount} but can pay only $${fee} ($${unpaid} unpaid).`
+          : `${player.name} pays $${effect.amount}.`
+      return settle(finish({ ...state, debts, players: updatePlayer(state, player.id, { cash: player.cash - fee }) }, outcome))
+    }
+    case 'collectFromEach':
+    case 'payEach': {
+      const collecting = effect.type === 'collectFromEach'
+      let next = state
+      for (const other of state.players.filter((p) => p.id !== player.id)) {
+        next = collecting
+          ? payRent(next, other.id, player.id, effect.amount)
+          : payRent(next, player.id, other.id, effect.amount)
+      }
+      const outcome = collecting
+        ? `${player.name} collects $${effect.amount} from each other player.`
+        : `${player.name} pays $${effect.amount} to each other player.`
+      return settle(finish(next, outcome))
+    }
+    case 'moveTo':
+      return moveTo(SPACES.findIndex((s) => s.name === effect.space), true, 'normal')
+    case 'nearest':
+      return moveTo(
+        nearestSpace(player.position, effect.kind),
+        true,
+        effect.kind === 'railroad' ? 'doubleRailroad' : 'tenTimesDice',
+      )
+    case 'moveBack':
+      return moveTo((player.position - effect.spaces + SPACES.length) % SPACES.length, false, 'normal')
+    case 'goToJail':
+      return finish({ ...sendToJail(state, player.id), phase: 'endTurn' }, `${player.name} goes directly to Jail.`)
+    case 'jailFree':
+      return settle(
+        finish(
+          { ...state, players: updatePlayer(state, player.id, { jailFreeCards: [...player.jailFreeCards, deck] }) },
+          `${player.name} keeps the card.`,
+        ),
+      )
+  }
+}
+
+/** Index of the next railroad/utility strictly ahead of `from` (wrapping around the board). */
+function nearestSpace(from: number, kind: 'railroad' | 'utility'): number {
+  for (let step = 1; step <= SPACES.length; step++) {
+    const index = (from + step) % SPACES.length
+    if (SPACES[index].type === kind) return index
+  }
+  throw new Error(`No ${kind} on the board.`)
+}
+
+/** True when the jailed active player holds a Get Out of Jail Free card. */
+export function canUseJailCard(state: GameState): boolean {
+  return state.phase === 'jail' && state.players[state.current].jailFreeCards.length > 0
+}
+
+/** Use a held Get Out of Jail Free card: the player is released and the card returns to its deck. */
+export function useJailCard(state: GameState): GameState {
+  if (!canUseJailCard(state)) return state
+  const player = state.players[state.current]
+  const [deckName, ...held] = player.jailFreeCards
+  const jailFreeId = CARDS[deckName].findIndex((c) => c.effect.type === 'jailFree')
+  const deck = state.decks[deckName]
+  return {
+    ...state,
+    players: updatePlayer(state, player.id, { inJail: false, jailAttempts: 0, jailFreeCards: held }),
+    decks: { ...state.decks, [deckName]: { ...deck, discard: [...deck.discard, jailFreeId] } },
+    phase: 'roll',
+    dice: null,
+    doublesCount: 0,
+    message: `${player.name} uses a Get Out of Jail Free card and is released. Roll to move.`,
+  }
 }
 
 /** Bail is affordable only with enough cash; bankruptcy is out of scope. */
@@ -290,6 +471,7 @@ export function endTurn(state: GameState): GameState {
     current,
     phase: next.inJail ? 'jail' : 'roll',
     dice: null,
+    lastCard: null,
     doublesCount: 0,
     message: next.inJail
       ? `${next.name} is in Jail: pay $${JAIL_BAIL} bail or try to roll doubles.`
