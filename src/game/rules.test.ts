@@ -177,7 +177,9 @@ describe('debt resolution', () => {
   })
 
   it('releases and moves a player after an unaffordable forced bail is paid', () => {
-    const indebted = rollForDoubles(jailed({}, { cash: 20, jailAttempts: 2 }), [1, 2])
+    const base = setup()
+    const jailState = { ...base, current: 1, phase: 'jail' as const, players: base.players.map((p) => p.id === 1 ? { ...p, position: JAIL_POSITION, inJail: true, jailAttempts: 2, cash: 20 } : p) }
+    const indebted = rollForDoubles(jailState, [1, 2])
     const funded = { ...indebted, players: indebted.players.map((p) => p.id === 1 ? { ...p, cash: 30 } : p) }
     const paid = payDebt(funded)
     expect(paid.debt).toBeNull()
