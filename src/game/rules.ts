@@ -188,6 +188,22 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
   if (space.type === 'card') {
     return drawCard(state, space.deck, landed)
   }
+  if (space.type === 'tax') {
+    const fee = Math.min(player.cash, space.amount)
+    const unpaid = space.amount - fee
+    const debts =
+      unpaid > 0 ? [...state.debts, { debtorId: player.id, creditorId: null, amount: unpaid }] : state.debts
+    const outcome =
+      unpaid > 0
+        ? `${player.name} owes ${space.amount} tax but can pay only ${fee} (${unpaid} unpaid).`
+        : `${player.name} pays ${space.amount} tax.`
+    return settle({
+      ...state,
+      debts,
+      players: updatePlayer(state, player.id, { cash: player.cash - fee }),
+      message: `${landed} ${outcome}`,
+    })
+  }
   if (isPurchasable(space) && ownerId === undefined) {
     return { ...state, phase: 'decision', message: `${landed} Buy it for $${space.price}?` }
   }
