@@ -61,17 +61,26 @@ describe('drawing from card spaces', () => {
     expect(s.decks.chance.draw).toHaveLength(CARDS.chance.length)
     expect(s.lastCard?.deck).toBe('communityChest')
   })
-  it('cycles used cards back into the draw pile in order', () => {
-    let s = setup('chance', ['Bank pays you a dividend', 'Speeding fine'], 7)
-    s = rollAndMove({ ...s, players: s.players.map((p) => (p.id === 0 ? { ...p, position: 0 } : p)) }, [3, 4])
-    expect(s.decks.chance.draw).toHaveLength(1)
-    const emptied = { ...s, decks: { ...s.decks, chance: { draw: [], discard: [4, 6] } }, phase: 'roll' as const }
-    const again = rollAndMove(
-      { ...emptied, players: emptied.players.map((p) => (p.id === 0 ? { ...p, position: 0 } : p)) },
-      [3, 4],
-    )
-    expect(again.lastCard?.text).toBe(CARDS.chance[4].text)
-    expect(again.decks.chance.draw).toEqual([6])
+  it.each([
+    ['chance', 0, [3, 4]],
+    ['communityChest', 30, [1, 2]],
+  ] as const)('reshuffles the %s discard pile when its draw pile is empty', (deck, position, roll) => {
+    const discarded = [4, 6]
+    const emptied = {
+      ...setup(deck, [], position),
+      decks: {
+        ...createGame(['Ann', 'Bob']).decks,
+        [deck]: { draw: [], discard: discarded },
+      },
+    }
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    const again = rollAndMove(emptied, roll)
+    vi.restoreAllMocks()
+
+    // Fisher–Yates with a zero-valued random source reverses this two-card pile.
+    expect(again.lastCard?.text).toBe(CARDS[deck][6].text)
+    expect(again.decks[deck].draw).toEqual([4])
+    expect(again.decks[deck].discard).toEqual([6])
   })
 })
 
