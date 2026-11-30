@@ -54,6 +54,7 @@ export function createGame(
     : shuffledWithSeed(cardIds.communityChest, chance.seed)
   return {
     players,
+    bankruptcySummary: null,
     current: 0,
     phase: 'roll',
     owners: {},
@@ -609,13 +610,21 @@ export function declareBankruptcy(state: GameState): GameState {
       : player)
   }
 
+  const transferredPropertyNames = transferredProperties.map((index) => SPACES[index].name)
   const assetSummary = creditor
-    ? `${creditor.name} receives ${debtor.cash}, ${transferredProperties.length} properties and ${debtor.jailFreeCards.length} Get Out of Jail Free card(s).`
+    ? `${creditor.name} receives ${debtor.cash}, ${transferredPropertyNames.length} properties (${transferredPropertyNames.join(', ') || 'none'}) and ${debtor.jailFreeCards.length} Get Out of Jail Free card(s).`
     : 'Their properties are now unowned and Jail cards return to their decks.'
 
   return {
     ...state,
     players,
+    bankruptcySummary: {
+      debtorName: debtor.name,
+      creditorName: creditor?.name ?? null,
+      cash: creditor ? debtor.cash : 0,
+      properties: creditor ? transferredPropertyNames : [],
+      jailFreeCards: creditor ? [...debtor.jailFreeCards] : [],
+    },
     owners,
     decks,
     debt: null,
