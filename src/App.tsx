@@ -8,10 +8,12 @@ import {
   buy,
   canBuy,
   canPayBail,
+  canPayDebt,
   canUseJailCard,
   createGame,
   endTurn,
   pass,
+  payDebt,
   payBail,
   rollAndMove,
   rollForDoubles,
@@ -49,9 +51,11 @@ export default function App() {
             spaceName={space.name}
             canBuy={canBuy(game)}
             canPayBail={canPayBail(game)}
+            canPayDebt={canPayDebt(game)}
             canUseJailCard={canUseJailCard(game)}
             onRoll={() => update((g) => rollAndMove(g, [die(), die()]))}
             onPayBail={() => update(payBail)}
+            onPayDebt={() => update(payDebt)}
             onUseJailCard={() => update(useJailCard)}
             onRollForDoubles={() => update((g) => rollForDoubles(g, [die(), die()]))}
             onBuy={() => update(buy)}
