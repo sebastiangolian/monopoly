@@ -11,7 +11,6 @@ export const MAX_PLAYERS = 4
 export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835'] as const
 /** Board index of the Jail / Just Visiting corner. */
 export const JAIL_POSITION = SPACES.findIndex((s) => s.type === 'corner' && s.kind === 'jail')
-const GO_TO_JAIL_POSITION = SPACES.findIndex((s) => s.type === 'corner' && s.kind === 'goToJail')
 const JAIL_AFTER_DOUBLES = 3
 export const JAIL_BAIL = 50
 export const MAX_JAIL_ATTEMPTS = 3
