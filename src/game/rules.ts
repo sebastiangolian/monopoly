@@ -329,6 +329,7 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
               break
             }
           }
+          if (!next.debt) next = { ...next, pendingPayments: [] }
         }
       }
       const outcome = `${player.name} pays ${effect.amount} to each other player.`
