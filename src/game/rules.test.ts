@@ -109,7 +109,7 @@ describe('all board spaces', () => {
       expect(state.players[0].inJail).toBe(
         space.type === 'corner' && space.kind === 'goToJail',
       )
-      expect(state.debts).toEqual([])
+      expect(state.debt).toBeNull()
       expect(state.phase).toBe('endTurn')
     },
   )
@@ -135,7 +135,7 @@ describe('paying rent', () => {
     const s = rollAndMove(setup({}, {}, start), dice)
     expect(s.players[0].position).toBe(idx(_name))
     expect(s.players[0].cash).toBe(1500 - amount)
-    expect(s.debts).toEqual([])
+    expect(s.debt).toBeNull()
     expect(s.phase).toBe('endTurn')
   })
 
@@ -143,7 +143,7 @@ describe('paying rent', () => {
     const base = setup({}, {}, 1)
     const s = rollAndMove({ ...base, players: [{ ...base.players[0], cash: 50 }, base.players[1]] }, [1, 2])
     expect(s.players[0].cash).toBe(0)
-    expect(s.debts).toEqual([{ debtorId: 0, creditorId: null, amount: 150 }])
+    expect(s.debt).toEqual({ debtorId: 0, creditorId: null, amount: 150 })
   })
 
   it('transfers partial payments and records the remaining debt without rent wording', () => {
@@ -154,7 +154,7 @@ describe('paying rent', () => {
     }
     const transferred = transferMoney(state, 0, 1, 10)
     expect(transferred.players.map((player) => player.cash)).toEqual([0, 1503])
-    expect(transferred.debts).toEqual([{ debtorId: 0, creditorId: 1, amount: 7 }])
+    expect(transferred.debt).toEqual({ debtorId: 0, creditorId: 1, amount: 7 })
     expect(transferred.message).toBe('Ann owes Bob $10 but could pay only $3 ($7 unpaid).')
   })
   it('records unpaid rent instead of going negative', () => {
@@ -162,7 +162,7 @@ describe('paying rent', () => {
     const s = rollAndMove({ ...base, players: [{ ...base.players[0], cash: 1 }, base.players[1]] }, [2, 1])
     expect(s.players[0].cash).toBe(0)
     expect(s.players[1].cash).toBe(1501)
-    expect(s.debts).toEqual([{ debtorId: 0, creditorId: 1, amount: 3 }])
+    expect(s.debt).toEqual({ debtorId: 0, creditorId: 1, amount: 3 })
   })
 })
 
@@ -234,7 +234,7 @@ describe('doubles and Jail', () => {
     const s = rollAndMove(setup(), [2, 2]) // GO -> Income Tax
     expect(s.players[0].position).toBe(idx('Income Tax'))
     expect(s.players[0].cash).toBe(1500 - INCOME_TAX_AMOUNT)
-    expect(s.debts).toEqual([])
+    expect(s.debt).toBeNull()
     expect(s.doublesCount).toBe(1)
     expect(s.current).toBe(0)
     expect(s.phase).toBe('roll')
