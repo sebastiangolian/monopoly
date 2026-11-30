@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SPACES } from '../board/spaces'
+import { INCOME_TAX_AMOUNT, LUXURY_TAX_AMOUNT, SPACES } from '../board/spaces'
 import {
   JAIL_BAIL,
   JAIL_POSITION,
@@ -99,9 +99,13 @@ describe('paying rent', () => {
     expect(s.players[0].cash).toBe(1500)
     expect(s.phase).toBe('endTurn')
   })
-  it('charges tax when dice land on a tax space', () => {
-    const s = rollAndMove(setup({}, {}, 1), [1, 2]) // Income Tax
-    expect(s.players[0].cash).toBe(1300)
+  it.each([
+    ['Income Tax', 1, [1, 2], INCOME_TAX_AMOUNT],
+    ['Luxury Tax', 36, [1, 1], LUXURY_TAX_AMOUNT],
+  ] as const)('charges the correct amount on %s', (_name, start, dice, amount) => {
+    const s = rollAndMove(setup({}, {}, start), dice)
+    expect(s.players[0].position).toBe(idx(_name))
+    expect(s.players[0].cash).toBe(1500 - amount)
     expect(s.debts).toEqual([])
     expect(s.phase).toBe('endTurn')
   })
@@ -231,6 +235,20 @@ describe('doubles and Jail', () => {
     expect(s.players[0].inJail).toBe(true)
     expect(s.players[0].cash).toBe(1500)
     expect(s.phase).toBe('endTurn')
+  })
+  it('treats Just Visiting as an ordinary corner with no cash or jail effect', () => {
+    const s = rollAndMove(setup({}, {}, 8), [1, 1])
+    expect(s.players[0].position).toBe(JAIL_POSITION)
+    expect(s.players[0].inJail).toBe(false)
+    expect(s.players[0].cash).toBe(1500)
+    expect(s.phase).toBe('roll')
+  })
+  it('treats Free Parking as a no-op and awards no jackpot', () => {
+    const s = rollAndMove(setup({}, {}, 18), [1, 1])
+    expect(s.players[0].position).toBe(idx('Free Parking'))
+    expect(s.players[0].cash).toBe(1500)
+    expect(s.players[0].inJail).toBe(false)
+    expect(s.phase).toBe('roll')
   })
   it('awards exactly $200 when landing on GO', () => {
     const s = rollAndMove(setup({}, {}, 36), [1, 3])
