@@ -250,7 +250,8 @@ describe('bankruptcy to the bank', () => {
       CARDS.communityChest.findIndex((card) => card.effect.type === 'jailFree'),
     )
     expect(bankrupt.debt).toBeNull()
-    expect(bankrupt.phase).toBe('endTurn')
+    expect(bankrupt.phase).toBe('gameOver')
+    expect(bankrupt.winnerId).toBe(1)
     expect(bankrupt.message).toContain('Ann is bankrupt')
   })
 
@@ -285,7 +286,8 @@ describe('bankruptcy to the bank', () => {
     })
     expect(bankrupt.debt).toBeNull()
     expect(bankrupt.pendingPayments).toEqual([])
-    expect(bankrupt.phase).toBe('endTurn')
+    expect(bankrupt.phase).toBe('gameOver')
+    expect(bankrupt.winnerId).toBe(1)
     expect(bankrupt.message).toContain('Ann is bankrupt to Bob')
   })
 
@@ -367,7 +369,8 @@ describe('bankruptcy to the bank', () => {
     }
     const next = endTurn(state)
     expect(next.current).toBe(0)
-    expect(next.phase).toBe('endTurn')
+    expect(next.phase).toBe('gameOver')
+    expect(next.winnerId).toBe(0)
     expect(next.message).toContain('Ann wins')
   })
 })
