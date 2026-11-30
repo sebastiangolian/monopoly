@@ -149,7 +149,8 @@ describe('money cards', () => {
     const base = setup('chance', ['Speeding fine'], 0)
     const s = rollAndMove({ ...base, players: [{ ...base.players[0], cash: 5 }, base.players[1]] }, [3, 4])
     expect(s.players[0].cash).toBe(0)
-    expect(s.debts).toEqual([{ debtorId: 0, creditorId: null, amount: 10 }])
+    expect(s.debt).toEqual({ debtorId: 0, creditorId: null, amount: 10 })
+    expect(s.phase).toBe('debt')
     expect(s.lastCard?.outcome).toBe('Ann owes $15 but can pay only $5 ($10 unpaid).')
     expect(s.message).not.toContain('rent')
   })
@@ -164,12 +165,9 @@ describe('money cards', () => {
         p.id === 0 ? { ...p, position: 30 } : p.id === 1 ? { ...p, cash: 3 } : p.id === 2 ? { ...p, cash: 7 } : p,
       ),
     }, 3)
-    expect(short.players.map((p) => p.cash)).toEqual([1510, 0, 0])
-    expect(short.debts).toEqual([
-      { debtorId: 1, creditorId: 0, amount: 7 },
-      { debtorId: 2, creditorId: 0, amount: 3 },
-    ])
-    expect(short.lastCard?.outcome).toBe('Ann collects $10 from each other player. Bob could not pay $7 to Ann. Cat could not pay $3 to Ann.')
+    expect(short.players.map((p) => p.cash)).toEqual([1503, 0, 7])
+    expect(short.debt).toEqual({ debtorId: 1, creditorId: 0, amount: 7 })
+    expect(short.lastCard?.outcome).toBe('Ann collects $10 from each other player. Bob could not pay $7 to Ann.')
   })
   it('pays every other player (chairman)', () => {
     const s = chanceFrom('You have been elected Chairman', 0, [3, 4], {}, 3)
@@ -181,11 +179,8 @@ describe('money cards', () => {
       players: createGame(['Ann', 'Bob', 'Cat']).players.map((p) => p.id === 0 ? { ...p, cash: 20 } : p),
     }, 3)
     expect(short.players.map((p) => p.cash)).toEqual([0, 1520, 1500])
-    expect(short.debts).toEqual([
-      { debtorId: 0, creditorId: 1, amount: 30 },
-      { debtorId: 0, creditorId: 2, amount: 50 },
-    ])
-    expect(short.lastCard?.outcome).toBe('Ann pays $50 to each other player. Ann could not pay $30 to Bob. Ann could not pay $50 to Cat.')
+    expect(short.debt).toEqual({ debtorId: 0, creditorId: 1, amount: 30 })
+    expect(short.lastCard?.outcome).toBe('Ann pays $50 to each other player. Ann could not pay $30 to Bob.')
   })
 })
 
@@ -254,7 +249,7 @@ describe('movement cards', () => {
     const s = chanceFrom('Go back 3', 0, [3, 4]) // Chance 7 -> Income Tax 4
     expect(s.players[0].position).toBe(idx('Income Tax'))
     expect(s.players[0].cash).toBe(1300)
-    expect(s.debts).toEqual([])
+    expect(s.debt).toBeNull()
     expect(s.phase).toBe('endTurn')
   })
 

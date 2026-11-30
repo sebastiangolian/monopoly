@@ -25,11 +25,24 @@ export type Player = {
   inJail: boolean
   /** Failed doubles attempts made in the current Jail stay; reset on release. */
   jailAttempts: number
+  /** A player who has declared bankruptcy is permanently out of the game. */
+  bankrupt: boolean
   /** Held Get Out of Jail Free cards, each remembering the deck it returns to. */
   jailFreeCards: readonly DeckName[]
 }
 
-/** Rent a player could not fully pay; kept so a later bankruptcy flow can resolve it. */
+/** A single outstanding obligation that must be paid or resolved through bankruptcy. */
+export type PaymentInstruction = {
+  debtorId: number
+  creditorId: number
+  amount: number
+}
+
+export type DebtContinuation = {
+  type: 'jailBail'
+  dice: readonly [number, number]
+}
+
 export type Debt = {
   debtorId: number
   /** `null` = the bank. */
@@ -37,8 +50,8 @@ export type Debt = {
   amount: number
 }
 
-/** `jail`: the active player starts their turn in Jail and must choose bail or a doubles attempt. */
-export type Phase = 'jail' | 'roll' | 'decision' | 'endTurn'
+/** `debt` blocks play until the outstanding obligation is resolved. */
+export type Phase = 'debt' | 'jail' | 'roll' | 'decision' | 'endTurn'
 
 export type GameState = {
   players: readonly Player[]
@@ -46,7 +59,14 @@ export type GameState = {
   phase: Phase
   /** Space index -> id of the owning player. Absent = unowned. */
   owners: Readonly<Record<number, number>>
-  debts: readonly Debt[]
+  /** The single outstanding obligation that currently blocks the game, if any. */
+  debt: Debt | null
+  /** Phase to resume after the outstanding debt and queued payments are resolved. */
+  debtResumePhase: Exclude<Phase, 'debt'> | null
+  /** Remaining payments from a multi-player card effect, processed one at a time. */
+  pendingPayments: readonly PaymentInstruction[]
+  /** Deferred action that must run after the debt is paid. */
+  debtContinuation: DebtContinuation | null
   decks: Readonly<Record<DeckName, Deck>>
   /** Seed state for deterministic future deck shuffles. */
   randomState: number

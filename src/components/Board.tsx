@@ -40,7 +40,7 @@ export default function Board({ children, players = [], activePlayerId }: BoardP
             space={space}
             side={side}
             style={{ gridRow: row, gridColumn: col }}
-            tokens={players.filter((p) => p.position === index)}
+            tokens={players.filter((p) => !p.bankrupt && p.position === index)}
             activePlayerId={activePlayerId}
           />
         )

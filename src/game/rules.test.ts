@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { INCOME_TAX_AMOUNT, LUXURY_TAX_AMOUNT, SPACES } from '../board/spaces'
+import { CARDS } from './cards'
 import {
   JAIL_BAIL,
   JAIL_POSITION,
   buy,
   calculateRent,
+  chargePayment,
   canBuy,
   canPayBail,
+  canPayDebt,
   createGame,
+  declareBankruptcy,
   endTurn,
   pass,
   payBail,
+  payDebt,
   rollAndMove,
   rollForDoubles,
   transferMoney,
@@ -109,10 +114,183 @@ describe('all board spaces', () => {
       expect(state.players[0].inJail).toBe(
         space.type === 'corner' && space.kind === 'goToJail',
       )
-      expect(state.debts).toEqual([])
+      expect(state.debt).toBeNull()
       expect(state.phase).toBe('endTurn')
     },
   )
+})
+
+describe('shared payment handling', () => {
+  it('pays a player creditor and records only the unpaid remainder', () => {
+    const base = setup({}, {
+      players: createGame(['Ann', 'Bob']).players.map((p) => p.id === 0 ? { ...p, cash: 12 } : p),
+    })
+    const s = chargePayment(base, 0, 1, 20, 'rent')
+    expect(s.players.map((p) => p.cash)).toEqual([0, 1512])
+    expect(s.debt).toEqual({ debtorId: 0, creditorId: 1, amount: 8 })
+    expect(s.phase).toBe('debt')
+  })
+
+  it('does not allow another charge while a debt is outstanding', () => {
+    const base = setup()
+    const debt = chargePayment({ ...base, players: base.players.map((p) => p.id === 0 ? { ...p, cash: 5 } : p) }, 0, null, 10)
+    expect(chargePayment(debt, 0, null, 5)).toBe(debt)
+    expect(debt.players[0].cash).toBe(0)
+    expect(debt.players[0].cash).toBeGreaterThanOrEqual(0)
+  })
+})
+
+describe('debt resolution', () => {
+  it('requires the debtor to have enough cash and resumes the saved turn phase', () => {
+    const base = setup({}, {}, 1)
+    const indebted = rollAndMove({
+      ...base,
+      players: base.players.map((p) => p.id === 0 ? { ...p, cash: 50 } : p),
+    }, [1, 2])
+    expect(indebted.phase).toBe('debt')
+    expect(indebted.debtResumePhase).toBe('endTurn')
+    expect(canPayDebt(indebted)).toBe(false)
+    expect(payDebt(indebted)).toBe(indebted)
+    expect(rollAndMove(indebted, [1, 1])).toBe(indebted)
+    expect(endTurn(indebted)).toBe(indebted)
+    const funded = {
+      ...indebted,
+      players: indebted.players.map((p) => p.id === 0 ? { ...p, cash: 150 } : p),
+    }
+    expect(canPayDebt(funded)).toBe(true)
+    const paid = payDebt(funded)
+    expect(paid.debt).toBeNull()
+    expect(paid.players[0].cash).toBe(0)
+    expect(paid.phase).toBe('endTurn')
+    expect(endTurn(paid).current).toBe(1)
+  })
+
+  it('resumes the doubles re-roll after a rent debt is paid', () => {
+    const base = setup({ 3: 1 }, {}, 1)
+    const indebted = rollAndMove({
+      ...base,
+      players: base.players.map((p) => p.id === 0 ? { ...p, cash: 1 } : p),
+    }, [1, 1])
+    expect(indebted.debt).toEqual({ debtorId: 0, creditorId: 1, amount: 3 })
+    expect(indebted.debtResumePhase).toBe('roll')
+    const funded = { ...indebted, players: indebted.players.map((p) => p.id === 0 ? { ...p, cash: 3 } : p) }
+    const paid = payDebt(funded)
+    expect(paid.phase).toBe('roll')
+    expect(paid.current).toBe(0)
+    expect(paid.debt).toBeNull()
+  })
+
+  it('releases and moves a player after an unaffordable forced bail is paid', () => {
+    const base = setup()
+    const jailState = {
+      ...base,
+      current: 1,
+      phase: 'jail' as const,
+      players: base.players.map((p) =>
+        p.id === 1 ? { ...p, position: JAIL_POSITION, inJail: true, jailAttempts: 2, cash: 20 } : p,
+      ),
+    }
+    const indebted = rollForDoubles(jailState, [1, 2])
+    const funded = { ...indebted, players: indebted.players.map((p) => p.id === 1 ? { ...p, cash: 30 } : p) }
+    const paid = payDebt(funded)
+    expect(paid.debt).toBeNull()
+    expect(paid.players[1].inJail).toBe(false)
+    expect(paid.players[1].jailAttempts).toBe(0)
+    expect(paid.players[1].position).toBe(JAIL_POSITION + 3)
+    expect(paid.phase).toBe('decision')
+  })
+
+  it('processes queued payments before resuming the interrupted phase', () => {
+    const base = setup()
+    const indebted = chargePayment(
+      { ...base, players: base.players.map((p) => p.id === 0 ? { ...p, cash: 0 } : p) },
+      0,
+      null,
+      10,
+    )
+    const queued = {
+      ...indebted,
+      debtResumePhase: 'endTurn' as const,
+      pendingPayments: [{ debtorId: 1, creditorId: 0, amount: 25 }],
+      players: indebted.players.map((p) => p.id === 0 ? { ...p, cash: 10 } : p),
+    }
+    const paid = payDebt(queued)
+    expect(paid.debt).toBeNull()
+    expect(paid.players.map((p) => p.cash)).toEqual([25, 1475])
+    expect(paid.phase).toBe('endTurn')
+    expect(paid.pendingPayments).toEqual([])
+  })
+})
+
+describe('bankruptcy to the bank', () => {
+  it('releases properties, returns held Jail cards, and removes the player from play', () => {
+    const base = setup({ 1: 0, 3: 0, 5: 1, 12: 0 })
+    const indebted = chargePayment({
+      ...base,
+      players: base.players.map((player) =>
+        player.id === 0 ? { ...player, cash: 0, jailFreeCards: ['chance', 'communityChest'] } : player,
+      ),
+    }, 0, null, 100)
+    const bankrupt = declareBankruptcy(indebted)
+
+    expect(bankrupt.players[0]).toMatchObject({
+      bankrupt: true,
+      cash: 0,
+      position: -1,
+      inJail: false,
+      jailAttempts: 0,
+      jailFreeCards: [],
+    })
+    expect(bankrupt.owners).toEqual({ 5: 1 })
+    expect(bankrupt.decks.chance.discard).toContain(
+      CARDS.chance.findIndex((card) => card.effect.type === 'jailFree'),
+    )
+    expect(bankrupt.decks.communityChest.discard).toContain(
+      CARDS.communityChest.findIndex((card) => card.effect.type === 'jailFree'),
+    )
+    expect(bankrupt.debt).toBeNull()
+    expect(bankrupt.phase).toBe('endTurn')
+    expect(bankrupt.message).toContain('Ann is bankrupt')
+  })
+
+  it('does not allow bankruptcy for a debt owed to another player', () => {
+    const indebted = chargePayment(
+      { ...setup(), players: setup().players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player) },
+      0,
+      1,
+      10,
+    )
+    expect(declareBankruptcy(indebted)).toBe(indebted)
+  })
+
+  it('skips bankrupt players when selecting the next turn', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    const state = {
+      ...base,
+      phase: 'endTurn' as const,
+      players: base.players.map((player) =>
+        player.id === 1 || player.id === 2 ? { ...player, bankrupt: true } : player,
+      ),
+    }
+    const next = endTurn(state)
+    expect(next.current).toBe(3)
+    expect(next.players[next.current].bankrupt).toBe(false)
+    expect(next.phase).toBe('roll')
+  })
+
+  it('ends the game when only one non-bankrupt player remains', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const state = {
+      ...base,
+      phase: 'endTurn' as const,
+      current: 0,
+      players: base.players.map((player) => player.id === 0 ? player : { ...player, bankrupt: true }),
+    }
+    const next = endTurn(state)
+    expect(next.current).toBe(0)
+    expect(next.phase).toBe('endTurn')
+    expect(next.message).toContain('Ann wins')
+  })
 })
 
 describe('paying rent', () => {
@@ -135,7 +313,7 @@ describe('paying rent', () => {
     const s = rollAndMove(setup({}, {}, start), dice)
     expect(s.players[0].position).toBe(idx(_name))
     expect(s.players[0].cash).toBe(1500 - amount)
-    expect(s.debts).toEqual([])
+    expect(s.debt).toBeNull()
     expect(s.phase).toBe('endTurn')
   })
 
@@ -143,7 +321,8 @@ describe('paying rent', () => {
     const base = setup({}, {}, 1)
     const s = rollAndMove({ ...base, players: [{ ...base.players[0], cash: 50 }, base.players[1]] }, [1, 2])
     expect(s.players[0].cash).toBe(0)
-    expect(s.debts).toEqual([{ debtorId: 0, creditorId: null, amount: 150 }])
+    expect(s.debt).toEqual({ debtorId: 0, creditorId: null, amount: 150 })
+    expect(s.phase).toBe('debt')
   })
 
   it('transfers partial payments and records the remaining debt without rent wording', () => {
@@ -154,7 +333,9 @@ describe('paying rent', () => {
     }
     const transferred = transferMoney(state, 0, 1, 10)
     expect(transferred.players.map((player) => player.cash)).toEqual([0, 1503])
-    expect(transferred.debts).toEqual([{ debtorId: 0, creditorId: 1, amount: 7 }])
+    expect(transferred.debt).toEqual({ debtorId: 0, creditorId: 1, amount: 7 })
+    expect(transferred.phase).toBe('debt')
+    expect(rollAndMove(transferred, [1, 1])).toBe(transferred)
     expect(transferred.message).toBe('Ann owes Bob $10 but could pay only $3 ($7 unpaid).')
   })
   it('records unpaid rent instead of going negative', () => {
@@ -162,7 +343,8 @@ describe('paying rent', () => {
     const s = rollAndMove({ ...base, players: [{ ...base.players[0], cash: 1 }, base.players[1]] }, [2, 1])
     expect(s.players[0].cash).toBe(0)
     expect(s.players[1].cash).toBe(1501)
-    expect(s.debts).toEqual([{ debtorId: 0, creditorId: 1, amount: 3 }])
+    expect(s.debt).toEqual({ debtorId: 0, creditorId: 1, amount: 3 })
+    expect(s.phase).toBe('debt')
   })
 })
 
@@ -234,7 +416,7 @@ describe('doubles and Jail', () => {
     const s = rollAndMove(setup(), [2, 2]) // GO -> Income Tax
     expect(s.players[0].position).toBe(idx('Income Tax'))
     expect(s.players[0].cash).toBe(1500 - INCOME_TAX_AMOUNT)
-    expect(s.debts).toEqual([])
+    expect(s.debt).toBeNull()
     expect(s.doublesCount).toBe(1)
     expect(s.current).toBe(0)
     expect(s.phase).toBe('roll')
@@ -385,6 +567,14 @@ describe('Jail rules', () => {
     expect(s.players[1].inJail).toBe(false)
     expect(s.players[1].jailAttempts).toBe(0)
     expect(s.phase).toBe('decision')
+  })
+  it('a third failure with insufficient cash creates a bail debt and pauses before movement', () => {
+    const s = rollForDoubles(jailed({}, { cash: 20, jailAttempts: 2 }), [1, 2])
+    expect(s.players[1].cash).toBe(0)
+    expect(s.debt).toEqual({ debtorId: 1, creditorId: null, amount: JAIL_BAIL - 20 })
+    expect(s.phase).toBe('debt')
+    expect(s.players[1].position).toBe(JAIL_POSITION)
+    expect(s.players[1].inJail).toBe(true)
   })
   it('a third failure pays rent on an owned landing space after the bail', () => {
     const states = idx('States Avenue')
