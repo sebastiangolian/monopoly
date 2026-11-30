@@ -264,14 +264,13 @@ describe('bankruptcy to the bank', () => {
   })
 
   it('skips bankrupt players when selecting the next turn', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
     const state = {
-      ...setup(),
+      ...base,
       phase: 'endTurn' as const,
-      players: setup().players.map((player) =>
+      players: base.players.map((player) =>
         player.id === 1 || player.id === 2 ? { ...player, bankrupt: true } : player,
-      ).concat([
-        { ...setup().players[0], id: 2, bankrupt: false },
-      ]),
+      ),
     }
     const next = endTurn(state)
     expect(next.current).toBe(3)
