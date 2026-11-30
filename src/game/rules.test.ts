@@ -20,7 +20,8 @@ import {
   rollForDoubles,
   transferMoney,
 } from './rules'
-import { playersAfterActiveInTurnOrder } from './state'\nimport type { GameState } from './state'
+import { playersAfterActiveInTurnOrder } from './state'
+import type { GameState } from './state'
 
 const idx = (name: string) => SPACES.findIndex((s) => s.name === name)
 
