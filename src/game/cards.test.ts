@@ -148,12 +148,12 @@ describe('money cards', () => {
     const short = chanceFrom('You have been elected Chairman', 0, [3, 4], {
       players: createGame(['Ann', 'Bob', 'Cat']).players.map((p) => p.id === 0 ? { ...p, cash: 20 } : p),
     }, 3)
-    expect(short.players.map((p) => p.cash)).toEqual([0, 1520, 1520])
+    expect(short.players.map((p) => p.cash)).toEqual([0, 1520, 1500])
     expect(short.debts).toEqual([
       { debtorId: 0, creditorId: 1, amount: 30 },
-      { debtorId: 0, creditorId: 2, amount: 30 },
+      { debtorId: 0, creditorId: 2, amount: 50 },
     ])
-    expect(short.lastCard?.outcome).toBe('Ann pays $50 to each other player. Ann could not pay $30 to Bob. Ann could not pay $30 to Cat.')
+    expect(short.lastCard?.outcome).toBe('Ann pays $50 to each other player. Ann could not pay $30 to Bob. Ann could not pay $50 to Cat.')
   })
 })
 
