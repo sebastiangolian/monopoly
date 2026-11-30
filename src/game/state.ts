@@ -31,7 +31,7 @@ export type Player = {
   jailFreeCards: readonly DeckName[]
 }
 
-/** Rent a player could not fully pay; kept so a later bankruptcy flow can resolve it. */
+/** A single outstanding obligation that must be paid or resolved through bankruptcy. */
 export type Debt = {
   debtorId: number
   /** `null` = the bank. */
