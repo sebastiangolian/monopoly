@@ -507,7 +507,7 @@ export function chargePayment(
   amount: number,
   label = '',
 ): GameState {
-  if (state.debt || !Number.isFinite(amount) || amount < 0) return state
+  if (state.phase === 'gameOver' || state.debt || !Number.isFinite(amount) || amount < 0) return state
   const debtor = state.players.find((p) => p.id === debtorId)
   const creditor = creditorId === null ? undefined : state.players.find((p) => p.id === creditorId)
   if (!debtor || (creditorId !== null && !creditor)) return state
