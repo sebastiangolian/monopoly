@@ -55,6 +55,7 @@ export function createGame(
   return {
     players,
     bankruptcySummary: null,
+    winnerId: null,
     current: 0,
     phase: 'roll',
     owners: {},
@@ -541,6 +542,27 @@ export function canPayDebt(state: GameState): boolean {
   return Boolean(debtor && !debtor.bankrupt && debtor.cash >= state.debt.amount)
 }
 
+/** Enter the terminal phase as soon as elimination leaves a single player. */
+function finishIfOnePlayerRemains(state: GameState): GameState {
+  const survivors = state.players.filter((player) => !player.bankrupt)
+  if (survivors.length !== 1) return state
+  const winner = survivors[0]
+  return {
+    ...state,
+    current: state.players.findIndex((player) => player.id === winner.id),
+    winnerId: winner.id,
+    phase: 'gameOver',
+    debt: null,
+    debtResumePhase: null,
+    pendingPayments: [],
+    debtContinuation: null,
+    dice: null,
+    lastCard: null,
+    doublesCount: 0,
+    message: `${winner.name} wins! All other players are bankrupt.`,
+  }
+}
+
 function processPendingPayments(state: GameState): GameState {
   let next = state
   for (let i = 0; i < next.pendingPayments.length; i++) {
@@ -553,12 +575,12 @@ function processPendingPayments(state: GameState): GameState {
       return { ...next, pendingPayments: next.pendingPayments.slice(i + 1), phase: 'debt' }
     }
   }
-  return {
+  return finishIfOnePlayerRemains({
     ...next,
     pendingPayments: [],
     phase: next.debtResumePhase ?? 'endTurn',
     debtResumePhase: null,
-  }
+  })
 }
 
 /** Resolve the current obligation, regardless of whose turn it is. */
@@ -720,20 +742,10 @@ export function pass(state: GameState): GameState {
 
 export function endTurn(state: GameState): GameState {
   if (state.phase !== 'endTurn') return state
+  const finished = finishIfOnePlayerRemains(state)
+  if (finished.phase === 'gameOver') return finished
   const activePlayers = state.players.filter((player) => !player.bankrupt)
   if (activePlayers.length === 0) return state
-  if (activePlayers.length === 1) {
-    const winner = activePlayers[0]
-    return {
-      ...state,
-      current: state.players.findIndex((player) => player.id === winner.id),
-      phase: 'endTurn',
-      dice: null,
-      lastCard: null,
-      doublesCount: 0,
-      message: `${winner.name} wins! All other players are bankrupt.`,
-    }
-  }
   let current = state.current
   do {
     current = (current + 1) % state.players.length
