@@ -19,7 +19,7 @@ describe('unaffordable mandatory payments', () => {
     const game = createGame(['Ann', 'Bob'])
     const state: GameState = {
       ...game,
-      players: game.players.map((player) => player.id === 0 ? { ...player, position: 1, cash: 1 } : player),
+      players: game.players.map((player) => player.id === 0 ? { ...player, position: 0, cash: 1 } : player),
       owners: { [index('Baltic Avenue')]: 1 },
     }
 
