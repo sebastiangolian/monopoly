@@ -538,7 +538,7 @@ export function chargePayment(
 export function canPayDebt(state: GameState): boolean {
   if (state.phase !== 'debt' || !state.debt) return false
   const debtor = state.players.find((p) => p.id === state.debt?.debtorId)
-  return Boolean(debtor && debtor.cash >= state.debt.amount)
+  return Boolean(debtor && !debtor.bankrupt && debtor.cash >= state.debt.amount)
 }
 
 function processPendingPayments(state: GameState): GameState {
