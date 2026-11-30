@@ -124,15 +124,34 @@ describe('drawing from card spaces', () => {
 })
 
 describe('money cards', () => {
-  it('collect and pay fixed amounts', () => {
-    expect(chanceFrom('Speeding fine', 0, [3, 4]).players[0].cash).toBe(1485)
-    expect(chest('Doctor').players[0].cash).toBe(1450)
+  it('collects and pays fixed amounts with deck-specific card messages', () => {
+    const dividend = chanceFrom('Bank pays you a dividend', 0, [3, 4])
+    expect(dividend.players[0].cash).toBe(1550)
+    expect(dividend.lastCard?.outcome).toBe('Ann collects $50.')
+    expect(dividend.message).not.toContain('rent')
+
+    const fine = chanceFrom('Speeding fine', 0, [3, 4])
+    expect(fine.players[0].cash).toBe(1485)
+    expect(fine.lastCard?.outcome).toBe('Ann pays $15.')
+    expect(fine.message).not.toContain('rent')
+
+    const bankError = chest('Bank error')
+    expect(bankError.players[0].cash).toBe(1700)
+    expect(bankError.lastCard?.outcome).toBe('Ann collects $200.')
+    expect(bankError.message).not.toContain('rent')
+
+    const doctor = chest('Doctor')
+    expect(doctor.players[0].cash).toBe(1450)
+    expect(doctor.lastCard?.outcome).toBe('Ann pays $50.')
+    expect(doctor.message).not.toContain('rent')
   })
   it('records a shortfall owed to the bank', () => {
     const base = setup('chance', ['Speeding fine'], 0)
     const s = rollAndMove({ ...base, players: [{ ...base.players[0], cash: 5 }, base.players[1]] }, [3, 4])
     expect(s.players[0].cash).toBe(0)
     expect(s.debts).toEqual([{ debtorId: 0, creditorId: null, amount: 10 }])
+    expect(s.lastCard?.outcome).toBe('Ann owes $15 but can pay only $5 ($10 unpaid).')
+    expect(s.message).not.toContain('rent')
   })
   it('collects from every other player (birthday)', () => {
     const s = chest('It is your birthday', {}, 3)
@@ -196,6 +215,8 @@ describe('movement cards', () => {
     const s = chanceFrom('Take a walk on the Boardwalk', 0, [3, 4], { owners: { [idx('Boardwalk')]: 1 } })
     expect(s.players[0].cash).toBe(1450)
     expect(s.players[1].cash).toBe(1550)
+    expect(s.message).toContain('Ann pays Bob $50 rent.')
+    expect(s.message).toContain('rent')
     expect(s.phase).toBe('endTurn')
   })
   it('moves to the nearest railroad and pays double rent', () => {
@@ -203,11 +224,15 @@ describe('movement cards', () => {
     const s = chanceFrom('Advance to the nearest Railroad', 0, [3, 4], { owners: { [rr]: 1 } })
     expect(s.players[0].position).toBe(rr)
     expect(s.players[0].cash).toBe(1450) // 25 x 2
+    expect(s.players[1].cash).toBe(1550)
+    expect(s.message).toContain('Ann pays Bob $50 rent.')
   })
   it('doubles the rent scaled by railroads owned', () => {
     const rrs = SPACES.map((sp, i) => (sp.type === 'railroad' ? i : -1)).filter((i) => i >= 0)
     const s = chanceFrom('Advance to the nearest Railroad', 0, [3, 4], { owners: { [rrs[1]]: 1, [rrs[0]]: 1 } })
     expect(s.players[0].cash).toBe(1400) // 50 x 2
+    expect(s.players[1].cash).toBe(1600)
+    expect(s.message).toContain('Ann pays Bob $100 rent.')
   })
   it('wraps to the nearest railroad past GO and pays salary', () => {
     const s = chanceFrom('Advance to the nearest Railroad', 30, [3, 3]) // 36 -> Reading (5)
@@ -220,6 +245,8 @@ describe('movement cards', () => {
     const s = chanceFrom('Advance to the nearest Utility', 0, [3, 4], { owners: { [u]: 1 } })
     expect(s.players[0].position).toBe(u)
     expect(s.players[0].cash).toBe(1500 - 70)
+    expect(s.players[1].cash).toBe(1570)
+    expect(s.message).toContain('Ann pays Bob $70 rent.')
   })
   it('charges Income Tax when Go back 3 lands on the tax space', () => {
     const s = chanceFrom('Go back 3', 0, [3, 4]) // Chance 7 -> Income Tax 4
