@@ -20,7 +20,7 @@ import {
   rollForDoubles,
   transferMoney,
 } from './rules'
-import type { GameState } from './state'
+import { playersAfterActiveInTurnOrder } from './state'\nimport type { GameState } from './state'
 
 const idx = (name: string) => SPACES.findIndex((s) => s.name === name)
 
@@ -676,5 +676,29 @@ describe('Jail rules', () => {
   it('resets the attempt counter when a player is sent back to Jail', () => {
     const s = rollAndMove({ ...setup({}, {}, 26) }, [2, 2])
     expect(s.players[0].jailAttempts).toBe(0)
+  })
+})
+
+
+describe('multi-player payment order', () => {
+  it('returns solvent players after the active player in circular turn order', () => {
+    const players = createGame(['Ann', 'Bob', 'Cat', 'Dan']).players
+    const ordered = playersAfterActiveInTurnOrder(
+      players.map((player) => player.id === 3 ? { ...player, bankrupt: true } : player),
+      1,
+    )
+
+    expect(ordered.map((player) => player.id)).toEqual([2, 0])
+  })
+
+  it('excludes the active player and returns no payers when all opponents are bankrupt', () => {
+    const players = createGame(['Ann', 'Bob', 'Cat']).players
+    const ordered = playersAfterActiveInTurnOrder(
+      players.map((player) => player.id !== 1 ? { ...player, bankrupt: true } : player),
+      1,
+    )
+
+    expect(ordered).toEqual([])
+    expect(playersAfterActiveInTurnOrder(players, -1)).toEqual([])
   })
 })
