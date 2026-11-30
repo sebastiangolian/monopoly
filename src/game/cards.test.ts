@@ -323,3 +323,41 @@ describe('jail cards', () => {
     expect(freed.decks.chance.discard).toEqual([cardId('chance', 'Get Out of Jail Free')])
   })
 })
+
+
+describe('multi-player card payment queues', () => {
+  it('queues payEach recipients in turn order and resumes the active player after settlement', () => {
+    const state = chanceFrom('You have been elected Chairman', 0, [3, 4], {
+      current: 1,
+      players: createGame(['Ann', 'Bob', 'Cat', 'Dan']).players.map((player) =>
+        player.id === 1 ? { ...player, cash: 60 } : player.id === 2 || player.id === 3 ? { ...player, cash: 1500 } : player,
+      ),
+    }, 4)
+
+    expect(state.current).toBe(1)
+    expect(state.debt).toEqual({ debtorId: 1, creditorId: 2, amount: 40 })
+    expect(state.pendingPayments).toEqual([
+      { debtorId: 1, creditorId: 3, amount: 50 },
+      { debtorId: 1, creditorId: 0, amount: 50 },
+    ])
+    expect(state.players.every((player) => player.cash >= 0)).toBe(true)
+  })
+
+  it('queues collectFromEach payers in turn order and advances to the next short payer', () => {
+    const state = chest('It is your birthday', {
+      current: 1,
+      players: createGame(['Ann', 'Bob', 'Cat', 'Dan']).players.map((player) =>
+        player.id === 0 ? { ...player, cash: 1500 } :
+        player.id === 2 ? { ...player, cash: 3 } :
+        player.id === 3 ? { ...player, cash: 4 } : player,
+      ),
+    }, 4)
+
+    expect(state.debt).toEqual({ debtorId: 2, creditorId: 1, amount: 7 })
+    expect(state.pendingPayments).toEqual([
+      { debtorId: 3, creditorId: 1, amount: 6 },
+      { debtorId: 0, creditorId: 1, amount: 0 },
+    ])
+    expect(state.players.every((player) => player.cash >= 0)).toBe(true)
+  })
+})
