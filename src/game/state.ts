@@ -50,7 +50,7 @@ export type Debt = {
   amount: number
 }
 
-/** `debt` blocks play until the active player's outstanding obligation is resolved. */
+/** `debt` blocks play until the outstanding obligation is resolved. */
 export type Phase = 'debt' | 'jail' | 'roll' | 'decision' | 'endTurn'
 
 export type GameState = {
