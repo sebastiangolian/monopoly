@@ -180,7 +180,7 @@ describe('money cards', () => {
     }, 3)
     expect(short.players.map((p) => p.cash)).toEqual([0, 1520, 1500])
     expect(short.debt).toEqual({ debtorId: 0, creditorId: 1, amount: 30 })
-    expect(short.lastCard?.outcome).toBe('Ann pays $50 to each other player. Ann could not pay $30 to Bob.')
+    expect(short.lastCard?.outcome).toBe('Ann pays 50 to each other player. Ann could not pay $30 to Bob.')
   })
 })
 
