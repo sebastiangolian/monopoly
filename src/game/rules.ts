@@ -571,12 +571,11 @@ export function declareBankruptcy(state: GameState): GameState {
   }
 
   const transferredProperties = ownedBy(state.owners, debtorId)
-  const owners = Object.fromEntries(
-    Object.entries(state.owners).map(([space, ownerId]) => [
-      space,
-      ownerId === debtorId && creditor ? creditor.id : ownerId,
-    ]),
-  )
+  const owners: Record<number, number> = {}
+  for (const [space, ownerId] of Object.entries(state.owners)) {
+    if (ownerId !== debtorId) owners[Number(space)] = ownerId
+    else if (creditor) owners[Number(space)] = creditor.id
+  }
   // Held Jail cards are absent from both deck piles. Transfer them between player hands
   // without returning them to draw/discard; only bank bankruptcy recycles the cards.
   const decks = { ...state.decks }
