@@ -60,6 +60,48 @@ describe('drawing from card spaces', () => {
     expect(s.decks.chance.draw).toHaveLength(CARDS.chance.length)
     expect(s.lastCard?.deck).toBe('communityChest')
   })
+  it('draws the full Chance deck, then reshuffles every discard in a repeatable order', () => {
+    const initialOrder = [8, 1, 10, 11, 2, 13, 7, 12, 0, 3, 5, 9, 6, 4, 14]
+    const reshuffledOrder = [0, 5, 13, 2, 6, 14, 4, 10, 3, 12, 8, 11, 1, 9]
+    const initial = createGame(['Ann', 'Bob'], { seed: 12345 })
+    const drawChance = (state: GameState) =>
+      rollAndMove(
+        {
+          ...state,
+          current: 0,
+          phase: 'roll',
+          players: state.players.map((p) =>
+            p.id === 0 ? { ...p, position: 0, inJail: false, jailAttempts: 0 } : p,
+          ),
+          dice: null,
+          doublesCount: 0,
+        },
+        [3, 4],
+      )
+
+    const afterFullDeck = Array.from({ length: CARDS.chance.length }).reduce(
+      (state) => drawChance(state as GameState),
+      initial as GameState,
+    )
+
+    expect(afterFullDeck.decks.chance.draw).toEqual([])
+    expect(afterFullDeck.decks.chance.discard).toEqual(initialOrder.filter((id) => id !== 7))
+    expect(afterFullDeck.players[0].jailFreeCards).toEqual(['chance'])
+
+    const afterReshuffle = drawChance(afterFullDeck)
+    expect(afterReshuffle.lastCard?.text).toBe(CARDS.chance[reshuffledOrder[0]].text)
+    expect(afterReshuffle.decks.chance.draw).toEqual(reshuffledOrder.slice(1))
+    expect(afterReshuffle.decks.chance.discard).toEqual([reshuffledOrder[0]])
+    expect(afterReshuffle.randomState).toBe(2079766646)
+
+    const repeated = Array.from({ length: CARDS.chance.length }).reduce(
+      (state) => drawChance(state as GameState),
+      createGame(['Ann', 'Bob'], { seed: 12345 }) as GameState,
+    )
+    const repeatedAfterReshuffle = drawChance(repeated)
+    expect(repeatedAfterReshuffle.decks.chance).toEqual(afterReshuffle.decks.chance)
+    expect(repeatedAfterReshuffle.randomState).toBe(afterReshuffle.randomState)
+  })
   it.each([
     ['chance', 0, [3, 4]],
     ['communityChest', 30, [1, 2]],
