@@ -91,6 +91,7 @@ describe('paying rent', () => {
     const s = rollAndMove({ ...setup({ 3: 1 }) }, [2, 1]) // Baltic owned by Bob, rent 4
     expect(s.players[0].cash).toBe(1496)
     expect(s.players[1].cash).toBe(1504)
+    expect(s.message).toContain('Ann pays Bob $4 rent.')
     expect(s.phase).toBe('endTurn')
   })
   it('does not charge the owner landing on their own property', () => {
