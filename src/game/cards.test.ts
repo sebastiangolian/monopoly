@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { SPACES } from '../board/spaces'
-import { CARDS, shuffled } from './cards'
+import { CARDS, shuffled, shuffledWithSeed } from './cards'
 import { JAIL_POSITION, buy, canUseJailCard, createGame, endTurn, rollAndMove, useJailCard } from './rules'
 import type { DeckName, GameState } from './state'
 
@@ -29,12 +29,11 @@ const chest = (top: string, extra: Partial<GameState> = {}, players = 2) =>
   rollAndMove(setup('communityChest', [top], 30, extra, players), [1, 2]) // 33 = Community Chest
 
 describe('deck setup', () => {
-  it('shuffles both decks by default and accepts an injected shuffle', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const game = createGame(['A', 'B'])
-    expect(game.decks.chance.draw).toEqual([...CARDS.chance.map((_, i) => i).slice(1), 0])
-    expect(game.decks.communityChest.draw).toEqual([...CARDS.communityChest.map((_, i) => i).slice(1), 0])
-    vi.restoreAllMocks()
+  it('shuffles both decks deterministically from a seed and accepts an injected shuffle', () => {
+    const game = createGame(['A', 'B'], { seed: 12345 })
+    const again = createGame(['A', 'B'], { seed: 12345 })
+    expect(game.decks).toEqual(again.decks)
+    expect(game.randomState).toBe(again.randomState)
 
     const reversed = createGame(['A', 'B'], { shuffle: (items) => [...items].reverse() })
     expect(reversed.decks.communityChest.draw[0]).toBe(CARDS.communityChest.length - 1)
