@@ -541,17 +541,40 @@ export function canPayDebt(state: GameState): boolean {
   return Boolean(debtor && debtor.cash >= state.debt.amount)
 }
 
+function processPendingPayments(state: GameState): GameState {
+  let next = state
+  for (let i = 0; i < next.pendingPayments.length; i++) {
+    const payment = next.pendingPayments[i]
+    const debtor = next.players.find((player) => player.id === payment.debtorId)
+    const creditor = next.players.find((player) => player.id === payment.creditorId)
+    if (!debtor || debtor.bankrupt || !creditor || creditor.bankrupt) continue
+    next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
+    if (next.debt) {
+      return { ...next, pendingPayments: next.pendingPayments.slice(i + 1), phase: 'debt' }
+    }
+  }
+  return {
+    ...next,
+    pendingPayments: [],
+    phase: next.debtResumePhase ?? 'endTurn',
+    debtResumePhase: null,
+  }
+}
+
+/** Resolve the current obligation, regardless of whose turn it is. */
 export function payDebt(state: GameState): GameState {
   if (!canPayDebt(state) || !state.debt) return state
   const { debtorId, creditorId, amount } = state.debt
-  const debtor = state.players.find((p) => p.id === debtorId)!
-  const creditor = creditorId === null ? undefined : state.players.find((p) => p.id === creditorId)
-  let next: GameState = {
+  const debtor = state.players.find((player) => player.id === debtorId)!
+  const creditor = creditorId === null
+    ? undefined
+    : state.players.find((player) => player.id === creditorId)
+  const paid: GameState = {
     ...state,
-    players: state.players.map((p) => {
-      if (p.id === debtorId) return { ...p, cash: p.cash - amount }
-      if (p.id === creditorId) return { ...p, cash: p.cash + amount }
-      return p
+    players: state.players.map((player) => {
+      if (player.id === debtorId) return { ...player, cash: player.cash - amount }
+      if (player.id === creditorId) return { ...player, cash: player.cash + amount }
+      return player
     }),
     debt: null,
     phase: 'debt',
@@ -559,29 +582,17 @@ export function payDebt(state: GameState): GameState {
       ? `${debtor.name} pays ${creditor.name} ${amount} and clears the debt.`
       : `${debtor.name} pays ${amount} to the bank and clears the debt.`,
   }
+  let next = processPendingPayments(paid)
+  if (next.debt || state.debtContinuation?.type !== 'jailBail') return next
 
-  const [first, ...remaining] = next.pendingPayments
-  if (first) {
-    next = chargePayment(next, first.debtorId, first.creditorId, first.amount)
-    if (next.debt) return { ...next, pendingPayments: remaining }
-    for (let i = 0; i < remaining.length; i++) {
-      const payment = remaining[i]
-      next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
-      if (next.debt) return { ...next, pendingPayments: remaining.slice(i + 1) }
-    }
+  const dice = state.debtContinuation.dice
+  const released = {
+    ...next,
+    debtContinuation: null,
+    players: updatePlayer(next, debtorId, { inJail: false, jailAttempts: 0 }),
   }
-  next = { ...next, pendingPayments: [], phase: state.debtResumePhase ?? 'endTurn', debtResumePhase: null }
-  if (state.debtContinuation?.type === 'jailBail') {
-    const dice = state.debtContinuation.dice
-    const released = {
-      ...next,
-      debtContinuation: null,
-      players: updatePlayer(next, debtorId, { inJail: false, jailAttempts: 0 }),
-    }
-    const moved = moveActivePlayer(released, dice, 0)
-    return { ...moved, message: `${debtor.name} pays the required bail and leaves Jail. ${moved.message}` }
-  }
-  return next
+  const moved = moveActivePlayer(released, dice, 0)
+  return { ...moved, message: `${debtor.name} pays the required bail and leaves Jail. ${moved.message}` }
 }
 
 /**
@@ -644,7 +655,10 @@ export function declareBankruptcy(state: GameState): GameState {
     ? `${creditor.name} receives ${debtor.cash}, ${transferredPropertyNames.length} properties (${transferredPropertyNames.join(', ') || 'none'}) and ${debtor.jailFreeCards.length} Get Out of Jail Free card(s).`
     : 'Their properties are now unowned and Jail cards return to their decks.'
 
-  return {
+  const remainingPayments = state.pendingPayments.filter(
+    (payment) => payment.debtorId !== debtorId && payment.creditorId !== debtorId,
+  )
+  const bankruptState: GameState = {
     ...state,
     players,
     bankruptcySummary: {
@@ -657,14 +671,14 @@ export function declareBankruptcy(state: GameState): GameState {
     owners,
     decks,
     debt: null,
-    debtResumePhase: null,
-    pendingPayments: [],
+    pendingPayments: remainingPayments,
     debtContinuation: null,
-    phase: 'endTurn',
+    phase: 'debt',
     message: creditor
       ? `${debtor.name} is bankrupt to ${creditor.name}. ${assetSummary}`
       : `${debtor.name} is bankrupt to the bank. ${assetSummary}`,
   }
+  return processPendingPayments(bankruptState)
 }
 
 /** Transfers money between players through the shared payment flow. */
