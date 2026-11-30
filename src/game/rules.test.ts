@@ -254,7 +254,7 @@ describe('bankruptcy to the bank', () => {
   })
 
   it('transfers remaining cash, every property, and held Jail cards to the player creditor', () => {
-    const base = setup({ 1: 0, 3: 0, 5: 1, 12: 0 }, {
+    const base = setup({ 1: 0, 3: 0, 5: 0, 12: 0 }, {
       players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 0
         ? { ...player, cash: 275, jailFreeCards: ['chance', 'communityChest'] }
         : { ...player, cash: 900 }),
@@ -321,7 +321,8 @@ describe('bankruptcy to the bank', () => {
     expect(bankrupt.owners).toEqual({ [mediterranean]: 1, [baltic]: 1 })
     expect(calculateRent(baltic, bankrupt.owners, 2)).toBe(8)
 
-    const caraTurn = endTurn(endTurn(bankrupt))
+    const bobTurn = endTurn(bankrupt)
+    const caraTurn = endTurn({ ...bobTurn, phase: 'endTurn' as const })
     expect(caraTurn.current).toBe(2)
     const landed = rollAndMove(caraTurn, [1, 1])
     expect(landed.players[2].cash).toBe(1492)
@@ -329,14 +330,15 @@ describe('bankruptcy to the bank', () => {
     expect(landed.message).toContain('Bob $8 rent')
   })
 
-  it('does not allow bankruptcy for a debt owed to another player', () => {
+  it('does not allow bankruptcy when the debtor is their own creditor', () => {
     const indebted = chargePayment(
       { ...setup(), players: setup().players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player) },
       0,
       1,
       10,
     )
-    expect(declareBankruptcy(indebted)).toBe(indebted)
+    const invalidDebt = { ...indebted, debt: { ...indebted.debt!, creditorId: 0 } }
+    expect(declareBankruptcy(invalidDebt)).toBe(invalidDebt)
   })
 
   it('skips bankrupt players when selecting the next turn', () => {
