@@ -1,5 +1,8 @@
 import type { BoardSpace } from './types'
 
+export const INCOME_TAX_AMOUNT = 200
+export const LUXURY_TAX_AMOUNT = 100
+
 const chance: BoardSpace = { type: 'card', name: 'Chance', deck: 'chance' }
 const chest: BoardSpace = { type: 'card', name: 'Community Chest', deck: 'communityChest' }
 
@@ -9,7 +12,7 @@ export const SPACES: readonly BoardSpace[] = [
   { type: 'property', name: 'Mediterranean Avenue', group: 'brown', price: 60 },
   chest,
   { type: 'property', name: 'Baltic Avenue', group: 'brown', price: 60 },
-  { type: 'tax', name: 'Income Tax', amount: 200 },
+  { type: 'tax', name: 'Income Tax', amount: INCOME_TAX_AMOUNT },
   { type: 'railroad', name: 'Reading Railroad', price: 200 },
   { type: 'property', name: 'Oriental Avenue', group: 'lightBlue', price: 100 },
   chance,
@@ -43,6 +46,6 @@ export const SPACES: readonly BoardSpace[] = [
   { type: 'railroad', name: 'Short Line', price: 200 },
   chance,
   { type: 'property', name: 'Park Place', group: 'darkBlue', price: 350 },
-  { type: 'tax', name: 'Luxury Tax', amount: 100 },
+  { type: 'tax', name: 'Luxury Tax', amount: LUXURY_TAX_AMOUNT },
   { type: 'property', name: 'Boardwalk', group: 'darkBlue', price: 400 },
 ]
