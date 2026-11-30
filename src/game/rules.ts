@@ -58,6 +58,9 @@ export function createGame(
     phase: 'roll',
     owners: {},
     debt: null,
+    debtResumePhase: null,
+    pendingPayments: [],
+    debtContinuation: null,
     decks: {
       chance: { draw: chance.items, discard: [] },
       communityChest: { draw: communityChest.items, discard: [] },
@@ -117,12 +120,17 @@ function updatePlayer(state: GameState, id: number, patch: Partial<Player>): Pla
  * otherwise the turn waits for `endTurn`.
  */
 function settle(state: GameState): GameState {
-  if (state.debt) return { ...state, phase: 'debt' }
   const player = state.players[state.current]
   // doublesCount is only non-zero after a doubles roll that grants another roll
   // (it stays 0 for doubles rolled to leave Jail).
-  if (state.doublesCount === 0 || player.inJail) return { ...state, phase: 'endTurn' }
-  return { ...state, phase: 'roll', message: `${state.message} Doubles — ${player.name} rolls again.` }
+  const phase = state.doublesCount === 0 || player.inJail ? 'endTurn' : 'roll'
+  if (state.debt) return { ...state, phase: 'debt', debtResumePhase: phase }
+  return {
+    ...state,
+    phase,
+    debtResumePhase: null,
+    message: phase === 'roll' ? `${state.message} Doubles — ${player.name} rolls again.` : state.message,
+  }
 }
 
 function sendToJail(state: GameState, playerId: number): GameState {
@@ -303,10 +311,19 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
     case 'payEach': {
       const collecting = effect.type === 'collectFromEach'
       let next = state
-      for (const other of state.players.filter((p) => p.id !== player.id)) {
+      const others = state.players.filter((p) => p.id !== player.id)
+      for (let i = 0; i < others.length; i++) {
+        const other = others[i]
         next = collecting
           ? transferMoney(next, other.id, player.id, effect.amount)
           : transferMoney(next, player.id, other.id, effect.amount)
+        if (next.debt) {
+          const pendingPayments = others.slice(i + 1).map((remaining) => collecting
+            ? { debtorId: remaining.id, creditorId: player.id, amount: effect.amount }
+            : { debtorId: player.id, creditorId: remaining.id, amount: effect.amount })
+          next = { ...next, pendingPayments }
+          break
+        }
       }
       const outcome = collecting
         ? `${player.name} collects $${effect.amount} from each other player.`
@@ -428,7 +445,7 @@ export function rollForDoubles(state: GameState, dice: readonly [number, number]
   // Third failure: mandatory bail uses the shared payment flow. An unaffordable
   // bail pauses the turn before the player leaves Jail.
   const charged = chargePayment(
-    { ...state, dice, players: updatePlayer(state, player.id, { jailAttempts: attempts }) },
+    { ...state, dice, debtContinuation: { type: 'jailBail', dice }, players: updatePlayer(state, player.id, { jailAttempts: attempts }) },
     player.id,
     null,
     JAIL_BAIL,
@@ -439,6 +456,7 @@ export function rollForDoubles(state: GameState, dice: readonly [number, number]
   }
   const released = {
     ...charged,
+    debtContinuation: null,
     players: updatePlayer(charged, player.id, { inJail: false, jailAttempts: 0 }),
   }
   const moved = moveActivePlayer(released, dice, 0)
@@ -480,6 +498,59 @@ export function chargePayment(
       : `${debtor.name} pays $${amount}${subject}.`
 
   return { ...state, players, debt, phase: debt ? 'debt' : state.phase, message }
+}
+
+/**
+ * Pay the outstanding debt in full once the debtor has enough cash. Any queued
+ * card payments are then processed in order, and the interrupted action resumes.
+ */
+export function canPayDebt(state: GameState): boolean {
+  if (state.phase !== 'debt' || !state.debt) return false
+  const debtor = state.players.find((p) => p.id === state.debt?.debtorId)
+  return Boolean(debtor && debtor.cash >= state.debt.amount)
+}
+
+export function payDebt(state: GameState): GameState {
+  if (!canPayDebt(state) || !state.debt) return state
+  const { debtorId, creditorId, amount } = state.debt
+  const debtor = state.players.find((p) => p.id === debtorId)!
+  const creditor = creditorId === null ? undefined : state.players.find((p) => p.id === creditorId)
+  let next: GameState = {
+    ...state,
+    players: state.players.map((p) => {
+      if (p.id === debtorId) return { ...p, cash: p.cash - amount }
+      if (p.id === creditorId) return { ...p, cash: p.cash + amount }
+      return p
+    }),
+    debt: null,
+    phase: 'debt',
+    message: creditor
+      ? `${debtor.name} pays ${creditor.name} ${amount} and clears the debt.`
+      : `${debtor.name} pays ${amount} to the bank and clears the debt.`,
+  }
+
+  const [first, ...remaining] = next.pendingPayments
+  if (first) {
+    next = chargePayment(next, first.debtorId, first.creditorId, first.amount)
+    if (next.debt) return { ...next, pendingPayments: remaining }
+    for (let i = 0; i < remaining.length; i++) {
+      const payment = remaining[i]
+      next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
+      if (next.debt) return { ...next, pendingPayments: remaining.slice(i + 1) }
+    }
+  }
+  next = { ...next, pendingPayments: [], phase: state.debtResumePhase ?? 'endTurn', debtResumePhase: null }
+  if (state.debtContinuation?.type === 'jailBail') {
+    const dice = state.debtContinuation.dice
+    const released = {
+      ...next,
+      debtContinuation: null,
+      players: updatePlayer(next, debtorId, { inJail: false, jailAttempts: 0 }),
+    }
+    const moved = moveActivePlayer(released, dice, 0)
+    return { ...moved, message: `${debtor.name} pays the required bail and leaves Jail. ${moved.message}` }
+  }
+  return next
 }
 
 /** Transfers money between players through the shared payment flow. */
