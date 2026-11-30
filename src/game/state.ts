@@ -48,6 +48,8 @@ export type GameState = {
   owners: Readonly<Record<number, number>>
   debts: readonly Debt[]
   decks: Readonly<Record<DeckName, Deck>>
+  /** Seed state for deterministic future deck shuffles. */
+  randomState: number
   lastCard: CardDraw | null
   dice: readonly [number, number] | null
   /** Consecutive doubles rolled by the active player this turn. */

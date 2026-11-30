@@ -1,7 +1,7 @@
 import { SPACES } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import { BASE_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
-import { CARDS, shuffled, type Card } from './cards'
+import { CARDS, shuffledWithSeed, type Card } from './cards'
 import type { DeckName, GameState, Player } from './state'
 
 export const STARTING_CASH = 1500
@@ -27,8 +27,11 @@ const DECK_LABELS: Record<DeckName, string> = { chance: 'Chance', communityChest
 /** Reorders card ids when a game starts; inject a seeded/identity function for deterministic decks. */
 export type Shuffle = <T>(items: readonly T[]) => T[]
 
-export function createGame(names: readonly string[], options: { shuffle?: Shuffle } = {}): GameState {
-  const shuffle: Shuffle = options.shuffle ?? shuffled
+export function createGame(
+  names: readonly string[],
+  options: { seed?: number; shuffle?: Shuffle } = {},
+): GameState {
+  const seed = options.seed ?? 0x6d2b79f5
   if (names.length < MIN_PLAYERS || names.length > MAX_PLAYERS) {
     throw new RangeError(`A game needs ${MIN_PLAYERS}–${MAX_PLAYERS} players.`)
   }
@@ -42,6 +45,13 @@ export function createGame(names: readonly string[], options: { shuffle?: Shuffl
     jailAttempts: 0,
     jailFreeCards: [],
   }))
+  const cardIds = { chance: CARDS.chance.map((_, i) => i), communityChest: CARDS.communityChest.map((_, i) => i) }
+  const chance = options.shuffle
+    ? { items: options.shuffle(cardIds.chance), seed }
+    : shuffledWithSeed(cardIds.chance, seed)
+  const communityChest = options.shuffle
+    ? { items: options.shuffle(cardIds.communityChest), seed: chance.seed }
+    : shuffledWithSeed(cardIds.communityChest, chance.seed)
   return {
     players,
     current: 0,
@@ -49,9 +59,10 @@ export function createGame(names: readonly string[], options: { shuffle?: Shuffl
     owners: {},
     debts: [],
     decks: {
-      chance: { draw: shuffle(CARDS.chance.map((_, i) => i)), discard: [] },
-      communityChest: { draw: shuffle(CARDS.communityChest.map((_, i) => i)), discard: [] },
+      chance: { draw: chance.items, discard: [] },
+      communityChest: { draw: communityChest.items, discard: [] },
     },
+    randomState: communityChest.seed,
     lastCard: null,
     dice: null,
     doublesCount: 0,
@@ -220,9 +231,12 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
 /** Draws the top card of `deckName` for the active player and applies it. */
 function drawCard(state: GameState, deckName: DeckName, landed: string): GameState {
   let { draw, discard } = state.decks[deckName]
+  let randomState = state.randomState
   if (draw.length === 0) {
     // Reshuffle used cards before recycling them. Held Jail cards are in neither pile.
-    draw = shuffled(discard)
+    const reshuffled = shuffledWithSeed(discard, randomState)
+    draw = reshuffled.items
+    randomState = reshuffled.seed
     discard = []
   }
   if (draw.length === 0) {
@@ -233,6 +247,7 @@ function drawCard(state: GameState, deckName: DeckName, landed: string): GameSta
   const keep = card.effect.type === 'jailFree'
   const withDeck: GameState = {
     ...state,
+    randomState,
     decks: {
       ...state.decks,
       [deckName]: { draw: rest, discard: keep ? discard : [...discard, id] },
@@ -287,13 +302,19 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       let next = state
       for (const other of state.players.filter((p) => p.id !== player.id)) {
         next = collecting
-          ? payRent(next, other.id, player.id, effect.amount)
-          : payRent(next, player.id, other.id, effect.amount)
+          ? transferMoney(next, other.id, player.id, effect.amount)
+          : transferMoney(next, player.id, other.id, effect.amount)
       }
       const outcome = collecting
         ? `${player.name} collects $${effect.amount} from each other player.`
         : `${player.name} pays $${effect.amount} to each other player.`
-      return settle(finish(next, outcome))
+      const shortfalls = next.debts.slice(state.debts.length)
+      const details = shortfalls.map((debt) => {
+        const debtor = state.players.find((p) => p.id === debt.debtorId)!
+        const creditor = state.players.find((p) => p.id === debt.creditorId)!
+        return `${debtor.name} could not pay $${debt.amount} to ${creditor.name}.`
+      })
+      return settle(finish(next, [outcome, ...details].join(' ')))
     }
     case 'moveTo':
       return moveTo(SPACES.findIndex((s) => s.name === effect.space), true, 'normal')
@@ -410,8 +431,8 @@ export function rollForDoubles(state: GameState, dice: readonly [number, number]
   return { ...moved, message: `${player.name} failed a third time and pays $${fee} bail. ${moved.message}` }
 }
 
-/** Moves up to `amount` from debtor to creditor; the shortfall is recorded as a debt. */
-export function payRent(
+/** Transfers up to `amount` between players; any shortfall remains a recorded debt. */
+export function transferMoney(
   state: GameState,
   debtorId: number,
   creditorId: number,
@@ -429,9 +450,28 @@ export function payRent(
   const debts = unpaid > 0 ? [...state.debts, { debtorId, creditorId, amount: unpaid }] : state.debts
   const message =
     unpaid > 0
+      ? `${debtor.name} owes ${creditor.name} $${amount} but could pay only $${paid} ($${unpaid} unpaid).`
+      : `${debtor.name} pays ${creditor.name} $${amount}.`
+  return { ...state, players, debts, message }
+}
+
+/** Charges rent and preserves rent-specific wording for the transfer. */
+export function payRent(
+  state: GameState,
+  debtorId: number,
+  creditorId: number,
+  amount: number,
+): GameState {
+  const next = transferMoney(state, debtorId, creditorId, amount)
+  const debtor = state.players.find((p) => p.id === debtorId)!
+  const creditor = state.players.find((p) => p.id === creditorId)!
+  const paid = Math.min(debtor.cash, amount)
+  const unpaid = amount - paid
+  const message =
+    unpaid > 0
       ? `${debtor.name} owes ${creditor.name} $${amount} rent but could pay only $${paid} ($${unpaid} unpaid).`
       : `${debtor.name} pays ${creditor.name} $${amount} rent.`
-  return { ...state, players, debts, message }
+  return { ...next, message }
 }
 
 export function canBuy(state: GameState): boolean {

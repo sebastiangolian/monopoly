@@ -4,7 +4,6 @@ import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Header from './components/Header'
 import Setup from './components/Setup'
-import { shuffled } from './game/cards'
 import {
   buy,
   canBuy,
@@ -30,7 +29,7 @@ export default function App() {
       <div className="app">
         <Header title="Monopoly" />
         <main className="app__main">
-          <Setup onStart={(names) => setGame(createGame(names, { shuffle: (items) => shuffled(items) }))} />
+          <Setup onStart={(names) => setGame(createGame(names))} />
         </main>
       </div>
     )
