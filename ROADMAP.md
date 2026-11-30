@@ -13,7 +13,8 @@ The app is built with React, TypeScript and Vite.
 Done:
 
 - **Stage 1 – Housekeeping** ([#16](https://github.com/sebastiangolian/monopoly/issues/16)): deterministic deck reshuffling with serializable PRNG state, generic card money transfers separated from rent, and GitHub Actions concurrency scoped by ref. Unit coverage includes deck exhaustion, repeatable reshuffle order, card balances, partial payments and rent-specific messages.
-- **Stage 2 – Complete and test every special board space** ([#17](https://github.com/sebastiangolian/monopoly/issues/17)): exhaustive landing-effect switches for every space type and corner kind; centralized Income Tax ($200) and Luxury Tax ($100) amounts; explicit GO, Just Visiting, Free Parking and Go To Jail outcomes; table-driven landing coverage for all 40 spaces; dedicated tests for tax after doubles and card-driven movement onto Income Tax. Card movement already used the shared landing resolver, so no duplicate movement implementation was needed. Unaffordable tax payments remain explicitly out of scope for Stage 3 (#18).
+- **Stage 2 – Complete and test every special board space** ([#17](https://github.com/sebastiangolian/monopoly/issues/17)): exhaustive landing-effect switches for every space type and corner kind; centralized Income Tax ($200) and Luxury Tax ($100) amounts; explicit GO, Just Visiting, Free Parking and Go To Jail outcomes; table-driven landing coverage for all 40 spaces; dedicated tests for tax after doubles and card-driven movement onto Income Tax. Card movement already used the shared landing resolver, so no duplicate movement implementation was needed.
+- **Stage 3 – Unaffordable payments and bankruptcy to the bank** ([#18](https://github.com/sebastiangolian/monopoly/issues/18)): all mandatory charges use one payment pipeline; insufficient funds create a blocking `debt` phase with a single pending obligation; rolling and ending the turn are blocked until the debt is paid or the debtor declares bankruptcy to the bank. Bank bankruptcy releases properties, returns held Get Out of Jail Free cards to their decks, removes the token and skips the player in turn order. The GamePanel shows debtor, creditor and amount and confirms bankruptcy before applying it. Tests cover unaffordable rent, tax, card charges and forced Jail bail, debt settlement/resumption, blocked actions and bank bankruptcy cleanup. Fund-raising, bank auctions and bankruptcy to another player remain in later stages.
 - Project scaffold, GitHub Pages deployment and PWA setup ([#1](https://github.com/sebastiangolian/monopoly/issues/1), [#4](https://github.com/sebastiangolian/monopoly/issues/4)).
 - Responsive board UI ([#3](https://github.com/sebastiangolian/monopoly/issues/3)).
 - Turn loop, movement, GO salary, doubles and 2–4 players ([#7](https://github.com/sebastiangolian/monopoly/issues/7), [#10](https://github.com/sebastiangolian/monopoly/issues/10)).
@@ -22,7 +23,7 @@ Done:
 - Chance and Community Chest decks and effects ([#14](https://github.com/sebastiangolian/monopoly/issues/14)).
 - Income Tax and Luxury Tax are charged (full special-space coverage is Stage 2).
 
-**Next stage: [Stage 3 – Unaffordable payments and bankruptcy to the bank (#18)](https://github.com/sebastiangolian/monopoly/issues/18).**
+**Next stage: [Stage 4 – Bankruptcy to another player (#19)](https://github.com/sebastiangolian/monopoly/issues/19).**
 
 Repository administration follow-up: `Automatically delete head branches` is still disabled, and seven feature branches associated with merged PRs remain. These settings/cleanup actions were identified during Stage 1 but could not be applied through the available GitHub operations; they do not affect the implemented game/domain changes.
 
@@ -34,7 +35,7 @@ Stages are small and ordered by dependency: each one builds on the previous one.
 |---:|---|---|---|
 | 1 | [Housekeeping: deterministic reshuffle, CI concurrency and payment naming](https://github.com/sebastiangolian/monopoly/issues/16) | A | Done |
 | 2 | [Complete and test every special board space](https://github.com/sebastiangolian/monopoly/issues/17) | A | Done |
-| 3 | [Unaffordable payments and bankruptcy to the bank](https://github.com/sebastiangolian/monopoly/issues/18) | A | Planned |
+| 3 | [Unaffordable payments and bankruptcy to the bank](https://github.com/sebastiangolian/monopoly/issues/18) | A | Done |
 | 4 | [Bankruptcy to another player](https://github.com/sebastiangolian/monopoly/issues/19) | A | Planned |
 | 5 | [Payments involving several players and bankruptcy outside your own turn](https://github.com/sebastiangolian/monopoly/issues/20) | A | Planned |
 | 6 | [Victory, final standings and new game](https://github.com/sebastiangolian/monopoly/issues/21) | A | Planned |
@@ -63,7 +64,7 @@ A game can be played to the end without houses, mortgages or auctions.
 
 1. **Housekeeping.** Deterministic deck reshuffle, CI concurrency per ref, separate card payments from rent.
 2. **Special spaces.** Exhaustive, tested landing effects for GO, taxes, Just Visiting, Free Parking and Go To Jail.
-3. **Unaffordable payments and bankruptcy to the bank.** One payment pipeline, a blocking `debt` phase instead of recorded debts, elimination from turn order.
+3. **Unaffordable payments and bankruptcy to the bank.** One payment pipeline, a blocking `debt` phase instead of recorded debts, elimination from turn order. No scope expansion: raising funds, bank auctions and bankruptcy to another player remain deferred as planned.
 4. **Bankruptcy to another player.** Cash, properties and Jail cards go to the creditor.
 5. **Several-player payments.** *Pay each player* and *collect from every player* when someone cannot pay; bankruptcy during another player's turn.
 6. **Victory and new game.** Game-over phase, winner, final standings, new game and restart.
@@ -109,8 +110,8 @@ The remaining official rules that involve several players.
 - [x] Properties can be bought and undeveloped rent is charged correctly.
 - [x] Chance and Community Chest cards have working effects.
 - [x] Every special space has a tested landing effect, including Income Tax and Luxury Tax.
-- [ ] Unaffordable payments are resolved by raising funds or bankruptcy, without corrupting game state.
-- [ ] Bankrupt players are eliminated and their assets go to the right creditor.
+- [x] Unaffordable payments are resolved by a blocking debt phase and, within Stage 3 scope, bankruptcy to the bank without negative cash or unresolved payments while play advances. Raising funds is deferred to Stage 7 (#22) and Stage 12 (#27).
+- [x] Bankrupt players are eliminated, own no properties and return held Jail cards to the appropriate decks; bank bankruptcy is implemented. Bankruptcy to another player and transfer of assets to a player creditor are deferred to Stage 4 (#19).
 - [ ] The game declares the winner and supports starting a new game.
 - [ ] Properties can be mortgaged and unmortgaged.
 - [ ] Houses and hotels can be built and sold legally and affect rent; repair cards use them.
