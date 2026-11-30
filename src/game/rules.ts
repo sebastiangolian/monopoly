@@ -306,8 +306,8 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
           : transferMoney(next, player.id, other.id, effect.amount)
       }
       const outcome = collecting
-        ? `${player.name} collects ${effect.amount} from each other player.`
-        : `${player.name} pays ${effect.amount} to each other player.`
+        ? `${player.name} collects $${effect.amount} from each other player.`
+        : `${player.name} pays $${effect.amount} to each other player.`
       const shortfalls = next.debts.slice(state.debts.length)
       const details = shortfalls.map((debt) => {
         const debtor = state.players.find((p) => p.id === debt.debtorId)!
