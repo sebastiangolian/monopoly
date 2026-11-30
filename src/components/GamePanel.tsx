@@ -62,6 +62,11 @@ export default function GamePanel({
           attempts remaining. Failing the last attempt costs ${JAIL_BAIL} and you move by that roll.
         </p>
       )}
+      {game.phase === 'debt' && game.debt && (
+        <p className="panel__debt" role="alert">
+          {game.players.find((p) => p.id === game.debt?.debtorId)?.name} owes ${game.debt.amount} to {game.debt.creditorId === null ? 'the bank' : game.players.find((p) => p.id === game.debt?.creditorId)?.name}. Play is paused until this debt is resolved.
+        </p>
+      )}
       <div className="panel__actions">
         {game.phase === 'jail' && (
           <>
@@ -88,7 +93,7 @@ export default function GamePanel({
       <ul className="panel__players">
         {game.players.map((p) => {
           const owned = ownedBy(game.owners, p.id)
-          const owed = game.debts.filter((d) => d.debtorId === p.id).reduce((n, d) => n + d.amount, 0)
+          const owed = game.debt?.debtorId === p.id ? game.debt.amount : 0
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined}>
               <span className="token" style={{ background: p.color }} aria-hidden="true" />{' '}
