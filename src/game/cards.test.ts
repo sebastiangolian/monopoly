@@ -161,7 +161,7 @@ describe('money cards', () => {
     expect(s.message).not.toContain('rent')
     const short = chest('It is your birthday', {
       players: createGame(['Ann', 'Bob', 'Cat']).players.map((p) =>
-        p.id === 1 ? { ...p, cash: 3 } : p.id === 2 ? { ...p, cash: 7 } : p,
+        p.id === 0 ? { ...p, position: 30 } : p.id === 1 ? { ...p, cash: 3 } : p.id === 2 ? { ...p, cash: 7 } : p,
       ),
     }, 3)
     expect(short.players.map((p) => p.cash)).toEqual([1510, 0, 0])
