@@ -323,3 +323,49 @@ body {
 .card-draw__deck { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
 .card-draw__text { margin: 0.25rem 0; font-style: italic; }
 .card-draw__outcome { margin: 0; font-size: 0.9rem; }
+
+
+.panel__next-action {
+  color: #fbbf24;
+  font-weight: 700;
+}
+.panel__payment-queue {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+.panel__payment-queue h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+.panel__payment-queue ol {
+  margin: 0;
+  padding-left: 1.5rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.panel__payment-queue li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.panel__queue-position {
+  min-width: 2.5rem;
+  font-weight: 700;
+}
+.panel__payment-queue li[aria-current='step'] {
+  font-weight: 700;
+}
+.panel__game-over {
+  padding: 0.75rem;
+  border: 2px solid #fbbf24;
+  border-radius: 8px;
+}
+.panel__game-over h2,
+.panel__game-over p {
+  margin: 0;
+}
+.panel__game-over h2 {
+  margin-bottom: 0.25rem;
+}

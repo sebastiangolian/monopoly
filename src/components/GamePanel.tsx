@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { SPACES } from '../board/spaces'
 import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, jailAttemptsLeft, ownedBy } from '../game/rules'
-import type { GameState } from '../game/state'
+import type { Debt, GameState } from '../game/state'
 
 type GamePanelProps = {
   game: GameState
@@ -41,6 +41,12 @@ export default function GamePanel({
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const space = SPACES[game.players[game.current].position] ?? SPACES[0]
   const price = 'price' in space ? space.price : 0
+  const playerName = (id: number | null) => id === null
+    ? 'Bank'
+    : game.players.find((player) => player.id === id)?.name ?? 'Unknown player'
+  const paymentQueue: Debt[] = game.debt
+    ? [game.debt, ...game.pendingPayments]
+    : []
 
   return (
     <div className="panel">
@@ -55,6 +61,12 @@ export default function GamePanel({
         )}
       </p>
       <p className="panel__message" aria-live="polite">{game.message}</p>
+      {game.phase === 'gameOver' && (
+        <section className="panel__game-over" role="status" aria-labelledby="winner-heading">
+          <h2 id="winner-heading">Game over</h2>
+          <p><strong>Winner:</strong> {playerName(game.winnerId)}</p>
+        </section>
+      )}
       {game.bankruptcySummary && (
         <section className="panel__debt panel__bankruptcy" role="status" aria-labelledby="bankruptcy-summary-heading">
           <h2 id="bankruptcy-summary-heading">Bankruptcy: {game.bankruptcySummary.debtorName}</h2>
@@ -88,14 +100,27 @@ export default function GamePanel({
       {game.phase === 'debt' && game.debt && (
         <section className="panel__debt" role="alert" aria-labelledby="debt-heading">
           <h2 id="debt-heading">Outstanding debt</h2>
-          <p><strong>Debtor:</strong> {game.players.find((p) => p.id === game.debt?.debtorId)?.name ?? 'Unknown player'}</p>
-          <p><strong>Creditor:</strong> {game.debt.creditorId === null ? 'Bank' : game.players.find((p) => p.id === game.debt?.creditorId)?.name ?? 'Unknown player'}</p>
+          <p className="panel__next-action"><strong>Next action:</strong> {playerName(game.debt.debtorId)} must resolve this payment.</p>
+          <p><strong>Active turn:</strong> {playerName(game.players[game.current].id)} — their turn is paused.</p>
+          <p><strong>Current debtor:</strong> {playerName(game.debt.debtorId)}</p>
+          <p><strong>Creditor:</strong> {playerName(game.debt.creditorId)}</p>
           <p><strong>Amount owed:</strong> ${game.debt.amount}</p>
-          <p>Play is paused until this debt is resolved.</p>
+          <p>Play remains paused until every payment in this queue is settled or removed by bankruptcy.</p>
+          <div className="panel__payment-queue" aria-label="Ordered payment queue">
+            <h3>Payment queue ({paymentQueue.length})</h3>
+            <ol>
+              {paymentQueue.map((payment, index) => (
+                <li key={index} aria-current={index === 0 ? 'step' : undefined}>
+                  <span className="panel__queue-position">{index === 0 ? 'Now' : '#' + (index + 1)}</span>
+                  <span><strong>{playerName(payment.debtorId)}</strong> pays {playerName(payment.creditorId)} — ${payment.amount}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
           {!canPayDebt && (
             confirmBankruptcy ? (
               <div role="group" aria-label="Confirm bankruptcy">
-                <p>{game.debt.creditorId === null ? "Declare bankruptcy to the bank? Your properties will be released and you will leave the game." : `Declare bankruptcy to ${game.players.find((p) => p.id === game.debt?.creditorId)?.name ?? "your creditor"}? Your remaining cash, properties and Get Out of Jail Free cards will be transferred to them, and you will leave the game.`} This cannot be undone.</p>
+                <p>{game.debt.creditorId === null ? "Declare bankruptcy to the bank? Your properties will be released and you will leave the game." : `Declare bankruptcy to ${playerName(game.debt.creditorId)}? Your remaining cash, properties and Get Out of Jail Free cards will be transferred to them, and you will leave the game.`} This cannot be undone.</p>
                 <button onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>Confirm bankruptcy</button>
                 <button onClick={() => setConfirmBankruptcy(false)}>Cancel</button>
               </div>
@@ -136,7 +161,9 @@ export default function GamePanel({
       <ul className="panel__players">
         {game.players.map((p) => {
           const owned = ownedBy(game.owners, p.id)
-          const owed = game.debt?.debtorId === p.id ? game.debt.amount : 0
+          const owed = paymentQueue
+            .filter((payment) => payment.debtorId === p.id)
+            .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined}>
               <span className="token" style={{ background: p.color }} aria-hidden="true" />{' '}
@@ -149,7 +176,8 @@ export default function GamePanel({
               {p.jailFreeCards.length > 0 && (
                 <span title="Get Out of Jail Free"> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed})</span>}
+              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? 'No properties' : owned.map((i) => SPACES[i].name).join(', ')}
               </div>

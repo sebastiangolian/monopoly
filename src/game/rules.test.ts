@@ -20,6 +20,7 @@ import {
   rollForDoubles,
   transferMoney,
 } from './rules'
+import { playersAfterActiveInTurnOrder } from './state'
 import type { GameState } from './state'
 
 const idx = (name: string) => SPACES.findIndex((s) => s.name === name)
@@ -249,8 +250,9 @@ describe('bankruptcy to the bank', () => {
       CARDS.communityChest.findIndex((card) => card.effect.type === 'jailFree'),
     )
     expect(bankrupt.debt).toBeNull()
-    expect(bankrupt.phase).toBe('endTurn')
-    expect(bankrupt.message).toContain('Ann is bankrupt')
+    expect(bankrupt.phase).toBe('gameOver')
+    expect(bankrupt.winnerId).toBe(1)
+    expect(bankrupt.bankruptcySummary?.debtorName).toBe('Ann')
   })
 
   it('transfers remaining cash, every property, and held Jail cards to the player creditor', () => {
@@ -284,8 +286,9 @@ describe('bankruptcy to the bank', () => {
     })
     expect(bankrupt.debt).toBeNull()
     expect(bankrupt.pendingPayments).toEqual([])
-    expect(bankrupt.phase).toBe('endTurn')
-    expect(bankrupt.message).toContain('Ann is bankrupt to Bob')
+    expect(bankrupt.phase).toBe('gameOver')
+    expect(bankrupt.winnerId).toBe(1)
+    expect(bankrupt.bankruptcySummary).toMatchObject({ debtorName: 'Ann', creditorName: 'Bob' })
   })
 
   it('eliminates the debtor from turn order and resumes with the creditor next', () => {
@@ -366,7 +369,8 @@ describe('bankruptcy to the bank', () => {
     }
     const next = endTurn(state)
     expect(next.current).toBe(0)
-    expect(next.phase).toBe('endTurn')
+    expect(next.phase).toBe('gameOver')
+    expect(next.winnerId).toBe(0)
     expect(next.message).toContain('Ann wins')
   })
 })
@@ -676,5 +680,453 @@ describe('Jail rules', () => {
   it('resets the attempt counter when a player is sent back to Jail', () => {
     const s = rollAndMove({ ...setup({}, {}, 26) }, [2, 2])
     expect(s.players[0].jailAttempts).toBe(0)
+  })
+})
+
+
+describe('multi-player payment order', () => {
+  it('returns solvent players after the active player in circular turn order', () => {
+    const players = createGame(['Ann', 'Bob', 'Cat', 'Dan']).players
+    const ordered = playersAfterActiveInTurnOrder(
+      players.map((player) => player.id === 3 ? { ...player, bankrupt: true } : player),
+      1,
+    )
+
+    expect(ordered.map((player) => player.id)).toEqual([2, 0])
+  })
+
+  it('excludes the active player and returns no payers when all opponents are bankrupt', () => {
+    const players = createGame(['Ann', 'Bob', 'Cat']).players
+    const ordered = playersAfterActiveInTurnOrder(
+      players.map((player) => player.id !== 1 ? { ...player, bankrupt: true } : player),
+      1,
+    )
+
+    expect(ordered).toEqual([])
+    expect(playersAfterActiveInTurnOrder(players, -1)).toEqual([])
+  })
+})
+
+
+describe('pay each player card', () => {
+  function payEachGame(cash = 1500) {
+    const game = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    return {
+      ...game,
+      players: game.players.map((player) => player.id === 0 ? { ...player, position: 4, cash } : player),
+      decks: {
+        ...game.decks,
+        chance: { draw: [13], discard: [] },
+      },
+    }
+  }
+
+  it('creates and pays one obligation per opponent in turn order', () => {
+    const paid = rollAndMove(payEachGame(), [1, 2])
+
+    expect(paid.players.map((player) => player.cash)).toEqual([1350, 1550, 1550, 1550])
+    expect(paid.debt).toBeNull()
+    expect(paid.pendingPayments).toEqual([])
+    expect(paid.phase).toBe('endTurn')
+  })
+
+  it('stops at the first shortfall and resumes the remaining obligations without negative cash', () => {
+    const indebted = rollAndMove(payEachGame(75), [1, 2])
+
+    expect(indebted.players.map((player) => player.cash)).toEqual([0, 1550, 1525, 1500])
+    expect(indebted.debt).toEqual({ debtorId: 0, creditorId: 2, amount: 25 })
+    expect(indebted.pendingPayments).toEqual([{ debtorId: 0, creditorId: 3, amount: 50 }])
+    expect(indebted.phase).toBe('debt')
+    expect(indebted.players.every((player) => player.cash >= 0)).toBe(true)
+
+    const funded = {
+      ...indebted,
+      players: indebted.players.map((player) => player.id === 0 ? { ...player, cash: 75 } : player),
+    }
+    const settled = payDebt(funded)
+
+    expect(settled.players.map((player) => player.cash)).toEqual([0, 1550, 1550, 1550])
+    expect(settled.debt).toBeNull()
+    expect(settled.pendingPayments).toEqual([])
+    expect(settled.phase).toBe('endTurn')
+    expect(settled.players.every((player) => player.cash >= 0)).toBe(true)
+  })
+})
+
+
+describe('collect from each player card', () => {
+  function collectFromEachGame(cash: readonly number[] = [1500, 1500, 1500, 1500]) {
+    const game = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    return {
+      ...game,
+      players: game.players.map((player) => ({ ...player, cash: cash[player.id] })),
+      decks: {
+        ...game.decks,
+        communityChest: { draw: [8], discard: [] },
+      },
+    }
+  }
+
+  it('collects a separate payment from each opponent in circular turn order', () => {
+    const collected = rollAndMove(collectFromEachGame(), [1, 1])
+
+    expect(collected.players.map((player) => player.cash)).toEqual([1530, 1490, 1490, 1490])
+    expect(collected.debt).toBeNull()
+    expect(collected.pendingPayments).toEqual([])
+    expect(collected.phase).toBe('roll')
+  })
+
+  it('pauses at each payer who cannot cover the amount and resumes the remaining queue', () => {
+    const firstDebt = rollAndMove(collectFromEachGame([1500, 5, 0, 20]), [1, 1])
+
+    expect(firstDebt.players.map((player) => player.cash)).toEqual([1505, 0, 0, 20])
+    expect(firstDebt.debt).toEqual({ debtorId: 1, creditorId: 0, amount: 5 })
+    expect(firstDebt.pendingPayments).toEqual([
+      { debtorId: 2, creditorId: 0, amount: 10 },
+      { debtorId: 3, creditorId: 0, amount: 10 },
+    ])
+    expect(firstDebt.phase).toBe('debt')
+    expect(firstDebt.players.every((player) => player.cash >= 0)).toBe(true)
+
+    const bobFunded = {
+      ...firstDebt,
+      players: firstDebt.players.map((player) => player.id === 1 ? { ...player, cash: 5 } : player),
+    }
+    const secondDebt = payDebt(bobFunded)
+
+    expect(secondDebt.players[0].cash).toBe(1510)
+    expect(secondDebt.debt).toEqual({ debtorId: 2, creditorId: 0, amount: 10 })
+    expect(secondDebt.pendingPayments).toEqual([
+      { debtorId: 3, creditorId: 0, amount: 10 },
+    ])
+
+    const caraFunded = {
+      ...secondDebt,
+      players: secondDebt.players.map((player) => player.id === 2 ? { ...player, cash: 10 } : player),
+    }
+    const settled = payDebt(caraFunded)
+
+    expect(settled.players.map((player) => player.cash)).toEqual([1530, 0, 0, 10])
+    expect(settled.debt).toBeNull()
+    expect(settled.pendingPayments).toEqual([])
+    expect(settled.phase).toBe('roll')
+    expect(settled.players.every((player) => player.cash >= 0)).toBe(true)
+  })
+})
+
+
+describe('off-turn debt resolution', () => {
+  function queuedDebt() {
+    const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    return {
+      ...base,
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 20 } : player),
+      current: 0,
+      phase: 'debt' as const,
+      debt: { debtorId: 1, creditorId: 2, amount: 20 },
+      debtResumePhase: 'roll' as const,
+      pendingPayments: [
+        { debtorId: 1, creditorId: 0, amount: 15 },
+        { debtorId: 2, creditorId: 0, amount: 10 },
+        { debtorId: 3, creditorId: 0, amount: 10 },
+      ],
+    }
+  }
+
+  it('allows a non-active debtor to pay and continues with the next obligation', () => {
+    const state = queuedDebt()
+    expect(canPayDebt(state)).toBe(true)
+
+    const paid = payDebt(state)
+
+    expect(paid.current).toBe(0)
+    expect(paid.players[1].cash).toBe(0)
+    expect(paid.players[2].cash).toBe(1520)
+    expect(paid.debt).toEqual({ debtorId: 1, creditorId: 0, amount: 15 })
+    expect(paid.pendingPayments).toEqual([
+      { debtorId: 2, creditorId: 0, amount: 10 },
+      { debtorId: 3, creditorId: 0, amount: 10 },
+    ])
+    expect(paid.phase).toBe('debt')
+  })
+
+  it('removes a bankrupt off-turn debtor from all remaining obligations and continues the queue', () => {
+    const state = {
+      ...queuedDebt(),
+      players: queuedDebt().players.map((player) => player.id === 1 || player.id === 2 ? { ...player, cash: 0 } : player),
+    }
+    const bankrupt = declareBankruptcy(state)
+
+    expect(bankrupt.current).toBe(0)
+    expect(bankrupt.players[1].bankrupt).toBe(true)
+    expect(bankrupt.debt).toEqual({ debtorId: 2, creditorId: 0, amount: 10 })
+    expect(bankrupt.pendingPayments).toEqual([
+      { debtorId: 3, creditorId: 0, amount: 10 },
+    ])
+    expect(bankrupt.phase).toBe('debt')
+    expect(bankrupt.debtResumePhase).toBe('roll')
+  })
+
+  it('resumes the interrupted doubles turn after the final queued payment', () => {
+    const base = queuedDebt()
+    const state = {
+      ...base,
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 20 } : player),
+      debt: { debtorId: 1, creditorId: 2, amount: 20 },
+      pendingPayments: [{ debtorId: 3, creditorId: 0, amount: 10 }],
+      dice: [4, 4] as const,
+      doublesCount: 1,
+      debtResumePhase: 'roll' as const,
+    }
+
+    const afterPayment = payDebt(state)
+
+    expect(afterPayment.current).toBe(0)
+    expect(afterPayment.phase).toBe('roll')
+    expect(afterPayment.dice).toEqual([4, 4])
+    expect(afterPayment.doublesCount).toBe(1)
+    expect(afterPayment.debt).toBeNull()
+    expect(afterPayment.pendingPayments).toEqual([])
+
+    const nextRoll = rollAndMove(afterPayment, [2, 2])
+    expect(nextRoll.current).toBe(0)
+    expect(nextRoll.doublesCount).toBe(2)
+  })
+
+  it('resumes the active turn after bankruptcy once the remaining queue is clear', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const state = {
+      ...base,
+      current: 0,
+      phase: 'debt' as const,
+      dice: [3, 3] as const,
+      doublesCount: 1,
+      debtResumePhase: 'roll' as const,
+      debt: { debtorId: 1, creditorId: 0, amount: 50 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+    }
+
+    const afterBankruptcy = declareBankruptcy(state)
+
+    expect(afterBankruptcy.current).toBe(0)
+    expect(afterBankruptcy.phase).toBe('roll')
+    expect(afterBankruptcy.dice).toEqual([3, 3])
+    expect(afterBankruptcy.doublesCount).toBe(1)
+    expect(afterBankruptcy.debt).toBeNull()
+    expect(afterBankruptcy.debtResumePhase).toBeNull()
+    expect(rollAndMove(afterBankruptcy, [2, 2]).doublesCount).toBe(2)
+  })
+
+  it('enters game over immediately when a payment-queue bankruptcy leaves one survivor', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const state = {
+      ...base,
+      current: 0,
+      phase: 'debt' as const,
+      dice: [2, 2] as const,
+      doublesCount: 1,
+      debtResumePhase: 'roll' as const,
+      debt: { debtorId: 1, creditorId: null, amount: 10 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+      pendingPayments: [],
+    }
+
+    const finished = declareBankruptcy(state)
+
+    expect(finished.phase).toBe('gameOver')
+    expect(finished.winnerId).toBe(0)
+    expect(finished.current).toBe(0)
+    expect(finished.debt).toBeNull()
+    expect(finished.pendingPayments).toEqual([])
+    expect(finished.debtResumePhase).toBeNull()
+    expect(finished.dice).toBeNull()
+    expect(finished.doublesCount).toBe(0)
+    expect(finished.message).toContain('Ann wins')
+    expect(endTurn(finished)).toBe(finished)
+    expect(rollAndMove(finished, [1, 1])).toBe(finished)
+    expect(declareBankruptcy(finished)).toBe(finished)
+    expect(transferMoney(finished, 0, 0, 100)).toBe(finished)
+  })
+
+  it('waits for the last queued payment before declaring the winner', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const state = {
+      ...base,
+      current: 0,
+      phase: 'debt' as const,
+      debtResumePhase: 'endTurn' as const,
+      debt: { debtorId: 1, creditorId: null, amount: 10 },
+      players: base.players.map((player) => player.id === 1 || player.id === 2 ? { ...player, cash: 0 } : player),
+      pendingPayments: [{ debtorId: 2, creditorId: 0, amount: 10 }],
+    }
+
+    const finished = declareBankruptcy(state)
+
+    expect(finished.phase).toBe('debt')
+    expect(finished.debt).toEqual({ debtorId: 2, creditorId: 0, amount: 10 })
+    const lastBankruptcy = declareBankruptcy(finished)
+    expect(lastBankruptcy.phase).toBe('gameOver')
+    expect(lastBankruptcy.winnerId).toBe(0)
+    expect(lastBankruptcy.players.filter((player) => !player.bankrupt)).toHaveLength(1)
+    expect(lastBankruptcy.pendingPayments).toEqual([])
+  })
+
+  it('resumes the normal end-of-turn phase when a non-doubles payment queue finishes', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const state = {
+      ...base,
+      current: 0,
+      phase: 'debt' as const,
+      dice: [2, 3] as const,
+      doublesCount: 0,
+      debtResumePhase: 'endTurn' as const,
+      debt: { debtorId: 1, creditorId: null, amount: 10 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 10 } : player),
+    }
+
+    const resumed = payDebt(state)
+
+    expect(resumed.current).toBe(0)
+    expect(resumed.phase).toBe('endTurn')
+    expect(resumed.dice).toEqual([2, 3])
+    expect(resumed.doublesCount).toBe(0)
+    expect(endTurn(resumed).current).toBe(1)
+  })
+
+  it('removes queued claims whose creditor has been bankrupted', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    const state = {
+      ...base,
+      current: 0,
+      phase: 'debt' as const,
+      debt: { debtorId: 1, creditorId: null, amount: 10 },
+      debtResumePhase: 'endTurn' as const,
+      pendingPayments: [
+        { debtorId: 2, creditorId: 1, amount: 25 },
+        { debtorId: 3, creditorId: 0, amount: 10 },
+      ],
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+    }
+    const bankrupt = declareBankruptcy(state)
+
+    expect(bankrupt.debt).toBeNull()
+    expect(bankrupt.pendingPayments).toEqual([])
+    expect(bankrupt.phase).toBe('endTurn')
+    expect(bankrupt.players[0].cash).toBe(1510)
+    expect(bankrupt.players[2].cash).toBe(1500)
+  })
+})
+
+
+describe('multi-player debt queue', () => {
+  it('lets a non-active debtor pay during another player turn without changing turn state', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      dice: [3, 3],
+      doublesCount: 1,
+      debtResumePhase: 'roll',
+      debt: { debtorId: 1, creditorId: 2, amount: 40 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 100 } : player),
+    }
+
+    const paid = payDebt(state)
+
+    expect(paid.players[1].cash).toBe(60)
+    expect(paid.players[2].cash).toBe(1540)
+    expect(paid.current).toBe(0)
+    expect(paid.phase).toBe('roll')
+    expect(paid.dice).toEqual([3, 3])
+    expect(paid.doublesCount).toBe(1)
+    expect(paid.debt).toBeNull()
+  })
+
+  it('continues queued payments in turn order after a non-active debtor pays', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      debtResumePhase: 'endTurn',
+      debt: { debtorId: 1, creditorId: 0, amount: 10 },
+      pendingPayments: [
+        { debtorId: 2, creditorId: 0, amount: 20 },
+        { debtorId: 3, creditorId: 0, amount: 30 },
+      ],
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 100 } : player.id === 2 ? { ...player, cash: 100 } : player.id === 3 ? { ...player, cash: 100 } : player),
+    }
+
+    const paid = payDebt(state)
+
+    expect(paid.players.map((player) => player.cash)).toEqual([1560, 90, 80, 70])
+    expect(paid.debt).toBeNull()
+    expect(paid.pendingPayments).toEqual([])
+    expect(paid.current).toBe(0)
+    expect(paid.phase).toBe('endTurn')
+  })
+
+  it('removes a bankrupt non-active debtor and their queued payments, then resolves the remaining queue', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      debtResumePhase: 'roll',
+      dice: [2, 2],
+      doublesCount: 1,
+      debt: { debtorId: 1, creditorId: 0, amount: 100 },
+      pendingPayments: [
+        { debtorId: 2, creditorId: 0, amount: 25 },
+        { debtorId: 3, creditorId: 1, amount: 50 },
+      ],
+      players: base.players.map((player) => player.id === 2 ? { ...player, cash: 100 } : player),
+    }
+
+    const bankrupt = declareBankruptcy(state)
+
+    expect(bankrupt.players[1].bankrupt).toBe(true)
+    expect(bankrupt.players[2].cash).toBe(75)
+    expect(bankrupt.players[3].cash).toBe(1500)
+    expect(bankrupt.pendingPayments).toEqual([])
+    expect(bankrupt.debt).toBeNull()
+    expect(bankrupt.current).toBe(0)
+    expect(bankrupt.phase).toBe('roll')
+    expect(bankrupt.dice).toEqual([2, 2])
+    expect(bankrupt.doublesCount).toBe(1)
+  })
+
+  it('ends the game when multiple queued debtors are eliminated leaving one survivor', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      debtResumePhase: 'endTurn',
+      debt: { debtorId: 1, creditorId: 0, amount: 100 },
+      pendingPayments: [
+        { debtorId: 2, creditorId: 0, amount: 100 },
+        { debtorId: 3, creditorId: 0, amount: 100 },
+      ],
+    }
+
+    const bobBankrupt = declareBankruptcy(state)
+    const caraBankrupt = declareBankruptcy({
+      ...bobBankrupt,
+      phase: 'debt',
+      debt: { debtorId: 2, creditorId: 0, amount: 100 },
+    })
+    const danBankrupt = declareBankruptcy({
+      ...caraBankrupt,
+      phase: 'debt',
+      debt: { debtorId: 3, creditorId: 0, amount: 100 },
+    })
+
+    expect(danBankrupt.players.filter((player) => !player.bankrupt).map((player) => player.id)).toEqual([0])
+    expect(danBankrupt.phase).toBe('gameOver')
+    expect(danBankrupt.winnerId).toBe(0)
+    expect(danBankrupt.debt).toBeNull()
+    expect(danBankrupt.pendingPayments).toEqual([])
   })
 })

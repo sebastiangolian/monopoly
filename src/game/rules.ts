@@ -2,7 +2,7 @@ import { SPACES } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import { BASE_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
-import type { DeckName, GameState, Player } from './state'
+import { playersAfterActiveInTurnOrder, type DeckName, type GameState, type Player } from './state'
 
 export const STARTING_CASH = 1500
 export const GO_SALARY = 200
@@ -55,6 +55,7 @@ export function createGame(
   return {
     players,
     bankruptcySummary: null,
+    winnerId: null,
     current: 0,
     phase: 'roll',
     owners: {},
@@ -308,34 +309,64 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       const paid = chargePayment(state, player.id, null, effect.amount)
       return settle(finish(paid, paid.message))
     }
-    case 'collectFromEach':
     case 'payEach': {
-      const collecting = effect.type === 'collectFromEach'
-      let next = state
-      const others = state.players.filter((p) => p.id !== player.id)
-      for (let i = 0; i < others.length; i++) {
-        const other = others[i]
-        next = collecting
-          ? transferMoney(next, other.id, player.id, effect.amount)
-          : transferMoney(next, player.id, other.id, effect.amount)
-        if (next.debt) {
-          const pendingPayments = others.slice(i + 1).map((remaining) => collecting
-            ? { debtorId: remaining.id, creditorId: player.id, amount: effect.amount }
-            : { debtorId: player.id, creditorId: remaining.id, amount: effect.amount })
-          next = { ...next, pendingPayments }
-          break
+      const others = playersAfterActiveInTurnOrder(state.players, state.current)
+      const payments = others.map((other) => ({
+        debtorId: player.id,
+        creditorId: other.id,
+        amount: effect.amount,
+      }))
+      let next: GameState = { ...state, pendingPayments: payments.slice(1) }
+      if (payments.length > 0) {
+        const [first, ...remaining] = payments
+        next = chargePayment(next, first.debtorId, first.creditorId, first.amount)
+        if (next.debt) next = { ...next, pendingPayments: remaining }
+        else {
+          for (let i = 0; i < remaining.length; i++) {
+            const payment = remaining[i]
+            next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
+            if (next.debt) {
+              next = { ...next, pendingPayments: remaining.slice(i + 1) }
+              break
+            }
+          }
+          if (!next.debt) next = { ...next, pendingPayments: [] }
         }
       }
-      const outcome = collecting
-        ? `${player.name} collects $${effect.amount} from each other player.`
-        : `${player.name} pays $${effect.amount} to each other player.`
-      const shortfalls = next.debt && !state.debt ? [next.debt] : []
-      const details = shortfalls.map((debt) => {
-        const debtor = state.players.find((p) => p.id === debt.debtorId)!
-        const creditor = state.players.find((p) => p.id === debt.creditorId)!
-        return `${debtor.name} could not pay $${debt.amount} to ${creditor.name}.`
-      })
-      return settle(finish(next, [outcome, ...details].join(' ')))
+      const outcome = `${player.name} pays ${effect.amount} to each other player.`
+      const shortfall = next.debt && next.debt.debtorId === player.id
+        ? ` ${player.name} still owes ${next.debt.amount} to ${state.players.find((p) => p.id === next.debt?.creditorId)?.name ?? 'the bank'}.`
+        : ''
+      return settle(finish(next, outcome + shortfall))
+    }
+    case 'collectFromEach': {
+      const others = playersAfterActiveInTurnOrder(state.players, state.current)
+      const payments = others.map((other) => ({
+        debtorId: other.id,
+        creditorId: player.id,
+        amount: effect.amount,
+      }))
+      let next: GameState = { ...state, pendingPayments: payments.slice(1) }
+      if (payments.length > 0) {
+        const [first, ...remaining] = payments
+        next = chargePayment(next, first.debtorId, first.creditorId, first.amount)
+        if (next.debt) next = { ...next, pendingPayments: remaining }
+        else {
+          for (let i = 0; i < remaining.length; i++) {
+            const payment = remaining[i]
+            next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
+            if (next.debt) {
+              next = { ...next, pendingPayments: remaining.slice(i + 1) }
+              break
+            }
+          }
+          if (!next.debt) next = { ...next, pendingPayments: [] }
+        }
+      }
+      const shortfall = next.debt
+        ? ` ${state.players.find((p) => p.id === next.debt?.debtorId)?.name ?? 'A player'} still owes $${next.debt.amount} to ${player.name}.`
+        : ''
+      return settle(finish(next, `${player.name} collects $${effect.amount} from each other player.${shortfall}`))
     }
     case 'moveTo':
       return moveTo(SPACES.findIndex((s) => s.name === effect.space), true, 'normal')
@@ -476,7 +507,7 @@ export function chargePayment(
   amount: number,
   label = '',
 ): GameState {
-  if (state.debt || !Number.isFinite(amount) || amount < 0) return state
+  if (state.phase === 'gameOver' || state.debt || !Number.isFinite(amount) || amount < 0) return state
   const debtor = state.players.find((p) => p.id === debtorId)
   const creditor = creditorId === null ? undefined : state.players.find((p) => p.id === creditorId)
   if (!debtor || (creditorId !== null && !creditor)) return state
@@ -508,20 +539,64 @@ export function chargePayment(
 export function canPayDebt(state: GameState): boolean {
   if (state.phase !== 'debt' || !state.debt) return false
   const debtor = state.players.find((p) => p.id === state.debt?.debtorId)
-  return Boolean(debtor && debtor.cash >= state.debt.amount)
+  return Boolean(debtor && !debtor.bankrupt && debtor.cash >= state.debt.amount)
 }
 
+/** Enter the terminal phase as soon as elimination leaves a single player. */
+function finishIfOnePlayerRemains(state: GameState): GameState {
+  const survivors = state.players.filter((player) => !player.bankrupt)
+  if (survivors.length !== 1) return state
+  const winner = survivors[0]
+  return {
+    ...state,
+    current: state.players.findIndex((player) => player.id === winner.id),
+    winnerId: winner.id,
+    phase: 'gameOver',
+    debt: null,
+    debtResumePhase: null,
+    pendingPayments: [],
+    debtContinuation: null,
+    dice: null,
+    lastCard: null,
+    doublesCount: 0,
+    message: `${winner.name} wins! All other players are bankrupt.`,
+  }
+}
+
+function processPendingPayments(state: GameState): GameState {
+  let next = state
+  for (let i = 0; i < next.pendingPayments.length; i++) {
+    const payment = next.pendingPayments[i]
+    const debtor = next.players.find((player) => player.id === payment.debtorId)
+    const creditor = next.players.find((player) => player.id === payment.creditorId)
+    if (!debtor || debtor.bankrupt || !creditor || creditor.bankrupt) continue
+    next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
+    if (next.debt) {
+      return { ...next, pendingPayments: next.pendingPayments.slice(i + 1), phase: 'debt' }
+    }
+  }
+  return finishIfOnePlayerRemains({
+    ...next,
+    pendingPayments: [],
+    phase: next.debtResumePhase ?? 'endTurn',
+    debtResumePhase: null,
+  })
+}
+
+/** Resolve the current obligation, regardless of whose turn it is. */
 export function payDebt(state: GameState): GameState {
   if (!canPayDebt(state) || !state.debt) return state
   const { debtorId, creditorId, amount } = state.debt
-  const debtor = state.players.find((p) => p.id === debtorId)!
-  const creditor = creditorId === null ? undefined : state.players.find((p) => p.id === creditorId)
-  let next: GameState = {
+  const debtor = state.players.find((player) => player.id === debtorId)!
+  const creditor = creditorId === null
+    ? undefined
+    : state.players.find((player) => player.id === creditorId)
+  const paid: GameState = {
     ...state,
-    players: state.players.map((p) => {
-      if (p.id === debtorId) return { ...p, cash: p.cash - amount }
-      if (p.id === creditorId) return { ...p, cash: p.cash + amount }
-      return p
+    players: state.players.map((player) => {
+      if (player.id === debtorId) return { ...player, cash: player.cash - amount }
+      if (player.id === creditorId) return { ...player, cash: player.cash + amount }
+      return player
     }),
     debt: null,
     phase: 'debt',
@@ -529,29 +604,17 @@ export function payDebt(state: GameState): GameState {
       ? `${debtor.name} pays ${creditor.name} ${amount} and clears the debt.`
       : `${debtor.name} pays ${amount} to the bank and clears the debt.`,
   }
+  let next = processPendingPayments(paid)
+  if (next.debt || state.debtContinuation?.type !== 'jailBail') return next
 
-  const [first, ...remaining] = next.pendingPayments
-  if (first) {
-    next = chargePayment(next, first.debtorId, first.creditorId, first.amount)
-    if (next.debt) return { ...next, pendingPayments: remaining }
-    for (let i = 0; i < remaining.length; i++) {
-      const payment = remaining[i]
-      next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
-      if (next.debt) return { ...next, pendingPayments: remaining.slice(i + 1) }
-    }
+  const dice = state.debtContinuation.dice
+  const released = {
+    ...next,
+    debtContinuation: null,
+    players: updatePlayer(next, debtorId, { inJail: false, jailAttempts: 0 }),
   }
-  next = { ...next, pendingPayments: [], phase: state.debtResumePhase ?? 'endTurn', debtResumePhase: null }
-  if (state.debtContinuation?.type === 'jailBail') {
-    const dice = state.debtContinuation.dice
-    const released = {
-      ...next,
-      debtContinuation: null,
-      players: updatePlayer(next, debtorId, { inJail: false, jailAttempts: 0 }),
-    }
-    const moved = moveActivePlayer(released, dice, 0)
-    return { ...moved, message: `${debtor.name} pays the required bail and leaves Jail. ${moved.message}` }
-  }
-  return next
+  const moved = moveActivePlayer(released, dice, 0)
+  return { ...moved, message: `${debtor.name} pays the required bail and leaves Jail. ${moved.message}` }
 }
 
 /**
@@ -614,7 +677,10 @@ export function declareBankruptcy(state: GameState): GameState {
     ? `${creditor.name} receives ${debtor.cash}, ${transferredPropertyNames.length} properties (${transferredPropertyNames.join(', ') || 'none'}) and ${debtor.jailFreeCards.length} Get Out of Jail Free card(s).`
     : 'Their properties are now unowned and Jail cards return to their decks.'
 
-  return {
+  const remainingPayments = state.pendingPayments.filter(
+    (payment) => payment.debtorId !== debtorId && payment.creditorId !== debtorId,
+  )
+  const bankruptState: GameState = {
     ...state,
     players,
     bankruptcySummary: {
@@ -627,14 +693,14 @@ export function declareBankruptcy(state: GameState): GameState {
     owners,
     decks,
     debt: null,
-    debtResumePhase: null,
-    pendingPayments: [],
+    pendingPayments: remainingPayments,
     debtContinuation: null,
-    phase: 'endTurn',
+    phase: 'debt',
     message: creditor
       ? `${debtor.name} is bankrupt to ${creditor.name}. ${assetSummary}`
       : `${debtor.name} is bankrupt to the bank. ${assetSummary}`,
   }
+  return processPendingPayments(bankruptState)
 }
 
 /** Transfers money between players through the shared payment flow. */
@@ -676,20 +742,10 @@ export function pass(state: GameState): GameState {
 
 export function endTurn(state: GameState): GameState {
   if (state.phase !== 'endTurn') return state
+  const finished = finishIfOnePlayerRemains(state)
+  if (finished.phase === 'gameOver') return finished
   const activePlayers = state.players.filter((player) => !player.bankrupt)
   if (activePlayers.length === 0) return state
-  if (activePlayers.length === 1) {
-    const winner = activePlayers[0]
-    return {
-      ...state,
-      current: state.players.findIndex((player) => player.id === winner.id),
-      phase: 'endTurn',
-      dice: null,
-      lastCard: null,
-      doublesCount: 0,
-      message: `${winner.name} wins! All other players are bankrupt.`,
-    }
-  }
   let current = state.current
   do {
     current = (current + 1) % state.players.length
