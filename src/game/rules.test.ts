@@ -148,6 +148,8 @@ describe('debt resolution', () => {
     expect(indebted.phase).toBe('debt')
     expect(indebted.debtResumePhase).toBe('endTurn')
     expect(canPayDebt(indebted)).toBe(false)
+    expect(payDebt(indebted)).toBe(indebted)
+    expect(rollAndMove(indebted, [1, 1])).toBe(indebted)
     expect(endTurn(indebted)).toBe(indebted)
     const funded = {
       ...indebted,
@@ -178,7 +180,14 @@ describe('debt resolution', () => {
 
   it('releases and moves a player after an unaffordable forced bail is paid', () => {
     const base = setup()
-    const jailState = { ...base, current: 1, phase: 'jail' as const, players: base.players.map((p) => p.id === 1 ? { ...p, position: JAIL_POSITION, inJail: true, jailAttempts: 2, cash: 20 } : p) }
+    const jailState = {
+      ...base,
+      current: 1,
+      phase: 'jail' as const,
+      players: base.players.map((p) =>
+        p.id === 1 ? { ...p, position: JAIL_POSITION, inJail: true, jailAttempts: 2, cash: 20 } : p,
+      ),
+    }
     const indebted = rollForDoubles(jailState, [1, 2])
     const funded = { ...indebted, players: indebted.players.map((p) => p.id === 1 ? { ...p, cash: 30 } : p) }
     const paid = payDebt(funded)
