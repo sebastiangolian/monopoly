@@ -11,6 +11,7 @@ import {
   canPayDebt,
   canUseJailCard,
   createGame,
+  declareBankruptcy,
   endTurn,
   pass,
   payDebt,
@@ -38,7 +39,7 @@ export default function App() {
   }
 
   const player = game.players[game.current]
-  const space = SPACES[player.position]
+  const space = SPACES[player.position] ?? SPACES[0]
   const update = (fn: (g: GameState) => GameState) => setGame((g) => (g ? fn(g) : g))
 
   return (
@@ -56,6 +57,7 @@ export default function App() {
             onRoll={() => update((g) => rollAndMove(g, [die(), die()]))}
             onPayBail={() => update(payBail)}
             onPayDebt={() => update(payDebt)}
+            onDeclareBankruptcy={() => update(declareBankruptcy)}
             onUseJailCard={() => update(useJailCard)}
             onRollForDoubles={() => update((g) => rollForDoubles(g, [die(), die()]))}
             onBuy={() => update(buy)}
