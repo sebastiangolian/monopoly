@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { SPACES } from '../board/spaces'
 import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, jailAttemptsLeft, ownedBy } from '../game/rules'
 import type { GameState } from '../game/state'
@@ -12,6 +13,7 @@ type GamePanelProps = {
   onRoll: () => void
   onPayBail: () => void
   onPayDebt: () => void
+  onDeclareBankruptcy: () => void
   onUseJailCard: () => void
   onRollForDoubles: () => void
   onBuy: () => void
@@ -29,13 +31,15 @@ export default function GamePanel({
   onRoll,
   onPayBail,
   onPayDebt,
+  onDeclareBankruptcy,
   onUseJailCard,
   onRollForDoubles,
   onBuy,
   onPass,
   onEndTurn,
 }: GamePanelProps) {
-  const space = SPACES[game.players[game.current].position]
+  const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
+  const space = SPACES[game.players[game.current].position] ?? SPACES[0]
   const price = 'price' in space ? space.price : 0
 
   return (
@@ -67,9 +71,24 @@ export default function GamePanel({
         </p>
       )}
       {game.phase === 'debt' && game.debt && (
-        <p className="panel__debt" role="alert">
-          {game.players.find((p) => p.id === game.debt?.debtorId)?.name} owes ${game.debt.amount} to {game.debt.creditorId === null ? 'the bank' : game.players.find((p) => p.id === game.debt?.creditorId)?.name}. Play is paused until this debt is resolved.
-        </p>
+        <section className="panel__debt" role="alert" aria-labelledby="debt-heading">
+          <h2 id="debt-heading">Outstanding debt</h2>
+          <p><strong>Debtor:</strong> {game.players.find((p) => p.id === game.debt?.debtorId)?.name ?? 'Unknown player'}</p>
+          <p><strong>Creditor:</strong> {game.debt.creditorId === null ? 'Bank' : game.players.find((p) => p.id === game.debt?.creditorId)?.name ?? 'Unknown player'}</p>
+          <p><strong>Amount owed:</strong> ${game.debt.amount}</p>
+          <p>Play is paused until this debt is resolved.</p>
+          {game.debt.creditorId === null && (
+            confirmBankruptcy ? (
+              <div role="group" aria-label="Confirm bankruptcy">
+                <p>Declare bankruptcy to the bank? Your properties will be released and you will leave the game. This cannot be undone.</p>
+                <button onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>Confirm bankruptcy</button>
+                <button onClick={() => setConfirmBankruptcy(false)}>Cancel</button>
+              </div>
+            ) : (
+              <button onClick={() => setConfirmBankruptcy(true)}>Declare bankruptcy</button>
+            )
+          )}
+        </section>
       )}
       <div className="panel__actions">
         {game.phase === 'debt' && game.debt && (
