@@ -31,10 +31,13 @@ export type Player = {
   jailFreeCards: readonly DeckName[]
 }
 
-/** A single outstanding obligation that must be paid or resolved through bankruptcy. */
+/** One ordered payment in a multi-player card effect. */
 export type PaymentInstruction = {
+  /** Stable player id of the player who must pay this instruction. */
   debtorId: number
+  /** Stable player id of the player receiving this payment. */
   creditorId: number
+  /** Amount owed by this debtor to this creditor for this instruction. */
   amount: number
 }
 
@@ -61,19 +64,43 @@ export type BankruptcySummary = {
   jailFreeCards: readonly DeckName[]
 }
 
+/**
+ * Return the non-bankrupt players after the active player in turn order.
+ * Player ids are used for payment records; array indexes are used only for
+ * the current-turn pointer. The active player is intentionally excluded.
+ */
+export function playersAfterActiveInTurnOrder(
+  players: readonly Player[],
+  current: number,
+): Player[] {
+  if (players.length === 0 || current < 0 || current >= players.length) return []
+  const ordered: Player[] = []
+  for (let offset = 1; offset < players.length; offset++) {
+    const player = players[(current + offset) % players.length]
+    if (!player.bankrupt) ordered.push(player)
+  }
+  return ordered
+}
+
 export type GameState = {
   /** Most recent bankruptcy, retained for a clear post-resolution UI summary. */
   bankruptcySummary: BankruptcySummary | null
   players: readonly Player[]
+  /** Array index of the player whose turn was interrupted by a payment queue. */
   current: number
   phase: Phase
   /** Space index -> id of the owning player. Absent = unowned. */
   owners: Readonly<Record<number, number>>
-  /** The single outstanding obligation that currently blocks the game, if any. */
+  /** The head of the payment queue: the single obligation currently blocking play. */
   debt: Debt | null
-  /** Phase to resume after the outstanding debt and queued payments are resolved. */
+  /** Phase to resume after the current debt and every queued payment are resolved. */
   debtResumePhase: Exclude<Phase, 'debt'> | null
-  /** Remaining payments from a multi-player card effect, processed one at a time. */
+  /**
+   * Ordered tail of a multi-player payment queue. The current obligation is
+   * represented by `debt`; entries here are processed in array order. Each
+   * instruction identifies its debtor, creditor and amount by stable player id.
+   * Entries are ordered by turn order after `current`, not by player id.
+   */
   pendingPayments: readonly PaymentInstruction[]
   /** Deferred action that must run after the debt is paid. */
   debtContinuation: DebtContinuation | null
