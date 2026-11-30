@@ -13,6 +13,7 @@ import {
   payBail,
   rollAndMove,
   rollForDoubles,
+  transferMoney,
 } from './rules'
 import type { GameState } from './state'
 
@@ -111,6 +112,17 @@ describe('paying rent', () => {
     expect(s.debts).toEqual([{ debtorId: 0, creditorId: null, amount: 150 }])
   })
 
+  it('transfers partial payments and records the remaining debt without rent wording', () => {
+    const base = setup()
+    const state = {
+      ...base,
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 3 } : player),
+    }
+    const transferred = transferMoney(state, 0, 1, 10)
+    expect(transferred.players.map((player) => player.cash)).toEqual([0, 1503])
+    expect(transferred.debts).toEqual([{ debtorId: 0, creditorId: 1, amount: 7 }])
+    expect(transferred.message).toBe('Ann owes Bob $10 but could pay only $3 ($7 unpaid).')
+  })
   it('records unpaid rent instead of going negative', () => {
     const base = setup({ 3: 1 })
     const s = rollAndMove({ ...base, players: [{ ...base.players[0], cash: 1 }, base.players[1]] }, [2, 1])
