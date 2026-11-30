@@ -79,7 +79,7 @@ describe('drawing from card spaces', () => {
         [3, 4],
       )
 
-    const afterFullDeck = Array.from({ length: CARDS.chance.length }).reduce<GameState> (
+    const afterFullDeck = Array.from({ length: CARDS.chance.length }).reduce<GameState>(
       (state) => drawChance(state as GameState),
       initial as GameState,
     )
@@ -94,7 +94,7 @@ describe('drawing from card spaces', () => {
     expect(afterReshuffle.decks.chance.discard).toEqual([reshuffledOrder[0]])
     expect(afterReshuffle.randomState).toBe(2079766646)
 
-    const repeated = Array.from({ length: CARDS.chance.length }).reduce(
+    const repeated = Array.from({ length: CARDS.chance.length }).reduce<GameState>(
       (state) => drawChance(state as GameState),
       createGame(['Ann', 'Bob'], { seed: 12345 }) as GameState,
     )
