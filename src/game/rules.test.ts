@@ -914,6 +914,56 @@ describe('off-turn debt resolution', () => {
     expect(rollAndMove(afterBankruptcy, [2, 2]).doublesCount).toBe(2)
   })
 
+  it('enters game over immediately when a payment-queue bankruptcy leaves one survivor', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const state = {
+      ...base,
+      current: 0,
+      phase: 'debt' as const,
+      dice: [2, 2] as const,
+      doublesCount: 1,
+      debtResumePhase: 'roll' as const,
+      debt: { debtorId: 1, creditorId: null, amount: 10 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+      pendingPayments: [],
+    }
+
+    const finished = declareBankruptcy(state)
+
+    expect(finished.phase).toBe('gameOver')
+    expect(finished.winnerId).toBe(0)
+    expect(finished.current).toBe(0)
+    expect(finished.debt).toBeNull()
+    expect(finished.pendingPayments).toEqual([])
+    expect(finished.debtResumePhase).toBeNull()
+    expect(finished.dice).toBeNull()
+    expect(finished.doublesCount).toBe(0)
+    expect(finished.message).toContain('Ann wins')
+    expect(endTurn(finished)).toBe(finished)
+    expect(rollAndMove(finished, [1, 1])).toBe(finished)
+    expect(declareBankruptcy(finished)).toBe(finished)
+  })
+
+  it('waits for the last queued payment before declaring the winner', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const state = {
+      ...base,
+      current: 0,
+      phase: 'debt' as const,
+      debtResumePhase: 'endTurn' as const,
+      debt: { debtorId: 1, creditorId: null, amount: 10 },
+      players: base.players.map((player) => player.id === 1 || player.id === 2 ? { ...player, cash: 0 } : player),
+      pendingPayments: [{ debtorId: 2, creditorId: 0, amount: 10 }],
+    }
+
+    const finished = declareBankruptcy(state)
+
+    expect(finished.phase).toBe('gameOver')
+    expect(finished.winnerId).toBe(0)
+    expect(finished.players.filter((player) => !player.bankrupt)).toHaveLength(1)
+    expect(finished.pendingPayments).toEqual([])
+  })
+
   it('resumes the normal end-of-turn phase when a non-doubles payment queue finishes', () => {
     const base = createGame(['Ann', 'Bob', 'Cara'])
     const state = {
