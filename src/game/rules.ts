@@ -553,6 +553,50 @@ export function payDebt(state: GameState): GameState {
   return next
 }
 
+/**
+ * Declare bankruptcy to the bank. The player's assets are released, held Jail
+ * cards return to their source decks, and the player is removed from play.
+ */
+export function declareBankruptcy(state: GameState): GameState {
+  if (state.phase !== 'debt' || !state.debt || state.debt.creditorId !== null) return state
+  const { debtorId } = state.debt
+  const debtor = state.players.find((player) => player.id === debtorId)
+  if (!debtor || debtor.bankrupt) return state
+
+  const decks = { ...state.decks }
+  for (const deckName of debtor.jailFreeCards) {
+    const jailFreeId = CARDS[deckName].findIndex((card) => card.effect.type === 'jailFree')
+    if (jailFreeId >= 0) {
+      decks[deckName] = {
+        ...decks[deckName],
+        discard: [...decks[deckName].discard, jailFreeId],
+      }
+    }
+  }
+
+  return {
+    ...state,
+    players: updatePlayer(state, debtorId, {
+      bankrupt: true,
+      cash: 0,
+      position: -1,
+      inJail: false,
+      jailAttempts: 0,
+      jailFreeCards: [],
+    }),
+    owners: Object.fromEntries(
+      Object.entries(state.owners).filter(([, ownerId]) => ownerId !== debtorId),
+    ),
+    decks,
+    debt: null,
+    debtResumePhase: null,
+    pendingPayments: [],
+    debtContinuation: null,
+    phase: 'endTurn',
+    message: `${debtor.name} is bankrupt to the bank. Their properties are now unowned.`,
+  }
+}
+
 /** Transfers money between players through the shared payment flow. */
 export function transferMoney(state: GameState, debtorId: number, creditorId: number, amount: number): GameState {
   return chargePayment(state, debtorId, creditorId, amount)
@@ -592,7 +636,24 @@ export function pass(state: GameState): GameState {
 
 export function endTurn(state: GameState): GameState {
   if (state.phase !== 'endTurn') return state
-  const current = (state.current + 1) % state.players.length
+  const activePlayers = state.players.filter((player) => !player.bankrupt)
+  if (activePlayers.length === 0) return state
+  if (activePlayers.length === 1) {
+    const winner = activePlayers[0]
+    return {
+      ...state,
+      current: state.players.findIndex((player) => player.id === winner.id),
+      phase: 'endTurn',
+      dice: null,
+      lastCard: null,
+      doublesCount: 0,
+      message: `${winner.name} wins! All other players are bankrupt.`,
+    }
+  }
+  let current = state.current
+  do {
+    current = (current + 1) % state.players.length
+  } while (state.players[current].bankrupt)
   const next = state.players[current]
   return {
     ...state,
@@ -602,7 +663,7 @@ export function endTurn(state: GameState): GameState {
     lastCard: null,
     doublesCount: 0,
     message: next.inJail
-      ? `${next.name} is in Jail: pay $${JAIL_BAIL} bail or try to roll doubles.`
+      ? `${next.name} is in Jail: pay ${JAIL_BAIL} bail or try to roll doubles.`
       : `${next.name} to roll.`,
   }
 }
