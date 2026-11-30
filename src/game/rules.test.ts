@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { INCOME_TAX_AMOUNT, LUXURY_TAX_AMOUNT, SPACES } from '../board/spaces'
+import { CARDS } from './cards'
 import {
   JAIL_BAIL,
   JAIL_POSITION,
@@ -10,6 +11,7 @@ import {
   canPayBail,
   canPayDebt,
   createGame,
+  declareBankruptcy,
   endTurn,
   pass,
   payBail,
@@ -217,6 +219,78 @@ describe('debt resolution', () => {
     expect(paid.players.map((p) => p.cash)).toEqual([25, 1475])
     expect(paid.phase).toBe('endTurn')
     expect(paid.pendingPayments).toEqual([])
+  })
+})
+
+describe('bankruptcy to the bank', () => {
+  it('releases properties, returns held Jail cards, and removes the player from play', () => {
+    const base = setup({ 1: 0, 3: 0, 5: 1, 12: 0 })
+    const indebted = chargePayment({
+      ...base,
+      players: base.players.map((player) =>
+        player.id === 0 ? { ...player, cash: 0, jailFreeCards: ['chance', 'communityChest'] } : player,
+      ),
+    }, 0, null, 100)
+    const bankrupt = declareBankruptcy(indebted)
+
+    expect(bankrupt.players[0]).toMatchObject({
+      bankrupt: true,
+      cash: 0,
+      position: -1,
+      inJail: false,
+      jailAttempts: 0,
+      jailFreeCards: [],
+    })
+    expect(bankrupt.owners).toEqual({ 5: 1 })
+    expect(bankrupt.decks.chance.discard).toContain(
+      CARDS.chance.findIndex((card) => card.effect.type === 'jailFree'),
+    )
+    expect(bankrupt.decks.communityChest.discard).toContain(
+      CARDS.communityChest.findIndex((card) => card.effect.type === 'jailFree'),
+    )
+    expect(bankrupt.debt).toBeNull()
+    expect(bankrupt.phase).toBe('endTurn')
+    expect(bankrupt.message).toContain('Ann is bankrupt')
+  })
+
+  it('does not allow bankruptcy for a debt owed to another player', () => {
+    const indebted = chargePayment(
+      { ...setup(), players: setup().players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player) },
+      0,
+      1,
+      10,
+    )
+    expect(declareBankruptcy(indebted)).toBe(indebted)
+  })
+
+  it('skips bankrupt players when selecting the next turn', () => {
+    const state = {
+      ...setup(),
+      phase: 'endTurn' as const,
+      players: setup().players.map((player) =>
+        player.id === 1 || player.id === 2 ? { ...player, bankrupt: true } : player,
+      ).concat([
+        { ...setup().players[0], id: 2, bankrupt: false },
+      ]),
+    }
+    const next = endTurn(state)
+    expect(next.current).toBe(3)
+    expect(next.players[next.current].bankrupt).toBe(false)
+    expect(next.phase).toBe('roll')
+  })
+
+  it('ends the game when only one non-bankrupt player remains', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const state = {
+      ...base,
+      phase: 'endTurn' as const,
+      current: 0,
+      players: base.players.map((player) => player.id === 0 ? player : { ...player, bankrupt: true }),
+    }
+    const next = endTurn(state)
+    expect(next.current).toBe(0)
+    expect(next.phase).toBe('endTurn')
+    expect(next.message).toContain('Ann wins')
   })
 })
 
