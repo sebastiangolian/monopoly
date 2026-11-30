@@ -576,6 +576,8 @@ export function declareBankruptcy(state: GameState): GameState {
       ownerId === debtorId && creditor ? creditor.id : ownerId,
     ]),
   )
+  // Held Jail cards are absent from both deck piles. Transfer them between player hands
+  // without returning them to draw/discard; only bank bankruptcy recycles the cards.
   const decks = { ...state.decks }
   if (!creditor) {
     for (const deckName of debtor.jailFreeCards) {
