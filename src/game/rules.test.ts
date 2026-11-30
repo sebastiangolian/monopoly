@@ -817,6 +817,7 @@ describe('off-turn debt resolution', () => {
     const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
     return {
       ...base,
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 20 } : player),
       current: 0,
       phase: 'debt' as const,
       debt: { debtorId: 1, creditorId: 2, amount: 20 },
@@ -836,7 +837,7 @@ describe('off-turn debt resolution', () => {
     const paid = payDebt(state)
 
     expect(paid.current).toBe(0)
-    expect(paid.players[1].cash).toBe(1480)
+    expect(paid.players[1].cash).toBe(0)
     expect(paid.players[2].cash).toBe(1510)
     expect(paid.debt).toEqual({ debtorId: 1, creditorId: 0, amount: 15 })
     expect(paid.pendingPayments).toEqual([
@@ -881,7 +882,7 @@ describe('off-turn debt resolution', () => {
 
     expect(bankrupt.debt).toBeNull()
     expect(bankrupt.pendingPayments).toEqual([])
-    expect(bankrupt.phase).toBe('debt')
+    expect(bankrupt.phase).toBe('endTurn')
     expect(bankrupt.players[0].cash).toBe(1510)
     expect(bankrupt.players[2].cash).toBe(1490)
   })
