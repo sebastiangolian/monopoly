@@ -339,22 +339,33 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       return settle(finish(next, outcome + shortfall))
     }
     case 'collectFromEach': {
-      let next = state
-      const others = state.players.filter((p) => p.id !== player.id)
-      for (let i = 0; i < others.length; i++) {
-        const other = others[i]
-        next = transferMoney(next, other.id, player.id, effect.amount)
-        if (next.debt) {
-          const pendingPayments = others.slice(i + 1).map((remaining) => ({
-            debtorId: remaining.id,
-            creditorId: player.id,
-            amount: effect.amount,
-          }))
-          next = { ...next, pendingPayments }
-          break
+      const others = playersAfterActiveInTurnOrder(state.players, state.current)
+      const payments = others.map((other) => ({
+        debtorId: other.id,
+        creditorId: player.id,
+        amount: effect.amount,
+      }))
+      let next: GameState = { ...state, pendingPayments: payments.slice(1) }
+      if (payments.length > 0) {
+        const [first, ...remaining] = payments
+        next = chargePayment(next, first.debtorId, first.creditorId, first.amount)
+        if (next.debt) next = { ...next, pendingPayments: remaining }
+        else {
+          for (let i = 0; i < remaining.length; i++) {
+            const payment = remaining[i]
+            next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
+            if (next.debt) {
+              next = { ...next, pendingPayments: remaining.slice(i + 1) }
+              break
+            }
+          }
+          if (!next.debt) next = { ...next, pendingPayments: [] }
         }
       }
-      return settle(finish(next, `${player.name} collects ${effect.amount} from each other player.`))
+      const shortfall = next.debt
+        ? ` ${state.players.find((p) => p.id === next.debt?.debtorId)?.name ?? 'A player'} still owes $${next.debt.amount} to ${player.name}.`
+        : ''
+      return settle(finish(next, `${player.name} collects $${effect.amount} from each other player.${shortfall}`))
     }
     case 'moveTo':
       return moveTo(SPACES.findIndex((s) => s.name === effect.space), true, 'normal')
