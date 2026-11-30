@@ -130,7 +130,7 @@ describe('paying rent', () => {
   })
   it.each([
     ['Income Tax', 1, [1, 2], INCOME_TAX_AMOUNT],
-    ['Luxury Tax', 36, [1, 1], LUXURY_TAX_AMOUNT],
+    ['Luxury Tax', 35, [1, 2], LUXURY_TAX_AMOUNT],
   ] as const)('charges the correct amount on %s', (_name, start, dice, amount) => {
     const s = rollAndMove(setup({}, {}, start), dice)
     expect(s.players[0].position).toBe(idx(_name))
