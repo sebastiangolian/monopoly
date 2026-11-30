@@ -7,9 +7,11 @@ type GamePanelProps = {
   spaceName: string
   canBuy: boolean
   canPayBail: boolean
+  canPayDebt: boolean
   canUseJailCard: boolean
   onRoll: () => void
   onPayBail: () => void
+  onPayDebt: () => void
   onUseJailCard: () => void
   onRollForDoubles: () => void
   onBuy: () => void
@@ -22,9 +24,11 @@ export default function GamePanel({
   spaceName,
   canBuy,
   canPayBail,
+  canPayDebt,
   canUseJailCard,
   onRoll,
   onPayBail,
+  onPayDebt,
   onUseJailCard,
   onRollForDoubles,
   onBuy,
@@ -68,6 +72,11 @@ export default function GamePanel({
         </p>
       )}
       <div className="panel__actions">
+        {game.phase === 'debt' && game.debt && (
+          <button onClick={onPayDebt} disabled={!canPayDebt} title={canPayDebt ? undefined : 'The debtor needs more cash'}>
+            Pay debt (${game.debt.amount})
+          </button>
+        )}
         {game.phase === 'jail' && (
           <>
             <button onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : 'Not enough cash'}>
