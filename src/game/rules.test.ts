@@ -702,3 +702,49 @@ describe('multi-player payment order', () => {
     expect(playersAfterActiveInTurnOrder(players, -1)).toEqual([])
   })
 })
+
+
+describe('pay each player card', () => {
+  function payEachGame(cash = 1500) {
+    const game = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    return {
+      ...game,
+      players: game.players.map((player) => player.id === 0 ? { ...player, position: 4, cash } : player),
+      decks: {
+        ...game.decks,
+        chance: { draw: [13], discard: [] },
+      },
+    }
+  }
+
+  it('creates and pays one obligation per opponent in turn order', () => {
+    const paid = rollAndMove(payEachGame(), [1, 2])
+
+    expect(paid.players.map((player) => player.cash)).toEqual([1350, 1550, 1550, 1550])
+    expect(paid.debt).toBeNull()
+    expect(paid.pendingPayments).toEqual([])
+    expect(paid.phase).toBe('endTurn')
+  })
+
+  it('stops at the first shortfall and resumes the remaining obligations without negative cash', () => {
+    const indebted = rollAndMove(payEachGame(75), [1, 2])
+
+    expect(indebted.players.map((player) => player.cash)).toEqual([0, 1550, 1525, 1500])
+    expect(indebted.debt).toEqual({ debtorId: 0, creditorId: 2, amount: 25 })
+    expect(indebted.pendingPayments).toEqual([{ debtorId: 0, creditorId: 3, amount: 50 }])
+    expect(indebted.phase).toBe('debt')
+    expect(indebted.players.every((player) => player.cash >= 0)).toBe(true)
+
+    const funded = {
+      ...indebted,
+      players: indebted.players.map((player) => player.id === 0 ? { ...player, cash: 75 } : player),
+    }
+    const settled = payDebt(funded)
+
+    expect(settled.players.map((player) => player.cash)).toEqual([0, 1550, 1550, 1550])
+    expect(settled.debt).toBeNull()
+    expect(settled.pendingPayments).toEqual([])
+    expect(settled.phase).toBe('endTurn')
+    expect(settled.players.every((player) => player.cash >= 0)).toBe(true)
+  })
+})
