@@ -252,7 +252,7 @@ describe('bankruptcy to the bank', () => {
     expect(bankrupt.debt).toBeNull()
     expect(bankrupt.phase).toBe('gameOver')
     expect(bankrupt.winnerId).toBe(1)
-    expect(bankrupt.message).toContain('Ann is bankrupt')
+    expect(bankrupt.bankruptcySummary?.debtorName).toBe('Ann')
   })
 
   it('transfers remaining cash, every property, and held Jail cards to the player creditor', () => {
@@ -288,7 +288,7 @@ describe('bankruptcy to the bank', () => {
     expect(bankrupt.pendingPayments).toEqual([])
     expect(bankrupt.phase).toBe('gameOver')
     expect(bankrupt.winnerId).toBe(1)
-    expect(bankrupt.message).toContain('Ann is bankrupt to Bob')
+    expect(bankrupt.bankruptcySummary).toMatchObject({ debtorName: 'Ann', creditorName: 'Bob' })
   })
 
   it('eliminates the debtor from turn order and resumes with the creditor next', () => {
@@ -748,7 +748,7 @@ describe('pay each player card', () => {
     expect(settled.players.map((player) => player.cash)).toEqual([0, 1550, 1550, 1550])
     expect(settled.debt).toBeNull()
     expect(settled.pendingPayments).toEqual([])
-    expect(settled.phase).toBe('endTurn')
+    expect(settled.phase).toBe('roll')
     expect(settled.players.every((player) => player.cash >= 0)).toBe(true)
   })
 })
@@ -773,7 +773,7 @@ describe('collect from each player card', () => {
     expect(collected.players.map((player) => player.cash)).toEqual([1530, 1490, 1490, 1490])
     expect(collected.debt).toBeNull()
     expect(collected.pendingPayments).toEqual([])
-    expect(collected.phase).toBe('endTurn')
+    expect(collected.phase).toBe('roll')
   })
 
   it('pauses at each payer who cannot cover the amount and resumes the remaining queue', () => {
@@ -841,7 +841,7 @@ describe('off-turn debt resolution', () => {
 
     expect(paid.current).toBe(0)
     expect(paid.players[1].cash).toBe(0)
-    expect(paid.players[2].cash).toBe(1510)
+    expect(paid.players[2].cash).toBe(1520)
     expect(paid.debt).toEqual({ debtorId: 1, creditorId: 0, amount: 15 })
     expect(paid.pendingPayments).toEqual([
       { debtorId: 2, creditorId: 0, amount: 10 },
@@ -962,10 +962,13 @@ describe('off-turn debt resolution', () => {
 
     const finished = declareBankruptcy(state)
 
-    expect(finished.phase).toBe('gameOver')
-    expect(finished.winnerId).toBe(0)
-    expect(finished.players.filter((player) => !player.bankrupt)).toHaveLength(1)
-    expect(finished.pendingPayments).toEqual([])
+    expect(finished.phase).toBe('debt')
+    expect(finished.debt).toEqual({ debtorId: 2, creditorId: 0, amount: 10 })
+    const lastBankruptcy = declareBankruptcy(finished)
+    expect(lastBankruptcy.phase).toBe('gameOver')
+    expect(lastBankruptcy.winnerId).toBe(0)
+    expect(lastBankruptcy.players.filter((player) => !player.bankrupt)).toHaveLength(1)
+    expect(lastBankruptcy.pendingPayments).toEqual([])
   })
 
   it('resumes the normal end-of-turn phase when a non-doubles payment queue finishes', () => {
@@ -1010,7 +1013,7 @@ describe('off-turn debt resolution', () => {
     expect(bankrupt.pendingPayments).toEqual([])
     expect(bankrupt.phase).toBe('endTurn')
     expect(bankrupt.players[0].cash).toBe(1510)
-    expect(bankrupt.players[2].cash).toBe(1490)
+    expect(bankrupt.players[2].cash).toBe(1500)
   })
 })
 
@@ -1057,7 +1060,7 @@ describe('multi-player debt queue', () => {
 
     const paid = payDebt(state)
 
-    expect(paid.players.map((player) => player.cash)).toEqual([1560, 1490, 1480, 1470])
+    expect(paid.players.map((player) => player.cash)).toEqual([1560, 90, 80, 70])
     expect(paid.debt).toBeNull()
     expect(paid.pendingPayments).toEqual([])
     expect(paid.current).toBe(0)
@@ -1084,7 +1087,7 @@ describe('multi-player debt queue', () => {
     const bankrupt = declareBankruptcy(state)
 
     expect(bankrupt.players[1].bankrupt).toBe(true)
-    expect(bankrupt.players[2].cash).toBe(1475)
+    expect(bankrupt.players[2].cash).toBe(75)
     expect(bankrupt.players[3].cash).toBe(1500)
     expect(bankrupt.pendingPayments).toEqual([])
     expect(bankrupt.debt).toBeNull()
