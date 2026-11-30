@@ -32,6 +32,17 @@ export type Player = {
 }
 
 /** A single outstanding obligation that must be paid or resolved through bankruptcy. */
+export type PaymentInstruction = {
+  debtorId: number
+  creditorId: number
+  amount: number
+}
+
+export type DebtContinuation = {
+  type: 'jailBail'
+  dice: readonly [number, number]
+}
+
 export type Debt = {
   debtorId: number
   /** `null` = the bank. */
@@ -50,6 +61,12 @@ export type GameState = {
   owners: Readonly<Record<number, number>>
   /** The single outstanding obligation that currently blocks the game, if any. */
   debt: Debt | null
+  /** Phase to resume after the outstanding debt and queued payments are resolved. */
+  debtResumePhase: Exclude<Phase, 'debt'> | null
+  /** Remaining payments from a multi-player card effect, processed one at a time. */
+  pendingPayments: readonly PaymentInstruction[]
+  /** Deferred action that must run after the debt is paid. */
+  debtContinuation: DebtContinuation | null
   decks: Readonly<Record<DeckName, Deck>>
   /** Seed state for deterministic future deck shuffles. */
   randomState: number
