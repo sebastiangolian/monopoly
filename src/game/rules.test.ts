@@ -157,6 +157,7 @@ describe('paying rent', () => {
     expect(transferred.players.map((player) => player.cash)).toEqual([0, 1503])
     expect(transferred.debt).toEqual({ debtorId: 0, creditorId: 1, amount: 7 })
     expect(transferred.phase).toBe('debt')
+    expect(rollAndMove(transferred, [1, 1])).toBe(transferred)
     expect(transferred.message).toBe('Ann owes Bob $10 but could pay only $3 ($7 unpaid).')
   })
   it('records unpaid rent instead of going negative', () => {
