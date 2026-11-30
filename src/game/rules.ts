@@ -573,7 +573,7 @@ export function declareBankruptcy(state: GameState): GameState {
   const owners = Object.fromEntries(
     Object.entries(state.owners).map(([space, ownerId]) => [
       space,
-      ownerId === debtorId && creditor ? creditorId : ownerId,
+      ownerId === debtorId && creditor ? creditor.id : ownerId,
     ]),
   )
   const decks = { ...state.decks }
@@ -598,7 +598,7 @@ export function declareBankruptcy(state: GameState): GameState {
     jailFreeCards: [],
   })
   if (creditor) {
-    players = players.map((player) => player.id === creditorId
+    players = players.map((player) => player.id === creditor.id
       ? {
           ...player,
           cash: player.cash + debtor.cash,
