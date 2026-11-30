@@ -850,7 +850,7 @@ describe('off-turn debt resolution', () => {
   it('removes a bankrupt off-turn debtor from all remaining obligations and continues the queue', () => {
     const state = {
       ...queuedDebt(),
-      players: queuedDebt().players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+      players: queuedDebt().players.map((player) => player.id === 1 || player.id === 2 ? { ...player, cash: 0 } : player),
     }
     const bankrupt = declareBankruptcy(state)
 
