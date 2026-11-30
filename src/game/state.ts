@@ -54,7 +54,7 @@ export type Debt = {
 }
 
 /** `debt` blocks play until the outstanding obligation is resolved. */
-export type Phase = 'debt' | 'jail' | 'roll' | 'decision' | 'endTurn'
+export type Phase = 'debt' | 'jail' | 'roll' | 'decision' | 'endTurn' | 'gameOver'
 
 export type BankruptcySummary = {
   debtorName: string
@@ -85,6 +85,8 @@ export function playersAfterActiveInTurnOrder(
 export type GameState = {
   /** Most recent bankruptcy, retained for a clear post-resolution UI summary. */
   bankruptcySummary: BankruptcySummary | null
+  /** Stable player id of the winner; null until the game ends. */
+  winnerId: number | null
   players: readonly Player[]
   /** Array index of the player whose turn was interrupted by a payment queue. */
   current: number
