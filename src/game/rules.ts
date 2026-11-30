@@ -312,7 +312,7 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       const details = shortfalls.map((debt) => {
         const debtor = state.players.find((p) => p.id === debt.debtorId)!
         const creditor = state.players.find((p) => p.id === debt.creditorId)!
-        return `${debtor.name} could not pay ${debt.amount} to ${creditor.name}.`
+        return `${debtor.name} could not pay $${debt.amount} to ${creditor.name}.`
       })
       return settle(finish(next, [outcome, ...details].join(' ')))
     }
