@@ -86,6 +86,35 @@ describe('purchases', () => {
   })
 })
 
+describe('all board spaces', () => {
+  const ownedSpaces = SPACES.reduce<Record<number, number>>((owners, space, index) => {
+    if (space.type === 'property' || space.type === 'railroad' || space.type === 'utility') {
+      owners[index] = 0
+    }
+    return owners
+  }, {})
+
+  it.each(SPACES.map((space, index) => ({ name: space.name, index, space })))(
+    'resolves landing on $name at board index $index',
+    ({ index, space }) => {
+      const start = (index - 3 + SPACES.length) % SPACES.length
+      const salary = start + 3 >= SPACES.length ? 200 : 0
+      const tax = space.type === 'tax' ? space.amount : 0
+      const expectedPosition =
+        space.type === 'corner' && space.kind === 'goToJail' ? JAIL_POSITION : index
+      const state = rollAndMove(setup(ownedSpaces, {}, start), [1, 2])
+
+      expect(state.players[0].position).toBe(expectedPosition)
+      expect(state.players[0].cash).toBe(1500 + salary - tax)
+      expect(state.players[0].inJail).toBe(
+        space.type === 'corner' && space.kind === 'goToJail',
+      )
+      expect(state.debts).toEqual([])
+      expect(state.phase).toBe('endTurn')
+    },
+  )
+})
+
 describe('paying rent', () => {
   it('moves rent from the lander to the owner', () => {
     const s = rollAndMove({ ...setup({ 3: 1 }) }, [2, 1]) // Baltic owned by Bob, rent 4
