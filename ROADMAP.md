@@ -12,6 +12,7 @@ The app is built with React, TypeScript and Vite.
 
 Done:
 
+- **Stage 1 – Housekeeping** ([#16](https://github.com/sebastiangolian/monopoly/issues/16)): deterministic deck reshuffling with serializable PRNG state, generic card money transfers separated from rent, and GitHub Actions concurrency scoped by ref. Unit coverage includes deck exhaustion, repeatable reshuffle order, card balances, partial payments and rent-specific messages.
 - Project scaffold, GitHub Pages deployment and PWA setup ([#1](https://github.com/sebastiangolian/monopoly/issues/1), [#4](https://github.com/sebastiangolian/monopoly/issues/4)).
 - Responsive board UI ([#3](https://github.com/sebastiangolian/monopoly/issues/3)).
 - Turn loop, movement, GO salary, doubles and 2–4 players ([#7](https://github.com/sebastiangolian/monopoly/issues/7), [#10](https://github.com/sebastiangolian/monopoly/issues/10)).
@@ -20,7 +21,9 @@ Done:
 - Chance and Community Chest decks and effects ([#14](https://github.com/sebastiangolian/monopoly/issues/14)).
 - Income Tax and Luxury Tax are charged (full special-space coverage is Stage 2).
 
-**Next stage: [Stage 1 – Housekeeping (#16)](https://github.com/sebastiangolian/monopoly/issues/16).**
+**Next stage: [Stage 2 – Complete and test every special board space (#17)](https://github.com/sebastiangolian/monopoly/issues/17).**
+
+Repository administration follow-up: `Automatically delete head branches` is still disabled, and seven feature branches associated with merged PRs remain. These settings/cleanup actions were identified during Stage 1 but could not be applied through the available GitHub operations; they do not affect the implemented game/domain changes.
 
 ## Stages
 
@@ -28,7 +31,7 @@ Stages are small and ordered by dependency: each one builds on the previous one.
 
 | Stage | Issue | Milestone | Status |
 |---:|---|---|---|
-| 1 | [Housekeeping: deterministic reshuffle, CI concurrency and payment naming](https://github.com/sebastiangolian/monopoly/issues/16) | A | Next |
+| 1 | [Housekeeping: deterministic reshuffle, CI concurrency and payment naming](https://github.com/sebastiangolian/monopoly/issues/16) | A | Done |
 | 2 | [Complete and test every special board space](https://github.com/sebastiangolian/monopoly/issues/17) | A | Planned |
 | 3 | [Unaffordable payments and bankruptcy to the bank](https://github.com/sebastiangolian/monopoly/issues/18) | A | Planned |
 | 4 | [Bankruptcy to another player](https://github.com/sebastiangolian/monopoly/issues/19) | A | Planned |
