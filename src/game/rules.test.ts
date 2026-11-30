@@ -144,6 +144,7 @@ describe('paying rent', () => {
     const s = rollAndMove({ ...base, players: [{ ...base.players[0], cash: 50 }, base.players[1]] }, [1, 2])
     expect(s.players[0].cash).toBe(0)
     expect(s.debt).toEqual({ debtorId: 0, creditorId: null, amount: 150 })
+    expect(s.phase).toBe('debt')
   })
 
   it('transfers partial payments and records the remaining debt without rent wording', () => {
@@ -155,6 +156,7 @@ describe('paying rent', () => {
     const transferred = transferMoney(state, 0, 1, 10)
     expect(transferred.players.map((player) => player.cash)).toEqual([0, 1503])
     expect(transferred.debt).toEqual({ debtorId: 0, creditorId: 1, amount: 7 })
+    expect(transferred.phase).toBe('debt')
     expect(transferred.message).toBe('Ann owes Bob $10 but could pay only $3 ($7 unpaid).')
   })
   it('records unpaid rent instead of going negative', () => {
@@ -163,6 +165,7 @@ describe('paying rent', () => {
     expect(s.players[0].cash).toBe(0)
     expect(s.players[1].cash).toBe(1501)
     expect(s.debt).toEqual({ debtorId: 0, creditorId: 1, amount: 3 })
+    expect(s.phase).toBe('debt')
   })
 })
 
