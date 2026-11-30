@@ -173,7 +173,7 @@ describe('money cards', () => {
     const s = chanceFrom('You have been elected Chairman', 0, [3, 4], {}, 3)
     expect(s.players.map((p) => p.cash)).toEqual([1400, 1550, 1550])
     expect(s.lastCard?.outcome).toBe('Ann pays 50 to each other player.')
-    expect(s.message).toContain('Ann pays $50 to each other player.')
+    expect(s.message).toContain('Ann pays 50 to each other player.')
     expect(s.message).not.toContain('rent')
     const short = chanceFrom('You have been elected Chairman', 0, [3, 4], {
       players: createGame(['Ann', 'Bob', 'Cat']).players.map((p) => p.id === 0 ? { ...p, cash: 20 } : p),
