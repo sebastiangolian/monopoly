@@ -1181,6 +1181,7 @@ describe('player trade interface', () => {
         offer: { cash: 125, properties: [baltic], jailFreeCards: ['chance'] },
         request: { cash: 75, properties: [boardwalk], jailFreeCards: ['communityChest'] },
         resumePhase: 'roll',
+        status: 'awaitingResponse',
       } : null,
       owners: { [baltic]: 0, [boardwalk]: 1 },
       players: base.players.map((player) => player.id === 0
@@ -1192,8 +1193,8 @@ describe('player trade interface', () => {
 
   it('renders both sides of a pending offer on the handover screen', () => {
     const markup = renderPanel(pendingTrade(), false)
-    expect(markup).toContain('Trade offer — pass the device')
-    expect(markup).toContain('Give the device to <strong>Bob</strong>')
+    expect(markup).toContain('Review trade offer')
+    expect(markup).toContain('<strong>Bob</strong>, the device has been handed over.')
     expect(markup).toContain('Ann gives')
     expect(markup).toContain('Bob gives')
     expect(markup).toContain('Cash: 125')
@@ -1229,6 +1230,49 @@ describe('player trade interface', () => {
     decline?.props.onClick()
     expect(onAcceptTrade).toHaveBeenCalledOnce()
     expect(onRejectTrade).toHaveBeenCalledOnce()
+  })
+
+  it('keeps the offer contents hidden until the recipient confirms the handover', () => {
+    const game = {
+      ...pendingTrade(),
+      trade: { ...pendingTrade().trade!, status: 'handOver' as const },
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('Pass the device to Bob')
+    expect(markup).toContain('I have the device — show the offer')
+    expect(markup).not.toContain('Cash: 125')
+    expect(markup).not.toContain('Baltic Avenue')
+    expect(markup).not.toContain('Chance')
+  })
+
+  it('lets the recipient reveal the offer and lets the proposer cancel before or after handover', () => {
+    const game = {
+      ...pendingTrade(),
+      trade: { ...pendingTrade().trade!, status: 'handOver' as const },
+    }
+    const onCompleteTradeHandover = vi.fn()
+    const onCancelTrade = vi.fn()
+    const tree = (
+      <GamePanel
+        game={game} spaceName="GO" canBuy={false} canPayBail={false} canPayDebt={false} canUseJailCard={false}
+        onRoll={vi.fn()} onPayBail={vi.fn()} onPayDebt={vi.fn()} onDeclareBankruptcy={vi.fn()}
+        onUseJailCard={vi.fn()} onRollForDoubles={vi.fn()} onBuy={vi.fn()} onPass={vi.fn()}
+        onAuctionBid={vi.fn()} onAuctionDropOut={vi.fn()} onEndTurn={vi.fn()}
+        onMortgage={vi.fn()} onUnmortgage={vi.fn()} onBuildHouse={vi.fn()} onBuildHotel={vi.fn()}
+        onSellBuilding={vi.fn()} onCompleteTradeHandover={onCompleteTradeHandover}
+        onCancelTrade={onCancelTrade} onNewGame={vi.fn()} onRestart={vi.fn()}
+      />
+    )
+    const reveal = findElement(tree, (element) =>
+      element.type === 'button' && element.props.children === 'I have the device — show the offer',
+    )
+    const cancel = findElement(tree, (element) =>
+      element.type === 'button' && element.props.children === 'Cancel offer',
+    )
+    reveal?.props.onClick()
+    cancel?.props.onClick()
+    expect(onCompleteTradeHandover).toHaveBeenCalledOnce()
+    expect(onCancelTrade).toHaveBeenCalledOnce()
   })
 
   it('offers trade creation during debt and identifies the debtor assets', () => {
