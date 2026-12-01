@@ -711,8 +711,8 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
     case 'collect':
       return settle(
         finish(
-          { ...state, players: updatePlayer(state, player.id, { cash: player.cash + effect.amount }) },
-          `${player.name} collects $${effect.amount}.`,
+          recordEvent({ ...state, players: updatePlayer(state, player.id, { cash: player.cash + effect.amount }) }, { type: 'cashCollected', reason: 'card', amount: effect.amount }, player.id),
+          `${player.name} collects ${effect.amount}.`,
         ),
       )
     case 'pay': {
@@ -1513,7 +1513,8 @@ export function startAuction(state: GameState, propertyIndex = state.players[sta
       ? `Auction for ${space.name} started, but no player can make a valid bid.`
       : `Auction for ${space.name} started. ${state.players.find((player) => player.id === readyAuction.currentBidderId)?.name} bids first.`,
   }
-  return readyAuction.currentBidderId === null ? finishAuction(started) : started
+  const auctionStarted = recordEvent(started, { type: 'auction', action: 'started', propertyIndex }, null)
+  return readyAuction.currentBidderId === null ? finishAuction(auctionStarted) : auctionStarted
 }
 
 /**
