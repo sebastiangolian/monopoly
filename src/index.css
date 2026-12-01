@@ -425,3 +425,204 @@ body {
 .panel__properties button {
   flex: 0 0 auto;
 }
+
+/* Property economy indicators remain anchored consistently on every board edge. */
+.space__ownership {
+  position: absolute;
+  z-index: 2;
+  top: 0.25cqw;
+  left: 0.25cqw;
+  width: 0.8cqw;
+  height: 0.8cqw;
+  min-width: 4px;
+  min-height: 4px;
+  border-radius: 50%;
+  border: 1px solid #fff;
+  background: var(--owner-color);
+  box-shadow: 0 0 0 1px #222;
+}
+.space__buildings {
+  position: absolute;
+  z-index: 2;
+  top: 0.15cqw;
+  right: 0.2cqw;
+  display: flex;
+  gap: 0.08cqw;
+  color: #087a35;
+  font-size: clamp(5px, 1.05cqw, 9px);
+  line-height: 1;
+  letter-spacing: -0.12em;
+  text-shadow: 0 0 1px #fff, 0 0 2px #fff;
+  white-space: nowrap;
+}
+.space__buildings--hotel {
+  color: #b91c1c;
+  font-size: clamp(7px, 1.5cqw, 12px);
+  letter-spacing: 0;
+}
+.space__mortgage {
+  position: absolute;
+  z-index: 3;
+  right: 0.15cqw;
+  bottom: 0.15cqw;
+  display: grid;
+  place-items: center;
+  width: 1.25em;
+  height: 1.25em;
+  border: 1px solid #7f1d1d;
+  border-radius: 3px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 0.9em;
+  font-weight: 900;
+  line-height: 1;
+}
+.space--mortgaged .space__name {
+  text-decoration: line-through;
+  text-decoration-color: #991b1b;
+  text-decoration-thickness: 1px;
+}
+.space--owned:not(.space--property) {
+  box-shadow: inset 0 0 0 2px var(--owner-color);
+}
+@container (max-width: 520px) {
+  .space__ownership {
+    top: 1px;
+    left: 1px;
+  }
+  .space__buildings {
+    top: 1px;
+    right: 1px;
+  }
+  .space__mortgage {
+    right: 1px;
+    bottom: 1px;
+  }
+}
+
+
+/* Property details dialog */
+.space__details-trigger {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.space__details-trigger:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: -2px;
+}
+.space-dialog__backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.65);
+  color: #171717;
+}
+.space-dialog {
+  position: relative;
+  width: min(100%, 28rem);
+  max-height: min(85dvh, 42rem);
+  overflow: auto;
+  padding: 1.25rem;
+  border: 2px solid #333;
+  border-radius: 12px;
+  background: #fff;
+  color: #171717;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  text-align: left;
+}
+.space-dialog h2 {
+  margin: 0 2rem 1rem 0;
+  font-size: 1.25rem;
+}
+.space-dialog h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+}
+.space-dialog__close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #777;
+  border-radius: 50%;
+  background: #fff;
+  color: #171717;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.space-dialog__facts {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+}
+.space-dialog__facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid #ddd;
+}
+.space-dialog__facts dt {
+  font-weight: 600;
+}
+.space-dialog__facts dd {
+  margin: 0;
+  text-align: right;
+}
+.space-dialog__rent-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.space-dialog__rent-table th,
+.space-dialog__rent-table td {
+  padding: 0.4rem;
+  border: 1px solid #ccc;
+  text-align: left;
+}
+.space-dialog__rent-table th:last-child,
+.space-dialog__rent-table td:last-child {
+  text-align: right;
+}
+.space-dialog__hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.space-dialog:focus { outline: none; }
+.space-dialog__close:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+.space-dialog__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

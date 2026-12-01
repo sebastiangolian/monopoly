@@ -55,7 +55,7 @@ export default function App() {
     <div className="app">
       <Header title="Monopoly" />
       <main className="app__main">
-        <Board players={game.players} activePlayerId={player.id}>
+        <Board game={game}>
           <GamePanel
             game={game}
             spaceName={space.name}
