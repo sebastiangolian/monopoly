@@ -60,6 +60,7 @@ export function createGame(
     bankruptcySummary: null,
     winnerId: null,
     auction: null,
+    bankAuctionQueue: null,
     current: 0,
     phase: 'roll',
     owners: {},
@@ -930,6 +931,8 @@ function finishIfOnePlayerRemains(state: GameState): GameState {
     debtResumePhase: null,
     pendingPayments: [],
     debtContinuation: null,
+    bankAuctionQueue: null,
+    auction: null,
     dice: null,
     lastCard: null,
     doublesCount: 0,
@@ -937,6 +940,39 @@ function finishIfOnePlayerRemains(state: GameState): GameState {
   }
 }
 
+/** Start the first queued bank auction only after all blocking payments clear. */
+function startNextBankAuction(state: GameState): GameState {
+  const queue = state.bankAuctionQueue
+  if (!queue || state.debt || state.phase === 'gameOver' || state.phase === 'auction') return state
+  if (queue.propertyIndices.length === 0) {
+    return { ...state, bankAuctionQueue: null, phase: queue.resumePhase }
+  }
+  const propertyIndex = queue.propertyIndices[0]
+  const space = SPACES[propertyIndex]
+  if (!isPurchasable(space) || state.owners[propertyIndex] !== undefined) {
+    return startNextBankAuction({
+      ...state,
+      bankAuctionQueue: { ...queue, propertyIndices: queue.propertyIndices.slice(1) },
+    })
+  }
+  const participants = [
+    ...state.players.slice(state.current),
+    ...state.players.slice(0, state.current),
+  ].filter((player) => !player.bankrupt).map((player) => ({ playerId: player.id, status: 'active' as const }))
+  if (participants.length === 0) return state
+  const auction: NonNullable<GameState['auction']> = {
+    propertyIndex, participants, turnOrder: participants.map(({ playerId }) => playerId),
+    currentBidderId: participants[0].playerId, currentBid: 0, highestBidderId: null,
+  }
+  const readyAuction = advanceAuction(auction, state.players, participants[participants.length - 1].playerId)
+  const bidder = state.players.find((player) => player.id === readyAuction.currentBidderId)
+  const started: GameState = {
+    ...state, phase: 'auction', auction: readyAuction,
+    bankAuctionQueue: { ...queue, propertyIndices: queue.propertyIndices.slice(1) },
+    message: 'Bank auction for ' + space.name + ' started. ' + (bidder?.name ?? 'No eligible player') + ' bids first.',
+  }
+  return readyAuction.currentBidderId === null ? finishAuction(started) : started
+}
 function processPendingPayments(state: GameState): GameState {
   // A queued obligation is valid only while both parties remain in play. Remove
   // stale and malformed entries before advancing so bankruptcy can never leave
@@ -962,12 +998,13 @@ function processPendingPayments(state: GameState): GameState {
       return { ...next, pendingPayments: payments.slice(i + 1), phase: 'debt' }
     }
   }
-  return finishIfOnePlayerRemains({
+  const resolved = finishIfOnePlayerRemains({
     ...next,
     pendingPayments: [],
     phase: next.debtResumePhase ?? 'endTurn',
     debtResumePhase: null,
   })
+  return startNextBankAuction(resolved)
 }
 
 /** Run an active player's deferred action only after every debt is cleared. */
@@ -975,7 +1012,7 @@ function resumeDebtContinuation(
   state: GameState,
   continuation: GameState['debtContinuation'],
 ): GameState {
-  if (!continuation || state.debt || state.phase === 'gameOver') return state
+  if (!continuation || state.debt || state.phase === 'auction' || state.phase === 'gameOver') return state
   const player = state.players[state.current]
   if (!player || player.bankrupt) return { ...state, debtContinuation: null }
 
@@ -1089,8 +1126,23 @@ export function declareBankruptcy(state: GameState): GameState {
   const remainingPayments = state.pendingPayments.filter(
     (payment) => payment.debtorId !== debtorId && payment.creditorId !== debtorId,
   )
+  const bankruptingActivePlayer = debtorId === state.players[state.current]?.id
+  const nextCurrent = bankruptingActivePlayer
+    ? Array.from({ length: players.length }, (_, offset) =>
+        (state.current + offset + 1) % players.length,
+      ).find((index) => !players[index].bankrupt) ?? state.current
+    : state.current
+  const resumePhase = bankruptingActivePlayer
+    ? 'roll' as const
+    : state.debtResumePhase ?? 'endTurn'
+  const bankAuctionResumePhase: NonNullable<GameState['bankAuctionQueue']>['resumePhase'] =
+    state.bankAuctionQueue?.resumePhase ?? (resumePhase === 'gameOver' ? 'endTurn' : resumePhase)
   const bankruptState: GameState = {
     ...state,
+    current: nextCurrent,
+    dice: bankruptingActivePlayer ? null : state.dice,
+    doublesCount: bankruptingActivePlayer ? 0 : state.doublesCount,
+    debtResumePhase: resumePhase, 
     players,
     bankruptcyOrder: [...(state.bankruptcyOrder ?? []), debtorId],
     bankruptcySummary: {
@@ -1106,6 +1158,21 @@ export function declareBankruptcy(state: GameState): GameState {
     decks,
     debt: null,
     pendingPayments: remainingPayments,
+    bankAuctionQueue: creditor
+      ? state.bankAuctionQueue
+      : (() => {
+          const returnedProperties = transferredProperties
+            .filter((index) => isPurchasable(SPACES[index]))
+            .sort((a, b) => a - b)
+          if (returnedProperties.length === 0 && !state.bankAuctionQueue) return null
+          return {
+            propertyIndices: [
+              ...(state.bankAuctionQueue?.propertyIndices ?? []),
+              ...returnedProperties,
+            ].sort((a, b) => a - b),
+            resumePhase: bankAuctionResumePhase,
+          }
+        })(),
     // Preserve the active player's deferred action when an off-turn debtor is eliminated.
     debtContinuation: debtorId === state.current ? null : state.debtContinuation,
     phase: 'debt',
@@ -1147,6 +1214,7 @@ export function payRent(state: GameState, debtorId: number, creditorId: number, 
  */
 export function startAuction(state: GameState, propertyIndex = state.players[state.current]?.position): GameState {
   if (
+    state.bankAuctionQueue ||
     state.phase !== 'decision' ||
     !Number.isInteger(propertyIndex) ||
     propertyIndex === undefined ||
@@ -1254,20 +1322,27 @@ function finishAuction(state: GameState): GameState {
     state.owners[auction.propertyIndex] === undefined
 
   if (validWinner) {
-    return settle({
+    const awarded = settle({
       ...state,
       players: updatePlayer(state, winner.id, { cash: winner.cash - auction.currentBid }),
       owners: { ...state.owners, [auction.propertyIndex]: winner.id },
       auction: null,
       message: `${winner.name} won ${property.name} at auction for ${auction.currentBid}.`,
     })
+    const mortgageInterestDue = state.mortgaged.includes(auction.propertyIndex)
+      ? mortgageInterest(property)
+      : 0
+    const charged = mortgageInterestDue > 0
+      ? chargePayment(awarded, winner.id, null, mortgageInterestDue, 'mortgage transfer interest')
+      : awarded
+    return charged.debt ? charged : startNextBankAuction(charged)
   }
 
-  return settle({
+  return startNextBankAuction(settle({
     ...state,
     auction: null,
     message: `No valid bids for ${property.name}; it remains owned by the bank.`,
-  })
+  }))
 }
 
 /** Submit a strictly higher whole-dollar bid during the bidder's turn. */

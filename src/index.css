@@ -643,6 +643,21 @@ body {
   margin: 0;
   font-size: 1.2rem;
 }
+.panel__auction-queue {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 4px solid #0b6e4f;
+  background: #ecfdf5;
+  color: #14532d;
+  font-weight: 650;
+}
+.panel__auction-mortgage {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #78350f;
+}
 .panel__auction-property,
 .panel__auction-hint {
   margin: 0;

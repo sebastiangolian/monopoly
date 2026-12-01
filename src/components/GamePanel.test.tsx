@@ -31,11 +31,12 @@ function findElement(
   return found
 }
 
-function renderPanel(game: GameState, canPayDebt: boolean) {
+function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false) {
   return renderToStaticMarkup(
     <GamePanel
       game={game}
       spaceName="GO"
+      isBankAuction={isBankAuction}
       canBuy={false}
       canPayBail={false}
       canPayDebt={canPayDebt}
@@ -1024,10 +1025,43 @@ describe('GamePanel property auction', () => {
     expect(markup).toContain('Baltic Avenue')
     expect(markup).toContain('Current offer</dt><dd>$75')
     expect(markup).toContain('Leading bidder</dt><dd>Bob')
-    expect(markup).toContain('Next to act</dt><dd>Ann')
+    expect(markup).toContain('Current participant</dt><dd>Ann')
     expect(markup).toContain('Available cash</dt><dd>$1,500')
     expect(markup).toContain('Withdrawn')
     expect(markup).toContain('Pass the device to Ann')
+  })
+
+
+  it('identifies a bankruptcy auction, mortgage interest, remaining queue and next participant', () => {
+    const base = auctionGame(0, 75)
+    const propertyIndex = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const game: GameState = {
+      ...base,
+      bankAuctionQueue: { propertyIndices: [SPACES.findIndex((space) => space.name === 'Park Place')], resumePhase: 'roll' },
+      mortgaged: [propertyIndex],
+    }
+
+    const markup = renderPanel(game, false, true)
+
+    expect(markup).toContain('Bankruptcy property auction')
+    expect(markup).toContain('Bank auction — more properties will be auctioned after this one (1 remaining)')
+    expect(markup).toContain('Mortgage retained on transfer. Winner must immediately pay $3 interest to the bank.')
+    expect(markup).toContain('Current participant</dt><dd>Ann')
+    expect(markup).toContain('Next participant</dt><dd>Bob')
+    expect(markup).toContain('data-auction-kind="bankruptcy"')
+  })
+
+  it('shows the final bank auction in the queue without claiming more properties remain', () => {
+    const game: GameState = {
+      ...auctionGame(0, 0),
+      bankAuctionQueue: { propertyIndices: [], resumePhase: 'endTurn' },
+    }
+
+    const markup = renderPanel(game, false, true)
+
+    expect(markup).toContain('Bankruptcy property auction')
+    expect(markup).toContain('Bank auction — final property in this queue')
+    expect(markup).not.toContain('remaining)')
   })
 
   it('provides labelled, mobile-friendly numeric bidding controls and disables invalid offers', () => {
@@ -1150,7 +1184,7 @@ describe('GamePanel property auction', () => {
 
       dropButton?.props.onClick?.()
       expect(onAuctionDropOut).toHaveBeenCalledWith(1)
-      expect(renderPanel(auctionGame(0, 75), false)).toContain('Next to act</dt><dd>Ann')
+      expect(renderPanel(auctionGame(0, 75), false)).toContain('Current participant</dt><dd>Ann')
     } finally {
       vi.mocked(useState).mockImplementation(originalUseState)
     }

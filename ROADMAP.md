@@ -31,7 +31,7 @@ Done:
 - Chance and Community Chest decks and effects ([#14](https://github.com/sebastiangolian/monopoly/issues/14)).
 - Income Tax and Luxury Tax are charged (full special-space coverage is Stage 2).
 
-**Next stage: [Stage 16 – Auction properties returned to the bank (#31)](https://github.com/sebastiangolian/monopoly/issues/31).**
+**Next stage: [Stage 17 – Trading between players (#32)](https://github.com/sebastiangolian/monopoly/issues/32).**
 
 Repository administration follow-up: `Automatically delete head branches` is still disabled, and seven feature branches associated with merged PRs remain. These settings/cleanup actions were identified during Stage 1 but could not be applied through the available GitHub operations; they do not affect the implemented game/domain changes.
 
@@ -56,7 +56,7 @@ Stages are small and ordered by dependency: each one builds on the previous one.
 | 13 | [Property repair cards](https://github.com/sebastiangolian/monopoly/issues/28) | B | Done |
 | 14 | [Board indicators and property details](https://github.com/sebastiangolian/monopoly/issues/29) | B | Done |
 | 15 | [Auctions for declined properties](https://github.com/sebastiangolian/monopoly/issues/30) | C | Done |
-| 16 | [Auction properties returned to the bank](https://github.com/sebastiangolian/monopoly/issues/31) | C | Planned |
+| 16 | [Auction properties returned to the bank](https://github.com/sebastiangolian/monopoly/issues/31) | C | Done |
 | 17 | [Trading between players](https://github.com/sebastiangolian/monopoly/issues/32) | C | Planned |
 | 18 | [Save and resume the game](https://github.com/sebastiangolian/monopoly/issues/33) | D | Planned |
 | 19 | [Game log and action feedback](https://github.com/sebastiangolian/monopoly/issues/34) | D | Planned |
@@ -97,7 +97,7 @@ The full property economy.
 The remaining official rules that involve several players.
 
 15. **Auctions.** Declined properties are auctioned among all players.
-16. **Bank auctions.** Properties returned to the bank by bankruptcy are auctioned.
+16. [x] **Auction properties returned to the bank.** When a player goes bankrupt to the bank, their purchasable properties are returned to the bank and auctioned one at a time in deterministic board order after required debt/payment-queue processing. Existing mortgages remain on the properties; each winning bidder immediately pays the Stage 8 (#23) 10% mortgage interest rounded up separately per property. If the winner cannot pay, the normal debt flow pauses the remaining bank-auction queue until the debt is settled or bankruptcy is resolved. Auctions with no bids leave the property with the bank and continue to the next queued property. Once the queue is exhausted, the interrupted turn resumes with its saved phase, dice and doubles state; bankrupt players are excluded, and the game-over condition remains intact when only one player survives. The GamePanel identifies bank auctions, shows the property and mortgage status, current offer, leader and next bidder, and communicates progression/completion. Domain and component regression tests cover sequential auctions, no-bid outcomes, bankrupt-player exclusion, mortgage retention and interest, insufficient funds/debt continuation, payment queues and turn resumption. **Scope notes:** no issue #31 acceptance criteria were intentionally dropped; creditor-player bankruptcy continues to transfer assets directly under the existing rules, and the bank-auction queue applies only to bankruptcy to the bank. **Validation:** `npm test` and `npm run build` are configured in GitHub Actions for the delivery PR; results are pending and are not represented as passed.
 17. **Trading.** Properties, cash and Jail cards between players, with a hand-over confirmation.
 
 ### Milestone D – Persistence, polish and release (Stages 18–24)
@@ -132,7 +132,7 @@ The remaining official rules that involve several players.
 - [x] All 22 streets use the classic rent table for undeveloped, 1–4 houses and hotel levels; complete colour groups double rent only for undeveloped streets (Stage 9, #24).
 - [x] Hotels can be built from four houses when the complete colour group is fully developed; the upgrade charges the correct house cost, returns four houses to the bank and consumes one of 12 hotels. House and hotel shortages block invalid construction, and returned houses can be reused (Stage 11, #26).
 - [x] Houses and hotels can be built and sold legally and affect rent (Stages 10–12); repair-card effects remain Stage 13.
-- [ ] Declined and bank-returned properties are auctioned.
+- [x] Declined and bank-returned properties are auctioned.
 - [ ] Players can trade properties, cash and Jail cards.
 - [ ] A game survives a page reload.
 - [ ] The main screens work on mobile and desktop and are keyboard accessible.
