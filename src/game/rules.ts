@@ -317,6 +317,9 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
         return { ...state, phase: 'decision', message: `${landed} Buy it for $${space.price}?` }
       }
       if (ownerId !== player.id) {
+        if (state.mortgaged.includes(position)) {
+          return settle({ ...state, message: `${landed} is mortgaged; no rent is due.` })
+        }
         let rent = calculateRent(position, state.owners, diceTotal, state.mortgaged)
         if (rule === 'doubleRailroad') rent *= 2
         if (rule === 'tenTimesDice') rent = diceTotal * 10
