@@ -1,15 +1,34 @@
+import * as React from 'react'
 import { useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SPACES } from '../board/spaces'
 import { createGame } from '../game/rules'
 import type { GameState, PropertyDevelopment } from '../game/state'
-import Space, { handleDialogKeyDown, restoreDialogTriggerFocus } from './Space'
+import Space, { handleDialogKeyDown, PropertyDialog, restoreDialogTriggerFocus } from './Space'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
-  return { ...actual, useState: vi.fn(actual.useState) }
+  return { ...actual, useState: vi.fn(actual.useState), useRef: vi.fn(() => ({ current: null })), useEffect: vi.fn() }
 })
+
+
+function findElement(
+  node: React.ReactNode,
+  predicate: (element: React.ReactElement<{ className?: string; onClick?: (event: never) => void; children?: React.ReactNode }>) => boolean,
+): React.ReactElement<{ className?: string; onClick?: (event: never) => void; children?: React.ReactNode }> | undefined {
+  let found: React.ReactElement<{ className?: string; onClick?: (event: never) => void; children?: React.ReactNode }> | undefined
+  React.Children.forEach(node, (child) => {
+    if (!React.isValidElement(child) || found) return
+    const element = child as React.ReactElement<{ className?: string; onClick?: (event: never) => void; children?: React.ReactNode }>
+    if (predicate(element)) {
+      found = element
+      return
+    }
+    found = findElement(element.props.children, predicate)
+  })
+  return found
+}
 
 const propertyIndex = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
 const railroadIndex = SPACES.findIndex((space) => space.type === 'railroad')
@@ -215,5 +234,43 @@ describe('Dialog focus restoration', () => {
 
   it('does nothing when the original trigger is no longer available', () => {
     expect(() => restoreDialogTriggerFocus(null)).not.toThrow()
+  })
+})
+
+
+describe('Property dialog pointer interactions', () => {
+  it('opens the details dialog from the property trigger', () => {
+    const setOpen = vi.fn()
+    vi.mocked(useState).mockReturnValue([false, setOpen])
+    const element = Space({
+      space: SPACES[propertyIndex],
+      index: propertyIndex,
+      side: 'bottom',
+      style: {},
+      game: state(),
+    })
+    const trigger = findElement(element, (child) => child.props.className === 'space__details-trigger')
+
+    expect(trigger).toBeDefined()
+    trigger?.props.onClick?.(undefined as never)
+    expect(setOpen).toHaveBeenCalledWith(true)
+  })
+
+  it('closes the dialog from its close button and backdrop', () => {
+    const onClose = vi.fn()
+    const dialog = PropertyDialog({
+      space: SPACES[propertyIndex] as Extract<typeof SPACES[number], { type: 'property' | 'railroad' | 'utility' }>,
+      index: propertyIndex,
+      game: state(),
+      onClose,
+      dialogRef: { current: null } as React.RefObject<HTMLElement | null>,
+    })
+    const close = findElement(dialog, (child) => child.props.className === 'space-dialog__close')
+    const backdrop = findElement(dialog, (child) => child.props.className === 'space-dialog__backdrop')
+
+    close?.props.onClick?.(undefined as never)
+    expect(onClose).toHaveBeenCalledOnce()
+    backdrop?.props.onClick?.(undefined as never)
+    expect(onClose).toHaveBeenCalledTimes(2)
   })
 })
