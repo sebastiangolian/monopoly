@@ -31,7 +31,7 @@ Done:
 - Chance and Community Chest decks and effects ([#14](https://github.com/sebastiangolian/monopoly/issues/14)).
 - Income Tax and Luxury Tax are charged (full special-space coverage is Stage 2).
 
-**Next stage: [Stage 18 – Save and resume the game (#33)](https://github.com/sebastiangolian/monopoly/issues/33).**
+**Next stage: [Stage 19 – Game log and action feedback (#34)](https://github.com/sebastiangolian/monopoly/issues/34).**
 
 Repository administration follow-up: `Automatically delete head branches` is still disabled, and seven feature branches associated with merged PRs remain. These settings/cleanup actions were identified during Stage 1 but could not be applied through the available GitHub operations; they do not affect the implemented game/domain changes.
 
@@ -58,7 +58,7 @@ Stages are small and ordered by dependency: each one builds on the previous one.
 | 15 | [Auctions for declined properties](https://github.com/sebastiangolian/monopoly/issues/30) | C | Done |
 | 16 | [Auction properties returned to the bank](https://github.com/sebastiangolian/monopoly/issues/31) | C | Done |
 | 17 | [Trading between players](https://github.com/sebastiangolian/monopoly/issues/32) | C | Done |
-| 18 | [Save and resume the game](https://github.com/sebastiangolian/monopoly/issues/33) | D | Planned |
+| 18 | [Save and resume the game](https://github.com/sebastiangolian/monopoly/issues/33) | D | Done |
 | 19 | [Game log and action feedback](https://github.com/sebastiangolian/monopoly/issues/34) | D | Planned |
 | 20 | [Mobile and responsive review](https://github.com/sebastiangolian/monopoly/issues/35) | D | Planned |
 | 21 | [Accessibility pass](https://github.com/sebastiangolian/monopoly/issues/36) | D | Planned |
@@ -102,7 +102,7 @@ The full property economy.
 
 ### Milestone D – Persistence, polish and release (Stages 18–24)
 
-18. **Save and resume.** Versioned autosave in `localStorage`.
+18. [x] **Save and resume.** The complete serializable `GameState` is autosaved to `localStorage` after each state change in a versioned envelope. At startup, a valid save offers *Resume game* or *New game*; malformed JSON, invalid state and unsupported versions fall back to fresh setup with a clear message. Storage access, serialization, quota and removal failures are contained so unavailable/private-mode storage does not prevent starting or playing a game. Regression tests cover complete-state round trips, trade/debt/auction snapshots, version mismatch, corrupt JSON and structure, storage failures, resume and fresh-game startup. **Scope notes:** one local save slot is supported; cloud saves and multiple slots remain out of scope. The schema currently uses version 1. **Verification:** test and production-build execution could not be completed in the available environment; GitHub Actions must confirm `npm test` and `npm run build` before merge.
 19. **Game log and feedback.** Event log, dice and movement feedback with reduced-motion support.
 20. **Responsive review.** Every screen on phone, tablet and desktop.
 21. **Accessibility.** Keyboard play, focus management, screen-reader labels, contrast.
@@ -134,7 +134,7 @@ The full property economy.
 - [x] Houses and hotels can be built and sold legally and affect rent (Stages 10–12); repair-card effects remain Stage 13.
 - [x] Declined and bank-returned properties are auctioned (Stages 15–16).
 - [x] Players can trade properties, cash and Jail cards (Stage 17).
-- [ ] A game survives a page reload.
+- [x] A game survives a page reload (Stage 18: versioned local autosave and resume).
 - [ ] The main screens work on mobile and desktop and are keyboard accessible.
 - [ ] Unit tests, end-to-end tests and the production build pass in GitHub Actions.
 - [ ] The deployed GitHub Pages app is checked after the release.
