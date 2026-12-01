@@ -124,6 +124,22 @@ export function ownedBy(owners: GameState['owners'], playerId: number): number[]
     .sort((a, b) => a - b)
 }
 
+/** Calculate a player's deterministic property-repair charge; hotels count once, not as five houses. */
+export function calculateRepairCost(
+  state: GameState,
+  playerId: number,
+  houseCost: number,
+  hotelCost: number,
+): number {
+  return ownedBy(state.owners, playerId).reduce((total, index) => {
+    const space = SPACES[index]
+    if (space.type !== 'property') return total
+    const development = state.buildings[index]
+    if (development === undefined) return total
+    return total + (development === 'hotel' ? hotelCost : development * houseCost)
+  }, 0)
+}
+
 /** Mortgage an owned purchasable space and credit its owner with half its price. */
 export function mortgageProperty(state: GameState, index: number): GameState {
   if (
@@ -675,6 +691,11 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
     case 'pay': {
       const paid = chargePayment(state, player.id, null, effect.amount)
       return settle(finish(paid, paid.message))
+    }
+    case 'repair': {
+      const amount = calculateRepairCost(state, player.id, effect.houseCost, effect.hotelCost)
+      const paid = chargePayment(state, player.id, null, amount, 'property repairs')
+      return settle(finish(paid, `${player.name} pays ${amount} for property repairs.`))
     }
     case 'payEach': {
       const payments = playersAfterActiveInTurnOrder(state.players, state.current).map((other) => ({
