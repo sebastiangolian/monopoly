@@ -160,6 +160,87 @@ describe('GamePanel payment queue', () => {
     vi.mocked(useState).mockImplementation(originalUseState)
   })
 
+  it('closes restart confirmation on Cancel without changing the current game', () => {
+    const game = createGame(['Ann', 'Bob'])
+    const originalGame = structuredClone(game)
+    const onRestart = vi.fn()
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    const state: boolean[] = []
+    let stateIndex = 0
+    vi.mocked(useState).mockImplementation(((initial: unknown) => {
+      const index = stateIndex++
+      state[index] ??= initial as boolean
+      return [
+        state[index],
+        (next: boolean | ((previous: boolean) => boolean)) => {
+          state[index] = typeof next === 'function' ? next(state[index]) : next
+        },
+      ]
+    }) as typeof useState)
+
+    const render = () => {
+      stateIndex = 0
+      return GamePanel({
+        game,
+        spaceName: 'GO',
+        canBuy: false,
+        canPayBail: false,
+        canPayDebt: false,
+        canUseJailCard: false,
+        onRoll: vi.fn(),
+        onPayBail: vi.fn(),
+        onPayDebt: vi.fn(),
+        onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(),
+        onRollForDoubles: vi.fn(),
+        onBuy: vi.fn(),
+        onPass: vi.fn(),
+        onEndTurn: vi.fn(),
+        onNewGame: vi.fn(),
+        onRestart,
+      })
+    }
+
+    try {
+      const initialTree = render()
+      const restartButton = findElement(
+        initialTree,
+        (element) => element.type === 'button' && element.props.children === 'Restart',
+      )
+
+      expect(restartButton).toBeDefined()
+      restartButton?.props.onClick?.()
+
+      const confirmationTree = render()
+      const cancelButton = findElement(
+        confirmationTree,
+        (element) => element.type === 'button' && element.props.children === 'Cancel',
+      )
+
+      expect(cancelButton).toBeDefined()
+      expect(findElement(
+        confirmationTree,
+        (element) => element.type === 'section' && element.props.role === 'alertdialog',
+      )).toBeDefined()
+
+      cancelButton?.props.onClick?.()
+
+      const cancelledTree = render()
+      const cancelledMarkup = renderToStaticMarkup(cancelledTree)
+
+      expect(findElement(
+        cancelledTree,
+        (element) => element.type === 'section' && element.props.role === 'alertdialog',
+      )).toBeUndefined()
+      expect(cancelledMarkup).toContain('>Restart</button>')
+      expect(cancelledMarkup).toContain("Ann")
+      expect(game).toEqual(originalGame)
+      expect(onRestart).not.toHaveBeenCalled()
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+
   it('offers a new game action after displaying final standings', () => {
     const base = createGame(['Ann', 'Bob'])
     const game: GameState = { ...base, phase: 'gameOver', winnerId: 0 }
