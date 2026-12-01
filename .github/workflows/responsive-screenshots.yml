@@ -24,6 +24,7 @@ jobs:
       - run: npm ci
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
+      - run: npm test
       - run: npm run build
       - name: Start preview server
         run: |
