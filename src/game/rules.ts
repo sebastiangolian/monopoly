@@ -1183,17 +1183,18 @@ export function validateTrade(
   offer: TradeAssets,
   request: TradeAssets,
 ): boolean {
-  const proposer = Number.isInteger(state.current) && state.current >= 0 && state.current < state.players.length
-    ? state.players[state.current]
+  const proposerIdForPhase = state.phase === 'debt' ? state.debt?.debtorId : state.players[state.current]?.id
+  const proposer = proposerIdForPhase === proposerId
+    ? state.players.find((player) => player.id === proposerId)
     : undefined
   const recipient = state.players.find((player) => player.id === recipientId)
   const hasAssets = (assets: TradeAssets) => Boolean(
     assets && (assets.cash > 0 || assets.properties?.length > 0 || assets.jailFreeCards?.length > 0),
   )
   return Boolean(
-    ['jail', 'roll', 'decision', 'endTurn'].includes(state.phase) &&
+    ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(state.phase) &&
     state.trade === null &&
-    !state.debt &&
+    (state.phase === 'debt' ? Boolean(state.debt && state.debt.debtorId === proposerId) : !state.debt) &&
     !state.auction &&
     proposer &&
     !proposer.bankrupt &&
@@ -1313,10 +1314,15 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
     players,
     owners,
     phase: trade.resumePhase,
-    debtResumePhase: trade.resumePhase,
+    debtResumePhase: trade.resumePhase === 'debt' ? state.debtResumePhase : trade.resumePhase,
     trade: null,
-    pendingPayments: [],
+    pendingPayments: trade.resumePhase === 'debt'
+      ? [...state.pendingPayments, ...mortgagePayments]
+      : [],
     message: `${recipient.name} accepted ${proposer.name}'s trade.`,
+  }
+  if (trade.resumePhase === 'debt') {
+    return canPayDebt(settled) ? payDebt(settled) : settled
   }
   for (let i = 0; i < mortgagePayments.length; i++) {
     const payment = mortgagePayments[i]
