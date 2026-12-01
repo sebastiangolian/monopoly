@@ -305,7 +305,7 @@ describe('Manage properties house-building actions', () => {
     }
     const onBuildHotel = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial) => [initial, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
         game,
@@ -351,7 +351,7 @@ describe('Manage properties house-building actions', () => {
     const game = ownedBrownGroup()
     const onBuildHouse = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial) => [initial, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
         game,
@@ -879,7 +879,7 @@ describe('Manage properties unmortgage actions', () => {
     }
     const onUnmortgage = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial) => [initial, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
         game,
@@ -1230,10 +1230,10 @@ describe('player trade interface', () => {
     expect(markup).toContain('Give the device to <strong>Bob</strong>')
     expect(markup).toContain('Ann gives')
     expect(markup).toContain('Bob gives')
-    expect(markup).toContain('Cash: 125')
+    expect(markup).toContain('Cash: $125')
     expect(markup).toContain('Baltic Avenue')
     expect(markup).toContain('Chance')
-    expect(markup).toContain('Cash: 75')
+    expect(markup).toContain('Cash: $75')
     expect(markup).toContain('Boardwalk')
     expect(markup).toContain('Community Chest')
   })
@@ -1254,7 +1254,7 @@ describe('player trade interface', () => {
       />
     )
     const dialog = findElement(tree, (element) => element.type === 'section' && element.props.role === 'dialog')
-    expect(dialog?.props['aria-modal']).toBe(true)
+    expect(dialog?.props['aria-modal']).toBe('true')
     const accept = findElement(tree, (element) => element.type === 'button' && element.props.children === 'Accept trade')
     const decline = findElement(tree, (element) => element.type === 'button' && element.props.children === 'Decline trade')
     expect(accept).toBeDefined()
@@ -1269,7 +1269,7 @@ describe('player trade interface', () => {
     const markup = renderPanel(pendingTrade('debt'), false)
     expect(markup).toContain('Propose a trade')
     expect(markup).toContain('Choose a player')
-    expect(markup).toContain('Cash (available: $1500)')
+    expect(markup).toContain('Cash (available: $1,500)')
     expect(markup).toContain('Baltic Avenue')
     expect(markup).not.toContain('Boardwalk</label>')
   })
