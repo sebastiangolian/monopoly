@@ -2,7 +2,7 @@ import { SPACES } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import { BASE_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
-import { playersAfterActiveInTurnOrder, type DeckName, type GameState, type Player } from './state'
+import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player } from './state'
 
 export const STARTING_CASH = 1500
 export const GO_SALARY = 200
@@ -54,6 +54,7 @@ export function createGame(
     : shuffledWithSeed(cardIds.communityChest, chance.seed)
   return {
     players,
+    bankruptcyOrder: [],
     bankruptcySummary: null,
     winnerId: null,
     current: 0,
@@ -73,6 +74,43 @@ export function createGame(
     doublesCount: 0,
     message: `${players[0].name} to roll.`,
   }
+}
+
+/**
+ * Calculate deterministic final standings. The winner is always first; eliminated
+ * players follow in reverse elimination order (most recently bankrupt first).
+ * Net worth is remaining cash plus the printed purchase price of owned spaces.
+ */
+export function calculateFinalStandings(state: GameState): FinalStanding[] {
+  const winner = state.players.find((player) => player.id === state.winnerId && !player.bankrupt)
+  const eliminatedIds = [...(state.bankruptcyOrder ?? [])].reverse()
+  const eliminated = eliminatedIds
+    .map((id) => state.players.find((player) => player.id === id))
+    .filter((player): player is Player => Boolean(player?.bankrupt))
+  const ordered = winner
+    ? [winner, ...eliminated]
+    : eliminated
+
+  // Keep the result deterministic even for legacy or externally constructed states
+  // that do not yet carry a complete elimination history.
+  const included = new Set(ordered.map((player) => player.id))
+  const remaining = state.players
+    .filter((player) => player.bankrupt && !included.has(player.id))
+    .sort((a, b) => b.id - a.id)
+  return [...ordered, ...remaining].map((player) => {
+    const propertyValue = ownedBy(state.owners, player.id).reduce((total, index) => {
+      const space = SPACES[index]
+      return total + (isPurchasable(space) ? space.price : 0)
+    }, 0)
+    return {
+      playerId: player.id,
+      playerName: player.name,
+      bankrupt: player.bankrupt,
+      cash: player.cash,
+      propertyValue,
+      netWorth: player.cash + propertyValue,
+    }
+  })
 }
 
 export function ownedBy(owners: GameState['owners'], playerId: number): number[] {
@@ -683,6 +721,7 @@ export function declareBankruptcy(state: GameState): GameState {
   const bankruptState: GameState = {
     ...state,
     players,
+    bankruptcyOrder: [...(state.bankruptcyOrder ?? []), debtorId],
     bankruptcySummary: {
       debtorName: debtor.name,
       creditorName: creditor?.name ?? null,
