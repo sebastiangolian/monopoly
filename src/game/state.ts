@@ -82,6 +82,19 @@ export type AuctionState = {
   highestBidderId: number | null
 }
 
+/**
+ * Ordered properties returned to the bank after bankruptcy. The queue is a
+ * serializable continuation: property indexes are stored in ascending board
+ * order, and resumePhase records the interrupted phase to restore once every
+ * bank auction (including any debt raised by a mortgage transfer) is complete.
+ */
+export type BankAuctionQueue = {
+  /** Remaining purchasable board indexes, in deterministic board order. */
+  propertyIndices: readonly number[]
+  /** Phase to resume after the final queued property has been auctioned. */
+  resumePhase: Exclude<Phase, 'debt' | 'auction'>
+}
+
 /** `debt` and `auction` block normal play until their respective flows resolve. */
 export type Phase = 'debt' | 'auction' | 'jail' | 'roll' | 'decision' | 'endTurn' | 'gameOver'
 
@@ -134,6 +147,8 @@ export type GameState = {
   winnerId: number | null
   /** Current auction snapshot; null outside the auction phase. */
   auction: AuctionState | null
+  /** Remaining bank-returned properties and the phase to resume after their auctions. */
+  bankAuctionQueue: BankAuctionQueue | null
   players: readonly Player[]
   /** Array index of the player whose turn was interrupted by a payment queue. */
   current: number
