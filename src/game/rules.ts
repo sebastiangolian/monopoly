@@ -1144,6 +1144,8 @@ function hasTradeAssets(state: GameState, playerId: number, assets: TradeAssets)
     !player ||
     player.bankrupt ||
     !assets ||
+    !Number.isSafeInteger(player.cash) ||
+    player.cash < 0 ||
     !Number.isSafeInteger(assets.cash) ||
     assets.cash < 0 ||
     assets.cash > player.cash ||
@@ -1197,7 +1199,9 @@ export function validateTrade(
     recipient.id !== proposerId &&
     (hasAssets(offer) || hasAssets(request)) &&
     hasTradeAssets(state, proposerId, offer) &&
-    hasTradeAssets(state, recipientId, request),
+    hasTradeAssets(state, recipientId, request) &&
+    Number.isSafeInteger(proposer.cash - offer.cash + request.cash) &&
+    Number.isSafeInteger(recipient.cash - request.cash + offer.cash),
   )
 }
 
