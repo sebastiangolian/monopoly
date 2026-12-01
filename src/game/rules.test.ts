@@ -44,7 +44,8 @@ describe('mortgage values', () => {
     expect(purchasable.map((space) => unmortgageCost(space))).toEqual(
       purchasable.map((space) => Math.ceil(mortgageValue(space) * 1.1)),
     )
-    expect(unmortgageCost(SPACES.find((space) => space.name === 'Mediterranean Avenue') as Extract<typeof SPACES[number], { price: number }>)).toBe(33)
+    const mediterranean = SPACES.find((space) => space.name === 'Mediterranean Avenue')
+    expect(mediterranean && 'price' in mediterranean ? unmortgageCost(mediterranean) : 0).toBe(33)
   })
 
   it('rounds fractional interest up to the next whole currency unit', () => {
