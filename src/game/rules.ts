@@ -542,15 +542,28 @@ function finishIfOnePlayerRemains(state: GameState): GameState {
 }
 
 function processPendingPayments(state: GameState): GameState {
-  let next = state
-  for (let i = 0; i < next.pendingPayments.length; i++) {
-    const payment = next.pendingPayments[i]
-    const debtor = next.players.find((player) => player.id === payment.debtorId)
-    const creditor = next.players.find((player) => player.id === payment.creditorId)
-    if (!debtor || debtor.bankrupt || !creditor || creditor.bankrupt) continue
+  // A queued obligation is valid only while both parties remain in play. Remove
+  // stale and malformed entries before advancing so bankruptcy can never leave
+  // a payment to or from an eliminated player in the active queue.
+  const payments = state.pendingPayments.filter((payment) => {
+    const debtor = state.players.find((player) => player.id === payment.debtorId)
+    const creditor = state.players.find((player) => player.id === payment.creditorId)
+    return Boolean(
+      debtor &&
+      !debtor.bankrupt &&
+      creditor &&
+      !creditor.bankrupt &&
+      debtor.id !== creditor.id &&
+      Number.isFinite(payment.amount) &&
+      payment.amount >= 0,
+    )
+  })
+  let next: GameState = { ...state, pendingPayments: payments }
+  for (let i = 0; i < payments.length; i++) {
+    const payment = payments[i]
     next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
     if (next.debt) {
-      return { ...next, pendingPayments: next.pendingPayments.slice(i + 1), phase: 'debt' }
+      return { ...next, pendingPayments: payments.slice(i + 1), phase: 'debt' }
     }
   }
   return finishIfOnePlayerRemains({
