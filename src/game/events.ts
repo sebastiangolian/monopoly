@@ -17,6 +17,7 @@ export type GameEvent =
   | (GameEventBase & { type: 'propertyPurchased'; propertyIndex: number; price: number })
   | (GameEventBase & { type: 'purchaseDeclined'; propertyIndex: number })
   | (GameEventBase & { type: 'rentPaid'; propertyIndex: number; debtorId: number; creditorId: number; amount: number; paid: number; unpaid: number })
+  | (GameEventBase & { type: 'cashCollected'; reason: 'card' | 'other'; amount: number })
   | (GameEventBase & { type: 'payment'; reason: 'tax' | 'card' | 'bail' | 'repair' | 'other'; debtorId: number; creditorId: number | null; amount: number; paid: number; unpaid: number })
   | (GameEventBase & { type: 'taxPaid'; propertyIndex: number; tax: 'income' | 'luxury'; amount: number; paid: number; unpaid: number })
   | (GameEventBase & { type: 'cardDrawn'; deck: DeckName; cardText: string; outcome: string })
