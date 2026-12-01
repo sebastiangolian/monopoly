@@ -61,8 +61,8 @@ describe('drawing from card spaces', () => {
     expect(s.lastCard?.deck).toBe('communityChest')
   })
   it('draws the full Chance deck, then reshuffles every discard in a repeatable order', () => {
-    const initialOrder = [8, 1, 10, 11, 2, 13, 7, 12, 0, 3, 5, 9, 6, 4, 14]
-    const reshuffledOrder = [0, 5, 13, 2, 6, 14, 4, 10, 3, 12, 8, 11, 1, 9]
+    const initialOrder = [9, 1, 8, 12, 14, 2, 5, 7, 11, 0, 3, 13, 10, 6, 4, 15]
+    const reshuffledOrder = [1, 5, 13, 15, 3, 6, 11, 2, 4, 8, 12, 10, 0, 9, 14]
     const initial = createGame(['Ann', 'Bob'], { seed: 12345 })
     const drawChance = (state: GameState) =>
       rollAndMove(
@@ -92,7 +92,7 @@ describe('drawing from card spaces', () => {
     expect(afterReshuffle.lastCard?.text).toBe(CARDS.chance[reshuffledOrder[0]].text)
     expect(afterReshuffle.decks.chance.draw).toEqual(reshuffledOrder.slice(1))
     expect(afterReshuffle.decks.chance.discard).toEqual([reshuffledOrder[0]])
-    expect(afterReshuffle.randomState).toBe(2079766646)
+    expect(afterReshuffle.randomState).toBe(3279496789)
 
     const repeated = Array.from({ length: CARDS.chance.length }).reduce<GameState>(
       (state) => drawChance(state as GameState),
@@ -106,7 +106,7 @@ describe('drawing from card spaces', () => {
     ['chance', 0, [3, 4]],
     ['communityChest', 30, [1, 2]],
   ] as const)('reshuffles the %s discard pile when its draw pile is empty', (deck, position, roll) => {
-    const discarded = [4, 6]
+    const discarded = [3, 6]
     const emptied = {
       ...setup(deck, [], position),
       decks: {

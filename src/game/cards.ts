@@ -4,6 +4,7 @@ import type { DeckName } from './state'
 export type CardEffect =
   | { type: 'collect'; amount: number }
   | { type: 'pay'; amount: number }
+  | { type: 'repair'; houseCost: number; hotelCost: number }
   | { type: 'collectFromEach'; amount: number }
   | { type: 'payEach'; amount: number }
   /** Advance (clockwise) to a named space; passing or landing on GO pays the salary. */
@@ -17,8 +18,7 @@ export type CardEffect =
 export type Card = { text: string; effect: CardEffect }
 
 /**
- * Standard core cards. Property-repair cards are left out (houses and hotels are out of scope),
- * so each deck has 15 cards. A card's id is its index in its deck's array.
+ * Standard core cards. A card's id is its index in its deck's array.
  */
 export const CARDS: Readonly<Record<DeckName, readonly Card[]>> = {
   chance: [
@@ -37,6 +37,7 @@ export const CARDS: Readonly<Record<DeckName, readonly Card[]>> = {
     { text: 'Take a walk on the Boardwalk.', effect: { type: 'moveTo', space: 'Boardwalk' } },
     { text: 'You have been elected Chairman of the Board. Pay each player $50.', effect: { type: 'payEach', amount: 50 } },
     { text: 'Your building loan matures. Collect $150.', effect: { type: 'collect', amount: 150 } },
+    { text: 'Make general repairs on all your property: Pay $25 per house and $100 per hotel.', effect: { type: 'repair', houseCost: 25, hotelCost: 100 } },
   ],
   communityChest: [
     { text: 'Advance to GO. Collect $200.', effect: { type: 'moveTo', space: 'GO' } },
@@ -54,6 +55,7 @@ export const CARDS: Readonly<Record<DeckName, readonly Card[]>> = {
     { text: 'Receive $25 consultancy fee.', effect: { type: 'collect', amount: 25 } },
     { text: 'You have won second prize in a beauty contest. Collect $10.', effect: { type: 'collect', amount: 10 } },
     { text: 'You inherit $100.', effect: { type: 'collect', amount: 100 } },
+    { text: 'You are assessed for street repairs: Pay $40 per house and $115 per hotel.', effect: { type: 'repair', houseCost: 40, hotelCost: 115 } },
   ],
 }
 
