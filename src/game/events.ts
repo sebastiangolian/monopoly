@@ -35,3 +35,6 @@ export type GameEvent =
  * envelope version 1) remain valid. New games initialize this to an empty list.
  */
 export type GameEventHistory = readonly GameEvent[]
+
+/** Event payload union without generated ordering metadata. */
+export type GameEventPayload = GameEvent extends infer Event ? Event extends GameEvent ? Omit<Event, keyof GameEventBase> : never : never
