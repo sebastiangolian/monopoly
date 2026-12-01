@@ -461,56 +461,6 @@ export default function GamePanel({
           )}
         </section>
       )}
-      {auction && (
-        <section className="panel__auction" aria-labelledby="auction-heading">
-          <h2 id="auction-heading">Property auction</h2>
-          <p>{auctionProperty?.name ?? 'Unknown property'}</p>
-          <dl>
-            <div><dt>Current offer</dt><dd>${auction.currentBid.toLocaleString()}</dd></div>
-            <div><dt>Leading bidder</dt><dd>{auctionLeader?.name ?? 'No bids yet'}</dd></div>
-            <div><dt>Next to act</dt><dd>{auctionBidder?.name ?? 'Auction complete'}</dd></div>
-            <div><dt>Available cash</dt><dd>{auctionBidder ? '$' + auctionBidder.cash.toLocaleString() : '—'}</dd></div>
-          </dl>
-          {auctionBidder ? (
-            <>
-              <form className="panel__auction-form" onSubmit={(event) => {
-                event.preventDefault()
-                const amount = Number(auctionBid)
-                if (Number.isSafeInteger(amount) && amount > auction.currentBid && amount > 0 && amount <= auctionBidder.cash) {
-                  onAuctionBid(auctionBidder.id, amount)
-                }
-              }}>
-                <label htmlFor="auction-bid">Your offer (minimum ${auction.currentBid + 1}; maximum ${auctionBidder.cash})</label>
-                <input id="auction-bid" name="bid" type="number" inputMode="numeric" min={auction.currentBid + 1}
-                  max={auctionBidder.cash} step="1" required value={auctionBid}
-                  onChange={(event) => setAuctionBid(event.target.value)} />
-                <button type="submit" disabled={!Number.isSafeInteger(Number(auctionBid)) || Number(auctionBid) <= auction.currentBid || Number(auctionBid) > auctionBidder.cash}>
-                  Raise offer
-                </button>
-                <button type="button" className="panel__auction-drop" onClick={() => onAuctionDropOut(auctionBidder.id)}>
-                  Drop out
-                </button>
-              </form>
-              <p className="panel__auction-hint">Pass the device to {auctionBidder.name} before choosing an action.</p>
-            </>
-          ) : (
-            <p role="status">The auction has no remaining bidder actions.</p>
-          )}
-          <details className="panel__auction-participants">
-            <summary>Participants and status</summary>
-            <ol>
-              {auction.participants.map((participant) => {
-                const participantPlayer = game.players.find((player) => player.id === participant.playerId)
-                if (!participantPlayer) return null
-                return <li key={participant.playerId}>
-                  <span>{participantPlayer.name} — ${participantPlayer.cash.toLocaleString()}</span>
-                  <strong>{participant.status === 'dropped' ? 'Withdrawn' : participant.playerId === auction.highestBidderId ? 'Leading' : 'In auction'}</strong>
-                </li>
-              })}
-            </ol>
-          </details>
-        </section>
-      )}
       <ul className="panel__players">
         {game.players.map((p) => {
           const owned = ownedBy(game.owners, p.id)
