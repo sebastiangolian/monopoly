@@ -56,6 +56,7 @@ export function createGame(
     : shuffledWithSeed(cardIds.communityChest, chance.seed)
   return {
     players,
+    events: [],
     bankruptcyOrder: [],
     bankruptcySummary: null,
     winnerId: null,
