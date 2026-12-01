@@ -1096,10 +1096,13 @@ describe('GamePanel property auction', () => {
   })
 
   it('routes drop-out to the current bidder and changes the displayed participant when state advances', () => {
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as typeof useState)
     const onAuctionBid = vi.fn()
     const onAuctionDropOut = vi.fn()
     const game = auctionGame(1, 75)
-    const tree = GamePanel({
+    try {
+      const tree = GamePanel({
       game,
       spaceName: 'Baltic Avenue',
       canBuy: false,
@@ -1129,9 +1132,12 @@ describe('GamePanel property auction', () => {
       element.type === 'button' && element.props.children === 'Drop out',
     )
 
-    dropButton?.props.onClick?.()
-    expect(onAuctionDropOut).toHaveBeenCalledWith(1)
-    expect(renderPanel(auctionGame(0, 75), false)).toContain('Next to act</dt><dd>Ann')
+      dropButton?.props.onClick?.()
+      expect(onAuctionDropOut).toHaveBeenCalledWith(1)
+      expect(renderPanel(auctionGame(0, 75), false)).toContain('Next to act</dt><dd>Ann')
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
   })
 
   it('announces when no bidder action remains instead of showing active controls', () => {
