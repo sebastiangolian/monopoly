@@ -1001,6 +1001,19 @@ export function declareBankruptcy(state: GameState): GameState {
   }
 
   const transferredProperties = ownedBy(state.owners, debtorId)
+  // Buildings are liquidated before properties change hands. Each house and each
+  // hotel returns half of the group's construction price; removing the entries
+  // also returns the physical tokens to the bank's derived supply.
+  const buildingProceeds = Object.entries(state.buildings).reduce((total, [spaceIndex, development]) => {
+    if (state.owners[Number(spaceIndex)] !== debtorId) return total
+    const space = SPACES[Number(spaceIndex)]
+    if (space.type !== 'property') return total
+    const buildingCount = development === 'hotel' ? 1 : development
+    return total + buildingCount * HOUSE_COST_BY_GROUP[space.group] / 2
+  }, 0)
+  const buildings = Object.fromEntries(
+    Object.entries(state.buildings).filter(([spaceIndex]) => state.owners[Number(spaceIndex)] !== debtorId),
+  )
   const owners: Record<number, number> = {}
   for (const [space, ownerId] of Object.entries(state.owners)) {
     if (ownerId !== debtorId) owners[Number(space)] = ownerId
@@ -1033,7 +1046,7 @@ export function declareBankruptcy(state: GameState): GameState {
     players = players.map((player) => player.id === creditor.id
       ? {
           ...player,
-          cash: player.cash + debtor.cash,
+          cash: player.cash + debtor.cash + buildingProceeds,
           jailFreeCards: [...player.jailFreeCards, ...debtor.jailFreeCards],
         }
       : player)
@@ -1041,7 +1054,7 @@ export function declareBankruptcy(state: GameState): GameState {
 
   const transferredPropertyNames = transferredProperties.map((index) => SPACES[index].name)
   const assetSummary = creditor
-    ? `${creditor.name} receives ${debtor.cash}, ${transferredPropertyNames.length} properties (${transferredPropertyNames.join(', ') || 'none'}) and ${debtor.jailFreeCards.length} Get Out of Jail Free card(s).`
+    ? `${creditor.name} receives ${debtor.cash + buildingProceeds} (${debtor.cash} cash and ${buildingProceeds} from buildings), ${transferredPropertyNames.length} properties (${transferredPropertyNames.join(', ') || 'none'}) and ${debtor.jailFreeCards.length} Get Out of Jail Free card(s).`
     : 'Their properties are now unowned and Jail cards return to their decks.'
 
   const remainingPayments = state.pendingPayments.filter(
@@ -1056,9 +1069,11 @@ export function declareBankruptcy(state: GameState): GameState {
       creditorName: creditor?.name ?? null,
       cash: creditor ? debtor.cash : 0,
       properties: creditor ? transferredPropertyNames : [],
+      buildingProceeds: creditor ? buildingProceeds : 0,
       jailFreeCards: creditor ? [...debtor.jailFreeCards] : [],
     },
     owners,
+    buildings,
     decks,
     debt: null,
     pendingPayments: remainingPayments,
