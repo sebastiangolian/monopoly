@@ -8,6 +8,7 @@ export const STARTING_CASH = 1500
 export const GO_SALARY = 200
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 4
+export const MAX_HOUSES = 32
 export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835'] as const
 /** Board index of the Jail / Just Visiting corner. */
 export const JAIL_POSITION = SPACES.findIndex((s) => s.type === 'corner' && s.kind === 'jail')
@@ -168,6 +169,15 @@ export function mortgageProperty(state: GameState, index: number): GameState {
  * Building is allowed only during the active player's turn, never while debt
  * resolution or a game-over state is blocking normal play.
  */
+/** Number of houses currently available in the bank. Hotels do not consume house tokens. */
+export function availableHouseSupply(state: GameState): number {
+  const housesInUse = Object.values(state.buildings).reduce(
+    (total, development) => total + (typeof development === 'number' ? development : 0),
+    0,
+  )
+  return Math.max(0, MAX_HOUSES - housesInUse)
+}
+
 export function buildHouse(state: GameState, index: number): GameState {
   if (
     !['jail', 'roll', 'decision', 'endTurn'].includes(state.phase) ||
@@ -208,6 +218,8 @@ export function buildHouse(state: GameState, index: number): GameState {
     group[groupIndex].index === index ? currentLevel + 1 : level,
   )
   if (Math.max(...nextGroupLevels) - Math.min(...nextGroupLevels) > 1) return state
+
+  if (availableHouseSupply(state) < 1) return state
 
   const cost = HOUSE_COST_BY_GROUP[space.group]
   if (!Number.isFinite(player.cash) || player.cash < cost) return state
