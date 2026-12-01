@@ -49,11 +49,118 @@ function renderPanel(game: GameState, canPayDebt: boolean) {
       onBuy={vi.fn()}
       onPass={vi.fn()}
       onEndTurn={vi.fn()}
+      onMortgage={vi.fn()}
       onNewGame={vi.fn()}
       onRestart={vi.fn()}
     />,
   )
 }
+
+describe('Manage properties panel', () => {
+  it('lists owned properties with prices, mortgage values, status and actions', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const property = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const railroad = SPACES.findIndex((space) => space.type === 'railroad')
+    const game: GameState = { ...base, owners: { [property]: 0, [railroad]: 0 }, mortgaged: [railroad] }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('Manage properties — Ann')
+    expect(markup).toContain('Baltic Avenue')
+    expect(markup).toContain('Purchase price: $60')
+    expect(markup).toContain('Mortgage value: $30')
+    expect(markup).toContain('Not mortgaged')
+    expect(markup).toContain('Mortgaged')
+    expect(markup).toContain('disabled=""')
+  })
+
+  it('shows the debtor properties during debt resolution, not the interrupted active player', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const oriental = SPACES.findIndex((space) => space.name === 'Oriental Avenue')
+    const game: GameState = {
+      ...base,
+      current: 1,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
+      owners: { [baltic]: 0, [oriental]: 1 },
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
+    }
+    const markup = renderPanel(game, false)
+    const propertiesPanel = markup.slice(markup.indexOf('Manage properties — Ann'), markup.indexOf('</section>', markup.indexOf('Manage properties — Ann')))
+    expect(propertiesPanel).toContain('Baltic Avenue')
+    expect(propertiesPanel).not.toContain('Oriental Avenue')
+    expect(propertiesPanel).toContain('Mortgage</button>')
+  })
+})
+
+describe('Manage properties mortgage actions', () => {
+  it('calls the mortgage action with the selected owned space', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const index = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const game: GameState = { ...base, owners: { [index]: 0 } }
+    const onMortgage = vi.fn()
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    const state: boolean[] = []
+    let stateIndex = 0
+    vi.mocked(useState).mockImplementation(((initial: unknown) => {
+      const currentIndex = stateIndex++
+      state[currentIndex] ??= initial as boolean
+      return [
+        state[currentIndex],
+        (next: boolean | ((previous: boolean) => boolean)) => {
+          state[currentIndex] = typeof next === 'function' ? next(state[currentIndex]) : next
+        },
+      ]
+    }) as typeof useState)
+    try {
+      stateIndex = 0
+      const tree = GamePanel({
+        game,
+        spaceName: 'GO',
+        canBuy: false,
+        canPayBail: false,
+        canPayDebt: false,
+        canUseJailCard: false,
+        onRoll: vi.fn(),
+        onPayBail: vi.fn(),
+        onPayDebt: vi.fn(),
+        onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(),
+        onRollForDoubles: vi.fn(),
+        onBuy: vi.fn(),
+        onPass: vi.fn(),
+        onEndTurn: vi.fn(),
+        onMortgage,
+        onNewGame: vi.fn(),
+        onRestart: vi.fn(),
+      })
+      const mortgageButton = findElement(
+        tree,
+        (element) => element.type === 'button' && element.props.children === 'Mortgage',
+      )
+      expect(mortgageButton).toBeDefined()
+      mortgageButton?.props.onClick?.()
+      expect(onMortgage).toHaveBeenCalledOnce()
+      expect(onMortgage).toHaveBeenCalledWith(index)
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+
+  it('does not show property management during phases where mortgaging is forbidden', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const index = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const game: GameState = { ...base, phase: 'decision', owners: { [index]: 0 } }
+    const markup = renderPanel(game, false)
+    expect(markup).not.toContain('Manage properties')
+    expect(markup).not.toContain('Mortgage</button>')
+  })
+
+  it('shows an empty state when the active player owns no purchasable spaces', () => {
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+    expect(markup).toContain('Manage properties — Ann')
+    expect(markup).toContain('No purchasable properties owned.')
+  })
+})
 
 describe('GamePanel payment queue', () => {
   it('identifies the off-turn debtor, creditor, interrupted turn and ordered obligations', () => {
@@ -137,6 +244,7 @@ describe('GamePanel payment queue', () => {
         onBuy: vi.fn(),
         onPass: vi.fn(),
         onEndTurn: vi.fn(),
+        onMortgage: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -199,6 +307,7 @@ describe('GamePanel payment queue', () => {
         onUseJailCard: vi.fn(),
         onRollForDoubles: vi.fn(),
         onBuy: vi.fn(),
+        onMortgage: vi.fn(),
         onPass: vi.fn(),
         onEndTurn: vi.fn(),
         onNewGame: vi.fn(),
@@ -334,6 +443,7 @@ describe('GamePanel payment queue', () => {
         onBuy={vi.fn()}
         onPass={vi.fn()}
         onEndTurn={vi.fn()}
+        onMortgage={vi.fn()}
         onNewGame={onNewGame}
         onRestart={vi.fn()}
       />,

@@ -1,5 +1,12 @@
 import type { BoardSpace } from './types'
 
+export type PurchasableSpace = Extract<BoardSpace, { type: 'property' | 'railroad' | 'utility' }>
+
+/** Mortgage proceeds for any purchasable board space: half its printed price. */
+export function mortgageValue(space: PurchasableSpace): number {
+  return Math.floor(space.price / 2)
+}
+
 export const INCOME_TAX_AMOUNT = 200
 export const LUXURY_TAX_AMOUNT = 100
 

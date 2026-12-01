@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { INCOME_TAX_AMOUNT, LUXURY_TAX_AMOUNT, SPACES } from '../board/spaces'
+import { INCOME_TAX_AMOUNT, LUXURY_TAX_AMOUNT, SPACES, mortgageValue } from '../board/spaces'
 import { CARDS } from './cards'
 import {
   JAIL_BAIL,
   JAIL_POSITION,
   buy,
+  mortgageProperty,
   calculateRent,
   chargePayment,
   canBuy,
@@ -26,6 +27,18 @@ import { playersAfterActiveInTurnOrder } from './state'
 import type { GameState } from './state'
 
 const idx = (name: string) => SPACES.findIndex((s) => s.name === name)
+
+describe('mortgage values', () => {
+  it('calculates half the purchase price for every property, railroad and utility', () => {
+    const purchasable = SPACES.filter((space) => 'price' in space)
+    expect(purchasable.map((space) => mortgageValue(space))).toEqual(
+      purchasable.map((space) => space.price / 2),
+    )
+    expect(purchasable.some((space) => space.type === 'property')).toBe(true)
+    expect(purchasable.some((space) => space.type === 'railroad')).toBe(true)
+    expect(purchasable.some((space) => space.type === 'utility')).toBe(true)
+  })
+})
 
 function setup(owners: Record<number, number> = {}, patch: Partial<GameState> = {}, firstPlayerPosition = 0) {
   const game = createGame(['Ann', 'Bob'])
@@ -64,6 +77,193 @@ describe('rent calculation', () => {
     const w = idx('Water Works')
     expect(calculateRent(e, { [e]: 0 }, 9)).toBe(36)
     expect(calculateRent(e, { [e]: 0, [w]: 0 }, 9)).toBe(90)
+  })
+
+  it('charges no rent on a mortgaged property but still counts it toward a colour group', () => {
+    const baltic = idx('Baltic Avenue')
+    const mediterranean = idx('Mediterranean Avenue')
+    const owners = { [baltic]: 0, [mediterranean]: 0 }
+    expect(calculateRent(baltic, owners, 7, [baltic])).toBe(0)
+    expect(calculateRent(mediterranean, owners, 7, [baltic])).toBe(4)
+    expect(calculateRent(mediterranean, owners, 7)).toBe(4)
+  })
+
+  it('includes mortgaged railroads in the owner count but charges no rent on the mortgaged railroad', () => {
+    const railroads = SPACES.map((space, index) => space.type === 'railroad' ? index : -1).filter((index) => index >= 0)
+    const owners = Object.fromEntries(railroads.slice(0, 2).map((index) => [index, 0]))
+    expect(calculateRent(railroads[0], owners, 5, [railroads[0]])).toBe(0)
+    expect(calculateRent(railroads[1], owners, 5, [railroads[0]])).toBe(50)
+  })
+
+  it('includes mortgaged utilities in the owner count but charges no rent on the mortgaged utility', () => {
+    const electric = idx('Electric Company')
+    const water = idx('Water Works')
+    const owners = { [electric]: 0, [water]: 0 }
+    expect(calculateRent(electric, owners, 9, [electric])).toBe(0)
+    expect(calculateRent(water, owners, 9, [electric])).toBe(90)
+  })
+})
+
+describe('mortgaging', () => {
+  it('credits the owner with half the purchase price and records the mortgaged space', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 })
+    const mortgaged = mortgageProperty(state, index)
+    expect(mortgaged.players[0].cash).toBe(1530)
+    expect(mortgaged.players[1].cash).toBe(1500)
+    expect(mortgaged.mortgaged).toEqual([index])
+    expect(mortgaged.owners[index]).toBe(0)
+  })
+
+  it.each([-1, SPACES.length, idx('GO'), idx('Income Tax')])('does not mortgage invalid or non-purchasable space %i', (index) => {
+    const state = setup()
+    expect(mortgageProperty(state, index)).toBe(state)
+  })
+
+  it('does not mortgage an unowned space or mortgage the same space twice', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 })
+    const once = mortgageProperty(state, index)
+    expect(mortgageProperty(once, index)).toBe(once)
+    expect(mortgageProperty(setup(), index)).toEqual(setup())
+  })
+
+  it('does not mortgage property owned by a bankrupt player', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, { players: createGame(['Ann', 'Bob']).players.map((p) => p.id === 0 ? { ...p, bankrupt: true } : p) })
+    expect(mortgageProperty(state, index)).toBe(state)
+  })
+
+  it.each(['roll', 'endTurn'] as const)('allows only the active player to mortgage during %s', (phase) => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0, [idx('Oriental Avenue')]: 1 }, { phase })
+    expect(mortgageProperty(state, index).mortgaged).toEqual([index])
+    expect(mortgageProperty(state, idx('Oriental Avenue'))).toBe(state)
+  })
+
+  it('rejects mortgages outside the permitted phases', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, { phase: 'decision' })
+    expect(mortgageProperty(state, index)).toBe(state)
+  })
+
+  it('allows only the debtor to mortgage during debt resolution, then pay and resume the interrupted turn', () => {
+    const index = idx('Baltic Avenue')
+    const base = setup({ [index]: 0, [idx('Oriental Avenue')]: 1 }, {
+      current: 1,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
+      debtResumePhase: 'endTurn',
+      players: createGame(['Ann', 'Bob']).players.map((player) =>
+        player.id === 0 ? { ...player, cash: 0 } : player,
+      ),
+    })
+    expect(mortgageProperty(base, idx('Oriental Avenue'))).toBe(base)
+    const funded = mortgageProperty(base, index)
+    expect(funded.players[0].cash).toBe(30)
+    expect(funded.debt).toEqual(base.debt)
+    expect(funded.phase).toBe('debt')
+    expect(canPayDebt(funded)).toBe(true)
+    const paid = payDebt(funded)
+    expect(paid.debt).toBeNull()
+    expect(paid.players[0].cash).toBe(5)
+    expect(paid.players[1].cash).toBe(1525)
+    expect(paid.phase).toBe('endTurn')
+    expect(paid.current).toBe(1)
+  })
+})
+
+describe('mortgage regression coverage', () => {
+  it.each(['Reading Railroad', 'Electric Company'])('pays half the price when mortgaging %s', (name) => {
+    const index = idx(name)
+    const state = setup({ [index]: 0 })
+    const result = mortgageProperty(state, index)
+    const space = SPACES[index]
+    if (!('price' in space)) throw new Error('Expected purchasable space')
+    expect(result.players[0].cash).toBe(1500 + space.price / 2)
+    expect(result.players[1].cash).toBe(1500)
+    expect(result.owners[index]).toBe(0)
+    expect(result.mortgaged).toContain(index)
+  })
+
+  it.each(['decision', 'jail', 'gameOver'] as const)('rejects mortgages during the %s phase', (phase) => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, { phase })
+    expect(mortgageProperty(state, index)).toBe(state)
+  })
+
+  it('rejects a mortgage when the owned property belongs to someone other than the acting player', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 1 })
+    expect(mortgageProperty(state, index)).toBe(state)
+    expect(state.players[0].cash).toBe(1500)
+    expect(state.players[1].cash).toBe(1500)
+  })
+
+  it('rejects invalid debt states and creditors during debt-phase mortgaging', () => {
+    const index = idx('Baltic Avenue')
+    const base = setup({ [index]: 0 }, {
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
+    })
+    const invalidStates: GameState[] = [
+      { ...base, debt: null },
+      { ...base, debt: { ...base.debt!, amount: 0 } },
+      { ...base, debt: { ...base.debt!, amount: -1 } },
+      { ...base, debt: { ...base.debt!, amount: Number.NaN } },
+      { ...base, debt: { ...base.debt!, creditorId: 0 } },
+      {
+        ...base,
+        players: base.players.map((player) => player.id === 1 ? { ...player, bankrupt: true } : player),
+      },
+    ]
+    for (const invalid of invalidStates) {
+      expect(mortgageProperty(invalid, index)).toBe(invalid)
+    }
+  })
+
+  it('keeps the mortgaged title and proceeds separate from the other players cash', () => {
+    const index = idx('Boardwalk')
+    const state = setup({ [index]: 0 })
+    const result = mortgageProperty(state, index)
+    expect(result.players.map((player) => player.cash)).toEqual([1700, 1500])
+    expect(result.owners).toEqual(state.owners)
+    expect(result.mortgaged).toEqual([index])
+    expect(result.phase).toBe(state.phase)
+  })
+
+  it('does not charge rent when a player lands on a mortgaged property', () => {
+    const baltic = idx('Baltic Avenue')
+    const state = setup({ [baltic]: 1 }, { mortgaged: [baltic] }, 1)
+    const landed = rollAndMove(state, [1, 1])
+    expect(landed.players[0].position).toBe(baltic)
+    expect(landed.players[0].cash).toBe(1500)
+    expect(landed.players[1].cash).toBe(1500)
+    expect(landed.message).toContain('no rent is due')
+    expect(landed.phase).toBe('roll')
+  })
+
+  it('retains a mortgaged property in its colour group when calculating rent on its unmortgaged neighbour', () => {
+    const baltic = idx('Baltic Avenue')
+    const mediterranean = idx('Mediterranean Avenue')
+    const owners = { [baltic]: 1, [mediterranean]: 1 }
+    expect(calculateRent(baltic, owners, 7, [baltic])).toBe(0)
+    expect(calculateRent(mediterranean, owners, 7, [baltic])).toBe(4)
+  })
+
+  it('retains mortgaged railroads in the railroad ownership count', () => {
+    const railroads = SPACES.map((space, index) => space.type === 'railroad' ? index : -1).filter((index) => index >= 0)
+    const owners = Object.fromEntries(railroads.slice(0, 3).map((index) => [index, 0]))
+    expect(calculateRent(railroads[1], owners, 7, [railroads[1]])).toBe(0)
+    expect(calculateRent(railroads[2], owners, 7, [railroads[1]])).toBe(100)
+  })
+
+  it('retains mortgaged utilities in the utility ownership count', () => {
+    const electric = idx('Electric Company')
+    const water = idx('Water Works')
+    const owners = { [electric]: 0, [water]: 0 }
+    expect(calculateRent(electric, owners, 8, [electric])).toBe(0)
+    expect(calculateRent(water, owners, 8, [electric])).toBe(80)
   })
 })
 

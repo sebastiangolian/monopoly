@@ -104,6 +104,8 @@ export type GameState = {
   phase: Phase
   /** Space index -> id of the owning player. Absent = unowned. */
   owners: Readonly<Record<number, number>>
+  /** Board indexes of properties currently mortgaged. Ownership is retained. */
+  mortgaged: readonly number[]
   /** The head of the payment queue: the single obligation currently blocking play. */
   debt: Debt | null
   /** Phase to resume after the current debt and every queued payment are resolved. */

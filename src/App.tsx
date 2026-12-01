@@ -14,6 +14,7 @@ import {
   declareBankruptcy,
   endTurn,
   pass,
+  mortgageProperty,
   payDebt,
   payBail,
   rollAndMove,
@@ -72,6 +73,7 @@ export default function App() {
             onBuy={() => update(buy)}
             onPass={() => update(pass)}
             onEndTurn={() => update(endTurn)}
+            onMortgage={(index) => update((g) => mortgageProperty(g, index))}
           />
         </Board>
       </main>

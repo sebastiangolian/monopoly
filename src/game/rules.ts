@@ -1,4 +1,4 @@
-import { SPACES } from '../board/spaces'
+import { SPACES, mortgageValue } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import { BASE_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
@@ -60,6 +60,7 @@ export function createGame(
     current: 0,
     phase: 'roll',
     owners: {},
+    mortgaged: [],
     debt: null,
     debtResumePhase: null,
     pendingPayments: [],
@@ -120,15 +121,57 @@ export function ownedBy(owners: GameState['owners'], playerId: number): number[]
     .sort((a, b) => a - b)
 }
 
+/** Mortgage an owned purchasable space and credit its owner with half its price. */
+export function mortgageProperty(state: GameState, index: number): GameState {
+  if (
+    !['roll', 'endTurn', 'debt'].includes(state.phase) ||
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= SPACES.length
+  ) return state
+  const space = SPACES[index]
+  const ownerId = state.owners[index]
+  if (!isPurchasable(space) || ownerId === undefined || state.mortgaged.includes(index)) return state
+  const actorId = state.phase === 'debt'
+    ? state.debt?.debtorId
+    : state.players[state.current]?.id
+  if (actorId === undefined || ownerId !== actorId) return state
+  const owner = state.players.find((player) => player.id === ownerId)
+  const creditor = state.debt?.creditorId === null
+    ? undefined
+    : state.players.find((player) => player.id === state.debt?.creditorId)
+  if (
+    !owner ||
+    owner.bankrupt ||
+    (state.phase === 'debt' && (
+      !state.debt ||
+      !Number.isFinite(state.debt.amount) ||
+      state.debt.amount <= 0 ||
+      (state.debt.creditorId !== null && (
+        !creditor ||
+        creditor.bankrupt ||
+        creditor.id === owner.id
+      ))
+    ))
+  ) return state
+  return {
+    ...state,
+    players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValue(space) }),
+    mortgaged: [...state.mortgaged, index],
+    message: `${owner.name} mortgaged ${space.name} and received ${mortgageValue(space)}.`,
+  }
+}
+
 /** Rent for landing on `index`, owned by `ownerId`. Pure; `diceTotal` is used for utilities. */
 export function calculateRent(
   index: number,
   owners: GameState['owners'],
   diceTotal: number,
+  mortgaged: GameState['mortgaged'] = [],
 ): number {
   const space = SPACES[index]
   const ownerId = owners[index]
-  if (ownerId === undefined) return 0
+  if (ownerId === undefined || mortgaged.includes(index)) return 0
   const sameOwner = (s: BoardSpace, i: number) => s.type === space.type && owners[i] === ownerId
 
   switch (space.type) {
@@ -274,7 +317,10 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
         return { ...state, phase: 'decision', message: `${landed} Buy it for $${space.price}?` }
       }
       if (ownerId !== player.id) {
-        let rent = calculateRent(position, state.owners, diceTotal)
+        if (state.mortgaged.includes(position)) {
+          return settle({ ...state, message: `${landed} ${space.name} is mortgaged; no rent is due.` })
+        }
+        let rent = calculateRent(position, state.owners, diceTotal, state.mortgaged)
         if (rule === 'doubleRailroad') rent *= 2
         if (rule === 'tenTimesDice') rent = diceTotal * 10
         const paid = payRent(state, player.id, ownerId, rent)

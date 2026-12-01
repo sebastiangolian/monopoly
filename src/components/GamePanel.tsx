@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SPACES } from '../board/spaces'
+import { SPACES, mortgageValue } from '../board/spaces'
 import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, calculateFinalStandings, jailAttemptsLeft, ownedBy } from '../game/rules'
 import type { Debt, GameState } from '../game/state'
 
@@ -19,6 +19,7 @@ type GamePanelProps = {
   onBuy: () => void
   onPass: () => void
   onEndTurn: () => void
+  onMortgage: (index: number) => void
   onNewGame: () => void
   onRestart: () => void
 }
@@ -39,6 +40,7 @@ export default function GamePanel({
   onBuy,
   onPass,
   onEndTurn,
+  onMortgage,
   onNewGame,
   onRestart,
 }: GamePanelProps) {
@@ -53,6 +55,15 @@ export default function GamePanel({
     ? [game.debt, ...game.pendingPayments]
     : []
   const finalStandings = game.phase === 'gameOver' ? calculateFinalStandings(game) : []
+  const propertyManager = game.phase === 'debt'
+    ? game.players.find((player) => player.id === game.debt?.debtorId)
+    : game.players[game.current]
+  const manageableProperties = propertyManager && ['roll', 'endTurn', 'debt'].includes(game.phase)
+    ? ownedBy(game.owners, propertyManager.id).filter((index) => {
+        const space = SPACES[index]
+        return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
+      })
+    : []
 
   return (
     <div className="panel">
@@ -219,6 +230,44 @@ export default function GamePanel({
         )}
         {game.phase === 'endTurn' && <button onClick={onEndTurn}>End turn</button>}
       </div>
+      {propertyManager && ['roll', 'endTurn', 'debt'].includes(game.phase) && (
+        <section className="panel__properties" aria-labelledby="manage-properties-heading">
+          <h2 id="manage-properties-heading">Manage properties — {propertyManager.name}</h2>
+          {manageableProperties.length === 0 ? (
+            <p>No purchasable properties owned.</p>
+          ) : (
+            <ul>
+              {manageableProperties.map((index) => {
+                const space = SPACES[index]
+                if (space.type !== 'property' && space.type !== 'railroad' && space.type !== 'utility') return null
+                const mortgaged = game.mortgaged.includes(index)
+                const canMortgage = !propertyManager.bankrupt && !mortgaged &&
+                  (game.phase !== 'debt' || Boolean(
+                    game.debt &&
+                    Number.isFinite(game.debt.amount) &&
+                    game.debt.amount > 0 &&
+                    (game.debt.creditorId === null || game.players.some((player) =>
+                      player.id === game.debt?.creditorId && !player.bankrupt && player.id !== propertyManager.id,
+                    )),
+                  ))
+                return (
+                  <li key={index}>
+                    <div>
+                      <strong>{space.name}</strong>
+                      <span>Purchase price: ${space.price}</span>
+                      <span>Mortgage value: ${mortgageValue(space)}</span>
+                      <span>{mortgaged ? 'Mortgaged' : 'Not mortgaged'}</span>
+                    </div>
+                    <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>
+                      {mortgaged ? 'Mortgaged' : 'Mortgage'}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
+      )}
       <ul className="panel__players">
         {game.players.map((p) => {
           const owned = ownedBy(game.owners, p.id)
