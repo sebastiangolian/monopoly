@@ -127,7 +127,6 @@ describe('Manage properties mortgage actions', () => {
         onUseJailCard: vi.fn(),
         onRollForDoubles: vi.fn(),
         onBuy: vi.fn(),
-        onMortgage: vi.fn(),
         onPass: vi.fn(),
         onEndTurn: vi.fn(),
         onMortgage,
