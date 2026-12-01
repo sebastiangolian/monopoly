@@ -28,8 +28,10 @@ type GamePanelProps = {
   onBuildHotel: (index: number) => void
   onSellBuilding: (index: number) => void
   onProposeTrade?: (recipientId: number, offer: TradeAssets, request: TradeAssets) => boolean
+  onCompleteTradeHandover?: () => void
   onAcceptTrade?: () => void
   onRejectTrade?: () => void
+  onCancelTrade?: () => void
   onNewGame: () => void
   onRestart: () => void
 }
@@ -58,8 +60,10 @@ export default function GamePanel({
   onBuildHotel,
   onSellBuilding,
   onProposeTrade,
+  onCompleteTradeHandover,
   onAcceptTrade,
   onRejectTrade,
+  onCancelTrade,
   onNewGame,
   onRestart,
 }: GamePanelProps) {
@@ -328,10 +332,23 @@ export default function GamePanel({
             <li>Get Out of Jail Free: {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</li>
           </ul>
         )
+        if (trade.status === 'handOver') {
+          return (
+            <section className="panel__trade panel__trade-handover" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading">
+              <h2 id="trade-handover-heading">Pass the device to {recipient?.name ?? 'the recipient'}</h2>
+              <p className="panel__trade-hint">The offer is hidden until the receiving player has the device. Do not reveal or discuss the offer before handing it over.</p>
+              <p>When {recipient?.name ?? 'the recipient'} is ready, they can reveal the offer and make their own decision.</p>
+              <div className="panel__trade-actions">
+                <button type="button" onClick={() => onCompleteTradeHandover?.()}>I have the device — show the offer</button>
+                <button type="button" className="panel__trade-reject" onClick={() => onCancelTrade?.()}>Cancel offer</button>
+              </div>
+            </section>
+          )
+        }
         return (
           <section className="panel__trade panel__trade-handover" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading">
-            <h2 id="trade-handover-heading">Trade offer — pass the device</h2>
-            <p className="panel__trade-hint">Give the device to <strong>{recipient?.name ?? 'the recipient'}</strong>. Review both sides before responding.</p>
+            <h2 id="trade-handover-heading">Review trade offer</h2>
+            <p className="panel__trade-hint"><strong>{recipient?.name ?? 'Recipient'}</strong>, the device has been handed over. Review both sides before deciding.</p>
             <div className="panel__trade-sides">
               <section><h3>{proposer?.name ?? 'Proposer'} gives</h3>{describeAssets(trade.offer)}</section>
               <section><h3>{recipient?.name ?? 'Recipient'} gives</h3>{describeAssets(trade.request)}</section>
@@ -339,6 +356,7 @@ export default function GamePanel({
             <div className="panel__trade-actions">
               <button type="button" onClick={() => onAcceptTrade?.()}>Accept trade</button>
               <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()}>Decline trade</button>
+              <button type="button" className="panel__trade-reject" onClick={() => onCancelTrade?.()}>Cancel offer</button>
             </div>
           </section>
         )
