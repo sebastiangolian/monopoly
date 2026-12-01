@@ -263,13 +263,17 @@ export default function GamePanel({
                 const isOwnTurnBuildPhase = ['jail', 'roll', 'decision', 'endTurn'].includes(game.phase) &&
                   propertyManager.id === game.players[game.current]?.id
                 const development = game.buildings[index] ?? 0
+                const developmentLevel = typeof development === 'number' ? development : 4
                 const groupProperties = space.type === 'property'
                   ? SPACES.map((candidate, candidateIndex) => ({ candidate, candidateIndex }))
                       .filter(({ candidate }) => candidate.type === 'property' && candidate.group === space.group)
                   : []
-                const groupLevels = groupProperties.map(({ candidateIndex }) => game.buildings[candidateIndex] ?? 0)
+                const groupLevels = groupProperties.map(({ candidateIndex }) => {
+                  const level = game.buildings[candidateIndex] ?? 0
+                  return typeof level === 'number' ? level : 4
+                })
                 const nextGroupLevels = groupLevels.map((level, groupIndex) =>
-                  groupProperties[groupIndex].candidateIndex === index ? Number(development) + 1 : level,
+                  groupProperties[groupIndex].candidateIndex === index ? developmentLevel + 1 : level,
                 )
                 const houseCost = space.type === 'property' ? HOUSE_COST_BY_GROUP[space.group] : 0
                 const groupIsBuildable = groupProperties.length > 0 && groupProperties.every(({ candidateIndex }) =>
@@ -277,15 +281,15 @@ export default function GamePanel({
                 )
                 const canBuildHouse = space.type === 'property' && isOwnTurnBuildPhase &&
                   !propertyManager.bankrupt && groupIsBuildable &&
-                  typeof development === 'number' && development < 4 &&
-                  groupLevels.every((level) => typeof level === 'number' && Number.isInteger(level) && level >= 0 && level <= 4) &&
+                  developmentLevel < 4 &&
+                  groupLevels.every((level) => Number.isInteger(level) && level >= 0 && level <= 4) &&
                   Math.max(...nextGroupLevels) - Math.min(...nextGroupLevels) <= 1 &&
                   propertyManager.cash >= houseCost && availableHouseSupply(game) > 0
                 const buildDisabledReason = !isOwnTurnBuildPhase
                   ? 'Houses can only be built during your own turn'
                   : !groupIsBuildable
                     ? 'You must own every property in the colour group and none may be mortgaged'
-                    : development >= 4
+                    : developmentLevel >= 4
                       ? 'This property already has four houses'
                       : availableHouseSupply(game) < 1
                         ? 'The bank has no houses available'
