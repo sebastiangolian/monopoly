@@ -1300,13 +1300,20 @@ function finishAuction(state: GameState): GameState {
     state.owners[auction.propertyIndex] === undefined
 
   if (validWinner) {
-    return startNextBankAuction(settle({
+    const awarded = settle({
       ...state,
       players: updatePlayer(state, winner.id, { cash: winner.cash - auction.currentBid }),
       owners: { ...state.owners, [auction.propertyIndex]: winner.id },
       auction: null,
       message: `${winner.name} won ${property.name} at auction for ${auction.currentBid}.`,
-    }))
+    })
+    const mortgageInterestDue = state.mortgaged.includes(auction.propertyIndex)
+      ? mortgageInterest(property)
+      : 0
+    const charged = mortgageInterestDue > 0
+      ? chargePayment(awarded, winner.id, null, mortgageInterestDue, 'mortgage transfer interest')
+      : awarded
+    return charged.debt ? charged : startNextBankAuction(charged)
   }
 
   return startNextBankAuction(settle({
