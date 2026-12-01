@@ -305,7 +305,7 @@ describe('Manage properties house-building actions', () => {
     }
     const onBuildHotel = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation(((initial) => [initial, vi.fn()]) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
         game,
@@ -351,7 +351,7 @@ describe('Manage properties house-building actions', () => {
     const game = ownedBrownGroup()
     const onBuildHouse = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation(((initial) => [initial, vi.fn()]) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
         game,
@@ -879,7 +879,7 @@ describe('Manage properties unmortgage actions', () => {
     }
     const onUnmortgage = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation(((initial) => [initial, vi.fn()]) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
         game,
@@ -1243,7 +1243,7 @@ describe('player trade interface', () => {
     const onAcceptTrade = vi.fn()
     const onRejectTrade = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation(((initial) => [initial, vi.fn()]) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
       game, spaceName: 'GO', canBuy: false, canPayBail: false, canPayDebt: false, canUseJailCard: false,
