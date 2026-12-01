@@ -115,7 +115,7 @@ function PropertyDialog({ space, index, game, onClose, dialogRef }: {
       ? '$0 (hipoteka)'
       : space.type === 'utility' && diceTotal === null
         ? 'Zależny od rzutu kośćmi'
-        : `$`${currentRent}`
+        : `$${currentRent}`
 
   return (
     <div className="space-dialog__backdrop" onClick={onClose}>
