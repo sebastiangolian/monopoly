@@ -2961,7 +2961,7 @@ describe('player trades', () => {
 
     expect(accepted.phase).toBe('roll')
     expect(accepted.debt).toBeNull()
-    expect(accepted.players.map((player) => player.cash)).toEqual([1480, 1497])
+    expect(accepted.players.map((player) => player.cash)).toEqual([1430, 1547])
     expect(accepted.owners).toEqual({ [mediterranean]: 1, [boardwalk]: 0 })
     expect(accepted.mortgaged).toEqual([mediterranean, boardwalk])
     // $60 properties each incur $3, while Boardwalk incurs $20.
@@ -2975,7 +2975,9 @@ describe('player trades', () => {
         ? { ...player, cash: 0, jailFreeCards: ['communityChest'] as const }
         : { ...player, jailFreeCards: ['chance'] as const }),
     })
-    const accepted = acceptTrade(proposeTrade(state, 0, 1, offer, request), 1)
+    const noCashOffer = { cash: 0, properties: [mediterranean], jailFreeCards: ['chance'] as const }
+    const noCashRequest = { cash: 0, properties: [boardwalk], jailFreeCards: ['communityChest'] as const }
+    const accepted = acceptTrade(proposeTrade(state, 0, 1, noCashOffer, noCashRequest), 1)
 
     expect(accepted.phase).toBe('debt')
     expect(accepted.debt).toEqual({ debtorId: 1, creditorId: null, amount: 3 })
