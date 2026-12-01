@@ -55,7 +55,7 @@ export function createGame(
   const communityChest = options.shuffle
     ? { items: options.shuffle(cardIds.communityChest), seed: chance.seed }
     : shuffledWithSeed(cardIds.communityChest, chance.seed)
-  return {
+  return recordEvent({
     players,
     events: [],
     bankruptcyOrder: [],
@@ -82,7 +82,7 @@ export function createGame(
     dice: null,
     doublesCount: 0,
     message: `${players[0].name} to roll.`,
-  }
+  }, { type: 'gameStarted', playerIds: players.map((player) => player.id) }, null)
 }
 
 /**
