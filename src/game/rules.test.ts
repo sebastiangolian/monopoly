@@ -3013,6 +3013,84 @@ describe('player trades', () => {
     expect(resolved.mortgaged).toEqual([mediterranean, boardwalk])
   })
 
+  it('allows the debtor to propose a trade and restores debt unchanged when it is rejected', () => {
+    const state = tradeState({
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: null, amount: 200 },
+      debtResumePhase: 'roll',
+      players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 0
+        ? { ...player, cash: 0, jailFreeCards: ['chance'] as const }
+        : { ...player, jailFreeCards: ['communityChest'] as const }),
+    })
+    const debtOffer = { cash: 0, properties: [mediterranean], jailFreeCards: ['chance'] as const }
+    const debtRequest = { cash: 250, properties: [], jailFreeCards: [] }
+
+    expect(validateTrade(state, 0, 1, debtOffer, debtRequest)).toBe(true)
+    const proposed = proposeTrade(state, 0, 1, debtOffer, debtRequest)
+    expect(proposed.phase).toBe('trade')
+    expect(proposed.debt).toEqual(state.debt)
+    expect(proposed.debtResumePhase).toBe('roll')
+
+    const rejected = rejectTrade(proposed, 1)
+    expect(rejected.phase).toBe('debt')
+    expect(rejected.debt).toEqual(state.debt)
+    expect(rejected.debtResumePhase).toBe('roll')
+    expect(rejected.players).toEqual(state.players)
+  })
+
+  it('uses incoming trade cash to clear the debt and resume the interrupted turn', () => {
+    const state = tradeState({
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 200 },
+      debtResumePhase: 'decision',
+      players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 0
+        ? { ...player, cash: 0, jailFreeCards: ['chance'] as const }
+        : { ...player, cash: 500, jailFreeCards: ['communityChest'] as const }),
+    })
+    const debtOffer = { cash: 0, properties: [mediterranean], jailFreeCards: ['chance'] as const }
+    const debtRequest = { cash: 250, properties: [], jailFreeCards: [] }
+    const accepted = acceptTrade(proposeTrade(state, 0, 1, debtOffer, debtRequest), 1)
+
+    expect(accepted.phase).toBe('decision')
+    expect(accepted.trade).toBeNull()
+    expect(accepted.debt).toBeNull()
+    expect(accepted.pendingPayments).toEqual([])
+    expect(accepted.debtResumePhase).toBeNull()
+    expect(accepted.players.map((player) => player.cash)).toEqual([50, 450])
+    expect(accepted.owners[mediterranean]).toBe(1)
+  })
+
+  it('keeps the existing payment queue behind a debt trade and resumes only after every payment clears', () => {
+    const state = tradeState({
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: null, amount: 100 },
+      debtResumePhase: 'endTurn',
+      pendingPayments: [{ debtorId: 1, creditorId: null, amount: 25 }],
+      players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 0
+        ? { ...player, cash: 0, jailFreeCards: ['chance'] as const }
+        : { ...player, cash: 100, jailFreeCards: ['communityChest'] as const }),
+    })
+    const debtOffer = { cash: 0, properties: [mediterranean], jailFreeCards: ['chance'] as const }
+    const debtRequest = { cash: 100, properties: [], jailFreeCards: [] }
+    const accepted = acceptTrade(proposeTrade(state, 0, 1, debtOffer, debtRequest), 1)
+
+    expect(accepted.phase).toBe('debt')
+    expect(accepted.debt).toEqual({ debtorId: 1, creditorId: null, amount: 25 })
+    expect(accepted.pendingPayments).toEqual([])
+    expect(accepted.debtResumePhase).toBe('endTurn')
+
+    const funded = {
+      ...accepted,
+      players: accepted.players.map((player) => player.id === 1 ? { ...player, cash: 25 } : player),
+    }
+    const resumed = payDebt(funded)
+    expect(resumed.phase).toBe('endTurn')
+    expect(resumed.debt).toBeNull()
+    expect(resumed.pendingPayments).toEqual([])
+    expect(resumed.debtResumePhase).toBeNull()
+    expect(resumed.players.map((player) => player.cash)).toEqual([0, 0])
+  })
+
   it('revalidates assets at acceptance and leaves the pending offer intact if they changed', () => {
     const proposed = proposeTrade(tradeState(), 0, 1, offer, request)
     const changed = {
