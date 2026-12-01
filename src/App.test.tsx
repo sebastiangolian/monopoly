@@ -79,7 +79,7 @@ describe('App saved-game startup', () => {
     vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'missing' })
     const setters = mockStateHooks()
     const tree = App()
-    findElement(tree, (element) => element.type === 'button' && element.props.children === 'Start game')?.props.onClick()
+    findElement(tree, (element) => typeof element.props.onStart === 'function')?.props.onStart(['Ann', 'Bob'])
     expect(setters[1]).toHaveBeenCalledWith(expect.objectContaining({
       players: expect.arrayContaining([expect.objectContaining({ name: 'Ann' })]),
     }))
