@@ -3178,3 +3178,92 @@ describe('player trades', () => {
     expect(acceptTradeOffer(changed, 1)).toBe(changed)
   })
 })
+
+
+describe('trade validation edge cases', () => {
+  const baltic = idx('Baltic Avenue')
+  const emptySide = { cash: 0, propertyIndices: [], jailFreeCards: [] as const }
+
+  function stateWithTradeAssets(patch: Partial<GameState> = {}): GameState {
+    const base = createGame(['Ann', 'Bob'])
+    return {
+      ...base,
+      owners: { [baltic]: 0 },
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, jailFreeCards: ['chance' as const] }
+        : { ...player, jailFreeCards: ['communityChest' as const] }),
+      ...patch,
+    }
+  }
+
+  it('rejects trades during auctions, after game over, and when either participant is bankrupt', () => {
+    const base = stateWithTradeAssets()
+    const offer = {
+      proposerId: 0,
+      recipientId: 1,
+      proposerGives: { ...emptySide, propertyIndices: [baltic] },
+      recipientGives: emptySide,
+      status: 'pending' as const,
+    }
+
+    expect(validateTradeOffer({ ...base, phase: 'auction' }, offer)).toBe(false)
+    expect(validateTradeOffer({ ...base, phase: 'gameOver' }, offer)).toBe(false)
+    expect(validateTradeOffer({
+      ...base,
+      players: base.players.map((player) => player.id === 0 ? { ...player, bankrupt: true } : player),
+    }, offer)).toBe(false)
+    expect(validateTradeOffer({
+      ...base,
+      players: base.players.map((player) => player.id === 1 ? { ...player, bankrupt: true } : player),
+    }, offer)).toBe(false)
+  })
+
+  it('enforces exact cash limits for both sides and rejects unsafe amounts', () => {
+    const base = stateWithTradeAssets()
+    const valid = {
+      proposerId: 0,
+      recipientId: 1,
+      proposerGives: { ...emptySide, cash: 1500 },
+      recipientGives: { ...emptySide, cash: 1500 },
+      status: 'pending' as const,
+    }
+    expect(validateTradeOffer(base, valid)).toBe(true)
+    expect(validateTradeOffer(base, {
+      ...valid,
+      proposerGives: { ...emptySide, cash: Number.MAX_SAFE_INTEGER + 1 },
+    })).toBe(false)
+    expect(validateTradeOffer(base, {
+      ...valid,
+      recipientGives: { ...emptySide, cash: 1501 },
+    })).toBe(false)
+  })
+
+  it('transfers multiple Jail cards only when each side owns the exact cards offered', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const state: GameState = {
+      ...base,
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, jailFreeCards: ['chance', 'communityChest'] }
+        : { ...player, jailFreeCards: ['chance'] }),
+    }
+    const pending = createTradeOffer(
+      state,
+      1,
+      { ...emptySide, jailFreeCards: ['chance', 'communityChest'] },
+      { ...emptySide, jailFreeCards: ['chance'] },
+    )
+    expect(pending.tradeOffer).not.toBeNull()
+    const accepted = acceptTradeOffer(pending, 1)
+    expect(accepted.players[0].jailFreeCards).toEqual(['chance'])
+    expect(accepted.players[1].jailFreeCards).toEqual(['chance', 'communityChest'])
+    expect(accepted.tradeOffer).toBeNull()
+  })
+
+  it('does not allow a different player to accept or decline the pending offer', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const pending = createTradeOffer(base, 1, { ...emptySide, cash: 100 }, emptySide)
+    expect(pending.tradeOffer?.recipientId).toBe(1)
+    expect(acceptTradeOffer(pending, 2)).toBe(pending)
+    expect(declineTradeOffer(pending, 2)).toBe(pending)
+  })
+})
