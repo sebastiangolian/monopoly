@@ -308,6 +308,7 @@ describe('GamePanel payment queue', () => {
         onUseJailCard: vi.fn(),
         onRollForDoubles: vi.fn(),
         onBuy: vi.fn(),
+        onMortgage: vi.fn(),
         onPass: vi.fn(),
         onEndTurn: vi.fn(),
         onNewGame: vi.fn(),
