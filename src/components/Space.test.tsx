@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SPACES } from '../board/spaces'
 import { createGame } from '../game/rules'
 import type { GameState, PropertyDevelopment } from '../game/state'
-import Space from './Space'
+import Space, { handleDialogKeyDown } from './Space'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
@@ -140,5 +140,66 @@ describe('Board property indicators and details', () => {
     vi.mocked(useState).mockReturnValue([true, vi.fn()])
     const markup = renderSpace(state(), propertyIndex)
     expect(markup).toContain('aria-label="Zamknij szczegóły"')
+  })
+})
+
+
+describe('Property dialog keyboard controls', () => {
+  function keyboardEvent(key: string, shiftKey = false) {
+    return { key, shiftKey, preventDefault: vi.fn() }
+  }
+
+  it('closes on Escape', () => {
+    const event = keyboardEvent('Escape')
+    const onClose = vi.fn()
+    const dialog = { querySelectorAll: vi.fn(() => []), focus: vi.fn() } as unknown as HTMLElement
+
+    handleDialogKeyDown(event, dialog, null, onClose)
+
+    expect(event.preventDefault).toHaveBeenCalledOnce()
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('wraps Tab from the last focusable control to the first', () => {
+    const first = { focus: vi.fn() } as unknown as HTMLElement
+    const last = { focus: vi.fn() } as unknown as HTMLElement
+    const dialog = {
+      querySelectorAll: vi.fn(() => [first, last]),
+      focus: vi.fn(),
+    } as unknown as HTMLElement
+    const event = keyboardEvent('Tab')
+
+    handleDialogKeyDown(event, dialog, last, vi.fn())
+
+    expect(event.preventDefault).toHaveBeenCalledOnce()
+    expect(first.focus).toHaveBeenCalledOnce()
+  })
+
+  it('wraps Shift+Tab from the first control to the last', () => {
+    const first = { focus: vi.fn() } as unknown as HTMLElement
+    const last = { focus: vi.fn() } as unknown as HTMLElement
+    const dialog = {
+      querySelectorAll: vi.fn(() => [first, last]),
+      focus: vi.fn(),
+    } as unknown as HTMLElement
+    const event = keyboardEvent('Tab', true)
+
+    handleDialogKeyDown(event, dialog, first, vi.fn())
+
+    expect(event.preventDefault).toHaveBeenCalledOnce()
+    expect(last.focus).toHaveBeenCalledOnce()
+  })
+
+  it('keeps focus on the dialog when it has no focusable controls', () => {
+    const dialog = {
+      querySelectorAll: vi.fn(() => []),
+      focus: vi.fn(),
+    } as unknown as HTMLElement
+    const event = keyboardEvent('Tab')
+
+    handleDialogKeyDown(event, dialog, dialog, vi.fn())
+
+    expect(event.preventDefault).toHaveBeenCalledOnce()
+    expect(dialog.focus).toHaveBeenCalledOnce()
   })
 })
