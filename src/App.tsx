@@ -29,6 +29,7 @@ import {
   proposeTrade,
   acceptTrade,
   rejectTrade,
+  validateTrade,
 } from './game/rules'
 import type { GameState, TradeAssets } from './game/state'
 
@@ -89,7 +90,12 @@ export default function App() {
             onBuildHouse={(index) => update((g) => buildHouse(g, index))}
             onBuildHotel={(index) => update((g) => buildHotel(g, index))}
             onSellBuilding={(index) => update((g) => sellBuilding(g, index))}
-            onProposeTrade={(recipientId, offer, request) => update((g) => proposeTrade(g, g.phase === 'debt' ? g.debt!.debtorId : g.players[g.current].id, recipientId, offer, request))}
+            onProposeTrade={(recipientId, offer, request) => {
+              const proposerId = game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id
+              if (proposerId === undefined || !validateTrade(game, proposerId, recipientId, offer, request)) return false
+              setGame(proposeTrade(game, proposerId, recipientId, offer, request))
+              return true
+            }}
             onAcceptTrade={() => update((g) => acceptTrade(g, g.trade?.recipientId ?? -1))}
             onRejectTrade={() => update((g) => rejectTrade(g, g.trade?.recipientId ?? -1))}
           />
