@@ -906,7 +906,7 @@ export function chargePayment(
     return p
   })
   const debt = unpaid > 0 ? { debtorId, creditorId, amount: unpaid } : null
-  const subject = label ? ` ${label}` : ''
+  const subject = label && label !== 'card' ? ` ${label}` : ''
   const message = unpaid > 0
     ? creditor
       ? `${debtor.name} owes ${creditor.name} $${amount}${subject} but could pay only $${paid} ($${unpaid} unpaid).`
