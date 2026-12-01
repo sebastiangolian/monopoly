@@ -98,34 +98,52 @@ describe('Manage properties mortgage actions', () => {
     const index = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
     const game: GameState = { ...base, owners: { [index]: 0 } }
     const onMortgage = vi.fn()
-    const tree = GamePanel({
-      game,
-      spaceName: 'GO',
-      canBuy: false,
-      canPayBail: false,
-      canPayDebt: false,
-      canUseJailCard: false,
-      onRoll: vi.fn(),
-      onPayBail: vi.fn(),
-      onPayDebt: vi.fn(),
-      onDeclareBankruptcy: vi.fn(),
-      onUseJailCard: vi.fn(),
-      onRollForDoubles: vi.fn(),
-      onBuy: vi.fn(),
-      onPass: vi.fn(),
-      onEndTurn: vi.fn(),
-      onMortgage,
-      onNewGame: vi.fn(),
-      onRestart: vi.fn(),
-    })
-    const mortgageButton = findElement(
-      tree,
-      (element) => element.type === 'button' && element.props.children === 'Mortgage',
-    )
-    expect(mortgageButton).toBeDefined()
-    mortgageButton?.props.onClick?.()
-    expect(onMortgage).toHaveBeenCalledOnce()
-    expect(onMortgage).toHaveBeenCalledWith(index)
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    const state: boolean[] = []
+    let stateIndex = 0
+    vi.mocked(useState).mockImplementation(((initial: unknown) => {
+      const currentIndex = stateIndex++
+      state[currentIndex] ??= initial as boolean
+      return [
+        state[currentIndex],
+        (next: boolean | ((previous: boolean) => boolean)) => {
+          state[currentIndex] = typeof next === 'function' ? next(state[currentIndex]) : next
+        },
+      ]
+    }) as typeof useState)
+    try {
+      stateIndex = 0
+      const tree = GamePanel({
+        game,
+        spaceName: 'GO',
+        canBuy: false,
+        canPayBail: false,
+        canPayDebt: false,
+        canUseJailCard: false,
+        onRoll: vi.fn(),
+        onPayBail: vi.fn(),
+        onPayDebt: vi.fn(),
+        onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(),
+        onRollForDoubles: vi.fn(),
+        onBuy: vi.fn(),
+        onPass: vi.fn(),
+        onEndTurn: vi.fn(),
+        onMortgage,
+        onNewGame: vi.fn(),
+        onRestart: vi.fn(),
+      })
+      const mortgageButton = findElement(
+        tree,
+        (element) => element.type === 'button' && element.props.children === 'Mortgage',
+      )
+      expect(mortgageButton).toBeDefined()
+      mortgageButton?.props.onClick?.()
+      expect(onMortgage).toHaveBeenCalledOnce()
+      expect(onMortgage).toHaveBeenCalledWith(index)
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
   })
 
   it('does not show property management during phases where mortgaging is forbidden', () => {
