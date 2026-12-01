@@ -209,7 +209,7 @@ export default function GamePanel({
             <div><dt>Current offer</dt><dd>${auction.currentBid.toLocaleString()}</dd></div>
             <div><dt>Leading bidder</dt><dd>{auctionLeader ? auctionLeader.name : 'No bids yet'}</dd></div>
             <div><dt>Next to act</dt><dd>{auctionBidder?.name ?? 'Auction complete'}</dd></div>
-            <div><dt>Available cash</dt><dd>{auctionBidder ? `${'}` : '—'}</dd></div>
+            <div><dt>Available cash</dt><dd>{auctionBidder ? '$' + auctionBidder.cash.toLocaleString() : '—'}</dd></div>
           </dl>
           {auctionBidder ? (
             <>
