@@ -712,7 +712,7 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       return settle(
         finish(
           recordEvent({ ...state, players: updatePlayer(state, player.id, { cash: player.cash + effect.amount }) }, { type: 'cashCollected', reason: 'card', amount: effect.amount }, player.id),
-          `${player.name} collects ${effect.amount}.`,
+          `${player.name} collects $${effect.amount}.`,
         ),
       )
     case 'pay': {
