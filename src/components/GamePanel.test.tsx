@@ -24,6 +24,7 @@ function renderPanel(game: GameState, canPayDebt: boolean) {
       onPass={vi.fn()}
       onEndTurn={vi.fn()}
       onNewGame={vi.fn()}
+      onRestart={vi.fn()}
     />,
   )
 }
@@ -76,6 +77,15 @@ describe('GamePanel payment queue', () => {
     expect(markup).not.toContain('Declare bankruptcy…')
   })
 
+  it('offers restart during an active game without showing confirmation until requested', () => {
+    const game = createGame(['Ann', 'Bob'])
+    const markup = renderPanel(game, false)
+
+    expect(markup).toContain('>Restart</button>')
+    expect(markup).not.toContain('role="alertdialog"')
+    expect(markup).not.toContain('Confirm restart')
+  })
+
   it('offers a new game action after displaying final standings', () => {
     const base = createGame(['Ann', 'Bob'])
     const game: GameState = { ...base, phase: 'gameOver', winnerId: 0 }
@@ -98,6 +108,7 @@ describe('GamePanel payment queue', () => {
         onPass={vi.fn()}
         onEndTurn={vi.fn()}
         onNewGame={onNewGame}
+        onRestart={vi.fn()}
       />,
     )
     expect(markup).toContain('New game')
