@@ -32,6 +32,10 @@ import {
   rollAndMove,
   rollForDoubles,
   transferMoney,
+  proposeTrade,
+  validateTrade,
+  acceptTrade,
+  rejectTrade,
   useJailCard,
 } from './rules'
 import { playersAfterActiveInTurnOrder } from './state'
@@ -2821,5 +2825,97 @@ describe('declined-property auctions', () => {
     expect(resolved.phase).toBe('endTurn')
     expect(endTurn(resolved).current).toBe(1)
     expect(resolved.doublesCount).toBe(0)
+  })
+})
+
+
+describe('player trades', () => {
+  const mediterranean = idx('Mediterranean Avenue')
+  const boardwalk = idx('Boardwalk')
+  const offer = { cash: 100, properties: [mediterranean], jailFreeCards: ['chance'] as const }
+  const request = { cash: 50, properties: [boardwalk], jailFreeCards: ['communityChest'] as const }
+
+  function tradeState(patch: Partial<GameState> = {}) {
+    const base = setup({ [mediterranean]: 0, [boardwalk]: 1 }, {
+      players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 0
+        ? { ...player, jailFreeCards: ['chance'] }
+        : { ...player, jailFreeCards: ['communityChest'] }),
+      ...patch,
+    })
+    return base
+  }
+
+  it('validates, proposes and atomically exchanges cash, properties and Jail Free cards', () => {
+    const state = tradeState()
+    expect(validateTrade(state, 0, 1, offer, request)).toBe(true)
+
+    const proposed = proposeTrade(state, 0, 1, offer, request)
+    expect(proposed.phase).toBe('trade')
+    expect(proposed.trade).toMatchObject({
+      proposerId: 0,
+      recipientId: 1,
+      offer,
+      request,
+      resumePhase: 'roll',
+    })
+    expect(proposed.players).toEqual(state.players)
+    expect(proposed.owners).toEqual(state.owners)
+
+    const accepted = acceptTrade(proposed, 1)
+    expect(accepted.phase).toBe('roll')
+    expect(accepted.trade).toBeNull()
+    expect(accepted.players.map((player) => player.cash)).toEqual([1450, 1550])
+    expect(accepted.players.map((player) => player.jailFreeCards)).toEqual([
+      ['communityChest'],
+      ['chance'],
+    ])
+    expect(accepted.owners).toEqual({ [mediterranean]: 1, [boardwalk]: 0 })
+    expect(accepted.decks).toEqual(state.decks)
+  })
+
+  it('rejects an offer without transferring or changing any assets', () => {
+    const state = proposeTrade(tradeState(), 0, 1, offer, request)
+    const rejected = rejectTrade(state, 1)
+    expect(rejected.phase).toBe('roll')
+    expect(rejected.trade).toBeNull()
+    expect(rejected.players).toEqual(state.players)
+    expect(rejected.owners).toEqual(state.owners)
+    expect(rejectTrade(state, 0)).toBe(state)
+  })
+
+  it.each([
+    ['cash above available funds', { ...offer, cash: 1501 }, request, {}],
+    ['a property not owned by the proposer', { ...offer, properties: [boardwalk] }, request, {}],
+    ['a Jail Free card not held by the proposer', { ...offer, jailFreeCards: ['communityChest'] }, request, {}],
+    ['a property in a developed colour group', { ...offer, properties: [idx('Baltic Avenue')] }, request, {
+      buildings: { [mediterranean]: 1 },
+      owners: { [mediterranean]: 0, [idx('Baltic Avenue')]: 0, [boardwalk]: 1 },
+    }],
+  ])('rejects invalid trade: %s', (_label, invalidOffer, invalidRequest, patch) => {
+    const state = tradeState(patch as Partial<GameState>)
+    expect(validateTrade(state, 0, 1, invalidOffer, invalidRequest)).toBe(false)
+    expect(proposeTrade(state, 0, 1, invalidOffer, invalidRequest)).toBe(state)
+  })
+
+  it('rejects self-trades, inactive proposers, bankrupt recipients and empty offers', () => {
+    const state = tradeState()
+    expect(validateTrade(state, 0, 0, offer, request)).toBe(false)
+    expect(validateTrade({ ...state, current: 1 }, 0, 1, offer, request)).toBe(false)
+    expect(validateTrade({
+      ...state,
+      players: state.players.map((player) => player.id === 1 ? { ...player, bankrupt: true } : player),
+    }, 0, 1, offer, request)).toBe(false)
+    const empty = { cash: 0, properties: [], jailFreeCards: [] }
+    expect(validateTrade(state, 0, 1, empty, empty)).toBe(false)
+  })
+
+  it('revalidates assets at acceptance and leaves the pending offer intact if they changed', () => {
+    const proposed = proposeTrade(tradeState(), 0, 1, offer, request)
+    const changed = {
+      ...proposed,
+      players: proposed.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+    }
+    expect(acceptTrade(changed, 1)).toBe(changed)
+    expect(changed.trade).not.toBeNull()
   })
 })
