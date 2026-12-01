@@ -164,6 +164,7 @@ export default function GamePanel({
             <>
               {game.bankruptcySummary.buildingProceeds > 0 && <p><strong>Buildings liquidated:</strong> ${game.bankruptcySummary.buildingProceeds} returned to the bank.</p>}
               <p>The debtor leaves the game; properties are released and Jail Free cards return to their decks.</p>
+            </>
           )}
         </section>
       )}
