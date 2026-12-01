@@ -1248,16 +1248,47 @@ export function proposeTrade(
 
 /** Complete the private same-device hand-over before the recipient can decide. */
 export function completeTradeHandover(state: GameState, recipientId: number): GameState {
+  const trade = state.trade
   if (
     state.phase !== 'trade' ||
-    !state.trade ||
-    state.trade.recipientId !== recipientId ||
-    state.trade.status !== 'handOver'
+    !trade ||
+    trade.recipientId !== recipientId ||
+    trade.status !== 'handOver'
   ) return state
+
+  const proposer = state.players.find((player) => player.id === trade.proposerId)
+  const recipient = state.players.find((player) => player.id === trade.recipientId)
+  const stale = !proposer || proposer.bankrupt || !recipient || recipient.bankrupt ||
+    (trade.resumePhase === 'debt'
+      ? state.debt?.debtorId !== trade.proposerId
+      : Boolean(state.debt)) ||
+    !hasTradeAssets(state, trade.proposerId, trade.offer) ||
+    !hasTradeAssets(state, trade.recipientId, trade.request)
+  if (stale) {
+    return {
+      ...state,
+      phase: trade.resumePhase,
+      trade: null,
+      message: 'Trade offer expired because one or more participants or assets are no longer available. The game has resumed.',
+    }
+  }
+
   return {
     ...state,
-    trade: { ...state.trade, status: 'awaitingResponse' },
-    message: `Trade offer is ready for ${state.players.find((player) => player.id === recipientId)?.name ?? 'the recipient'}.`,
+    trade: { ...trade, status: 'awaitingResponse' },
+    message: `Trade offer is ready for ${recipient.name}.`,
+  }
+}
+
+/** Cancel a pending offer on behalf of its proposer without transferring assets. */
+export function cancelTrade(state: GameState, proposerId: number): GameState {
+  const trade = state.trade
+  if (state.phase !== 'trade' || !trade || trade.proposerId !== proposerId) return state
+  return {
+    ...state,
+    phase: trade.resumePhase,
+    trade: null,
+    message: `${state.players.find((player) => player.id === proposerId)?.name ?? 'The proposer'} cancelled the trade offer.`,
   }
 }
 
