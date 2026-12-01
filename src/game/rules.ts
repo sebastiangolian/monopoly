@@ -791,7 +791,7 @@ export function useJailCard(state: GameState): GameState {
   const [deckName, ...held] = player.jailFreeCards
   const jailFreeId = CARDS[deckName].findIndex((c) => c.effect.type === 'jailFree')
   const deck = state.decks[deckName]
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, player.id, { inJail: false, jailAttempts: 0, jailFreeCards: held }),
     decks: { ...state.decks, [deckName]: { ...deck, discard: [...deck.discard, jailFreeId] } },
@@ -799,7 +799,7 @@ export function useJailCard(state: GameState): GameState {
     dice: null,
     doublesCount: 0,
     message: `${player.name} uses a Get Out of Jail Free card and is released. Roll to move.`,
-  }
+  }, { type: 'jail', action: 'releasedByCard', reason: 'card' }, player.id)
 }
 
 /** Bail is affordable only with enough cash; bankruptcy is out of scope. */
@@ -811,7 +811,7 @@ export function canPayBail(state: GameState): boolean {
 export function payBail(state: GameState): GameState {
   if (!canPayBail(state)) return state
   const player = state.players[state.current]
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, player.id, {
       cash: player.cash - JAIL_BAIL,
@@ -821,8 +821,8 @@ export function payBail(state: GameState): GameState {
     phase: 'roll',
     dice: null,
     doublesCount: 0,
-    message: `${player.name} pays $${JAIL_BAIL} bail and is released. Roll to move.`,
-  }
+    message: `${player.name} pays ${JAIL_BAIL} bail and is released. Roll to move.`,
+  }, { type: 'jail', action: 'releasedByBail', reason: 'bail', amount: JAIL_BAIL }, player.id)
 }
 
 /** Doubles attempts the player still has in the current Jail stay. */
@@ -946,7 +946,7 @@ function finishIfOnePlayerRemains(state: GameState): GameState {
   const survivors = state.players.filter((player) => !player.bankrupt)
   if (survivors.length !== 1) return { ...state, winnerId: null }
   const winner = survivors[0]
-  return {
+  return recordEvent({
     ...state,
     current: state.players.findIndex((player) => player.id === winner.id),
     winnerId: winner.id,
@@ -961,7 +961,7 @@ function finishIfOnePlayerRemains(state: GameState): GameState {
     lastCard: null,
     doublesCount: 0,
     message: `${winner.name} wins! All other players are bankrupt.`,
-  }
+  }, { type: 'gameWon', winnerId: winner.id }, winner.id)
 }
 
 /** Start the first queued bank auction only after all blocking payments clear. */
@@ -1589,11 +1589,12 @@ function finishAuction(state: GameState): GameState {
     return charged.debt ? charged : startNextBankAuction(charged)
   }
 
-  return startNextBankAuction(settle({
+  const ended = recordEvent(settle({
     ...state,
     auction: null,
     message: `No valid bids for ${property.name}; it remains owned by the bank.`,
-  }))
+  }), { type: 'auction', action: 'endedWithoutSale', propertyIndex: auction.propertyIndex }, null)
+  return startNextBankAuction(ended)
 }
 
 /** Submit a strictly higher whole-dollar bid during the bidder's turn. */
@@ -1684,8 +1685,9 @@ export function buy(state: GameState): GameState {
 export function pass(state: GameState): GameState {
   if (state.phase === 'gameOver' || state.phase !== 'decision') return state
   const player = state.players[state.current]
+  const declined = recordEvent(state, { type: 'purchaseDeclined', propertyIndex: player.position }, player.id)
   return startAuction({
-    ...state,
+    ...declined,
     message: `${player.name} passed on ${SPACES[player.position].name}; auction starts.`,
   }, player.position)
 }
@@ -1701,7 +1703,7 @@ export function endTurn(state: GameState): GameState {
     current = (current + 1) % state.players.length
   } while (state.players[current].bankrupt)
   const next = state.players[current]
-  return {
+  return recordEvent({
     ...state,
     current,
     phase: next.inJail ? 'jail' : 'roll',
@@ -1711,5 +1713,5 @@ export function endTurn(state: GameState): GameState {
     message: next.inJail
       ? `${next.name} is in Jail: pay ${JAIL_BAIL} bail or try to roll doubles.`
       : `${next.name} to roll.`,
-  }
+  }, { type: 'turnEnded', nextPlayerId: next.id, phase: next.inJail ? 'jail' : 'roll' }, state.players[state.current].id)
 }
