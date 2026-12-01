@@ -1346,8 +1346,15 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
     message: `${recipient.name} accepted ${proposer.name}'s trade.`,
   }
   if (trade.resumePhase === 'debt') {
+    // The trade is a way to fund the existing obligation, not a way to bypass it.
+    // Keep that debt active when the received cash is still insufficient. Once it
+    // can be paid, payDebt drains the pre-existing queue followed by mortgage
+    // interest from this trade and restores debtResumePhase only when all clear.
     return canPayDebt(settled) ? payDebt(settled) : settled
   }
+  // Outside debt, mortgage interest is charged immediately in transfer order.
+  // If a charge creates debt, retain the remaining obligations and the phase that
+  // was interrupted so payDebt can resume the same turn after the queue is empty.
   for (let i = 0; i < mortgagePayments.length; i++) {
     const payment = mortgagePayments[i]
     settled = chargePayment(settled, payment.debtorId, null, payment.amount, 'mortgage transfer interest')
