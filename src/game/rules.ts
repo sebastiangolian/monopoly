@@ -1310,11 +1310,23 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
     state.phase !== 'trade' ||
     !trade ||
     trade.recipientId !== recipientId ||
-    trade.status !== 'awaitingResponse' ||
+    trade.status !== 'awaitingResponse'
+  ) return state
+
+  const proposer = state.players.find((player) => player.id === trade.proposerId)
+  const recipient = state.players.find((player) => player.id === trade.recipientId)
+  const stale = !proposer || proposer.bankrupt || !recipient || recipient.bankrupt ||
     (trade.resumePhase === 'debt' ? state.debt?.debtorId !== trade.proposerId : Boolean(state.debt)) ||
     !hasTradeAssets(state, trade.proposerId, trade.offer) ||
     !hasTradeAssets(state, trade.recipientId, trade.request)
-  ) return state
+  if (stale) {
+    return {
+      ...state,
+      phase: trade.resumePhase,
+      trade: null,
+      message: 'Trade offer expired because one or more participants or assets are no longer available. The game has resumed.',
+    }
+  }
 
   const players = state.players.map((player) => {
     if (player.id === trade.proposerId) {
