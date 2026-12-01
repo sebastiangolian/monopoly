@@ -3017,7 +3017,6 @@ describe('player trades', () => {
   const baltic = idx('Baltic Avenue')
   const mediterranean = idx('Mediterranean Avenue')
   const reading = idx('Reading Railroad')
-  const chanceCard = { cash: 0, propertyIndices: [], jailFreeCards: ['chance'] as const }
   const emptySide = { cash: 0, propertyIndices: [], jailFreeCards: [] as const }
 
   function tradeState(patch: Partial<GameState> = {}): GameState {
@@ -3091,8 +3090,9 @@ describe('player trades', () => {
     expect(accepted.owners).toEqual({ [baltic]: 1, [reading]: 0 })
     expect(accepted.mortgaged).toEqual([baltic, reading])
     expect(accepted.players[0].cash).toBe(0)
-    expect(accepted.players[1].cash).toBe(97)
+    expect(accepted.players[1].cash).toBe(100)
     expect(accepted.debt).toEqual({ debtorId: 0, creditorId: null, amount: 8 })
+    expect(accepted.pendingPayments).toContainEqual({ debtorId: 1, creditorId: null, amount: 3 })
     expect(accepted.phase).toBe('debt')
   })
 
