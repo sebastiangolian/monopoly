@@ -63,6 +63,37 @@ function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false
   )
 }
 
+describe('Game log', () => {
+  it('shows every recorded action in chronological order with player names and amounts, independent of active turn', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      current: 1,
+      events: [
+        { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
+        { id: 2, turn: 1, actorId: 0, type: 'diceRolled', dice: [2, 3], total: 5, doubles: false, context: 'turn' },
+        { id: 3, turn: 1, actorId: 0, type: 'rentPaid', propertyIndex: SPACES.findIndex((space) => space.name === 'Baltic Avenue'), debtorId: 0, creditorId: 1, amount: 50, paid: 50, unpaid: 0 },
+        { id: 4, turn: 1, actorId: 1, type: 'propertyPurchased', propertyIndex: SPACES.findIndex((space) => space.name === 'Boardwalk'), price: 400 },
+      ],
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('Game log')
+    expect(markup).toContain('4 events')
+    expect(markup).toContain('Ann rolled 2 + 3 = 5')
+    expect(markup).toContain('Ann paid $50 rent to Bob for Baltic Avenue')
+    expect(markup).toContain('Bob bought Boardwalk for $400')
+    expect(markup.indexOf('Game started with Ann, Bob')).toBeLessThan(markup.indexOf('Ann rolled 2 + 3 = 5'))
+    expect(markup.indexOf('Ann rolled 2 + 3 = 5')).toBeLessThan(markup.indexOf('Ann paid $50 rent to Bob'))
+    expect(markup).toContain('Turn 1 · #4')
+  })
+
+  it('shows an empty state for legacy games without event history', () => {
+    const game = { ...createGame(['Ann', 'Bob']) }
+    delete (game as { events?: GameState['events'] }).events
+    expect(renderPanel(game, false)).toContain('No recorded actions yet.')
+  })
+})
+
 describe('Manage properties panel', () => {
   it('lists owned properties with prices, mortgage values, status and actions', () => {
     const base = createGame(['Ann', 'Bob'])
