@@ -15,11 +15,11 @@ vi.mock('react', async (importOriginal) => {
 function findElement(
   node: React.ReactNode,
   predicate: (element: React.ReactElement<{ children?: React.ReactNode; onClick?: () => void; role?: string }>) => boolean,
-): React.ReactElement<{ children?: React.ReactNode; onClick?: () => void }> | undefined {
-  let found: React.ReactElement<{ children?: React.ReactNode; onClick?: () => void }> | undefined
+): React.ReactElement<{ children?: React.ReactNode; onClick?: () => void; role?: string }> | undefined {
+  let found: React.ReactElement<{ children?: React.ReactNode; onClick?: () => void; role?: string }> | undefined
   React.Children.forEach(node, (child) => {
     if (!React.isValidElement(child) || found) return
-    const element = child as React.ReactElement<{ children?: React.ReactNode; onClick?: () => void }>
+    const element = child as React.ReactElement<{ children?: React.ReactNode; onClick?: () => void; role?: string }>
     if (predicate(element)) {
       found = element
       return
