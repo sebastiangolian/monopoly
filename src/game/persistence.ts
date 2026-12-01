@@ -1,5 +1,6 @@
 import { SPACES } from '../board/spaces'
 import { CARDS } from './cards'
+import type { GameEvent, GameEventHistory } from './events'
 import type {
   AuctionState,
   BankAuctionQueue,
@@ -150,6 +151,117 @@ function isBankAuctionQueue(value: unknown): value is BankAuctionQueue {
     bankAuctionResumePhases.includes(value.resumePhase as Phase)
 }
 
+
+function isGameEvent(value: unknown, players: readonly Player[]): value is GameEvent {
+  if (!isRecord(value) ||
+    !isInteger(value.id, 1) ||
+    !isInteger(value.turn, 1) ||
+    !(value.actorId === null || isId(value.actorId, players)) ||
+    typeof value.type !== 'string') return false
+
+  const propertyIndex = (index: unknown) => isInteger(index, 0, SPACES.length - 1) &&
+    ['property', 'railroad', 'utility'].includes(SPACES[index as number].type)
+  const amount = (candidate: unknown) => isInteger(candidate)
+  const dice = (candidate: unknown) => Array.isArray(candidate) &&
+    candidate.length === 2 && candidate.every((die) => isInteger(die, 1, 6))
+  switch (value.type) {
+    case 'gameStarted':
+      return Array.isArray(value.playerIds) && value.playerIds.length === players.length &&
+        value.playerIds.every((id) => isId(id, players)) &&
+        new Set(value.playerIds).size === value.playerIds.length
+    case 'diceRolled':
+      return dice(value.dice) && value.total === value.dice[0] + value.dice[1] &&
+        value.doubles === (value.dice[0] === value.dice[1]) &&
+        (value.context === 'turn' || value.context === 'jail')
+    case 'playerMoved':
+      return isInteger(value.from, 0, SPACES.length - 1) &&
+        isInteger(value.to, 0, SPACES.length - 1) &&
+        isInteger(value.steps, 0, SPACES.length - 1) &&
+        typeof value.viaCard === 'boolean' && typeof value.passedGo === 'boolean' &&
+        amount(value.salary)
+    case 'propertyPurchased':
+      return propertyIndex(value.propertyIndex) && amount(value.price)
+    case 'purchaseDeclined':
+      return propertyIndex(value.propertyIndex)
+    case 'rentPaid':
+      return propertyIndex(value.propertyIndex) && isId(value.debtorId, players) &&
+        isId(value.creditorId, players) && value.debtorId !== value.creditorId &&
+        amount(value.amount) && amount(value.paid) && amount(value.unpaid) &&
+        value.paid + value.unpaid === value.amount
+    case 'cashCollected':
+      return (value.reason === 'card' || value.reason === 'other') && amount(value.amount)
+    case 'payment':
+      return ['tax', 'card', 'bail', 'repair', 'other'].includes(value.reason as string) &&
+        isId(value.debtorId, players) &&
+        (value.creditorId === null || isId(value.creditorId, players)) &&
+        amount(value.amount) && amount(value.paid) && amount(value.unpaid) &&
+        value.paid + value.unpaid === value.amount
+    case 'taxPaid':
+      return propertyIndex(value.propertyIndex) &&
+        (value.tax === 'income' || value.tax === 'luxury') &&
+        amount(value.amount) && amount(value.paid) && amount(value.unpaid) &&
+        value.paid + value.unpaid === value.amount
+    case 'cardDrawn':
+      return isDeckName(value.deck) && typeof value.cardText === 'string' &&
+        CARDS[value.deck].some((card) => card.text === value.cardText) &&
+        typeof value.outcome === 'string'
+    case 'jail':
+      return ['sent', 'attemptFailed', 'releasedByDoubles', 'releasedByCard', 'releasedByBail'].includes(value.action as string) &&
+        ['goToJail', 'threeDoubles', 'card', 'bail', 'doubles'].includes(value.reason as string) &&
+        (value.attempt === undefined || isInteger(value.attempt, 1, 3)) &&
+        (value.dice === undefined || dice(value.dice)) &&
+        (value.amount === undefined || amount(value.amount))
+    case 'auction':
+      return ['started', 'bid', 'passed', 'won', 'endedWithoutSale'].includes(value.action as string) &&
+        propertyIndex(value.propertyIndex) &&
+        (value.bidderId === undefined || isId(value.bidderId, players)) &&
+        (value.amount === undefined || isInteger(value.amount, 1))
+    case 'trade':
+      return ['proposed', 'accepted', 'rejected'].includes(value.action as string) &&
+        isId(value.proposerId, players) && isId(value.recipientId, players) &&
+        value.proposerId !== value.recipientId &&
+        (value.offer === undefined || isAssets(value.offer, players)) &&
+        (value.request === undefined || isAssets(value.request, players))
+    case 'debt':
+      return ['incurred', 'settled', 'bankrupt'].includes(value.action as string) &&
+        isId(value.debtorId, players) &&
+        (value.creditorId === null || isId(value.creditorId, players)) &&
+        amount(value.amount) && (value.paid === undefined || amount(value.paid))
+    case 'bankruptcy':
+      return isId(value.debtorId, players) &&
+        (value.creditorId === null || isId(value.creditorId, players)) &&
+        value.debtorId !== value.creditorId && amount(value.cashTransferred) &&
+        isUniqueIntegerArray(value.propertyIndices, 0, SPACES.length - 1) &&
+        value.propertyIndices.every(propertyIndex) &&
+        isUniqueDeckNameArray(value.jailFreeCardsReturned)
+    case 'propertyFinancing':
+      return (value.action === 'mortgaged' || value.action === 'unmortgaged') &&
+        propertyIndex(value.propertyIndex) && amount(value.amount)
+    case 'buildingChanged':
+      return ['builtHouse', 'builtHotel', 'soldBuilding'].includes(value.action as string) &&
+        propertyIndex(value.propertyIndex) &&
+        (value.previousLevel === null || value.previousLevel === 'hotel' || isInteger(value.previousLevel, 1, 4)) &&
+        (value.nextLevel === null || value.nextLevel === 'hotel' || isInteger(value.nextLevel, 1, 4)) &&
+        amount(value.amount)
+    case 'turnEnded':
+      return isId(value.nextPlayerId, players) && phases.includes(value.phase as Phase)
+    case 'gameWon':
+      return isId(value.winnerId, players)
+    default:
+      return false
+  }
+}
+
+function isGameEventHistory(value: unknown, players: readonly Player[]): value is GameEventHistory {
+  if (!Array.isArray(value)) return false
+  let previousTurn = 0
+  return value.every((event, index) => {
+    if (!isGameEvent(event, players) || event.id !== index + 1 || event.turn < previousTurn) return false
+    previousTurn = event.turn
+    return true
+  })
+}
+
 function isGameState(value: unknown): value is GameState {
   if (!isRecord(value)) return false
   const players = value.players
@@ -204,7 +316,8 @@ function isGameState(value: unknown): value is GameState {
       value.dice.every((die) => isInteger(die, 1, 6))
     )) ||
     !isInteger(value.doublesCount, 0, 2) ||
-    typeof value.message !== 'string'
+    typeof value.message !== 'string' ||
+    (value.events !== undefined && !isGameEventHistory(value.events, players))
   ) return false
 
   if (value.bankruptcyOrder !== undefined &&
@@ -330,7 +443,7 @@ export function saveGame(game: GameState, storage?: StorageLike): boolean {
   try {
     if (!validateGameState(game)) return false
     const target = storage ?? window.localStorage
-    const envelope: SaveEnvelope = { version: GAME_SAVE_VERSION, game }
+    const envelope: SaveEnvelope = { version: GAME_SAVE_VERSION, game: { ...game, events: game.events ?? [] } }
     const serialized = JSON.stringify(envelope)
     target.setItem(GAME_SAVE_KEY, serialized)
     return true
@@ -357,7 +470,7 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
     if (!isRecord(parsed) || !isInteger(parsed.version, 1)) return { status: 'invalid' }
     if (parsed.version !== GAME_SAVE_VERSION) return { status: 'unsupported-version' }
     if (!validateGameState(parsed.game)) return { status: 'invalid' }
-    return { status: 'loaded', game: parsed.game }
+    return { status: 'loaded', game: { ...(parsed.game as GameState), events: (parsed.game as GameState).events ?? [] } }
   } catch {
     return { status: 'unavailable' }
   }
