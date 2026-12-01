@@ -626,3 +626,121 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+
+/* Hot-seat auction: compact, keyboard-friendly controls that stack on phones. */
+.panel__auction {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 2px solid #fbbf24;
+  border-radius: 10px;
+  background: #fff;
+  color: #171717;
+}
+.panel__auction h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.panel__auction-property,
+.panel__auction-hint {
+  margin: 0;
+}
+.panel__auction-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+.panel__auction-summary > div {
+  min-width: 0;
+  padding: 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+.panel__auction-summary dt {
+  font-size: 0.78rem;
+  color: #4b5563;
+}
+.panel__auction-summary dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.panel__auction-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+.panel__auction-form label {
+  grid-column: 1 / -1;
+  font-weight: 650;
+}
+.panel__auction-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.55rem;
+  border: 1px solid #6b7280;
+  border-radius: 6px;
+  font: inherit;
+}
+.panel__auction-form button {
+  min-height: 2.75rem;
+  padding: 0.55rem 0.85rem;
+}
+.panel__auction-form button[type='submit'] {
+  background: #0b6e4f;
+  color: #fff;
+}
+.panel__auction-form .panel__auction-drop {
+  grid-column: 1 / -1;
+  background: #fff;
+  color: #991b1b;
+  border: 1px solid #991b1b;
+}
+.panel__auction-hint {
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+.panel__auction-participants summary {
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+  font-weight: 650;
+  cursor: pointer;
+}
+.panel__auction-participants ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.5rem;
+}
+.panel__auction-participants li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.3rem 0;
+}
+.panel__auction :focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+@media (max-width: 360px) {
+  .panel__auction {
+    padding: 0.65rem;
+  }
+  .panel__auction-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel__auction-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel__auction-form button,
+  .panel__auction-form .panel__auction-drop {
+    grid-column: 1;
+    width: 100%;
+  }
+}
