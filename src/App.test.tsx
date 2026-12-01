@@ -10,10 +10,13 @@ vi.mock('react', async (importOriginal) => {
   return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn() }
 })
 
-vi.mock('./components/Setup', () => ({
-  default: (props: { onStart: (names: string[]) => void }) =>
-    React.createElement('button', { type: 'button', onClick: () => props.onStart(['Ann', 'Bob']) }, 'Start game'),
-}))
+vi.mock('./components/Setup', async () => {
+  const React = await import('react')
+  return {
+    default: (props: { onStart: (names: string[]) => void }) =>
+      React.createElement('button', { type: 'button', onClick: () => props.onStart(['Ann', 'Bob']) }, 'Start game'),
+  }
+})
 
 function findElement(
   node: React.ReactNode,
@@ -60,7 +63,7 @@ describe('App saved-game startup', () => {
     expect(setters[2]).toHaveBeenCalledWith(null)
   })
 
-  it('clears the previous save when New game is selected and then starts setup', () => {
+  it('clears the previous save when New game is selected', () => {
     const game = createGame(['Ann', 'Bob'])
     const remove = vi.spyOn(persistence, 'removeGameSave').mockReturnValue(true)
     vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'loaded', game })
