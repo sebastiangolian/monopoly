@@ -157,6 +157,16 @@ export function mortgageProperty(state: GameState, index: number): GameState {
       ))
     ))
   ) return state
+
+  if (space.type === 'property') {
+    const groupHasBuildings = SPACES.some((candidate, candidateIndex) =>
+      candidate.type === 'property' &&
+      candidate.group === space.group &&
+      (state.buildings[candidateIndex] ?? 0) !== 0,
+    )
+    if (groupHasBuildings) return state
+  }
+
   return {
     ...state,
     players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValue(space) }),
