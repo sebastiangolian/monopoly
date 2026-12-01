@@ -112,3 +112,53 @@ describe('unaffordable mandatory payments', () => {
     expect(paid.phase).toBe('decision')
   })
 })
+
+
+describe('winner resolution after bankruptcy', () => {
+  it.each([
+    ['bankruptcy to the bank', null],
+    ['bankruptcy to another player', 0],
+  ] as const)('sets the sole survivor as winner after %s', (_label, creditorId) => {
+    const base = createGame(['Ann', 'Bob'])
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId, amount: 100 },
+      players: base.players.map((player) => player.id === 1
+        ? { ...player, cash: 25 }
+        : player),
+      owners: { 1: 1 },
+    }
+
+    const finished = declareBankruptcy(state)
+
+    expect(finished.players.filter((player) => !player.bankrupt).map((player) => player.id)).toEqual([0])
+    expect(finished.phase).toBe('gameOver')
+    expect(finished.winnerId).toBe(0)
+    expect(finished.current).toBe(0)
+    expect(finished.debt).toBeNull()
+    expect(finished.pendingPayments).toEqual([])
+    expect(finished.debtResumePhase).toBeNull()
+    expect(finished.debtContinuation).toBeNull()
+    expect(finished.dice).toBeNull()
+    expect(finished.doublesCount).toBe(0)
+    expect(finished.owners[1]).toBe(creditorId === null ? undefined : 0)
+  })
+
+  it('does not finish while multiple non-bankrupt players remain', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const state: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: null, amount: 100 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+    }
+
+    const afterFirstElimination = declareBankruptcy(state)
+
+    expect(afterFirstElimination.players.filter((player) => !player.bankrupt)).toHaveLength(2)
+    expect(afterFirstElimination.phase).not.toBe('gameOver')
+    expect(afterFirstElimination.winnerId).toBeNull()
+  })
+})
