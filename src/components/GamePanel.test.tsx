@@ -131,6 +131,8 @@ describe('Manage properties mortgage actions', () => {
         onEndTurn: vi.fn(),
         onMortgage,
         onUnmortgage: vi.fn(),
+        onBuildHouse: vi.fn(),
+      onBuildHouse: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -247,6 +249,8 @@ describe('GamePanel payment queue', () => {
         onEndTurn: vi.fn(),
         onMortgage: vi.fn(),
         onUnmortgage: vi.fn(),
+        onBuildHouse: vi.fn(),
+      onBuildHouse: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -311,6 +315,8 @@ describe('GamePanel payment queue', () => {
         onBuy: vi.fn(),
         onMortgage: vi.fn(),
         onUnmortgage: vi.fn(),
+        onBuildHouse: vi.fn(),
+      onBuildHouse: vi.fn(),
         onPass: vi.fn(),
         onEndTurn: vi.fn(),
         onNewGame: vi.fn(),
@@ -576,6 +582,7 @@ describe('Manage properties unmortgage actions', () => {
         onEndTurn: vi.fn(),
         onMortgage: vi.fn(),
         onUnmortgage,
+        onBuildHouse: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
