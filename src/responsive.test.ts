@@ -1,6 +1,7 @@
-import css from './index.css?inline'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
+const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
 
 describe('responsive layout regression contract', () => {
   it.each([360, 768, 1280])('defines responsive layout coverage for %i px viewports', (width) => {
