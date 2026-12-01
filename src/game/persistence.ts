@@ -159,7 +159,8 @@ function isGameEvent(value: unknown, players: readonly Player[]): value is GameE
     !(value.actorId === null || isId(value.actorId, players)) ||
     typeof value.type !== 'string') return false
 
-  const propertyIndex = (index: unknown) => isInteger(index, 0, SPACES.length - 1) &&
+  const boardIndex = (index: unknown) => isInteger(index, 0, SPACES.length - 1)
+  const propertyIndex = (index: unknown) => boardIndex(index) &&
     ['property', 'railroad', 'utility'].includes(SPACES[index as number].type)
   const amount = (candidate: unknown) => isInteger(candidate)
   const dice = (candidate: unknown) => Array.isArray(candidate) &&
@@ -197,7 +198,7 @@ function isGameEvent(value: unknown, players: readonly Player[]): value is GameE
         amount(value.amount) && amount(value.paid) && amount(value.unpaid) &&
         value.paid + value.unpaid === value.amount
     case 'taxPaid':
-      return propertyIndex(value.propertyIndex) &&
+      return boardIndex(value.propertyIndex) &&
         (value.tax === 'income' || value.tax === 'luxury') &&
         amount(value.amount) && amount(value.paid) && amount(value.unpaid) &&
         value.paid + value.unpaid === value.amount
