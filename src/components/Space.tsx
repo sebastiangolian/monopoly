@@ -1,8 +1,13 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
+import { mortgageValue } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import type { GameState, Player, PropertyDevelopment } from '../game/state'
+import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from '../game/rents'
+import { calculateRent } from '../game/rules'
 
 export type BoardSide = 'bottom' | 'left' | 'top' | 'right' | 'corner'
+
+type PurchasableSpace = Extract<BoardSpace, { type: 'property' | 'railroad' | 'utility' }>
 
 type SpaceProps = {
   space: BoardSpace
@@ -31,14 +36,95 @@ function buildingLabel(development: PropertyDevelopment): string {
   return development === 'hotel' ? 'Hotel' : `${development} ${development === 1 ? 'house' : 'houses'}`
 }
 
+function isPurchasable(space: BoardSpace): space is PurchasableSpace {
+  return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
+}
+
+function RentTable({ space }: { space: PurchasableSpace }) {
+  if (space.type === 'property') {
+    const rents = PROPERTY_RENT[space.name]
+    return rents ? (
+      <table className="space-dialog__rent-table">
+        <thead><tr><th>Poziom</th><th>Czynsz</th></tr></thead>
+        <tbody>
+          {['Bez zabudowy', '1 dom', '2 domy', '3 domy', '4 domy', 'Hotel'].map((level, index) => (
+            <tr key={level}><td>{level}</td><td>${rents[index]}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    ) : <p>Brak tabeli czynszów dla tej ulicy.</p>
+  }
+  if (space.type === 'railroad') {
+    return (
+      <table className="space-dialog__rent-table">
+        <thead><tr><th>Liczba dworców</th><th>Czynsz</th></tr></thead>
+        <tbody>{RAILROAD_RENT.map((rent, index) => (
+          <tr key={rent}><td>{index + 1}</td><td>${rent}</td></tr>
+        ))}</tbody>
+      </table>
+    )
+  }
+  return (
+    <table className="space-dialog__rent-table">
+      <thead><tr><th>Liczba przedsiębiorstw</th><th>Mnożnik rzutu</th></tr></thead>
+      <tbody>{UTILITY_MULTIPLIERS.map((multiplier, index) => (
+        <tr key={multiplier}><td>{index + 1}</td><td>×{multiplier}</td></tr>
+      ))}</tbody>
+    </table>
+  )
+}
+
+function PropertyDialog({ space, index, game, onClose }: {
+  space: PurchasableSpace
+  index: number
+  game: GameState
+  onClose: () => void
+}) {
+  const ownerId = game.owners[index]
+  const owner = game.players.find((player) => player.id === ownerId)
+  const mortgaged = game.mortgaged.includes(index)
+  const diceTotal = game.dice ? game.dice[0] + game.dice[1] : null
+  const currentRent = calculateRent(index, game.owners, diceTotal ?? 0, game.mortgaged, game.buildings)
+  const mortgage = mortgageValue(space)
+
+  return (
+    <div className="space-dialog__backdrop" onClick={onClose}>
+      <section
+        className="space-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`space-dialog-title-${index}`}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button className="space-dialog__close" type="button" onClick={onClose} aria-label="Zamknij szczegóły">×</button>
+        <h2 id={`space-dialog-title-${index}`}>{space.name}</h2>
+        <dl className="space-dialog__facts">
+          <div><dt>Cena zakupu</dt><dd>${space.price}</dd></div>
+          <div><dt>Właściciel</dt><dd>{owner ? owner.name : 'Brak'}</dd></div>
+          <div><dt>Wartość hipoteki</dt><dd>${mortgage}</dd></div>
+          <div><dt>Status</dt><dd>{mortgaged ? 'Zastawiona (hipoteka)' : 'Bez hipoteki'}</dd></div>
+          <div><dt>Aktualny czynsz</dt><dd>{space.type === 'utility' && diceTotal === null ? 'Zależny od rzutu kośćmi' : `$${currentRent}`}</dd></div>
+          {space.type === 'property' && <div><dt>Koszt budowy domu</dt><dd>${HOUSE_COST_BY_GROUP[space.group]}</dd></div>}
+        </dl>
+        <h3>Tabela czynszów</h3>
+        <RentTable space={space} />
+        {space.type === 'property' && !game.buildings[index] && owner && (
+          <p className="space-dialog__hint">Właściciel kompletnej grupy kolorystycznej pobiera podwójny czynsz za ulicę bez zabudowy.</p>
+        )}
+      </section>
+    </div>
+  )
+}
+
 export default function Space({ space, index, side, style, game, tokens = [], activePlayerId }: SpaceProps) {
+  const [dialogOpen, setDialogOpen] = useState(false)
   const { icon, note } = details(space)
   const group = space.type === 'property' ? space.group : undefined
   const ownerId = game.owners[index]
   const owner = game.players.find((player) => player.id === ownerId)
   const development = game.buildings[index]
   const mortgaged = game.mortgaged.includes(index)
-  const purchasable = space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
+  const purchasable = isPurchasable(space)
   const classes = ['space', `space--${space.type}`, `space--${side}`]
   if (group) classes.push(`space--group-${group}`)
   if (owner) classes.push('space--owned')
@@ -61,9 +147,19 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
         </span>
       )}
       {mortgaged && <span className="space__mortgage" title="Mortgaged" aria-label="Mortgaged">M</span>}
-      <span className="space__name">{space.name}</span>
-      {icon && <span className="space__icon" aria-hidden="true">{icon}</span>}
-      {note && <span className="space__note">{note}</span>}
+      {purchasable ? (
+        <button className="space__details-trigger" type="button" onClick={() => setDialogOpen(true)} aria-haspopup="dialog" aria-label={`Pokaż szczegóły: ${space.name}`}>
+          <span className="space__name">{space.name}</span>
+          {icon && <span className="space__icon" aria-hidden="true">{icon}</span>}
+          {note && <span className="space__note">{note}</span>}
+        </button>
+      ) : (
+        <>
+          <span className="space__name">{space.name}</span>
+          {icon && <span className="space__icon" aria-hidden="true">{icon}</span>}
+          {note && <span className="space__note">{note}</span>}
+        </>
+      )}
       {tokens.length > 0 && (
         <span className="space__tokens">
           {tokens.map((p) => (
@@ -77,6 +173,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
           ))}
         </span>
       )}
+      {dialogOpen && purchasable && <PropertyDialog space={space} index={index} game={game} onClose={() => setDialogOpen(false)} />}
     </div>
   )
 }
