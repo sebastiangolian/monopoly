@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SPACES, mortgageValue } from '../board/spaces'
+import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, calculateFinalStandings, jailAttemptsLeft, ownedBy } from '../game/rules'
 import type { Debt, GameState } from '../game/state'
 
@@ -20,6 +20,7 @@ type GamePanelProps = {
   onPass: () => void
   onEndTurn: () => void
   onMortgage: (index: number) => void
+  onUnmortgage: (index: number) => void
   onNewGame: () => void
   onRestart: () => void
 }
@@ -41,6 +42,7 @@ export default function GamePanel({
   onPass,
   onEndTurn,
   onMortgage,
+  onUnmortgage,
   onNewGame,
   onRestart,
 }: GamePanelProps) {
@@ -55,6 +57,16 @@ export default function GamePanel({
     ? [game.debt, ...game.pendingPayments]
     : []
   const finalStandings = game.phase === 'gameOver' ? calculateFinalStandings(game) : []
+  const transferredMortgages = game.bankruptcySummary?.creditorName
+    ? game.bankruptcySummary.properties.map((name) => SPACES.findIndex((candidate) => candidate.name === name))
+        .filter((index) => index >= 0 && game.mortgaged.includes(index) && game.owners[index] !== undefined)
+    : []
+  const transferInterest = transferredMortgages.reduce((total, index) => {
+    const candidate = SPACES[index]
+    return candidate.type === 'property' || candidate.type === 'railroad' || candidate.type === 'utility'
+      ? total + mortgageInterest(candidate)
+      : total
+  }, 0)
   const propertyManager = game.phase === 'debt'
     ? game.players.find((player) => player.id === game.debt?.debtorId)
     : game.players[game.current]
@@ -241,26 +253,35 @@ export default function GamePanel({
                 const space = SPACES[index]
                 if (space.type !== 'property' && space.type !== 'railroad' && space.type !== 'utility') return null
                 const mortgaged = game.mortgaged.includes(index)
-                const canMortgage = !propertyManager.bankrupt && !mortgaged &&
-                  (game.phase !== 'debt' || Boolean(
-                    game.debt &&
-                    Number.isFinite(game.debt.amount) &&
-                    game.debt.amount > 0 &&
-                    (game.debt.creditorId === null || game.players.some((player) =>
-                      player.id === game.debt?.creditorId && !player.bankrupt && player.id !== propertyManager.id,
-                    )),
-                  ))
+                const debtActionAllowed = game.phase !== 'debt' || Boolean(
+                  game.debt &&
+                  Number.isFinite(game.debt.amount) &&
+                  game.debt.amount > 0 &&
+                  (game.debt.creditorId === null || game.players.some((player) =>
+                    player.id === game.debt?.creditorId && !player.bankrupt && player.id !== propertyManager.id,
+                  )),
+                )
+                const canMortgage = !propertyManager.bankrupt && !mortgaged && debtActionAllowed
+                const releaseCost = unmortgageCost(space)
+                const canUnmortgage = !propertyManager.bankrupt && mortgaged &&
+                  propertyManager.cash >= releaseCost && debtActionAllowed
                 return (
                   <li key={index}>
                     <div>
                       <strong>{space.name}</strong>
                       <span>Purchase price: ${space.price}</span>
                       <span>Mortgage value: ${mortgageValue(space)}</span>
-                      <span>{mortgaged ? 'Mortgaged' : 'Not mortgaged'}</span>
+                      <span>Status: {mortgaged ? 'Mortgaged' : 'Not mortgaged'}</span>
+                      {mortgaged && <span>Unmortgage cost: ${releaseCost}</span>}
                     </div>
-                    <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>
-                      {mortgaged ? 'Mortgaged' : 'Mortgage'}
-                    </button>
+                    {mortgaged ? (
+                      <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
+                        Unmortgage — ${releaseCost}
+                      </button>
+                    ) : (
+                      <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>Mortgage</button>
+                    )}
                   </li>
                 )
               })}
