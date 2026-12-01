@@ -1220,13 +1220,14 @@ describe('consecutive bankruptcies in payment queues', () => {
       debtResumePhase: 'endTurn',
       debt: { debtorId: 1, creditorId: 0, amount: 10 },
       pendingPayments: [
-        { debtorId: 2, creditorId: 1, amount: 25 },
+        { debtorId: 2, creditorId: 3, amount: 25 },
         { debtorId: 2, creditorId: 2, amount: 50 },
-        { debtorId: 3, creditorId: 0, amount: 30 },
+        { debtorId: 2, creditorId: 0, amount: 30 },
       ],
       players: base.players.map((player) => player.id === 1
-        ? { ...player, cash: 0, bankrupt: true }
-        : player.id === 2 ? { ...player, cash: 100 } : player.id === 3 ? { ...player, cash: 100 } : player),
+        ? { ...player, cash: 10 }
+        : player.id === 2 ? { ...player, cash: 100 }
+        : player.id === 3 ? { ...player, cash: 0, bankrupt: true } : player),
     }
 
     const resumed = payDebt(state)
