@@ -361,3 +361,74 @@ describe('bankruptcy auction queue state', () => {
     })
   })
 })
+
+
+describe('bankruptcy to bank auction queue', () => {
+  it('starts the first bank auction after bankruptcy and queues remaining properties in board order', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const baltic = index('Baltic Avenue')
+    const park = index('Park Place')
+    const reading = index('Reading Railroad')
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: null, amount: 100 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+      owners: { [park]: 1, [baltic]: 1, [reading]: 1 },
+      mortgaged: [park, baltic],
+    }
+
+    const result = declareBankruptcy(state)
+
+    expect(result.phase).toBe('auction')
+    expect(result.auction?.propertyIndex).toBe(baltic)
+    expect(result.bankAuctionQueue).toEqual({
+      propertyIndices: [park, reading],
+      resumePhase: 'endTurn',
+    })
+    expect(result.owners).toEqual({})
+    expect(result.mortgaged).toEqual([park, baltic])
+    expect(result.players[0].cash).toBe(1500)
+    expect(result.players[2].cash).toBe(1500)
+  })
+
+  it('does not start bank auctions until queued payments have been processed', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const baltic = index('Baltic Avenue')
+    const state: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: null, amount: 100 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+      owners: { [baltic]: 1 },
+      pendingPayments: [{ debtorId: 2, creditorId: 0, amount: 25 }],
+    }
+
+    const result = declareBankruptcy(state)
+
+    expect(result.players[0].cash).toBe(1525)
+    expect(result.debt).toBeNull()
+    expect(result.pendingPayments).toEqual([])
+    expect(result.phase).toBe('auction')
+    expect(result.auction?.propertyIndex).toBe(baltic)
+  })
+
+  it('does not auction properties transferred to a player creditor', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const baltic = index('Baltic Avenue')
+    const state: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: 0, amount: 100 },
+      owners: { [baltic]: 1 },
+    }
+
+    const result = declareBankruptcy(state)
+
+    expect(result.owners[baltic]).toBe(0)
+    expect(result.bankAuctionQueue).toBeNull()
+    expect(result.auction).toBeNull()
+    expect(result.phase).toBe('endTurn')
+  })
+})
