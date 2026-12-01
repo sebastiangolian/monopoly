@@ -23,6 +23,9 @@ import {
   declareBankruptcy,
   endTurn,
   pass,
+  startAuction,
+  placeAuctionBid,
+  dropOutOfAuction,
   payBail,
   payRent,
   payDebt,
@@ -2684,5 +2687,130 @@ describe('Debt recovery through building sales and mortgages', () => {
     expect(settled.players[0].cash).toBe(0)
     expect(settled.players[1].cash).toBe(base.players[1].cash + 55)
     expect(settled.phase).toBe('endTurn')
+  })
+})
+
+
+describe('declined-property auctions', () => {
+  const auctionState = (patch: Partial<GameState> = {}) =>
+    setup({}, { phase: 'decision', ...patch }, idx('Baltic Avenue'))
+
+  it('starts in clockwise order with every solvent player, including the declining player', () => {
+    const game = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    const state = {
+      ...auctionState({
+        players: game.players.map((player) => ({
+          ...player,
+          bankrupt: player.id === 1 || player.id === 3,
+        })),
+        current: 2,
+      }),
+      players: game.players.map((player) => ({
+        ...player,
+        position: player.id === 2 ? idx('Baltic Avenue') : 0,
+        bankrupt: player.id === 1 || player.id === 3,
+      })),
+    }
+
+    const auction = startAuction(state)
+    expect(auction.phase).toBe('auction')
+    expect(auction.auction?.turnOrder).toEqual([2, 0])
+    expect(auction.auction?.participants).toEqual([
+      { playerId: 2, status: 'active' },
+      { playerId: 0, status: 'active' },
+    ])
+    expect(auction.auction?.currentBidderId).toBe(2)
+  })
+
+  it('rotates bidders, accepts higher offers and awards the property to the final leader', () => {
+    let state = pass(auctionState())
+    expect(state.auction?.currentBidderId).toBe(0)
+
+    state = placeAuctionBid(state, 0, 10)
+    expect(state.auction?.currentBidderId).toBe(1)
+    state = placeAuctionBid(state, 1, 25)
+    expect(state.auction?.currentBidderId).toBe(0)
+    state = dropOutOfAuction(state, 0)
+
+    expect(state.phase).not.toBe('auction')
+    expect(state.auction).toBeNull()
+    expect(state.owners[idx('Baltic Avenue')]).toBe(1)
+    expect(state.players[0].cash).toBe(1500)
+    expect(state.players[1].cash).toBe(1475)
+    expect(state.message).toContain('Bob won')
+  })
+
+  it('rejects bids that are not higher, positive whole amounts within the bidder cash', () => {
+    const state = pass(auctionState())
+    expect(placeAuctionBid(state, 0, 0)).toBe(state)
+    expect(placeAuctionBid(state, 0, -1)).toBe(state)
+    expect(placeAuctionBid(state, 0, 1.5)).toBe(state)
+    expect(placeAuctionBid(state, 0, 1501)).toBe(state)
+    expect(placeAuctionBid(state, 1, 10)).toBe(state)
+    expect(state.phase).toBe('auction')
+    expect(state.auction?.currentBid).toBe(0)
+  })
+
+  it('automatically drops a participant who cannot exceed the current offer', () => {
+    const state = pass(auctionState({
+      players: createGame(['Ann', 'Bob']).players.map((player) =>
+        player.id === 1 ? { ...player, cash: 10 } : player,
+      ),
+    }))
+    const resolved = placeAuctionBid(state, 0, 10)
+
+    expect(resolved.phase).not.toBe('auction')
+    expect(resolved.owners[idx('Baltic Avenue')]).toBe(0)
+    expect(resolved.players[0].cash).toBe(1490)
+    expect(resolved.players[1].cash).toBe(10)
+    expect(resolved.auction).toBeNull()
+  })
+
+  it('leaves the property with the bank when every participant drops without bidding', () => {
+    let state = pass(auctionState())
+    state = dropOutOfAuction(state, 0)
+    expect(state.auction?.currentBidderId).toBe(1)
+    state = dropOutOfAuction(state, 1)
+
+    expect(state.phase).not.toBe('auction')
+    expect(state.auction).toBeNull()
+    expect(state.owners[idx('Baltic Avenue')]).toBeUndefined()
+    expect(state.players.map((player) => player.cash)).toEqual([1500, 1500])
+    expect(state.message).toContain('remains owned by the bank')
+  })
+
+  it('automatically auctions a property when the active player cannot afford its listed price', () => {
+    const base = setup({}, {
+      players: createGame(['Ann', 'Bob']).players.map((player) =>
+        player.id === 0 ? { ...player, cash: 1 } : player,
+      ),
+    })
+    const landed = rollAndMove(base, [1, 2])
+
+    expect(landed.phase).toBe('auction')
+    expect(landed.auction?.propertyIndex).toBe(idx('Baltic Avenue'))
+    expect(landed.auction?.turnOrder).toEqual([0, 1])
+  })
+
+  it('resumes the same player double-roll after the auction is resolved', () => {
+    const state = auctionState({ dice: [1, 1], doublesCount: 1 })
+    let resolved = pass(state)
+    resolved = dropOutOfAuction(resolved, 0)
+    resolved = dropOutOfAuction(resolved, 1)
+
+    expect(resolved.phase).toBe('roll')
+    expect(resolved.current).toBe(0)
+    expect(resolved.doublesCount).toBe(1)
+    expect(resolved.auction).toBeNull()
+  })
+
+  it('continues to the next player after an ordinary no-bid auction', () => {
+    let resolved = pass(auctionState())
+    resolved = dropOutOfAuction(resolved, 0)
+    resolved = dropOutOfAuction(resolved, 1)
+
+    expect(resolved.phase).toBe('endTurn')
+    expect(endTurn(resolved).current).toBe(1)
+    expect(resolved.doublesCount).toBe(0)
   })
 })
