@@ -1151,7 +1151,8 @@ function hasTradeAssets(state: GameState, playerId: number, assets: TradeAssets)
     assets.cash > player.cash ||
     !Array.isArray(assets.properties) ||
     !Array.isArray(assets.jailFreeCards) ||
-    new Set(assets.properties).size !== assets.properties.length
+    new Set(assets.properties).size !== assets.properties.length ||
+    assets.jailFreeCards.some((deck) => deck !== 'chance' && deck !== 'communityChest')
   ) return false
 
   for (const index of assets.properties) {
@@ -1189,7 +1190,8 @@ export function validateTrade(
     : undefined
   const recipient = state.players.find((player) => player.id === recipientId)
   const hasAssets = (assets: TradeAssets) => Boolean(
-    assets && (assets.cash > 0 || assets.properties?.length > 0 || assets.jailFreeCards?.length > 0),
+    assets && typeof assets === 'object' &&
+    (assets.cash > 0 || assets.properties?.length > 0 || assets.jailFreeCards?.length > 0),
   )
   return Boolean(
     ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(state.phase) &&
@@ -1237,9 +1239,25 @@ export function proposeTrade(
         properties: [...request.properties],
         jailFreeCards: [...request.jailFreeCards],
       },
+      status: 'handOver',
       resumePhase,
     },
     message: `${state.players.find((player) => player.id === proposerId)!.name} proposed a trade to ${state.players.find((player) => player.id === recipientId)!.name}.`,
+  }
+}
+
+/** Complete the private same-device hand-over before the recipient can decide. */
+export function completeTradeHandover(state: GameState, recipientId: number): GameState {
+  if (
+    state.phase !== 'trade' ||
+    !state.trade ||
+    state.trade.recipientId !== recipientId ||
+    state.trade.status !== 'handOver'
+  ) return state
+  return {
+    ...state,
+    trade: { ...state.trade, status: 'awaitingResponse' },
+    message: `Trade offer is ready for ${state.players.find((player) => player.id === recipientId)?.name ?? 'the recipient'}.`,
   }
 }
 
@@ -1261,6 +1279,7 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
     state.phase !== 'trade' ||
     !trade ||
     trade.recipientId !== recipientId ||
+    trade.status !== 'awaitingResponse' ||
     (trade.resumePhase === 'debt' ? state.debt?.debtorId !== trade.proposerId : Boolean(state.debt)) ||
     !hasTradeAssets(state, trade.proposerId, trade.offer) ||
     !hasTradeAssets(state, trade.recipientId, trade.request)
@@ -1347,7 +1366,7 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
 /** Reject a pending offer without changing either participant's assets. */
 export function rejectTrade(state: GameState, recipientId: number): GameState {
   const trade = state.trade
-  if (state.phase !== 'trade' || !trade || trade.recipientId !== recipientId) return state
+  if (state.phase !== 'trade' || !trade || trade.recipientId !== recipientId || trade.status !== 'awaitingResponse') return state
   const proposer = state.players.find((player) => player.id === trade.proposerId)
   const recipient = state.players.find((player) => player.id === trade.recipientId)
   if (!proposer || !recipient) return state
