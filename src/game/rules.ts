@@ -546,7 +546,7 @@ export function rollAndMove(state: GameState, dice: readonly [number, number]): 
   const doublesCount = dice[0] === dice[1] ? state.doublesCount + 1 : 0
   const player = state.players[state.current]
 
-  const rolled = recordEvent(state, { type: 'diceRolled', dice, total: dice[0] + dice[1], doubles: dice[0] === dice[1], context: 'turn' }, player.id)
+  const rolled = recordEvent({ ...state, dice }, { type: 'diceRolled', dice, total: dice[0] + dice[1], doubles: dice[0] === dice[1], context: 'turn' }, player.id)
 
   if (doublesCount >= JAIL_AFTER_DOUBLES) {
     const jailed = recordEvent(sendToJail({ ...rolled, doublesCount }, player.id), { type: 'jail', action: 'sent', reason: 'threeDoubles' }, player.id)
@@ -840,7 +840,7 @@ export function rollForDoubles(state: GameState, dice: readonly [number, number]
   assertDice(dice)
   const player = state.players[state.current]
 
-  const rolled = recordEvent(state, { type: 'diceRolled', dice, total: dice[0] + dice[1], doubles: dice[0] === dice[1], context: 'jail' }, player.id)
+  const rolled = recordEvent({ ...state, dice }, { type: 'diceRolled', dice, total: dice[0] + dice[1], doubles: dice[0] === dice[1], context: 'jail' }, player.id)
   if (dice[0] === dice[1]) {
     const released = recordEvent(rolled, { type: 'jail', action: 'releasedByDoubles', reason: 'doubles', dice }, player.id)
     const moved = moveActivePlayer(released, dice, 0)
