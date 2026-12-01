@@ -147,7 +147,7 @@ describe('selling buildings', () => {
       buildings: { [target]: 2, [neighbour]: 2 },
     })
     const sold = sellBuilding(state, target)
-    expect(sold.players[0].cash).toBe(1515)
+    expect(sold.players[0].cash).toBe(1525)
     expect(sold.buildings).toEqual({ [target]: 1, [neighbour]: 2 })
     const last = sellBuilding({ ...sold, buildings: { [target]: 1, [neighbour]: 1 } }, target)
     expect(last.buildings).toEqual({ [neighbour]: 1 })
@@ -168,7 +168,7 @@ describe('selling buildings', () => {
       buildings: { [target]: 'hotel', [neighbour]: 4 },
     })
     const sold = sellBuilding(state, target)
-    expect(sold.players[0].cash).toBe(1515)
+    expect(sold.players[0].cash).toBe(1525)
     expect(sold.buildings).toEqual({ [target]: 4, [neighbour]: 4 })
     expect(availableHouseSupply(sold)).toBe(24)
     expect(availableHotelSupply(sold)).toBe(12)
@@ -176,7 +176,7 @@ describe('selling buildings', () => {
 
   it('keeps the hotel intact when houses are unavailable but allows selling in another colour group', () => {
     const [hotelStreet, hotelNeighbour] = groupFor('Baltic Avenue')
-    const [otherStreet, otherNeighbour] = groupFor('Oriental Avenue')
+    const [otherStreet, otherNeighbour, otherThird] = groupFor('Oriental Avenue')
     const otherDevelopedStreets = SPACES.map((space, index) => ({ space, index }))
       .filter(({ space, index }) =>
         space.type === 'property' &&
@@ -187,14 +187,16 @@ describe('selling buildings', () => {
       ...Object.fromEntries(otherDevelopedStreets.map(({ index }) => [index, 4 as const])),
       [hotelStreet]: 'hotel' as const,
       [hotelNeighbour]: 4 as const,
-      [otherStreet]: 2 as const,
+      [otherStreet]: 4 as const,
       [otherNeighbour]: 2 as const,
+      [otherThird]: 2 as const,
     }
     const owners = {
       [hotelStreet]: 0,
       [hotelNeighbour]: 0,
       [otherStreet]: 0,
       [otherNeighbour]: 0,
+      [otherThird]: 0,
       ...Object.fromEntries(otherDevelopedStreets.map(({ index }) => [index, 0])),
     }
     const state = setup(owners, { buildings })
@@ -202,14 +204,14 @@ describe('selling buildings', () => {
     expect(sellBuilding(state, hotelStreet)).toBe(state)
     const soldHouse = sellBuilding(state, otherStreet)
     expect(soldHouse.buildings[hotelStreet]).toBe('hotel')
-    expect(soldHouse.buildings[otherStreet]).toBe(1)
-    expect(soldHouse.players[0].cash).toBe(1515)
+    expect(soldHouse.buildings[otherStreet]).toBe(3)
+    expect(soldHouse.players[0].cash).toBe(1525)
   })
 
   it('preserves even building when converting a hotel back into four houses', () => {
     const [hotelStreet, hotelNeighbour] = groupFor('Baltic Avenue')
     const state = setup({ [hotelStreet]: 0, [hotelNeighbour]: 0 }, {
-      buildings: { [hotelStreet]: 'hotel', [hotelNeighbour]: 3 },
+      buildings: { [hotelStreet]: 'hotel', [hotelNeighbour]: 2 },
     })
     expect(sellBuilding(state, hotelStreet)).toBe(state)
   })
@@ -242,7 +244,7 @@ describe('selling buildings', () => {
       phase: 'debt' as const,
       debt: { debtorId: 0, creditorId: 1, amount: 25 },
     }
-    expect(sellBuilding(debtState, target).players[0].cash).toBe(1515)
+    expect(sellBuilding(debtState, target).players[0].cash).toBe(1525)
     expect(sellBuilding({ ...debtState, debt: null }, target)).toEqual({ ...debtState, debt: null })
   })
 })
@@ -1201,7 +1203,7 @@ describe('bankruptcy to the bank', () => {
     expect(availableHouseSupply(bankrupt)).toBe(MAX_HOUSES)
     expect(availableHotelSupply(bankrupt)).toBe(MAX_HOTELS)
     expect(bankrupt.owners).toEqual({})
-    expect(bankrupt.bankruptcySummary?.buildingProceeds).toBe(125)
+    expect(bankrupt.bankruptcySummary?.buildingProceeds).toBe(100)
     expect(bankrupt.players[1].cash).toBe(1500)
   })
   it('pays building liquidation proceeds to a player creditor without transferring buildings', () => {
@@ -2446,12 +2448,12 @@ describe('Debt recovery through building sales and mortgages', () => {
   it('lets the debtor sell the last house, mortgage the cleared group and settle the creditor', () => {
     const base = createGame(['Ann', 'Bob'])
     const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
-    const oriental = SPACES.findIndex((space) => space.name === 'Oriental Avenue')
+    const mediterranean = SPACES.findIndex((space) => space.name === 'Mediterranean Avenue')
     const debtorState = {
       ...base,
       phase: 'debt' as const,
       debt: { debtorId: 0, creditorId: 1, amount: 55 },
-      owners: { [baltic]: 0, [oriental]: 0 },
+      owners: { [baltic]: 0, [mediterranean]: 0 },
       buildings: { [baltic]: 1 },
       players: base.players.map((player) => player.id === 0
         ? { ...player, cash: 0 }
