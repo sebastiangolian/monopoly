@@ -917,3 +917,24 @@ describe('Manage properties unmortgage actions', () => {
     expect(markup).toContain('remain mortgaged')
   })
 })
+
+
+describe('Debt building sale controls', () => {
+  it('enables selling an eligible building while the debtor resolves an obligation', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const oriental = SPACES.findIndex((space) => space.name === 'Oriental Avenue')
+    const game: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 100 },
+      owners: { [baltic]: 0, [oriental]: 0 },
+      buildings: { [baltic]: 1 },
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toMatch(/<button type="button" onClick="[^"]*"[^>]*>Sell building — \$25<\/button>/)
+    expect(markup).toContain('Mortgage</button>')
+    expect(markup).toContain('Settle debt — $100')
+  })
+})
