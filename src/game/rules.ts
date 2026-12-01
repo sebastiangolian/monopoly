@@ -1069,7 +1069,7 @@ export function declareBankruptcy(state: GameState): GameState {
       creditorName: creditor?.name ?? null,
       cash: creditor ? debtor.cash : 0,
       properties: creditor ? transferredPropertyNames : [],
-      buildingProceeds: creditor ? buildingProceeds : 0,
+      buildingProceeds,
       jailFreeCards: creditor ? [...debtor.jailFreeCards] : [],
     },
     owners,
