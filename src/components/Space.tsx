@@ -101,11 +101,15 @@ function PropertyDialog({ space, index, game, onClose, dialogRef }: {
         className="space-dialog"
         role="dialog"
         aria-modal="true"
-        aria-labelledby={`space-dialog-title-${index}`}\n        aria-describedby={`space-dialog-description-${index}`}\n        tabIndex={-1}\n        ref={dialogRef}
+        aria-labelledby={`space-dialog-title-${index}`}
+        aria-describedby={`space-dialog-description-${index}`}
+        tabIndex={-1}
+        ref={dialogRef}
         onClick={(event) => event.stopPropagation()}
       >
         <button className="space-dialog__close" type="button" onClick={onClose} aria-label="Zamknij szczegóły">×</button>
-        <h2 id={`space-dialog-title-${index}`}>{space.name}</h2>\n        <p id={`space-dialog-description-${index}`} className="space-dialog__sr-only">Szczegóły nieruchomości, jej czynszu, właściciela i hipoteki.</p>
+        <h2 id={`space-dialog-title-${index}`}>{space.name}</h2>
+        <p id={`space-dialog-description-${index}`} className="space-dialog__sr-only">Szczegóły nieruchomości, jej czynszu, właściciela i hipoteki.</p>
         <dl className="space-dialog__facts">
           <div><dt>Cena zakupu</dt><dd>${space.price}</dd></div>
           <div><dt>Właściciel</dt><dd>{owner ? owner.name : 'Brak (pole dostępne)'}</dd></div>
