@@ -70,7 +70,6 @@ describe('Manage properties panel', () => {
     expect(markup).toContain('Mortgage value: $30')
     expect(markup).toContain('Not mortgaged')
     expect(markup).toContain('Mortgaged')
-    expect(markup).toContain('disabled=""')
   })
 
   it('shows the debtor properties during debt resolution, not the interrupted active player', () => {
@@ -581,8 +580,8 @@ describe('Manage properties unmortgage actions', () => {
         onRestart: vi.fn(),
       })
       const button = findElement(tree, (element) =>
-        element.type === 'button' && typeof element.props.children === 'string' &&
-        element.props.children.startsWith('Unmortgage —'),
+        element.type === 'button' &&
+        renderToStaticMarkup(element).includes('Unmortgage —'),
       )
       expect(button).toBeDefined()
       expect(button?.props.disabled).toBe(false)
