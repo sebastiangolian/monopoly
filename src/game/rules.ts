@@ -2,7 +2,7 @@ import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../boar
 import type { BoardSpace } from '../board/types'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
-import type { GameEvent, GameEventBase } from './events'
+import type { GameEvent, GameEventPayload } from './events'
 import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player, type TradeAssets, type TradeResumePhase } from './state'
 
 export const STARTING_CASH = 1500
@@ -500,10 +500,10 @@ export function calculateRent(
 
 
 /** Append a serializable domain event without changing transition semantics. */
-function recordEvent<T extends GameEvent>(state: GameState, event: Omit<T, keyof GameEventBase>, actorId: number | null = state.players[state.current]?.id ?? null): GameState {
+function recordEvent(state: GameState, event: GameEventPayload, actorId: number | null = state.players[state.current]?.id ?? null): GameState {
   const history = state.events ?? []
   const turn = history.filter((entry) => entry.type === 'turnEnded').length + 1
-  const next = { id: (history[history.length - 1]?.id ?? 0) + 1, turn, actorId, ...event } as unknown as T
+  const next = { id: (history[history.length - 1]?.id ?? 0) + 1, turn, actorId, ...event } as GameEvent
   return { ...state, events: [...history, next] }
 }
 
