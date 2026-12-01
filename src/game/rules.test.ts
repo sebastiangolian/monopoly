@@ -1240,3 +1240,122 @@ describe('consecutive bankruptcies in payment queues', () => {
     expect(resumed.phase).toBe('endTurn')
   })
 })
+
+
+describe('interrupted turn continuation', () => {
+  it('preserves card landing state and doubles until every card payment is settled', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    const setup = {
+      ...base,
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, position: 1, cash: 75 }
+        : player),
+      decks: {
+        ...base.decks,
+        chance: { draw: [13], discard: [] },
+      },
+    }
+
+    const firstDebt = rollAndMove(setup, [3, 3])
+    expect(firstDebt.phase).toBe('debt')
+    expect(firstDebt.debt).toEqual({ debtorId: 0, creditorId: 2, amount: 25 })
+    expect(firstDebt.pendingPayments).toEqual([{ debtorId: 0, creditorId: 3, amount: 50 }])
+    expect(firstDebt.current).toBe(0)
+    expect(firstDebt.dice).toEqual([3, 3])
+    expect(firstDebt.doublesCount).toBe(1)
+    expect(firstDebt.players[0].position).toBe(7)
+    expect(firstDebt.lastCard?.text).toBe(CARDS.chance[13].text)
+    expect(firstDebt.decks.chance.discard).toEqual([13])
+
+    const secondDebt = payDebt({
+      ...firstDebt,
+      players: firstDebt.players.map((player) => player.id === 0 ? { ...player, cash: 25 } : player),
+    })
+    expect(secondDebt.phase).toBe('debt')
+    expect(secondDebt.debt).toEqual({ debtorId: 0, creditorId: 3, amount: 50 })
+    expect(secondDebt.pendingPayments).toEqual([])
+    expect(secondDebt.current).toBe(0)
+    expect(secondDebt.dice).toEqual([3, 3])
+    expect(secondDebt.doublesCount).toBe(1)
+    expect(secondDebt.players[0].position).toBe(7)
+    expect(secondDebt.lastCard?.text).toBe(CARDS.chance[13].text)
+
+    const resumed = payDebt({
+      ...secondDebt,
+      players: secondDebt.players.map((player) => player.id === 0 ? { ...player, cash: 50 } : player),
+    })
+    expect(resumed.phase).toBe('roll')
+    expect(resumed.current).toBe(0)
+    expect(resumed.dice).toEqual([3, 3])
+    expect(resumed.doublesCount).toBe(1)
+    expect(resumed.players[0].position).toBe(7)
+    expect(resumed.lastCard?.text).toBe(CARDS.chance[13].text)
+    expect(resumed.decks.chance.discard).toEqual([13])
+    expect(resumed.debt).toBeNull()
+    expect(resumed.pendingPayments).toEqual([])
+
+    expect(rollAndMove(resumed, [2, 2]).doublesCount).toBe(2)
+  })
+
+  it('keeps a pending Jail landing action through an off-turn bankruptcy and later queued payment', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      dice: [1, 2],
+      debt: { debtorId: 0, creditorId: null, amount: 30 },
+      debtContinuation: { type: 'jailBail', dice: [1, 2] },
+      pendingPayments: [
+        { debtorId: 1, creditorId: 2, amount: 10 },
+        { debtorId: 3, creditorId: 2, amount: 5 },
+      ],
+      players: base.players.map((player) =>
+        player.id === 0
+          ? { ...player, cash: 30, position: JAIL_POSITION, inJail: true, jailAttempts: 3 }
+          : player.id === 1 ? { ...player, cash: 0 }
+          : player.id === 3 ? { ...player, cash: 5 }
+          : player,
+      ),
+    }
+
+    const nextDebt = payDebt(state)
+    expect(nextDebt.debt).toEqual({ debtorId: 1, creditorId: 2, amount: 10 })
+    expect(nextDebt.pendingPayments).toEqual([{ debtorId: 3, creditorId: 2, amount: 5 }])
+    expect(nextDebt.debtContinuation).toEqual({ type: 'jailBail', dice: [1, 2] })
+    expect(nextDebt.current).toBe(0)
+    expect(nextDebt.dice).toEqual([1, 2])
+    expect(nextDebt.players[0]).toMatchObject({ position: JAIL_POSITION, inJail: true, jailAttempts: 3 })
+
+    const resumed = declareBankruptcy(nextDebt)
+    expect(resumed.players[1].bankrupt).toBe(true)
+    expect(resumed.players[3].cash).toBe(0)
+    expect(resumed.players[2].cash).toBe(1505)
+    expect(resumed.current).toBe(0)
+    expect(resumed.phase).toBe('decision')
+    expect(resumed.players[0]).toMatchObject({ position: JAIL_POSITION + 3, inJail: false, jailAttempts: 0 })
+    expect(resumed.dice).toEqual([1, 2])
+    expect(resumed.debtContinuation).toBeNull()
+    expect(resumed.debt).toBeNull()
+    expect(resumed.pendingPayments).toEqual([])
+  })
+
+  it('does not execute a deferred landing action after the queue ends the game', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      dice: [1, 2],
+      debt: { debtorId: 1, creditorId: null, amount: 10 },
+      debtContinuation: { type: 'jailBail', dice: [1, 2] },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+    }
+
+    const finished = declareBankruptcy(state)
+    expect(finished.phase).toBe('gameOver')
+    expect(finished.players[0]).toMatchObject({ position: 0, inJail: false })
+    expect(finished.dice).toBeNull()
+    expect(finished.debtContinuation).toBeNull()
+  })
+})
