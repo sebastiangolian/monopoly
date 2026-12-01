@@ -36,14 +36,14 @@ function describe(event: GameEvent, game: GameState): string {
       (event.unpaid ? '; ' + money(event.unpaid) + ' remains unpaid' : '') + '.'
     case 'cashCollected': return actor + ' collected ' + money(event.amount) + (event.reason === 'card' ? ' from a card' : '') + '.'
     case 'payment': return name(event.debtorId) + ' paid ' + money(event.paid) + ' to ' + name(event.creditorId) +
-      ' (' + event.reason + ')' + (event.unpaid ? '; ' + money(event.unpaid) + ' remains unpaid' : '') + '.'
+      ' (' + ({ tax: 'tax', card: 'card instruction', bail: 'Jail bail', repair: 'building repairs', other: 'payment' }[event.reason]) + ')' + (event.unpaid ? '; ' + money(event.unpaid) + ' remains unpaid' : '') + '.'
     case 'taxPaid': return actor + ' paid ' + money(event.paid) + ' in ' +
       (event.tax === 'income' ? 'income' : 'luxury') + ' tax' +
       (event.unpaid ? '; ' + money(event.unpaid) + ' remains unpaid' : '') + '.'
     case 'cardDrawn': return actor + ' drew ' + (event.deck === 'chance' ? 'Chance' : 'Community Chest') +
       ': “' + event.cardText + '” — ' + event.outcome
     case 'jail':
-      if (event.action === 'sent') return actor + ' was sent to Jail (' + event.reason + ').'
+      if (event.action === 'sent') return actor + ' was sent to Jail (' + (event.reason === 'threeDoubles' ? 'three consecutive doubles' : event.reason === 'goToJail' ? 'Go To Jail' : event.reason === 'card' ? 'card effect' : event.reason) + ').'
       if (event.action === 'attemptFailed') return actor + ' failed Jail doubles attempt ' + (event.attempt ?? '') + '.'
       if (event.action === 'releasedByDoubles') return actor + ' rolled doubles and left Jail.'
       if (event.action === 'releasedByCard') return actor + ' used a Get Out of Jail Free card.'
@@ -65,7 +65,9 @@ function describe(event: GameEvent, game: GameState): string {
       return name(event.debtorId) + ' was declared bankrupt while owing ' + money(event.amount) + ' to ' + name(event.creditorId) + '.'
     case 'bankruptcy': return name(event.debtorId) + ' went bankrupt; ' +
       (event.creditorId === null ? 'assets returned to the Bank' : 'assets transferred to ' + name(event.creditorId)) +
-      '. ' + money(event.cashTransferred) + ' cash transferred; ' + event.propertyIndices.length + ' properties affected.'
+      '. ' + money(event.cashTransferred) + ' cash transferred; properties: ' +
+      (event.propertyIndices.map((index) => SPACES[index]?.name ?? 'Unknown property').join(', ') || 'none') +
+      '; Get Out of Jail Free cards returned: ' + (event.jailFreeCardsReturned.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') || 'none') + '.');
     case 'propertyFinancing': return actor + ' ' + (event.action === 'mortgaged' ? 'mortgaged ' : 'unmortgaged ') +
       SPACES[event.propertyIndex].name + ' for ' + money(event.amount) + '.'
     case 'buildingChanged': return actor + ' ' +
