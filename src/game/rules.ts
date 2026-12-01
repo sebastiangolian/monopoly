@@ -1,4 +1,4 @@
-import { SPACES, mortgageValue } from '../board/spaces'
+import { SPACES, mortgageValue, unmortgageCost } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import { BASE_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
@@ -159,6 +159,52 @@ export function mortgageProperty(state: GameState, index: number): GameState {
     players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValue(space) }),
     mortgaged: [...state.mortgaged, index],
     message: `${owner.name} mortgaged ${space.name} and received ${mortgageValue(space)}.`,
+  }
+}
+
+/**
+ * Release an owned mortgage by paying its principal plus 10% interest.
+ * During debt resolution, only the debtor may unmortgage their own property.
+ */
+export function unmortgageProperty(state: GameState, index: number): GameState {
+  if (
+    !['roll', 'endTurn', 'debt'].includes(state.phase) ||
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= SPACES.length
+  ) return state
+  const space = SPACES[index]
+  const ownerId = state.owners[index]
+  if (!isPurchasable(space) || ownerId === undefined || !state.mortgaged.includes(index)) return state
+  const actorId = state.phase === 'debt'
+    ? state.debt?.debtorId
+    : state.players[state.current]?.id
+  if (actorId === undefined || ownerId !== actorId) return state
+  const owner = state.players.find((player) => player.id === ownerId)
+  const creditor = state.debt?.creditorId === null
+    ? undefined
+    : state.players.find((player) => player.id === state.debt?.creditorId)
+  const cost = unmortgageCost(space)
+  if (
+    !owner ||
+    owner.bankrupt ||
+    owner.cash < cost ||
+    (state.phase === 'debt' && (
+      !state.debt ||
+      !Number.isFinite(state.debt.amount) ||
+      state.debt.amount <= 0 ||
+      (state.debt.creditorId !== null && (
+        !creditor ||
+        creditor.bankrupt ||
+        creditor.id === owner.id
+      ))
+    ))
+  ) return state
+  return {
+    ...state,
+    players: updatePlayer(state, ownerId, { cash: owner.cash - cost }),
+    mortgaged: state.mortgaged.filter((spaceIndex) => spaceIndex !== index),
+    message: `${owner.name} unmortgaged ${space.name} for ${cost}.`,
   }
 }
 
