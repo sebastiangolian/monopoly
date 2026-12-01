@@ -15,10 +15,12 @@ import {
   endTurn,
   pass,
   payBail,
+  payRent,
   payDebt,
   rollAndMove,
   rollForDoubles,
   transferMoney,
+  useJailCard,
 } from './rules'
 import { playersAfterActiveInTurnOrder } from './state'
 import type { GameState } from './state'
@@ -1386,5 +1388,39 @@ describe('interrupted turn continuation', () => {
     expect(finished.players[0]).toMatchObject({ position: 0, inJail: false })
     expect(finished.dice).toBeNull()
     expect(finished.debtContinuation).toBeNull()
+  })
+})
+
+
+describe('game-over action lock', () => {
+  it('keeps every gameplay action and eligibility check inert after completion', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const finished: GameState = {
+      ...base,
+      phase: 'gameOver',
+      winnerId: 0,
+      debt: { debtorId: 1, creditorId: 0, amount: 25 },
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, inJail: true, jailAttempts: 2, jailFreeCards: ['chance'] as const }
+        : player),
+    }
+
+    expect(rollAndMove(finished, [1, 2])).toBe(finished)
+    expect(rollAndMove(finished, [99, 99])).toBe(finished)
+    expect(rollForDoubles(finished, [1, 2])).toBe(finished)
+    expect(buy(finished)).toBe(finished)
+    expect(pass(finished)).toBe(finished)
+    expect(endTurn(finished)).toBe(finished)
+    expect(payBail(finished)).toBe(finished)
+    expect(useJailCard(finished)).toBe(finished)
+    expect(payDebt(finished)).toBe(finished)
+    expect(declareBankruptcy(finished)).toBe(finished)
+    expect(chargePayment(finished, 1, 0, 25)).toBe(finished)
+    expect(transferMoney(finished, 1, 0, 25)).toBe(finished)
+    expect(payRent(finished, 1, 0, 25)).toBe(finished)
+
+    expect(canBuy(finished)).toBe(false)
+    expect(canPayBail(finished)).toBe(false)
+    expect(canPayDebt(finished)).toBe(false)
   })
 })
