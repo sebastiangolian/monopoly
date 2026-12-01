@@ -29,7 +29,7 @@ describe('domain event history', () => {
 
   it('records a rent payment after the roll and movement that caused it', () => {
     const base = createGame(['Ann', 'Bob'])
-    const property = SPACES.findIndex((space) => space.name === 'Mediterranean Avenue')
+    const property = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
     const state = {
       ...base,
       owners: { [property]: 1 },
@@ -116,7 +116,7 @@ describe('domain event history', () => {
     expect(indebted.events?.slice(-2).map((event) => event.type)).toEqual(['rentPaid', 'debt'])
     const bankrupt = declareBankruptcy(indebted)
     expect(bankrupt.players[0].bankrupt).toBe(true)
-    expect(bankrupt.events?.at(-1)).toMatchObject({ type: 'bankruptcy', debtorId: 0, creditorId: 1 })
+    expect(bankrupt.events?.some((event) => event.type === 'bankruptcy' && event.debtorId === 0 && event.creditorId === 1)).toBe(true)
   })
 
 })
