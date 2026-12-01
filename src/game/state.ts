@@ -1,4 +1,6 @@
-import type { GameEventHistory } from './events'\n\nexport type DeckName = 'chance' | 'communityChest'
+import type { GameEventHistory } from './events'
+
+export type DeckName = 'chance' | 'communityChest'
 
 /** Card ids (indexes into `CARDS[deck]`): `draw` is drawn from the front; used cards go to `discard`. */
 export type Deck = {
@@ -157,7 +159,9 @@ export type FinalStanding = {
 /** Development level for a street: one to four houses, or a hotel. Missing entries are undeveloped. */
 export type PropertyDevelopment = 1 | 2 | 3 | 4 | 'hotel'
 
-export type GameState = {\n  /** Ordered domain history; optional only for backwards compatibility with pre-Stage 19 saves. */\n  events?: GameEventHistory
+export type GameState = {
+  /** Ordered domain history; optional only for backwards compatibility with pre-Stage 19 saves. */
+  events?: GameEventHistory\n  /** Ordered domain history; optional only for backwards compatibility with pre-Stage 19 saves. */\n  events?: GameEventHistory
   /** Player ids in the order they were eliminated; used for final standings. */
   bankruptcyOrder?: readonly number[]
   /** Most recent bankruptcy, retained for a clear post-resolution UI summary. */
