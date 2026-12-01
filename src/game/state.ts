@@ -161,7 +161,7 @@ export type PropertyDevelopment = 1 | 2 | 3 | 4 | 'hotel'
 
 export type GameState = {
   /** Ordered domain history; optional only for backwards compatibility with pre-Stage 19 saves. */
-  events?: GameEventHistory\n  /** Ordered domain history; optional only for backwards compatibility with pre-Stage 19 saves. */\n  events?: GameEventHistory
+  events?: GameEventHistory
   /** Player ids in the order they were eliminated; used for final standings. */
   bankruptcyOrder?: readonly number[]
   /** Most recent bankruptcy, retained for a clear post-resolution UI summary. */
