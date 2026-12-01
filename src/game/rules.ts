@@ -695,7 +695,7 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
     case 'repair': {
       const amount = calculateRepairCost(state, player.id, effect.houseCost, effect.hotelCost)
       const paid = chargePayment(state, player.id, null, amount, 'property repairs')
-      return settle(finish(paid, `${player.name} pays ${amount} for property repairs.`))
+      return settle(finish(paid, paid.message))
     }
     case 'payEach': {
       const payments = playersAfterActiveInTurnOrder(state.players, state.current).map((other) => ({
