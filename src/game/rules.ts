@@ -1026,7 +1026,7 @@ function resumeDebtContinuation(
 
 /** Resolve the current obligation, regardless of whose turn it is. */
 export function payDebt(state: GameState): GameState {
-  if (!canPayDebt(state) || !state.debt) return state
+  if (state.tradeOffer !== null || !canPayDebt(state) || !state.debt) return state
   const { debtorId, creditorId, amount } = state.debt
   const debtor = state.players.find((player) => player.id === debtorId)!
   const creditor = creditorId === null
@@ -1055,7 +1055,7 @@ export function payDebt(state: GameState): GameState {
  * cards. Both paths use the same elimination and debt-cleanup transition.
  */
 export function declareBankruptcy(state: GameState): GameState {
-  if (state.phase === 'gameOver' || state.phase !== 'debt' || !state.debt) return state
+  if (state.tradeOffer !== null || state.phase === 'gameOver' || state.phase !== 'debt' || !state.debt) return state
   const { debtorId, creditorId } = state.debt
   const debtor = state.players.find((player) => player.id === debtorId)
   const creditor = creditorId === null
@@ -1476,7 +1476,7 @@ export function validateTradeOffer(state: GameState, offer: TradeOffer): boolean
   const expectedProposerId = state.phase === 'debt' ? state.debt?.debtorId : activePlayer?.id
   if (
     !activePlayer ||
-    activePlayer.bankrupt ||
+    (state.phase !== 'debt' && activePlayer.bankrupt) ||
     proposer.id !== expectedProposerId ||
     (state.phase === 'debt' && (
       !state.debt ||
@@ -1551,7 +1551,9 @@ export function createTradeOffer(
   proposerGives: TradeOfferSide,
   recipientGives: TradeOfferSide,
 ): GameState {
-  const proposer = state.players[state.current]
+  const proposer = state.phase === 'debt' && state.debt
+    ? state.players.find((player) => player.id === state.debt!.debtorId)
+    : state.players[state.current]
   if (
     !proposer ||
     state.tradeOffer != null ||
@@ -1690,7 +1692,7 @@ export function declineTradeOffer(state: GameState, recipientId: number): GameSt
 }
 
 export function endTurn(state: GameState): GameState {
-  if (state.phase === 'gameOver' || state.phase !== 'endTurn') return state
+  if (state.tradeOffer !== null || state.phase === 'gameOver' || state.phase !== 'endTurn') return state
   const finished = finishIfOnePlayerRemains(state)
   if (finished.phase === 'gameOver') return finished
   const activePlayers = state.players.filter((player) => !player.bankrupt)
