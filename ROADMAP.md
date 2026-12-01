@@ -31,7 +31,7 @@ Done:
 - Chance and Community Chest decks and effects ([#14](https://github.com/sebastiangolian/monopoly/issues/14)).
 - Income Tax and Luxury Tax are charged (full special-space coverage is Stage 2).
 
-**Next stage: [Stage 12 – Sell buildings and raise funds before bankruptcy (#27)](https://github.com/sebastiangolian/monopoly/issues/27).**
+**Next stage: [Stage 13 – Property repair cards (#28)](https://github.com/sebastiangolian/monopoly/issues/28).**
 
 Repository administration follow-up: `Automatically delete head branches` is still disabled, and seven feature branches associated with merged PRs remain. These settings/cleanup actions were identified during Stage 1 but could not be applied through the available GitHub operations; they do not affect the implemented game/domain changes.
 
@@ -52,7 +52,7 @@ Stages are small and ordered by dependency: each one builds on the previous one.
 | 9 | [Full rent tables and developed-property rent](https://github.com/sebastiangolian/monopoly/issues/24) | B | Done |
 | 10 | [Build houses](https://github.com/sebastiangolian/monopoly/issues/25) | B | Done |
 | 11 | [Hotels and building shortages](https://github.com/sebastiangolian/monopoly/issues/26) | B | Done |
-| 12 | [Sell buildings and raise funds before bankruptcy](https://github.com/sebastiangolian/monopoly/issues/27) | B | Planned |
+| 12 | [Sell buildings and raise funds before bankruptcy](https://github.com/sebastiangolian/monopoly/issues/27) | B | Done |
 | 13 | [Property repair cards](https://github.com/sebastiangolian/monopoly/issues/28) | B | Planned |
 | 14 | [Board indicators and property details](https://github.com/sebastiangolian/monopoly/issues/29) | B | Planned |
 | 15 | [Auctions for declined properties](https://github.com/sebastiangolian/monopoly/issues/30) | C | Planned |
@@ -87,7 +87,7 @@ The full property economy.
 9. [x] **Rent tables.** Classic six-level rent tables (base, 1–4 houses, hotel) for all 22 streets, house costs for all eight colour groups, and per-street development state in `GameState`. Rent uses the selected development level; complete colour groups double rent only on undeveloped streets. Mortgage, railroad and utility rules are preserved. Table-driven regression tests cover all 132 street/level combinations and related rent rules. **Scope notes:** building/selling mechanics, even-building constraints, bank supply, mortgage/building restrictions and UI are intentionally deferred to Stages 10–14 (#25–#29); no Stage 9 rent-table or calculation requirement was intentionally omitted. Local test/build execution was not verified during this stage.
 10. [x] **Build houses.** Build on the active player's turn only with complete, unmortgaged colour groups; enforce even development and four houses per street; charge the group's house cost and enforce the shared 32-house bank supply. *Manage properties* shows supply, development levels and costs and exposes an availability-aware build action. Built houses immediately affect Stage 9 rent. Domain and UI regression tests cover the rules and interactions. **Scope notes:** no Stage 10 acceptance criteria were intentionally omitted; hotels (#26), selling buildings (#27) and board indicators (#29) remain separate later stages. Local test/build commands could not be run in the available environment; GitHub Actions passed `npm test` and `npm run build` on PR #64.
 11. [x] **Hotels and building shortages.** Upgrade a street with four houses to a hotel only when the complete colour group is owned, unmortgaged and evenly developed (every other street has four houses or a hotel); charge the group's house cost and return four houses to the bank. Enforce the separate supply of 12 hotels and shared supply of 32 houses, and allow returned houses to be reused. The *Manage properties* panel displays both supplies, development levels and hotel costs, with invalid actions disabled. Domain and UI regression tests cover upgrade rules, costs, affordability, ownership, mortgages, phases, house returns/reuse and both supply limits. **Scope notes:** no issue #26 acceptance criteria were intentionally omitted; available supplies are derived from `GameState.buildings` rather than stored as duplicate counters.
-12. **Selling buildings.** Half price, even selling, hotel breakdown, mortgage-only-without-buildings rule, liquidation in bankruptcy.
+12. [x] **Selling buildings.** Players can sell houses and hotels to the bank for half the relevant building cost, subject to even development across the colour group. Selling a hotel returns four houses when the bank has sufficient supply; otherwise the hotel sale is rejected and eligible lower-level buildings can still be sold. A street can be mortgaged only when its entire colour group has no buildings. Building sales are available during `debt`, allowing the debtor to raise cash, mortgage eligible properties and settle obligations before bankruptcy. Bankruptcy automatically liquidates every building owned by the debtor at half cost, removes the buildings from the board (restoring bank supply), and directs proceeds to the creditor when the creditor is another player; bank bankruptcy does not create a player payout. Domain and UI regression tests cover even sales, proceeds, hotel breakdown with and without house supply, mortgage restrictions, debt-phase sales and settlement, bankruptcy to the bank and another player, preservation of other players' buildings, and creditor proceeds. **Scope notes:** no issue #27 acceptance criteria were intentionally dropped; bank building supplies continue to be derived from `GameState.buildings` rather than duplicated counters. GitHub Actions validation is recorded in the delivery PR.
 13. **Repair cards.** General repairs (Chance) and street repairs (Community Chest).
 14. **Board indicators.** Owner, buildings and mortgage status on the board; property details dialog.
 
@@ -130,7 +130,7 @@ The remaining official rules that involve several players.
 - [x] Mortgaged properties can be unmortgaged for principal plus 10% interest and transferred under bankruptcy rules, including immediate recipient interest, retained mortgage status and later unmortgaging (Stage 8, #23).
 - [x] All 22 streets use the classic rent table for undeveloped, 1–4 houses and hotel levels; complete colour groups double rent only for undeveloped streets (Stage 9, #24).
 - [x] Hotels can be built from four houses when the complete colour group is fully developed; the upgrade charges the correct house cost, returns four houses to the bank and consumes one of 12 hotels. House and hotel shortages block invalid construction, and returned houses can be reused (Stage 11, #26).
-- [ ] Houses and hotels can be built and sold legally and affect rent; repair cards use them.
+- [x] Houses and hotels can be built and sold legally and affect rent (Stages 10–12); repair-card effects remain Stage 13.
 - [ ] Declined and bank-returned properties are auctioned.
 - [ ] Players can trade properties, cash and Jail cards.
 - [ ] A game survives a page reload.

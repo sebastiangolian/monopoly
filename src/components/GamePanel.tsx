@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
-import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy } from '../game/rules'
+import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
 import type { Debt, GameState } from '../game/state'
 
 type GamePanelProps = {
@@ -24,6 +24,7 @@ type GamePanelProps = {
   onUnmortgage: (index: number) => void
   onBuildHouse: (index: number) => void
   onBuildHotel: (index: number) => void
+  onSellBuilding: (index: number) => void
   onNewGame: () => void
   onRestart: () => void
 }
@@ -48,6 +49,7 @@ export default function GamePanel({
   onUnmortgage,
   onBuildHouse,
   onBuildHotel,
+  onSellBuilding,
   onNewGame,
   onRestart,
 }: GamePanelProps) {
@@ -151,6 +153,7 @@ export default function GamePanel({
           {game.bankruptcySummary.creditorName ? (
             <>
               <p><strong>Cash transferred:</strong> ${game.bankruptcySummary.cash}</p>
+              <p><strong>Building liquidation proceeds:</strong> ${game.bankruptcySummary.buildingProceeds}</p>
               <p><strong>Properties transferred ({game.bankruptcySummary.properties.length}):</strong> {game.bankruptcySummary.properties.length ? game.bankruptcySummary.properties.join(', ') : 'None'}</p>
               {transferredMortgages.length > 0 && (
                 <p role="note">The new owner is immediately charged ${transferInterest} in 10% mortgage interest by the bank; any unpaid amount becomes a bank debt. These properties remain mortgaged, and later unmortgaging costs the mortgage value plus 10% interest.</p>
@@ -158,7 +161,10 @@ export default function GamePanel({
               <p><strong>Get Out of Jail Free cards transferred ({game.bankruptcySummary.jailFreeCards.length}):</strong> {game.bankruptcySummary.jailFreeCards.length ? game.bankruptcySummary.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</p>
             </>
           ) : (
-            <p>The debtor leaves the game; properties are released and Jail Free cards return to their decks.</p>
+            <>
+              {game.bankruptcySummary.buildingProceeds > 0 && <p><strong>Buildings liquidated:</strong> ${game.bankruptcySummary.buildingProceeds} returned to the bank.</p>}
+              <p>The debtor leaves the game; properties are released and Jail Free cards return to their decks.</p>
+            </>
           )}
         </section>
       )}
@@ -265,6 +271,7 @@ export default function GamePanel({
                 const mortgaged = game.mortgaged.includes(index)
                 const isOwnTurnBuildPhase = ['jail', 'roll', 'decision', 'endTurn'].includes(game.phase) &&
                   propertyManager.id === game.players[game.current]?.id
+                const hasDevelopment = Object.hasOwn(game.buildings, index)
                 const development = game.buildings[index] ?? 0
                 const developmentLevel = typeof development === 'number' ? development : 4
                 const groupProperties = space.type === 'property'
@@ -330,7 +337,14 @@ export default function GamePanel({
                   )),
                 )
                 const mortgagePhaseAllowed = ['roll', 'endTurn', 'debt'].includes(game.phase)
-                const canMortgage = mortgagePhaseAllowed && !propertyManager.bankrupt && !mortgaged && debtActionAllowed
+                const groupHasBuildings = space.type === 'property' && groupProperties.some(({ candidateIndex }) =>
+                  Object.hasOwn(game.buildings, candidateIndex),
+                )
+                const canMortgage = mortgagePhaseAllowed && !propertyManager.bankrupt && !mortgaged &&
+                  !groupHasBuildings && debtActionAllowed
+                const canSellBuilding = game.phase === 'debt' && space.type === 'property' &&
+                  hasDevelopment && !propertyManager.bankrupt && debtActionAllowed &&
+                  sellBuilding(game, index) !== game
                 const releaseCost = unmortgageCost(space)
                 const canUnmortgage = !propertyManager.bankrupt && mortgaged &&
                   propertyManager.cash >= releaseCost && debtActionAllowed
@@ -356,6 +370,12 @@ export default function GamePanel({
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
                           Build hotel — ${houseCost}
                         </button>
+                        {game.phase === 'debt' && hasDevelopment && (
+                          <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
+                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
+                            Sell building — ${Math.floor(houseCost / 2)}
+                          </button>
+                        )}
                       </>
                     )}
                     {mortgaged ? (

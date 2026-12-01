@@ -61,6 +61,8 @@ export type BankruptcySummary = {
   creditorName: string | null
   cash: number
   properties: readonly string[]
+  /** Cash raised by liquidating all debtor-owned houses and hotels. */
+  buildingProceeds: number
   jailFreeCards: readonly DeckName[]
 }
 
