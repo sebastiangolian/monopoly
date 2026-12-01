@@ -323,6 +323,125 @@ describe('building hotels', () => {
     expect(availableHotelSupply(upgraded)).toBe(0)
   })
 
+  it.each([
+    ['Baltic Avenue', 50],
+    ['Oriental Avenue', 50],
+    ['St. Charles Place', 100],
+    ['St. James Place', 100],
+    ['Kentucky Avenue', 150],
+    ['Atlantic Avenue', 150],
+    ['Pacific Avenue', 200],
+    ['Park Place', 200],
+  ])('charges the correct hotel upgrade cost for %s', (name, cost) => {
+    const target = idx(name)
+    const space = SPACES[target]
+    if (space.type !== 'property') throw new Error(`${name} is not a street`)
+    const group = SPACES.map((candidate, index) => ({ candidate, index }))
+      .filter(({ candidate }) => candidate.type === 'property' && candidate.group === space.group)
+      .map(({ index }) => index)
+    const owners = Object.fromEntries(group.map((index) => [index, 0]))
+    const buildings = Object.fromEntries(group.map((index) => [index, 4]))
+    const state = setup(owners, { phase: 'roll', buildings })
+    const upgraded = buildHotel(state, target)
+    expect(upgraded.buildings[target]).toBe('hotel')
+    expect(upgraded.players[0].cash).toBe(state.players[0].cash - cost)
+  })
+
+  it('accepts exact upgrade cash and rejects one dollar less without changing any state', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const owners = { [target]: 0, [neighbour]: 0 }
+    const exact = setup(owners, {
+      phase: 'roll',
+      buildings: { [target]: 4, [neighbour]: 4 },
+      players: createGame(['Ann', 'Bob']).players.map((player) =>
+        player.id === 0 ? { ...player, cash: HOUSE_COST_BY_GROUP.brown } : player,
+      ),
+    })
+    const upgraded = buildHotel(exact, target)
+    expect(upgraded.players[0].cash).toBe(0)
+    expect(upgraded.buildings[target]).toBe('hotel')
+    expect(availableHouseSupply(upgraded)).toBe(availableHouseSupply(exact) + 4)
+
+    const short = {
+      ...exact,
+      players: exact.players.map((player) => player.id === 0 ? { ...player, cash: HOUSE_COST_BY_GROUP.brown - 1 } : player),
+    }
+    expect(buildHotel(short, target)).toBe(short)
+  })
+
+  it('rejects upgrading a street that already has a hotel', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const state = setup({ [target]: 0, [neighbour]: 0 }, {
+      phase: 'roll',
+      buildings: { [target]: 'hotel', [neighbour]: 4 },
+    })
+    expect(buildHotel(state, target)).toBe(state)
+  })
+
+  it('rejects a group owned by another player and a bankrupt owner', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const otherOwner = setup({ [target]: 1, [neighbour]: 1 }, {
+      phase: 'roll',
+      buildings: { [target]: 4, [neighbour]: 4 },
+    })
+    expect(buildHotel(otherOwner, target)).toBe(otherOwner)
+
+    const bankrupt = setup({ [target]: 0, [neighbour]: 0 }, {
+      phase: 'roll',
+      buildings: { [target]: 4, [neighbour]: 4 },
+      players: createGame(['Ann', 'Bob']).players.map((player) =>
+        player.id === 0 ? { ...player, bankrupt: true } : player,
+      ),
+    })
+    expect(buildHotel(bankrupt, target)).toBe(bankrupt)
+  })
+
+  it.each(['jail', 'roll', 'decision', 'endTurn'] as const)('permits a hotel upgrade during the %s building phase', (phase) => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const state = setup({ [target]: 0, [neighbour]: 0 }, {
+      phase,
+      buildings: { [target]: 4, [neighbour]: 4 },
+    })
+    expect(buildHotel(state, target).buildings[target]).toBe('hotel')
+  })
+
+  it.each(['debt', 'gameOver'] as const)('rejects a hotel upgrade during %s without changing cash or buildings', (phase) => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const state = setup({ [target]: 0, [neighbour]: 0 }, {
+      phase,
+      buildings: { [target]: 4, [neighbour]: 4 },
+    })
+    expect(buildHotel(state, target)).toBe(state)
+  })
+
+  it('reuses four houses returned by a hotel upgrade for another fully owned group', () => {
+    const [hotelTarget, hotelNeighbour] = groupFor('Baltic Avenue')
+    const reuseGroup = groupFor('Oriental Avenue')
+    const fullHouseStreets = SPACES.map((space, index) => ({ space, index }))
+      .filter(({ space, index }) => space.type === 'property' &&
+        ![hotelTarget, hotelNeighbour, ...reuseGroup].includes(index))
+      .slice(0, 6)
+    const buildings = {
+      ...Object.fromEntries(fullHouseStreets.map(({ index }) => [index, 4 as const])),
+      [hotelTarget]: 4 as const,
+      [hotelNeighbour]: 4 as const,
+      [reuseGroup[0]]: 3 as const,
+      [reuseGroup[1]]: 3 as const,
+    }
+    const owners = Object.fromEntries([
+      hotelTarget, hotelNeighbour, ...reuseGroup,
+      ...fullHouseStreets.map(({ index }) => index),
+    ].map((index) => [index, 0]))
+    const exhausted = setup(owners, { phase: 'roll', buildings })
+    expect(availableHouseSupply(exhausted)).toBe(0)
+
+    const hotelBuilt = buildHotel(exhausted, hotelTarget)
+    expect(availableHouseSupply(hotelBuilt)).toBe(4)
+    const reused = buildHouse(hotelBuilt, reuseGroup[0])
+    expect(reused.buildings[reuseGroup[0]]).toBe(4)
+    expect(availableHouseSupply(reused)).toBe(3)
+  })
+
   it('requires enough cash for the group-specific house cost', () => {
     const [target, neighbour] = groupFor('Baltic Avenue')
     const state = setup({ [target]: 0, [neighbour]: 0 }, {
