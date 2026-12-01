@@ -1463,6 +1463,8 @@ export function validateTradeOffer(state: GameState, offer: TradeOffer): boolean
   if (
     !proposer ||
     !recipient ||
+    state.players.filter((player) => player.id === offer.proposerId).length !== 1 ||
+    state.players.filter((player) => player.id === offer.recipientId).length !== 1 ||
     proposer.bankrupt ||
     recipient.bankrupt ||
     state.phase === 'gameOver' ||
@@ -1490,13 +1492,13 @@ export function validateTradeOffer(state: GameState, offer: TradeOffer): boolean
     if (
       !Number.isSafeInteger(side.cash) ||
       side.cash < 0 ||
-      !Number.isFinite(player.cash) ||
+      !Number.isSafeInteger(player.cash) ||
       side.cash > player.cash
     ) return false
 
     const propertyIndices = side.propertyIndices
     if (
-      propertyIndices.some((index) =>
+      Array.from(propertyIndices).some((index) =>
         !Number.isSafeInteger(index) ||
         index < 0 ||
         index >= SPACES.length ||
@@ -1540,7 +1542,16 @@ export function createTradeOffer(
   recipientGives: TradeOfferSide,
 ): GameState {
   const proposer = state.players[state.current]
-  if (!proposer || state.tradeOffer !== null) return state
+  if (
+    !proposer ||
+    state.tradeOffer != null ||
+    !proposerGives ||
+    !recipientGives ||
+    !Array.isArray(proposerGives.propertyIndices) ||
+    !Array.isArray(proposerGives.jailFreeCards) ||
+    !Array.isArray(recipientGives.propertyIndices) ||
+    !Array.isArray(recipientGives.jailFreeCards)
+  ) return state
   const offer: TradeOffer = {
     proposerId: proposer.id,
     recipientId,
