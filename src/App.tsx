@@ -55,6 +55,10 @@ export default function App() {
             game={game}
             spaceName={space.name}
             onNewGame={() => setGame(null)}
+            onRestart={() => {
+              setSetup({ names: [], count: 2 })
+              setGame(null)
+            }}
             canBuy={canBuy(game)}
             canPayBail={canPayBail(game)}
             canPayDebt={canPayDebt(game)}
