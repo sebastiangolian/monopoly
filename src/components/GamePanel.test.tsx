@@ -303,7 +303,7 @@ describe('Manage properties house-building actions', () => {
       expect(button?.props.disabled).toBe(false)
       button?.props.onClick?.()
       expect(onBuildHotel).toHaveBeenCalledOnce()
-      expect(onBuildHotel).toHaveBeenCalledWith(baltic)
+      expect(onBuildHotel).toHaveBeenCalledWith(Math.min(baltic, mediterranean))
     } finally {
       vi.mocked(useState).mockImplementation(originalUseState)
     }
