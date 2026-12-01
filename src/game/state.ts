@@ -147,7 +147,7 @@ export type GameState = {
   /** The head of the payment queue: the single obligation currently blocking play. */
   debt: Debt | null
   /** Phase to resume after the current debt and every queued payment are resolved. */
-  debtResumePhase: Exclude<Phase, 'debt'> | null
+  debtResumePhase: Exclude<Phase, 'debt' | 'auction'> | null
   /**
    * Ordered tail of a multi-player payment queue. The current obligation is
    * represented by `debt`; entries here are processed in array order. Each
