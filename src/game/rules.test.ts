@@ -7,7 +7,9 @@ import {
   buy,
   buildHouse,
   availableHouseSupply,
+  availableHotelSupply,
   MAX_HOUSES,
+  MAX_HOTELS,
   mortgageProperty,
   unmortgageProperty,
   calculateRent,
@@ -209,6 +211,25 @@ describe('building houses', () => {
     const built = buildHouse(oneRemaining, target)
     expect(availableHouseSupply(built)).toBe(0)
     expect(built.buildings[target]).toBe(1)
+  })
+})
+
+describe('hotel supply', () => {
+  it('starts a new game with all twelve hotels available', () => {
+    const game = createGame(['Ann', 'Bob'])
+    expect(MAX_HOTELS).toBe(12)
+    expect(availableHotelSupply(game)).toBe(12)
+  })
+
+  it('derives available hotels from placed hotels without counting houses', () => {
+    const game = createGame(['Ann', 'Bob'])
+    const withHotels = {
+      ...game,
+      buildings: { 1: 'hotel' as const, 3: 'hotel' as const, 5: 4 as const, 7: 2 as const },
+    }
+    expect(availableHotelSupply(withHotels)).toBe(10)
+    expect(availableHotelSupply({ ...withHotels, buildings: { ...withHotels.buildings, 9: 'hotel' } })).toBe(9)
+    expect(availableHotelSupply({ ...withHotels, buildings: Object.fromEntries(Array.from({ length: 13 }, (_, i) => [i, 'hotel'])) })).toBe(0)
   })
 })
 
