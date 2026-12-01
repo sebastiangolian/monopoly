@@ -1,4 +1,4 @@
-import css from './index.css?raw'
+import css from './index.css?inline'
 import { describe, expect, it } from 'vitest'
 
 
