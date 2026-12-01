@@ -1142,10 +1142,12 @@ export function declareBankruptcy(state: GameState): GameState {
     pendingPayments: remainingPayments,
     bankAuctionQueue: creditor
       ? state.bankAuctionQueue
-      : {
-          propertyIndices: transferredProperties.filter((index) => isPurchasable(SPACES[index])).sort((a, b) => a - b),
-          resumePhase: state.debtResumePhase ?? 'endTurn',
-        },
+      : transferredProperties.some((index) => isPurchasable(SPACES[index]))
+        ? {
+            propertyIndices: transferredProperties.filter((index) => isPurchasable(SPACES[index])).sort((a, b) => a - b),
+            resumePhase: state.debtResumePhase ?? 'endTurn',
+          }
+        : null,
     // Preserve the active player's deferred action when an off-turn debtor is eliminated.
     debtContinuation: debtorId === state.current ? null : state.debtContinuation,
     phase: 'debt',
