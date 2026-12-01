@@ -60,6 +60,7 @@ export function createGame(
     current: 0,
     phase: 'roll',
     owners: {},
+    buildings: {},
     mortgaged: [],
     debt: null,
     debtResumePhase: null,
