@@ -129,6 +129,10 @@ describe('domain event history', () => {
     const offer = { cash: 10, properties: [], jailFreeCards: [] }
     const request = { cash: 10, properties: [], jailFreeCards: [] }
     game = acceptTrade(proposeTrade(game, 0, 1, offer, request), 1)
+    game = {
+      ...game,
+      players: game.players.map((player) => player.id === 0 ? { ...player, position: 6 } : player),
+    }
     game = pass(game)
     game = placeAuctionBid(game, 0, 100)
     game = dropOutOfAuction(game, 1)
@@ -170,7 +174,7 @@ describe('domain event history', () => {
       'gameStarted',
       'diceRolled', 'playerMoved', 'propertyPurchased',
       'trade', 'trade',
-      'purchaseDeclined', 'auction', 'auction', 'auction', 'auction',
+      'purchaseDeclined', 'auction', 'auction', 'auction', 'auction', 'auction',
       'diceRolled', 'playerMoved', 'rentPaid',
       'diceRolled', 'playerMoved', 'cardDrawn', 'cashCollected',
       'jail',
