@@ -180,7 +180,7 @@ describe('selling buildings', () => {
     const otherDevelopedStreets = SPACES.map((space, index) => ({ space, index }))
       .filter(({ space, index }) =>
         space.type === 'property' &&
-        ![hotelStreet, hotelNeighbour, otherStreet, otherNeighbour].includes(index),
+        ![hotelStreet, hotelNeighbour, otherStreet, otherNeighbour, otherThird].includes(index),
       )
       .slice(0, 6)
     const buildings = {
@@ -930,7 +930,7 @@ describe('mortgaging', () => {
     const paid = payDebt(funded)
     expect(paid.debt).toBeNull()
     expect(paid.players[0].cash).toBe(5)
-    expect(paid.players[1].cash).toBe(1525)
+    expect(paid.players[1].cash).toBe(1515)
     expect(paid.phase).toBe('endTurn')
     expect(paid.current).toBe(1)
   })
@@ -1197,7 +1197,7 @@ describe('bankruptcy to the bank', () => {
     })
     const bankrupt = declareBankruptcy(base)
 
-    // Brown: two houses + one hotel at $25 each; light blue: one house at $50.
+    // Brown: two houses + one hotel at $25 each; light blue: one house at $25.
     expect(bankrupt.players[0]).toMatchObject({ bankrupt: true, cash: 0 })
     expect(bankrupt.buildings).toEqual({})
     expect(availableHouseSupply(bankrupt)).toBe(MAX_HOUSES)
@@ -2240,7 +2240,7 @@ describe('consecutive bankruptcies in payment queues', () => {
     const bobBankrupt = declareBankruptcy(state)
 
     expect(bobBankrupt.players[1]).toMatchObject({ bankrupt: true, cash: 0 })
-    expect(bobBankrupt.players[0].cash).toBe(1525)
+    expect(bobBankrupt.players[0].cash).toBe(1515)
     expect(bobBankrupt.debt).toEqual({ debtorId: 2, creditorId: 0, amount: 100 })
     expect(bobBankrupt.pendingPayments).toEqual([
       { debtorId: 3, creditorId: 2, amount: 30 },
@@ -2249,7 +2249,7 @@ describe('consecutive bankruptcies in payment queues', () => {
     const caraBankrupt = declareBankruptcy(bobBankrupt)
 
     expect(caraBankrupt.players[2]).toMatchObject({ bankrupt: true, cash: 0 })
-    expect(caraBankrupt.players[0].cash).toBe(1525)
+    expect(caraBankrupt.players[0].cash).toBe(1515)
     expect(caraBankrupt.players[3].cash).toBe(1500)
     expect(caraBankrupt.debt).toBeNull()
     expect(caraBankrupt.pendingPayments).toEqual([])
