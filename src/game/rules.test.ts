@@ -2939,6 +2939,15 @@ describe('player trades', () => {
     }, 0, 1, offer, request)).toBe(false)
   })
 
+  it('validates requested assets against the recipient inventory and accepts exact cash limits', () => {
+    const state = tradeState()
+    const emptyRequest = { cash: 0, properties: [], jailFreeCards: [] }
+    expect(validateTrade(state, 0, 1, { ...offer, cash: 1500 }, emptyRequest)).toBe(true)
+    expect(validateTrade(state, 0, 1, offer, { ...request, properties: [mediterranean] })).toBe(false)
+    expect(validateTrade(state, 0, 1, offer, { ...request, jailFreeCards: ['chance'] })).toBe(false)
+    expect(validateTrade(state, 0, 1, { ...offer, cash: 100.5 }, emptyRequest)).toBe(false)
+  })
+
   it('rejects duplicate properties, duplicate cards beyond the available count and invalid cash values', () => {
     const state = tradeState()
     expect(validateTrade(state, 0, 1, { ...offer, properties: [mediterranean, mediterranean] }, request)).toBe(false)
