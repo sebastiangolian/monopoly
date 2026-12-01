@@ -530,7 +530,7 @@ function assertDice(dice: readonly [number, number]) {
 
 /** Roll and move the active player; resolves rent or opens a buy decision. */
 export function rollAndMove(state: GameState, dice: readonly [number, number]): GameState {
-  if (state.phase === 'gameOver' || state.phase !== 'roll') return state
+  if (state.tradeOffer !== null || state.phase === 'gameOver' || state.phase !== 'roll') return state
   assertDice(dice)
   const doublesCount = dice[0] === dice[1] ? state.doublesCount + 1 : 0
   const player = state.players[state.current]
