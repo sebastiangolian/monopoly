@@ -57,6 +57,7 @@ function isDeckName(value: unknown): value is DeckName {
 
 function isPlayer(value: unknown, index: number): value is Player {
   if (!isRecord(value)) return false
+  const jailPosition = SPACES.findIndex((space) => space.type === 'corner' && space.kind === 'jail')
   return value.id === index &&
     typeof value.name === 'string' &&
     value.name.trim().length > 0 &&
@@ -64,10 +65,13 @@ function isPlayer(value: unknown, index: number): value is Player {
     isInteger(value.position, 0, SPACES.length - 1) &&
     typeof value.color === 'string' &&
     typeof value.inJail === 'boolean' &&
+    (value.inJail ? value.position === jailPosition : value.jailAttempts === 0) &&
     isInteger(value.jailAttempts, 0, 3) &&
     typeof value.bankrupt === 'boolean' &&
     Array.isArray(value.jailFreeCards) &&
-    value.jailFreeCards.every(isDeckName)
+    value.jailFreeCards.every(isDeckName) &&
+    new Set(value.jailFreeCards).size === value.jailFreeCards.length &&
+    (!value.bankrupt || value.cash === 0)
 }
 
 function isDeck(value: unknown, deckName: DeckName): value is Deck {
@@ -227,13 +231,67 @@ function isGameState(value: unknown): value is GameState {
       value.owners[index] !== undefined
   })) return false
 
+  // Monopoly development is bounded by the physical bank supply.
+  const housesInUse = Object.values(value.buildings).reduce(
+    (total, development) => total + (typeof development === 'number' ? development : 0),
+    0,
+  )
+  const hotelsInUse = Object.values(value.buildings).filter((development) => development === 'hotel').length
+  if (housesInUse > 32 || hotelsInUse > 12) return false
+  for (const index of Object.keys(value.buildings).map(Number)) {
+    if (value.mortgaged.includes(index)) return false
+  }
+
   if (value.auction !== null && !isAuction(value.auction, players)) return false
   if (value.trade !== null && !isTrade(value.trade, players)) return false
   if (value.bankAuctionQueue !== null && !isBankAuctionQueue(value.bankAuctionQueue)) return false
-  if (value.phase === 'auction' !== (value.auction !== null)) return false
-  if (value.phase === 'trade' !== (value.trade !== null)) return false
-  if (value.phase === 'debt' && value.debt === null) return false
-  if (value.phase === 'gameOver' && value.winnerId === null) return false
+
+  // Phase and continuation fields must describe one coherent, resumable state.
+  if ((value.phase === 'auction') !== (value.auction !== null)) return false
+  if ((value.phase === 'trade') !== (value.trade !== null)) return false
+  if ((value.phase === 'debt') !== (value.debt !== null)) return false
+  if (value.phase === 'gameOver' !== (value.winnerId !== null)) return false
+  if (value.auction !== null && (value.trade !== null || value.debt !== null)) return false
+  if (value.bankAuctionQueue !== null && value.phase === 'auction' && value.auction === null) return false
+  if (value.debt === null) {
+    if (value.debtResumePhase !== null || value.pendingPayments.length > 0 || value.debtContinuation !== null) return false
+  } else {
+    if (value.debtResumePhase === null || value.phase !== 'debt' && value.phase !== 'trade') return false
+    if (players[value.debt.debtorId].bankrupt) return false
+    if (value.debt.creditorId !== null && players[value.debt.creditorId].bankrupt) return false
+    if (value.debtContinuation !== null && value.debtContinuation.type === 'jailBail' &&
+      (!players[value.debt.debtorId].inJail || value.debt.creditorId !== null)) return false
+  }
+  if (value.phase === 'trade' && value.trade !== null) {
+    const proposer = players[value.trade.proposerId]
+    const recipient = players[value.trade.recipientId]
+    if (proposer.bankrupt || recipient.bankrupt) return false
+    if (value.trade.offer.cash > proposer.cash || value.trade.request.cash > recipient.cash) return false
+    if (value.trade.offer.properties.some((index) => value.owners[index] !== proposer.id) ||
+      value.trade.request.properties.some((index) => value.owners[index] !== recipient.id)) return false
+    if (value.trade.offer.jailFreeCards.some((deck) => !proposer.jailFreeCards.includes(deck)) ||
+      value.trade.request.jailFreeCards.some((deck) => !recipient.jailFreeCards.includes(deck))) return false
+    if (value.trade.offer.properties.some((index) => value.trade.request.properties.includes(index))) return false
+  }
+  if (value.auction !== null) {
+    const auction = value.auction
+    if (value.owners[auction.propertyIndex] !== undefined) return false
+    if (auction.participants.some(({ playerId }) => players[playerId].bankrupt)) return false
+    if (auction.currentBidderId !== null &&
+      !auction.participants.some(({ playerId, status }) => playerId === auction.currentBidderId && status === 'active')) return false
+    if (auction.highestBidderId !== null &&
+      !auction.participants.some(({ playerId }) => playerId === auction.highestBidderId)) return false
+    if (auction.currentBidderId === null && auction.participants.some(({ status }) => status === 'active')) return false
+  }
+  if (value.bankAuctionQueue !== null) {
+    if (value.bankAuctionQueue.propertyIndices.some((index) => value.owners[index] !== undefined)) return false
+    if (value.bankAuctionQueue.propertyIndices.some((index) =>
+      value.auction !== null && value.auction.propertyIndex === index)) return false
+  }
+  if (value.phase === 'gameOver') {
+    if (players.filter((player) => !player.bankrupt).length !== 1 ||
+      players[value.winnerId as number].bankrupt) return false
+  } else if (value.winnerId !== null) return false
   if (value.bankruptcySummary !== null && !(
     isRecord(value.bankruptcySummary) &&
     typeof value.bankruptcySummary.debtorName === 'string' &&
