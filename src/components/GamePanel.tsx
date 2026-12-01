@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
-import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy } from '../game/rules'
+import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
 import type { Debt, GameState } from '../game/state'
 
 type GamePanelProps = {
@@ -24,6 +24,7 @@ type GamePanelProps = {
   onUnmortgage: (index: number) => void
   onBuildHouse: (index: number) => void
   onBuildHotel: (index: number) => void
+  onSellBuilding: (index: number) => void
   onNewGame: () => void
   onRestart: () => void
 }
@@ -48,6 +49,7 @@ export default function GamePanel({
   onUnmortgage,
   onBuildHouse,
   onBuildHotel,
+  onSellBuilding,
   onNewGame,
   onRestart,
 }: GamePanelProps) {
@@ -330,7 +332,14 @@ export default function GamePanel({
                   )),
                 )
                 const mortgagePhaseAllowed = ['roll', 'endTurn', 'debt'].includes(game.phase)
-                const canMortgage = mortgagePhaseAllowed && !propertyManager.bankrupt && !mortgaged && debtActionAllowed
+                const groupHasBuildings = space.type === 'property' && groupProperties.some(({ candidateIndex }) =>
+                  (game.buildings[candidateIndex] ?? 0) !== 0,
+                )
+                const canMortgage = mortgagePhaseAllowed && !propertyManager.bankrupt && !mortgaged &&
+                  !groupHasBuildings && debtActionAllowed
+                const canSellBuilding = game.phase === 'debt' && space.type === 'property' &&
+                  development !== 0 && !propertyManager.bankrupt && debtActionAllowed &&
+                  sellBuilding(game, index) !== game
                 const releaseCost = unmortgageCost(space)
                 const canUnmortgage = !propertyManager.bankrupt && mortgaged &&
                   propertyManager.cash >= releaseCost && debtActionAllowed
@@ -356,6 +365,12 @@ export default function GamePanel({
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
                           Build hotel — ${houseCost}
                         </button>
+                        {game.phase === 'debt' && development !== 0 && (
+                          <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
+                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
+                            Sell building — ${Math.floor(houseCost / 2)}
+                          </button>
+                        )}
                       </>
                     )}
                     {mortgaged ? (
