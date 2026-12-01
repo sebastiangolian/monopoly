@@ -38,6 +38,6 @@ describe('board token movement path', () => {
 
   it('uses the recorded movement distance even when the path crosses the board boundary more than once', () => {
     expect(getMovementPath(movement(38, 42, 0))).toHaveLength(42)
-    expect(getMovementPath(movement(38, 42, 0)).at(-1)).toBe(39)
+    expect(getMovementPath(movement(38, 42, 0)).at(-1)).toBe(0)
   })
 })
