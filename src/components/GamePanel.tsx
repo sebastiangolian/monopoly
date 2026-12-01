@@ -176,7 +176,7 @@ export default function GamePanel({
           </section>
         )
       })() : null}
-      {game.phase !== 'gameOver' && (
+      {game.phase !== 'gameOver' && !game.tradeOffer && (
         <div className="panel__restart">
           {confirmRestart ? (
             <section role="alertdialog" aria-modal="true" aria-labelledby="restart-heading" aria-describedby="restart-description">
@@ -329,7 +329,7 @@ export default function GamePanel({
           </details>
         </section>
       )}
-      {game.phase === 'debt' && game.debt && (
+      {game.phase === 'debt' && game.debt && !game.tradeOffer && (
         <section className="panel__debt" role="alert" aria-labelledby="debt-heading">
           <h2 id="debt-heading">Payment required</h2>
           <div className="panel__next-action" aria-live="polite">
@@ -468,7 +468,7 @@ export default function GamePanel({
           </details>
         )
       })()}
-      <div className="panel__actions">        {game.phase === 'jail' && (
+      {!game.tradeOffer && <div className="panel__actions">\n        {game.phase === 'jail' && (
           <>
             <button onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : 'Not enough cash'}>
               Pay ${JAIL_BAIL} bail
@@ -490,7 +490,7 @@ export default function GamePanel({
         )}
         {game.phase === 'endTurn' && <button onClick={onEndTurn}>End turn</button>}
       </div>
-      {propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
+      {!game.tradeOffer && propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
         <section className="panel__properties" aria-labelledby="manage-properties-heading">
           <h2 id="manage-properties-heading">Manage properties — {propertyManager.name}</h2>
           <p>Bank house supply: {availableHouseSupply(game)} of {MAX_HOUSES} available</p>
