@@ -3114,6 +3114,23 @@ describe('player trades', () => {
     expect(accepted.pendingPayments).toEqual([])
   })
 
+  it('rounds mortgage interest up separately for each mortgaged property received', () => {
+    const parkPlace = idx('Park Place')
+    const pacific = idx('Pacific Avenue')
+    const base = createGame(['Ann', 'Bob'])
+    const state = {
+      ...base,
+      owners: { [parkPlace]: 0, [pacific]: 0 },
+      mortgaged: [parkPlace, pacific],
+    }
+    const pending = createTradeOffer(state, 1, {
+      ...emptySide, propertyIndices: [parkPlace, pacific],
+    }, emptySide)
+    const accepted = acceptTradeOffer(pending, 1)
+    expect(accepted.players[1].cash).toBe(1464)
+    expect(accepted.debt).toBeNull()
+  })
+
   it('allows the off-turn debtor to propose a trade and preserves the interrupted turn until debt is paid', () => {
     const base = createGame(['Ann', 'Bob', 'Cara'])
     const state: GameState = {
@@ -3125,14 +3142,21 @@ describe('player trades', () => {
       owners: { [baltic]: 1 },
       players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
     }
-    const pending = createTradeOffer(state, 2, { ...emptySide, propertyIndices: [baltic] }, emptySide)
+    const pending = createTradeOffer(state, 2, { ...emptySide, propertyIndices: [baltic] }, { ...emptySide, cash: 100 })
     expect(pending.tradeOffer?.proposerId).toBe(1)
     const accepted = acceptTradeOffer(pending, 2)
     expect(accepted.owners[baltic]).toBe(2)
+    expect(accepted.players[1].cash).toBe(100)
+    expect(accepted.players[2].cash).toBe(1400)
     expect(accepted.debt).toEqual(state.debt)
     expect(accepted.current).toBe(0)
     expect(accepted.phase).toBe('debt')
     expect(accepted.debtResumePhase).toBe('roll')
+    const resumed = payDebt(accepted)
+    expect(resumed.players[1].cash).toBe(0)
+    expect(resumed.debt).toBeNull()
+    expect(resumed.current).toBe(0)
+    expect(resumed.phase).toBe('roll')
   })
 
   it('declines an offer without transferring assets or disturbing debt/turn state', () => {
