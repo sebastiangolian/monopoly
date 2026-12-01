@@ -147,6 +147,9 @@ export default function GamePanel({
             <>
               <p><strong>Cash transferred:</strong> ${game.bankruptcySummary.cash}</p>
               <p><strong>Properties transferred ({game.bankruptcySummary.properties.length}):</strong> {game.bankruptcySummary.properties.length ? game.bankruptcySummary.properties.join(', ') : 'None'}</p>
+              {transferredMortgages.length > 0 && (
+                <p role="note">The new owner immediately pays ${transferInterest} in 10% mortgage interest to the bank. These properties remain mortgaged; unmortgaging later costs the mortgage value plus another 10% interest.</p>
+              )}
               <p><strong>Get Out of Jail Free cards transferred ({game.bankruptcySummary.jailFreeCards.length}):</strong> {game.bankruptcySummary.jailFreeCards.length ? game.bankruptcySummary.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</p>
             </>
           ) : (
