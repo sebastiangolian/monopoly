@@ -1,6 +1,6 @@
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
-import { PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
+import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
 import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player } from './state'
 
@@ -8,6 +8,7 @@ export const STARTING_CASH = 1500
 export const GO_SALARY = 200
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 4
+export const MAX_HOUSES = 32
 export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835'] as const
 /** Board index of the Jail / Just Visiting corner. */
 export const JAIL_POSITION = SPACES.findIndex((s) => s.type === 'corner' && s.kind === 'jail')
@@ -160,6 +161,79 @@ export function mortgageProperty(state: GameState, index: number): GameState {
     players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValue(space) }),
     mortgaged: [...state.mortgaged, index],
     message: `${owner.name} mortgaged ${space.name} and received ${mortgageValue(space)}.`,
+  }
+}
+
+/**
+ * Build one house on an owned street in a complete, unmortgaged colour group.
+ * Building is allowed only during the active player's turn, never while debt
+ * resolution or a game-over state is blocking normal play.
+ */
+/** Number of houses currently available in the bank. Hotels do not consume house tokens. */
+export function availableHouseSupply(state: GameState): number {
+  const housesInUse = Object.values(state.buildings).reduce(
+    (total, development) => total + (typeof development === 'number' ? development : 0),
+    0,
+  )
+  return Math.max(0, MAX_HOUSES - housesInUse)
+}
+
+export function buildHouse(state: GameState, index: number): GameState {
+  if (
+    !['jail', 'roll', 'decision', 'endTurn'].includes(state.phase) ||
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= SPACES.length
+  ) return state
+
+  const space = SPACES[index]
+  if (space.type !== 'property') return state
+
+  const ownerId = state.owners[index]
+  const player = state.players[state.current]
+  if (
+    ownerId === undefined ||
+    !player ||
+    player.bankrupt ||
+    ownerId !== player.id
+  ) return state
+
+  const group = SPACES
+    .map((candidate, spaceIndex) => ({ space: candidate, index: spaceIndex }))
+    .filter((entry) => entry.space.type === 'property' && entry.space.group === space.group)
+  if (
+    group.length === 0 ||
+    group.some(({ index: groupIndex }) =>
+      state.owners[groupIndex] !== player.id || state.mortgaged.includes(groupIndex),
+    )
+  ) return state
+
+  const currentDevelopment = state.buildings[index] ?? 0
+  if (typeof currentDevelopment !== 'number' || !Number.isInteger(currentDevelopment) ||
+    currentDevelopment < 0 || currentDevelopment >= 4) return state
+  const currentLevel = currentDevelopment
+
+  const groupLevels = group.map(({ index: groupIndex }) => {
+    const level = state.buildings[groupIndex] ?? 0
+    return typeof level === 'number' ? level : 4
+  })
+  if (groupLevels.some((level) => !Number.isInteger(level) || level < 0 || level > 4)) return state
+
+  const nextGroupLevels = groupLevels.map((level, groupIndex) =>
+    group[groupIndex].index === index ? currentLevel + 1 : level,
+  )
+  if (Math.max(...nextGroupLevels) - Math.min(...nextGroupLevels) > 1) return state
+
+  if (availableHouseSupply(state) < 1) return state
+
+  const cost = HOUSE_COST_BY_GROUP[space.group]
+  if (!Number.isFinite(player.cash) || player.cash < cost) return state
+
+  return {
+    ...state,
+    players: updatePlayer(state, player.id, { cash: player.cash - cost }),
+    buildings: { ...state.buildings, [index]: currentLevel + 1 as 1 | 2 | 3 | 4 },
+    message: `${player.name} built a house on ${space.name} for ${cost}.`,
   }
 }
 

@@ -5,6 +5,9 @@ import {
   JAIL_BAIL,
   JAIL_POSITION,
   buy,
+  buildHouse,
+  availableHouseSupply,
+  MAX_HOUSES,
   mortgageProperty,
   unmortgageProperty,
   calculateRent,
@@ -81,6 +84,133 @@ function setup(owners: Record<number, number> = {}, patch: Partial<GameState> = 
     ...patch,
   }
 }
+
+describe('building houses', () => {
+  const groupFor = (name: string) => {
+    const space = SPACES[idx(name)]
+    if (space.type !== 'property') throw new Error(`${name} is not a street`)
+    return SPACES.map((candidate, index) => ({ candidate, index }))
+      .filter(({ candidate }) => candidate.type === 'property' && candidate.group === space.group)
+      .map(({ index }) => index)
+  }
+
+  it('requires ownership of the complete colour group', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const incomplete = setup({ [target]: 0 }, { phase: 'roll' })
+    expect(buildHouse(incomplete, target)).toBe(incomplete)
+
+    const complete = setup({ [target]: 0, [neighbour]: 0 }, { phase: 'roll' })
+    expect(buildHouse(complete, target).buildings[target]).toBe(1)
+  })
+
+  it('rejects building when any property in the colour group is mortgaged', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const state = setup(
+      { [target]: 0, [neighbour]: 0 },
+      { phase: 'roll', mortgaged: [neighbour] },
+    )
+    expect(buildHouse(state, target)).toBe(state)
+  })
+
+  it.each(['debt', 'gameOver'] as const)('rejects building during the %s phase', (phase) => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const state = setup({ [target]: 0, [neighbour]: 0 }, { phase })
+    expect(buildHouse(state, target)).toBe(state)
+  })
+
+  it('enforces even building after the attempted purchase', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const uneven = setup(
+      { [target]: 0, [neighbour]: 0 },
+      { phase: 'roll', buildings: { [target]: 1 } },
+    )
+    expect(buildHouse(uneven, target)).toBe(uneven)
+
+    const even = setup(
+      { [target]: 0, [neighbour]: 0 },
+      { phase: 'roll', buildings: { [target]: 1, [neighbour]: 1 } },
+    )
+    expect(buildHouse(even, target).buildings[target]).toBe(2)
+  })
+
+  it('does not allow a fifth house on a street', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const state = setup(
+      { [target]: 0, [neighbour]: 0 },
+      { phase: 'roll', buildings: { [target]: 4, [neighbour]: 4 } },
+    )
+    expect(buildHouse(state, target)).toBe(state)
+  })
+
+  it.each([
+    ['Mediterranean Avenue', 50],
+    ['Baltic Avenue', 50],
+    ['Oriental Avenue', 50],
+    ['Vermont Avenue', 50],
+    ['St. Charles Place', 100],
+    ['St. James Place', 100],
+    ['States Avenue', 100],
+    ['Kentucky Avenue', 150],
+    ['Atlantic Avenue', 150],
+    ['Ventnor Avenue', 150],
+    ['Pacific Avenue', 200],
+    ['North Carolina Avenue', 200],
+    ['Park Place', 200],
+    ['Boardwalk', 200],
+  ])('charges the correct group house cost for %s', (name, cost) => {
+    const target = idx(name)
+    const group = groupFor(name)
+    const owners = Object.fromEntries(group.map((index) => [index, 0]))
+    const state = setup(owners, { phase: 'roll' })
+    const next = buildHouse(state, target)
+    expect(next.buildings[target]).toBe(1)
+    expect(next.players[0].cash).toBe(state.players[0].cash - cost)
+  })
+
+  it('accepts exact available cash and rejects insufficient cash without changing state', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const owners = { [target]: 0, [neighbour]: 0 }
+    const exact = setup(owners, {
+      phase: 'roll',
+      players: createGame(['Ann', 'Bob']).players.map((player) =>
+        player.id === 0 ? { ...player, cash: HOUSE_COST_BY_GROUP.brown } : player,
+      ),
+    })
+    const built = buildHouse(exact, target)
+    expect(built.players[0].cash).toBe(0)
+    expect(built.buildings[target]).toBe(1)
+
+    const short = setup(owners, {
+      phase: 'roll',
+      players: createGame(['Ann', 'Bob']).players.map((player) =>
+        player.id === 0 ? { ...player, cash: HOUSE_COST_BY_GROUP.brown - 1 } : player,
+      ),
+    })
+    expect(buildHouse(short, target)).toBe(short)
+  })
+
+  it('tracks the 32-house bank supply and blocks construction when exhausted', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const otherStreets = SPACES.map((space, index) => ({ space, index }))
+      .filter(({ space }) => space.type === 'property' && space.name !== 'Baltic Avenue' && space.name !== 'Mediterranean Avenue')
+      .slice(0, 8)
+    const fullBankBuildings = Object.fromEntries(otherStreets.map(({ index }) => [index, 4])) as GameState['buildings']
+    const owners = { [target]: 0, [neighbour]: 0 }
+    const exhausted = setup(owners, { phase: 'roll', buildings: fullBankBuildings })
+    expect(MAX_HOUSES).toBe(32)
+    expect(availableHouseSupply(exhausted)).toBe(0)
+    expect(buildHouse(exhausted, target)).toBe(exhausted)
+
+    const oneRemaining = setup(owners, {
+      phase: 'roll',
+      buildings: { ...fullBankBuildings, [otherStreets[0].index]: 3 },
+    })
+    expect(availableHouseSupply(oneRemaining)).toBe(1)
+    const built = buildHouse(oneRemaining, target)
+    expect(availableHouseSupply(built)).toBe(0)
+    expect(built.buildings[target]).toBe(1)
+  })
+})
 
 describe('unmortgaging', () => {
   it('charges the full unmortgage cost and removes the mortgage', () => {
@@ -229,6 +359,21 @@ describe('rent calculation', () => {
     ['red', 150], ['yellow', 150], ['green', 200], ['darkBlue', 200],
   ] as const)('uses the classic house cost for the %s group', (group, cost) => {
     expect(HOUSE_COST_BY_GROUP[group]).toBe(cost)
+  })
+
+  it('applies the new house rent immediately while preserving undeveloped, railroad and utility rent rules', () => {
+    const baltic = idx('Baltic Avenue')
+    const mediterranean = idx('Mediterranean Avenue')
+    const reading = idx('Reading Railroad')
+    const electric = idx('Electric Company')
+    const owners = { [baltic]: 0, [mediterranean]: 0, [reading]: 0, [electric]: 0 }
+    const before = setup(owners, { phase: 'roll' })
+    const after = buildHouse(before, baltic)
+
+    expect(calculateRent(baltic, after.owners, 7, after.mortgaged, after.buildings)).toBe(PROPERTY_RENT['Baltic Avenue'][1])
+    expect(calculateRent(mediterranean, after.owners, 7, after.mortgaged, after.buildings)).toBe(PROPERTY_RENT['Mediterranean Avenue'][0] * 2)
+    expect(calculateRent(reading, after.owners, 7, after.mortgaged, after.buildings)).toBe(25)
+    expect(calculateRent(electric, after.owners, 7, after.mortgaged, after.buildings)).toBe(28)
   })
 
   it('does not double developed-property rent when the owner holds the complete colour group', () => {

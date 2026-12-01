@@ -51,6 +51,7 @@ function renderPanel(game: GameState, canPayDebt: boolean) {
       onEndTurn={vi.fn()}
       onMortgage={vi.fn()}
       onUnmortgage={vi.fn()}
+      onBuildHouse={vi.fn()}
       onNewGame={vi.fn()}
       onRestart={vi.fn()}
     />,
@@ -89,6 +90,142 @@ describe('Manage properties panel', () => {
     expect(propertiesPanel).toContain('Baltic Avenue')
     expect(propertiesPanel).not.toContain('Oriental Avenue')
     expect(propertiesPanel).toContain('Mortgage</button>')
+  })
+})
+
+
+describe('Manage properties house-building actions', () => {
+  const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+  const mediterranean = SPACES.findIndex((space) => space.name === 'Mediterranean Avenue')
+
+  function ownedBrownGroup() {
+    const base = createGame(['Ann', 'Bob'])
+    return {
+      ...base,
+      owners: { [baltic]: 0, [mediterranean]: 0 },
+    } satisfies GameState
+  }
+
+  it('shows bank supply, current development and the next house cost', () => {
+    const base = ownedBrownGroup()
+    const game: GameState = {
+      ...base,
+      buildings: { [Math.min(baltic, mediterranean)]: 1 },
+    }
+
+    const markup = renderPanel(game, false)
+
+    expect(markup).toContain('Bank house supply: 31 of 32 available')
+    expect(markup).toContain('Development: 1 of 4 houses')
+    expect(markup).toContain('Development: 0 of 4 houses')
+    expect(markup).toContain('House cost: $50')
+    expect(markup).toContain('Build house — $50')
+  })
+
+  it('enables building for a complete unmortgaged group on the active player turn', () => {
+    const markup = renderPanel(ownedBrownGroup(), false)
+    const button = markup.match(/<button[^>]*>Build house — \$50<\/button>/)?.[0]
+
+    expect(button).toBeDefined()
+    expect(button).not.toContain('disabled')
+  })
+
+  it('disables building when the group is incomplete or contains a mortgage', () => {
+    const base = ownedBrownGroup()
+    const incomplete = renderPanel({
+      ...base,
+      owners: { [baltic]: 0 },
+    }, false)
+    const mortgaged = renderPanel({
+      ...base,
+      mortgaged: [mediterranean],
+    }, false)
+
+    expect(incomplete.match(/<button[^>]*>Build house — \$50<\/button>/)?.[0]).toContain('disabled')
+    expect(mortgaged.match(/<button[^>]*>Build house — \$50<\/button>/)?.[0]).toContain('disabled')
+  })
+
+  it('disables building when cash, even-building or bank supply rules prevent it', () => {
+    const base = ownedBrownGroup()
+    const noCash = renderPanel({
+      ...base,
+      players: base.players.map((player, index) => index === 0 ? { ...player, cash: 0 } : player),
+    }, false)
+    const uneven = renderPanel({
+      ...base,
+      buildings: { [Math.min(baltic, mediterranean)]: 1 },
+    }, false)
+    const noSupply = renderPanel({
+      ...base,
+      buildings: Object.fromEntries(
+        SPACES.map((space, index) => ({ space, index }))
+          .filter(({ space, index }) => space.type === 'property' && index !== baltic && index !== mediterranean)
+          .slice(0, 8)
+          .map(({ index }) => [index, 4]),
+      ),
+    }, false)
+
+    expect(noCash).toContain('Not enough cash to build a house')
+    expect(uneven).toContain('Build evenly across the colour group')
+    expect(noSupply).toContain('The bank has no houses available')
+    expect(noSupply).toContain('Bank house supply: 0 of 32 available')
+  })
+
+  it('disables building during another player\'s debt phase', () => {
+    const base = ownedBrownGroup()
+    const game: GameState = {
+      ...base,
+      phase: 'debt',
+      current: 1,
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
+    }
+    const markup = renderPanel(game, false)
+    const button = markup.match(/<button[^>]*>Build house — \$50<\/button>/)?.[0]
+
+    expect(button).toContain('disabled')
+  })
+
+  it('calls the build action with the selected property index', () => {
+    const game = ownedBrownGroup()
+    const onBuildHouse = vi.fn()
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as typeof useState)
+    try {
+      const tree = GamePanel({
+        game,
+        spaceName: 'GO',
+        canBuy: false,
+        canPayBail: false,
+        canPayDebt: false,
+        canUseJailCard: false,
+        onRoll: vi.fn(),
+        onPayBail: vi.fn(),
+        onPayDebt: vi.fn(),
+        onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(),
+        onRollForDoubles: vi.fn(),
+        onBuy: vi.fn(),
+        onPass: vi.fn(),
+        onEndTurn: vi.fn(),
+        onMortgage: vi.fn(),
+        onUnmortgage: vi.fn(),
+        onBuildHouse,
+        onNewGame: vi.fn(),
+        onRestart: vi.fn(),
+      })
+      const button = findElement(tree, (element) =>
+        element.type === 'button' &&
+        React.Children.toArray(element.props.children).join('').trim() === 'Build house — $50',
+      )
+
+      expect(button).toBeDefined()
+      expect(button?.props.disabled).toBe(false)
+      button?.props.onClick?.()
+      expect(onBuildHouse).toHaveBeenCalledOnce()
+      expect(onBuildHouse).toHaveBeenCalledWith(Math.min(baltic, mediterranean))
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
   })
 })
 
@@ -131,6 +268,7 @@ describe('Manage properties mortgage actions', () => {
         onEndTurn: vi.fn(),
         onMortgage,
         onUnmortgage: vi.fn(),
+        onBuildHouse: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -152,8 +290,8 @@ describe('Manage properties mortgage actions', () => {
     const index = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
     const game: GameState = { ...base, phase: 'decision', owners: { [index]: 0 } }
     const markup = renderPanel(game, false)
-    expect(markup).not.toContain('Manage properties')
-    expect(markup).not.toContain('Mortgage</button>')
+    expect(markup).toContain('Manage properties — Ann')
+    expect(markup).toMatch(/<button type="button" disabled=""[^>]*>Mortgage<\/button>/)
   })
 
   it('shows an empty state when the active player owns no purchasable spaces', () => {
@@ -247,6 +385,7 @@ describe('GamePanel payment queue', () => {
         onEndTurn: vi.fn(),
         onMortgage: vi.fn(),
         onUnmortgage: vi.fn(),
+        onBuildHouse: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -311,6 +450,7 @@ describe('GamePanel payment queue', () => {
         onBuy: vi.fn(),
         onMortgage: vi.fn(),
         onUnmortgage: vi.fn(),
+        onBuildHouse: vi.fn(),
         onPass: vi.fn(),
         onEndTurn: vi.fn(),
         onNewGame: vi.fn(),
@@ -448,6 +588,7 @@ describe('GamePanel payment queue', () => {
         onEndTurn={vi.fn()}
         onMortgage={vi.fn()}
         onUnmortgage={vi.fn()}
+        onBuildHouse={vi.fn()}
         onNewGame={onNewGame}
         onRestart={vi.fn()}
       />,
@@ -576,6 +717,7 @@ describe('Manage properties unmortgage actions', () => {
         onEndTurn: vi.fn(),
         onMortgage: vi.fn(),
         onUnmortgage,
+        onBuildHouse: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
