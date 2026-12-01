@@ -2892,3 +2892,68 @@ describe('sequential bank property auctions', () => {
     expect(state.current).toBe(0)
   })
 })
+
+
+describe('mortgaged properties in bank auctions', () => {
+  const mortgagedAuctionState = (cash: number, bid: number): GameState => {
+    const game = createGame(['Ann', 'Bob'])
+    const first = idx('Baltic Avenue')
+    const second = idx('Mediterranean Avenue')
+    return {
+      ...game,
+      phase: 'auction',
+      players: game.players.map((player) => player.id === 0 ? { ...player, cash } : player),
+      auction: {
+        propertyIndex: first,
+        participants: [
+          { playerId: 0, status: 'active' },
+          { playerId: 1, status: 'active' },
+        ],
+        turnOrder: [0, 1],
+        currentBidderId: 1,
+        currentBid: bid,
+        highestBidderId: 0,
+      },
+      bankAuctionQueue: { propertyIndices: [second], resumePhase: 'roll' },
+      mortgaged: [first],
+    }
+  }
+
+  it('charges rounded mortgage interest immediately and keeps the mortgage on the awarded property', () => {
+    const state = mortgagedAuctionState(100, 50)
+    const result = dropOutOfAuction(state, 1)
+
+    expect(result.phase).toBe('auction')
+    expect(result.owners[idx('Baltic Avenue')]).toBe(0)
+    expect(result.mortgaged).toContain(idx('Baltic Avenue'))
+    expect(result.players[0].cash).toBe(45)
+    expect(result.debt).toBeNull()
+    expect(result.auction?.propertyIndex).toBe(idx('Mediterranean Avenue'))
+  })
+
+  it('pauses the next bank auction when the winner cannot pay mortgage interest', () => {
+    const state = mortgagedAuctionState(51, 50)
+    const result = dropOutOfAuction(state, 1)
+
+    expect(result.phase).toBe('debt')
+    expect(result.debt).toEqual({ debtorId: 0, creditorId: null, amount: 2 })
+    expect(result.owners[idx('Baltic Avenue')]).toBe(0)
+    expect(result.mortgaged).toContain(idx('Baltic Avenue'))
+    expect(result.auction).toBeNull()
+    expect(result.bankAuctionQueue).toEqual({
+      propertyIndices: [idx('Mediterranean Avenue')],
+      resumePhase: 'roll',
+    })
+
+    const funded: GameState = {
+      ...result,
+      players: result.players.map((player) => player.id === 0 ? { ...player, cash: player.cash + 2 } : player),
+    }
+    const paid = payDebt(funded)
+
+    expect(paid.phase).toBe('auction')
+    expect(paid.debt).toBeNull()
+    expect(paid.auction?.propertyIndex).toBe(idx('Mediterranean Avenue'))
+    expect(paid.bankAuctionQueue).toEqual({ propertyIndices: [], resumePhase: 'roll' })
+  })
+})
