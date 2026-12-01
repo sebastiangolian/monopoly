@@ -82,7 +82,7 @@ export type AuctionState = {
   highestBidderId: number | null
 }
 
-/** `debt` and `auction` block normal play until their respective flows resolve. */
+/** Debt, auctions and pending trades block normal play until their flows resolve. */
 export type Phase = 'debt' | 'auction' | 'trade' | 'jail' | 'roll' | 'decision' | 'endTurn' | 'gameOver'
 
 export type TradeAssets = {
