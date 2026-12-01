@@ -1011,7 +1011,7 @@ describe('GamePanel property auction', () => {
     expect(markup).toContain('Current offer</dt><dd>$75')
     expect(markup).toContain('Leading bidder</dt><dd>Bob')
     expect(markup).toContain('Next to act</dt><dd>Ann')
-    expect(markup).toContain('Available cash</dt><dd>1500')
+    expect(markup).toContain('Available cash</dt><dd>$1,500')
     expect(markup).toContain('Withdrawn')
     expect(markup).toContain('Pass the device to Ann')
   })
@@ -1020,7 +1020,7 @@ describe('GamePanel property auction', () => {
     const markup = renderPanel(auctionGame(0, 100), false)
 
     expect(markup).toContain('for="auction-bid"')
-    expect(markup).toContain('inputmode="numeric"')
+    expect(markup).toContain('inputMode="numeric"')
     expect(markup).toContain('min="101"')
     expect(markup).toContain('max="1500"')
     expect(markup).toContain('disabled="">Raise offer</button>')
