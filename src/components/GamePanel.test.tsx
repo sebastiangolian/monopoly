@@ -934,7 +934,10 @@ describe('Debt building sale controls', () => {
       players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
     }
     const markup = renderPanel(game, false)
-    const saleButton = markup.match(/<button[^>]*>Sell building — \\$25<\\/button>/)?.[0]
+    const saleLabelIndex = markup.indexOf('Sell building — $25')
+    const saleButtonStart = markup.lastIndexOf('<button', saleLabelIndex)
+    const saleButtonEnd = markup.indexOf('</button>', saleLabelIndex) + '</button>'.length
+    const saleButton = markup.slice(saleButtonStart, saleButtonEnd)
     expect(saleButton).toBeDefined()
     expect(saleButton).not.toContain("disabled")
     expect(markup).toContain('Mortgage</button>')
