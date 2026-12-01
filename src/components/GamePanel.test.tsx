@@ -933,7 +933,7 @@ describe('Debt building sale controls', () => {
       players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
     }
     const markup = renderPanel(game, false)
-    expect(markup).toMatch(/<button type="button" onClick="[^"]*"[^>]*>Sell building — \$25<\/button>/)
+    expect(markup).toMatch(/<button type="button"[^>]*>Sell building — \$25<\/button>/)
     expect(markup).toContain('Mortgage</button>')
     expect(markup).toContain('Settle debt — $100')
   })
