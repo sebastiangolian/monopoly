@@ -1128,13 +1128,9 @@ export function declareBankruptcy(state: GameState): GameState {
   )
   const bankruptingActivePlayer = debtorId === state.players[state.current]?.id
   const nextCurrent = bankruptingActivePlayer
-    ? players.findIndex((player, index) =>
-        index !== state.current && !player.bankrupt,
-      ) >= 0
-      ? players.findIndex((player, index) =>
-          index !== state.current && !player.bankrupt,
-        )
-      : state.current
+    ? Array.from({ length: players.length }, (_, offset) =>
+        (state.current + offset + 1) % players.length,
+      ).find((index) => !players[index].bankrupt) ?? state.current
     : state.current
   const resumePhase = bankruptingActivePlayer
     ? 'roll' as const
