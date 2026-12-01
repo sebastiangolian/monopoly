@@ -40,7 +40,6 @@ export const CARDS: Readonly<Record<DeckName, readonly Card[]>> = {
     { text: 'Make general repairs on all your property: Pay $25 per house and $100 per hotel.', effect: { type: 'repair', houseCost: 25, hotelCost: 100 } },
   ],
   communityChest: [
-    { text: 'You are assessed for street repairs: Pay $40 per house and $115 per hotel.', effect: { type: 'repair', houseCost: 40, hotelCost: 115 } },
     { text: 'Advance to GO. Collect $200.', effect: { type: 'moveTo', space: 'GO' } },
     { text: 'Bank error in your favour. Collect $200.', effect: { type: 'collect', amount: 200 } },
     { text: "Doctor's fee. Pay $50.", effect: { type: 'pay', amount: 50 } },
@@ -56,6 +55,7 @@ export const CARDS: Readonly<Record<DeckName, readonly Card[]>> = {
     { text: 'Receive $25 consultancy fee.', effect: { type: 'collect', amount: 25 } },
     { text: 'You have won second prize in a beauty contest. Collect $10.', effect: { type: 'collect', amount: 10 } },
     { text: 'You inherit $100.', effect: { type: 'collect', amount: 100 } },
+    { text: 'You are assessed for street repairs: Pay $40 per house and $115 per hotel.', effect: { type: 'repair', houseCost: 40, hotelCost: 115 } },
   ],
 }
 
