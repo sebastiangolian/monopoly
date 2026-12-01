@@ -1268,3 +1268,36 @@ describe('player trade panel', () => {
     expect(markup).toContain('Settle debt — $100')
   })
 })
+
+
+describe('player trade handover safeguards', () => {
+  it('keeps the review screen focused on the named recipient and hides turn controls', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const property = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const game: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 2, amount: 75 },
+      owners: { [property]: 0 },
+      tradeOffer: {
+        proposerId: 0,
+        recipientId: 2,
+        proposerGives: { cash: 25, propertyIndices: [property], jailFreeCards: [] },
+        recipientGives: { cash: 0, propertyIndices: [], jailFreeCards: [] },
+        status: 'pending',
+      },
+    }
+
+    const markup = renderPanel(game, true)
+    expect(markup).toContain('Pass the device to Cara')
+    expect(markup).toContain('Ann gives')
+    expect(markup).toContain('Cara gives')
+    expect(markup).toContain('Cash: $25')
+    expect(markup).toContain('Accept trade')
+    expect(markup).toContain('Decline trade')
+    expect(markup).not.toContain('Propose a trade')
+    expect(markup).not.toContain('Roll</button>')
+    expect(markup).not.toContain('Settle debt')
+    expect(markup).not.toContain('Restart</button>')
+  })
+})
