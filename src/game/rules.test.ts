@@ -2446,6 +2446,41 @@ describe('game-over action lock', () => {
 
 describe('property repair cards', () => {
   it.each([
+    ['chance', [3, 4], 25, 100, 50, { houses: 2 }],
+    ['chance', [3, 4], 25, 100, 100, { hotel: true }],
+    ['communityChest', [1, 1], 40, 115, 80, { houses: 2 }],
+    ['communityChest', [1, 1], 40, 115, 115, { hotel: true }],
+  ] as const)(
+    'handles house-only and hotel-only developments for %s',
+    (deckName, dice, houseCost, hotelCost, expected, development) => {
+      const house = idx('Mediterranean Avenue')
+      const hotel = idx('Oriental Avenue')
+      const buildings = 'houses' in development
+        ? { [house]: development.houses }
+        : { [hotel]: 'hotel' as const }
+      const state = setup(
+        { [house]: 0, [hotel]: 0 },
+        {
+          players: createGame(['Ann', 'Bob']).players.map((player) =>
+            player.id === 0 ? { ...player, cash: 500 } : player,
+          ),
+          buildings,
+          decks: {
+            chance: { draw: deckName === 'chance' ? [15] : [], discard: [] },
+            communityChest: { draw: deckName === 'communityChest' ? [15] : [], discard: [] },
+          },
+        },
+      )
+      const next = rollAndMove(state, dice)
+
+      expect(next.players[0].cash).toBe(500 - expected)
+      expect(next.debt).toBeNull()
+      expect(houseCost * ('houses' in development ? development.houses : 0) +
+        hotelCost * ('hotel' in development ? 1 : 0)).toBe(expected)
+    },
+  )
+
+  it.each([
     ['chance', 7, [3, 4], 25, 100, 150],
     ['communityChest', 2, [1, 1], 40, 115, 195],
   ] as const)(
