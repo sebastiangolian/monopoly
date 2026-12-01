@@ -40,6 +40,24 @@ function isPurchasable(space: BoardSpace): space is PurchasableSpace {
   return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
 }
 
+export function handleDialogKeyDown(
+  event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'preventDefault'>,
+  dialog: Pick<HTMLElement, 'querySelectorAll' | 'focus'>,
+  activeElement: Element | null,
+  onClose: () => void,
+): void {
+  if (event.key === 'Escape') { event.preventDefault(); onClose(); return }
+  if (event.key !== 'Tab') return
+  const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+  ))
+  if (focusable.length === 0) { event.preventDefault(); dialog.focus(); return }
+  const first = focusable[0]
+  const last = focusable[focusable.length - 1]
+  if (event.shiftKey && (activeElement === first || activeElement === dialog)) { event.preventDefault(); last.focus() }
+  else if (!event.shiftKey && activeElement === last) { event.preventDefault(); first.focus() }
+}
+
 function RentTable({ space }: { space: PurchasableSpace }) {
   if (space.type === 'property') {
     const rents = PROPERTY_RENT[space.name]
@@ -146,31 +164,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
     dialog?.focus()
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        setDialogOpen(false)
-        return
-      }
-      if (event.key !== 'Tab' || !dialog) return
-
-      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      ))
-      if (focusable.length === 0) {
-        event.preventDefault()
-        dialog.focus()
-        return
-      }
-
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
+      if (dialog) handleDialogKeyDown(event, dialog, document.activeElement, () => setDialogOpen(false))
     }
 
     document.addEventListener('keydown', handleKeyDown)
