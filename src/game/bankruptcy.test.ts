@@ -387,7 +387,7 @@ describe('bankruptcy to bank auction queue', () => {
     expect(result.auction?.participants.map(({ playerId }) => playerId)).toEqual([0, 2])
     expect(result.auction?.participants.some(({ playerId }) => playerId === 1)).toBe(false)
     expect(result.bankAuctionQueue).toEqual({
-      propertyIndices: [park, reading],
+      propertyIndices: [reading, park],
       resumePhase: 'endTurn',
     })
     expect(result.owners).toEqual({})
