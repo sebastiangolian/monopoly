@@ -458,7 +458,7 @@ export default function GamePanel({
                     {(recipient?.jailFreeCards ?? []).map((deck, index) => (
                       <label className="panel__trade-check" key={index}>
                         <input type="checkbox" checked={tradeRequestCards.filter((card) => card === deck).length > (recipient?.jailFreeCards.slice(0, index + 1).filter((card) => card === deck).length ?? 0) - 1}
-                          onChange={(event) => setTradeRequestCards((current) => event.target.checked ? [...current, deck] : current.filter((card, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck))} />
+                          onChange={(event) => setTradeRequestCards((current) => event.target.checked ? [...current, deck] : current.filter((card, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck)))} />
                         {deck === 'chance' ? 'Chance' : 'Community Chest'}
                       </label>
                     ))}
@@ -469,8 +469,8 @@ export default function GamePanel({
                 {tradeValidation && <p className="panel__trade-error" role="alert">{tradeValidation}</p>}
                 <div className="panel__trade-summary" aria-live="polite">
                   <strong>Offer summary</strong>
-                  <p>{proposer?.name ?? 'You'} gives ${Number.isSafeInteger(offerCash) && offerCash >= 0 ? offerCash.toLocaleString() : '—'}, {tradeOfferProperties.length} properties and {tradeOfferCards.length} Jail Free cards.</p>
-                  <p>{recipient?.name ?? 'Recipient'} gives ${Number.isSafeInteger(requestCash) && requestCash >= 0 ? requestCash.toLocaleString() : '—'}, {tradeRequestProperties.length} properties and {tradeRequestCards.length} Jail Free cards.</p>
+                  <p>{proposer?.name ?? 'You'} gives ${Number.isSafeInteger(offerCash) && offerCash >= 0 ? offerCash.toLocaleString() : '—'}, {tradeOfferProperties.map((index) => SPACES[index].name).join(', ') || 'no properties'} and {tradeOfferCards.length} Jail Free cards.</p>
+                  <p>{recipient?.name ?? 'Recipient'} gives ${Number.isSafeInteger(requestCash) && requestCash >= 0 ? requestCash.toLocaleString() : '—'}, {tradeRequestProperties.map((index) => SPACES[index].name).join(', ') || 'no properties'} and {tradeRequestCards.length} Jail Free cards.</p>
                 </div>
                 <button type="submit" disabled={!recipient || !assetsSelected || !cashValid || invalidProperties.length > 0}>
                   Review and send offer
