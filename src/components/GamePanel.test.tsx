@@ -588,6 +588,7 @@ describe('GamePanel payment queue', () => {
         onEndTurn={vi.fn()}
         onMortgage={vi.fn()}
         onUnmortgage={vi.fn()}
+        onBuildHouse={vi.fn()}
         onNewGame={onNewGame}
         onRestart={vi.fn()}
       />,
