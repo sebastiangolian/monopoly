@@ -744,3 +744,41 @@ body {
     width: 100%;
   }
 }
+
+/* Player trading: compact offer builder and private hot-seat handover. */
+.panel__trade {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 2px solid #60a5fa;
+  border-radius: 10px;
+  background: #fff;
+  color: #171717;
+}
+.panel__trade h2, .panel__trade h3, .panel__trade p { margin: 0; }
+.panel__trade form { display: grid; gap: .6rem; }
+.panel__trade select, .panel__trade input[type='number'] {
+  width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem;
+  border: 1px solid #6b7280; border-radius: 6px; font: inherit;
+}
+.panel__trade-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.panel__trade-sides fieldset, .panel__trade-sides > section {
+  min-width: 0; margin: 0; padding: .75rem; border: 1px solid #d1d5db; border-radius: 8px;
+}
+.panel__trade-sides legend { font-weight: 700; padding: 0 .25rem; }
+.panel__trade-sides ul { margin: .5rem 0 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+.panel__trade-check { display: flex; align-items: center; gap: .5rem; min-height: 2rem; overflow-wrap: anywhere; }
+.panel__trade-check input { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; }
+.panel__trade-hint { color: #4b5563; font-size: .9rem; }
+.panel__trade-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.panel__trade-actions button, .panel__trade form > button { min-height: 2.75rem; padding: .55rem .85rem; }
+.panel__trade-actions button:first-child, .panel__trade form > button { background: #0b6e4f; color: white; }
+.panel__trade-actions .panel__trade-reject { background: white; color: #991b1b; border: 1px solid #991b1b; }
+.panel__trade :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+@media (max-width: 520px) {
+  .panel__trade { padding: .7rem; }
+  .panel__trade-sides { grid-template-columns: minmax(0, 1fr); }
+  .panel__trade-actions { display: grid; grid-template-columns: 1fr; }
+  .panel__trade-actions button { width: 100%; }
+}
