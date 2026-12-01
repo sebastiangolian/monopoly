@@ -92,7 +92,7 @@ export type BankAuctionQueue = {
   /** Remaining purchasable board indexes, in deterministic board order. */
   propertyIndices: readonly number[]
   /** Phase to resume after the final queued property has been auctioned. */
-  resumePhase: Exclude<Phase, 'debt' | 'auction'>
+  resumePhase: Exclude<Phase, 'debt' | 'auction' | 'gameOver'>
 }
 
 /** `debt` and `auction` block normal play until their respective flows resolve. */
