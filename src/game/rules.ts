@@ -2,6 +2,7 @@ import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../boar
 import type { BoardSpace } from '../board/types'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
+import type { GameEvent, GameEventBase } from './events'
 import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player, type TradeAssets, type TradeResumePhase } from './state'
 
 export const STARTING_CASH = 1500
@@ -497,6 +498,15 @@ export function calculateRent(
   }
 }
 
+
+/** Append a serializable domain event without changing transition semantics. */
+function recordEvent<T extends GameEvent>(state: GameState, event: Omit<T, keyof GameEventBase>, actorId: number | null = state.players[state.current]?.id ?? null): GameState {
+  const history = state.events ?? []
+  const turn = history.filter((entry) => entry.type === 'turnEnded').length + 1
+  const next = { id: (history.at(-1)?.id ?? 0) + 1, turn, actorId, ...event } as T
+  return { ...state, events: [...history, next] }
+}
+
 function updatePlayer(state: GameState, id: number, patch: Partial<Player>): Player[] {
   return state.players.map((p) => (p.id === id ? { ...p, ...patch } : p))
 }
@@ -536,15 +546,18 @@ export function rollAndMove(state: GameState, dice: readonly [number, number]): 
   const doublesCount = dice[0] === dice[1] ? state.doublesCount + 1 : 0
   const player = state.players[state.current]
 
+  const rolled = recordEvent(state, { type: 'diceRolled', dice, total: dice[0] + dice[1], doubles: dice[0] === dice[1], context: 'turn' }, player.id)
+
   if (doublesCount >= JAIL_AFTER_DOUBLES) {
+    const jailed = recordEvent(sendToJail({ ...rolled, doublesCount }, player.id), { type: 'jail', action: 'sent', reason: 'threeDoubles' }, player.id)
     return {
-      ...sendToJail({ ...state, dice, doublesCount }, player.id),
+      ...jailed,
       phase: 'endTurn',
       message: `${player.name} rolled doubles three times in a row and goes to Jail.`,
     }
   }
 
-  return moveActivePlayer(state, dice, doublesCount)
+  return moveActivePlayer(rolled, dice, doublesCount)
 }
 
 /** Moves the active player by the dice total and resolves the landing space. */
@@ -571,7 +584,8 @@ function moveActivePlayer(
     }),
     phase: 'endTurn',
   }
-  return landOn(next, `${player.name} rolled ${total} and landed on ${SPACES[position].name}.`)
+  const moved = recordEvent(next, { type: 'playerMoved', from: player.position, to: position, steps: total, viaCard: false, passedGo: salary > 0, salary }, player.id)
+  return landOn(moved, `${player.name} rolled ${total} and landed on ${SPACES[position].name}.`)
 }
 
 /** How rent is worked out when a card sends the player to a railroad or utility. */
@@ -603,7 +617,7 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
         case 'freeParking':
           return settle({ ...state, message: landed })
         case 'goToJail':
-          return { ...sendToJail(state, player.id), message: `${landed} ${player.name} goes to Jail.` }
+          return { ...recordEvent(sendToJail(state, player.id), { type: 'jail', action: 'sent', reason: 'goToJail' }, player.id), message: `${landed} ${player.name} goes to Jail.` }
         default:
           return assertNever(space.kind)
       }
@@ -667,7 +681,8 @@ function drawCard(state: GameState, deckName: DeckName, landed: string): GameSta
       [deckName]: { draw: rest, discard: keep ? discard : [...discard, id] },
     },
   }
-  return applyCard(withDeck, deckName, card, `${landed} Drew ${DECK_LABELS[deckName]}: "${card.text}"`)
+  const drawn = recordEvent(withDeck, { type: 'cardDrawn', deck: deckName, cardText: card.text, outcome: card.effect.type }, state.players[state.current].id)
+  return applyCard(drawn, deckName, card, `${landed} Drew ${DECK_LABELS[deckName]}: "${card.text}"`)
 }
 
 function applyCard(state: GameState, deck: DeckName, card: Card, intro: string): GameState {
@@ -688,7 +703,8 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       phase: 'endTurn',
       lastCard: { deck, text: card.text, outcome },
     }
-    return landOn(moved, `${intro} ${outcome}`, rule)
+    const movement = recordEvent(moved, { type: 'playerMoved', from: player.position, to: target, steps: (target - player.position + SPACES.length) % SPACES.length, viaCard: true, passedGo: salary > 0, salary }, player.id)
+    return landOn(movement, `${intro} ${outcome}`, rule)
   }
 
   switch (effect.type) {
@@ -897,7 +913,10 @@ export function chargePayment(
       ? `${debtor.name} pays ${creditor.name} $${amount}${subject}.`
       : `${debtor.name} pays $${amount}${subject}.`
 
-  return { ...state, players, debt, phase: debt ? 'debt' : state.phase, message }
+  const updated: GameState = { ...state, players, debt, phase: debt ? 'debt' : state.phase, message }
+  return recordEvent(updated, label === 'rent'
+    ? { type: 'rentPaid', propertyIndex: state.players.find((p) => p.id === debtorId)?.position ?? -1, debtorId, creditorId: creditorId!, amount, paid, unpaid }
+    : { type: 'payment', reason: label === 'tax' ? 'tax' : label === 'bail' ? 'bail' : label.includes('repair') ? 'repair' : label.includes('card') ? 'card' : 'other', debtorId, creditorId, amount, paid, unpaid }, debtorId)
 }
 
 /**
@@ -1048,7 +1067,8 @@ export function payDebt(state: GameState): GameState {
       ? `${debtor.name} pays ${creditor.name} ${amount} and clears the debt.`
       : `${debtor.name} pays ${amount} to the bank and clears the debt.`,
   }
-  const next = processPendingPayments(paid)
+  const settled = recordEvent(paid, { type: 'debt', action: 'settled', debtorId, creditorId, amount, paid: amount }, debtorId)
+  const next = processPendingPayments(settled)
   return resumeDebtContinuation(next, state.debtContinuation)
 }
 
@@ -1184,6 +1204,7 @@ export function declareBankruptcy(state: GameState): GameState {
   }
   // A player receiving mortgaged property owes the bank 10% interest immediately.
   // The mortgage remains in place; only the interest is charged.
+  const withBankruptcyEvent = recordEvent(bankruptState, { type: 'bankruptcy', debtorId, creditorId, cashTransferred: creditor ? debtor.cash + buildingProceeds : 0, propertyIndices: transferredProperties, jailFreeCardsReturned: creditor ? [] : [...debtor.jailFreeCards] }, debtorId)
   const transferInterest = creditor
     ? transferredProperties.reduce((total, index) => {
         if (!state.mortgaged.includes(index)) return total
@@ -1192,8 +1213,8 @@ export function declareBankruptcy(state: GameState): GameState {
       }, 0)
     : 0
   const afterInterest = transferInterest > 0
-    ? chargePayment(bankruptState, creditor!.id, null, transferInterest, 'mortgage transfer interest')
-    : bankruptState
+    ? chargePayment(withBankruptcyEvent, creditor!.id, null, transferInterest, 'mortgage transfer interest')
+    : withBankruptcyEvent
   // Preserve queued payments until any unpaid transfer interest is resolved.
   if (afterInterest.debt) return afterInterest
   const next = processPendingPayments(afterInterest)
