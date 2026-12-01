@@ -1187,6 +1187,46 @@ describe('debt resolution', () => {
 })
 
 describe('bankruptcy to the bank', () => {
+  it('liquidates every debtor building at half construction cost and returns tokens to the bank', () => {
+    const base = setup({ 1: 0, 3: 0, 5: 1 }, {
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: null, amount: 100 },
+      buildings: { 1: 2, 3: 'hotel', 5: 1 },
+    })
+    const bankrupt = declareBankruptcy(base)
+
+    // Brown: two houses + one hotel at $25 each; light blue: one house at $50.
+    expect(bankrupt.players[0]).toMatchObject({ bankrupt: true, cash: 0 })
+    expect(bankrupt.buildings).toEqual({})
+    expect(availableHouseSupply(bankrupt)).toBe(MAX_HOUSES)
+    expect(availableHotelSupply(bankrupt)).toBe(MAX_HOTELS)
+    expect(bankrupt.owners).toEqual({ 5: 1 })
+    expect(bankrupt.bankruptcySummary?.buildingProceeds).toBe(125)
+    expect(bankrupt.players[1].cash).toBe(1500)
+  })
+  it('pays building liquidation proceeds to a player creditor without transferring buildings', () => {
+    const base = setup({ 1: 0, 3: 0 }, {
+      players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 0
+        ? { ...player, cash: 275 }
+        : { ...player, cash: 900 }),
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 125 },
+      buildings: { 1: 2, 3: 'hotel' },
+    })
+    const bankrupt = declareBankruptcy(base)
+
+    expect(bankrupt.players[1].cash).toBe(1250)
+    expect(bankrupt.players[0].cash).toBe(0)
+    expect(bankrupt.owners).toEqual({ 1: 1, 3: 1 })
+    expect(bankrupt.buildings).toEqual({})
+    expect(availableHouseSupply(bankrupt)).toBe(MAX_HOUSES)
+    expect(availableHotelSupply(bankrupt)).toBe(MAX_HOTELS)
+    expect(bankrupt.bankruptcySummary).toMatchObject({
+      cash: 275,
+      buildingProceeds: 75,
+    })
+  })
+
   it('releases properties, returns held Jail cards, and removes the player from play', () => {
     const base = setup({ 1: 0, 3: 0, 5: 1, 12: 0 })
     const indebted = chargePayment({
