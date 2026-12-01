@@ -1000,7 +1000,7 @@ describe('Debt building sale actions', () => {
       })
       const saleButton = findElement(
         tree,
-        (element) => element.type === 'button' && element.props.children === 'Sell building — $25',
+        (element) => element.type === 'button' && String(element.props.children).trim() === 'Sell building — $25',
       )
       expect(saleButton).toBeDefined()
       expect(saleButton?.props.disabled).toBe(false)
