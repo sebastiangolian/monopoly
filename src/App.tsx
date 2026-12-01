@@ -16,6 +16,7 @@ import {
   pass,
   buildHouse,
   buildHotel,
+  sellBuilding,
   mortgageProperty,
   unmortgageProperty,
   payDebt,
@@ -80,6 +81,7 @@ export default function App() {
             onUnmortgage={(index) => update((g) => unmortgageProperty(g, index))}
             onBuildHouse={(index) => update((g) => buildHouse(g, index))}
             onBuildHotel={(index) => update((g) => buildHotel(g, index))}
+            onSellBuilding={(index) => update((g) => sellBuilding(g, index))}
           />
         </Board>
       </main>
