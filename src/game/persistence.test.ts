@@ -1,0 +1,105 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createGame } from './rules'
+import {
+  GAME_SAVE_KEY,
+  GAME_SAVE_VERSION,
+  readGameSave,
+  removeGameSave,
+  saveGame,
+} from './persistence'
+import type { GameState } from './state'
+
+function memoryStorage(initial?: string) {
+  let value = initial ?? null
+  return {
+    getItem: vi.fn(() => value),
+    setItem: vi.fn((_key: string, next: string) => { value = next }),
+    removeItem: vi.fn(() => { value = null }),
+    value: () => value,
+  }
+}
+
+describe('game persistence', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('writes a versioned save and restores the complete game state', () => {
+    const game = createGame(['Ann', 'Bob'])
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(true)
+    expect(storage.setItem).toHaveBeenCalledWith(
+      GAME_SAVE_KEY,
+      JSON.stringify({ version: GAME_SAVE_VERSION, game }),
+    )
+    expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
+  })
+
+  it('preserves the full progressed state, including an outstanding trade offer', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      phase: 'trade',
+      current: 1,
+      owners: { 1: 0 },
+      trade: {
+        proposerId: 0,
+        recipientId: 1,
+        offer: { cash: 100, properties: [1], jailFreeCards: [] },
+        request: { cash: 50, properties: [], jailFreeCards: [] },
+        resumePhase: 'roll',
+      },
+      message: 'Pending offer',
+    }
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(true)
+    expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
+  })
+
+  it('distinguishes an unsupported save version', () => {
+    const storage = memoryStorage(JSON.stringify({ version: GAME_SAVE_VERSION + 1, game: createGame(['Ann', 'Bob']) }))
+    expect(readGameSave(storage)).toEqual({ status: 'unsupported-version' })
+  })
+
+  it('rejects malformed JSON and invalid envelopes or game structures', () => {
+    expect(readGameSave(memoryStorage('{broken json'))).toEqual({ status: 'invalid' })
+    for (const value of [
+      null,
+      {},
+      { version: GAME_SAVE_VERSION },
+      { version: GAME_SAVE_VERSION, game: { players: [] } },
+      { version: GAME_SAVE_VERSION, game: { ...createGame(['Ann', 'Bob']), current: 99 } },
+    ]) {
+      expect(readGameSave(memoryStorage(JSON.stringify(value)))).toEqual({ status: 'invalid' })
+    }
+  })
+
+  it('returns missing when there is no saved item', () => {
+    expect(readGameSave(memoryStorage())).toEqual({ status: 'missing' })
+  })
+
+  it('contains storage read, write and remove failures', () => {
+    const storage = {
+      getItem: vi.fn(() => { throw new Error('read denied') }),
+      setItem: vi.fn(() => { throw new Error('quota exceeded') }),
+      removeItem: vi.fn(() => { throw new Error('remove denied') }),
+    }
+    expect(readGameSave(storage)).toEqual({ status: 'unavailable' })
+    expect(saveGame(createGame(['Ann', 'Bob']), storage)).toBe(false)
+    expect(removeGameSave(storage)).toBe(false)
+  })
+
+  it('contains an unavailable localStorage getter', () => {
+    vi.stubGlobal('window', Object.defineProperty({}, 'localStorage', {
+      get() { throw new Error('storage blocked') },
+    }))
+    expect(readGameSave()).toEqual({ status: 'unavailable' })
+    expect(saveGame(createGame(['Ann', 'Bob']))).toBe(false)
+    expect(removeGameSave()).toBe(false)
+  })
+
+  it('removes an existing save', () => {
+    const storage = memoryStorage('saved')
+    expect(removeGameSave(storage)).toBe(true)
+    expect(storage.removeItem).toHaveBeenCalledWith(GAME_SAVE_KEY)
+    expect(storage.value()).toBeNull()
+  })
+})
