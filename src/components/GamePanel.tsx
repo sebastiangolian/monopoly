@@ -271,6 +271,7 @@ export default function GamePanel({
                 const mortgaged = game.mortgaged.includes(index)
                 const isOwnTurnBuildPhase = ['jail', 'roll', 'decision', 'endTurn'].includes(game.phase) &&
                   propertyManager.id === game.players[game.current]?.id
+                const hasDevelopment = Object.hasOwn(game.buildings, index)
                 const development = game.buildings[index] ?? 0
                 const developmentLevel = typeof development === 'number' ? development : 4
                 const groupProperties = space.type === 'property'
@@ -337,12 +338,12 @@ export default function GamePanel({
                 )
                 const mortgagePhaseAllowed = ['roll', 'endTurn', 'debt'].includes(game.phase)
                 const groupHasBuildings = space.type === 'property' && groupProperties.some(({ candidateIndex }) =>
-                  (game.buildings[candidateIndex] ?? 0) !== 0,
+                  Object.hasOwn(game.buildings, candidateIndex),
                 )
                 const canMortgage = mortgagePhaseAllowed && !propertyManager.bankrupt && !mortgaged &&
                   !groupHasBuildings && debtActionAllowed
                 const canSellBuilding = game.phase === 'debt' && space.type === 'property' &&
-                  development !== 0 && !propertyManager.bankrupt && debtActionAllowed &&
+                  hasDevelopment && !propertyManager.bankrupt && debtActionAllowed &&
                   sellBuilding(game, index) !== game
                 const releaseCost = unmortgageCost(space)
                 const canUnmortgage = !propertyManager.bankrupt && mortgaged &&
@@ -369,7 +370,7 @@ export default function GamePanel({
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
                           Build hotel — ${houseCost}
                         </button>
-                        {game.phase === 'debt' && development !== 0 && (
+                        {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
                             title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
                             Sell building — ${Math.floor(houseCost / 2)}
