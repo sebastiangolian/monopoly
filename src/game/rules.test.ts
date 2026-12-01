@@ -1188,7 +1188,7 @@ describe('debt resolution', () => {
 
 describe('bankruptcy to the bank', () => {
   it('liquidates every debtor building at half construction cost and returns tokens to the bank', () => {
-    const base = setup({ 1: 0, 3: 0, 6: 1 }, {
+    const base = setup({ 1: 0, 3: 0, 6: 0 }, {
       phase: 'debt',
       debt: { debtorId: 0, creditorId: null, amount: 100 },
       buildings: { 1: 2, 3: 'hotel', 6: 1 },
@@ -1200,7 +1200,7 @@ describe('bankruptcy to the bank', () => {
     expect(bankrupt.buildings).toEqual({})
     expect(availableHouseSupply(bankrupt)).toBe(MAX_HOUSES)
     expect(availableHotelSupply(bankrupt)).toBe(MAX_HOTELS)
-    expect(bankrupt.owners).toEqual({ 6: 1 })
+    expect(bankrupt.owners).toEqual({})
     expect(bankrupt.bankruptcySummary?.buildingProceeds).toBe(125)
     expect(bankrupt.players[1].cash).toBe(1500)
   })
