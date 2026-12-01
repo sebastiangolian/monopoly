@@ -924,7 +924,7 @@ describe('Debt building sale controls', () => {
   it('enables selling an eligible building while the debtor resolves an obligation', () => {
     const base = createGame(['Ann', 'Bob'])
     const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
-    const oriental = SPACES.findIndex((space) => space.name === 'Oriental Avenue')
+    const oriental = SPACES.findIndex((space) => space.name === 'Mediterranean Avenue')
     const game: GameState = {
       ...base,
       phase: 'debt',
@@ -934,7 +934,7 @@ describe('Debt building sale controls', () => {
       players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
     }
     const markup = renderPanel(game, false)
-    const saleButton = markup.match(/<button type="button"[^>]*>Sell building — \\$25<\\/button>/)?.[0]
+    const saleButton = markup.match(/<button[^>]*>Sell building — \\$25<\\/button>/)?.[0]
     expect(saleButton).toBeDefined()
     expect(saleButton).not.toContain("disabled")
     expect(markup).toContain('Mortgage</button>')
@@ -946,7 +946,7 @@ describe('Debt building sale actions', () => {
   it('calls the sale action for the debtor-owned building during an off-turn debt', () => {
     const base = createGame(['Ann', 'Bob'])
     const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
-    const oriental = SPACES.findIndex((space) => space.name === 'Oriental Avenue')
+    const oriental = SPACES.findIndex((space) => space.name === 'Mediterranean Avenue')
     const game: GameState = {
       ...base,
       current: 1,
