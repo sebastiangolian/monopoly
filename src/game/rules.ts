@@ -1133,6 +1133,130 @@ export function transferMoney(state: GameState, debtorId: number, creditorId: nu
 export function payRent(state: GameState, debtorId: number, creditorId: number, amount: number): GameState {
   return chargePayment(state, debtorId, creditorId, amount, 'rent')
 }
+/**
+ * Start an auction for the active player's unowned purchasable space.
+ * Participants are snapshotted in clockwise order beginning with the active
+ * player, so the declining buyer is included and bankrupt players are omitted.
+ */
+export function startAuction(state: GameState, propertyIndex = state.players[state.current]?.position): GameState {
+  if (
+    state.phase !== 'decision' ||
+    !Number.isInteger(propertyIndex) ||
+    propertyIndex === undefined ||
+    propertyIndex < 0 ||
+    propertyIndex >= SPACES.length
+  ) return state
+
+  const space = SPACES[propertyIndex]
+  const activePlayer = state.players[state.current]
+  if (
+    !activePlayer ||
+    activePlayer.bankrupt ||
+    propertyIndex !== activePlayer.position ||
+    !isPurchasable(space) ||
+    state.owners[propertyIndex] !== undefined
+  ) return state
+
+  const participants = [
+    ...state.players.slice(state.current),
+    ...state.players.slice(0, state.current),
+  ]
+    .filter((player) => !player.bankrupt)
+    .map((player) => ({ playerId: player.id, status: 'active' as const }))
+  if (participants.length === 0) return state
+
+  const auction = {
+    propertyIndex,
+    participants,
+    turnOrder: participants.map(({ playerId }) => playerId),
+    currentBidderId: participants[0].playerId,
+    currentBid: 0,
+    highestBidderId: null,
+  }
+
+  return {
+    ...state,
+    phase: 'auction',
+    auction,
+    message: `Auction for ${space.name} started. ${activePlayer.name} bids first.`,
+  }
+}
+
+/** Find the next active participant after a player in the auction's fixed order. */
+function nextAuctionBidder(auction: NonNullable<GameState['auction']>, playerId: number): number | null {
+  const start = auction.turnOrder.indexOf(playerId)
+  if (start < 0) return null
+  for (let offset = 1; offset < auction.turnOrder.length; offset++) {
+    const candidateId = auction.turnOrder[(start + offset) % auction.turnOrder.length]
+    if (auction.participants.some((participant) =>
+      participant.playerId === candidateId && participant.status === 'active',
+    )) return candidateId
+  }
+  return null
+}
+
+/** Submit a strictly higher whole-dollar bid during the bidder's turn. */
+export function placeAuctionBid(state: GameState, playerId: number, amount: number): GameState {
+  const auction = state.auction
+  const player = state.players.find((candidate) => candidate.id === playerId)
+  if (
+    state.phase !== 'auction' ||
+    !auction ||
+    auction.currentBidderId !== playerId ||
+    !player ||
+    player.bankrupt ||
+    !Number.isSafeInteger(amount) ||
+    amount <= auction.currentBid ||
+    amount <= 0 ||
+    amount > player.cash ||
+    !auction.participants.some((participant) =>
+      participant.playerId === playerId && participant.status === 'active',
+    )
+  ) return state
+
+  const nextAuction: NonNullable<GameState['auction']> = {
+    ...auction,
+    currentBid: amount,
+    highestBidderId: playerId,
+    currentBidderId: nextAuctionBidder(auction, playerId),
+  }
+  return {
+    ...state,
+    auction: nextAuction,
+    message: `${player.name} bids ${amount}.`,
+  }
+}
+
+/** Permanently withdraw the current participant from the auction. */
+export function dropOutOfAuction(state: GameState, playerId: number): GameState {
+  const auction = state.auction
+  const player = state.players.find((candidate) => candidate.id === playerId)
+  if (
+    state.phase !== 'auction' ||
+    !auction ||
+    auction.currentBidderId !== playerId ||
+    !player ||
+    player.bankrupt ||
+    !auction.participants.some((participant) =>
+      participant.playerId === playerId && participant.status === 'active',
+    )
+  ) return state
+
+  const participants = auction.participants.map((participant) =>
+    participant.playerId === playerId ? { ...participant, status: 'dropped' as const } : participant,
+  )
+  const nextAuction = {
+    ...auction,
+    participants,
+    currentBidderId: nextAuctionBidder({ ...auction, participants }, playerId),
+  }
+  return {
+    ...state,
+    auction: nextAuction,
+    message: `${player.name} dropped out of the auction.`,
+  }
+}
+
 export function canBuy(state: GameState): boolean {
   if (state.phase === 'gameOver' || state.phase !== 'decision') return false
   const player = state.players[state.current]
