@@ -310,59 +310,24 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       return settle(finish(paid, paid.message))
     }
     case 'payEach': {
-      const others = playersAfterActiveInTurnOrder(state.players, state.current)
-      const payments = others.map((other) => ({
+      const payments = playersAfterActiveInTurnOrder(state.players, state.current).map((other) => ({
         debtorId: player.id,
         creditorId: other.id,
         amount: effect.amount,
       }))
-      let next: GameState = { ...state, pendingPayments: payments.slice(1) }
-      if (payments.length > 0) {
-        const [first, ...remaining] = payments
-        next = chargePayment(next, first.debtorId, first.creditorId, first.amount)
-        if (next.debt) next = { ...next, pendingPayments: remaining }
-        else {
-          for (let i = 0; i < remaining.length; i++) {
-            const payment = remaining[i]
-            next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
-            if (next.debt) {
-              next = { ...next, pendingPayments: remaining.slice(i + 1) }
-              break
-            }
-          }
-          if (!next.debt) next = { ...next, pendingPayments: [] }
-        }
-      }
-      const outcome = `${player.name} pays ${effect.amount} to each other player.`
-      const shortfall = next.debt && next.debt.debtorId === player.id
+      const next = processPendingPayments({ ...state, pendingPayments: payments })
+      const shortfall = next.debt?.debtorId === player.id
         ? ` ${player.name} still owes ${next.debt.amount} to ${state.players.find((p) => p.id === next.debt?.creditorId)?.name ?? 'the bank'}.`
         : ''
-      return settle(finish(next, outcome + shortfall))
+      return settle(finish(next, `${player.name} pays ${effect.amount} to each other player.${shortfall}`))
     }
     case 'collectFromEach': {
-      const others = playersAfterActiveInTurnOrder(state.players, state.current)
-      const payments = others.map((other) => ({
+      const payments = playersAfterActiveInTurnOrder(state.players, state.current).map((other) => ({
         debtorId: other.id,
         creditorId: player.id,
         amount: effect.amount,
       }))
-      let next: GameState = { ...state, pendingPayments: payments.slice(1) }
-      if (payments.length > 0) {
-        const [first, ...remaining] = payments
-        next = chargePayment(next, first.debtorId, first.creditorId, first.amount)
-        if (next.debt) next = { ...next, pendingPayments: remaining }
-        else {
-          for (let i = 0; i < remaining.length; i++) {
-            const payment = remaining[i]
-            next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
-            if (next.debt) {
-              next = { ...next, pendingPayments: remaining.slice(i + 1) }
-              break
-            }
-          }
-          if (!next.debt) next = { ...next, pendingPayments: [] }
-        }
-      }
+      const next = processPendingPayments({ ...state, pendingPayments: payments })
       const shortfall = next.debt
         ? ` ${state.players.find((p) => p.id === next.debt?.debtorId)?.name ?? 'A player'} still owes $${next.debt.amount} to ${player.name}.`
         : ''
@@ -510,7 +475,11 @@ export function chargePayment(
   if (state.phase === 'gameOver' || state.debt || !Number.isFinite(amount) || amount < 0) return state
   const debtor = state.players.find((p) => p.id === debtorId)
   const creditor = creditorId === null ? undefined : state.players.find((p) => p.id === creditorId)
-  if (!debtor || (creditorId !== null && !creditor)) return state
+  if (
+    !debtor ||
+    debtor.bankrupt ||
+    (creditorId !== null && (!creditor || creditor.bankrupt || creditor.id === debtorId))
+  ) return state
 
   const paid = Math.min(Math.max(0, debtor.cash), amount)
   const unpaid = amount - paid
@@ -538,8 +507,17 @@ export function chargePayment(
  */
 export function canPayDebt(state: GameState): boolean {
   if (state.phase !== 'debt' || !state.debt) return false
-  const debtor = state.players.find((p) => p.id === state.debt?.debtorId)
-  return Boolean(debtor && !debtor.bankrupt && debtor.cash >= state.debt.amount)
+  const { debtorId, creditorId, amount } = state.debt
+  const debtor = state.players.find((player) => player.id === debtorId)
+  const creditor = creditorId === null
+    ? undefined
+    : state.players.find((player) => player.id === creditorId)
+  return Boolean(
+    debtor &&
+    !debtor.bankrupt &&
+    debtor.cash >= amount &&
+    (creditorId === null || (creditor && !creditor.bankrupt && creditor.id !== debtorId)),
+  )
 }
 
 /** Enter the terminal phase as soon as elimination leaves a single player. */
