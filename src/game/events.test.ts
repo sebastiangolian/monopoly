@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SPACES } from '../board/spaces'
 import { CARDS } from './cards'
-import { acceptTrade, buy, chargePayment, createGame, declareBankruptcy, dropOutOfAuction, pass, placeAuctionBid, proposeTrade, rollAndMove, rollForDoubles, useJailCard } from './rules'
+import { acceptTrade, buy, chargePayment, createGame, declareBankruptcy, dropOutOfAuction, pass, placeAuctionBid, proposeTrade, rollAndMove, rejectTrade, rollForDoubles, useJailCard } from './rules'
 
 describe('domain event history', () => {
   it('records a complete opening turn in deterministic chronological order', () => {
@@ -83,6 +83,8 @@ describe('domain event history', () => {
     const accepted = acceptTrade(proposed, 1)
     expect(accepted.players.map((player) => player.cash)).toEqual([1450, 1550])
     expect(accepted.events?.at(-1)).toMatchObject({ type: 'trade', action: 'accepted', proposerId: 0, recipientId: 1 })
+    const rejected = rejectTrade(proposed, 1)
+    expect(rejected.events?.at(-1)).toMatchObject({ type: 'trade', action: 'rejected', proposerId: 0, recipientId: 1 })
   })
 
   it('records Jail attempts and release by a Get Out of Jail Free card', () => {
