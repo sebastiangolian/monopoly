@@ -40,7 +40,7 @@ import {
 } from './rules'
 import { playersAfterActiveInTurnOrder } from './state'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT } from './rents'
-import type { GameState } from './state'
+import type { GameState, TradeAssets } from './state'
 
 const idx = (name: string) => SPACES.findIndex((s) => s.name === name)
 
@@ -3077,8 +3077,8 @@ describe('player trades', () => {
     }],
   ])('rejects invalid trade: %s', (_label, invalidOffer, invalidRequest, patch) => {
     const state = tradeState(patch as Partial<GameState>)
-    expect(validateTrade(state, 0, 1, invalidOffer, invalidRequest)).toBe(false)
-    expect(proposeTrade(state, 0, 1, invalidOffer, invalidRequest)).toBe(state)
+    expect(validateTrade(state, 0, 1, invalidOffer as TradeAssets, invalidRequest as TradeAssets)).toBe(false)
+    expect(proposeTrade(state, 0, 1, invalidOffer as TradeAssets, invalidRequest as TradeAssets)).toBe(state)
   })
 
   it('rejects self-trades, inactive proposers, bankrupt recipients and empty offers', () => {
