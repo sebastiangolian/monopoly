@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import GamePanel from './GamePanel'
 import Setup from './Setup'
-import { SPACES } from '../board/spaces'
+import { SPACES, unmortgageCost } from '../board/spaces'
 import { createGame } from '../game/rules'
 import type { GameState } from '../game/state'
 
@@ -50,6 +50,11 @@ function renderPanel(game: GameState, canPayDebt: boolean) {
       onPass={vi.fn()}
       onEndTurn={vi.fn()}
       onMortgage={vi.fn()}
+      onUnmortgage={vi.fn()}
+        onUnmortgage: vi.fn(),
+
+      onMortgage={vi.fn()}
+        onUnmortgage: vi.fn(),
       onNewGame={vi.fn()}
       onRestart={vi.fn()}
     />,
@@ -129,6 +134,9 @@ describe('Manage properties mortgage actions', () => {
         onBuy: vi.fn(),
         onPass: vi.fn(),
         onEndTurn: vi.fn(),
+        onMortgage,
+        onUnmortgage: vi.fn(),
+
         onMortgage,
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
@@ -245,6 +253,10 @@ describe('GamePanel payment queue', () => {
         onPass: vi.fn(),
         onEndTurn: vi.fn(),
         onMortgage: vi.fn(),
+        onUnmortgage: vi.fn(),
+
+        onMortgage: vi.fn(),
+        onUnmortgage: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -308,6 +320,10 @@ describe('GamePanel payment queue', () => {
         onRollForDoubles: vi.fn(),
         onBuy: vi.fn(),
         onMortgage: vi.fn(),
+        onUnmortgage: vi.fn(),
+
+        onMortgage: vi.fn(),
+        onUnmortgage: vi.fn(),
         onPass: vi.fn(),
         onEndTurn: vi.fn(),
         onNewGame: vi.fn(),
@@ -444,6 +460,10 @@ describe('GamePanel payment queue', () => {
         onPass={vi.fn()}
         onEndTurn={vi.fn()}
         onMortgage={vi.fn()}
+        onUnmortgage: vi.fn(),
+
+        onMortgage={vi.fn()}
+        onUnmortgage: vi.fn(),
         onNewGame={onNewGame}
         onRestart={vi.fn()}
       />,
