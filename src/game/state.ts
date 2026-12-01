@@ -85,6 +85,7 @@ export type AuctionState = {
 /** Debt, auctions and pending trades block normal play until their flows resolve. */
 export type Phase = 'debt' | 'auction' | 'trade' | 'jail' | 'roll' | 'decision' | 'endTurn' | 'gameOver'
 
+/** Assets one participant gives to the other in a proposed trade. */
 export type TradeAssets = {
   cash: number
   /** Board indexes of purchasable spaces offered by this participant. */
@@ -93,14 +94,30 @@ export type TradeAssets = {
   jailFreeCards: readonly DeckName[]
 }
 
-export type TradeResumePhase = Exclude<Phase, 'auction' | 'trade'>
+export type TradeResumePhase = Exclude<Phase, 'auction' | 'trade' | 'gameOver'>
 
-/** A pending, serializable offer between two active players. */
+/** Progress of the same-device hand-over and recipient decision. */
+export type TradeHandoverStatus = 'handOver' | 'awaitingResponse'
+
+/**
+ * Pending, serializable player-to-player offer. `offer` contains the assets the
+ * proposer gives and `request` contains the assets requested from the recipient.
+ * The game remains otherwise unchanged while this snapshot is pending, so
+ * `resumePhase` plus the unchanged turn/debt fields restore the interrupted flow
+ * after rejection; accepting resolves the trade before that flow continues.
+ */
 export type TradeState = {
+  /** Stable player id of the player making the offer. */
   proposerId: number
+  /** Stable player id of the player asked to accept or decline. */
   recipientId: number
+  /** Assets transferred from proposer to recipient on acceptance. */
   offer: TradeAssets
+  /** Assets transferred from recipient to proposer on acceptance. */
   request: TradeAssets
+  /** Explicit same-device hand-over state; recipient cannot decide before hand-over. */
+  status: TradeHandoverStatus
+  /** Phase interrupted by this offer, including `debt` when trading to raise funds. */
   resumePhase: TradeResumePhase
 }
 
