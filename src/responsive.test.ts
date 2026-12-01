@@ -3,12 +3,6 @@ import { describe, expect, it } from 'vitest'
 
 const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
 
-function rule(selector: string): string {
-  const escaped = selector.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&')
-  const match = css.match(new RegExp(\`(?:^|\\n)\\s*\${escaped}\\s*\\{([^}]*)\\}\`, 'm'))
-  return match?.[1] ?? ''
-}
-
 describe('responsive layout regression contract', () => {
   it.each([360, 768, 1280])('defines responsive layout coverage for %i px viewports', (width) => {
     if (width === 360) {
@@ -20,10 +14,10 @@ describe('responsive layout regression contract', () => {
   })
 
   it('prevents application-wide horizontal overflow while allowing local table scrolling', () => {
-    expect(rule('html,\\nbody')).toMatch(/overflow-x:\s*clip/)
-    expect(rule('.app__main')).toMatch(/overflow-x:\s*clip/)
-    expect(rule('.panel__standings-scroll')).toMatch(/overflow-x:\s*auto/)
-    expect(rule('.panel__standings-scroll')).toMatch(/max-width:\s*100%/)
+    expect(css).toMatch(/html,\s*body\s*\{[^}]*overflow-x:\s*clip/)
+    expect(css).toMatch(/\.app__main\s*\{[^}]*overflow-x:\s*clip/)
+    expect(css).toMatch(/\.panel__standings-scroll\s*\{[^}]*overflow-x:\s*auto/)
+    expect(css).toMatch(/\.panel__standings-scroll\s*\{[^}]*max-width:\s*100%/)
   })
 
   it('keeps the board labels readable at narrow widths', () => {
@@ -49,12 +43,11 @@ describe('responsive layout regression contract', () => {
       '.panel__standings-scroll',
       '.space-dialog',
       '.setup',
-    ]) {
-      expect(css).toContain(selector)
-    }
-    expect(rule('.panel')).toMatch(/max-width:\s*100%/)
-    expect(rule('.panel__properties li')).toMatch(/flex-wrap:\s*wrap/)
-    expect(rule('.space-dialog')).toMatch(/max-width:\s*100%/)
+    ]) expect(css).toContain(selector)
+
+    expect(css).toMatch(/\.panel\s*\{[^}]*max-width:\s*100%/)
+    expect(css).toMatch(/\.panel__properties li\s*\{[^}]*flex-wrap:\s*wrap/)
+    expect(css).toMatch(/\.space-dialog\s*\{[^}]*max-width:\s*100%/)
   })
 
   it('keeps keyboard focus visibly identifiable', () => {
