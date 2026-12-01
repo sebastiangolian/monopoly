@@ -244,12 +244,12 @@ describe('rent calculation', () => {
     expect(calculateRent(baltic, { [baltic]: 0, [idx('Mediterranean Avenue')]: 1 }, 7)).toBe(4)
   })
 
-  it('uses the undeveloped base rent when a complete group contains a mortgaged neighbour', () => {
+  it('does not double developed rent when a complete group contains a mortgaged neighbour', () => {
     const baltic = idx('Baltic Avenue')
     const mediterranean = idx('Mediterranean Avenue')
     const owners = { [baltic]: 0, [mediterranean]: 0 }
     expect(calculateRent(mediterranean, owners, 7, [baltic])).toBe(4)
-    expect(calculateRent(mediterranean, owners, 7, [baltic], { [mediterranean]: 1 })).toBe(40)
+    expect(calculateRent(mediterranean, owners, 7, [baltic], { [mediterranean]: 1 })).toBe(10)
   })
 
   it('charges no rent for a developed property while it is mortgaged', () => {
