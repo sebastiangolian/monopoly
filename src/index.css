@@ -884,3 +884,246 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Stage 20: keep every game surface inside its available viewport. */
+html,
+body {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.app,
+.app__main,
+.board,
+.board__center,
+.panel {
+  min-width: 0;
+}
+
+.app__main {
+  overflow-x: clip;
+}
+
+.board__center {
+  overflow: hidden;
+}
+
+.panel {
+  width: 100%;
+  max-width: 100%;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+.panel button,
+.setup button,
+.setup input,
+.setup select {
+  min-height: 2.75rem;
+}
+
+.panel__actions button,
+.panel__debt-actions button {
+  min-height: 2.75rem;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.panel__properties li {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.panel__properties li > div {
+  flex: 1 1 9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.panel__properties li > div + div {
+  flex: 0 1 auto;
+}
+
+.panel__properties button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  white-space: normal;
+}
+
+.space-dialog__backdrop {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.space-dialog {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.space-dialog__close {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.space-dialog__facts > div {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+}
+
+.space-dialog__facts dt,
+.space-dialog__facts dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.space-dialog__facts dd {
+  flex: 1 1 8rem;
+  text-align: left;
+}
+
+.space-dialog__rent-table {
+  table-layout: fixed;
+}
+
+.space-dialog__rent-table th,
+.space-dialog__rent-table td {
+  overflow-wrap: anywhere;
+}
+
+.panel__standings-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel__standings {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+}
+
+.panel__standings th,
+.panel__standings td {
+  padding: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.panel__trade-check {
+  min-height: 2.75rem;
+  padding-block: 0.25rem;
+}
+
+.panel__trade-check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  min-width: 1.25rem;
+  min-height: 1.25rem;
+}
+
+.panel__auction-participants summary {
+  min-height: 2.75rem;
+}
+
+@media (max-width: 520px) {
+  .app__main {
+    padding: 0.25rem;
+  }
+
+  .board {
+    width: min(100%, calc(100dvh - 5.5rem));
+  }
+
+  .board__center {
+    padding: 1cqw;
+  }
+
+  .panel {
+    padding: 0.35rem;
+    gap: 0.35rem;
+    font-size: clamp(0.7rem, 2.6cqw, 0.85rem);
+  }
+
+  .panel__properties {
+    padding: 0.4rem;
+  }
+
+  .panel__properties li {
+    gap: 0.35rem;
+  }
+
+  .panel__auction {
+    padding: 0.65rem;
+  }
+
+  .panel__auction-summary,
+  .panel__auction-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel__auction-form button,
+  .panel__auction-form .panel__auction-drop {
+    grid-column: 1;
+    width: 100%;
+  }
+
+  .panel__game-over {
+    padding: 0.5rem;
+  }
+
+  .space-dialog__backdrop {
+    place-items: start center;
+    padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem
+      max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .space-dialog {
+    width: 100%;
+    max-height: calc(100dvh - 1rem);
+    padding: 1rem;
+  }
+
+  .space-dialog__rent-table {
+    font-size: 0.82rem;
+  }
+
+  .setup {
+    width: 100%;
+    margin: 1rem auto;
+    padding-inline: 0.75rem;
+  }
+
+  .setup label {
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 768px) {
+  .app__main {
+    padding: 1rem;
+  }
+
+  .panel {
+    font-size: 0.9rem;
+  }
+
+  .panel__properties li {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+}
+
+@media (min-width: 1280px) {
+  .board__center {
+    padding: 1.5cqw;
+  }
+
+  .panel {
+    font-size: 0.95rem;
+  }
+}
