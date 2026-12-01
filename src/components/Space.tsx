@@ -40,6 +40,10 @@ function isPurchasable(space: BoardSpace): space is PurchasableSpace {
   return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
 }
 
+export function restoreDialogTriggerFocus(trigger: Pick<HTMLElement, 'focus'> | null): void {
+  trigger?.focus()
+}
+
 export function handleDialogKeyDown(
   event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'preventDefault'>,
   dialog: Pick<HTMLElement, 'querySelectorAll' | 'focus'>,
@@ -170,7 +174,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
-      triggerRef.current?.focus()
+      restoreDialogTriggerFocus(triggerRef.current)
     }
   }, [dialogOpen])
   const { icon, note } = details(space)
