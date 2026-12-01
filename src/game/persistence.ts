@@ -388,7 +388,7 @@ function isGameState(value: unknown): value is GameState {
     if (state.debtContinuation !== null && state.debtContinuation.type === 'jailBail' &&
       (!players[state.debt.debtorId].inJail || state.debt.creditorId !== null)) return false
   }
-  const trade = trade
+  const trade = state.trade
   if (state.phase === 'trade' && trade !== null) {
     const proposer = players[trade.proposerId]
     const recipient = players[trade.recipientId]
