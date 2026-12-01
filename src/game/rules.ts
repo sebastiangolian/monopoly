@@ -228,7 +228,7 @@ export function calculateRent(
       const development = buildings[index]
       const rentLevel = development === 'hotel' ? 5 : development ?? 0
       const rent = PROPERTY_RENT[space.name]?.[rentLevel] ?? 0
-      if (rentLevel !== 0) return rent
+      if (development !== undefined) return rent
 
       const group = SPACES.filter((s) => s.type === 'property' && s.group === space.group)
       const complete = group.every((s) => owners[SPACES.indexOf(s)] === ownerId)
