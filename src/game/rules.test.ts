@@ -1526,6 +1526,7 @@ describe('doubles and Jail', () => {
   })
   it('lets the same player roll again after doubles on a quiet space', () => {
     const s = rollAndMove(setup(), [3, 3]) // Oriental Avenue
+    expect(s.dice).toEqual([3, 3])
     expect(s.phase).toBe('decision')
     let after = pass(s)
     after = dropOutOfAuction(after, 0)
