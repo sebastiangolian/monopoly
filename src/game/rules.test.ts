@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { INCOME_TAX_AMOUNT, LUXURY_TAX_AMOUNT, SPACES, mortgageValue } from '../board/spaces'
+import { INCOME_TAX_AMOUNT, LUXURY_TAX_AMOUNT, SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { CARDS } from './cards'
 import {
   JAIL_BAIL,
   JAIL_POSITION,
   buy,
   mortgageProperty,
+  unmortgageProperty,
   calculateRent,
   chargePayment,
   canBuy,
@@ -38,6 +39,34 @@ describe('mortgage values', () => {
     expect(purchasable.some((space) => space.type === 'railroad')).toBe(true)
     expect(purchasable.some((space) => space.type === 'utility')).toBe(true)
   })
+
+  it('calculates the unmortgage cost as mortgage principal plus 10% interest', () => {
+    const purchasable = SPACES.filter((space) => 'price' in space)
+    expect(purchasable.map((space) => unmortgageCost(space))).toEqual(
+      purchasable.map((space) => mortgageValue(space) + mortgageInterest(space)),
+    )
+    const mediterranean = SPACES.find((space) => space.name === 'Mediterranean Avenue')
+    expect(mediterranean && 'price' in mediterranean ? unmortgageCost(mediterranean) : 0).toBe(33)
+  })
+
+  it.each(['Baltic Avenue', 'Reading Railroad', 'Electric Company'])(
+    'calculates mortgage interest and release cost for %s',
+    (name) => {
+      const space = SPACES.find((candidate) => candidate.name === name)
+      expect(space && 'price' in space ? mortgageInterest(space) : 0).toBe(
+        name === 'Baltic Avenue' ? 3 : name === 'Reading Railroad' ? 10 : 8,
+      )
+      expect(space && 'price' in space ? unmortgageCost(space) : 0).toBe(
+        name === 'Baltic Avenue' ? 33 : name === 'Reading Railroad' ? 110 : 83,
+      )
+    },
+  )
+
+  it('rounds fractional interest up to the next whole currency unit', () => {
+    const parkPlace = SPACES.find((space) => space.name === 'Park Place')
+    expect(parkPlace && 'price' in parkPlace ? mortgageValue(parkPlace) : 0).toBe(175)
+    expect(parkPlace && 'price' in parkPlace ? unmortgageCost(parkPlace) : 0).toBe(193)
+  })
 })
 
 function setup(owners: Record<number, number> = {}, patch: Partial<GameState> = {}, firstPlayerPosition = 0) {
@@ -51,6 +80,130 @@ function setup(owners: Record<number, number> = {}, patch: Partial<GameState> = 
     ...patch,
   }
 }
+
+describe('unmortgaging', () => {
+  it('charges the full unmortgage cost and removes the mortgage', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, { mortgaged: [index] })
+    const next = unmortgageProperty(state, index)
+    expect(next.players[0].cash).toBe(1467)
+    expect(next.mortgaged).toEqual([])
+    expect(next.owners[index]).toBe(0)
+    expect(next.message).toContain('for 33.')
+  })
+
+  it('allows the owner to pay the exact unmortgage cost', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, {
+      mortgaged: [index],
+      players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 0 ? { ...player, cash: 33 } : player),
+    })
+    const next = unmortgageProperty(state, index)
+    expect(next.players[0].cash).toBe(0)
+    expect(next.mortgaged).toEqual([])
+  })
+
+  it('preserves other mortgages and ownership when one property is released', () => {
+    const baltic = idx('Baltic Avenue')
+    const mediterranean = idx('Mediterranean Avenue')
+    const state = setup({ [baltic]: 0, [mediterranean]: 0 }, { mortgaged: [baltic, mediterranean] })
+    const next = unmortgageProperty(state, baltic)
+
+    expect(next.owners).toEqual(state.owners)
+    expect(next.mortgaged).toEqual([mediterranean])
+    expect(calculateRent(baltic, next.owners, 7, next.mortgaged)).toBe(8)
+    expect(next.players[0].cash).toBe(1467)
+  })
+
+  it.each(['Baltic Avenue', 'Reading Railroad', 'Electric Company'])(
+    'unmortgages a %s when the owner has exactly enough cash',
+    (name) => {
+      const index = idx(name)
+      const space = SPACES[index]
+      if (!('price' in space)) throw new Error(`Expected ${name} to be purchasable`)
+      const cost = unmortgageCost(space)
+      const state = setup({ [index]: 0 }, {
+        mortgaged: [index],
+        players: createGame(['Ann', 'Bob']).players.map((player) =>
+          player.id === 0 ? { ...player, cash: cost } : player,
+        ),
+      })
+
+      const next = unmortgageProperty(state, index)
+
+      expect(next.players[0].cash).toBe(0)
+      expect(next.owners[index]).toBe(0)
+      expect(next.mortgaged).toEqual([])
+    },
+  )
+
+  it('does not change cash or mortgage status when the owner cannot afford it', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, {
+      mortgaged: [index],
+      players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 0 ? { ...player, cash: 32 } : player),
+    })
+    expect(unmortgageProperty(state, index)).toBe(state)
+  })
+
+  it.each([-1, SPACES.length, idx('GO'), idx('Income Tax')])('does not unmortgage invalid or non-purchasable space %i', (index) => {
+    const state = setup({}, { mortgaged: [idx('Baltic Avenue')] })
+    expect(unmortgageProperty(state, index)).toBe(state)
+  })
+
+  it('does not unmortgage an unowned or already unmortgaged space', () => {
+    const index = idx('Baltic Avenue')
+    expect(unmortgageProperty(setup(), index)).toEqual(setup())
+    expect(unmortgageProperty(setup({ [index]: 0 }), index)).toEqual(setup({ [index]: 0 }))
+  })
+
+  it('does not unmortgage property owned by a bankrupt player', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, {
+      mortgaged: [index],
+      players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 0 ? { ...player, bankrupt: true } : player),
+    })
+    expect(unmortgageProperty(state, index)).toBe(state)
+  })
+
+  it.each(['roll', 'endTurn'] as const)('allows only the active owner to unmortgage during %s', (phase) => {
+    const index = idx('Baltic Avenue')
+    const other = idx('Oriental Avenue')
+    const state = setup({ [index]: 0, [other]: 1 }, { mortgaged: [index, other], phase })
+    expect(unmortgageProperty(state, index).mortgaged).toEqual([other])
+    expect(unmortgageProperty(state, other)).toBe(state)
+  })
+
+  it('allows the debtor to unmortgage during debt resolution', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, {
+      phase: 'debt',
+      mortgaged: [index],
+      debt: { debtorId: 0, creditorId: null, amount: 10 },
+    })
+    const next = unmortgageProperty(state, index)
+    expect(next.players[0].cash).toBe(1467)
+    expect(next.mortgaged).toEqual([])
+    expect(next.debt).toEqual(state.debt)
+  })
+
+  it('rejects unmortgaging outside the permitted phases', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, { phase: 'decision', mortgaged: [index] })
+    expect(unmortgageProperty(state, index)).toBe(state)
+  })
+
+  it('does not allow another player to unmortgage during debt resolution', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 1 }, {
+      current: 0,
+      phase: 'debt',
+      mortgaged: [index],
+      debt: { debtorId: 0, creditorId: null, amount: 10 },
+    })
+    expect(unmortgageProperty(state, index)).toBe(state)
+  })
+})
 
 describe('rent calculation', () => {
   it('charges base rent for a lone colour-group property', () => {

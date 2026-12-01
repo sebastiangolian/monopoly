@@ -7,6 +7,19 @@ export function mortgageValue(space: PurchasableSpace): number {
   return Math.floor(space.price / 2)
 }
 
+/**
+ * Interest on a mortgage, rounded up to the next whole currency unit (ceiling).
+ * The same per-property rounding rule applies to transfer interest and unmortgaging.
+ */
+export function mortgageInterest(space: PurchasableSpace): number {
+  return Math.ceil(mortgageValue(space) * 0.1)
+}
+
+/** Cost to release a mortgage: principal plus rounded-up 10% interest. */
+export function unmortgageCost(space: PurchasableSpace): number {
+  return mortgageValue(space) + mortgageInterest(space)
+}
+
 export const INCOME_TAX_AMOUNT = 200
 export const LUXURY_TAX_AMOUNT = 100
 
