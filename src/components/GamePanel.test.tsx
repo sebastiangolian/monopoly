@@ -16,7 +16,7 @@ vi.mock('react', async (importOriginal) => {
 
 function findElement(
   node: React.ReactNode,
-  predicate: (element: React.ReactElement<{ children?: React.ReactNode; onClick?: () => void; role?: string }>) => boolean,
+  predicate: (element: React.ReactElement<{ children?: React.ReactNode; onClick?: () => void; role?: string; disabled?: boolean }>) => boolean,
 ): React.ReactElement<{ children?: React.ReactNode; onClick?: () => void; role?: string }> | undefined {
   let found: React.ReactElement<{ children?: React.ReactNode; onClick?: () => void; role?: string }> | undefined
   React.Children.forEach(node, (child) => {
@@ -51,8 +51,6 @@ function renderPanel(game: GameState, canPayDebt: boolean) {
       onEndTurn={vi.fn()}
       onMortgage={vi.fn()}
       onUnmortgage={vi.fn()}
-
-      onMortgage={vi.fn()}
       onNewGame={vi.fn()}
       onRestart={vi.fn()}
     />,
