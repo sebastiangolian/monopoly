@@ -207,6 +207,13 @@ describe('unmortgaging', () => {
 })
 
 describe('rent calculation', () => {
+  it('defines a rent table for every street and no non-street space', () => {
+    const streetNames = SPACES.filter((space) => space.type === 'property').map((space) => space.name).sort()
+    expect(Object.keys(PROPERTY_RENT).sort()).toEqual(streetNames)
+    expect(streetNames).toHaveLength(22)
+    expect(Object.values(PROPERTY_RENT).every((rents) => rents.length === 6)).toBe(true)
+  })
+
   it.each(
     Object.entries(PROPERTY_RENT).flatMap(([name, rents]) =>
       rents.map((rent, level) => ({ name, level, rent, development: level === 5 ? 'hotel' as const : level as 0 | 1 | 2 | 3 | 4 })),
