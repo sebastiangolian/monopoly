@@ -166,7 +166,7 @@ describe('winner resolution after bankruptcy', () => {
 
 describe('mortgaged properties transferred through bankruptcy', () => {
   it('transfers mortgaged property and immediately charges the new owner 10% interest', () => {
-    const base = createGame(['Ann', 'Bob'])
+    const base = createGame(['Ann', 'Bob', 'Cara'])
     const baltic = index('Baltic Avenue')
     const state: GameState = {
       ...base,
