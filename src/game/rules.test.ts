@@ -2917,6 +2917,7 @@ describe('player trades', () => {
     expect(validateTrade({ ...state, debt: { debtorId: 0, creditorId: 1, amount: 10 } }, 0, 1, offer, request)).toBe(false)
     expect(validateTrade({ ...state, auction: {
       propertyIndex: mediterranean,
+      participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
       turnOrder: [0, 1],
       currentBidderId: 0,
       currentBid: 0,
