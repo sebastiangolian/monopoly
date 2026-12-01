@@ -1293,13 +1293,47 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
 
   const proposer = state.players.find((player) => player.id === trade.proposerId)!
   const recipient = state.players.find((player) => player.id === trade.recipientId)!
-  return {
+  const mortgagePayments = [
+    {
+      debtorId: trade.recipientId,
+      creditorId: null,
+      amount: trade.offer.properties.reduce((total, index) =>
+        state.mortgaged.includes(index) ? total + mortgageInterest(SPACES[index] as Purchasable) : total, 0),
+    },
+    {
+      debtorId: trade.proposerId,
+      creditorId: null,
+      amount: trade.request.properties.reduce((total, index) =>
+        state.mortgaged.includes(index) ? total + mortgageInterest(SPACES[index] as Purchasable) : total, 0),
+    },
+  ].filter((payment) => payment.amount > 0)
+
+  let settled: GameState = {
     ...state,
     players,
     owners,
     phase: trade.resumePhase,
+    debtResumePhase: trade.resumePhase,
     trade: null,
+    pendingPayments: [],
     message: `${recipient.name} accepted ${proposer.name}'s trade.`,
+  }
+  for (let i = 0; i < mortgagePayments.length; i++) {
+    const payment = mortgagePayments[i]
+    settled = chargePayment(settled, payment.debtorId, null, payment.amount, 'mortgage transfer interest')
+    if (settled.debt) {
+      return {
+        ...settled,
+        pendingPayments: mortgagePayments.slice(i + 1),
+        debtResumePhase: trade.resumePhase,
+      }
+    }
+  }
+  return {
+    ...settled,
+    phase: trade.resumePhase,
+    debtResumePhase: null,
+    pendingPayments: [],
   }
 }
 
