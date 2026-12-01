@@ -121,4 +121,68 @@ describe('domain event history', () => {
     expect(bankrupt.events?.some((event) => event.type === 'bankruptcy' && event.debtorId === 0 && event.creditorId === 1)).toBe(true)
   })
 
+  it('keeps a complete sample game history chronological across purchases, trades, auctions, rent, cards, Jail and bankruptcy', () => {
+    const started = createGame(['Ann', 'Bob', 'Cy'])
+    let game = rollAndMove(started, [1, 2])
+    game = buy(game)
+
+    const offer = { cash: 10, properties: [], jailFreeCards: [] }
+    const request = { cash: 10, properties: [], jailFreeCards: [] }
+    game = acceptTrade(proposeTrade(game, 0, 1, offer, request), 1)
+    game = pass(game)
+    game = placeAuctionBid(game, 0, 100)
+    game = dropOutOfAuction(game, 1)
+    game = dropOutOfAuction(game, 2)
+
+    game = rollAndMove({
+      ...game,
+      current: 1,
+      phase: 'roll',
+      players: game.players.map((player) => player.id === 1 ? { ...player, position: 0 } : player),
+    }, [1, 2])
+
+    const dividendId = CARDS.chance.findIndex((card) => card.text.startsWith('Bank pays you a dividend'))
+    game = rollAndMove({
+      ...game,
+      current: 2,
+      phase: 'roll',
+      players: game.players.map((player) => player.id === 2 ? { ...player, position: 4 } : player),
+      decks: { ...game.decks, chance: { draw: [dividendId], discard: [] } },
+    }, [1, 2])
+
+    game = useJailCard({
+      ...game,
+      current: 2,
+      phase: 'jail',
+      players: game.players.map((player) => player.id === 2
+        ? { ...player, inJail: true, position: 10, jailAttempts: 0, jailFreeCards: ['chance'] }
+        : player),
+    })
+
+    game = chargePayment({
+      ...game,
+      players: game.players.map((player) => player.id === 2 ? { ...player, cash: 0 } : player),
+    }, 2, 0, 100, 'rent')
+    game = declareBankruptcy(game)
+
+    const types = game.events?.map((event) => event.type) ?? []
+    expect(types).toEqual([
+      'gameStarted',
+      'diceRolled', 'playerMoved', 'propertyPurchased',
+      'trade', 'trade',
+      'purchaseDeclined', 'auction', 'auction', 'auction', 'auction',
+      'diceRolled', 'playerMoved', 'rentPaid',
+      'diceRolled', 'playerMoved', 'cardDrawn', 'cashCollected',
+      'jail',
+      'rentPaid', 'debt', 'bankruptcy',
+    ])
+    expect(game.events?.map((event) => event.id)).toEqual(
+      Array.from({ length: game.events?.length ?? 0 }, (_, index) => index + 1),
+    )
+    expect(game.events?.every((event, index, events) =>
+      index === 0 || event.turn >= events[index - 1].turn,
+    )).toBe(true)
+  })
+
+
 })
