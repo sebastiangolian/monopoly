@@ -96,7 +96,7 @@ function RentTable({ space }: { space: PurchasableSpace }) {
   )
 }
 
-function PropertyDialog({ space, index, game, onClose, dialogRef }: {
+export function PropertyDialog({ space, index, game, onClose, dialogRef }: {
   space: PurchasableSpace
   index: number
   game: GameState
