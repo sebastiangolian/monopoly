@@ -7,7 +7,7 @@ import type { Debt, GameState } from '../game/state'
 type GamePanelProps = {
   game: GameState
   spaceName: string
-  isBankAuction: boolean
+  isBankAuction?: boolean
   canBuy: boolean
   canPayBail: boolean
   canPayDebt: boolean
@@ -35,7 +35,7 @@ type GamePanelProps = {
 export default function GamePanel({
   game,
   spaceName,
-  isBankAuction,
+  isBankAuction = false,
   canBuy,
   canPayBail,
   canPayDebt,
