@@ -1025,7 +1025,7 @@ describe('GamePanel property auction', () => {
     expect(markup).toContain('Baltic Avenue')
     expect(markup).toContain('Current offer</dt><dd>$75')
     expect(markup).toContain('Leading bidder</dt><dd>Bob')
-    expect(markup).toContain('Next to act</dt><dd>Ann')
+    expect(markup).toContain('Current participant</dt><dd>Ann')
     expect(markup).toContain('Available cash</dt><dd>$1,500')
     expect(markup).toContain('Withdrawn')
     expect(markup).toContain('Pass the device to Ann')
@@ -1184,7 +1184,7 @@ describe('GamePanel property auction', () => {
 
       dropButton?.props.onClick?.()
       expect(onAuctionDropOut).toHaveBeenCalledWith(1)
-      expect(renderPanel(auctionGame(0, 75), false)).toContain('Next to act</dt><dd>Ann')
+      expect(renderPanel(auctionGame(0, 75), false)).toContain('Current participant</dt><dd>Ann')
     } finally {
       vi.mocked(useState).mockImplementation(originalUseState)
     }
