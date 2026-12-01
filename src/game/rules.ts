@@ -1,4 +1,4 @@
-import { SPACES, mortgageValue, unmortgageCost } from '../board/spaces'
+import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import { BASE_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
@@ -833,7 +833,21 @@ export function declareBankruptcy(state: GameState): GameState {
       ? `${debtor.name} is bankrupt to ${creditor.name}. ${assetSummary}`
       : `${debtor.name} is bankrupt to the bank. ${assetSummary}`,
   }
-  const next = processPendingPayments(bankruptState)
+  // A player receiving mortgaged property owes the bank 10% interest immediately.
+  // The mortgage remains in place; only the interest is charged.
+  const transferInterest = creditor
+    ? transferredProperties.reduce((total, index) => {
+        if (!state.mortgaged.includes(index)) return total
+        const space = SPACES[index]
+        return total + (isPurchasable(space) ? mortgageInterest(space) : 0)
+      }, 0)
+    : 0
+  const afterInterest = transferInterest > 0
+    ? chargePayment(bankruptState, creditor!.id, null, transferInterest, 'mortgage transfer interest')
+    : bankruptState
+  // Preserve queued payments until any unpaid transfer interest is resolved.
+  if (afterInterest.debt) return afterInterest
+  const next = processPendingPayments(afterInterest)
   return resumeDebtContinuation(next, bankruptState.debtContinuation)
 }
 
