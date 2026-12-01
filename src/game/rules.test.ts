@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { INCOME_TAX_AMOUNT, LUXURY_TAX_AMOUNT, SPACES } from '../board/spaces'
+import { INCOME_TAX_AMOUNT, LUXURY_TAX_AMOUNT, SPACES, mortgageValue } from '../board/spaces'
 import { CARDS } from './cards'
 import {
   JAIL_BAIL,
@@ -26,6 +26,18 @@ import { playersAfterActiveInTurnOrder } from './state'
 import type { GameState } from './state'
 
 const idx = (name: string) => SPACES.findIndex((s) => s.name === name)
+
+describe('mortgage values', () => {
+  it('calculates half the purchase price for every property, railroad and utility', () => {
+    const purchasable = SPACES.filter((space) => 'price' in space)
+    expect(purchasable.map((space) => mortgageValue(space))).toEqual(
+      purchasable.map((space) => space.price / 2),
+    )
+    expect(purchasable.some((space) => space.type === 'property')).toBe(true)
+    expect(purchasable.some((space) => space.type === 'railroad')).toBe(true)
+    expect(purchasable.some((space) => space.type === 'utility')).toBe(true)
+  })
+})
 
 function setup(owners: Record<number, number> = {}, patch: Partial<GameState> = {}, firstPlayerPosition = 0) {
   const game = createGame(['Ann', 'Bob'])
