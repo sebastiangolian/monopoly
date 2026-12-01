@@ -51,10 +51,8 @@ function renderPanel(game: GameState, canPayDebt: boolean) {
       onEndTurn={vi.fn()}
       onMortgage={vi.fn()}
       onUnmortgage={vi.fn()}
-        onUnmortgage: vi.fn(),
 
       onMortgage={vi.fn()}
-        onUnmortgage: vi.fn(),
       onNewGame={vi.fn()}
       onRestart={vi.fn()}
     />,
@@ -460,10 +458,8 @@ describe('GamePanel payment queue', () => {
         onPass={vi.fn()}
         onEndTurn={vi.fn()}
         onMortgage={vi.fn()}
-        onUnmortgage: vi.fn(),
 
         onMortgage={vi.fn()}
-        onUnmortgage: vi.fn(),
         onNewGame={onNewGame}
         onRestart={vi.fn()}
       />,
