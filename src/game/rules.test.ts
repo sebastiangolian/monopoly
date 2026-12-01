@@ -109,6 +109,44 @@ describe('mortgaging', () => {
     const state = setup({ [index]: 0 }, { players: createGame(['Ann', 'Bob']).players.map((p) => p.id === 0 ? { ...p, bankrupt: true } : p) })
     expect(mortgageProperty(state, index)).toBe(state)
   })
+
+  it.each(['roll', 'endTurn'] as const)('allows only the active player to mortgage during %s', (phase) => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0, [idx('Oriental Avenue')]: 1 }, { phase })
+    expect(mortgageProperty(state, index).mortgaged).toEqual([index])
+    expect(mortgageProperty(state, idx('Oriental Avenue'))).toBe(state)
+  })
+
+  it('rejects mortgages outside the permitted phases', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, { phase: 'decision' })
+    expect(mortgageProperty(state, index)).toBe(state)
+  })
+
+  it('allows only the debtor to mortgage during debt resolution, then pay and resume the interrupted turn', () => {
+    const index = idx('Baltic Avenue')
+    const base = setup({ [index]: 0 }, {
+      current: 1,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
+      debtResumePhase: 'endTurn',
+      players: createGame(['Ann', 'Bob']).players.map((player) =>
+        player.id === 0 ? { ...player, cash: 0 } : player,
+      ),
+    })
+    expect(mortgageProperty(base, idx('Oriental Avenue'))).toBe(base)
+    const funded = mortgageProperty(base, index)
+    expect(funded.players[0].cash).toBe(30)
+    expect(funded.debt).toEqual(base.debt)
+    expect(funded.phase).toBe('debt')
+    expect(canPayDebt(funded)).toBe(true)
+    const paid = payDebt(funded)
+    expect(paid.debt).toBeNull()
+    expect(paid.players[0].cash).toBe(5)
+    expect(paid.players[1].cash).toBe(1525)
+    expect(paid.phase).toBe('endTurn')
+    expect(paid.current).toBe(1)
+  })
 })
 
 describe('purchases', () => {
