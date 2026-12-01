@@ -168,6 +168,13 @@ describe('domain event history', () => {
       players: game.players.map((player) => player.id === 2 ? { ...player, cash: 0 } : player),
     }, 2, 0, 100, 'rent')
     game = declareBankruptcy(game)
+    game = chargePayment({
+      ...game,
+      current: 1,
+      phase: 'endTurn',
+      players: game.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+    }, 1, 0, 100, 'rent')
+    game = declareBankruptcy(game)
 
     const types = game.events?.map((event) => event.type) ?? []
     expect(types).toEqual([
@@ -179,6 +186,7 @@ describe('domain event history', () => {
       'diceRolled', 'playerMoved', 'cardDrawn', 'cashCollected',
       'jail',
       'rentPaid', 'debt', 'bankruptcy',
+      'rentPaid', 'debt', 'bankruptcy', 'gameWon',
     ])
     expect(game.events?.map((event) => event.id)).toEqual(
       Array.from({ length: game.events?.length ?? 0 }, (_, index) => index + 1),
