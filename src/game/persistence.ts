@@ -253,7 +253,9 @@ function isGameState(value: unknown): value is GameState {
   // Phase and continuation fields must describe one coherent, resumable state.
   if ((value.phase === 'auction') !== (value.auction !== null)) return false
   if ((value.phase === 'trade') !== (value.trade !== null)) return false
-  if ((value.phase === 'debt') !== (value.debt !== null)) return false
+  if (value.phase === 'debt' && value.debt === null) return false
+  if (value.debt !== null && value.phase !== 'debt' &&
+    !(value.phase === 'trade' && value.trade?.resumePhase === 'debt')) return false
   if (value.phase === 'gameOver' !== (value.winnerId !== null)) return false
   if (value.auction !== null && (value.trade !== null || value.debt !== null)) return false
   if (value.bankAuctionQueue !== null && value.phase === 'auction' && value.auction === null) return false
