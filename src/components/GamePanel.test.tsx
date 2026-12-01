@@ -1264,7 +1264,7 @@ describe('player trade panel', () => {
     }
     const markup = renderPanel(game, false)
     expect(markup).toContain('Propose a trade')
-    expect(markup).toContain('Trade partner')
+    expect(markup).toContain('Trade with')
     expect(markup).toContain('Settle debt — $100')
   })
 })
