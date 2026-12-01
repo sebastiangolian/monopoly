@@ -1,6 +1,6 @@
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
-import { PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
+import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
 import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player } from './state'
 
@@ -160,6 +160,59 @@ export function mortgageProperty(state: GameState, index: number): GameState {
     players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValue(space) }),
     mortgaged: [...state.mortgaged, index],
     message: `${owner.name} mortgaged ${space.name} and received ${mortgageValue(space)}.`,
+  }
+}
+
+/**
+ * Build one house on an owned street in a complete, unmortgaged colour group.
+ * Building is allowed only during the active player's turn, never while debt
+ * resolution or a game-over state is blocking normal play.
+ */
+export function buildHouse(state: GameState, index: number): GameState {
+  if (
+    !['jail', 'roll', 'decision', 'endTurn'].includes(state.phase) ||
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= SPACES.length
+  ) return state
+
+  const space = SPACES[index]
+  if (space.type !== 'property') return state
+
+  const ownerId = state.owners[index]
+  const player = state.players[state.current]
+  if (
+    ownerId === undefined ||
+    !player ||
+    player.bankrupt ||
+    ownerId !== player.id
+  ) return state
+
+  const group = SPACES
+    .map((candidate, spaceIndex) => ({ space: candidate, index: spaceIndex }))
+    .filter((entry) => entry.space.type === 'property' && entry.space.group === space.group)
+  if (
+    group.length === 0 ||
+    group.some(({ index: groupIndex }) =>
+      state.owners[groupIndex] !== player.id || state.mortgaged.includes(groupIndex),
+    )
+  ) return state
+
+  const currentLevel = state.buildings[index] ?? 0
+  if (currentLevel !== 0 && currentLevel !== 1 && currentLevel !== 2 && currentLevel !== 3) return state
+
+  const groupLevels = group.map(({ index: groupIndex }) => state.buildings[groupIndex] ?? 0)
+  if (groupLevels.some((level) => typeof level !== 'number' || level < 0 || level > 3)) return state
+  if (currentLevel >= 4 || currentLevel > Math.min(...groupLevels) ) return state
+
+  const cost = HOUSE_COST_BY_GROUP[space.group]
+  if (!Number.isFinite(player.cash) || player.cash < cost) return state
+
+  return {
+    ...state,
+    players: updatePlayer(state, player.id, { cash: player.cash - cost }),
+    buildings: { ...state.buildings, [index]: currentLevel + 1 as 1 | 2 | 3 | 4 },
+    message: `${player.name} built a house on ${space.name} for ${cost}.`,
   }
 }
 
