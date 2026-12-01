@@ -416,7 +416,7 @@ describe('building hotels', () => {
 
   it('reuses four houses returned by a hotel upgrade for another fully owned group', () => {
     const [hotelTarget, hotelNeighbour] = groupFor('Baltic Avenue')
-    const reuseGroup = groupFor('Oriental Avenue')
+    const reuseGroup = groupFor('Park Place')
     const fullHouseStreets = SPACES.map((space, index) => ({ space, index }))
       .filter(({ space, index }) => space.type === 'property' &&
         ![hotelTarget, hotelNeighbour, ...reuseGroup].includes(index))
