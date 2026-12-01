@@ -162,7 +162,7 @@ export function mortgageProperty(state: GameState, index: number): GameState {
     const groupHasBuildings = SPACES.some((candidate, candidateIndex) =>
       candidate.type === 'property' &&
       candidate.group === space.group &&
-      (state.buildings[candidateIndex] ?? 0) !== 0,
+      Object.hasOwn(state.buildings, candidateIndex),
     )
     if (groupHasBuildings) return state
   }
@@ -244,8 +244,8 @@ export function sellBuilding(state: GameState, index: number): GameState {
     )
   ) return state
 
-  const development = state.buildings[index] ?? 0
-  if (development === 0 || !Number.isFinite(owner.cash)) return state
+  if (!Object.hasOwn(state.buildings, index) || !Number.isFinite(owner.cash)) return state
+  const development = state.buildings[index]
   const cost = HOUSE_COST_BY_GROUP[space.group]
   const proceeds = cost / 2
 
@@ -254,7 +254,7 @@ export function sellBuilding(state: GameState, index: number): GameState {
   )) return state
 
   const groupLevels = group.map(({ index: groupIndex }) => {
-    const level = state.buildings[groupIndex] ?? 0
+    const level = Object.hasOwn(state.buildings, groupIndex) ? state.buildings[groupIndex] : 0
     return level === 'hotel' ? 5 : level
   })
   if (groupLevels.some((level) => !Number.isInteger(level) || level < 0 || level > 5)) return state
