@@ -406,7 +406,7 @@ export function buildHotel(state: GameState, index: number): GameState {
   const cost = HOUSE_COST_BY_GROUP[space.group]
   if (!Number.isFinite(player.cash) || player.cash < cost) return state
 
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, player.id, { cash: player.cash - cost }),
     buildings: { ...state.buildings, [index]: 'hotel' },
@@ -453,7 +453,7 @@ export function unmortgageProperty(state: GameState, index: number): GameState {
       ))
     ))
   ) return state
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, ownerId, { cash: owner.cash - cost }),
     mortgaged: state.mortgaged.filter((spaceIndex) => spaceIndex !== index),
