@@ -1080,15 +1080,17 @@ describe('GamePanel property auction', () => {
       expect(form).toBeDefined()
 
       bidInput?.props.onChange?.({ target: { value: '75' } } as never)
-      form?.props.onSubmit?.({ preventDefault: vi.fn() } as never)
+      findElement(render(), (element) => element.type === 'form')?.props.onSubmit?.({ preventDefault: vi.fn() } as never)
       expect(onAuctionBid).not.toHaveBeenCalled()
 
-      bidInput?.props.onChange?.({ target: { value: '1201' } } as never)
-      form?.props.onSubmit?.({ preventDefault: vi.fn() } as never)
+      findElement(render(), (element) => element.type === 'input' && element.props.id === 'auction-bid')
+        ?.props.onChange?.({ target: { value: '1201' } } as never)
+      findElement(render(), (element) => element.type === 'form')?.props.onSubmit?.({ preventDefault: vi.fn() } as never)
       expect(onAuctionBid).not.toHaveBeenCalled()
 
-      bidInput?.props.onChange?.({ target: { value: '120' } } as never)
-      form?.props.onSubmit?.({ preventDefault: vi.fn() } as never)
+      findElement(render(), (element) => element.type === 'input' && element.props.id === 'auction-bid')
+        ?.props.onChange?.({ target: { value: '120' } } as never)
+      findElement(render(), (element) => element.type === 'form')?.props.onSubmit?.({ preventDefault: vi.fn() } as never)
       expect(onAuctionBid).toHaveBeenCalledWith(1, 120)
     } finally {
       vi.mocked(useState).mockImplementation(originalUseState)
