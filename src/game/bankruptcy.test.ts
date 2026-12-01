@@ -6,6 +6,7 @@ import {
   JAIL_POSITION,
   createGame,
   declareBankruptcy,
+  dropOutOfAuction,
   endTurn,
   payDebt,
   unmortgageProperty,
@@ -506,5 +507,40 @@ describe('bank auction continuation after bankruptcy', () => {
     expect(result.winnerId).toBe(0)
     expect(result.bankAuctionQueue).toBeNull()
     expect(result.auction).toBeNull()
+  })
+})
+
+
+describe('active-player bankruptcy turn transition', () => {
+  it('moves to the next surviving player and resumes their turn after the bank auction', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const baltic = index('Baltic Avenue')
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      dice: [4, 4],
+      doublesCount: 1,
+      debtResumePhase: 'roll',
+      debt: { debtorId: 0, creditorId: null, amount: 100 },
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
+      owners: { [baltic]: 0 },
+    }
+
+    const bankrupt = declareBankruptcy(state)
+
+    expect(bankrupt.current).toBe(1)
+    expect(bankrupt.phase).toBe('auction')
+    expect(bankrupt.dice).toBeNull()
+    expect(bankrupt.doublesCount).toBe(0)
+    expect(bankrupt.bankAuctionQueue?.resumePhase).toBe('roll')
+
+    const firstDrop = dropOutOfAuction(bankrupt, 1)
+    const completed = dropOutOfAuction(firstDrop, 2)
+
+    expect(completed.phase).toBe('roll')
+    expect(completed.current).toBe(1)
+    expect(completed.players[0].bankrupt).toBe(true)
+    expect(completed.bankAuctionQueue).toBeNull()
   })
 })
