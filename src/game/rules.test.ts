@@ -239,7 +239,7 @@ describe('mortgage regression coverage', () => {
     expect(landed.players[0].position).toBe(baltic)
     expect(landed.players[0].cash).toBe(1500)
     expect(landed.players[1].cash).toBe(1500)
-    expect(landed.message).not.toContain('rent')
+    expect(landed.message).toContain('no rent is due')
     expect(landed.phase).toBe('endTurn')
   })
 
