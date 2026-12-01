@@ -1183,6 +1183,7 @@ export function startAuction(state: GameState, propertyIndex = state.players[sta
       ? `Auction for ${space.name} started, but no player can make a valid bid.`
       : `Auction for ${space.name} started. ${state.players.find((player) => player.id === readyAuction.currentBidderId)?.name} bids first.`,
   }
+  return readyAuction.currentBidderId === null ? finishAuction(started) : started
 }
 
 /**
@@ -1220,6 +1221,45 @@ function advanceAuction(
   return { ...auction, participants, currentBidderId }
 }
 
+/**
+ * Complete an auction once no further participant can respond. The winning
+ * offer is charged exactly once and ownership is assigned atomically; with no
+ * valid offer the property remains unowned by any player (the bank owns it).
+ */
+function finishAuction(state: GameState): GameState {
+  const auction = state.auction
+  if (state.phase !== 'auction' || !auction || auction.currentBidderId !== null) return state
+
+  const property = SPACES[auction.propertyIndex]
+  const winner = auction.highestBidderId === null
+    ? undefined
+    : state.players.find((player) => player.id === auction.highestBidderId)
+  const validWinner = winner &&
+    !winner.bankrupt &&
+    Number.isSafeInteger(auction.currentBid) &&
+    auction.currentBid > 0 &&
+    Number.isFinite(winner.cash) &&
+    winner.cash >= auction.currentBid &&
+    isPurchasable(property) &&
+    state.owners[auction.propertyIndex] === undefined
+
+  if (validWinner) {
+    return settle({
+      ...state,
+      players: updatePlayer(state, winner.id, { cash: winner.cash - auction.currentBid }),
+      owners: { ...state.owners, [auction.propertyIndex]: winner.id },
+      auction: null,
+      message: `${winner.name} won ${property.name} at auction for ${auction.currentBid}.`,
+    })
+  }
+
+  return settle({
+    ...state,
+    auction: null,
+    message: `No valid bids for ${property.name}; it remains owned by the bank.`,
+  })
+}
+
 /** Submit a strictly higher whole-dollar bid during the bidder's turn. */
 export function placeAuctionBid(state: GameState, playerId: number, amount: number): GameState {
   const auction = state.auction
@@ -1246,11 +1286,12 @@ export function placeAuctionBid(state: GameState, playerId: number, amount: numb
     highestBidderId: playerId,
   }
   const readyAuction = advanceAuction(nextAuction, state.players, playerId)
-  return {
+  const updated = {
     ...state,
     auction: readyAuction,
     message: `${player.name} bids ${amount}.`,
   }
+  return readyAuction.currentBidderId === null ? finishAuction(updated) : updated
 }
 
 /** Permanently withdraw the current participant from the auction. */
@@ -1272,11 +1313,12 @@ export function dropOutOfAuction(state: GameState, playerId: number): GameState 
     participant.playerId === playerId ? { ...participant, status: 'dropped' as const } : participant,
   )
   const nextAuction = advanceAuction({ ...auction, participants }, state.players, playerId)
-  return {
+  const updated = {
     ...state,
     auction: nextAuction,
     message: `${player.name} dropped out of the auction.`,
   }
+  return nextAuction.currentBidderId === null ? finishAuction(updated) : updated
 }
 
 export function canBuy(state: GameState): boolean {
