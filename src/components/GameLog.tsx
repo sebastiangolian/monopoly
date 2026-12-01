@@ -67,7 +67,7 @@ function describe(event: GameEvent, game: GameState): string {
       (event.creditorId === null ? 'assets returned to the Bank' : 'assets transferred to ' + name(event.creditorId)) +
       '. ' + money(event.cashTransferred) + ' cash transferred; properties: ' +
       (event.propertyIndices.map((index) => SPACES[index]?.name ?? 'Unknown property').join(', ') || 'none') +
-      '; Get Out of Jail Free cards returned: ' + (event.jailFreeCardsReturned.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') || 'none') + '.');
+      '; Get Out of Jail Free cards returned: ' + (event.jailFreeCardsReturned.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') || 'none') + '.';
     case 'propertyFinancing': return actor + ' ' + (event.action === 'mortgaged' ? 'mortgaged ' : 'unmortgaged ') +
       SPACES[event.propertyIndex].name + ' for ' + money(event.amount) + '.'
     case 'buildingChanged': return actor + ' ' +
