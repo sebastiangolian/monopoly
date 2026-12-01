@@ -6,6 +6,7 @@ import {
   JAIL_POSITION,
   buy,
   mortgageProperty,
+  unmortgageProperty,
   calculateRent,
   chargePayment,
   canBuy,
@@ -66,6 +67,85 @@ function setup(owners: Record<number, number> = {}, patch: Partial<GameState> = 
     ...patch,
   }
 }
+
+describe('unmortgaging', () => {
+  it('charges the full unmortgage cost and removes the mortgage', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, { mortgaged: [index] })
+    const next = unmortgageProperty(state, index)
+    expect(next.players[0].cash).toBe(1467)
+    expect(next.mortgaged).toEqual([])
+    expect(next.owners[index]).toBe(0)
+    expect(next.message).toContain('$33')
+  })
+
+  it('does not change cash or mortgage status when the owner cannot afford it', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, {
+      mortgaged: [index],
+      players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 0 ? { ...player, cash: 32 } : player),
+    })
+    expect(unmortgageProperty(state, index)).toBe(state)
+  })
+
+  it.each([-1, SPACES.length, idx('GO'), idx('Income Tax')])('does not unmortgage invalid or non-purchasable space %i', (index) => {
+    const state = setup({}, { mortgaged: [idx('Baltic Avenue')] })
+    expect(unmortgageProperty(state, index)).toBe(state)
+  })
+
+  it('does not unmortgage an unowned or already unmortgaged space', () => {
+    const index = idx('Baltic Avenue')
+    expect(unmortgageProperty(setup(), index)).toEqual(setup())
+    expect(unmortgageProperty(setup({ [index]: 0 }), index)).toEqual(setup({ [index]: 0 }))
+  })
+
+  it('does not unmortgage property owned by a bankrupt player', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, {
+      mortgaged: [index],
+      players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 0 ? { ...player, bankrupt: true } : player),
+    })
+    expect(unmortgageProperty(state, index)).toBe(state)
+  })
+
+  it.each(['roll', 'endTurn'] as const)('allows only the active owner to unmortgage during %s', (phase) => {
+    const index = idx('Baltic Avenue')
+    const other = idx('Oriental Avenue')
+    const state = setup({ [index]: 0, [other]: 1 }, { mortgaged: [index, other], phase })
+    expect(unmortgageProperty(state, index).mortgaged).toEqual([other])
+    expect(unmortgageProperty(state, other)).toBe(state)
+  })
+
+  it('allows the debtor to unmortgage during debt resolution', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, {
+      phase: 'debt',
+      mortgaged: [index],
+      debt: { debtorId: 0, creditorId: null, amount: 10 },
+    })
+    const next = unmortgageProperty(state, index)
+    expect(next.players[0].cash).toBe(1467)
+    expect(next.mortgaged).toEqual([])
+    expect(next.debt).toEqual(state.debt)
+  })
+
+  it('rejects unmortgaging outside the permitted phases', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, { phase: 'decision', mortgaged: [index] })
+    expect(unmortgageProperty(state, index)).toBe(state)
+  })
+
+  it('does not allow another player to unmortgage during debt resolution', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 1 }, {
+      current: 0,
+      phase: 'debt',
+      mortgaged: [index],
+      debt: { debtorId: 0, creditorId: null, amount: 10 },
+    })
+    expect(unmortgageProperty(state, index)).toBe(state)
+  })
+})
 
 describe('rent calculation', () => {
   it('charges base rent for a lone colour-group property', () => {
