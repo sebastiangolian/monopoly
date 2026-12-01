@@ -54,6 +54,30 @@ describe('game persistence', () => {
     expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
   })
 
+  it.each([
+    {
+      phase: 'debt' as const,
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
+      debtResumePhase: 'roll' as const,
+    },
+    {
+      phase: 'auction' as const,
+      auction: {
+        propertyIndex: 1,
+        participants: [{ playerId: 0, status: 'active' as const }, { playerId: 1, status: 'active' as const }],
+        turnOrder: [0, 1],
+        currentBidderId: 1,
+        currentBid: 0,
+        highestBidderId: null,
+      },
+    },
+  ])('round-trips an intermediate $phase state', (patch) => {
+    const game = { ...createGame(['Ann', 'Bob']), ...patch } as GameState
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(true)
+    expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
+  })
+
   it('distinguishes an unsupported save version', () => {
     const storage = memoryStorage(JSON.stringify({ version: GAME_SAVE_VERSION + 1, game: createGame(['Ann', 'Bob']) }))
     expect(readGameSave(storage)).toEqual({ status: 'unsupported-version' })
