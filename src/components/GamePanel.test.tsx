@@ -11,7 +11,7 @@ import type { GameState } from '../game/state'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
-  return { ...actual, useState: vi.fn(actual.useState) }
+  return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn() }
 })
 
 function findElement(
