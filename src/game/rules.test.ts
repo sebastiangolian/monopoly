@@ -2823,3 +2823,72 @@ describe('declined-property auctions', () => {
     expect(resolved.doublesCount).toBe(0)
   })
 })
+
+
+describe('sequential bank property auctions', () => {
+  const queuedAuctionState = (): GameState => {
+    const game = createGame(['Ann', 'Bob'])
+    const first = idx('Baltic Avenue')
+    const second = idx('Mediterranean Avenue')
+    return {
+      ...game,
+      phase: 'auction',
+      auction: {
+        propertyIndex: first,
+        participants: [
+          { playerId: 0, status: 'active' },
+          { playerId: 1, status: 'active' },
+        ],
+        turnOrder: [0, 1],
+        currentBidderId: 0,
+        currentBid: 0,
+        highestBidderId: null,
+      },
+      bankAuctionQueue: { propertyIndices: [second], resumePhase: 'roll' },
+      dice: [3, 3],
+      doublesCount: 1,
+    }
+  }
+
+  it('starts the next queued property after a no-bid auction without resuming the turn', () => {
+    let state = queuedAuctionState()
+    state = dropOutOfAuction(state, 0)
+    state = dropOutOfAuction(state, 1)
+
+    expect(state.phase).toBe('auction')
+    expect(state.auction?.propertyIndex).toBe(idx('Mediterranean Avenue'))
+    expect(state.auction?.currentBidderId).toBe(0)
+    expect(state.bankAuctionQueue).toEqual({ propertyIndices: [], resumePhase: 'roll' })
+    expect(state.doublesCount).toBe(1)
+    expect(state.current).toBe(0)
+    expect(state.owners[idx('Baltic Avenue')]).toBeUndefined()
+  })
+
+  it('clears the queue and restores the saved phase only after the final auction', () => {
+    let state = queuedAuctionState()
+    state = dropOutOfAuction(state, 0)
+    state = dropOutOfAuction(state, 1)
+    state = dropOutOfAuction(state, 0)
+    state = dropOutOfAuction(state, 1)
+
+    expect(state.phase).toBe('roll')
+    expect(state.auction).toBeNull()
+    expect(state.bankAuctionQueue).toBeNull()
+    expect(state.owners[idx('Baltic Avenue')]).toBeUndefined()
+    expect(state.owners[idx('Mediterranean Avenue')]).toBeUndefined()
+    expect(state.current).toBe(0)
+    expect(state.doublesCount).toBe(1)
+  })
+
+  it('settles a winning bid and proceeds to the next queued property', () => {
+    let state = queuedAuctionState()
+    state = placeAuctionBid(state, 0, 50)
+    state = dropOutOfAuction(state, 1)
+
+    expect(state.phase).toBe('auction')
+    expect(state.auction?.propertyIndex).toBe(idx('Mediterranean Avenue'))
+    expect(state.owners[idx('Baltic Avenue')]).toBe(0)
+    expect(state.players[0].cash).toBe(1450)
+    expect(state.current).toBe(0)
+  })
+})
