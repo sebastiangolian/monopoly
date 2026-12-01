@@ -984,9 +984,7 @@ function processPendingPayments(state: GameState): GameState {
     return Boolean(
       debtor &&
       !debtor.bankrupt &&
-      creditor &&
-      !creditor.bankrupt &&
-      debtor.id !== creditor.id &&
+      (payment.creditorId === null || (creditor && !creditor.bankrupt && debtor.id !== creditor.id)) &&
       Number.isFinite(payment.amount) &&
       payment.amount >= 0,
     )
@@ -1508,6 +1506,18 @@ export function validateTradeOffer(state: GameState, offer: TradeOffer): boolean
       new Set(propertyIndices).size !== propertyIndices.length
     ) return false
 
+    // A street cannot be traded while any street in its colour group has buildings.
+    for (const index of propertyIndices) {
+      const space = SPACES[index]
+      if (space.type !== 'property') continue
+      const groupHasBuildings = SPACES.some((candidate, candidateIndex) =>
+        candidate.type === 'property' &&
+        candidate.group === space.group &&
+        (state.buildings[candidateIndex] ?? 0) !== 0,
+      )
+      if (groupHasBuildings) return false
+    }
+
     const availableCards = [...player.jailFreeCards]
     for (const deck of side.jailFreeCards) {
       if (deck !== 'chance' && deck !== 'communityChest') return false
@@ -1627,13 +1637,42 @@ export function acceptTradeOffer(state: GameState, recipientId: number): GameSta
     return player
   })
 
-  return {
+  // Keep mortgage flags untouched. Each recipient owes the bank 10% interest
+  // for every mortgaged property received, rounded independently by mortgageInterest.
+  const proposerMortgageInterest = offer.recipientGives.propertyIndices.reduce((total, index) => {
+    if (!state.mortgaged.includes(index)) return total
+    const space = SPACES[index]
+    return total + (isPurchasable(space) ? mortgageInterest(space) : 0)
+  }, 0)
+  const recipientMortgageInterest = offer.proposerGives.propertyIndices.reduce((total, index) => {
+    if (!state.mortgaged.includes(index)) return total
+    const space = SPACES[index]
+    return total + (isPurchasable(space) ? mortgageInterest(space) : 0)
+  }, 0)
+  const mortgagePayments = [
+    ...(proposerMortgageInterest > 0
+      ? [{ debtorId: proposer.id, creditorId: null, amount: proposerMortgageInterest }]
+      : []),
+    ...(recipientMortgageInterest > 0
+      ? [{ debtorId: recipient.id, creditorId: null, amount: recipientMortgageInterest }]
+      : []),
+  ]
+  const traded: GameState = {
     ...state,
     players,
     owners,
     tradeOffer: null,
+    pendingPayments: [...state.pendingPayments, ...mortgagePayments],
     message: `${proposer.name} and ${recipient.name} completed their trade.`,
   }
+
+  // If another debt is already blocking play, leave these bank charges queued.
+  // Otherwise process them through the same debt flow used by cards and bankruptcy.
+  if (traded.debt || mortgagePayments.length === 0) return traded
+  return processPendingPayments({
+    ...traded,
+    debtResumePhase: traded.debtResumePhase ?? traded.phase,
+  })
 }
 
 /** Decline a pending offer without changing any assets or turn/debt state. */
