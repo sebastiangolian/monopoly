@@ -14,6 +14,8 @@ import {
   declareBankruptcy,
   endTurn,
   pass,
+  placeAuctionBid,
+  dropOutOfAuction,
   buildHouse,
   buildHotel,
   sellBuilding,
@@ -76,6 +78,8 @@ export default function App() {
             onRollForDoubles={() => update((g) => rollForDoubles(g, [die(), die()]))}
             onBuy={() => update(buy)}
             onPass={() => update(pass)}
+            onAuctionBid={(playerId, amount) => update((g) => placeAuctionBid(g, playerId, amount))}
+            onAuctionDropOut={(playerId) => update((g) => dropOutOfAuction(g, playerId))}
             onEndTurn={() => update(endTurn)}
             onMortgage={(index) => update((g) => mortgageProperty(g, index))}
             onUnmortgage={(index) => update((g) => unmortgageProperty(g, index))}

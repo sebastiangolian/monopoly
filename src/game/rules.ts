@@ -59,6 +59,7 @@ export function createGame(
     bankruptcyOrder: [],
     bankruptcySummary: null,
     winnerId: null,
+    auction: null,
     current: 0,
     phase: 'roll',
     owners: {},
@@ -613,7 +614,14 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
     case 'railroad':
     case 'utility':
       if (ownerId === undefined) {
-        return { ...state, phase: 'decision', message: `${landed} Buy it for $${space.price}?` }
+        if (player.cash < space.price) {
+          return startAuction({
+            ...state,
+            phase: 'decision',
+            message: `${landed} ${player.name} cannot afford ${space.name}; auction starts.`,
+          }, position)
+        }
+        return { ...state, phase: 'decision', message: `${landed} Buy it for ${space.price}?` }
       }
       if (ownerId !== player.id) {
         if (state.mortgaged.includes(position)) {
@@ -1132,6 +1140,197 @@ export function transferMoney(state: GameState, debtorId: number, creditorId: nu
 export function payRent(state: GameState, debtorId: number, creditorId: number, amount: number): GameState {
   return chargePayment(state, debtorId, creditorId, amount, 'rent')
 }
+/**
+ * Start an auction for the active player's unowned purchasable space.
+ * Participants are snapshotted in clockwise order beginning with the active
+ * player, so the declining buyer is included and bankrupt players are omitted.
+ */
+export function startAuction(state: GameState, propertyIndex = state.players[state.current]?.position): GameState {
+  if (
+    state.phase !== 'decision' ||
+    !Number.isInteger(propertyIndex) ||
+    propertyIndex === undefined ||
+    propertyIndex < 0 ||
+    propertyIndex >= SPACES.length
+  ) return state
+
+  const space = SPACES[propertyIndex]
+  const activePlayer = state.players[state.current]
+  if (
+    !activePlayer ||
+    activePlayer.bankrupt ||
+    propertyIndex !== activePlayer.position ||
+    !isPurchasable(space) ||
+    state.owners[propertyIndex] !== undefined
+  ) return state
+
+  const participants = [
+    ...state.players.slice(state.current),
+    ...state.players.slice(0, state.current),
+  ]
+    .filter((player) => !player.bankrupt)
+    .map((player) => ({ playerId: player.id, status: 'active' as const }))
+  if (participants.length === 0) return state
+
+  const auction: NonNullable<GameState['auction']> = {
+    propertyIndex,
+    participants,
+    turnOrder: participants.map(({ playerId }) => playerId),
+    currentBidderId: participants[0].playerId,
+    currentBid: 0,
+    highestBidderId: null,
+  }
+  const readyAuction = advanceAuction(
+    auction,
+    state.players,
+    participants[participants.length - 1].playerId,
+  )
+  const started: GameState = {
+    ...state,
+    phase: 'auction',
+    auction: readyAuction,
+    message: readyAuction.currentBidderId === null
+      ? `Auction for ${space.name} started, but no player can make a valid bid.`
+      : `Auction for ${space.name} started. ${state.players.find((player) => player.id === readyAuction.currentBidderId)?.name} bids first.`,
+  }
+  return readyAuction.currentBidderId === null ? finishAuction(started) : started
+}
+
+/**
+ * Select the next participant who can make a strictly higher offer.
+ * Participants without enough cash are automatically marked as dropped.
+ * The current leader keeps their standing offer and is not asked to outbid it.
+ */
+function advanceAuction(
+  auction: NonNullable<GameState['auction']>,
+  players: GameState['players'],
+  afterPlayerId: number,
+): NonNullable<GameState['auction']> {
+  const start = auction.turnOrder.indexOf(afterPlayerId)
+  if (start < 0) return { ...auction, currentBidderId: null }
+
+  const participants = auction.participants.map((participant) => ({ ...participant }))
+  let currentBidderId: number | null = null
+
+  for (let offset = 1; offset <= auction.turnOrder.length; offset++) {
+    const candidateId = auction.turnOrder[(start + offset) % auction.turnOrder.length]
+    const participantIndex = participants.findIndex((participant) => participant.playerId === candidateId)
+    if (participantIndex < 0 || participants[participantIndex].status !== 'active') continue
+    if (candidateId === auction.highestBidderId) continue
+
+    const player = players.find((candidate) => candidate.id === candidateId)
+    if (!player || player.bankrupt || !Number.isFinite(player.cash) || player.cash <= auction.currentBid) {
+      participants[participantIndex] = { ...participants[participantIndex], status: 'dropped' }
+      continue
+    }
+
+    currentBidderId = candidateId
+    break
+  }
+
+  return { ...auction, participants, currentBidderId }
+}
+
+/**
+ * Complete an auction once no further participant can respond. The winning
+ * offer is charged exactly once and ownership is assigned atomically; with no
+ * valid offer the property remains unowned by any player (the bank owns it).
+ */
+function finishAuction(state: GameState): GameState {
+  const auction = state.auction
+  if (state.phase !== 'auction' || !auction || auction.currentBidderId !== null) return state
+
+  const property = SPACES[auction.propertyIndex]
+  const winner = auction.highestBidderId === null
+    ? undefined
+    : state.players.find((player) => player.id === auction.highestBidderId)
+  const validWinner = winner &&
+    !winner.bankrupt &&
+    Number.isSafeInteger(auction.currentBid) &&
+    auction.currentBid > 0 &&
+    Number.isFinite(winner.cash) &&
+    winner.cash >= auction.currentBid &&
+    isPurchasable(property) &&
+    state.owners[auction.propertyIndex] === undefined
+
+  if (validWinner) {
+    return settle({
+      ...state,
+      players: updatePlayer(state, winner.id, { cash: winner.cash - auction.currentBid }),
+      owners: { ...state.owners, [auction.propertyIndex]: winner.id },
+      auction: null,
+      message: `${winner.name} won ${property.name} at auction for ${auction.currentBid}.`,
+    })
+  }
+
+  return settle({
+    ...state,
+    auction: null,
+    message: `No valid bids for ${property.name}; it remains owned by the bank.`,
+  })
+}
+
+/** Submit a strictly higher whole-dollar bid during the bidder's turn. */
+export function placeAuctionBid(state: GameState, playerId: number, amount: number): GameState {
+  const auction = state.auction
+  const player = state.players.find((candidate) => candidate.id === playerId)
+  if (
+    state.phase !== 'auction' ||
+    !auction ||
+    auction.currentBidderId !== playerId ||
+    !player ||
+    player.bankrupt ||
+    !Number.isFinite(player.cash) ||
+    !Number.isSafeInteger(amount) ||
+    amount <= auction.currentBid ||
+    amount <= 0 ||
+    amount > player.cash ||
+    !auction.participants.some((participant) =>
+      participant.playerId === playerId && participant.status === 'active',
+    )
+  ) return state
+
+  const nextAuction: NonNullable<GameState['auction']> = {
+    ...auction,
+    currentBid: amount,
+    highestBidderId: playerId,
+  }
+  const readyAuction = advanceAuction(nextAuction, state.players, playerId)
+  const updated = {
+    ...state,
+    auction: readyAuction,
+    message: `${player.name} bids ${amount}.`,
+  }
+  return readyAuction.currentBidderId === null ? finishAuction(updated) : updated
+}
+
+/** Permanently withdraw the current participant from the auction. */
+export function dropOutOfAuction(state: GameState, playerId: number): GameState {
+  const auction = state.auction
+  const player = state.players.find((candidate) => candidate.id === playerId)
+  if (
+    state.phase !== 'auction' ||
+    !auction ||
+    auction.currentBidderId !== playerId ||
+    !player ||
+    player.bankrupt ||
+    !auction.participants.some((participant) =>
+      participant.playerId === playerId && participant.status === 'active',
+    )
+  ) return state
+
+  const participants = auction.participants.map((participant) =>
+    participant.playerId === playerId ? { ...participant, status: 'dropped' as const } : participant,
+  )
+  const nextAuction = advanceAuction({ ...auction, participants }, state.players, playerId)
+  const updated = {
+    ...state,
+    auction: nextAuction,
+    message: `${player.name} dropped out of the auction.`,
+  }
+  return nextAuction.currentBidderId === null ? finishAuction(updated) : updated
+}
+
 export function canBuy(state: GameState): boolean {
   if (state.phase === 'gameOver' || state.phase !== 'decision') return false
   const player = state.players[state.current]
@@ -1140,9 +1339,12 @@ export function canBuy(state: GameState): boolean {
 }
 
 export function buy(state: GameState): GameState {
-  if (!canBuy(state)) return state
+  if (state.phase !== 'decision') return state
   const player = state.players[state.current]
-  const space = SPACES[player.position] as Purchasable
+  const candidate = SPACES[player.position]
+  if (!isPurchasable(candidate) || state.owners[player.position] !== undefined) return state
+  if (player.cash < candidate.price) return startAuction(state, player.position)
+  const space = candidate
   return settle({
     ...state,
     players: updatePlayer(state, player.id, { cash: player.cash - space.price }),
@@ -1154,10 +1356,10 @@ export function buy(state: GameState): GameState {
 export function pass(state: GameState): GameState {
   if (state.phase === 'gameOver' || state.phase !== 'decision') return state
   const player = state.players[state.current]
-  return settle({
+  return startAuction({
     ...state,
-    message: `${player.name} passed on ${SPACES[player.position].name}.`,
-  })
+    message: `${player.name} passed on ${SPACES[player.position].name}; auction starts.`,
+  }, player.position)
 }
 
 export function endTurn(state: GameState): GameState {
