@@ -1227,6 +1227,20 @@ describe('bankruptcy to the bank', () => {
     })
   })
 
+  it('preserves buildings owned by other players during liquidation', () => {
+    const base = setup({ 1: 0, 3: 0, 6: 1 }, {
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 100 },
+      buildings: { 1: 2, 3: 'hotel', 6: 1 },
+    })
+    const bankrupt = declareBankruptcy(base)
+
+    expect(bankrupt.buildings).toEqual({ 6: 1 })
+    expect(availableHouseSupply(bankrupt)).toBe(MAX_HOUSES - 1)
+    expect(availableHotelSupply(bankrupt)).toBe(MAX_HOTELS)
+    expect(bankrupt.owners).toEqual({ 1: 1, 3: 1, 6: 1 })
+  })
+
   it('releases properties, returns held Jail cards, and removes the player from play', () => {
     const base = setup({ 1: 0, 3: 0, 5: 1, 12: 0 })
     const indebted = chargePayment({
