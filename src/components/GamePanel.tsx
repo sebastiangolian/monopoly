@@ -27,9 +27,9 @@ type GamePanelProps = {
   onBuildHouse: (index: number) => void
   onBuildHotel: (index: number) => void
   onSellBuilding: (index: number) => void
-  onProposeTrade: (recipientId: number, offer: TradeAssets, request: TradeAssets) => void
-  onAcceptTrade: () => void
-  onRejectTrade: () => void
+  onProposeTrade?: (recipientId: number, offer: TradeAssets, request: TradeAssets) => void
+  onAcceptTrade?: () => void
+  onRejectTrade?: () => void
   onNewGame: () => void
   onRestart: () => void
 }
@@ -336,8 +336,8 @@ export default function GamePanel({
               <section><h3>{recipient?.name ?? 'Recipient'} gives</h3>{describeAssets(trade.request)}</section>
             </div>
             <div className="panel__trade-actions">
-              <button type="button" onClick={onAcceptTrade}>Accept trade</button>
-              <button type="button" className="panel__trade-reject" onClick={onRejectTrade}>Decline trade</button>
+              <button type="button" onClick={onClick={() => onAcceptTrade?.()}>Accept trade</button>
+              <button type="button" className="panel__trade-reject" onClick={onClick={() => onRejectTrade?.()}>Decline trade</button>
             </div>
           </section>
         )
@@ -355,7 +355,7 @@ export default function GamePanel({
             const cashRequest = Number(tradeRequestCash)
             if (!proposer || !Number.isSafeInteger(cashOffer) || !Number.isSafeInteger(cashRequest) ||
               cashOffer < 0 || cashRequest < 0) return
-            onProposeTrade(Number(tradeRecipient), {
+            onProposeTrade?.(Number(tradeRecipient), {
               cash: cashOffer, properties: tradeOfferProperties, jailFreeCards: tradeOfferCards,
             }, {
               cash: cashRequest, properties: tradeRequestProperties, jailFreeCards: tradeRequestCards,
