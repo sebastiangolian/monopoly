@@ -104,7 +104,7 @@ describe('mortgage property', () => {
     const state = setup({ [target]: 0, [neighbour]: 0 })
     const mortgaged = mortgageProperty(state, target)
     expect(mortgaged.mortgaged).toEqual([target])
-    expect(mortgaged.players[0].cash).toBe(state.players[0].cash + mortgageValue(SPACES[target]))
+    expect(mortgaged.players[0].cash).toBe(state.players[0].cash + mortgageValue(SPACES[target] as Extract<typeof SPACES[number], { type: 'property' }>))
   })
 
   it('keeps railroad and utility mortgages available regardless of street development', () => {
@@ -2454,7 +2454,7 @@ describe('Debt recovery through building sales and mortgages', () => {
       phase: 'debt' as const,
       debt: { debtorId: 0, creditorId: 1, amount: 55 },
       owners: { [baltic]: 0, [mediterranean]: 0 },
-      buildings: { [baltic]: 1 },
+      buildings: { [baltic]: 1 as const },
       players: base.players.map((player) => player.id === 0
         ? { ...player, cash: 0 }
         : player),
