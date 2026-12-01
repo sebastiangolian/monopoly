@@ -123,12 +123,37 @@ export function ownedBy(owners: GameState['owners'], playerId: number): number[]
 
 /** Mortgage an owned purchasable space and credit its owner with half its price. */
 export function mortgageProperty(state: GameState, index: number): GameState {
-  if (state.phase === 'gameOver' || !Number.isInteger(index) || index < 0 || index >= SPACES.length) return state
+  if (
+    !['roll', 'endTurn', 'debt'].includes(state.phase) ||
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= SPACES.length
+  ) return state
   const space = SPACES[index]
   const ownerId = state.owners[index]
   if (!isPurchasable(space) || ownerId === undefined || state.mortgaged.includes(index)) return state
+  const actorId = state.phase === 'debt'
+    ? state.debt?.debtorId
+    : state.players[state.current]?.id
+  if (actorId === undefined || ownerId !== actorId) return state
   const owner = state.players.find((player) => player.id === ownerId)
-  if (!owner || owner.bankrupt) return state
+  const creditor = state.debt?.creditorId === null
+    ? undefined
+    : state.players.find((player) => player.id === state.debt?.creditorId)
+  if (
+    !owner ||
+    owner.bankrupt ||
+    (state.phase === 'debt' && (
+      !state.debt ||
+      !Number.isFinite(state.debt.amount) ||
+      state.debt.amount <= 0 ||
+      (state.debt.creditorId !== null && (
+        !creditor ||
+        creditor.bankrupt ||
+        creditor.id === owner.id
+      ))
+    ))
+  ) return state
   return {
     ...state,
     players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValue(space) }),
