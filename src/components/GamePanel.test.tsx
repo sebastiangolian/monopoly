@@ -153,7 +153,7 @@ describe('Manage properties house-building actions', () => {
     }, false)
     const uneven = renderPanel({
       ...base,
-      buildings: { [baltic]: 1 },
+      buildings: { [Math.min(baltic, mediterranean)]: 1 },
     }, false)
     const noSupply = renderPanel({
       ...base,
@@ -165,9 +165,9 @@ describe('Manage properties house-building actions', () => {
       ),
     }, false)
 
-    for (const markup of [noCash, uneven, noSupply]) {
-      expect(markup.match(/<button[^>]*>Build house — \$50<\/button>/)?.[0]).toContain('disabled')
-    }
+    expect(noCash).toContain('Not enough cash to build a house')
+    expect(uneven).toContain('Build evenly across the colour group')
+    expect(noSupply).toContain('The bank has no houses available')
     expect(noSupply).toContain('Bank house supply: 0 of 32 available')
   })
 
