@@ -716,7 +716,7 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
         ),
       )
     case 'pay': {
-      const paid = chargePayment(state, player.id, null, effect.amount)
+      const paid = chargePayment(state, player.id, null, effect.amount, 'card')
       return settle(finish(paid, paid.message))
     }
     case 'repair': {
@@ -759,7 +759,7 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
     case 'moveBack':
       return moveTo((player.position - effect.spaces + SPACES.length) % SPACES.length, false, 'normal')
     case 'goToJail':
-      return finish({ ...sendToJail(state, player.id), phase: 'endTurn' }, `${player.name} goes directly to Jail.`)
+      return finish(recordEvent({ ...sendToJail(state, player.id), phase: 'endTurn' }, { type: 'jail', action: 'sent', reason: 'card' }, player.id), `${player.name} goes directly to Jail.`)
     case 'jailFree':
       return settle(
         finish(
@@ -1043,11 +1043,11 @@ function resumeDebtContinuation(
   const player = state.players[state.current]
   if (!player || player.bankrupt) return { ...state, debtContinuation: null }
 
-  const released = {
+  const released = recordEvent({
     ...state,
     debtContinuation: null,
     players: updatePlayer(state, player.id, { inJail: false, jailAttempts: 0 }),
-  }
+  }, { type: 'jail', action: 'releasedByBail', reason: 'bail', amount: JAIL_BAIL }, player.id)
   const moved = moveActivePlayer(released, continuation.dice, 0)
   return { ...moved, message: `${player.name} pays the required bail and leaves Jail. ${moved.message}` }
 }
