@@ -58,8 +58,17 @@ export function handleDialogKeyDown(
   if (focusable.length === 0) { event.preventDefault(); dialog.focus(); return }
   const first = focusable[0]
   const last = focusable[focusable.length - 1]
-  if (event.shiftKey && (activeElement === first || activeElement === dialog)) { event.preventDefault(); last.focus() }
-  else if (!event.shiftKey && activeElement === last) { event.preventDefault(); first.focus() }
+  if (activeElement === dialog) {
+    event.preventDefault()
+    if (event.shiftKey) last.focus()
+    else first.focus()
+  } else if (event.shiftKey && activeElement === first) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && activeElement === last) {
+    event.preventDefault()
+    first.focus()
+  }
 }
 
 function RentTable({ space }: { space: PurchasableSpace }) {
