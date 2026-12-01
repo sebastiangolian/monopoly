@@ -1239,7 +1239,7 @@ export function proposeTrade(
       },
       resumePhase,
     },
-    message: `${state.players[state.current].name} proposed a trade to ${state.players.find((player) => player.id === recipientId)!.name}.`,
+    message: `${state.players.find((player) => player.id === proposerId)!.name} proposed a trade to ${state.players.find((player) => player.id === recipientId)!.name}.`,
   }
 }
 
