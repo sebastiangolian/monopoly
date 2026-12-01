@@ -975,3 +975,168 @@ describe('Debt building sale actions', () => {
     expect(markup.slice(buttonStart, buttonEnd)).not.toContain('disabled')
   })
 })
+
+
+describe('GamePanel property auction', () => {
+  const auctionGame = (currentBidderId: number | null = 0, currentBid = 0): GameState => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    return {
+      ...base,
+      phase: 'auction',
+      auction: {
+        propertyIndex: SPACES.findIndex((space) => space.name === 'Baltic Avenue'),
+        participants: [
+          { playerId: 0, status: 'active' },
+          { playerId: 1, status: 'active' },
+          { playerId: 2, status: 'dropped' },
+        ],
+        turnOrder: [0, 1, 2],
+        currentBidderId,
+        currentBid,
+        highestBidderId: currentBid > 0 ? 1 : null,
+      },
+      players: base.players.map((player) => player.id === 1
+        ? { ...player, cash: 1200 }
+        : player.id === 2 ? { ...player, cash: 900 } : player),
+    }
+  }
+
+  it('presents the property, offer, leader, next bidder, cash and participant statuses', () => {
+    const markup = renderPanel(auctionGame(0, 75), false)
+
+    expect(markup).toContain('Property auction')
+    expect(markup).toContain('Baltic Avenue')
+    expect(markup).toContain('Current offer</dt><dd>$75')
+    expect(markup).toContain('Leading bidder</dt><dd>Bob')
+    expect(markup).toContain('Next to act</dt><dd>Ann')
+    expect(markup).toContain('Available cash</dt><dd>1500')
+    expect(markup).toContain('Withdrawn')
+    expect(markup).toContain('Pass the device to Ann')
+  })
+
+  it('provides labelled, mobile-friendly numeric bidding controls and disables invalid offers', () => {
+    const markup = renderPanel(auctionGame(0, 100), false)
+
+    expect(markup).toContain('for="auction-bid"')
+    expect(markup).toContain('inputmode="numeric"')
+    expect(markup).toContain('min="101"')
+    expect(markup).toContain('max="1500"')
+    expect(markup).toContain('disabled="">Raise offer</button>')
+    expect(markup).toContain('Drop out')
+  })
+
+  it('blocks invalid submissions and sends a valid bid for the acting participant', () => {
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    const values: unknown[] = []
+    let stateIndex = 0
+    vi.mocked(useState).mockImplementation(((initial: unknown) => {
+      const index = stateIndex++
+      values[index] ??= initial
+      return [
+        values[index],
+        (next: unknown) => { values[index] = typeof next === 'function' ? next(values[index]) : next },
+      ]
+    }) as typeof useState)
+
+    const onAuctionBid = vi.fn()
+    const onAuctionDropOut = vi.fn()
+    const render = () => {
+      stateIndex = 0
+      return GamePanel({
+        game: auctionGame(1, 75),
+        spaceName: 'Baltic Avenue',
+        canBuy: false,
+        canPayBail: false,
+        canPayDebt: false,
+        canUseJailCard: false,
+        onRoll: vi.fn(),
+        onPayBail: vi.fn(),
+        onPayDebt: vi.fn(),
+        onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(),
+        onRollForDoubles: vi.fn(),
+        onBuy: vi.fn(),
+        onPass: vi.fn(),
+        onAuctionBid,
+        onAuctionDropOut,
+        onEndTurn: vi.fn(),
+        onMortgage: vi.fn(),
+        onUnmortgage: vi.fn(),
+        onBuildHouse: vi.fn(),
+        onBuildHotel: vi.fn(),
+        onSellBuilding: vi.fn(),
+        onNewGame: vi.fn(),
+        onRestart: vi.fn(),
+      })
+    }
+
+    try {
+      const tree = render()
+      const bidInput = findElement(tree, (element) => element.type === 'input' && element.props.id === 'auction-bid')
+      const form = findElement(tree, (element) => element.type === 'form')
+      expect(bidInput).toBeDefined()
+      expect(form).toBeDefined()
+
+      bidInput?.props.onChange?.({ target: { value: '75' } } as never)
+      form?.props.onSubmit?.({ preventDefault: vi.fn() } as never)
+      expect(onAuctionBid).not.toHaveBeenCalled()
+
+      bidInput?.props.onChange?.({ target: { value: '1201' } } as never)
+      form?.props.onSubmit?.({ preventDefault: vi.fn() } as never)
+      expect(onAuctionBid).not.toHaveBeenCalled()
+
+      bidInput?.props.onChange?.({ target: { value: '120' } } as never)
+      form?.props.onSubmit?.({ preventDefault: vi.fn() } as never)
+      expect(onAuctionBid).toHaveBeenCalledWith(1, 120)
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+
+  it('routes drop-out to the current bidder and changes the displayed participant when state advances', () => {
+    const onAuctionBid = vi.fn()
+    const onAuctionDropOut = vi.fn()
+    const game = auctionGame(1, 75)
+    const tree = GamePanel({
+      game,
+      spaceName: 'Baltic Avenue',
+      canBuy: false,
+      canPayBail: false,
+      canPayDebt: false,
+      canUseJailCard: false,
+      onRoll: vi.fn(),
+      onPayBail: vi.fn(),
+      onPayDebt: vi.fn(),
+      onDeclareBankruptcy: vi.fn(),
+      onUseJailCard: vi.fn(),
+      onRollForDoubles: vi.fn(),
+      onBuy: vi.fn(),
+      onPass: vi.fn(),
+      onAuctionBid,
+      onAuctionDropOut,
+      onEndTurn: vi.fn(),
+      onMortgage: vi.fn(),
+      onUnmortgage: vi.fn(),
+      onBuildHouse: vi.fn(),
+      onBuildHotel: vi.fn(),
+      onSellBuilding: vi.fn(),
+      onNewGame: vi.fn(),
+      onRestart: vi.fn(),
+    })
+    const dropButton = findElement(tree, (element) =>
+      element.type === 'button' && element.props.children === 'Drop out',
+    )
+
+    dropButton?.props.onClick?.()
+    expect(onAuctionDropOut).toHaveBeenCalledWith(1)
+    expect(renderPanel(auctionGame(0, 75), false)).toContain('Next to act</dt><dd>Ann')
+  })
+
+  it('announces when no bidder action remains instead of showing active controls', () => {
+    const markup = renderPanel(auctionGame(null, 50), false)
+
+    expect(markup).toContain('The auction has no remaining bidder actions.')
+    expect(markup).not.toContain('Raise offer')
+    expect(markup).not.toContain('Drop out')
+  })
+})
