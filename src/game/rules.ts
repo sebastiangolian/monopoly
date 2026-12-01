@@ -167,10 +167,11 @@ export function calculateRent(
   index: number,
   owners: GameState['owners'],
   diceTotal: number,
+  mortgaged: GameState['mortgaged'] = [],
 ): number {
   const space = SPACES[index]
   const ownerId = owners[index]
-  if (ownerId === undefined) return 0
+  if (ownerId === undefined || mortgaged.includes(index)) return 0
   const sameOwner = (s: BoardSpace, i: number) => s.type === space.type && owners[i] === ownerId
 
   switch (space.type) {
@@ -316,7 +317,7 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
         return { ...state, phase: 'decision', message: `${landed} Buy it for $${space.price}?` }
       }
       if (ownerId !== player.id) {
-        let rent = calculateRent(position, state.owners, diceTotal)
+        let rent = calculateRent(position, state.owners, diceTotal, state.mortgaged)
         if (rule === 'doubleRailroad') rent *= 2
         if (rule === 'tenTimesDice') rent = diceTotal * 10
         const paid = payRent(state, player.id, ownerId, rent)
