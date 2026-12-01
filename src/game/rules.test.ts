@@ -299,6 +299,30 @@ describe('building hotels', () => {
     }
   })
 
+  it('blocks hotel upgrades when all twelve bank hotels are already in use', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const hotelStreets = SPACES.map((space, index) => ({ space, index }))
+      .filter(({ space, index }) => space.type === 'property' && index !== target && index !== neighbour)
+      .slice(0, MAX_HOTELS)
+    const buildings = {
+      ...Object.fromEntries(hotelStreets.map(({ index }) => [index, 'hotel' as const])),
+      [target]: 4 as const,
+      [neighbour]: 4 as const,
+    }
+    const exhausted = setup({ [target]: 0, [neighbour]: 0 }, { phase: 'roll', buildings })
+    expect(availableHotelSupply(exhausted)).toBe(0)
+    expect(buildHotel(exhausted, target)).toBe(exhausted)
+
+    const oneHotelAvailable = setup({ [target]: 0, [neighbour]: 0 }, {
+      phase: 'roll',
+      buildings: { ...buildings, [hotelStreets[0].index]: 4 },
+    })
+    expect(availableHotelSupply(oneHotelAvailable)).toBe(1)
+    const upgraded = buildHotel(oneHotelAvailable, target)
+    expect(upgraded.buildings[target]).toBe('hotel')
+    expect(availableHotelSupply(upgraded)).toBe(0)
+  })
+
   it('requires enough cash for the group-specific house cost', () => {
     const [target, neighbour] = groupFor('Baltic Avenue')
     const state = setup({ [target]: 0, [neighbour]: 0 }, {
