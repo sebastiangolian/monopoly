@@ -1242,14 +1242,17 @@ describe('player trade interface', () => {
     const game = pendingTrade()
     const onAcceptTrade = vi.fn()
     const onRejectTrade = vi.fn()
-    const tree = GamePanel({
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    vi.mocked(useState).mockImplementation(((initial) => [initial, vi.fn()]) as unknown as typeof useState)
+    try {
+      const tree = GamePanel({
       game, spaceName: 'GO', canBuy: false, canPayBail: false, canPayDebt: false, canUseJailCard: false,
       onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
       onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
       onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
       onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
-      onSellBuilding: vi.fn(), onAcceptTrade, onRejectTrade, onNewGame: vi.fn(), onRestart: vi.fn(),
-    })
+        onSellBuilding: vi.fn(), onAcceptTrade, onRejectTrade, onNewGame: vi.fn(), onRestart: vi.fn(),
+      })
     const dialog = findElement(tree, (element) => element.type === 'section' && element.props.role === 'dialog')
     expect(dialog?.props['aria-modal']).toBe('true')
     const accept = findElement(tree, (element) => element.type === 'button' && element.props.children === 'Accept trade')
@@ -1258,8 +1261,11 @@ describe('player trade interface', () => {
     expect(decline).toBeDefined()
     accept?.props.onClick()
     decline?.props.onClick()
-    expect(onAcceptTrade).toHaveBeenCalledOnce()
-    expect(onRejectTrade).toHaveBeenCalledOnce()
+      expect(onAcceptTrade).toHaveBeenCalledOnce()
+      expect(onRejectTrade).toHaveBeenCalledOnce()
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
   })
 
   it('offers trade creation during debt and identifies the debtor assets', () => {
