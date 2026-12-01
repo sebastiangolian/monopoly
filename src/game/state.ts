@@ -93,7 +93,7 @@ export type TradeAssets = {
   jailFreeCards: readonly DeckName[]
 }
 
-export type TradeResumePhase = Exclude<Phase, 'debt' | 'auction' | 'trade'>
+export type TradeResumePhase = Exclude<Phase, 'auction' | 'trade'>
 
 /** A pending, serializable offer between two active players. */
 export type TradeState = {
