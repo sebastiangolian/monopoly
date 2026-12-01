@@ -1314,20 +1314,24 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
 
   const proposer = state.players.find((player) => player.id === trade.proposerId)!
   const recipient = state.players.find((player) => player.id === trade.recipientId)!
+  // Keep one obligation per transferred mortgage: mortgageInterest rounds up
+  // each property's 10% interest independently, as required by Stage 8.
   const mortgagePayments = [
-    {
-      debtorId: trade.recipientId,
-      creditorId: null,
-      amount: trade.offer.properties.reduce((total, index) =>
-        state.mortgaged.includes(index) ? total + mortgageInterest(SPACES[index] as Purchasable) : total, 0),
-    },
-    {
-      debtorId: trade.proposerId,
-      creditorId: null,
-      amount: trade.request.properties.reduce((total, index) =>
-        state.mortgaged.includes(index) ? total + mortgageInterest(SPACES[index] as Purchasable) : total, 0),
-    },
-  ].filter((payment) => payment.amount > 0)
+    ...trade.offer.properties
+      .filter((index) => state.mortgaged.includes(index))
+      .map((index) => ({
+        debtorId: trade.recipientId,
+        creditorId: null,
+        amount: mortgageInterest(SPACES[index] as Purchasable),
+      })),
+    ...trade.request.properties
+      .filter((index) => state.mortgaged.includes(index))
+      .map((index) => ({
+        debtorId: trade.proposerId,
+        creditorId: null,
+        amount: mortgageInterest(SPACES[index] as Purchasable),
+      })),
+  ]
 
   let settled: GameState = {
     ...state,
