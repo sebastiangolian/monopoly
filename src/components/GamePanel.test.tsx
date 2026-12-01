@@ -87,6 +87,29 @@ describe('Game log', () => {
     expect(markup).toContain('Turn 1 · #4')
   })
 
+  it('shows both dice and their total accessibly, including doubles during a Jail attempt', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      phase: 'jail',
+      dice: [4, 4],
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, inJail: true, jailAttempts: 1 }
+        : player),
+      events: [
+        ...(base.events ?? []),
+        { id: 2, turn: 1, actorId: 0, type: 'diceRolled', dice: [4, 4], total: 8, doubles: true, context: 'jail' },
+        { id: 3, turn: 1, actorId: 0, type: 'jail', action: 'releasedByDoubles', reason: 'doubles', attempt: 1 },
+      ],
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('aria-label="Dice: 4 and 4"')
+    expect(markup).toContain('aria-label="First die: 4"')
+    expect(markup).toContain('aria-label="Second die: 4"')
+    expect(markup).toContain('= 8 (doubles)')
+    expect(markup).toContain('Ann rolled 4 + 4 = 8 (doubles) while in Jail.')
+  })
+
   it('shows an empty state for legacy games without event history', () => {
     const game = { ...createGame(['Ann', 'Bob']) }
     delete (game as { events?: GameState['events'] }).events
