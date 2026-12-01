@@ -848,8 +848,7 @@ export function rollForDoubles(state: GameState, dice: readonly [number, number]
   }
   const attempts = player.jailAttempts + 1
   if (attempts < MAX_JAIL_ATTEMPTS) {
-    return {
-      ...recordEvent({
+    return recordEvent({
       ...rolled,
       dice,
       players: updatePlayer(rolled, player.id, { jailAttempts: attempts }),
