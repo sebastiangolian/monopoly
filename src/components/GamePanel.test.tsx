@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import GamePanel from './GamePanel'
+import { SPACES } from '../board/spaces'
 import { createGame } from '../game/rules'
 import type { GameState } from '../game/state'
 
@@ -86,5 +87,40 @@ describe('GamePanel payment queue', () => {
 
     expect(markup).toContain('Game over')
     expect(markup).toContain('Winner:</strong> Bob')
+  })
+
+  it('renders complete final standings with winner first and bankrupt players in reverse elimination order', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const game: GameState = {
+      ...base,
+      phase: 'gameOver',
+      winnerId: 0,
+      bankruptcyOrder: [1, 2],
+      owners: { 1: 0, 3: 1 },
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, cash: 725 }
+        : { ...player, cash: 0, bankrupt: true }),
+    }
+
+    const markup = renderPanel(game, false)
+    const winnerRow = markup.indexOf('<th scope="row">Ann</th>')
+    const caraRow = markup.indexOf('<th scope="row">Cara</th>')
+    const bobRow = markup.indexOf('<th scope="row">Bob</th>')
+
+    expect(markup).toContain('Ann wins!')
+    expect(markup).toContain('Final standings')
+    expect(markup).toContain('Player</th>')
+    expect(markup).toContain('Status</th>')
+    expect(markup).toContain('Cash</th>')
+    expect(markup).toContain('Property value</th>')
+    expect(markup).toContain('Net worth</th>')
+    expect(winnerRow).toBeLessThan(caraRow)
+    expect(caraRow).toBeLessThan(bobRow)
+    expect(markup).toContain('<td>Winner</td>')
+    expect(markup).toContain('<td>Bankrupt</td>')
+    expect(markup).toContain('<td>$725</td>')
+    expect(markup).toContain(`<td>${SPACES[1].price.toLocaleString()}</td>`)
+    expect(markup).toContain(`<td><strong>${(725 + SPACES[1].price).toLocaleString()}</strong></td>`)
+    expect(markup).toContain(`<td>${SPACES[3].price.toLocaleString()}</td>`)
   })
 })
