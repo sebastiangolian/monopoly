@@ -235,6 +235,36 @@ describe('Property dialog keyboard controls', () => {
     expect(last.focus).toHaveBeenCalledOnce()
   })
 
+  it('moves initial dialog focus to the first control with Tab', () => {
+    const first = { focus: vi.fn() } as unknown as HTMLElement
+    const last = { focus: vi.fn() } as unknown as HTMLElement
+    const dialog = {
+      querySelectorAll: vi.fn(() => [first, last]),
+      focus: vi.fn(),
+    } as unknown as HTMLElement
+    const event = keyboardEvent('Tab')
+
+    handleDialogKeyDown(event, dialog, dialog, vi.fn())
+
+    expect(event.preventDefault).toHaveBeenCalledOnce()
+    expect(first.focus).toHaveBeenCalledOnce()
+  })
+
+  it('moves initial dialog focus to the last control with Shift+Tab', () => {
+    const first = { focus: vi.fn() } as unknown as HTMLElement
+    const last = { focus: vi.fn() } as unknown as HTMLElement
+    const dialog = {
+      querySelectorAll: vi.fn(() => [first, last]),
+      focus: vi.fn(),
+    } as unknown as HTMLElement
+    const event = keyboardEvent('Tab', true)
+
+    handleDialogKeyDown(event, dialog, dialog, vi.fn())
+
+    expect(event.preventDefault).toHaveBeenCalledOnce()
+    expect(last.focus).toHaveBeenCalledOnce()
+  })
+
   it('keeps focus on the dialog when it has no focusable controls', () => {
     const dialog = {
       querySelectorAll: vi.fn(() => []),
