@@ -997,6 +997,14 @@ describe('off-turn debt resolution', () => {
     expect(lastBankruptcy.phase).toBe('gameOver')
     expect(lastBankruptcy.winnerId).toBe(0)
     expect(lastBankruptcy.players.filter((player) => !player.bankrupt)).toHaveLength(1)
+    expect(lastBankruptcy.players.find((player) => player.id === lastBankruptcy.winnerId)).toMatchObject({
+      id: 0,
+      name: 'Ann',
+      bankrupt: false,
+    })
+    expect(lastBankruptcy.current).toBe(0)
+    expect(lastBankruptcy.eliminationOrder).toEqual([1, 2])
+    expect(lastBankruptcy.debt).toBeNull()
     expect(lastBankruptcy.pendingPayments).toEqual([])
   })
 
@@ -1155,8 +1163,13 @@ describe('multi-player debt queue', () => {
     expect(danBankrupt.players.filter((player) => !player.bankrupt).map((player) => player.id)).toEqual([0])
     expect(danBankrupt.phase).toBe('gameOver')
     expect(danBankrupt.winnerId).toBe(0)
+    expect(danBankrupt.current).toBe(0)
+    expect(danBankrupt.eliminationOrder).toEqual([1, 2, 3])
+    expect(danBankrupt.players.find((player) => player.id === 0)?.bankrupt).toBe(false)
     expect(danBankrupt.debt).toBeNull()
+    expect(danBankrupt.debtResumePhase).toBeNull()
     expect(danBankrupt.pendingPayments).toEqual([])
+    expect(danBankrupt.debtContinuation).toBeNull()
   })
 })
 
