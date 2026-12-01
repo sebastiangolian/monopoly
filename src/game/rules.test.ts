@@ -1163,3 +1163,79 @@ describe('eliminated-player debt protection', () => {
     expect(chargePayment(bankruptCreditor, 0, 2, 25)).toBe(bankruptCreditor)
   })
 })
+
+
+describe('consecutive bankruptcies in payment queues', () => {
+  it('eliminates successive off-turn debtors and removes every obligation involving them', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      debtResumePhase: 'roll',
+      dice: [4, 4],
+      doublesCount: 1,
+      debt: { debtorId: 1, creditorId: 0, amount: 100 },
+      pendingPayments: [
+        { debtorId: 2, creditorId: 1, amount: 25 },
+        { debtorId: 1, creditorId: 3, amount: 15 },
+        { debtorId: 2, creditorId: 0, amount: 100 },
+        { debtorId: 3, creditorId: 2, amount: 30 },
+      ],
+      players: base.players.map((player) =>
+        player.id === 1 ? { ...player, cash: 25 } :
+        player.id === 2 ? { ...player, cash: 0 } : player,
+      ),
+    }
+
+    const bobBankrupt = declareBankruptcy(state)
+
+    expect(bobBankrupt.players[1]).toMatchObject({ bankrupt: true, cash: 0 })
+    expect(bobBankrupt.players[0].cash).toBe(1525)
+    expect(bobBankrupt.debt).toEqual({ debtorId: 2, creditorId: 0, amount: 100 })
+    expect(bobBankrupt.pendingPayments).toEqual([
+      { debtorId: 3, creditorId: 2, amount: 30 },
+    ])
+
+    const caraBankrupt = declareBankruptcy(bobBankrupt)
+
+    expect(caraBankrupt.players[2]).toMatchObject({ bankrupt: true, cash: 0 })
+    expect(caraBankrupt.players[0].cash).toBe(1525)
+    expect(caraBankrupt.players[3].cash).toBe(1500)
+    expect(caraBankrupt.debt).toBeNull()
+    expect(caraBankrupt.pendingPayments).toEqual([])
+    expect(caraBankrupt.players.filter((player) => !player.bankrupt).map((player) => player.id)).toEqual([0, 3])
+    expect(caraBankrupt.current).toBe(0)
+    expect(caraBankrupt.phase).toBe('roll')
+    expect(caraBankrupt.dice).toEqual([4, 4])
+    expect(caraBankrupt.doublesCount).toBe(1)
+  })
+
+  it('skips stale and self-referential obligations without blocking later live payments', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      debtResumePhase: 'endTurn',
+      debt: { debtorId: 1, creditorId: 0, amount: 10 },
+      pendingPayments: [
+        { debtorId: 2, creditorId: 1, amount: 25 },
+        { debtorId: 2, creditorId: 2, amount: 50 },
+        { debtorId: 3, creditorId: 0, amount: 30 },
+      ],
+      players: base.players.map((player) => player.id === 1
+        ? { ...player, cash: 0, bankrupt: true }
+        : player.id === 2 ? { ...player, cash: 100 } : player.id === 3 ? { ...player, cash: 100 } : player),
+    }
+
+    const resumed = payDebt(state)
+
+    expect(resumed.players[2].cash).toBe(100)
+    expect(resumed.players[3].cash).toBe(70)
+    expect(resumed.players[0].cash).toBe(1540)
+    expect(resumed.debt).toBeNull()
+    expect(resumed.pendingPayments).toEqual([])
+    expect(resumed.phase).toBe('endTurn')
+  })
+})
