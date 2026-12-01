@@ -125,7 +125,7 @@ describe('mortgaging', () => {
 
   it('allows only the debtor to mortgage during debt resolution, then pay and resume the interrupted turn', () => {
     const index = idx('Baltic Avenue')
-    const base = setup({ [index]: 0 }, {
+    const base = setup({ [index]: 0, [idx('Oriental Avenue')]: 1 }, {
       current: 1,
       phase: 'debt',
       debt: { debtorId: 0, creditorId: 1, amount: 25 },
