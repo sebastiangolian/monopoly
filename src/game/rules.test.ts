@@ -2909,6 +2909,51 @@ describe('player trades', () => {
     expect(validateTrade(state, 0, 1, empty, empty)).toBe(false)
   })
 
+  it('rejects trades outside the allowed phases and while another blocking flow exists', () => {
+    const state = tradeState()
+    for (const phase of ['auction', 'debt', 'trade', 'gameOver'] as const) {
+      expect(validateTrade({ ...state, phase }, 0, 1, offer, request)).toBe(false)
+    }
+    expect(validateTrade({ ...state, debt: { debtorId: 0, creditorId: 1, amount: 10 } }, 0, 1, offer, request)).toBe(false)
+    expect(validateTrade({ ...state, auction: {
+      propertyIndex: mediterranean,
+      turnOrder: [0, 1],
+      currentBidderId: 0,
+      currentBid: 0,
+      highestBidderId: null,
+    } }, 0, 1, offer, request)).toBe(false)
+  })
+
+  it('rejects a bankrupt proposer and a recipient without enough cash for their side', () => {
+    const state = tradeState()
+    expect(validateTrade({
+      ...state,
+      players: state.players.map((player) => player.id === 0 ? { ...player, bankrupt: true } : player),
+    }, 0, 1, offer, request)).toBe(false)
+    expect(validateTrade({
+      ...state,
+      players: state.players.map((player) => player.id === 1 ? { ...player, cash: 49 } : player),
+    }, 0, 1, offer, request)).toBe(false)
+  })
+
+  it('rejects duplicate properties, duplicate cards beyond the available count and invalid cash values', () => {
+    const state = tradeState()
+    expect(validateTrade(state, 0, 1, { ...offer, properties: [mediterranean, mediterranean] }, request)).toBe(false)
+    expect(validateTrade(state, 0, 1, { ...offer, jailFreeCards: ['chance', 'chance'] }, request)).toBe(false)
+    expect(validateTrade(state, 0, 1, { ...offer, cash: Number.NaN }, request)).toBe(false)
+    expect(validateTrade(state, 0, 1, { ...offer, cash: -1 }, request)).toBe(false)
+    expect(validateTrade(state, 0, 1, { ...offer, properties: [SPACES.length] }, request)).toBe(false)
+  })
+
+  it('rejects a property in a colour group with buildings even when another property is offered', () => {
+    const baltic = idx('Baltic Avenue')
+    const state = tradeState({
+      owners: { [mediterranean]: 0, [baltic]: 0, [boardwalk]: 1 },
+      buildings: { [baltic]: 1 },
+    })
+    expect(validateTrade(state, 0, 1, { ...offer, properties: [mediterranean] }, request)).toBe(false)
+  })
+
   it('revalidates assets at acceptance and leaves the pending offer intact if they changed', () => {
     const proposed = proposeTrade(tradeState(), 0, 1, offer, request)
     const changed = {
