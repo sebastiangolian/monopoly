@@ -320,13 +320,15 @@ export function validateGameState(value: unknown): value is GameState {
 
 /** Persist the complete game snapshot. Returns false if validation or storage fails. */
 export function saveGame(game: GameState, storage?: StorageLike): boolean {
-  if (!validateGameState(game)) return false
   try {
+    if (!validateGameState(game)) return false
     const target = storage ?? window.localStorage
     const envelope: SaveEnvelope = { version: GAME_SAVE_VERSION, game }
-    target.setItem(GAME_SAVE_KEY, JSON.stringify(envelope))
+    const serialized = JSON.stringify(envelope)
+    target.setItem(GAME_SAVE_KEY, serialized)
     return true
   } catch {
+    // Includes unavailable localStorage getters, quota errors and serialization failures.
     return false
   }
 }
