@@ -420,9 +420,13 @@ describe('building hotels', () => {
     const fullHouseStreets = SPACES.map((space, index) => ({ space, index }))
       .filter(({ space, index }) => space.type === 'property' &&
         ![hotelTarget, hotelNeighbour, ...reuseGroup].includes(index))
-      .slice(0, 6)
+      .slice(0, 4)
+    const extraHouseStreet = SPACES.map((space, index) => ({ space, index }))
+      .find(({ space, index }) => space.type === 'property' &&
+        ![hotelTarget, hotelNeighbour, ...reuseGroup, ...fullHouseStreets.map(({ index }) => index)].includes(index))!
     const buildings = {
       ...Object.fromEntries(fullHouseStreets.map(({ index }) => [index, 4 as const])),
+      [extraHouseStreet.index]: 2 as const,
       [hotelTarget]: 4 as const,
       [hotelNeighbour]: 4 as const,
       [reuseGroup[0]]: 3 as const,
@@ -431,6 +435,7 @@ describe('building hotels', () => {
     const owners = Object.fromEntries([
       hotelTarget, hotelNeighbour, ...reuseGroup,
       ...fullHouseStreets.map(({ index }) => index),
+      extraHouseStreet.index,
     ].map((index) => [index, 0]))
     const exhausted = setup(owners, { phase: 'roll', buildings })
     expect(availableHouseSupply(exhausted)).toBe(0)
