@@ -797,3 +797,49 @@ body {
   .panel__trade-actions { display: grid; grid-template-columns: 1fr; }
   .panel__trade-actions button { width: 100%; }
 }
+
+/* Shared chronological history, visible regardless of whose turn is active. */
+.game-log {
+  display: grid;
+  gap: .55rem;
+  min-width: 0;
+  margin: .75rem 0;
+  padding: .8rem;
+  border: 1px solid #9ca3af;
+  border-radius: 9px;
+  background: #fff;
+  color: #171717;
+}
+.game-log__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.game-log__header h2 { margin: 0; font-size: 1.05rem; }
+.game-log__header span { color: #4b5563; font-size: .85rem; }
+.game-log__entries {
+  display: grid;
+  gap: .45rem;
+  max-height: 15rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0 .35rem 0 1.8rem;
+}
+.game-log__entry {
+  min-width: 0;
+  padding: .4rem .45rem;
+  border-bottom: 1px solid #e5e7eb;
+  overflow-wrap: anywhere;
+}
+.game-log__entry:last-child { border-bottom: 0; }
+.game-log__meta {
+  display: block;
+  color: #4b5563;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+.game-log__entry p { margin: .12rem 0 0; line-height: 1.4; }
+.game-log__empty { margin: 0; color: #4b5563; }
+.game-log__entries:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
