@@ -77,6 +77,48 @@ describe('mortgage values', () => {
   })
 })
 
+describe('mortgage property', () => {
+  it('rejects mortgaging any street in a colour group while a building remains', () => {
+    const [target, neighbour] = SPACES
+      .map((space, index) => ({ space, index }))
+      .filter(({ space }) => space.type === 'property' && space.group === 'brown')
+      .map(({ index }) => index)
+    const houseState = setup({ [target]: 0, [neighbour]: 0 }, {
+      buildings: { [target]: 1 },
+    })
+    expect(mortgageProperty(houseState, neighbour)).toBe(houseState)
+    expect(mortgageProperty(houseState, target)).toBe(houseState)
+
+    const hotelState = {
+      ...houseState,
+      buildings: { [target]: 'hotel' as const },
+    }
+    expect(mortgageProperty(hotelState, neighbour)).toBe(hotelState)
+  })
+
+  it('allows mortgaging a street after every building in its colour group is sold', () => {
+    const [target, neighbour] = SPACES
+      .map((space, index) => ({ space, index }))
+      .filter(({ space }) => space.type === 'property' && space.group === 'brown')
+      .map(({ index }) => index)
+    const state = setup({ [target]: 0, [neighbour]: 0 })
+    const mortgaged = mortgageProperty(state, target)
+    expect(mortgaged.mortgaged).toEqual([target])
+    expect(mortgaged.players[0].cash).toBe(state.players[0].cash + mortgageValue(SPACES[target]))
+  })
+
+  it('keeps railroad and utility mortgages available regardless of street development', () => {
+    const street = SPACES.findIndex((space) => space.type === 'property' && space.group === 'brown')
+    const railroad = idx('Reading Railroad')
+    const utility = idx('Electric Company')
+    const state = setup({ [street]: 0, [railroad]: 0, [utility]: 0 }, {
+      buildings: { [street]: 2 },
+    })
+    expect(mortgageProperty(state, railroad).mortgaged).toEqual([railroad])
+    expect(mortgageProperty(state, utility).mortgaged).toEqual([utility])
+  })
+})
+
 function setup(owners: Record<number, number> = {}, patch: Partial<GameState> = {}, firstPlayerPosition = 0) {
   const game = createGame(['Ann', 'Bob'])
   return {
