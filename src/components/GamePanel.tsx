@@ -336,8 +336,8 @@ export default function GamePanel({
               <section><h3>{recipient?.name ?? 'Recipient'} gives</h3>{describeAssets(trade.request)}</section>
             </div>
             <div className="panel__trade-actions">
-              <button type="button" onClick={onClick={() => onAcceptTrade?.()}>Accept trade</button>
-              <button type="button" className="panel__trade-reject" onClick={onClick={() => onRejectTrade?.()}>Decline trade</button>
+              <button type="button" onClick={() => onAcceptTrade?.()}>Accept trade</button>
+              <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()}>Decline trade</button>
             </div>
           </section>
         )
