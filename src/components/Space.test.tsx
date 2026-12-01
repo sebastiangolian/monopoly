@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SPACES } from '../board/spaces'
 import { createGame } from '../game/rules'
 import type { GameState, PropertyDevelopment } from '../game/state'
-import Space, { handleDialogKeyDown } from './Space'
+import Space, { handleDialogKeyDown, restoreDialogTriggerFocus } from './Space'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
@@ -201,5 +201,20 @@ describe('Property dialog keyboard controls', () => {
 
     expect(event.preventDefault).toHaveBeenCalledOnce()
     expect(dialog.focus).toHaveBeenCalledOnce()
+  })
+})
+
+
+describe('Dialog focus restoration', () => {
+  it('returns focus to the property trigger after the dialog closes', () => {
+    const trigger = { focus: vi.fn() } as unknown as HTMLElement
+
+    restoreDialogTriggerFocus(trigger)
+
+    expect(trigger.focus).toHaveBeenCalledOnce()
+  })
+
+  it('does nothing when the original trigger is no longer available', () => {
+    expect(() => restoreDialogTriggerFocus(null)).not.toThrow()
   })
 })
