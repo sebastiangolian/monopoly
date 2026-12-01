@@ -85,10 +85,10 @@ describe('Manage properties panel', () => {
       players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
     }
     const markup = renderPanel(game, false)
-    expect(markup).toContain('Manage properties — Ann')
-    expect(markup).toContain('Baltic Avenue')
-    expect(markup).not.toContain('Oriental Avenue')
-    expect(markup).toContain('Mortgage</button>')
+    const propertiesPanel = markup.slice(markup.indexOf('Manage properties — Ann'), markup.indexOf('</section>', markup.indexOf('Manage properties — Ann')))
+    expect(propertiesPanel).toContain('Baltic Avenue')
+    expect(propertiesPanel).not.toContain('Oriental Avenue')
+    expect(propertiesPanel).toContain('Mortgage</button>')
   })
 })
 
