@@ -9,6 +9,7 @@ export const GO_SALARY = 200
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 4
 export const MAX_HOUSES = 32
+export const MAX_HOTELS = 12
 export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835'] as const
 /** Board index of the Jail / Just Visiting corner. */
 export const JAIL_POSITION = SPACES.findIndex((s) => s.type === 'corner' && s.kind === 'jail')
@@ -176,6 +177,12 @@ export function availableHouseSupply(state: GameState): number {
     0,
   )
   return Math.max(0, MAX_HOUSES - housesInUse)
+}
+
+/** Number of hotels currently available in the bank. */
+export function availableHotelSupply(state: GameState): number {
+  const hotelsInUse = Object.values(state.buildings).filter((development) => development === 'hotel').length
+  return Math.max(0, MAX_HOTELS - hotelsInUse)
 }
 
 export function buildHouse(state: GameState, index: number): GameState {
