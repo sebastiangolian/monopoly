@@ -59,6 +59,7 @@ export function createGame(
     bankruptcyOrder: [],
     bankruptcySummary: null,
     winnerId: null,
+    auction: null,
     current: 0,
     phase: 'roll',
     owners: {},
