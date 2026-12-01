@@ -188,6 +188,7 @@ export function unmortgageProperty(state: GameState, index: number): GameState {
   if (
     !owner ||
     owner.bankrupt ||
+    !Number.isFinite(owner.cash) ||
     owner.cash < cost ||
     (state.phase === 'debt' && (
       !state.debt ||
