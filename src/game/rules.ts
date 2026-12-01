@@ -55,6 +55,7 @@ export function createGame(
   return {
     players,
     bankruptcySummary: null,
+    eliminationOrder: [],
     winnerId: null,
     current: 0,
     phase: 'roll',
@@ -683,6 +684,9 @@ export function declareBankruptcy(state: GameState): GameState {
   const bankruptState: GameState = {
     ...state,
     players,
+    eliminationOrder: state.eliminationOrder.includes(debtorId)
+      ? state.eliminationOrder
+      : [...state.eliminationOrder, debtorId],
     bankruptcySummary: {
       debtorName: debtor.name,
       creditorName: creditor?.name ?? null,
