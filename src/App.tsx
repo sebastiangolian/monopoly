@@ -26,8 +26,11 @@ import {
   rollAndMove,
   rollForDoubles,
   useJailCard,
+  proposeTrade,
+  acceptTrade,
+  rejectTrade,
 } from './game/rules'
-import type { GameState } from './game/state'
+import type { GameState, TradeAssets } from './game/state'
 
 const die = () => 1 + Math.floor(Math.random() * 6)
 
@@ -86,6 +89,9 @@ export default function App() {
             onBuildHouse={(index) => update((g) => buildHouse(g, index))}
             onBuildHotel={(index) => update((g) => buildHotel(g, index))}
             onSellBuilding={(index) => update((g) => sellBuilding(g, index))}
+            onProposeTrade={(recipientId, offer, request) => update((g) => proposeTrade(g, g.phase === 'debt' ? g.debt!.debtorId : g.players[g.current].id, recipientId, offer, request))}
+            onAcceptTrade={() => update((g) => acceptTrade(g, g.trade?.recipientId ?? -1))}
+            onRejectTrade={() => update((g) => rejectTrade(g, g.trade?.recipientId ?? -1))}
           />
         </Board>
       </main>
