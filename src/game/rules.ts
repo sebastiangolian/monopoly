@@ -1173,26 +1173,52 @@ export function startAuction(state: GameState, propertyIndex = state.players[sta
     currentBid: 0,
     highestBidderId: null,
   }
+  const readyAuction = advanceAuction(auction, state.players, participants[participants.length - 1].playerId)
 
   return {
     ...state,
     phase: 'auction',
-    auction,
-    message: `Auction for ${space.name} started. ${activePlayer.name} bids first.`,
+    auction: readyAuction,
+    message: readyAuction.currentBidderId === null
+      ? `Auction for ${space.name} started, but no player can make a valid bid.`
+      : `Auction for ${space.name} started. ${state.players.find((player) => player.id === readyAuction.currentBidderId)?.name} bids first.`,
   }
 }
 
 /** Find the next active participant after a player in the auction's fixed order. */
-function nextAuctionBidder(auction: NonNullable<GameState['auction']>, playerId: number): number | null {
-  const start = auction.turnOrder.indexOf(playerId)
-  if (start < 0) return null
-  for (let offset = 1; offset < auction.turnOrder.length; offset++) {
+/**
+ * Select the next participant who can make a strictly higher offer.
+ * Participants without enough cash are automatically marked as dropped.
+ * The current leader keeps their standing offer and is not asked to outbid it.
+ */
+function advanceAuction(
+  auction: NonNullable<GameState['auction']>,
+  players: GameState['players'],
+  afterPlayerId: number,
+): NonNullable<GameState['auction']> {
+  const start = auction.turnOrder.indexOf(afterPlayerId)
+  if (start < 0) return { ...auction, currentBidderId: null }
+
+  const participants = auction.participants.map((participant) => ({ ...participant }))
+  let currentBidderId: number | null = null
+
+  for (let offset = 1; offset <= auction.turnOrder.length; offset++) {
     const candidateId = auction.turnOrder[(start + offset) % auction.turnOrder.length]
-    if (auction.participants.some((participant) =>
-      participant.playerId === candidateId && participant.status === 'active',
-    )) return candidateId
+    const participantIndex = participants.findIndex((participant) => participant.playerId === candidateId)
+    if (participantIndex < 0 || participants[participantIndex].status !== 'active') continue
+    if (candidateId === auction.highestBidderId) continue
+
+    const player = players.find((candidate) => candidate.id === candidateId)
+    if (!player || player.bankrupt || player.cash <= auction.currentBid) {
+      participants[participantIndex] = { ...participants[participantIndex], status: 'dropped' }
+      continue
+    }
+
+    currentBidderId = candidateId
+    break
   }
-  return null
+
+  return { ...auction, participants, currentBidderId }
 }
 
 /** Submit a strictly higher whole-dollar bid during the bidder's turn. */
@@ -1218,11 +1244,11 @@ export function placeAuctionBid(state: GameState, playerId: number, amount: numb
     ...auction,
     currentBid: amount,
     highestBidderId: playerId,
-    currentBidderId: nextAuctionBidder(auction, playerId),
   }
+  const readyAuction = advanceAuction(nextAuction, state.players, playerId)
   return {
     ...state,
-    auction: nextAuction,
+    auction: readyAuction,
     message: `${player.name} bids ${amount}.`,
   }
 }
@@ -1245,11 +1271,7 @@ export function dropOutOfAuction(state: GameState, playerId: number): GameState 
   const participants = auction.participants.map((participant) =>
     participant.playerId === playerId ? { ...participant, status: 'dropped' as const } : participant,
   )
-  const nextAuction = {
-    ...auction,
-    participants,
-    currentBidderId: nextAuctionBidder({ ...auction, participants }, playerId),
-  }
+  const nextAuction = advanceAuction({ ...auction, participants }, state.players, playerId)
   return {
     ...state,
     auction: nextAuction,
