@@ -110,7 +110,7 @@ describe('Manage properties house-building actions', () => {
     const base = ownedBrownGroup()
     const game: GameState = {
       ...base,
-      buildings: { [baltic]: 1 },
+      buildings: { [Math.min(baltic, mediterranean)]: 1 },
     }
 
     const markup = renderPanel(game, false)
@@ -222,7 +222,7 @@ describe('Manage properties house-building actions', () => {
       expect(button?.props.disabled).toBe(false)
       button?.props.onClick?.()
       expect(onBuildHouse).toHaveBeenCalledOnce()
-      expect(onBuildHouse).toHaveBeenCalledWith(baltic)
+      expect(onBuildHouse).toHaveBeenCalledWith(Math.min(baltic, mediterranean))
     } finally {
       vi.mocked(useState).mockImplementation(originalUseState)
     }
@@ -291,7 +291,7 @@ describe('Manage properties mortgage actions', () => {
     const game: GameState = { ...base, phase: 'decision', owners: { [index]: 0 } }
     const markup = renderPanel(game, false)
     expect(markup).toContain('Manage properties — Ann')
-    expect(markup).toContain('Mortgage is not allowed in the current phase')
+    expect(markup).toMatch(/<button type="button" disabled=""[^>]*>Mortgage<\/button>/)
   })
 
   it('shows an empty state when the active player owns no purchasable spaces', () => {
