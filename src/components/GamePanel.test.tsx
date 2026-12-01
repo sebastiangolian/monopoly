@@ -93,6 +93,139 @@ describe('Manage properties panel', () => {
   })
 })
 
+
+describe('Manage properties house-building actions', () => {
+  const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+  const mediterranean = SPACES.findIndex((space) => space.name === 'Mediterranean Avenue')
+
+  function ownedBrownGroup() {
+    const base = createGame(['Ann', 'Bob'])
+    return {
+      ...base,
+      owners: { [baltic]: 0, [mediterranean]: 0 },
+    } satisfies GameState
+  }
+
+  it('shows bank supply, current development and the next house cost', () => {
+    const base = ownedBrownGroup()
+    const game: GameState = {
+      ...base,
+      buildings: { [baltic]: 1 },
+    }
+
+    const markup = renderPanel(game, false)
+
+    expect(markup).toContain('Bank house supply: 31 of 32 available')
+    expect(markup).toContain('Development: 1 of 4 houses')
+    expect(markup).toContain('Development: 0 of 4 houses')
+    expect(markup).toContain('House cost: $50')
+    expect(markup).toContain('Build house — $50')
+  })
+
+  it('enables building for a complete unmortgaged group on the active player turn', () => {
+    const markup = renderPanel(ownedBrownGroup(), false)
+    const button = markup.match(/<button[^>]*>Build house — \\$50<\\/button>/)?.[0]
+
+    expect(button).toBeDefined()
+    expect(button).not.toContain('disabled')
+  })
+
+  it('disables building when the group is incomplete or contains a mortgage', () => {
+    const base = ownedBrownGroup()
+    const incomplete = renderPanel({
+      ...base,
+      owners: { [baltic]: 0 },
+    }, false)
+    const mortgaged = renderPanel({
+      ...base,
+      mortgaged: [mediterranean],
+    }, false)
+
+    expect(incomplete.match(/<button[^>]*>Build house — \\$50<\\/button>/)?.[0]).toContain('disabled')
+    expect(mortgaged.match(/<button[^>]*>Build house — \\$50<\\/button>/)?.[0]).toContain('disabled')
+  })
+
+  it('disables building when cash, even-building or bank supply rules prevent it', () => {
+    const base = ownedBrownGroup()
+    const noCash = renderPanel({
+      ...base,
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 49 } : player),
+    }, false)
+    const uneven = renderPanel({
+      ...base,
+      buildings: { [baltic]: 1 },
+    }, false)
+    const noSupply = renderPanel({
+      ...base,
+      buildings: Object.fromEntries(
+        SPACES.map((space, index) => [index, space.type === 'property' ? 4 : 0])
+          .filter(([index]) => index !== baltic && index !== mediterranean),
+      ),
+    }, false)
+
+    for (const markup of [noCash, uneven, noSupply]) {
+      expect(markup.match(/<button[^>]*>Build house — \\$50<\\/button>/)?.[0]).toContain('disabled')
+    }
+    expect(noSupply).toContain('Bank house supply: 0 of 32 available')
+  })
+
+  it('disables building during another player\'s debt phase', () => {
+    const base = ownedBrownGroup()
+    const game: GameState = {
+      ...base,
+      phase: 'debt',
+      current: 1,
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
+    }
+    const markup = renderPanel(game, false)
+    const button = markup.match(/<button[^>]*>Build house — \\$50<\\/button>/)?.[0]
+
+    expect(button).toContain('disabled')
+  })
+
+  it('calls the build action with the selected property index', () => {
+    const game = ownedBrownGroup()
+    const onBuildHouse = vi.fn()
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as typeof useState)
+    try {
+      const tree = GamePanel({
+        game,
+        spaceName: 'GO',
+        canBuy: false,
+        canPayBail: false,
+        canPayDebt: false,
+        canUseJailCard: false,
+        onRoll: vi.fn(),
+        onPayBail: vi.fn(),
+        onPayDebt: vi.fn(),
+        onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(),
+        onRollForDoubles: vi.fn(),
+        onBuy: vi.fn(),
+        onPass: vi.fn(),
+        onEndTurn: vi.fn(),
+        onMortgage: vi.fn(),
+        onUnmortgage: vi.fn(),
+        onBuildHouse,
+        onNewGame: vi.fn(),
+        onRestart: vi.fn(),
+      })
+      const button = findElement(tree, (element) =>
+        element.type === 'button' && element.props.children === 'Build house — $50',
+      )
+
+      expect(button).toBeDefined()
+      expect(button?.props.disabled).toBe(false)
+      button?.props.onClick?.()
+      expect(onBuildHouse).toHaveBeenCalledOnce()
+      expect(onBuildHouse).toHaveBeenCalledWith(baltic)
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+})
+
 describe('Manage properties mortgage actions', () => {
   it('calls the mortgage action with the selected owned space', () => {
     const base = createGame(['Ann', 'Bob'])
