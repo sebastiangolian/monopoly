@@ -239,6 +239,20 @@ export function sellBuilding(state: GameState, index: number): GameState {
   const cost = HOUSE_COST_BY_GROUP[space.group]
   const proceeds = cost / 2
 
+  if (development !== 'hotel' && (
+    !Number.isInteger(development) || development < 1 || development > 4
+  )) return state
+
+  const groupLevels = group.map(({ index: groupIndex }) => {
+    const level = state.buildings[groupIndex] ?? 0
+    return level === 'hotel' ? 5 : level
+  })
+  if (groupLevels.some((level) => !Number.isInteger(level) || level < 0 || level > 5)) return state
+  const nextGroupLevels = groupLevels.map((level, groupIndex) =>
+    group[groupIndex].index === index ? (development === 'hotel' ? 4 : level - 1) : level,
+  )
+  if (Math.max(...nextGroupLevels) - Math.min(...nextGroupLevels) > 1) return state
+
   if (development === 'hotel') {
     if (availableHouseSupply(state) < 4) return state
     return {
@@ -248,17 +262,6 @@ export function sellBuilding(state: GameState, index: number): GameState {
       message: `${owner.name} sold the hotel on ${space.name} for ${proceeds} and received four houses from the bank.`,
     }
   }
-
-  if (!Number.isInteger(development) || development < 1 || development > 4) return state
-  const groupLevels = group.map(({ index: groupIndex }) => {
-    const level = state.buildings[groupIndex] ?? 0
-    return level === 'hotel' ? 5 : level
-  })
-  if (groupLevels.some((level) => !Number.isInteger(level) || level < 0 || level > 5)) return state
-  const nextGroupLevels = groupLevels.map((level, groupIndex) =>
-    group[groupIndex].index === index ? level - 1 : level,
-  )
-  if (Math.max(...nextGroupLevels) - Math.min(...nextGroupLevels) > 1) return state
 
   const buildings = { ...state.buildings }
   if (development === 1) delete buildings[index]
