@@ -208,11 +208,16 @@ export function buildHouse(state: GameState, index: number): GameState {
     )
   ) return state
 
-  const currentLevel = state.buildings[index] ?? 0
-  if (!Number.isInteger(currentLevel) || currentLevel < 0 || currentLevel >= 4) return state
+  const currentDevelopment = state.buildings[index] ?? 0
+  if (typeof currentDevelopment !== 'number' || !Number.isInteger(currentDevelopment) ||
+    currentDevelopment < 0 || currentDevelopment >= 4) return state
+  const currentLevel = currentDevelopment
 
-  const groupLevels = group.map(({ index: groupIndex }) => state.buildings[groupIndex] ?? 0)
-  if (groupLevels.some((level) => typeof level !== 'number' || !Number.isInteger(level) || level < 0 || level > 4)) return state
+  const groupLevels = group.map(({ index: groupIndex }) => {
+    const level = state.buildings[groupIndex] ?? 0
+    return typeof level === 'number' ? level : 4
+  })
+  if (groupLevels.some((level) => !Number.isInteger(level) || level < 0 || level > 4)) return state
 
   const nextGroupLevels = groupLevels.map((level, groupIndex) =>
     group[groupIndex].index === index ? currentLevel + 1 : level,
