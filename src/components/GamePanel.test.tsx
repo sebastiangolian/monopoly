@@ -6,7 +6,7 @@ import App from '../App'
 import GamePanel from './GamePanel'
 import Setup from './Setup'
 import { SPACES, unmortgageCost } from '../board/spaces'
-import { availableHotelSupply, createGame, MAX_HOTELS } from '../game/rules'
+import { createGame, MAX_HOTELS } from '../game/rules'
 import type { GameState } from '../game/state'
 
 vi.mock('react', async (importOriginal) => {
