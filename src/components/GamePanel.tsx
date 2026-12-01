@@ -7,6 +7,7 @@ import type { Debt, GameState, TradeAssets, DeckName } from '../game/state'
 type GamePanelProps = {
   game: GameState
   spaceName: string
+  isBankAuction?: boolean
   canBuy: boolean
   canPayBail: boolean
   canPayDebt: boolean
@@ -37,6 +38,7 @@ type GamePanelProps = {
 export default function GamePanel({
   game,
   spaceName,
+  isBankAuction = false,
   canBuy,
   canPayBail,
   canPayDebt,
@@ -82,6 +84,24 @@ export default function GamePanel({
   const auctionLeader = auction?.highestBidderId === null || !auction
     ? undefined
     : game.players.find((player) => player.id === auction.highestBidderId)
+  const nextAuctionParticipant = auction && auction.currentBidderId !== null
+    ? (() => {
+        const currentIndex = auction.turnOrder.indexOf(auction.currentBidderId)
+        for (let offset = 1; offset < auction.turnOrder.length; offset++) {
+          const playerId = auction.turnOrder[(currentIndex + offset) % auction.turnOrder.length]
+          const participant = auction.participants.find((entry) => entry.playerId === playerId)
+          if (participant?.status === 'active') {
+            return game.players.find((player) => player.id === playerId)
+          }
+        }
+        return undefined
+      })()
+    : undefined
+  const auctionPropertyMortgaged = auction ? game.mortgaged.includes(auction.propertyIndex) : false
+  const auctionMortgageInterest = auctionProperty && auctionPropertyMortgaged &&
+    (auctionProperty.type === 'property' || auctionProperty.type === 'railroad' || auctionProperty.type === 'utility')
+    ? mortgageInterest(auctionProperty)
+    : 0
   useEffect(() => {
     setAuctionBid(String((auction?.currentBid ?? 0) + 1))
   }, [auction?.currentBid, auction?.currentBidderId])
@@ -213,15 +233,30 @@ export default function GamePanel({
         </p>
       )}
       {game.phase === 'auction' && auction && auctionProperty && (
-        <section className="panel__auction" aria-labelledby="auction-heading">
-          <h2 id="auction-heading">Property auction</h2>
+        <section className="panel__auction" aria-labelledby="auction-heading" data-auction-kind={isBankAuction ? 'bankruptcy' : 'declined-property'}>
+          <h2 id="auction-heading">{isBankAuction ? 'Bankruptcy property auction' : 'Property auction'}</h2>
+          {isBankAuction && (
+            <p className="panel__auction-queue" role="status">
+              Bank auction {game.bankAuctionQueue?.propertyIndices.length === 0
+                ? '— final property in this queue'
+                : '— more properties will be auctioned after this one'}
+              {game.bankAuctionQueue && game.bankAuctionQueue.propertyIndices.length > 0 &&
+                ` (${game.bankAuctionQueue.propertyIndices.length} remaining)`}
+            </p>
+          )}
           <p className="panel__auction-property"><strong>{auctionProperty.name}</strong>
             {'price' in auctionProperty && <span> Listed price: ${auctionProperty.price}</span>}
+          </p>
+          <p className="panel__auction-mortgage" aria-live="polite">
+            {auctionPropertyMortgaged
+              ? <>Mortgage retained on transfer. Winner must immediately pay ${auctionMortgageInterest.toLocaleString()} interest to the bank.</>
+              : 'No mortgage on this property.'}
           </p>
           <dl className="panel__auction-summary">
             <div><dt>Current offer</dt><dd>${auction.currentBid.toLocaleString()}</dd></div>
             <div><dt>Leading bidder</dt><dd>{auctionLeader ? auctionLeader.name : 'No bids yet'}</dd></div>
-            <div><dt>Next to act</dt><dd>{auctionBidder?.name ?? 'Auction complete'}</dd></div>
+            <div><dt>Current participant</dt><dd>{auctionBidder?.name ?? 'Auction complete'}</dd></div>
+            <div><dt>Next participant</dt><dd>{nextAuctionParticipant?.name ?? '—'}</dd></div>
             <div><dt>Available cash</dt><dd>{auctionBidder ? '$' + auctionBidder.cash.toLocaleString() : '—'}</dd></div>
           </dl>
           {auctionBidder ? (
