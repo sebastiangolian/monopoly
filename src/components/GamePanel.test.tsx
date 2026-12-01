@@ -145,6 +145,8 @@ describe('GamePanel payment queue', () => {
     const winnerRow = markup.indexOf('<th scope="row">Ann</th>')
     const caraRow = markup.indexOf('<th scope="row">Cara</th>')
     const bobRow = markup.indexOf('<th scope="row">Bob</th>')
+    const mediterraneanPrice = SPACES[1].type === 'property' ? SPACES[1].price : 0
+    const balticPrice = SPACES[3].type === 'property' ? SPACES[3].price : 0
 
     expect(markup).toContain('Ann wins!')
     expect(markup).toContain('Final standings')
@@ -158,8 +160,8 @@ describe('GamePanel payment queue', () => {
     expect(markup).toContain('<td>Winner</td>')
     expect(markup).toContain('<td>Bankrupt</td>')
     expect(markup).toContain('<td>$725</td>')
-    expect(markup).toContain(`<td>$${SPACES[1].price.toLocaleString()}</td>`)
-    expect(markup).toContain(`<td><strong>$${(725 + SPACES[1].price).toLocaleString()}</strong></td>`)
-    expect(markup).toContain(`<td>$${SPACES[3].price.toLocaleString()}</td>`)
+    expect(markup).toContain(`<td>$${mediterraneanPrice.toLocaleString()}</td>`)
+    expect(markup).toContain(`<td><strong>$${(725 + mediterraneanPrice).toLocaleString()}</strong></td>`)
+    expect(markup).toContain(`<td>$${balticPrice.toLocaleString()}</td>`)
   })
 })
