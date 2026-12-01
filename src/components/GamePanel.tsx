@@ -141,8 +141,9 @@ export default function GamePanel({
         <strong>{game.players[game.current].name}</strong>'s turn
         {game.dice && (
           <span className="panel__dice" aria-label={`Dice: ${game.dice[0]} and ${game.dice[1]}`}>
-            {' '}🎲 {game.dice[0]} + {game.dice[1]} = {game.dice[0] + game.dice[1]}
-            {game.dice[0] === game.dice[1] && ' (doubles)'}
+            <span className="panel__die" aria-label={`First die: ${game.dice[0]}`}>{game.dice[0]}</span>
+            <span className="panel__die" aria-label={`Second die: ${game.dice[1]}`}>{game.dice[1]}</span>
+            <span className="panel__dice-total">= {game.dice[0] + game.dice[1]}{game.dice[0] === game.dice[1] ? ' (doubles)' : ''}</span>
           </span>
         )}
       </p>
