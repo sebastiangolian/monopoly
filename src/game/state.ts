@@ -35,8 +35,7 @@ export type Player = {
 export type PaymentInstruction = {
   /** Stable player id of the player who must pay this instruction. */
   debtorId: number
-  /** Stable player id of the player receiving this payment. */
-  /** `null` means the bank. */
+  /** Stable player id of the player receiving this payment; null means the bank. */
   creditorId: number | null
   /** Amount owed by this debtor to this creditor for this instruction. */
   amount: number
