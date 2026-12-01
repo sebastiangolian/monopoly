@@ -997,7 +997,7 @@ function startNextBankAuction(state: GameState): GameState {
     bankAuctionQueue: { ...queue, propertyIndices: queue.propertyIndices.slice(1) },
     message: 'Bank auction for ' + space.name + ' started. ' + (bidder?.name ?? 'No eligible player') + ' bids first.',
   }
-  const auctionStarted = recordEvent(started, { type: 'auction', action: 'started', propertyIndex }, activePlayer.id)
+  const auctionStarted = recordEvent(started, { type: 'auction', action: 'started', propertyIndex }, null)
   return readyAuction.currentBidderId === null ? finishAuction(auctionStarted) : auctionStarted
 }
 function processPendingPayments(state: GameState): GameState {
