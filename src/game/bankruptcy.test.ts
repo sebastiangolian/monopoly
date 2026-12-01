@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { INCOME_TAX_AMOUNT, SPACES, unmortgageCost } from '../board/spaces'
+import { INCOME_TAX_AMOUNT, SPACES, mortgageInterest, unmortgageCost } from '../board/spaces'
 import { CARDS } from './cards'
 import {
   JAIL_BAIL,
@@ -202,6 +202,32 @@ describe('mortgaged properties transferred through bankruptcy', () => {
     expect(result.players[0].cash).toBe(1479)
     expect(result.owners).toMatchObject({ [park]: 0, [baltic]: 0 })
     expect(result.mortgaged).toEqual([park, baltic])
+  })
+
+  it('charges rounded-up transfer interest for properties, railroads and utilities while retaining every mortgage', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const transferred = ['Baltic Avenue', 'Park Place', 'Reading Railroad', 'Electric Company'].map(index)
+    const state: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: 0, amount: 100 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+      owners: Object.fromEntries(transferred.map((spaceIndex) => [spaceIndex, 1])),
+      mortgaged: transferred,
+    }
+    const expectedInterest = transferred.reduce((total, spaceIndex) => {
+      const space = SPACES[spaceIndex]
+      return total + ('price' in space ? mortgageInterest(space) : 0)
+    }, 0)
+
+    const result = declareBankruptcy(state)
+
+    expect(expectedInterest).toBe(39)
+    expect(result.players[0].cash).toBe(1500 - expectedInterest)
+    expect(result.owners).toMatchObject(Object.fromEntries(transferred.map((spaceIndex) => [spaceIndex, 0])))
+    expect(result.mortgaged).toEqual(transferred)
+    expect(result.debt).toBeNull()
+    expect(result.message).toContain('$39')
   })
 
   it('does not charge mortgage interest when the debtor goes bankrupt to the bank', () => {
