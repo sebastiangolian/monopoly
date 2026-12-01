@@ -272,11 +272,12 @@ export function buildHotel(state: GameState, index: number): GameState {
     .filter((entry) => entry.space.type === 'property' && entry.space.group === space.group)
   if (
     group.length === 0 ||
-    group.some(({ index: groupIndex }) =>
-      state.owners[groupIndex] !== player.id ||
-      state.mortgaged.includes(groupIndex) ||
-      !([4, 'hotel'] as const).includes(state.buildings[groupIndex] ?? 0 as never),
-    )
+    group.some(({ index: groupIndex }) => {
+      const development = state.buildings[groupIndex]
+      return state.owners[groupIndex] !== player.id ||
+        state.mortgaged.includes(groupIndex) ||
+        (development !== 4 && development !== 'hotel')
+    })
   ) return state
 
   if (availableHotelSupply(state) < 1) return state
