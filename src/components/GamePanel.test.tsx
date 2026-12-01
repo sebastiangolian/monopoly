@@ -593,7 +593,7 @@ describe('Manage properties unmortgage actions', () => {
       },
     }
     const markup = renderPanel(game, false)
-    expect(markup).toContain('immediately pays $3 in 10% mortgage interest')
+    expect(markup).toContain('immediately charged $3 in 10% mortgage interest')
     expect(markup).toContain('remain mortgaged')
   })
 })
