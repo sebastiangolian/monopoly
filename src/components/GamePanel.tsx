@@ -244,7 +244,8 @@ export default function GamePanel({
             <div><dt>Leading bidder</dt><dd>{auctionLeader ? auctionLeader.name : 'No bids yet'}</dd></div>
             <div><dt>Current participant</dt><dd>{auctionBidder?.name ?? 'Auction complete'}</dd></div>
             <div><dt>Next participant</dt><dd>{nextAuctionParticipant?.name ?? '—'}</dd></div>
-            <div><dt>Available cash</dt><dd>{auctionBidder ? '
+            <div><dt>Available cash</dt><dd>{auctionBidder ? '$' + auctionBidder.cash.toLocaleString() : '—'}</dd></div>
+          </dl>
           {auctionBidder ? (
             <>
               <form className="panel__auction-form" onSubmit={(event) => {
