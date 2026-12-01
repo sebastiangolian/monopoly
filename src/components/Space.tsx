@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { mortgageValue } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import type { GameState, Player, PropertyDevelopment } from '../game/state'
@@ -74,11 +74,12 @@ function RentTable({ space }: { space: PurchasableSpace }) {
   )
 }
 
-function PropertyDialog({ space, index, game, onClose }: {
+function PropertyDialog({ space, index, game, onClose, dialogRef }: {
   space: PurchasableSpace
   index: number
   game: GameState
   onClose: () => void
+  dialogRef: React.RefObject<HTMLElement | null>
 }) {
   const ownerId = game.owners[index]
   const owner = game.players.find((player) => player.id === ownerId)
@@ -104,7 +105,7 @@ function PropertyDialog({ space, index, game, onClose }: {
         onClick={(event) => event.stopPropagation()}
       >
         <button className="space-dialog__close" type="button" onClick={onClose} aria-label="Zamknij szczegóły">×</button>
-        <h2 id={`space-dialog-title-${index}`}>{space.name}</h2>
+        <h2 id={`space-dialog-title-${index}`}>{space.name}</h2>\n        <p id={`space-dialog-description-${index}`} className="space-dialog__sr-only">Szczegóły nieruchomości, jej czynszu, właściciela i hipoteki.</p>
         <dl className="space-dialog__facts">
           <div><dt>Cena zakupu</dt><dd>${space.price}</dd></div>
           <div><dt>Właściciel</dt><dd>{owner ? owner.name : 'Brak (pole dostępne)'}</dd></div>
@@ -131,6 +132,49 @@ function PropertyDialog({ space, index, game, onClose }: {
 
 export default function Space({ space, index, side, style, game, tokens = [], activePlayerId }: SpaceProps) {
   const [dialogOpen, setDialogOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (!dialogOpen) return
+
+    const dialog = dialogRef.current
+    dialog?.focus()
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setDialogOpen(false)
+        return
+      }
+      if (event.key !== 'Tab' || !dialog) return
+
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ))
+      if (focusable.length === 0) {
+        event.preventDefault()
+        dialog.focus()
+        return
+      }
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      triggerRef.current?.focus()
+    }
+  }, [dialogOpen])
   const { icon, note } = details(space)
   const group = space.type === 'property' ? space.group : undefined
   const ownerId = game.owners[index]
@@ -161,7 +205,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       )}
       {mortgaged && <span className="space__mortgage" title="Mortgaged" aria-label="Mortgaged">M</span>}
       {purchasable ? (
-        <button className="space__details-trigger" type="button" onClick={() => setDialogOpen(true)} aria-haspopup="dialog" aria-label={`Pokaż szczegóły: ${space.name}`}>
+        <button ref={triggerRef} className="space__details-trigger" type="button" onClick={() => setDialogOpen(true)} aria-haspopup="dialog" aria-label={`Pokaż szczegóły: ${space.name}`}>
           <span className="space__name">{space.name}</span>
           {icon && <span className="space__icon" aria-hidden="true">{icon}</span>}
           {note && <span className="space__note">{note}</span>}
@@ -186,7 +230,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
           ))}
         </span>
       )}
-      {dialogOpen && purchasable && <PropertyDialog space={space} index={index} game={game} onClose={() => setDialogOpen(false)} />}
+      {dialogOpen && purchasable && <PropertyDialog space={space} index={index} game={game} onClose={() => setDialogOpen(false)} dialogRef={dialogRef} />}
     </div>
   )
 }
