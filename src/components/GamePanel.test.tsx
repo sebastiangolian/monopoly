@@ -1025,6 +1025,28 @@ describe('Debt building sale actions', () => {
 })
 
 
+describe('Visible dice results', () => {
+  it('shows both individual dice and their total after a normal roll', () => {
+    const game = { ...createGame(['Ann', 'Bob']), dice: [2, 5] as const }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('First die: 2')
+    expect(markup).toContain('Second die: 5')
+    expect(markup).toContain('= 7')
+  })
+
+  it('shows both dice for a failed Jail attempt', () => {
+    const game = {
+      ...createGame(['Ann', 'Bob']),
+      phase: 'jail' as const,
+      dice: [1, 4] as const,
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('First die: 1')
+    expect(markup).toContain('Second die: 4')
+    expect(markup).toContain('= 5')
+  })
+})
+
 describe('GamePanel property auction', () => {
   const auctionGame = (currentBidderId: number | null = 0, currentBid = 0): GameState => {
     const base = createGame(['Ann', 'Bob', 'Cara'])
