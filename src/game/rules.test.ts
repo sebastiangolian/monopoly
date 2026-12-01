@@ -173,6 +173,100 @@ describe('mortgaging', () => {
   })
 })
 
+describe('mortgage regression coverage', () => {
+  it.each(['Reading Railroad', 'Electric Company'])('pays half the price when mortgaging %s', (name) => {
+    const index = idx(name)
+    const state = setup({ [index]: 0 })
+    const result = mortgageProperty(state, index)
+    const space = SPACES[index]
+    if (!('price' in space)) throw new Error('Expected purchasable space')
+    expect(result.players[0].cash).toBe(1500 + space.price / 2)
+    expect(result.players[1].cash).toBe(1500)
+    expect(result.owners[index]).toBe(0)
+    expect(result.mortgaged).toContain(index)
+  })
+
+  it.each(['decision', 'jail', 'gameOver'] as const)('rejects mortgages during the %s phase', (phase) => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, { phase })
+    expect(mortgageProperty(state, index)).toBe(state)
+  })
+
+  it('rejects a mortgage when the owned property belongs to someone other than the acting player', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 1 })
+    expect(mortgageProperty(state, index)).toBe(state)
+    expect(state.players[0].cash).toBe(1500)
+    expect(state.players[1].cash).toBe(1500)
+  })
+
+  it('rejects invalid debt states and creditors during debt-phase mortgaging', () => {
+    const index = idx('Baltic Avenue')
+    const base = setup({ [index]: 0 }, {
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
+    })
+    const invalidStates: GameState[] = [
+      { ...base, debt: null },
+      { ...base, debt: { ...base.debt!, amount: 0 } },
+      { ...base, debt: { ...base.debt!, amount: -1 } },
+      { ...base, debt: { ...base.debt!, amount: Number.NaN } },
+      { ...base, debt: { ...base.debt!, creditorId: 0 } },
+      {
+        ...base,
+        players: base.players.map((player) => player.id === 1 ? { ...player, bankrupt: true } : player),
+      },
+    ]
+    for (const invalid of invalidStates) {
+      expect(mortgageProperty(invalid, index)).toBe(invalid)
+    }
+  })
+
+  it('keeps the mortgaged title and proceeds separate from the other players cash', () => {
+    const index = idx('Boardwalk')
+    const state = setup({ [index]: 0 })
+    const result = mortgageProperty(state, index)
+    expect(result.players.map((player) => player.cash)).toEqual([1700, 1500])
+    expect(result.owners).toEqual(state.owners)
+    expect(result.mortgaged).toEqual([index])
+    expect(result.phase).toBe(state.phase)
+  })
+
+  it('does not charge rent when a player lands on a mortgaged property', () => {
+    const baltic = idx('Baltic Avenue')
+    const state = setup({ [baltic]: 1 }, { mortgaged: [baltic] }, 1)
+    const landed = rollAndMove(state, [1, 1])
+    expect(landed.players[0].position).toBe(baltic)
+    expect(landed.players[0].cash).toBe(1500)
+    expect(landed.players[1].cash).toBe(1500)
+    expect(landed.message).not.toContain('rent')
+    expect(landed.phase).toBe('endTurn')
+  })
+
+  it('retains a mortgaged property in its colour group when calculating rent on its unmortgaged neighbour', () => {
+    const baltic = idx('Baltic Avenue')
+    const mediterranean = idx('Mediterranean Avenue')
+    const owners = { [baltic]: 1, [mediterranean]: 1 }
+    expect(calculateRent(baltic, owners, 7, [baltic])).toBe(0)
+    expect(calculateRent(mediterranean, owners, 7, [baltic])).toBe(4)
+  })
+
+  it('retains mortgaged railroads in the railroad ownership count', () => {
+    const railroads = SPACES.map((space, index) => space.type === 'railroad' ? index : -1).filter((index) => index >= 0)
+    const owners = Object.fromEntries(railroads.slice(0, 3).map((index) => [index, 0]))
+    expect(calculateRent(railroads[0], owners, 7, [railroads[1]])).toBe(0)
+    expect(calculateRent(railroads[2], owners, 7, [railroads[1]])).toBe(100)
+  })
+
+  it('retains mortgaged utilities in the utility ownership count', () => {
+    const electric = idx('Electric Company')
+    const water = idx('Water Works')
+    const owners = { [electric]: 0, [water]: 0 }
+    expect(calculateRent(electric, owners, 8, [electric])).toBe(0)
+    expect(calculateRent(water, owners, 8, [electric])).toBe(80)
+  })
+})
+
 describe('purchases', () => {
   it('offers a decision on an unowned property, then buy deducts price and assigns owner', () => {
     const s = rollAndMove(setup(), [1, 2]) // Baltic
