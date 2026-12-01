@@ -30,6 +30,7 @@ const phases: readonly Phase[] = [
   'debt', 'auction', 'trade', 'jail', 'roll', 'decision', 'endTurn', 'gameOver',
 ]
 const resumePhases: readonly Phase[] = ['jail', 'roll', 'decision', 'endTurn', 'gameOver']
+const bankAuctionResumePhases: readonly Phase[] = ['jail', 'roll', 'decision', 'endTurn']
 const deckNames: readonly DeckName[] = ['chance', 'communityChest']
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -123,14 +124,7 @@ function isTrade(value: unknown, players: readonly Player[]): value is TradeStat
     value.proposerId !== value.recipientId &&
     isAssets(value.offer, players) &&
     isAssets(value.request, players) &&
-    resumePhases.includes(value.resumePhase) ||
-    (isRecord(value) &&
-      isId(value.proposerId, players) &&
-      isId(value.recipientId, players) &&
-      value.proposerId !== value.recipientId &&
-      isAssets(value.offer, players) &&
-      isAssets(value.request, players) &&
-      value.resumePhase === 'debt')
+    (resumePhases.includes(value.resumePhase as Phase) || value.resumePhase === 'debt')
 }
 
 function isBankAuctionQueue(value: unknown): value is BankAuctionQueue {
@@ -140,7 +134,7 @@ function isBankAuctionQueue(value: unknown): value is BankAuctionQueue {
       const space = SPACES[index]
       return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
     }) &&
-    resumePhases.includes(value.resumePhase as Phase)
+    bankAuctionResumePhases.includes(value.resumePhase as Phase)
 }
 
 function isGameState(value: unknown): value is GameState {
