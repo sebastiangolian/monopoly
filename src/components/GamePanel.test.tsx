@@ -246,6 +246,67 @@ describe('Manage properties house-building actions', () => {
     expect(button).toContain('disabled')
   })
 
+  it('disables hotel upgrades for an existing hotel and an off-turn owner', () => {
+    const base = ownedBrownGroup()
+    const alreadyHotel = renderPanel({
+      ...base,
+      buildings: { [baltic]: 'hotel', [mediterranean]: 4 },
+    }, false)
+    const offTurn = renderPanel({
+      ...base,
+      current: 1,
+      buildings: { [baltic]: 4, [mediterranean]: 4 },
+    }, false)
+    expect(alreadyHotel).toContain('This property already has a hotel')
+    expect(offTurn).toContain('Hotels can only be built during your own turn')
+  })
+
+  it('calls the hotel upgrade action with the selected property index', () => {
+    const game: GameState = {
+      ...ownedBrownGroup(),
+      buildings: { [baltic]: 4, [mediterranean]: 4 },
+    }
+    const onBuildHotel = vi.fn()
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as typeof useState)
+    try {
+      const tree = GamePanel({
+        game,
+        spaceName: 'GO',
+        canBuy: false,
+        canPayBail: false,
+        canPayDebt: false,
+        canUseJailCard: false,
+        onRoll: vi.fn(),
+        onPayBail: vi.fn(),
+        onPayDebt: vi.fn(),
+        onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(),
+        onRollForDoubles: vi.fn(),
+        onBuy: vi.fn(),
+        onPass: vi.fn(),
+        onEndTurn: vi.fn(),
+        onMortgage: vi.fn(),
+        onUnmortgage: vi.fn(),
+        onBuildHouse: vi.fn(),
+        onBuildHotel,
+        onNewGame: vi.fn(),
+        onRestart: vi.fn(),
+      })
+      const button = findElement(tree, (element) =>
+        element.type === 'button' &&
+        React.Children.toArray(element.props.children).join('').trim() === 'Build hotel — $50',
+      )
+      expect(button).toBeDefined()
+      expect(button?.props.disabled).toBe(false)
+      button?.props.onClick?.()
+      expect(onBuildHotel).toHaveBeenCalledOnce()
+      expect(onBuildHotel).toHaveBeenCalledWith(baltic)
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+
   it('calls the build action with the selected property index', () => {
     const game = ownedBrownGroup()
     const onBuildHouse = vi.fn()
