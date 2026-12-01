@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { mortgageValue } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import type { GameState, Player, PropertyDevelopment } from '../game/state'
@@ -79,7 +79,7 @@ function PropertyDialog({ space, index, game, onClose, dialogRef }: {
   index: number
   game: GameState
   onClose: () => void
-  dialogRef: React.RefObject<HTMLElement | null>
+  dialogRef: RefObject<HTMLElement | null>
 }) {
   const ownerId = game.owners[index]
   const owner = game.players.find((player) => player.id === ownerId)
