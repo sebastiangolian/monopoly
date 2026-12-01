@@ -159,7 +159,7 @@ describe('domain event history', () => {
       current: 2,
       phase: 'jail',
       players: game.players.map((player) => player.id === 2
-        ? { ...player, inJail: true, position: 10, jailAttempts: 0, jailFreeCards: ['chance'] }
+        ? { ...player, inJail: true, position: 10, jailAttempts: 0, jailFreeCards: ['chance' as const] }
         : player),
     })
 
