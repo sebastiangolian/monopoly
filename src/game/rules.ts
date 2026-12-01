@@ -1445,7 +1445,7 @@ export function rejectTrade(state: GameState, recipientId: number): GameState {
   const proposer = state.players.find((player) => player.id === trade.proposerId)
   const recipient = state.players.find((player) => player.id === trade.recipientId)
   if (!proposer || !recipient) return state
-  return {
+  return recordEvent({
     ...state,
     phase: trade.resumePhase,
     trade: null,
