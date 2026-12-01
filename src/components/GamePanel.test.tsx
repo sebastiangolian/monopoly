@@ -255,6 +255,8 @@ describe('Manage properties house-building actions', () => {
     const offTurn = renderPanel({
       ...base,
       current: 1,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
       buildings: { [baltic]: 4, [mediterranean]: 4 },
     }, false)
     expect(alreadyHotel).toContain('This property already has a hotel')
