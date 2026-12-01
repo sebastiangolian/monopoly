@@ -529,6 +529,92 @@ describe('Manage properties unmortgage actions', () => {
     expect(markup).toContain('disabled=""')
   })
 
+  it('enables unmortgaging when the player has exactly the required cash', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const index = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const cost = unmortgageCost(SPACES[index] as Extract<typeof SPACES[number], { price: number }>)
+    const game: GameState = {
+      ...base,
+      owners: { [index]: 0 },
+      mortgaged: [index],
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: cost } : player),
+    }
+    const markup = renderPanel(game, false)
+    const button = markup.match(/<button[^>]*>Unmortgage — \\$\d+<\\/button>/)?.[0]
+
+    expect(button).toBeDefined()
+    expect(button).not.toContain('disabled')
+    expect(button).toContain('Unmortgage — 
+    const base = createGame(['Ann', 'Bob'])
+    const index = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const game: GameState = {
+      ...base,
+      owners: { [index]: 0 },
+      mortgaged: [index],
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 100 } : player),
+    }
+    const onUnmortgage = vi.fn()
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as typeof useState)
+    try {
+      const tree = GamePanel({
+        game,
+        spaceName: 'GO',
+        canBuy: false,
+        canPayBail: false,
+        canPayDebt: false,
+        canUseJailCard: false,
+        onRoll: vi.fn(),
+        onPayBail: vi.fn(),
+        onPayDebt: vi.fn(),
+        onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(),
+        onRollForDoubles: vi.fn(),
+        onBuy: vi.fn(),
+        onPass: vi.fn(),
+        onEndTurn: vi.fn(),
+        onMortgage: vi.fn(),
+        onUnmortgage,
+        onNewGame: vi.fn(),
+        onRestart: vi.fn(),
+      })
+      const button = findElement(tree, (element) =>
+        element.type === 'button' && typeof element.props.children === 'string' &&
+        element.props.children.startsWith('Unmortgage —'),
+      )
+      expect(button).toBeDefined()
+      expect(button?.props.disabled).toBe(false)
+      button?.props.onClick?.()
+      expect(onUnmortgage).toHaveBeenCalledWith(index)
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+
+  it('explains the immediate interest when mortgaged property is transferred', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const index = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const game: GameState = {
+      ...base,
+      phase: 'endTurn',
+      owners: { [index]: 0 },
+      mortgaged: [index],
+      bankruptcySummary: {
+        debtorName: 'Bob',
+        creditorName: 'Ann',
+        cash: 0,
+        properties: ['Baltic Avenue'],
+        jailFreeCards: [],
+      },
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('immediately charged $3 in 10% mortgage interest')
+    expect(markup).toContain('remain mortgaged')
+  })
+})
+ + cost)
+  })
+
   it('calls the unmortgage action for the selected mortgaged property', () => {
     const base = createGame(['Ann', 'Bob'])
     const index = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
