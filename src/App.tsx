@@ -10,6 +10,9 @@ import {
   canPayBail,
   canPayDebt,
   canUseJailCard,
+  createTradeOffer,
+  acceptTradeOffer,
+  declineTradeOffer,
   createGame,
   declareBankruptcy,
   endTurn,
@@ -27,7 +30,7 @@ import {
   rollForDoubles,
   useJailCard,
 } from './game/rules'
-import type { GameState } from './game/state'
+import type { GameState, TradeOfferSide } from './game/state'
 
 const die = () => 1 + Math.floor(Math.random() * 6)
 
@@ -82,6 +85,10 @@ export default function App() {
             onAuctionBid={(playerId, amount) => update((g) => placeAuctionBid(g, playerId, amount))}
             onAuctionDropOut={(playerId) => update((g) => dropOutOfAuction(g, playerId))}
             onEndTurn={() => update(endTurn)}
+            onCreateTrade={(recipientId: number, proposerGives: TradeOfferSide, recipientGives: TradeOfferSide) =>
+              update((g) => createTradeOffer(g, recipientId, proposerGives, recipientGives))}
+            onAcceptTrade={(recipientId: number) => update((g) => acceptTradeOffer(g, recipientId))}
+            onDeclineTrade={(recipientId: number) => update((g) => declineTradeOffer(g, recipientId))}
             onMortgage={(index) => update((g) => mortgageProperty(g, index))}
             onUnmortgage={(index) => update((g) => unmortgageProperty(g, index))}
             onBuildHouse={(index) => update((g) => buildHouse(g, index))}
