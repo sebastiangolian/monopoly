@@ -111,8 +111,15 @@ describe('Board property indicators and details', () => {
     expect(markup).toContain('Alice')
     expect(markup).toContain('Wartość hipoteki')
     expect(markup).toContain('Koszt budowy domu')
+    expect(markup).toContain('$30')
     expect(markup).toContain('2 domy')
+    expect(markup).toContain('$4')
+    expect(markup).toContain('$20')
     expect(markup).toContain('$60')
+    expect(markup).toContain('$180')
+    expect(markup).toContain('$320')
+    expect(markup).toContain('$450')
+    expect(markup).toContain('aria-describedby="space-dialog-description-3"')
   })
 
   it('shows railroad rent tiers and mortgage value', () => {
@@ -124,6 +131,26 @@ describe('Board property indicators and details', () => {
     expect(markup).toContain('$25')
     expect(markup).toContain('$200')
     expect(markup).toContain('$100')
+  })
+
+  it('recalculates street rent for every development level after game state changes', () => {
+    vi.mocked(useState).mockReturnValue([true, vi.fn()])
+    const levels = [
+      [undefined, '$4'],
+      [1, '$20'],
+      [2, '$60'],
+      [3, '$180'],
+      [4, '$320'],
+      ['hotel', '$450'],
+    ] as const
+
+    for (const [development, rent] of levels) {
+      const game = state({
+        owners: { [propertyIndex]: 0 },
+        buildings: development === undefined ? {} : { [propertyIndex]: development },
+      })
+      expect(renderSpace(game)).toContain(rent)
+    }
   })
 
   it('updates utility rent when dice or ownership changes', () => {
