@@ -245,6 +245,54 @@ export function buildHouse(state: GameState, index: number): GameState {
 }
 
 /**
+ * Upgrade a fully developed street to a hotel, returning its four houses to the bank.
+ * Every street in the complete, unmortgaged colour group must have four houses or a hotel.
+ */
+export function buildHotel(state: GameState, index: number): GameState {
+  if (
+    !['jail', 'roll', 'decision', 'endTurn'].includes(state.phase) ||
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= SPACES.length
+  ) return state
+
+  const space = SPACES[index]
+  if (space.type !== 'property') return state
+
+  const player = state.players[state.current]
+  if (
+    !player ||
+    player.bankrupt ||
+    state.owners[index] !== player.id ||
+    state.buildings[index] !== 4
+  ) return state
+
+  const group = SPACES
+    .map((candidate, spaceIndex) => ({ space: candidate, index: spaceIndex }))
+    .filter((entry) => entry.space.type === 'property' && entry.space.group === space.group)
+  if (
+    group.length === 0 ||
+    group.some(({ index: groupIndex }) =>
+      state.owners[groupIndex] !== player.id ||
+      state.mortgaged.includes(groupIndex) ||
+      !([4, 'hotel'] as const).includes(state.buildings[groupIndex] ?? 0 as never),
+    )
+  ) return state
+
+  if (availableHotelSupply(state) < 1) return state
+
+  const cost = HOUSE_COST_BY_GROUP[space.group]
+  if (!Number.isFinite(player.cash) || player.cash < cost) return state
+
+  return {
+    ...state,
+    players: updatePlayer(state, player.id, { cash: player.cash - cost }),
+    buildings: { ...state.buildings, [index]: 'hotel' },
+    message: `${player.name} built a hotel on ${space.name} for ${cost}.`,
+  }
+}
+
+/**
  * Release an owned mortgage by paying its principal plus 10% interest.
  * During debt resolution, only the debtor may unmortgage their own property.
  */
