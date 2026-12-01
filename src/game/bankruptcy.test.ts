@@ -5,6 +5,7 @@ import {
   JAIL_BAIL,
   JAIL_POSITION,
   createGame,
+  declareBankruptcy,
   endTurn,
   payDebt,
   rollAndMove,
