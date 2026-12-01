@@ -79,6 +79,17 @@ describe('unmortgaging', () => {
     expect(next.message).toContain('$33')
   })
 
+  it('allows the owner to pay the exact unmortgage cost', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, {
+      mortgaged: [index],
+      players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 0 ? { ...player, cash: 33 } : player),
+    })
+    const next = unmortgageProperty(state, index)
+    expect(next.players[0].cash).toBe(0)
+    expect(next.mortgaged).toEqual([])
+  })
+
   it('does not change cash or mortgage status when the owner cannot afford it', () => {
     const index = idx('Baltic Avenue')
     const state = setup({ [index]: 0 }, {
