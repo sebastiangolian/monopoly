@@ -2957,3 +2957,53 @@ describe('mortgaged properties in bank auctions', () => {
     expect(paid.bankAuctionQueue).toEqual({ propertyIndices: [], resumePhase: 'roll' })
   })
 })
+
+
+describe('three sequential bank property auctions', () => {
+  it('awards each property independently, charges each mortgage interest, and resumes only after the final auction', () => {
+    const game = createGame(['Ann', 'Bob'])
+    const first = idx('Baltic Avenue')
+    const second = idx('Mediterranean Avenue')
+    const third = idx('Reading Railroad')
+    let state: GameState = {
+      ...game,
+      phase: 'auction',
+      players: game.players.map((player) => player.id === 0 ? { ...player, cash: 1000 } : player),
+      auction: {
+        propertyIndex: first,
+        participants: [
+          { playerId: 0, status: 'active' },
+          { playerId: 1, status: 'active' },
+        ],
+        turnOrder: [0, 1],
+        currentBidderId: 0,
+        currentBid: 0,
+        highestBidderId: null,
+      },
+      bankAuctionQueue: { propertyIndices: [second, third], resumePhase: 'endTurn' },
+      mortgaged: [first, third],
+    }
+
+    state = placeAuctionBid(state, 0, 50)
+    state = dropOutOfAuction(state, 1)
+    expect(state.auction?.propertyIndex).toBe(second)
+    expect(state.owners[first]).toBe(0)
+    expect(state.players[0].cash).toBe(947)
+
+    state = placeAuctionBid(state, 0, 60)
+    state = dropOutOfAuction(state, 1)
+    expect(state.auction?.propertyIndex).toBe(third)
+    expect(state.owners[second]).toBe(0)
+    expect(state.players[0].cash).toBe(887)
+
+    state = placeAuctionBid(state, 0, 70)
+    state = dropOutOfAuction(state, 1)
+
+    expect(state.phase).toBe('endTurn')
+    expect(state.auction).toBeNull()
+    expect(state.bankAuctionQueue).toBeNull()
+    expect(state.owners).toMatchObject({ [first]: 0, [second]: 0, [third]: 0 })
+    expect(state.mortgaged).toEqual([first, third])
+    expect(state.players[0].cash).toBe(807)
+  })
+})
