@@ -131,6 +131,7 @@ describe('domain event history', () => {
     game = acceptTrade(proposeTrade(game, 0, 1, offer, request), 1)
     game = {
       ...game,
+      phase: 'decision',
       players: game.players.map((player) => player.id === 0 ? { ...player, position: 6 } : player),
     }
     game = pass(game)
