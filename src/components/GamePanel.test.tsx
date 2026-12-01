@@ -49,11 +49,48 @@ function renderPanel(game: GameState, canPayDebt: boolean) {
       onBuy={vi.fn()}
       onPass={vi.fn()}
       onEndTurn={vi.fn()}
+      onMortgage={vi.fn()}
       onNewGame={vi.fn()}
       onRestart={vi.fn()}
     />,
   )
 }
+
+describe('Manage properties panel', () => {
+  it('lists owned properties with prices, mortgage values, status and actions', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const property = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const railroad = SPACES.findIndex((space) => space.type === 'railroad')
+    const game: GameState = { ...base, owners: { [property]: 0, [railroad]: 0 }, mortgaged: [railroad] }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('Manage properties — Ann')
+    expect(markup).toContain('Baltic Avenue')
+    expect(markup).toContain('Purchase price: $60')
+    expect(markup).toContain('Mortgage value: $30')
+    expect(markup).toContain('Not mortgaged')
+    expect(markup).toContain('Mortgaged')
+    expect(markup).toContain('disabled=""')
+  })
+
+  it('shows the debtor properties during debt resolution, not the interrupted active player', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const oriental = SPACES.findIndex((space) => space.name === 'Oriental Avenue')
+    const game: GameState = {
+      ...base,
+      current: 1,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
+      owners: { [baltic]: 0, [oriental]: 1 },
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('Manage properties — Ann')
+    expect(markup).toContain('Baltic Avenue')
+    expect(markup).not.toContain('Oriental Avenue')
+    expect(markup).toContain('Mortgage</button>')
+  })
+})
 
 describe('GamePanel payment queue', () => {
   it('identifies the off-turn debtor, creditor, interrupted turn and ordered obligations', () => {
@@ -137,6 +174,7 @@ describe('GamePanel payment queue', () => {
         onBuy: vi.fn(),
         onPass: vi.fn(),
         onEndTurn: vi.fn(),
+        onMortgage: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -334,6 +372,7 @@ describe('GamePanel payment queue', () => {
         onBuy={vi.fn()}
         onPass={vi.fn()}
         onEndTurn={vi.fn()}
+        onMortgage={vi.fn()}
         onNewGame={onNewGame}
         onRestart={vi.fn()}
       />,
