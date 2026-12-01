@@ -185,6 +185,93 @@ export function availableHotelSupply(state: GameState): number {
   return Math.max(0, MAX_HOTELS - hotelsInUse)
 }
 
+
+/**
+ * Sell one house or hotel to the bank for half its group's house cost.
+ * Houses must be sold evenly across the complete colour group. A hotel is
+ * exchanged for four houses only when the bank has all four houses available.
+ */
+export function sellBuilding(state: GameState, index: number): GameState {
+  if (
+    !['roll', 'endTurn', 'debt'].includes(state.phase) ||
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= SPACES.length
+  ) return state
+
+  const space = SPACES[index]
+  if (space.type !== 'property') return state
+
+  const ownerId = state.owners[index]
+  const actorId = state.phase === 'debt'
+    ? state.debt?.debtorId
+    : state.players[state.current]?.id
+  if (ownerId === undefined || actorId === undefined || ownerId !== actorId) return state
+
+  const owner = state.players.find((player) => player.id === ownerId)
+  if (!owner || owner.bankrupt) return state
+  if (state.phase === 'debt') {
+    const creditor = state.debt?.creditorId === null
+      ? undefined
+      : state.players.find((player) => player.id === state.debt?.creditorId)
+    if (
+      !state.debt ||
+      !Number.isFinite(state.debt.amount) ||
+      state.debt.amount <= 0 ||
+      (state.debt.creditorId !== null && (
+        !creditor || creditor.bankrupt || creditor.id === owner.id
+      ))
+    ) return state
+  }
+
+  const group = SPACES
+    .map((candidate, spaceIndex) => ({ space: candidate, index: spaceIndex }))
+    .filter((entry) => entry.space.type === 'property' && entry.space.group === space.group)
+  if (
+    group.length === 0 ||
+    group.some(({ index: groupIndex }) =>
+      state.owners[groupIndex] !== owner.id || state.mortgaged.includes(groupIndex),
+    )
+  ) return state
+
+  const development = state.buildings[index] ?? 0
+  if (development === 0 || !Number.isFinite(owner.cash)) return state
+  const cost = HOUSE_COST_BY_GROUP[space.group]
+  const proceeds = cost / 2
+
+  if (development === 'hotel') {
+    if (availableHouseSupply(state) < 4) return state
+    return {
+      ...state,
+      players: updatePlayer(state, owner.id, { cash: owner.cash + proceeds }),
+      buildings: { ...state.buildings, [index]: 4 },
+      message: `${owner.name} sold the hotel on ${space.name} for ${proceeds} and received four houses from the bank.`,
+    }
+  }
+
+  if (!Number.isInteger(development) || development < 1 || development > 4) return state
+  const groupLevels = group.map(({ index: groupIndex }) => {
+    const level = state.buildings[groupIndex] ?? 0
+    return level === 'hotel' ? 5 : level
+  })
+  if (groupLevels.some((level) => !Number.isInteger(level) || level < 0 || level > 5)) return state
+  const nextGroupLevels = groupLevels.map((level, groupIndex) =>
+    group[groupIndex].index === index ? level - 1 : level,
+  )
+  if (Math.max(...nextGroupLevels) - Math.min(...nextGroupLevels) > 1) return state
+
+  const buildings = { ...state.buildings }
+  if (development === 1) delete buildings[index]
+  else buildings[index] = (development - 1) as 1 | 2 | 3
+
+  return {
+    ...state,
+    players: updatePlayer(state, owner.id, { cash: owner.cash + proceeds }),
+    buildings,
+    message: `${owner.name} sold a house on ${space.name} for ${proceeds}.`,
+  }
+}
+
 export function buildHouse(state: GameState, index: number): GameState {
   if (
     !['jail', 'roll', 'decision', 'endTurn'].includes(state.phase) ||
