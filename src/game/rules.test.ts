@@ -2968,6 +2968,22 @@ describe('player trades', () => {
     expect(accepted.message).toContain('mortgage transfer interest')
   })
 
+  it('rounds mortgage transfer interest up separately for each property', () => {
+    const electric = idx('Electric Company')
+    const water = idx('Water Works')
+    const state = tradeState({
+      owners: { [electric]: 0, [water]: 0, [boardwalk]: 1 },
+      mortgaged: [electric, water],
+    })
+    const utilityOffer = { cash: 0, properties: [electric, water], jailFreeCards: [] }
+    const boardwalkRequest = { cash: 0, properties: [boardwalk], jailFreeCards: [] }
+    const accepted = acceptTrade(proposeTrade(state, 0, 1, utilityOffer, boardwalkRequest), 1)
+
+    // Each utility has a $75 mortgage value: ceil($7.50) + ceil($7.50) = $16.
+    expect(accepted.players[1].cash).toBe(1484)
+    expect(accepted.mortgaged).toEqual([electric, water])
+  })
+
   it('uses the debt flow for unpaid mortgage transfer interest and queues the other participant payment', () => {
     const state = tradeState({
       mortgaged: [mediterranean, boardwalk],
