@@ -1216,10 +1216,10 @@ describe('player trade panel', () => {
     }
     const markup = renderPanel(game, false)
     expect(markup).toContain('Propose a trade')
-    expect(markup).toContain('Trade partner')
+    expect(markup).toContain('Trade with')
     expect(markup).toContain('Baltic Avenue')
     expect(markup).toContain('Get Out of Jail Free')
-    expect(markup).toContain('Cash offered')
+    expect(markup).toContain('Cash')
   })
 
   it('shows the handover review with both sides and accept/decline actions', () => {
