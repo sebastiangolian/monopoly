@@ -1166,7 +1166,8 @@ describe('debt resolution', () => {
     expect(paid.players[1].inJail).toBe(false)
     expect(paid.players[1].jailAttempts).toBe(0)
     expect(paid.players[1].position).toBe(JAIL_POSITION + 3)
-    expect(paid.phase).toBe('decision')
+    expect(paid.phase).toBe('auction')
+    expect(paid.auction?.propertyIndex).toBe(JAIL_POSITION + 3)
   })
 
   it('processes queued payments before resuming the interrupted phase', () => {
@@ -1492,7 +1493,10 @@ describe('turn flow', () => {
     expect(s.players[0].position).toBe(3)
     expect(s.players[0].cash).toBe(1700)
     expect(s.phase).toBe('decision')
-    expect(endTurn(pass(s)).current).toBe(1)
+    let auction = pass(s)
+    auction = dropOutOfAuction(auction, 0)
+    auction = dropOutOfAuction(auction, 1)
+    expect(endTurn(auction).current).toBe(1)
   })
 })
 
@@ -1519,7 +1523,9 @@ describe('doubles and Jail', () => {
   it('lets the same player roll again after doubles on a quiet space', () => {
     const s = rollAndMove(setup(), [3, 3]) // Oriental Avenue
     expect(s.phase).toBe('decision')
-    const after = pass(s)
+    let after = pass(s)
+    after = dropOutOfAuction(after, 0)
+    after = dropOutOfAuction(after, 1)
     expect(after.phase).toBe('roll')
     expect(after.current).toBe(0)
     expect(after.doublesCount).toBe(1)
@@ -1565,6 +1571,8 @@ describe('doubles and Jail', () => {
     let s = rollAndMove(setup(), [1, 1]) // 2 Chest
     s = rollAndMove(s, [2, 2]) // 6 Oriental -> decision
     s = pass(s)
+    s = dropOutOfAuction(s, 0)
+    s = dropOutOfAuction(s, 1)
     expect(s.phase).toBe('roll')
     s = rollAndMove(s, [3, 3])
     expect(s.players[0].position).toBe(JAIL_POSITION)
@@ -2384,7 +2392,8 @@ describe('interrupted turn continuation', () => {
     expect(resumed.players[3].cash).toBe(0)
     expect(resumed.players[2].cash).toBe(1505)
     expect(resumed.current).toBe(0)
-    expect(resumed.phase).toBe('decision')
+    expect(resumed.phase).toBe('auction')
+    expect(resumed.auction?.propertyIndex).toBe(JAIL_POSITION + 3)
     expect(resumed.players[0]).toMatchObject({ position: JAIL_POSITION + 3, inJail: false, jailAttempts: 0 })
     expect(resumed.dice).toEqual([1, 2])
     expect(resumed.debtContinuation).toBeNull()
@@ -2754,7 +2763,7 @@ describe('declined-property auctions', () => {
   it('automatically drops a participant who cannot exceed the current offer', () => {
     const state = pass(auctionState({
       players: createGame(['Ann', 'Bob']).players.map((player) =>
-        player.id === 1 ? { ...player, cash: 10 } : player,
+        player.id === 1 ? { ...player, cash: 10 } : { ...player, position: idx('Baltic Avenue') },
       ),
     }))
     const resolved = placeAuctionBid(state, 0, 10)
