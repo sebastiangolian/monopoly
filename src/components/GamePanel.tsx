@@ -27,7 +27,7 @@ type GamePanelProps = {
   onBuildHouse: (index: number) => void
   onBuildHotel: (index: number) => void
   onSellBuilding: (index: number) => void
-  onProposeTrade?: (recipientId: number, offer: TradeAssets, request: TradeAssets) => void
+  onProposeTrade?: (recipientId: number, offer: TradeAssets, request: TradeAssets) => boolean
   onAcceptTrade?: () => void
   onRejectTrade?: () => void
   onNewGame: () => void
@@ -73,6 +73,7 @@ export default function GamePanel({
   const [tradeRequestProperties, setTradeRequestProperties] = useState<number[]>([])
   const [tradeOfferCards, setTradeOfferCards] = useState<DeckName[]>([])
   const [tradeRequestCards, setTradeRequestCards] = useState<DeckName[]>([])
+  const [tradeValidation, setTradeValidation] = useState('')
   const space = SPACES[game.players[game.current].position] ?? SPACES[0]
   const auction = game.phase === 'auction' ? game.auction : null
   const auctionProperty = auction ? SPACES[auction.propertyIndex] : null
@@ -346,67 +347,137 @@ export default function GamePanel({
         <section className="panel__trade" aria-labelledby="trade-create-heading">
           <h2 id="trade-create-heading">Propose a trade</h2>
           <p>Trade properties, cash and Get Out of Jail Free cards with another player.</p>
-          <form onSubmit={(event) => {
-            event.preventDefault()
+          {(() => {
             const proposer = game.phase === 'debt'
               ? game.players.find((candidate) => candidate.id === game.debt?.debtorId)
               : game.players[game.current]
-            const cashOffer = Number(tradeOfferCash)
-            const cashRequest = Number(tradeRequestCash)
-            if (!proposer || !Number.isSafeInteger(cashOffer) || !Number.isSafeInteger(cashRequest) ||
-              cashOffer < 0 || cashRequest < 0) return
-            onProposeTrade?.(Number(tradeRecipient), {
-              cash: cashOffer, properties: tradeOfferProperties, jailFreeCards: tradeOfferCards,
-            }, {
-              cash: cashRequest, properties: tradeRequestProperties, jailFreeCards: tradeRequestCards,
-            })
-            setTradeOfferCash('0'); setTradeRequestCash('0')
-            setTradeOfferProperties([]); setTradeRequestProperties([])
-            setTradeOfferCards([]); setTradeRequestCards([])
-          }}>
-            <label htmlFor="trade-recipient">Trade with</label>
-            <select id="trade-recipient" required value={tradeRecipient} onChange={(event) => setTradeRecipient(event.target.value)}>
-              <option value="">Choose a player</option>
-              {game.players.filter((candidate) => !candidate.bankrupt &&
-                candidate.id !== (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))
-                .map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-            </select>
-            <div className="panel__trade-sides">
-              <fieldset><legend>You give</legend>
-                <label htmlFor="trade-offer-cash">Cash (available: ${(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.cash ?? 0).toLocaleString()})</label>
-                <input id="trade-offer-cash" type="number" min="0" step="1" inputMode="numeric" required value={tradeOfferCash} onChange={(event) => setTradeOfferCash(event.target.value)} />
-                <span>Properties</span>
-                {ownedBy(game.owners, game.phase === 'debt' ? game.debt?.debtorId ?? -1 : game.players[game.current].id).map((index) => (
-                  <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeOfferProperties.includes(index)}
-                    onChange={(event) => setTradeOfferProperties((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />{SPACES[index].name}{game.mortgaged.includes(index) ? ' (mortgaged)' : ''}</label>
-                ))}
-                <span>Jail Free cards</span>
-                {(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.jailFreeCards ?? []).map((deck, index) => (
-                  <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeOfferCards.filter((card) => card === deck).length > (game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.jailFreeCards.slice(0, index + 1).filter((card) => card === deck).length ?? 0) - 1}
-                    onChange={(event) => setTradeOfferCards((current) => event.target.checked ? [...current, deck] : current.filter((card, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck)))} />{deck === 'chance' ? 'Chance' : 'Community Chest'}</label>
-                ))}
-              </fieldset>
-              <fieldset><legend>You receive</legend>
-                <label htmlFor="trade-request-cash">Cash requested</label>
-                <input id="trade-request-cash" type="number" min="0" step="1" inputMode="numeric" required value={tradeRequestCash} onChange={(event) => setTradeRequestCash(event.target.value)} />
-                <span>Properties requested</span>
-                {tradeRecipient !== '' && ownedBy(game.owners, Number(tradeRecipient)).map((index) => (
-                  <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeRequestProperties.includes(index)}
-                    onChange={(event) => setTradeRequestProperties((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />{SPACES[index].name}{game.mortgaged.includes(index) ? ' (mortgaged)' : ''}</label>
-                ))}
-                <span>Jail Free cards requested</span>
-                {(game.players.find((candidate) => candidate.id === Number(tradeRecipient))?.jailFreeCards ?? []).map((deck, index) => (
-                  <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeRequestCards.filter((card) => card === deck).length > (game.players.find((candidate) => candidate.id === Number(tradeRecipient))?.jailFreeCards.slice(0, index + 1).filter((card) => card === deck).length ?? 0) - 1}
-                    onChange={(event) => setTradeRequestCards((current) => event.target.checked ? [...current, deck] : current.filter((card, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck)))} />{deck === 'chance' ? 'Chance' : 'Community Chest'}</label>
-                ))}
-              </fieldset>
-            </div>
-            <p className="panel__trade-hint">A colour group containing buildings cannot be traded. Mortgaged properties remain mortgaged and trigger 10% interest for the new owner.</p>
-            <button type="submit" disabled={!tradeRecipient || (!Number(tradeOfferCash) && !Number(tradeRequestCash) &&
-              !tradeOfferProperties.length && !tradeRequestProperties.length && !tradeOfferCards.length && !tradeRequestCards.length)}>
-              Review and send offer
-            </button>
-          </form>
+            const recipient = game.players.find((candidate) => candidate.id === Number(tradeRecipient))
+            const canTradeProperty = (index: number) => {
+              const property = SPACES[index]
+              if (property.type !== 'property') return true
+              return !SPACES.some((candidate, candidateIndex) =>
+                candidate.type === 'property' && candidate.group === property.group &&
+                Object.hasOwn(game.buildings, candidateIndex))
+            }
+            const offerCash = Number(tradeOfferCash)
+            const requestCash = Number(tradeRequestCash)
+            const assetsSelected = offerCash > 0 || requestCash > 0 || tradeOfferProperties.length > 0 ||
+              tradeRequestProperties.length > 0 || tradeOfferCards.length > 0 || tradeRequestCards.length > 0
+            const cashValid = tradeOfferCash.trim() !== '' && tradeRequestCash.trim() !== '' &&
+              Number.isSafeInteger(offerCash) && Number.isSafeInteger(requestCash) &&
+              offerCash >= 0 && requestCash >= 0 &&
+              Boolean(proposer && recipient && offerCash <= proposer.cash && requestCash <= recipient.cash)
+            const invalidProperties = [...tradeOfferProperties, ...tradeRequestProperties].filter((index) => !canTradeProperty(index))
+            return (
+              <form onSubmit={(event) => {
+                event.preventDefault()
+                setTradeValidation('')
+                if (!recipient || !proposer) {
+                  setTradeValidation('Choose another active player to trade with.')
+                  return
+                }
+                if (!cashValid) {
+                  setTradeValidation('Cash amounts must be non-negative whole numbers within each player’s available balance.')
+                  return
+                }
+                if (!assetsSelected) {
+                  setTradeValidation('Select at least one asset on either side of the trade.')
+                  return
+                }
+                if (invalidProperties.length) {
+                  setTradeValidation('A property cannot be traded while any property in its colour group has buildings.')
+                  return
+                }
+                const accepted = onProposeTrade?.(recipient.id, {
+                  cash: offerCash, properties: tradeOfferProperties, jailFreeCards: tradeOfferCards,
+                }, {
+                  cash: requestCash, properties: tradeRequestProperties, jailFreeCards: tradeRequestCards,
+                })
+                if (!accepted) {
+                  setTradeValidation('This offer is no longer valid. Check ownership, available assets and the current game phase.')
+                  return
+                }
+                setTradeOfferCash('0'); setTradeRequestCash('0')
+                setTradeOfferProperties([]); setTradeRequestProperties([])
+                setTradeOfferCards([]); setTradeRequestCards([])
+                setTradeValidation('')
+              }}>
+                <label htmlFor="trade-recipient">Trade with</label>
+                <select id="trade-recipient" required value={tradeRecipient} onChange={(event) => {
+                  setTradeRecipient(event.target.value)
+                  setTradeRequestProperties([])
+                  setTradeRequestCards([])
+                  setTradeValidation('')
+                }}>
+                  <option value="">Choose a player</option>
+                  {game.players.filter((candidate) => !candidate.bankrupt && candidate.id !== proposer?.id)
+                    .map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
+                </select>
+                <div className="panel__trade-sides">
+                  <fieldset><legend>{proposer?.name ?? 'You'} give</legend>
+                    <label htmlFor="trade-offer-cash">Cash (available: ${(proposer?.cash ?? 0).toLocaleString()})</label>
+                    <input id="trade-offer-cash" type="number" min="0" max={proposer?.cash ?? 0} step="1" inputMode="numeric" required value={tradeOfferCash}
+                      onChange={(event) => { setTradeOfferCash(event.target.value); setTradeValidation('') }} />
+                    <span>Properties</span>
+                    {proposer && ownedBy(game.owners, proposer.id).map((index) => {
+                      const tradable = canTradeProperty(index)
+                      const property = SPACES[index]
+                      const blockedReason = property.type === 'property' && !tradable
+                        ? ' (unavailable: buildings in colour group)' : ''
+                      return <label className="panel__trade-check" key={index}>
+                        <input type="checkbox" disabled={!tradable} checked={tradeOfferProperties.includes(index)}
+                          onChange={(event) => setTradeOfferProperties((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />
+                        {property.name}{game.mortgaged.includes(index) ? ' (mortgaged)' : ''}{blockedReason}
+                      </label>
+                    })}
+                    <span>Get Out of Jail Free cards</span>
+                    {(proposer?.jailFreeCards ?? []).map((deck, index) => (
+                      <label className="panel__trade-check" key={index}>
+                        <input type="checkbox" checked={tradeOfferCards.filter((card) => card === deck).length > (proposer?.jailFreeCards.slice(0, index + 1).filter((card) => card === deck).length ?? 0) - 1}
+                          onChange={(event) => setTradeOfferCards((current) => event.target.checked ? [...current, deck] : current.filter((card, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck)))} />
+                        {deck === 'chance' ? 'Chance' : 'Community Chest'}
+                      </label>
+                    ))}
+                    {proposer && <p>Available: ${proposer.cash.toLocaleString()} cash, {ownedBy(game.owners, proposer.id).length} properties, {proposer.jailFreeCards.length} cards.</p>}
+                  </fieldset>
+                  <fieldset><legend>{recipient?.name ?? 'Other player'} gives</legend>
+                    <label htmlFor="trade-request-cash">Cash requested (available: ${(recipient?.cash ?? 0).toLocaleString()})</label>
+                    <input id="trade-request-cash" type="number" min="0" max={recipient?.cash ?? 0} step="1" inputMode="numeric" required value={tradeRequestCash}
+                      onChange={(event) => { setTradeRequestCash(event.target.value); setTradeValidation('') }} />
+                    <span>Properties requested</span>
+                    {recipient && ownedBy(game.owners, recipient.id).map((index) => {
+                      const tradable = canTradeProperty(index)
+                      const property = SPACES[index]
+                      return <label className="panel__trade-check" key={index}>
+                        <input type="checkbox" disabled={!tradable} checked={tradeRequestProperties.includes(index)}
+                          onChange={(event) => setTradeRequestProperties((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />
+                        {property.name}{game.mortgaged.includes(index) ? ' (mortgaged)' : ''}{!tradable ? ' (unavailable: buildings in colour group)' : ''}
+                      </label>
+                    })}
+                    <span>Get Out of Jail Free cards requested</span>
+                    {(recipient?.jailFreeCards ?? []).map((deck, index) => (
+                      <label className="panel__trade-check" key={index}>
+                        <input type="checkbox" checked={tradeRequestCards.filter((card) => card === deck).length > (recipient?.jailFreeCards.slice(0, index + 1).filter((card) => card === deck).length ?? 0) - 1}
+                          onChange={(event) => setTradeRequestCards((current) => event.target.checked ? [...current, deck] : current.filter((card, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck))} />
+                        {deck === 'chance' ? 'Chance' : 'Community Chest'}
+                      </label>
+                    ))}
+                    {recipient && <p>Available: ${recipient.cash.toLocaleString()} cash, {ownedBy(game.owners, recipient.id).length} properties, {recipient.jailFreeCards.length} cards.</p>}
+                  </fieldset>
+                </div>
+                <p className="panel__trade-hint">Mortgaged properties remain mortgaged; the new owner pays 10% interest per property. A colour group with buildings is unavailable for trade.</p>
+                {tradeValidation && <p className="panel__trade-error" role="alert">{tradeValidation}</p>}
+                <div className="panel__trade-summary" aria-live="polite">
+                  <strong>Offer summary</strong>
+                  <p>{proposer?.name ?? 'You'} gives ${Number.isSafeInteger(offerCash) && offerCash >= 0 ? offerCash.toLocaleString() : '—'}, {tradeOfferProperties.length} properties and {tradeOfferCards.length} Jail Free cards.</p>
+                  <p>{recipient?.name ?? 'Recipient'} gives ${Number.isSafeInteger(requestCash) && requestCash >= 0 ? requestCash.toLocaleString() : '—'}, {tradeRequestProperties.length} properties and {tradeRequestCards.length} Jail Free cards.</p>
+                </div>
+                <button type="submit" disabled={!recipient || !assetsSelected || !cashValid || invalidProperties.length > 0}>
+                  Review and send offer
+                </button>
+              </form>
+            )
+          })()}
         </section>
       )}
       <div className="panel__actions">        {game.phase === 'jail' && (
