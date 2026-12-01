@@ -1,5 +1,4 @@
 import { SPACES } from '../board/spaces'
-import { isPurchasable } from './rules'
 import type { GameState, Player } from './state'
 
 export type FinalStanding = {
@@ -17,7 +16,7 @@ export function calculatePropertyValue(
 ): number {
   return Object.entries(owners).reduce((total, [spaceIndex, ownerId]) => {
     const space = SPACES[Number(spaceIndex)]
-    return ownerId === playerId && space && isPurchasable(space)
+    return ownerId === playerId && space && (space.type === 'property' || space.type === 'railroad' || space.type === 'utility')
       ? total + space.price
       : total
   }, 0)
@@ -35,8 +34,8 @@ export function calculateNetWorth(player: Player, owners: GameState['owners']): 
 export function getFinalStandings(state: GameState): FinalStanding[] {
   const winner = state.players.find((player) => player.id === state.winnerId)
   const remaining = state.players.filter((player) => player.id !== winner?.id && !player.bankrupt)
-  const bankruptById = new Map(
-    state.players.filter((player) => player.bankrupt).map((player) => [player.id, player]),
+  const bankruptById = new Map<number, Player>(
+    state.players.filter((player) => player.bankrupt).map((player) => [player.id, player] as const),
   )
   const eliminated = [...state.eliminationOrder]
     .reverse()
