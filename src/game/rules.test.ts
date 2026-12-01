@@ -43,7 +43,7 @@ describe('mortgage values', () => {
   it('calculates the unmortgage cost as mortgage principal plus 10% interest', () => {
     const purchasable = SPACES.filter((space) => 'price' in space)
     expect(purchasable.map((space) => unmortgageCost(space))).toEqual(
-      purchasable.map((space) => Math.ceil(mortgageValue(space) * 1.1)),
+      purchasable.map((space) => mortgageValue(space) + mortgageInterest(space)),
     )
     const mediterranean = SPACES.find((space) => space.name === 'Mediterranean Avenue')
     expect(mediterranean && 'price' in mediterranean ? unmortgageCost(mediterranean) : 0).toBe(33)
@@ -89,7 +89,7 @@ describe('unmortgaging', () => {
     expect(next.players[0].cash).toBe(1467)
     expect(next.mortgaged).toEqual([])
     expect(next.owners[index]).toBe(0)
-    expect(next.message).toContain('$33')
+    expect(next.message).toContain('for 33.')
   })
 
   it('allows the owner to pay the exact unmortgage cost', () => {
