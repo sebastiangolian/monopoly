@@ -106,11 +106,11 @@ describe('unmortgaging', () => {
   it('preserves other mortgages and ownership when one property is released', () => {
     const baltic = idx('Baltic Avenue')
     const mediterranean = idx('Mediterranean Avenue')
-    const state = setup({ [baltic]: 0, [mediterranean]: 0 }, { mortgaged: [baltic] })
+    const state = setup({ [baltic]: 0, [mediterranean]: 0 }, { mortgaged: [baltic, mediterranean] })
     const next = unmortgageProperty(state, baltic)
 
     expect(next.owners).toEqual(state.owners)
-    expect(next.mortgaged).toEqual([])
+    expect(next.mortgaged).toEqual([mediterranean])
     expect(calculateRent(baltic, next.owners, 7, next.mortgaged)).toBe(8)
     expect(next.players[0].cash).toBe(1467)
   })
