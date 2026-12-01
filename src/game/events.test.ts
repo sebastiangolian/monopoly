@@ -50,4 +50,73 @@ describe('domain event history', () => {
       creditorId: 1,
     })
   })
+
+  it('records card draws and their cash effects in chronological order', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const dividendId = CARDS.chance.findIndex((card) => card.text.startsWith('Bank pays you a dividend'))
+    const prepared = { ...base, decks: { ...base.decks, chance: { draw: [dividendId], discard: [] } } }
+    const result = rollAndMove(prepared, [3, 4])
+    expect(result.events?.slice(-4).map((event) => event.type)).toEqual([
+      'diceRolled', 'playerMoved', 'cardDrawn', 'cashCollected',
+    ])
+    expect(result.events?.at(-2)).toMatchObject({ type: 'cardDrawn', deck: 'chance' })
+    expect(result.events?.at(-1)).toMatchObject({ type: 'cashCollected', reason: 'card', amount: 50 })
+  })
+
+  it('records auction start, bids, drop-outs and the winner', () => {
+    const landed = rollAndMove(createGame(['Ann', 'Bob']), [1, 2])
+    const auction = pass(landed)
+    expect(auction.events?.at(-1)).toMatchObject({ type: 'auction', action: 'started' })
+    const bid = placeAuctionBid(auction, 0, 100)
+    expect(bid.events?.at(-1)).toMatchObject({ type: 'auction', action: 'bid', bidderId: 0, amount: 100 })
+    const finished = dropOutOfAuction(bid, 1)
+    expect(finished.owners[3]).toBe(0)
+    expect(finished.events?.slice(-2).map((event) => event.type === 'auction' ? event.action : event.type)).toEqual(['passed', 'won'])
+  })
+
+  it('records proposed and accepted player trades', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const offer = { cash: 100, properties: [], jailFreeCards: [] }
+    const request = { cash: 50, properties: [], jailFreeCards: [] }
+    const proposed = proposeTrade(base, 0, 1, offer, request)
+    expect(proposed.events?.at(-1)).toMatchObject({ type: 'trade', action: 'proposed', proposerId: 0, recipientId: 1 })
+    const accepted = acceptTrade(proposed, 1)
+    expect(accepted.players.map((player) => player.cash)).toEqual([1450, 1550])
+    expect(accepted.events?.at(-1)).toMatchObject({ type: 'trade', action: 'accepted', proposerId: 0, recipientId: 1 })
+  })
+
+  it('records Jail attempts and release by a Get Out of Jail Free card', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const jailed = {
+      ...base,
+      phase: 'jail' as const,
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, inJail: true, position: 10, jailAttempts: 0 }
+        : player),
+    }
+    const failed = rollForDoubles(jailed, [1, 2])
+    expect(failed.events?.slice(-2).map((event) => event.type)).toEqual(['diceRolled', 'jail'])
+    expect(failed.events?.at(-1)).toMatchObject({ type: 'jail', action: 'attemptFailed', attempt: 1 })
+    const holdingCard = {
+      ...jailed,
+      players: jailed.players.map((player) => player.id === 0
+        ? { ...player, jailFreeCards: ['chance' as const] }
+        : player),
+    }
+    const released = useJailCard(holdingCard)
+    expect(released.events?.at(-1)).toMatchObject({ type: 'jail', action: 'releasedByCard', reason: 'card' })
+  })
+
+  it('records debt and bankruptcy when a player cannot pay a creditor', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const indebted = chargePayment({
+      ...base,
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
+    }, 0, 1, 100, 'rent')
+    expect(indebted.events?.slice(-2).map((event) => event.type)).toEqual(['rentPaid', 'debt'])
+    const bankrupt = declareBankruptcy(indebted)
+    expect(bankrupt.players[0].bankrupt).toBe(true)
+    expect(bankrupt.events?.at(-1)).toMatchObject({ type: 'bankruptcy', debtorId: 0, creditorId: 1 })
+  })
+
 })
