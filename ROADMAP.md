@@ -64,6 +64,7 @@ Stages are small and ordered by dependency: each one builds on the previous one.
 | 22 | [End-to-end tests for full-game flows](https://github.com/sebastiangolian/monopoly/issues/37) | D | Planned |
 | 23 | [PWA, offline play and error handling](https://github.com/sebastiangolian/monopoly/issues/38) | D | Planned |
 | 24 | [Release 1.0](https://github.com/sebastiangolian/monopoly/issues/39) | D | Planned |
+| 25 | [Language support – English, Polish and Spanish](https://github.com/sebastiangolian/monopoly/issues/66) | E | Planned |
 
 ### Milestone A – Playable from start to winner (Stages 1–6)
 
@@ -107,6 +108,10 @@ The remaining official rules that involve several players.
 23. **PWA and errors.** Offline play, update prompt, error boundary.
 24. **Release 1.0.** Final checks, README *How to play*, `v1.0.0` tag, deployed app verified.
 
+### Milestone E – After 1.0 (Stage 25)
+
+25. **Language support.** English, Polish and Spanish for the UI, card texts and game log, with a language switch; the board keeps its classic property names.
+
 ## Definition of done (version 1.0)
 
 - [x] A new game can be started with 2–4 local players.
@@ -138,6 +143,7 @@ The remaining official rules that involve several players.
 - House rules such as a Free Parking jackpot, and other editions or localized boards.
 - Accounts, cloud saves and multiple save slots.
 - Advanced animations and sound.
+- Translations: the UI is English-only until Stage 25 (#66), planned after 1.0.
 
 ## Delivery principles
 
