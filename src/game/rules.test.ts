@@ -6,6 +6,7 @@ import {
   JAIL_POSITION,
   buy,
   buildHouse,
+  sellBuilding,
   buildHotel,
   availableHouseSupply,
   availableHotelSupply,
@@ -87,6 +88,82 @@ function setup(owners: Record<number, number> = {}, patch: Partial<GameState> = 
     ...patch,
   }
 }
+
+
+describe('selling buildings', () => {
+  const groupFor = (name: string) => {
+    const space = SPACES[idx(name)]
+    if (space.type !== 'property') throw new Error(`${name} is not a street`)
+    return SPACES.map((candidate, index) => ({ candidate, index }))
+      .filter(({ candidate }) => candidate.type === 'property' && candidate.group === space.group)
+      .map(({ index }) => index)
+  }
+
+  it('sells houses for half their group building cost and removes the last house entry', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const state = setup({ [target]: 0, [neighbour]: 0 }, {
+      buildings: { [target]: 2, [neighbour]: 2 },
+    })
+    const sold = sellBuilding(state, target)
+    expect(sold.players[0].cash).toBe(1515)
+    expect(sold.buildings).toEqual({ [target]: 1, [neighbour]: 2 })
+    const last = sellBuilding({ ...sold, buildings: { [target]: 1, [neighbour]: 1 } }, target)
+    expect(last.buildings).toEqual({ [neighbour]: 1 })
+  })
+
+  it('only allows selling from the highest developed street to preserve even building', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const state = setup({ [target]: 0, [neighbour]: 0 }, {
+      buildings: { [target]: 2, [neighbour]: 1 },
+    })
+    expect(sellBuilding(state, neighbour)).toBe(state)
+    expect(sellBuilding(state, target).buildings).toEqual({ [target]: 1, [neighbour]: 1 })
+  })
+
+  it('exchanges a hotel for four houses and pays half the house cost', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const state = setup({ [target]: 0, [neighbour]: 0 }, {
+      buildings: { [target]: 'hotel', [neighbour]: 4 },
+    })
+    const sold = sellBuilding(state, target)
+    expect(sold.players[0].cash).toBe(1515)
+    expect(sold.buildings).toEqual({ [target]: 4, [neighbour]: 4 })
+    expect(availableHouseSupply(sold)).toBe(24)
+    expect(availableHotelSupply(sold)).toBe(12)
+  })
+
+  it('rejects selling a hotel when the bank cannot supply four houses', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const otherStreets = SPACES.map((space, index) => ({ space, index }))
+      .filter(({ space, index }) => space.type === 'property' && index !== target && index !== neighbour)
+      .slice(0, 7)
+    const buildings = {
+      ...Object.fromEntries(otherStreets.map(({ index }) => [index, 4 as const])),
+      [target]: 'hotel' as const,
+      [neighbour]: 4 as const,
+    }
+    const state = setup({ [target]: 0, [neighbour]: 0 }, { buildings })
+    expect(availableHouseSupply(state)).toBe(0)
+    expect(sellBuilding(state, target)).toBe(state)
+  })
+
+  it('rejects invalid ownership, mortgage, phase and debt states', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const base = setup({ [target]: 0, [neighbour]: 0 }, {
+      buildings: { [target]: 1, [neighbour]: 1 },
+    })
+    expect(sellBuilding({ ...base, owners: { [target]: 1, [neighbour]: 1 } }, target).buildings).toEqual(base.buildings)
+    expect(sellBuilding({ ...base, mortgaged: [neighbour] }, target)).toEqual({ ...base, mortgaged: [neighbour] })
+    expect(sellBuilding({ ...base, phase: 'decision' }, target)).toEqual({ ...base, phase: 'decision' })
+    const debtState = {
+      ...base,
+      phase: 'debt' as const,
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
+    }
+    expect(sellBuilding(debtState, target).players[0].cash).toBe(1515)
+    expect(sellBuilding({ ...debtState, debt: null }, target)).toEqual({ ...debtState, debt: null })
+  })
+})
 
 describe('building houses', () => {
   const groupFor = (name: string) => {
