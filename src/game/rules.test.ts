@@ -33,6 +33,8 @@ import {
   rollForDoubles,
   transferMoney,
   proposeTrade,
+  completeTradeHandover,
+  cancelTrade,
   validateTrade,
   acceptTrade,
   rejectTrade,
@@ -2875,12 +2877,12 @@ describe('player trades', () => {
 
   it('rejects an offer without transferring or changing any assets', () => {
     const state = proposeTrade(tradeState(), 0, 1, offer, request)
-    const rejected = rejectTrade(state, 1)
+    const rejected = rejectTrade(completeTradeHandover(state, 1), 1)
     expect(rejected.phase).toBe('roll')
     expect(rejected.trade).toBeNull()
     expect(rejected.players).toEqual(state.players)
     expect(rejected.owners).toEqual(state.owners)
-    expect(rejectTrade(state, 0)).toBe(state)
+    expect(rejectTrade(completeTradeHandover(state, 1), 0)).toBe(state)
   })
 
   it.each([
@@ -2957,7 +2959,7 @@ describe('player trades', () => {
 
   it('charges each recipient 10% mortgage interest rounded up per property and preserves mortgages', () => {
     const state = tradeState({ mortgaged: [mediterranean, boardwalk] })
-    const accepted = acceptTrade(proposeTrade(state, 0, 1, offer, request), 1)
+    const accepted = acceptTrade(completeTradeHandover(proposeTrade(state, 0, 1, offer, request), 1), 1)
 
     expect(accepted.phase).toBe('roll')
     expect(accepted.debt).toBeNull()
@@ -3091,13 +3093,44 @@ describe('player trades', () => {
     expect(resumed.players.map((player) => player.cash)).toEqual([0, 0])
   })
 
-  it('revalidates assets at acceptance and leaves the pending offer intact if they changed', () => {
+  it('requires an explicit handover before showing or accepting the offer', () => {
+    const proposed = proposeTrade(tradeState(), 0, 1, offer, request)
+    expect(proposed.trade?.status).toBe('handOver')
+    expect(acceptTrade(proposed, 1)).toBe(proposed)
+    const handedOver = completeTradeHandover(proposed, 1)
+    expect(handedOver.trade?.status).toBe('awaitingResponse')
+    expect(completeTradeHandover(proposed, 0)).toBe(proposed)
+  })
+
+  it('cancels a pending offer and restores the interrupted phase without transferring assets', () => {
+    const proposed = proposeTrade(tradeState(), 0, 1, offer, request)
+    const cancelled = cancelTrade(proposed, 0)
+    expect(cancelled.phase).toBe('roll')
+    expect(cancelled.trade).toBeNull()
+    expect(cancelled.players).toEqual(proposed.players)
+    expect(cancelled.owners).toEqual(proposed.owners)
+    expect(cancelTrade(proposed, 1)).toBe(proposed)
+  })
+
+  it('expires stale offers at handover or acceptance and resumes the interrupted phase', () => {
     const proposed = proposeTrade(tradeState(), 0, 1, offer, request)
     const changed = {
       ...proposed,
       players: proposed.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
     }
-    expect(acceptTrade(changed, 1)).toBe(changed)
-    expect(changed.trade).not.toBeNull()
+    const expiredAtHandover = completeTradeHandover(changed, 1)
+    expect(expiredAtHandover.phase).toBe('roll')
+    expect(expiredAtHandover.trade).toBeNull()
+    expect(expiredAtHandover.message).toContain('expired')
+
+    const handedOver = completeTradeHandover(proposed, 1)
+    const stale = {
+      ...handedOver,
+      owners: { ...handedOver.owners, [boardwalk]: 0 },
+    }
+    const expiredAtAcceptance = acceptTrade(stale, 1)
+    expect(expiredAtAcceptance.phase).toBe('roll')
+    expect(expiredAtAcceptance.trade).toBeNull()
+    expect(expiredAtAcceptance.message).toContain('expired')
   })
 })
