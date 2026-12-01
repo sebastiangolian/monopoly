@@ -306,7 +306,8 @@ export default function GamePanel({
                     player.id === game.debt?.creditorId && !player.bankrupt && player.id !== propertyManager.id,
                   )),
                 )
-                const canMortgage = !propertyManager.bankrupt && !mortgaged && debtActionAllowed
+                const mortgagePhaseAllowed = ['roll', 'endTurn', 'debt'].includes(game.phase)
+                const canMortgage = mortgagePhaseAllowed && !propertyManager.bankrupt && !mortgaged && debtActionAllowed
                 const releaseCost = unmortgageCost(space)
                 const canUnmortgage = !propertyManager.bankrupt && mortgaged &&
                   propertyManager.cash >= releaseCost && debtActionAllowed
