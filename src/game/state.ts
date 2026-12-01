@@ -82,7 +82,18 @@ export function playersAfterActiveInTurnOrder(
   return ordered
 }
 
+export type FinalStanding = {
+  playerId: number
+  playerName: string
+  bankrupt: boolean
+  cash: number
+  propertyValue: number
+  netWorth: number
+}
+
 export type GameState = {
+  /** Player ids in the order they were eliminated; used for final standings. */
+  bankruptcyOrder?: readonly number[]
   /** Most recent bankruptcy, retained for a clear post-resolution UI summary. */
   bankruptcySummary: BankruptcySummary | null
   /** Stable player id of the winner; null until the game ends. */
