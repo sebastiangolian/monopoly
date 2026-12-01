@@ -1,9 +1,33 @@
+import * as React from 'react'
+import { useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import GamePanel from './GamePanel'
 import { SPACES } from '../board/spaces'
 import { createGame } from '../game/rules'
 import type { GameState } from '../game/state'
+
+vi.mock('react', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react')>()
+  return { ...actual, useState: vi.fn(actual.useState) }
+})
+
+function findElement(
+  node: React.ReactNode,
+  predicate: (element: React.ReactElement<{ children?: React.ReactNode; onClick?: () => void }>) => boolean,
+): React.ReactElement<{ children?: React.ReactNode; onClick?: () => void }> | undefined {
+  let found: React.ReactElement<{ children?: React.ReactNode; onClick?: () => void }> | undefined
+  React.Children.forEach(node, (child) => {
+    if (!React.isValidElement(child) || found) return
+    const element = child as React.ReactElement<{ children?: React.ReactNode; onClick?: () => void }>
+    if (predicate(element)) {
+      found = element
+      return
+    }
+    found = findElement(element.props.children, predicate)
+  })
+  return found
+}
 
 function renderPanel(game: GameState, canPayDebt: boolean) {
   return renderToStaticMarkup(
@@ -77,13 +101,62 @@ describe('GamePanel payment queue', () => {
     expect(markup).not.toContain('Declare bankruptcy…')
   })
 
-  it('offers restart during an active game without showing confirmation until requested', () => {
+  it('opens the restart confirmation dialog when Restart is clicked', () => {
     const game = createGame(['Ann', 'Bob'])
-    const markup = renderPanel(game, false)
+    const state: boolean[] = []
+    let stateIndex = 0
+    vi.mocked(useState).mockImplementation(((initial: unknown) => {
+      const index = stateIndex++
+      state[index] ??= initial as boolean
+      return [
+        state[index],
+        (next: boolean | ((previous: boolean) => boolean)) => {
+          state[index] = typeof next === 'function' ? next(state[index]) : next
+        },
+      ]
+    }) as typeof useState)
 
-    expect(markup).toContain('>Restart</button>')
-    expect(markup).not.toContain('role="alertdialog"')
-    expect(markup).not.toContain('Confirm restart')
+    const render = () => {
+      stateIndex = 0
+      return GamePanel({
+        game,
+        spaceName: 'GO',
+        canBuy: false,
+        canPayBail: false,
+        canPayDebt: false,
+        canUseJailCard: false,
+        onRoll: vi.fn(),
+        onPayBail: vi.fn(),
+        onPayDebt: vi.fn(),
+        onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(),
+        onRollForDoubles: vi.fn(),
+        onBuy: vi.fn(),
+        onPass: vi.fn(),
+        onEndTurn: vi.fn(),
+        onNewGame: vi.fn(),
+        onRestart: vi.fn(),
+      })
+    }
+
+    const initialTree = render()
+    const restartButton = findElement(
+      initialTree,
+      (element) => element.type === 'button' && element.props.children === 'Restart',
+    )
+
+    expect(restartButton).toBeDefined()
+    restartButton?.props.onClick?.()
+
+    const updatedTree = render()
+    const dialog = findElement(
+      updatedTree,
+      (element) => element.type === 'section' && element.props.role === 'alertdialog',
+    )
+
+    expect(dialog).toBeDefined()
+    expect(renderToStaticMarkup(updatedTree)).toContain('Confirm restart')
+    vi.mocked(useState).mockImplementation(vi.fn(useState.getMockImplementation() ?? (() => [false, vi.fn()])) as typeof useState)
   })
 
   it('offers a new game action after displaying final standings', () => {
