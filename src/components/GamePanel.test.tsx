@@ -53,6 +53,7 @@ function renderPanel(game: GameState, canPayDebt: boolean) {
       onUnmortgage={vi.fn()}
       onBuildHouse={vi.fn()}
       onBuildHotel={vi.fn()}
+      onSellBuilding={vi.fn()}
       onNewGame={vi.fn()}
       onRestart={vi.fn()}
     />,
@@ -72,6 +73,37 @@ describe('Manage properties panel', () => {
     expect(markup).toContain('Mortgage value: $30')
     expect(markup).toContain('Not mortgaged')
     expect(markup).toContain('Mortgaged')
+  })
+
+  it('offers selling developed streets to the debtor during debt resolution', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const oriental = SPACES.findIndex((space) => space.name === 'Oriental Avenue')
+    const game: GameState = {
+      ...base,
+      current: 1,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 100 },
+      owners: { [baltic]: 0, [oriental]: 0 },
+      buildings: { [baltic]: 2, [oriental]: 2 },
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('Sell building — $25')
+    expect(markup).toContain('Mortgage')
+    expect(markup).toContain('Settle debt — $100')
+  })
+
+  it('does not offer a sale action for undeveloped properties during debt resolution', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const game: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 100 },
+      owners: { [baltic]: 0 },
+    }
+    expect(renderPanel(game, false)).not.toContain('Sell building')
   })
 
   it('shows the debtor properties during debt resolution, not the interrupted active player', () => {
