@@ -2,7 +2,7 @@ import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../boar
 import type { BoardSpace } from '../board/types'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
-import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player } from './state'
+import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player, type TradeOffer, type TradeOfferSide } from './state'
 
 export const STARTING_CASH = 1500
 export const GO_SALARY = 200
@@ -60,6 +60,7 @@ export function createGame(
     bankruptcySummary: null,
     winnerId: null,
     auction: null,
+    tradeOffer: null,
     bankAuctionQueue: null,
     current: 0,
     phase: 'roll',
@@ -1435,6 +1436,207 @@ export function pass(state: GameState): GameState {
     ...state,
     message: `${player.name} passed on ${SPACES[player.position].name}; auction starts.`,
   }, player.position)
+}
+
+/**
+ * Validate a proposed trade against the current game snapshot. Both sides'
+ * assets must still be held by the named player and all cash/card quantities
+ * must be valid; acceptance always repeats this validation.
+ */
+export function validateTradeOffer(state: GameState, offer: TradeOffer): boolean {
+  if (
+    !offer ||
+    offer.status !== 'pending' ||
+    !Number.isSafeInteger(offer.proposerId) ||
+    !Number.isSafeInteger(offer.recipientId) ||
+    offer.proposerId === offer.recipientId ||
+    !offer.proposerGives ||
+    !offer.recipientGives ||
+    !Array.isArray(offer.proposerGives.propertyIndices) ||
+    !Array.isArray(offer.recipientGives.propertyIndices) ||
+    !Array.isArray(offer.proposerGives.jailFreeCards) ||
+    !Array.isArray(offer.recipientGives.jailFreeCards)
+  ) return false
+
+  const proposer = state.players.find((player) => player.id === offer.proposerId)
+  const recipient = state.players.find((player) => player.id === offer.recipientId)
+  if (
+    !proposer ||
+    !recipient ||
+    proposer.bankrupt ||
+    recipient.bankrupt ||
+    state.phase === 'gameOver' ||
+    state.phase === 'auction' ||
+    state.auction !== null ||
+    state.winnerId !== null ||
+    !['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(state.phase)
+  ) return false
+
+  const activePlayer = state.players[state.current]
+  const expectedProposerId = state.phase === 'debt' ? state.debt?.debtorId : activePlayer?.id
+  if (
+    !activePlayer ||
+    activePlayer.bankrupt ||
+    proposer.id !== expectedProposerId ||
+    (state.phase === 'debt' && (
+      !state.debt ||
+      !Number.isSafeInteger(state.debt.amount) ||
+      state.debt.amount <= 0 ||
+      state.debt.debtorId !== proposer.id
+    ))
+  ) return false
+
+  const validSide = (side: TradeOfferSide, player: Player): boolean => {
+    if (
+      !Number.isSafeInteger(side.cash) ||
+      side.cash < 0 ||
+      !Number.isFinite(player.cash) ||
+      side.cash > player.cash
+    ) return false
+
+    const propertyIndices = side.propertyIndices
+    if (
+      propertyIndices.some((index) =>
+        !Number.isSafeInteger(index) ||
+        index < 0 ||
+        index >= SPACES.length ||
+        !isPurchasable(SPACES[index]) ||
+        state.owners[index] !== player.id,
+      ) ||
+      new Set(propertyIndices).size !== propertyIndices.length
+    ) return false
+
+    const availableCards = [...player.jailFreeCards]
+    for (const deck of side.jailFreeCards) {
+      if (deck !== 'chance' && deck !== 'communityChest') return false
+      const cardIndex = availableCards.indexOf(deck)
+      if (cardIndex < 0) return false
+      availableCards.splice(cardIndex, 1)
+    }
+    return true
+  }
+
+  if (
+    !validSide(offer.proposerGives, proposer) ||
+    !validSide(offer.recipientGives, recipient)
+  ) return false
+
+  const offeredAssets = [
+    offer.proposerGives.cash,
+    offer.recipientGives.cash,
+    offer.proposerGives.propertyIndices.length,
+    offer.recipientGives.propertyIndices.length,
+    offer.proposerGives.jailFreeCards.length,
+    offer.recipientGives.jailFreeCards.length,
+  ]
+  return offeredAssets.some((amount) => amount > 0)
+}
+
+/** Create a pending offer from the active player to another non-bankrupt player. */
+export function createTradeOffer(
+  state: GameState,
+  recipientId: number,
+  proposerGives: TradeOfferSide,
+  recipientGives: TradeOfferSide,
+): GameState {
+  const proposer = state.players[state.current]
+  if (!proposer || state.tradeOffer !== null) return state
+  const offer: TradeOffer = {
+    proposerId: proposer.id,
+    recipientId,
+    proposerGives: {
+      cash: proposerGives.cash,
+      propertyIndices: [...proposerGives.propertyIndices],
+      jailFreeCards: [...proposerGives.jailFreeCards],
+    },
+    recipientGives: {
+      cash: recipientGives.cash,
+      propertyIndices: [...recipientGives.propertyIndices],
+      jailFreeCards: [...recipientGives.jailFreeCards],
+    },
+    status: 'pending',
+  }
+  if (!validateTradeOffer(state, offer)) return state
+  const recipient = state.players.find((player) => player.id === recipientId)!
+  return {
+    ...state,
+    tradeOffer: offer,
+    message: `${proposer.name} proposed a trade to ${recipient.name}.`,
+  }
+}
+
+/** Remove the exact card decks offered, preserving the order of the remaining cards. */
+function removeJailFreeCards(cards: readonly DeckName[], offered: readonly DeckName[]): DeckName[] {
+  const remaining = [...cards]
+  for (const deck of offered) remaining.splice(remaining.indexOf(deck), 1)
+  return remaining
+}
+
+/** Accept a pending offer and transfer every asset in one immutable state update. */
+export function acceptTradeOffer(state: GameState, recipientId: number): GameState {
+  const offer = state.tradeOffer
+  if (!offer || offer.recipientId !== recipientId || !validateTradeOffer(state, offer)) return state
+
+  const proposer = state.players.find((player) => player.id === offer.proposerId)!
+  const recipient = state.players.find((player) => player.id === offer.recipientId)!
+  const proposerCash = proposer.cash - offer.proposerGives.cash + offer.recipientGives.cash
+  const recipientCash = recipient.cash - offer.recipientGives.cash + offer.proposerGives.cash
+  if (
+    !Number.isSafeInteger(proposerCash) ||
+    !Number.isSafeInteger(recipientCash) ||
+    proposerCash < 0 ||
+    recipientCash < 0
+  ) return state
+
+  const owners = { ...state.owners }
+  for (const index of offer.proposerGives.propertyIndices) owners[index] = recipient.id
+  for (const index of offer.recipientGives.propertyIndices) owners[index] = proposer.id
+
+  const players = state.players.map((player) => {
+    if (player.id === proposer.id) {
+      return {
+        ...player,
+        cash: proposerCash,
+        jailFreeCards: [
+          ...removeJailFreeCards(player.jailFreeCards, offer.proposerGives.jailFreeCards),
+          ...offer.recipientGives.jailFreeCards,
+        ],
+      }
+    }
+    if (player.id === recipient.id) {
+      return {
+        ...player,
+        cash: recipientCash,
+        jailFreeCards: [
+          ...removeJailFreeCards(player.jailFreeCards, offer.recipientGives.jailFreeCards),
+          ...offer.proposerGives.jailFreeCards,
+        ],
+      }
+    }
+    return player
+  })
+
+  return {
+    ...state,
+    players,
+    owners,
+    tradeOffer: null,
+    message: `${proposer.name} and ${recipient.name} completed their trade.`,
+  }
+}
+
+/** Decline a pending offer without changing any assets or turn/debt state. */
+export function declineTradeOffer(state: GameState, recipientId: number): GameState {
+  const offer = state.tradeOffer
+  if (!offer || offer.status !== 'pending' || offer.recipientId !== recipientId) return state
+  const recipient = state.players.find((player) => player.id === recipientId)
+  const proposer = state.players.find((player) => player.id === offer.proposerId)
+  if (!recipient || recipient.bankrupt || !proposer || proposer.bankrupt) return state
+  return {
+    ...state,
+    tradeOffer: null,
+    message: `${recipient.name} declined ${proposer.name}'s trade offer.`,
+  }
 }
 
 export function endTurn(state: GameState): GameState {
