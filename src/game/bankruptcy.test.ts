@@ -163,3 +163,80 @@ describe('winner resolution after bankruptcy', () => {
     expect(afterFirstElimination.winnerId).toBeNull()
   })
 })
+
+describe('mortgaged properties transferred through bankruptcy', () => {
+  it('transfers mortgaged property and immediately charges the new owner 10% interest', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const baltic = index('Baltic Avenue')
+    const state: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: 0, amount: 100 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+      owners: { [baltic]: 1 },
+      mortgaged: [baltic],
+    }
+    const result = declareBankruptcy(state)
+    expect(result.owners[baltic]).toBe(0)
+    expect(result.mortgaged).toEqual([baltic])
+    expect(result.players[0].cash).toBe(1497)
+    expect(result.debt).toBeNull()
+    expect(result.phase).toBe('endTurn')
+    expect(result.message).toContain('mortgage transfer interest')
+  })
+
+  it('charges rounded-up interest separately for each transferred mortgaged property', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const park = index('Park Place')
+    const baltic = index('Baltic Avenue')
+    const state: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: 0, amount: 100 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+      owners: { [park]: 1, [baltic]: 1 },
+      mortgaged: [park, baltic],
+    }
+    const result = declareBankruptcy(state)
+    expect(result.players[0].cash).toBe(1479)
+    expect(result.owners).toMatchObject({ [park]: 0, [baltic]: 0 })
+    expect(result.mortgaged).toEqual([park, baltic])
+  })
+
+  it('does not charge mortgage interest when the debtor goes bankrupt to the bank', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const baltic = index('Baltic Avenue')
+    const state: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: null, amount: 100 },
+      owners: { [baltic]: 1 },
+      mortgaged: [baltic],
+    }
+    const result = declareBankruptcy(state)
+    expect(result.owners[baltic]).toBeUndefined()
+    expect(result.mortgaged).toEqual([baltic])
+    expect(result.players[0].cash).toBe(1500)
+    expect(result.debt).toBeNull()
+  })
+
+  it('creates a bank debt for unpaid transfer interest without removing the mortgage', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const baltic = index('Baltic Avenue')
+    const state: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: 0, amount: 100 },
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 1 } : { ...player, cash: 0 }),
+      owners: { [baltic]: 1 },
+      mortgaged: [baltic],
+    }
+    const result = declareBankruptcy(state)
+    expect(result.players[0].cash).toBe(0)
+    expect(result.debt).toEqual({ debtorId: 0, creditorId: null, amount: 2 })
+    expect(result.phase).toBe('debt')
+    expect(result.owners[baltic]).toBe(0)
+    expect(result.mortgaged).toEqual([baltic])
+    expect(result.pendingPayments).toEqual([])
+  })
+})
