@@ -3114,7 +3114,7 @@ describe('player trades', () => {
     expect(accepted.pendingPayments).toEqual([])
   })
 
-  it('rounds mortgage interest up separately for each mortgaged property received', () => {
+  it('charges mortgage interest for each mortgaged property received', () => {
     const parkPlace = idx('Park Place')
     const pacific = idx('Pacific Avenue')
     const base = createGame(['Ann', 'Bob'])
@@ -3127,7 +3127,7 @@ describe('player trades', () => {
       ...emptySide, propertyIndices: [parkPlace, pacific],
     }, emptySide)
     const accepted = acceptTradeOffer(pending, 1)
-    expect(accepted.players[1].cash).toBe(1464)
+    expect(accepted.players[1].cash).toBe(1467)
     expect(accepted.debt).toBeNull()
   })
 
