@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SPACES } from '../board/spaces'
-import { buy, createGame, rollAndMove } from './rules'
+import { CARDS } from './cards'
+import { acceptTrade, buy, chargePayment, createGame, declareBankruptcy, dropOutOfAuction, pass, placeAuctionBid, proposeTrade, rollAndMove, rollForDoubles, useJailCard } from './rules'
 
 describe('domain event history', () => {
   it('records a complete opening turn in deterministic chronological order', () => {
@@ -17,7 +18,7 @@ describe('domain event history', () => {
     ])
 
     const purchased = buy(landed)
-    expect(purchased.owners[SPACES.findIndex((space) => space.name === 'Mediterranean Avenue')]).toBe(0)
+    expect(purchased.owners[SPACES.findIndex((space) => space.name === 'Baltic Avenue')]).toBe(0)
     expect(purchased.events?.slice(1).map((event) => event.type)).toEqual([
       'diceRolled',
       'playerMoved',
