@@ -78,6 +78,30 @@ describe('rent calculation', () => {
     expect(calculateRent(e, { [e]: 0 }, 9)).toBe(36)
     expect(calculateRent(e, { [e]: 0, [w]: 0 }, 9)).toBe(90)
   })
+
+  it('charges no rent on a mortgaged property but still counts it toward a colour group', () => {
+    const baltic = idx('Baltic Avenue')
+    const mediterranean = idx('Mediterranean Avenue')
+    const owners = { [baltic]: 0, [mediterranean]: 0 }
+    expect(calculateRent(baltic, owners, 7, [baltic])).toBe(0)
+    expect(calculateRent(mediterranean, owners, 7, [baltic])).toBe(4)
+    expect(calculateRent(mediterranean, owners, 7)).toBe(8)
+  })
+
+  it('includes mortgaged railroads in the owner count but charges no rent on the mortgaged railroad', () => {
+    const railroads = SPACES.map((space, index) => space.type === 'railroad' ? index : -1).filter((index) => index >= 0)
+    const owners = Object.fromEntries(railroads.slice(0, 2).map((index) => [index, 0]))
+    expect(calculateRent(railroads[0], owners, 5, [railroads[0]])).toBe(0)
+    expect(calculateRent(railroads[1], owners, 5, [railroads[0]])).toBe(50)
+  })
+
+  it('includes mortgaged utilities in the owner count but charges no rent on the mortgaged utility', () => {
+    const electric = idx('Electric Company')
+    const water = idx('Water Works')
+    const owners = { [electric]: 0, [water]: 0 }
+    expect(calculateRent(electric, owners, 9, [electric])).toBe(0)
+    expect(calculateRent(water, owners, 9, [electric])).toBe(90)
+  })
 })
 
 describe('mortgaging', () => {
