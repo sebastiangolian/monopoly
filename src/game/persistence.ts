@@ -62,23 +62,27 @@ function isPlayer(value: unknown, index: number): value is Player {
     typeof value.name === 'string' &&
     value.name.trim().length > 0 &&
     isInteger(value.cash) &&
-    isInteger(value.position, 0, SPACES.length - 1) &&
+    (value.bankrupt ? value.position === -1 : isInteger(value.position, 0, SPACES.length - 1)) &&
     typeof value.color === 'string' &&
     typeof value.inJail === 'boolean' &&
     (value.inJail ? value.position === jailPosition : value.jailAttempts === 0) &&
     isInteger(value.jailAttempts, 0, 3) &&
     typeof value.bankrupt === 'boolean' &&
+    (!value.bankrupt || !value.inJail) &&
     Array.isArray(value.jailFreeCards) &&
     value.jailFreeCards.every(isDeckName) &&
     new Set(value.jailFreeCards).size === value.jailFreeCards.length &&
     (!value.bankrupt || value.cash === 0)
 }
 
-function isDeck(value: unknown, deckName: DeckName): value is Deck {
+function isDeck(value: unknown, deckName: DeckName, players: readonly Player[]): value is Deck {
   if (!isRecord(value) || !Array.isArray(value.draw) || !Array.isArray(value.discard)) return false
-  const cards = [...value.draw, ...value.discard]
+  const heldCardId = CARDS[deckName].findIndex((card) => card.effect.type === 'jailFree')
+  const heldCards = players.filter((player) => player.jailFreeCards.includes(deckName)).map(() => heldCardId)
+  const cards = [...value.draw, ...value.discard, ...heldCards]
   const count = CARDS[deckName].length
-  return cards.length === count &&
+  return heldCardId >= 0 &&
+    cards.length === count &&
     cards.every((id) => isInteger(id, 0, count - 1)) &&
     new Set(cards).size === count
 }
@@ -180,8 +184,8 @@ function isGameState(value: unknown): value is GameState {
       value.debtContinuation.dice.every((die) => isInteger(die, 1, 6))
     )) ||
     !isRecord(value.decks) ||
-    !isDeck(value.decks.chance, 'chance') ||
-    !isDeck(value.decks.communityChest, 'communityChest') ||
+    !isDeck(value.decks.chance, 'chance', players) ||
+    !isDeck(value.decks.communityChest, 'communityChest', players) ||
     !isInteger(value.randomState, 0, 0xffffffff) ||
     !(value.lastCard === null || (
       isRecord(value.lastCard) &&
