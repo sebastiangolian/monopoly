@@ -843,3 +843,32 @@ body {
 .game-log__entry p { margin: .12rem 0 0; line-height: 1.4; }
 .game-log__empty { margin: 0; color: #4b5563; }
 .game-log__entries:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+
+.panel__dice {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  margin-left: .35rem;
+  vertical-align: middle;
+}
+.panel__die {
+  display: inline-grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border: 1px solid #fff;
+  border-radius: .3rem;
+  background: #fff;
+  color: #171717;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+  font-size: .95rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.panel__dice-total { font-variant-numeric: tabular-nums; }
+.token--moving { animation: token-hop 170ms ease-in-out; }
+@keyframes token-hop {
+  0% { transform: translateY(0) scale(.9); }
+  45% { transform: translateY(-5px) scale(1.12); }
+  100% { transform: translateY(0) scale(1); }
+}
