@@ -124,7 +124,7 @@ describe('Manage properties house-building actions', () => {
 
   it('enables building for a complete unmortgaged group on the active player turn', () => {
     const markup = renderPanel(ownedBrownGroup(), false)
-    const button = markup.match(/<button[^>]*>Build house — \\$50<\\/button>/)?.[0]
+    const button = markup.match(/<button[^>]*>Build house — \$50<\/button>/)?.[0]
 
     expect(button).toBeDefined()
     expect(button).not.toContain('disabled')
@@ -141,8 +141,8 @@ describe('Manage properties house-building actions', () => {
       mortgaged: [mediterranean],
     }, false)
 
-    expect(incomplete.match(/<button[^>]*>Build house — \\$50<\\/button>/)?.[0]).toContain('disabled')
-    expect(mortgaged.match(/<button[^>]*>Build house — \\$50<\\/button>/)?.[0]).toContain('disabled')
+    expect(incomplete.match(/<button[^>]*>Build house — \$50<\/button>/)?.[0]).toContain('disabled')
+    expect(mortgaged.match(/<button[^>]*>Build house — \$50<\/button>/)?.[0]).toContain('disabled')
   })
 
   it('disables building when cash, even-building or bank supply rules prevent it', () => {
@@ -158,13 +158,15 @@ describe('Manage properties house-building actions', () => {
     const noSupply = renderPanel({
       ...base,
       buildings: Object.fromEntries(
-        SPACES.map((space, index) => [index, space.type === 'property' ? 4 : 0])
-          .filter(([index]) => index !== baltic && index !== mediterranean),
+        SPACES.map((space, index) => ({ space, index }))
+          .filter(({ space, index }) => space.type === 'property' && index !== baltic && index !== mediterranean)
+          .slice(0, 8)
+          .map(({ index }) => [index, 4]),
       ),
     }, false)
 
     for (const markup of [noCash, uneven, noSupply]) {
-      expect(markup.match(/<button[^>]*>Build house — \\$50<\\/button>/)?.[0]).toContain('disabled')
+      expect(markup.match(/<button[^>]*>Build house — \$50<\/button>/)?.[0]).toContain('disabled')
     }
     expect(noSupply).toContain('Bank house supply: 0 of 32 available')
   })
@@ -178,7 +180,7 @@ describe('Manage properties house-building actions', () => {
       debt: { debtorId: 0, creditorId: 1, amount: 25 },
     }
     const markup = renderPanel(game, false)
-    const button = markup.match(/<button[^>]*>Build house — \\$50<\\/button>/)?.[0]
+    const button = markup.match(/<button[^>]*>Build house — \$50<\/button>/)?.[0]
 
     expect(button).toContain('disabled')
   })
