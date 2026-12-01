@@ -733,7 +733,10 @@ describe('GamePanel payment queue', () => {
   it('confirms restart and returns to a clean setup with default player names', () => {
     const originalUseState = vi.mocked(useState).getMockImplementation()!
     const state: unknown[] = [
+      { status: 'missing' },
       createGame(['Ann', 'Bob']),
+      null,
+      '',
       { names: ['Ann', 'Bob'], count: 2 },
     ]
     let stateIndex = 0
