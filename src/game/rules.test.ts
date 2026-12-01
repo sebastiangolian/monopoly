@@ -132,6 +132,46 @@ describe('selling buildings', () => {
     expect(availableHotelSupply(sold)).toBe(12)
   })
 
+  it('keeps the hotel intact when houses are unavailable but allows selling in another colour group', () => {
+    const [hotelStreet, hotelNeighbour] = groupFor('Baltic Avenue')
+    const [otherStreet, otherNeighbour] = groupFor('Oriental Avenue')
+    const otherDevelopedStreets = SPACES.map((space, index) => ({ space, index }))
+      .filter(({ space, index }) =>
+        space.type === 'property' &&
+        ![hotelStreet, hotelNeighbour, otherStreet, otherNeighbour].includes(index),
+      )
+      .slice(0, 6)
+    const buildings = {
+      ...Object.fromEntries(otherDevelopedStreets.map(({ index }) => [index, 4 as const])),
+      [hotelStreet]: 'hotel' as const,
+      [hotelNeighbour]: 4 as const,
+      [otherStreet]: 2 as const,
+      [otherNeighbour]: 2 as const,
+    }
+    const owners = {
+      [hotelStreet]: 0,
+      [hotelNeighbour]: 0,
+      [otherStreet]: 0,
+      [otherNeighbour]: 0,
+      ...Object.fromEntries(otherDevelopedStreets.map(({ index }) => [index, 0])),
+    }
+    const state = setup(owners, { buildings })
+    expect(availableHouseSupply(state)).toBe(0)
+    expect(sellBuilding(state, hotelStreet)).toBe(state)
+    const soldHouse = sellBuilding(state, otherStreet)
+    expect(soldHouse.buildings[hotelStreet]).toBe('hotel')
+    expect(soldHouse.buildings[otherStreet]).toBe(1)
+    expect(soldHouse.players[0].cash).toBe(1515)
+  })
+
+  it('preserves even building when converting a hotel back into four houses', () => {
+    const [hotelStreet, hotelNeighbour] = groupFor('Baltic Avenue')
+    const state = setup({ [hotelStreet]: 0, [hotelNeighbour]: 0 }, {
+      buildings: { [hotelStreet]: 'hotel', [hotelNeighbour]: 3 },
+    })
+    expect(sellBuilding(state, hotelStreet)).toBe(state)
+  })
+
   it('rejects selling a hotel when the bank cannot supply four houses', () => {
     const [target, neighbour] = groupFor('Baltic Avenue')
     const otherStreets = SPACES.map((space, index) => ({ space, index }))
