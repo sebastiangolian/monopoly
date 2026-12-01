@@ -5,6 +5,7 @@ import {
   JAIL_BAIL,
   JAIL_POSITION,
   buy,
+  mortgageProperty,
   calculateRent,
   chargePayment,
   canBuy,
@@ -76,6 +77,37 @@ describe('rent calculation', () => {
     const w = idx('Water Works')
     expect(calculateRent(e, { [e]: 0 }, 9)).toBe(36)
     expect(calculateRent(e, { [e]: 0, [w]: 0 }, 9)).toBe(90)
+  })
+})
+
+describe('mortgaging', () => {
+  it('credits the owner with half the purchase price and records the mortgaged space', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 })
+    const mortgaged = mortgageProperty(state, index)
+    expect(mortgaged.players[0].cash).toBe(1530)
+    expect(mortgaged.players[1].cash).toBe(1500)
+    expect(mortgaged.mortgaged).toEqual([index])
+    expect(mortgaged.owners[index]).toBe(0)
+  })
+
+  it.each([-1, SPACES.length, idx('GO'), idx('Income Tax')])('does not mortgage invalid or non-purchasable space %i', (index) => {
+    const state = setup()
+    expect(mortgageProperty(state, index)).toBe(state)
+  })
+
+  it('does not mortgage an unowned space or mortgage the same space twice', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 })
+    const once = mortgageProperty(state, index)
+    expect(mortgageProperty(once, index)).toBe(once)
+    expect(mortgageProperty(setup(), index)).toEqual(setup())
+  })
+
+  it('does not mortgage property owned by a bankrupt player', () => {
+    const index = idx('Baltic Avenue')
+    const state = setup({ [index]: 0 }, { players: createGame(['Ann', 'Bob']).players.map((p) => p.id === 0 ? { ...p, bankrupt: true } : p) })
+    expect(mortgageProperty(state, index)).toBe(state)
   })
 })
 
