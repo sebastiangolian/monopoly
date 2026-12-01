@@ -20,6 +20,7 @@ type GamePanelProps = {
   onPass: () => void
   onEndTurn: () => void
   onNewGame: () => void
+  onRestart: () => void
 }
 
 export default function GamePanel({
@@ -39,8 +40,10 @@ export default function GamePanel({
   onPass,
   onEndTurn,
   onNewGame,
+  onRestart,
 }: GamePanelProps) {
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
+  const [confirmRestart, setConfirmRestart] = useState(false)
   const space = SPACES[game.players[game.current].position] ?? SPACES[0]
   const price = 'price' in space ? space.price : 0
   const playerName = (id: number | null) => id === null
@@ -64,6 +67,20 @@ export default function GamePanel({
         )}
       </p>
       <p className="panel__message" aria-live="polite">{game.message}</p>
+      {game.phase !== 'gameOver' && (
+        <div className="panel__restart">
+          {confirmRestart ? (
+            <section role="alertdialog" aria-modal="true" aria-labelledby="restart-heading" aria-describedby="restart-description">
+              <h2 id="restart-heading">Restart game?</h2>
+              <p id="restart-description">The current game will be discarded and cannot be recovered. You will return to a fresh setup screen.</p>
+              <button type="button" onClick={onRestart}>Confirm restart</button>
+              <button type="button" onClick={() => setConfirmRestart(false)}>Cancel</button>
+            </section>
+          ) : (
+            <button type="button" onClick={() => setConfirmRestart(true)}>Restart</button>
+          )}
+        </div>
+      )}
       {game.phase === 'gameOver' && (
         <section className="panel__game-over" role="status" aria-labelledby="winner-heading">
           <h2 id="winner-heading">Game over</h2>
