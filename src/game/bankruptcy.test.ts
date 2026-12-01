@@ -111,7 +111,8 @@ describe('unaffordable mandatory payments', () => {
       inJail: false,
       jailAttempts: 0,
     })
-    expect(paid.phase).toBe('decision')
+    expect(paid.phase).toBe('auction')
+    expect(paid.auction?.propertyIndex).toBe(JAIL_POSITION + 3)
   })
 })
 
