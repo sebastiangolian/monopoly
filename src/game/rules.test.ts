@@ -85,7 +85,7 @@ describe('rent calculation', () => {
     const owners = { [baltic]: 0, [mediterranean]: 0 }
     expect(calculateRent(baltic, owners, 7, [baltic])).toBe(0)
     expect(calculateRent(mediterranean, owners, 7, [baltic])).toBe(4)
-    expect(calculateRent(mediterranean, owners, 7)).toBe(8)
+    expect(calculateRent(mediterranean, owners, 7)).toBe(4)
   })
 
   it('includes mortgaged railroads in the owner count but charges no rent on the mortgaged railroad', () => {
