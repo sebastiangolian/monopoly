@@ -7,6 +7,15 @@ export function mortgageValue(space: PurchasableSpace): number {
   return Math.floor(space.price / 2)
 }
 
+/**
+ * Cost to release a mortgage: principal plus 10% interest.
+ * Interest is rounded up to the next whole currency unit (ceiling), consistently
+ * avoiding fractional cash amounts and ensuring the full interest is collected.
+ */
+export function unmortgageCost(space: PurchasableSpace): number {
+  return Math.ceil(mortgageValue(space) * 1.1)
+}
+
 export const INCOME_TAX_AMOUNT = 200
 export const LUXURY_TAX_AMOUNT = 100
 
