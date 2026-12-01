@@ -123,6 +123,7 @@ function updatePlayer(state: GameState, id: number, patch: Partial<Player>): Pla
  * otherwise the turn waits for `endTurn`.
  */
 function settle(state: GameState): GameState {
+  if (state.phase === 'gameOver') return state
   const player = state.players[state.current]
   // doublesCount is only non-zero after a doubles roll that grants another roll
   // (it stays 0 for doubles rolled to leave Jail).
