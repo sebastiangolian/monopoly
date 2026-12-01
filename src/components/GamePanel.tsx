@@ -19,6 +19,7 @@ type GamePanelProps = {
   onBuy: () => void
   onPass: () => void
   onEndTurn: () => void
+  onNewGame: () => void
 }
 
 export default function GamePanel({
@@ -37,6 +38,7 @@ export default function GamePanel({
   onBuy,
   onPass,
   onEndTurn,
+  onNewGame,
 }: GamePanelProps) {
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const space = SPACES[game.players[game.current].position] ?? SPACES[0]
@@ -94,6 +96,7 @@ export default function GamePanel({
               </tbody>
             </table>
           </div>
+          <button type="button" className="panel__new-game" onClick={onNewGame}>New game</button>
         </section>
       )}
       {game.bankruptcySummary && (
