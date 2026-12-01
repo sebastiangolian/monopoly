@@ -2,7 +2,7 @@ import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../boar
 import type { BoardSpace } from '../board/types'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
-import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player } from './state'
+import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player, type TradeAssets, type TradeResumePhase } from './state'
 
 export const STARTING_CASH = 1500
 export const GO_SALARY = 200
@@ -61,6 +61,7 @@ export function createGame(
     winnerId: null,
     auction: null,
     bankAuctionQueue: null,
+    trade: null,
     current: 0,
     phase: 'roll',
     owners: {},
@@ -979,13 +980,13 @@ function processPendingPayments(state: GameState): GameState {
   // a payment to or from an eliminated player in the active queue.
   const payments = state.pendingPayments.filter((payment) => {
     const debtor = state.players.find((player) => player.id === payment.debtorId)
-    const creditor = state.players.find((player) => player.id === payment.creditorId)
+    const creditor = payment.creditorId === null
+      ? undefined
+      : state.players.find((player) => player.id === payment.creditorId)
     return Boolean(
       debtor &&
       !debtor.bankrupt &&
-      creditor &&
-      !creditor.bankrupt &&
-      debtor.id !== creditor.id &&
+      (payment.creditorId === null || (creditor && !creditor.bankrupt && creditor.id !== debtor.id)) &&
       Number.isFinite(payment.amount) &&
       payment.amount >= 0,
     )
@@ -1201,6 +1202,228 @@ export function declareBankruptcy(state: GameState): GameState {
 /** Transfers money between players through the shared payment flow. */
 export function transferMoney(state: GameState, debtorId: number, creditorId: number, amount: number): GameState {
   return chargePayment(state, debtorId, creditorId, amount)
+}
+
+/** Check that one participant still owns every asset named in a trade side. */
+function hasTradeAssets(state: GameState, playerId: number, assets: TradeAssets): boolean {
+  const player = state.players.find((candidate) => candidate.id === playerId)
+  if (
+    !player ||
+    player.bankrupt ||
+    !assets ||
+    !Number.isSafeInteger(player.cash) ||
+    player.cash < 0 ||
+    !Number.isSafeInteger(assets.cash) ||
+    assets.cash < 0 ||
+    assets.cash > player.cash ||
+    !Array.isArray(assets.properties) ||
+    !Array.isArray(assets.jailFreeCards) ||
+    new Set(assets.properties).size !== assets.properties.length
+  ) return false
+
+  for (const index of assets.properties) {
+    if (!Number.isSafeInteger(index) || index < 0 || index >= SPACES.length) return false
+    const space = SPACES[index]
+    if (!isPurchasable(space) || state.owners[index] !== playerId) return false
+    if (space.type === 'property' && SPACES.some((candidate, candidateIndex) =>
+      candidate.type === 'property' &&
+      candidate.group === space.group &&
+      Object.hasOwn(state.buildings, candidateIndex),
+    )) return false
+  }
+
+  const requestedCards: Record<DeckName, number> = { chance: 0, communityChest: 0 }
+  for (const deck of assets.jailFreeCards as readonly DeckName[]) {
+    if (deck !== 'chance' && deck !== 'communityChest') return false
+    requestedCards[deck]++
+  }
+  return (['chance', 'communityChest'] as const).every((deck) =>
+    player.jailFreeCards.filter((card) => card === deck).length >= requestedCards[deck],
+  )
+}
+
+/** Validate both sides of a proposed trade without changing the game state. */
+export function validateTrade(
+  state: GameState,
+  proposerId: number,
+  recipientId: number,
+  offer: TradeAssets,
+  request: TradeAssets,
+): boolean {
+  const proposerIdForPhase = state.phase === 'debt' ? state.debt?.debtorId : state.players[state.current]?.id
+  const proposer = proposerIdForPhase === proposerId
+    ? state.players.find((player) => player.id === proposerId)
+    : undefined
+  const recipient = state.players.find((player) => player.id === recipientId)
+  const hasAssets = (assets: TradeAssets) => Boolean(
+    assets && (assets.cash > 0 || assets.properties?.length > 0 || assets.jailFreeCards?.length > 0),
+  )
+  return Boolean(
+    ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(state.phase) &&
+    state.trade === null &&
+    (state.phase === 'debt' ? Boolean(state.debt && state.debt.debtorId === proposerId) : !state.debt) &&
+    !state.auction &&
+    proposer &&
+    !proposer.bankrupt &&
+    proposer.id === proposerId &&
+    recipient &&
+    !recipient.bankrupt &&
+    recipient.id !== proposerId &&
+    state.players.some((player) => player.id === proposerId) &&
+    (hasAssets(offer) || hasAssets(request)) &&
+    hasTradeAssets(state, proposerId, offer) &&
+    hasTradeAssets(state, recipientId, request) &&
+    Number.isSafeInteger(proposer.cash - offer.cash + request.cash) &&
+    Number.isSafeInteger(recipient.cash - request.cash + offer.cash),
+  )
+}
+
+/** Create a pending offer and pause normal play until the recipient responds. */
+export function proposeTrade(
+  state: GameState,
+  proposerId: number,
+  recipientId: number,
+  offer: TradeAssets,
+  request: TradeAssets,
+): GameState {
+  if (!validateTrade(state, proposerId, recipientId, offer, request)) return state
+  const resumePhase = state.phase as TradeResumePhase
+  return {
+    ...state,
+    phase: 'trade',
+    trade: {
+      proposerId,
+      recipientId,
+      offer: {
+        cash: offer.cash,
+        properties: [...offer.properties],
+        jailFreeCards: [...offer.jailFreeCards],
+      },
+      request: {
+        cash: request.cash,
+        properties: [...request.properties],
+        jailFreeCards: [...request.jailFreeCards],
+      },
+      resumePhase,
+    },
+    message: `${state.players.find((player) => player.id === proposerId)!.name} proposed a trade to ${state.players.find((player) => player.id === recipientId)!.name}.`,
+  }
+}
+
+/** Remove the requested number of cards from a player's hand, preserving order. */
+function removeTradeCards(cards: readonly DeckName[], removed: readonly DeckName[]): DeckName[] {
+  const remaining = [...removed]
+  return cards.filter((card) => {
+    const index = remaining.indexOf(card)
+    if (index < 0) return true
+    remaining.splice(index, 1)
+    return false
+  })
+}
+
+/** Accept a pending offer; all assets are revalidated and exchanged atomically. */
+export function acceptTrade(state: GameState, recipientId: number): GameState {
+  const trade = state.trade
+  if (
+    state.phase !== 'trade' ||
+    !trade ||
+    trade.recipientId !== recipientId ||
+    (trade.resumePhase === 'debt' ? state.debt?.debtorId !== trade.proposerId : Boolean(state.debt)) ||
+    !hasTradeAssets(state, trade.proposerId, trade.offer) ||
+    !hasTradeAssets(state, trade.recipientId, trade.request)
+  ) return state
+
+  const players = state.players.map((player) => {
+    if (player.id === trade.proposerId) {
+      return {
+        ...player,
+        cash: player.cash - trade.offer.cash + trade.request.cash,
+        jailFreeCards: [
+          ...removeTradeCards(player.jailFreeCards, trade.offer.jailFreeCards),
+          ...trade.request.jailFreeCards,
+        ],
+      }
+    }
+    if (player.id === trade.recipientId) {
+      return {
+        ...player,
+        cash: player.cash - trade.request.cash + trade.offer.cash,
+        jailFreeCards: [
+          ...removeTradeCards(player.jailFreeCards, trade.request.jailFreeCards),
+          ...trade.offer.jailFreeCards,
+        ],
+      }
+    }
+    return player
+  })
+  const owners = { ...state.owners }
+  for (const index of trade.offer.properties) owners[index] = trade.recipientId
+  for (const index of trade.request.properties) owners[index] = trade.proposerId
+
+  const proposer = state.players.find((player) => player.id === trade.proposerId)!
+  const recipient = state.players.find((player) => player.id === trade.recipientId)!
+  const mortgagePayments = [
+    {
+      debtorId: trade.recipientId,
+      creditorId: null,
+      amount: trade.offer.properties.reduce((total, index) =>
+        state.mortgaged.includes(index) ? total + mortgageInterest(SPACES[index] as Purchasable) : total, 0),
+    },
+    {
+      debtorId: trade.proposerId,
+      creditorId: null,
+      amount: trade.request.properties.reduce((total, index) =>
+        state.mortgaged.includes(index) ? total + mortgageInterest(SPACES[index] as Purchasable) : total, 0),
+    },
+  ].filter((payment) => payment.amount > 0)
+
+  let settled: GameState = {
+    ...state,
+    players,
+    owners,
+    phase: trade.resumePhase,
+    debtResumePhase: trade.resumePhase === 'debt' ? state.debtResumePhase : trade.resumePhase,
+    trade: null,
+    pendingPayments: trade.resumePhase === 'debt'
+      ? [...state.pendingPayments, ...mortgagePayments]
+      : [],
+    message: `${recipient.name} accepted ${proposer.name}'s trade.`,
+  }
+  if (trade.resumePhase === 'debt') {
+    return canPayDebt(settled) ? payDebt(settled) : settled
+  }
+  for (let i = 0; i < mortgagePayments.length; i++) {
+    const payment = mortgagePayments[i]
+    settled = chargePayment(settled, payment.debtorId, null, payment.amount, 'mortgage transfer interest')
+    if (settled.debt) {
+      return {
+        ...settled,
+        pendingPayments: mortgagePayments.slice(i + 1),
+        debtResumePhase: trade.resumePhase,
+      }
+    }
+  }
+  return {
+    ...settled,
+    phase: trade.resumePhase,
+    debtResumePhase: null,
+    pendingPayments: [],
+  }
+}
+
+/** Reject a pending offer without changing either participant's assets. */
+export function rejectTrade(state: GameState, recipientId: number): GameState {
+  const trade = state.trade
+  if (state.phase !== 'trade' || !trade || trade.recipientId !== recipientId) return state
+  const proposer = state.players.find((player) => player.id === trade.proposerId)
+  const recipient = state.players.find((player) => player.id === trade.recipientId)
+  if (!proposer || !recipient) return state
+  return {
+    ...state,
+    phase: trade.resumePhase,
+    trade: null,
+    message: `${recipient.name} rejected ${proposer.name}'s trade.`,
+  }
 }
 
 /** Charges rent through the shared payment flow. */

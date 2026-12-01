@@ -305,7 +305,7 @@ describe('Manage properties house-building actions', () => {
     }
     const onBuildHotel = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
         game,
@@ -351,7 +351,7 @@ describe('Manage properties house-building actions', () => {
     const game = ownedBrownGroup()
     const onBuildHouse = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
         game,
@@ -879,7 +879,7 @@ describe('Manage properties unmortgage actions', () => {
     }
     const onUnmortgage = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
         game,
@@ -1196,5 +1196,95 @@ describe('GamePanel property auction', () => {
     expect(markup).toContain('The auction has no remaining bidder actions.')
     expect(markup).not.toContain('Raise offer')
     expect(markup).not.toContain('Drop out')
+  })
+})
+
+
+describe('player trade interface', () => {
+  const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+  const boardwalk = SPACES.findIndex((space) => space.name === 'Boardwalk')
+
+  function pendingTrade(phase: 'trade' | 'debt' = 'trade'): GameState {
+    const base = createGame(['Ann', 'Bob'])
+    return {
+      ...base,
+      phase,
+      trade: phase === 'trade' ? {
+        proposerId: 0,
+        recipientId: 1,
+        offer: { cash: 125, properties: [baltic], jailFreeCards: ['chance'] },
+        request: { cash: 75, properties: [boardwalk], jailFreeCards: ['communityChest'] },
+        resumePhase: 'roll',
+      } : null,
+      owners: { [baltic]: 0, [boardwalk]: 1 },
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, jailFreeCards: ['chance'] as const }
+        : { ...player, jailFreeCards: ['communityChest'] as const }),
+      debt: phase === 'debt' ? { debtorId: 0, creditorId: 1, amount: 200 } : null,
+    }
+  }
+
+  it('renders both sides of a pending offer on the handover screen', () => {
+    const markup = renderPanel(pendingTrade(), false)
+    expect(markup).toContain('Trade offer — pass the device')
+    expect(markup).toContain('Give the device to <strong>Bob</strong>')
+    expect(markup).toContain('Ann gives')
+    expect(markup).toContain('Bob gives')
+    expect(markup).toContain('Cash: $125')
+    expect(markup).toContain('Baltic Avenue')
+    expect(markup).toContain('Chance')
+    expect(markup).toContain('Cash: $75')
+    expect(markup).toContain('Boardwalk')
+    expect(markup).toContain('Community Chest')
+  })
+
+  it('provides labelled accept and decline actions for keyboard and assistive technology', () => {
+    const game = pendingTrade()
+    const onAcceptTrade = vi.fn()
+    const onRejectTrade = vi.fn()
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
+    try {
+      const tree = GamePanel({
+      game, spaceName: 'GO', canBuy: false, canPayBail: false, canPayDebt: false, canUseJailCard: false,
+      onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
+      onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
+      onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
+      onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
+        onSellBuilding: vi.fn(), onAcceptTrade, onRejectTrade, onNewGame: vi.fn(), onRestart: vi.fn(),
+      })
+    const dialog = findElement(tree, (element) => element.type === 'section' && element.props.role === 'dialog')
+    expect(dialog?.props['aria-modal']).toBe('true')
+    const accept = findElement(tree, (element) => element.type === 'button' && element.props.children === 'Accept trade')
+    const decline = findElement(tree, (element) => element.type === 'button' && element.props.children === 'Decline trade')
+    expect(accept).toBeDefined()
+    expect(decline).toBeDefined()
+    accept?.props.onClick()
+    decline?.props.onClick()
+      expect(onAcceptTrade).toHaveBeenCalledOnce()
+      expect(onRejectTrade).toHaveBeenCalledOnce()
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+
+  it('offers trade creation during debt and identifies the debtor assets', () => {
+    const markup = renderPanel(pendingTrade('debt'), false)
+    expect(markup).toContain('Propose a trade')
+    expect(markup).toContain('Choose a player')
+    expect(markup).toContain('Cash (available: $1,500)')
+    expect(markup).toContain('Baltic Avenue')
+    expect(markup).not.toContain('Boardwalk</label>')
+  })
+
+  it('renders an accessible, responsive offer form with both asset directions', () => {
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+    expect(markup).toContain('aria-labelledby="trade-create-heading"')
+    expect(markup).toContain('for="trade-recipient"')
+    expect(markup).toContain('for="trade-offer-cash"')
+    expect(markup).toContain('for="trade-request-cash"')
+    expect(markup).toContain('You give')
+    expect(markup).toContain('You receive')
+    expect(markup).toContain('Review and send offer')
   })
 })
