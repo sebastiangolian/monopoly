@@ -872,3 +872,15 @@ body {
   45% { transform: translateY(-5px) scale(1.12); }
   100% { transform: translateY(0) scale(1); }
 }
+
+
+/* Respect the operating system accessibility preference: no motion, transitions or smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
