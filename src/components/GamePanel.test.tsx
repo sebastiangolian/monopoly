@@ -48,6 +48,8 @@ function renderPanel(game: GameState, canPayDebt: boolean) {
       onRollForDoubles={vi.fn()}
       onBuy={vi.fn()}
       onPass={vi.fn()}
+      onAuctionBid={vi.fn()}
+      onAuctionDropOut={vi.fn()}
       onEndTurn={vi.fn()}
       onMortgage={vi.fn()}
       onUnmortgage={vi.fn()}
