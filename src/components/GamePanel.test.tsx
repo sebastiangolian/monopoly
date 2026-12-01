@@ -14,7 +14,7 @@ vi.mock('react', async (importOriginal) => {
 
 function findElement(
   node: React.ReactNode,
-  predicate: (element: React.ReactElement<{ children?: React.ReactNode; onClick?: () => void }>) => boolean,
+  predicate: (element: React.ReactElement<{ children?: React.ReactNode; onClick?: () => void; role?: string }>) => boolean,
 ): React.ReactElement<{ children?: React.ReactNode; onClick?: () => void }> | undefined {
   let found: React.ReactElement<{ children?: React.ReactNode; onClick?: () => void }> | undefined
   React.Children.forEach(node, (child) => {
@@ -103,6 +103,7 @@ describe('GamePanel payment queue', () => {
 
   it('opens the restart confirmation dialog when Restart is clicked', () => {
     const game = createGame(['Ann', 'Bob'])
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
     const state: boolean[] = []
     let stateIndex = 0
     vi.mocked(useState).mockImplementation(((initial: unknown) => {
@@ -156,7 +157,7 @@ describe('GamePanel payment queue', () => {
 
     expect(dialog).toBeDefined()
     expect(renderToStaticMarkup(updatedTree)).toContain('Confirm restart')
-    vi.mocked(useState).mockImplementation(vi.fn(useState.getMockImplementation() ?? (() => [false, vi.fn()])) as typeof useState)
+    vi.mocked(useState).mockImplementation(originalUseState)
   })
 
   it('offers a new game action after displaying final standings', () => {
