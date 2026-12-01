@@ -503,7 +503,7 @@ export function calculateRent(
 function recordEvent<T extends GameEvent>(state: GameState, event: Omit<T, keyof GameEventBase>, actorId: number | null = state.players[state.current]?.id ?? null): GameState {
   const history = state.events ?? []
   const turn = history.filter((entry) => entry.type === 'turnEnded').length + 1
-  const next = { id: (history.at(-1)?.id ?? 0) + 1, turn, actorId, ...event } as T
+  const next = { id: (history[history.length - 1]?.id ?? 0) + 1, turn, actorId, ...event } as unknown as T
   return { ...state, events: [...history, next] }
 }
 
