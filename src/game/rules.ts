@@ -1233,7 +1233,7 @@ function hasTradeAssets(state: GameState, playerId: number, assets: TradeAssets)
   }
 
   const requestedCards: Record<DeckName, number> = { chance: 0, communityChest: 0 }
-  for (const deck of assets.jailFreeCards) {
+  for (const deck of assets.jailFreeCards as readonly DeckName[]) {
     if (deck !== 'chance' && deck !== 'communityChest') return false
     requestedCards[deck]++
   }
