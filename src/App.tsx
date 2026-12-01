@@ -74,6 +74,7 @@ export default function App() {
             onPass={() => update(pass)}
             onEndTurn={() => update(endTurn)}
             onMortgage={(index) => update((g) => mortgageProperty(g, index))}
+            onUnmortgage={(index) => update((g) => unmortgageProperty(g, index))}
           />
         </Board>
       </main>
