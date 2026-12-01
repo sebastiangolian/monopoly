@@ -17,6 +17,7 @@ type SpaceProps = {
   game: GameState
   tokens?: readonly Player[]
   activePlayerId?: number
+  movingPlayerId?: number | null
 }
 
 const CORNER_ICONS = { go: '➡️', jail: '🔒', freeParking: '🅿️', goToJail: '👮' } as const
@@ -165,7 +166,7 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef }: {
   )
 }
 
-export default function Space({ space, index, side, style, game, tokens = [], activePlayerId }: SpaceProps) {
+export default function Space({ space, index, side, style, game, tokens = [], activePlayerId, movingPlayerId }: SpaceProps) {
   const [dialogOpen, setDialogOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLElement>(null)
@@ -233,7 +234,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
           {tokens.map((p) => (
             <span
               key={p.id}
-              className={p.id === activePlayerId ? 'token is-active' : 'token'}
+              className={['token', p.id === activePlayerId && 'is-active', p.id === movingPlayerId && 'token--moving'].filter(Boolean).join(' ')}
               style={{ background: p.color }}
               title={p.inJail ? `${p.name} (in Jail)` : p.name}
               aria-label={`${p.name}'s token${p.inJail ? ', in Jail' : ''}`}
