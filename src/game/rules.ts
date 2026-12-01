@@ -310,59 +310,24 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       return settle(finish(paid, paid.message))
     }
     case 'payEach': {
-      const others = playersAfterActiveInTurnOrder(state.players, state.current)
-      const payments = others.map((other) => ({
+      const payments = playersAfterActiveInTurnOrder(state.players, state.current).map((other) => ({
         debtorId: player.id,
         creditorId: other.id,
         amount: effect.amount,
       }))
-      let next: GameState = { ...state, pendingPayments: payments.slice(1) }
-      if (payments.length > 0) {
-        const [first, ...remaining] = payments
-        next = chargePayment(next, first.debtorId, first.creditorId, first.amount)
-        if (next.debt) next = { ...next, pendingPayments: remaining }
-        else {
-          for (let i = 0; i < remaining.length; i++) {
-            const payment = remaining[i]
-            next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
-            if (next.debt) {
-              next = { ...next, pendingPayments: remaining.slice(i + 1) }
-              break
-            }
-          }
-          if (!next.debt) next = { ...next, pendingPayments: [] }
-        }
-      }
-      const outcome = `${player.name} pays ${effect.amount} to each other player.`
-      const shortfall = next.debt && next.debt.debtorId === player.id
-        ? ` ${player.name} still owes ${next.debt.amount} to ${state.players.find((p) => p.id === next.debt?.creditorId)?.name ?? 'the bank'}.`
+      const next = processPendingPayments({ ...state, pendingPayments: payments })
+      const shortfall = next.debt?.debtorId === player.id
+        ? ` ${player.name} still owes $${next.debt.amount} to ${state.players.find((p) => p.id === next.debt?.creditorId)?.name ?? 'the bank'}.`
         : ''
-      return settle(finish(next, outcome + shortfall))
+      return settle(finish(next, `${player.name} pays $${effect.amount} to each other player.${shortfall}`))
     }
     case 'collectFromEach': {
-      const others = playersAfterActiveInTurnOrder(state.players, state.current)
-      const payments = others.map((other) => ({
+      const payments = playersAfterActiveInTurnOrder(state.players, state.current).map((other) => ({
         debtorId: other.id,
         creditorId: player.id,
         amount: effect.amount,
       }))
-      let next: GameState = { ...state, pendingPayments: payments.slice(1) }
-      if (payments.length > 0) {
-        const [first, ...remaining] = payments
-        next = chargePayment(next, first.debtorId, first.creditorId, first.amount)
-        if (next.debt) next = { ...next, pendingPayments: remaining }
-        else {
-          for (let i = 0; i < remaining.length; i++) {
-            const payment = remaining[i]
-            next = chargePayment(next, payment.debtorId, payment.creditorId, payment.amount)
-            if (next.debt) {
-              next = { ...next, pendingPayments: remaining.slice(i + 1) }
-              break
-            }
-          }
-          if (!next.debt) next = { ...next, pendingPayments: [] }
-        }
-      }
+      const next = processPendingPayments({ ...state, pendingPayments: payments })
       const shortfall = next.debt
         ? ` ${state.players.find((p) => p.id === next.debt?.debtorId)?.name ?? 'A player'} still owes $${next.debt.amount} to ${player.name}.`
         : ''
