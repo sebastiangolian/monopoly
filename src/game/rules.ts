@@ -574,6 +574,24 @@ function processPendingPayments(state: GameState): GameState {
   })
 }
 
+/** Run an active player's deferred action only after every debt is cleared. */
+function resumeDebtContinuation(
+  state: GameState,
+  continuation: GameState['debtContinuation'],
+): GameState {
+  if (!continuation || state.debt || state.phase === 'gameOver') return state
+  const player = state.players[state.current]
+  if (!player || player.bankrupt) return { ...state, debtContinuation: null }
+
+  const released = {
+    ...state,
+    debtContinuation: null,
+    players: updatePlayer(state, player.id, { inJail: false, jailAttempts: 0 }),
+  }
+  const moved = moveActivePlayer(released, continuation.dice, 0)
+  return { ...moved, message: `${player.name} pays the required bail and leaves Jail. ${moved.message}` }
+}
+
 /** Resolve the current obligation, regardless of whose turn it is. */
 export function payDebt(state: GameState): GameState {
   if (!canPayDebt(state) || !state.debt) return state
@@ -595,17 +613,8 @@ export function payDebt(state: GameState): GameState {
       ? `${debtor.name} pays ${creditor.name} ${amount} and clears the debt.`
       : `${debtor.name} pays ${amount} to the bank and clears the debt.`,
   }
-  let next = processPendingPayments(paid)
-  if (next.debt || state.debtContinuation?.type !== 'jailBail') return next
-
-  const dice = state.debtContinuation.dice
-  const released = {
-    ...next,
-    debtContinuation: null,
-    players: updatePlayer(next, debtorId, { inJail: false, jailAttempts: 0 }),
-  }
-  const moved = moveActivePlayer(released, dice, 0)
-  return { ...moved, message: `${debtor.name} pays the required bail and leaves Jail. ${moved.message}` }
+  const next = processPendingPayments(paid)
+  return resumeDebtContinuation(next, state.debtContinuation)
 }
 
 /**
@@ -685,13 +694,15 @@ export function declareBankruptcy(state: GameState): GameState {
     decks,
     debt: null,
     pendingPayments: remainingPayments,
-    debtContinuation: null,
+    // Preserve the active player's deferred action when an off-turn debtor is eliminated.
+    debtContinuation: debtorId === state.current ? null : state.debtContinuation,
     phase: 'debt',
     message: creditor
       ? `${debtor.name} is bankrupt to ${creditor.name}. ${assetSummary}`
       : `${debtor.name} is bankrupt to the bank. ${assetSummary}`,
   }
-  return processPendingPayments(bankruptState)
+  const next = processPendingPayments(bankruptState)
+  return resumeDebtContinuation(next, bankruptState.debtContinuation)
 }
 
 /** Transfers money between players through the shared payment flow. */
