@@ -369,3 +369,23 @@ body {
 .panel__game-over h2 {
   margin-bottom: 0.25rem;
 }
+
+.panel__debt-amount {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.panel__debt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.panel__debt-actions [role='group'] {
+  display: grid;
+  gap: 0.5rem;
+}
+.panel__queue-current {
+  font-size: 0.85em;
+  font-weight: 400;
+}
