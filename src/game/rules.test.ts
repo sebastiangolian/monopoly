@@ -33,6 +33,10 @@ import {
   rollForDoubles,
   transferMoney,
   useJailCard,
+  validateTradeOffer,
+  createTradeOffer,
+  acceptTradeOffer,
+  declineTradeOffer,
 } from './rules'
 import { playersAfterActiveInTurnOrder } from './state'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT } from './rents'
@@ -3005,5 +3009,146 @@ describe('three sequential bank property auctions', () => {
     expect(state.owners).toMatchObject({ [first]: 0, [second]: 0, [third]: 0 })
     expect(state.mortgaged).toEqual([first, third])
     expect(state.players[0].cash).toBe(807)
+  })
+})
+
+
+describe('player trades', () => {
+  const baltic = idx('Baltic Avenue')
+  const mediterranean = idx('Mediterranean Avenue')
+  const reading = idx('Reading Railroad')
+  const chanceCard = { cash: 0, propertyIndices: [], jailFreeCards: ['chance'] as const }
+  const emptySide = { cash: 0, propertyIndices: [], jailFreeCards: [] as const }
+
+  function tradeState(patch: Partial<GameState> = {}): GameState {
+    const base = createGame(['Ann', 'Bob'])
+    return {
+      ...base,
+      owners: { [baltic]: 0, [reading]: 1 },
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, jailFreeCards: ['chance' as const] }
+        : { ...player, jailFreeCards: ['communityChest' as const] }),
+      ...patch,
+    }
+  }
+
+  it('validates and creates a trade with cash, properties and Jail cards moving in both directions', () => {
+    const state = tradeState()
+    const proposerGives = { cash: 100, propertyIndices: [baltic], jailFreeCards: ['chance'] as const }
+    const recipientGives = { cash: 50, propertyIndices: [reading], jailFreeCards: ['communityChest'] as const }
+    const pending = createTradeOffer(state, 1, proposerGives, recipientGives)
+
+    expect(validateTradeOffer(state, pending.tradeOffer!)).toBe(true)
+    expect(pending.tradeOffer).toMatchObject({ proposerId: 0, recipientId: 1, status: 'pending' })
+    expect(pending.owners).toEqual(state.owners)
+    expect(pending.players.map((player) => player.cash)).toEqual([1500, 1500])
+
+    const accepted = acceptTradeOffer(pending, 1)
+    expect(accepted.owners).toEqual({ [baltic]: 1, [reading]: 0 })
+    expect(accepted.players.map((player) => player.cash)).toEqual([1450, 1550])
+    expect(accepted.players[0].jailFreeCards).toEqual(['communityChest'])
+    expect(accepted.players[1].jailFreeCards).toEqual(['chance'])
+    expect(accepted.tradeOffer).toBeNull()
+  })
+
+  it('rejects invalid participants, duplicate or unowned assets, invalid cards and cash over limits', () => {
+    const state = tradeState()
+    const valid = {
+      proposerId: 0, recipientId: 1,
+      proposerGives: { cash: 1, propertyIndices: [], jailFreeCards: [] },
+      recipientGives: emptySide, status: 'pending' as const,
+    }
+    expect(validateTradeOffer(state, { ...valid, recipientId: 0 })).toBe(false)
+    expect(validateTradeOffer(state, { ...valid, proposerGives: { ...emptySide, cash: 1501 } })).toBe(false)
+    expect(validateTradeOffer(state, { ...valid, proposerGives: { ...emptySide, cash: -1 } })).toBe(false)
+    expect(validateTradeOffer(state, { ...valid, proposerGives: { ...emptySide, propertyIndices: [baltic, baltic] } })).toBe(false)
+    expect(validateTradeOffer(state, { ...valid, proposerGives: { ...emptySide, propertyIndices: [reading] } })).toBe(false)
+    expect(validateTradeOffer(state, { ...valid, proposerGives: { ...emptySide, jailFreeCards: ['communityChest'] } })).toBe(false)
+    expect(validateTradeOffer(state, { ...valid, proposerGives: { ...emptySide, jailFreeCards: ['chance', 'chance'] } })).toBe(false)
+    expect(createTradeOffer(state, 1, { ...emptySide, cash: 1501 }, emptySide)).toBe(state)
+  })
+
+  it('rejects a property trade while any street in its colour group has a building', () => {
+    const state = tradeState({ buildings: { [mediterranean]: 1 } })
+    const offer = createTradeOffer(state, 1, { ...emptySide, propertyIndices: [baltic] }, emptySide)
+    expect(offer).toBe(state)
+  })
+
+  it('transfers mortgages unchanged and charges each recipient rounded interest through debt', () => {
+    const state = tradeState({
+      owners: { [baltic]: 0, [reading]: 0 },
+      mortgaged: [baltic, reading],
+      players: createGame(['Ann', 'Bob']).players.map((player) =>
+        player.id === 0 ? { ...player, cash: 2 } : { ...player, cash: 100 }),
+    })
+    const pending = createTradeOffer(
+      state, 1,
+      { ...emptySide, propertyIndices: [baltic] },
+      { ...emptySide, propertyIndices: [reading] },
+    )
+    expect(pending.tradeOffer).not.toBeNull()
+    const accepted = acceptTradeOffer(pending, 1)
+    expect(accepted.owners).toEqual({ [baltic]: 1, [reading]: 0 })
+    expect(accepted.mortgaged).toEqual([baltic, reading])
+    expect(accepted.players[0].cash).toBe(0)
+    expect(accepted.players[1].cash).toBe(90)
+    expect(accepted.debt).toEqual({ debtorId: 0, creditorId: null, amount: 3 })
+    expect(accepted.phase).toBe('debt')
+  })
+
+  it('charges mortgage interest separately for multiple properties received by one player', () => {
+    const states = idx('States Avenue')
+    const virginia = idx('Virginia Avenue')
+    const base = createGame(['Ann', 'Bob'])
+    const state = {
+      ...base,
+      owners: { [states]: 1, [virginia]: 1 },
+      mortgaged: [states, virginia],
+    }
+    const pending = createTradeOffer(state, 1, emptySide, {
+      ...emptySide, propertyIndices: [states, virginia],
+    })
+    const accepted = acceptTradeOffer(pending, 1)
+    expect(accepted.pendingPayments).toContainEqual({ debtorId: 0, creditorId: null, amount: 22 })
+  })
+
+  it('allows the off-turn debtor to propose a trade and preserves the interrupted turn until debt is paid', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: 2, amount: 100 },
+      debtResumePhase: 'roll',
+      owners: { [baltic]: 1 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+    }
+    const pending = createTradeOffer(state, 2, { ...emptySide, propertyIndices: [baltic] }, emptySide)
+    expect(pending.tradeOffer?.proposerId).toBe(1)
+    const accepted = acceptTradeOffer(pending, 2)
+    expect(accepted.owners[baltic]).toBe(2)
+    expect(accepted.debt).toEqual(state.debt)
+    expect(accepted.current).toBe(0)
+    expect(accepted.phase).toBe('debt')
+    expect(accepted.debtResumePhase).toBe('roll')
+  })
+
+  it('declines an offer without transferring assets or disturbing debt/turn state', () => {
+    const state = tradeState({ phase: 'debt', debt: { debtorId: 0, creditorId: 1, amount: 20 } })
+    const pending = createTradeOffer(state, 1, { ...emptySide, propertyIndices: [baltic] }, emptySide)
+    const declined = declineTradeOffer(pending, 1)
+    expect(declined.tradeOffer).toBeNull()
+    expect(declined.owners).toEqual(state.owners)
+    expect(declined.players.map((player) => player.cash)).toEqual(state.players.map((player) => player.cash))
+    expect(declined.phase).toBe('debt')
+    expect(declined.debt).toEqual(state.debt)
+  })
+
+  it('revalidates assets and recipient identity when accepting a pending offer', () => {
+    const state = tradeState()
+    const pending = createTradeOffer(state, 1, { ...emptySide, propertyIndices: [baltic] }, emptySide)
+    expect(acceptTradeOffer(pending, 0)).toBe(pending)
+    const changed = { ...pending, owners: { ...pending.owners, [baltic]: 1 } }
+    expect(acceptTradeOffer(changed, 1)).toBe(changed)
   })
 })
