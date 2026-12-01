@@ -1,4 +1,4 @@
-import { SPACES } from '../board/spaces'
+import { SPACES, mortgageValue } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import { BASE_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
@@ -60,6 +60,7 @@ export function createGame(
     current: 0,
     phase: 'roll',
     owners: {},
+    mortgaged: [],
     debt: null,
     debtResumePhase: null,
     pendingPayments: [],
@@ -118,6 +119,22 @@ export function ownedBy(owners: GameState['owners'], playerId: number): number[]
     .map(Number)
     .filter((i) => owners[i] === playerId)
     .sort((a, b) => a - b)
+}
+
+/** Mortgage an owned purchasable space and credit its owner with half its price. */
+export function mortgageProperty(state: GameState, index: number): GameState {
+  if (state.phase === 'gameOver' || !Number.isInteger(index) || index < 0 || index >= SPACES.length) return state
+  const space = SPACES[index]
+  const ownerId = state.owners[index]
+  if (!isPurchasable(space) || ownerId === undefined || state.mortgaged.includes(index)) return state
+  const owner = state.players.find((player) => player.id === ownerId)
+  if (!owner || owner.bankrupt) return state
+  return {
+    ...state,
+    players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValue(space) }),
+    mortgaged: [...state.mortgaged, index],
+    message: `${owner.name} mortgaged ${space.name} and received ${mortgageValue(space)}.`,
+  }
 }
 
 /** Rent for landing on `index`, owned by `ownerId`. Pure; `diceTotal` is used for utilities. */
