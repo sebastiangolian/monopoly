@@ -15,6 +15,7 @@ import {
   endTurn,
   pass,
   mortgageProperty,
+  unmortgageProperty,
   payDebt,
   payBail,
   rollAndMove,
