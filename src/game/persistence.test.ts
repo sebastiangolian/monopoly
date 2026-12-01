@@ -54,6 +54,70 @@ describe('game persistence', () => {
     expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
   })
 
+
+  it.each([
+    {
+      label: 'duplicate Jail Free cards in the offer',
+      patch: (game: GameState) => ({
+        ...game,
+        trade: { ...game.trade!, offer: { ...game.trade!.offer, jailFreeCards: ['chance', 'chance'] } },
+      }),
+    },
+    {
+      label: 'duplicate Jail Free cards in the request',
+      patch: (game: GameState) => ({
+        ...game,
+        trade: { ...game.trade!, request: { ...game.trade!.request, jailFreeCards: ['communityChest', 'communityChest'] } },
+      }),
+    },
+    {
+      label: 'a Jail Free card not held by the proposer',
+      patch: (game: GameState) => ({
+        ...game,
+        trade: { ...game.trade!, offer: { ...game.trade!.offer, jailFreeCards: ['chance'] } },
+      }),
+    },
+  ])('rejects invalid trade assets: $label', ({ patch }) => {
+    const base = createGame(['Ann', 'Bob'])
+    const validTrade: GameState = {
+      ...base,
+      phase: 'trade',
+      current: 1,
+      trade: {
+        proposerId: 0,
+        recipientId: 1,
+        offer: { cash: 0, properties: [], jailFreeCards: [] },
+        request: { cash: 0, properties: [], jailFreeCards: [] },
+        resumePhase: 'roll',
+      },
+    }
+    const invalidGame = patch(validTrade)
+    const storage = memoryStorage()
+    expect(saveGame(invalidGame, storage)).toBe(false)
+    expect(storage.setItem).not.toHaveBeenCalled()
+    expect(readGameSave(memoryStorage(JSON.stringify({
+      version: GAME_SAVE_VERSION,
+      game: invalidGame,
+    })))).toEqual({ status: 'invalid' })
+  })
+
+  it('rejects a trade offering the same property on both sides', () => {
+    const game: GameState = {
+      ...createGame(['Ann', 'Bob']),
+      phase: 'trade',
+      current: 1,
+      owners: { 1: 0 },
+      trade: {
+        proposerId: 0,
+        recipientId: 1,
+        offer: { cash: 0, properties: [1], jailFreeCards: [] },
+        request: { cash: 0, properties: [1], jailFreeCards: [] },
+        resumePhase: 'roll',
+      },
+    }
+    expect(saveGame(game, memoryStorage())).toBe(false)
+  })
+
   it.each([
     {
       phase: 'debt' as const,
