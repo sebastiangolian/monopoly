@@ -1141,3 +1141,130 @@ body {
   min-width: 0;
   min-height: 0;
 }
+
+
+/* Stage 20: consistent touch targets, spacing and visible keyboard focus. */
+button:not(.space__details-trigger),
+select,
+textarea,
+input:not([type='checkbox']):not([type='radio']) {
+  min-height: 2.75rem;
+  max-width: 100%;
+}
+
+button:not(.space__details-trigger) {
+  min-width: 2.75rem;
+  padding-inline: 0.75rem;
+  touch-action: manipulation;
+  overflow-wrap: anywhere;
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: 1.5rem;
+  height: 1.5rem;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  flex: 0 0 auto;
+  accent-color: #0b6e4f;
+}
+
+label:has(> input[type='checkbox']),
+label:has(> input[type='radio']),
+.panel__trade-check {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-block: 0.35rem;
+  cursor: pointer;
+}
+
+.panel__actions,
+.panel__debt-actions,
+.panel__trade-actions {
+  gap: 0.65rem;
+}
+
+.panel__actions button,
+.panel__debt-actions button,
+.panel__trade-actions button {
+  min-height: 2.75rem;
+}
+
+.panel :focus-visible,
+.setup :focus-visible,
+.space-dialog :focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 3px;
+}
+
+.space__details-trigger:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: -3px;
+}
+
+.space {
+  font-size: clamp(7.5px, 1.8cqw, 11px);
+}
+
+.space--corner {
+  font-size: clamp(8.5px, 1.9cqw, 13px);
+}
+
+@media (max-width: 520px) {
+  .panel__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel__actions button {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 0.4rem;
+  }
+
+  .panel__debt-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel__debt-actions button {
+    width: 100%;
+  }
+
+  .panel__trade-check {
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+  }
+
+  .space-dialog__facts > div {
+    padding-block: 0.4rem;
+  }
+
+  .space-dialog__close {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  button:not(.space__details-trigger),
+  select,
+  summary {
+    min-height: 2.75rem;
+  }
+
+  .panel__trade-check,
+  label:has(> input[type='checkbox']),
+  label:has(> input[type='radio']) {
+    min-height: 2.75rem;
+  }
+}
