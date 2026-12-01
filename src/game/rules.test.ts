@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { INCOME_TAX_AMOUNT, LUXURY_TAX_AMOUNT, SPACES, mortgageValue } from '../board/spaces'
+import { INCOME_TAX_AMOUNT, LUXURY_TAX_AMOUNT, SPACES, mortgageValue, unmortgageCost } from '../board/spaces'
 import { CARDS } from './cards'
 import {
   JAIL_BAIL,
@@ -37,6 +37,20 @@ describe('mortgage values', () => {
     expect(purchasable.some((space) => space.type === 'property')).toBe(true)
     expect(purchasable.some((space) => space.type === 'railroad')).toBe(true)
     expect(purchasable.some((space) => space.type === 'utility')).toBe(true)
+  })
+
+  it('calculates the unmortgage cost as mortgage principal plus 10% interest', () => {
+    const purchasable = SPACES.filter((space) => 'price' in space)
+    expect(purchasable.map((space) => unmortgageCost(space))).toEqual(
+      purchasable.map((space) => Math.ceil(mortgageValue(space) * 1.1)),
+    )
+    expect(unmortgageCost(SPACES.find((space) => space.name === 'Mediterranean Avenue') as Extract<typeof SPACES[number], { price: number }>)).toBe(33)
+  })
+
+  it('rounds fractional interest up to the next whole currency unit', () => {
+    const parkPlace = SPACES.find((space) => space.name === 'Park Place')
+    expect(parkPlace && 'price' in parkPlace ? mortgageValue(parkPlace) : 0).toBe(175)
+    expect(parkPlace && 'price' in parkPlace ? unmortgageCost(parkPlace) : 0).toBe(193)
   })
 })
 
