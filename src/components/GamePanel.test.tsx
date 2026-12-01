@@ -909,6 +909,7 @@ describe('Manage properties unmortgage actions', () => {
         creditorName: 'Ann',
         cash: 0,
         properties: ['Baltic Avenue'],
+        buildingProceeds: 0,
         jailFreeCards: [],
       },
     }
