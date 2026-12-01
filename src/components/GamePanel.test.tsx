@@ -92,6 +92,58 @@ describe('Manage properties panel', () => {
   })
 })
 
+describe('Manage properties mortgage actions', () => {
+  it('calls the mortgage action with the selected owned space', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const index = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const game: GameState = { ...base, owners: { [index]: 0 } }
+    const onMortgage = vi.fn()
+    const tree = GamePanel({
+      game,
+      spaceName: 'GO',
+      canBuy: false,
+      canPayBail: false,
+      canPayDebt: false,
+      canUseJailCard: false,
+      onRoll: vi.fn(),
+      onPayBail: vi.fn(),
+      onPayDebt: vi.fn(),
+      onDeclareBankruptcy: vi.fn(),
+      onUseJailCard: vi.fn(),
+      onRollForDoubles: vi.fn(),
+      onBuy: vi.fn(),
+      onPass: vi.fn(),
+      onEndTurn: vi.fn(),
+      onMortgage,
+      onNewGame: vi.fn(),
+      onRestart: vi.fn(),
+    })
+    const mortgageButton = findElement(
+      tree,
+      (element) => element.type === 'button' && element.props.children === 'Mortgage',
+    )
+    expect(mortgageButton).toBeDefined()
+    mortgageButton?.props.onClick?.()
+    expect(onMortgage).toHaveBeenCalledOnce()
+    expect(onMortgage).toHaveBeenCalledWith(index)
+  })
+
+  it('does not show property management during phases where mortgaging is forbidden', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const index = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const game: GameState = { ...base, phase: 'decision', owners: { [index]: 0 } }
+    const markup = renderPanel(game, false)
+    expect(markup).not.toContain('Manage properties')
+    expect(markup).not.toContain('Mortgage</button>')
+  })
+
+  it('shows an empty state when the active player owns no purchasable spaces', () => {
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+    expect(markup).toContain('Manage properties — Ann')
+    expect(markup).toContain('No purchasable properties owned.')
+  })
+})
+
 describe('GamePanel payment queue', () => {
   it('identifies the off-turn debtor, creditor, interrupted turn and ordered obligations', () => {
     const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
