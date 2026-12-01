@@ -286,24 +286,24 @@ export function sellBuilding(state: GameState, index: number): GameState {
 
   if (development === 'hotel') {
     if (availableHouseSupply(state) < 4) return state
-    return {
+    return recordEvent({
       ...state,
       players: updatePlayer(state, owner.id, { cash: owner.cash + proceeds }),
       buildings: { ...state.buildings, [index]: 4 },
       message: `${owner.name} sold the hotel on ${space.name} for ${proceeds} and received four houses from the bank.`,
-    }
+    }, { type: 'buildingChanged', action: 'soldBuilding', propertyIndex: index, previousLevel: 'hotel', nextLevel: 4, amount: proceeds }, owner.id)
   }
 
   const buildings = { ...state.buildings }
   if (development === 1) delete buildings[index]
   else buildings[index] = (development - 1) as 1 | 2 | 3
 
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, owner.id, { cash: owner.cash + proceeds }),
     buildings,
     message: `${owner.name} sold a house on ${space.name} for ${proceeds}.`,
-  }
+  }, { type: 'buildingChanged', action: 'soldBuilding', propertyIndex: index, previousLevel: development, nextLevel: development === 1 ? null : development - 1, amount: proceeds }, owner.id)
 }
 
 export function buildHouse(state: GameState, index: number): GameState {
