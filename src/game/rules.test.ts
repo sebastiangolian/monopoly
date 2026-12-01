@@ -2385,3 +2385,39 @@ describe('game-over action lock', () => {
     expect(canPayDebt(finished)).toBe(false)
   })
 })
+
+
+describe('Debt recovery through building sales and mortgages', () => {
+  it('lets the debtor sell the last house, mortgage the cleared group and settle the creditor', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const oriental = SPACES.findIndex((space) => space.name === 'Oriental Avenue')
+    const debtorState = {
+      ...base,
+      phase: 'debt' as const,
+      debt: { debtorId: 0, creditorId: 1, amount: 55 },
+      owners: { [baltic]: 0, [oriental]: 0 },
+      buildings: { [baltic]: 1 },
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, cash: 0 }
+        : player),
+    }
+
+    const sold = sellBuilding(debtorState, baltic)
+    expect(sold).not.toBe(debtorState)
+    expect(sold.players[0].cash).toBe(25)
+    expect(sold.buildings).toEqual({})
+
+    const mortgaged = mortgageProperty(sold, baltic)
+    expect(mortgaged).not.toBe(sold)
+    expect(mortgaged.players[0].cash).toBe(55)
+    expect(mortgaged.mortgaged).toContain(baltic)
+    expect(canPayDebt(mortgaged)).toBe(true)
+
+    const settled = payDebt(mortgaged)
+    expect(settled.debt).toBeNull()
+    expect(settled.players[0].cash).toBe(0)
+    expect(settled.players[1].cash).toBe(base.players[1].cash + 55)
+    expect(settled.phase).toBe('endTurn')
+  })
+})
