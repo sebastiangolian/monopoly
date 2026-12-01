@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
-import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, calculateFinalStandings, jailAttemptsLeft, ownedBy } from '../game/rules'
+import { HOUSE_COST_BY_GROUP } from '../game/rents'
+import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, availableHouseSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy } from '../game/rules'
 import type { Debt, GameState } from '../game/state'
 
 type GamePanelProps = {
@@ -21,6 +22,7 @@ type GamePanelProps = {
   onEndTurn: () => void
   onMortgage: (index: number) => void
   onUnmortgage: (index: number) => void
+  onBuildHouse: (index: number) => void
   onNewGame: () => void
   onRestart: () => void
 }
@@ -43,6 +45,7 @@ export default function GamePanel({
   onEndTurn,
   onMortgage,
   onUnmortgage,
+  onBuildHouse,
   onNewGame,
   onRestart,
 }: GamePanelProps) {
@@ -70,7 +73,7 @@ export default function GamePanel({
   const propertyManager = game.phase === 'debt'
     ? game.players.find((player) => player.id === game.debt?.debtorId)
     : game.players[game.current]
-  const manageableProperties = propertyManager && ['roll', 'endTurn', 'debt'].includes(game.phase)
+  const manageableProperties = propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase)
     ? ownedBy(game.owners, propertyManager.id).filter((index) => {
         const space = SPACES[index]
         return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
@@ -245,9 +248,10 @@ export default function GamePanel({
         )}
         {game.phase === 'endTurn' && <button onClick={onEndTurn}>End turn</button>}
       </div>
-      {propertyManager && ['roll', 'endTurn', 'debt'].includes(game.phase) && (
+      {propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
         <section className="panel__properties" aria-labelledby="manage-properties-heading">
           <h2 id="manage-properties-heading">Manage properties — {propertyManager.name}</h2>
+          <p>Bank house supply: {availableHouseSupply(game)} of 32 available</p>
           {manageableProperties.length === 0 ? (
             <p>No purchasable properties owned.</p>
           ) : (
@@ -256,6 +260,40 @@ export default function GamePanel({
                 const space = SPACES[index]
                 if (space.type !== 'property' && space.type !== 'railroad' && space.type !== 'utility') return null
                 const mortgaged = game.mortgaged.includes(index)
+                const isOwnTurnBuildPhase = ['jail', 'roll', 'decision', 'endTurn'].includes(game.phase) &&
+                  propertyManager.id === game.players[game.current]?.id
+                const development = game.buildings[index] ?? 0
+                const groupProperties = space.type === 'property'
+                  ? SPACES.map((candidate, candidateIndex) => ({ candidate, candidateIndex }))
+                      .filter(({ candidate }) => candidate.type === 'property' && candidate.group === space.group)
+                  : []
+                const groupLevels = groupProperties.map(({ candidateIndex }) => game.buildings[candidateIndex] ?? 0)
+                const nextGroupLevels = groupLevels.map((level, groupIndex) =>
+                  groupProperties[groupIndex].candidateIndex === index ? Number(development) + 1 : level,
+                )
+                const houseCost = space.type === 'property' ? HOUSE_COST_BY_GROUP[space.group] : 0
+                const groupIsBuildable = groupProperties.length > 0 && groupProperties.every(({ candidateIndex }) =>
+                  game.owners[candidateIndex] === propertyManager.id && !game.mortgaged.includes(candidateIndex),
+                )
+                const canBuildHouse = space.type === 'property' && isOwnTurnBuildPhase &&
+                  !propertyManager.bankrupt && groupIsBuildable &&
+                  typeof development === 'number' && development < 4 &&
+                  groupLevels.every((level) => typeof level === 'number' && Number.isInteger(level) && level >= 0 && level <= 4) &&
+                  Math.max(...nextGroupLevels) - Math.min(...nextGroupLevels) <= 1 &&
+                  propertyManager.cash >= houseCost && availableHouseSupply(game) > 0
+                const buildDisabledReason = !isOwnTurnBuildPhase
+                  ? 'Houses can only be built during your own turn'
+                  : !groupIsBuildable
+                    ? 'You must own every property in the colour group and none may be mortgaged'
+                    : development >= 4
+                      ? 'This property already has four houses'
+                      : availableHouseSupply(game) < 1
+                        ? 'The bank has no houses available'
+                        : propertyManager.cash < houseCost
+                          ? 'Not enough cash to build a house'
+                          : Math.max(...nextGroupLevels) - Math.min(...nextGroupLevels) > 1
+                            ? 'Build evenly across the colour group'
+                            : undefined
                 const debtActionAllowed = game.phase !== 'debt' || Boolean(
                   game.debt &&
                   Number.isFinite(game.debt.amount) &&
@@ -277,6 +315,16 @@ export default function GamePanel({
                       <span>Status: {mortgaged ? 'Mortgaged' : 'Not mortgaged'}</span>
                       {mortgaged && <span>Unmortgage cost: ${releaseCost}</span>}
                     </div>
+                    {space.type === 'property' && (
+                      <>
+                        <span>Development: {development === 'hotel' ? 'Hotel' : String(development) + ' of 4 houses'}</span>
+                        <span>House cost: ${houseCost}</span>
+                        <button type="button" onClick={() => onBuildHouse(index)} disabled={!canBuildHouse}
+                          title={canBuildHouse ? undefined : buildDisabledReason}>
+                          Build house — ${houseCost}
+                        </button>
+                      </>
+                    )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
                         title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
