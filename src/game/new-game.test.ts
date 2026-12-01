@@ -16,6 +16,8 @@ describe('new game state', () => {
     }
 
     expect(finished.phase).toBe('gameOver')
+    expect(finished.owners).toEqual({ 3: 0, 5: 1 })
+    expect(finished.bankruptcyOrder).toEqual([2, 1])
     const next = createGame(['Alice', 'Bob', 'Cara'])
 
     expect(next.players.map(({ id, name, cash, position, bankrupt, inJail, jailAttempts, jailFreeCards }) => ({
