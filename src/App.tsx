@@ -64,6 +64,7 @@ export default function App() {
           <GamePanel
             game={game}
             spaceName={space.name}
+            isBankAuction={game.bankAuctionQueue !== null}
             onNewGame={() => setGame(null)}
             onRestart={() => {
               setSetup({ names: [], count: 2 })
