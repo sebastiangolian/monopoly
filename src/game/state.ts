@@ -53,8 +53,37 @@ export type Debt = {
   amount: number
 }
 
-/** `debt` blocks play until the outstanding obligation is resolved. */
-export type Phase = 'debt' | 'jail' | 'roll' | 'decision' | 'endTurn' | 'gameOver'
+/** A participant may continue bidding or permanently drop out of the current auction. */
+export type AuctionParticipantStatus = 'active' | 'dropped'
+
+/** Stable player identity and bidding status for one auction participant. */
+export type AuctionParticipant = {
+  playerId: number
+  status: AuctionParticipantStatus
+}
+
+/**
+ * Serializable auction snapshot. turnOrder is fixed when the auction starts and
+ * contains eligible player ids in clockwise order, including the active player.
+ * participants retain that same order while their status records drop-outs.
+ */
+export type AuctionState = {
+  /** Board index of the unowned purchasable space being auctioned. */
+  propertyIndex: number
+  /** All eligible players, in the same order as turnOrder. */
+  participants: readonly AuctionParticipant[]
+  /** Fixed clockwise order of all participants for deterministic bidding. */
+  turnOrder: readonly number[]
+  /** Player expected to act next; null only when no further response is pending. */
+  currentBidderId: number | null
+  /** Current highest offer; zero means nobody has bid yet. */
+  currentBid: number
+  /** Player who made the current highest offer, or null before the first bid. */
+  highestBidderId: number | null
+}
+
+/** `debt` and `auction` block normal play until their respective flows resolve. */
+export type Phase = 'debt' | 'auction' | 'jail' | 'roll' | 'decision' | 'endTurn' | 'gameOver'
 
 export type BankruptcySummary = {
   debtorName: string
@@ -103,6 +132,8 @@ export type GameState = {
   bankruptcySummary: BankruptcySummary | null
   /** Stable player id of the winner; null until the game ends. */
   winnerId: number | null
+  /** Current auction snapshot; null outside the auction phase. */
+  auction: AuctionState | null
   players: readonly Player[]
   /** Array index of the player whose turn was interrupted by a payment queue. */
   current: number
@@ -116,7 +147,7 @@ export type GameState = {
   /** The head of the payment queue: the single obligation currently blocking play. */
   debt: Debt | null
   /** Phase to resume after the current debt and every queued payment are resolved. */
-  debtResumePhase: Exclude<Phase, 'debt'> | null
+  debtResumePhase: Exclude<Phase, 'debt' | 'auction'> | null
   /**
    * Ordered tail of a multi-player payment queue. The current obligation is
    * represented by `debt`; entries here are processed in array order. Each
