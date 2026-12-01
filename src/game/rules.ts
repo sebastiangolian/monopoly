@@ -1183,7 +1183,9 @@ export function validateTrade(
   offer: TradeAssets,
   request: TradeAssets,
 ): boolean {
-  const proposer = state.players[state.current]
+  const proposer = Number.isInteger(state.current) && state.current >= 0 && state.current < state.players.length
+    ? state.players[state.current]
+    : undefined
   const recipient = state.players.find((player) => player.id === recipientId)
   const hasAssets = (assets: TradeAssets) => Boolean(
     assets && (assets.cash > 0 || assets.properties?.length > 0 || assets.jailFreeCards?.length > 0),
@@ -1191,12 +1193,15 @@ export function validateTrade(
   return Boolean(
     ['jail', 'roll', 'decision', 'endTurn'].includes(state.phase) &&
     state.trade === null &&
+    !state.debt &&
+    !state.auction &&
     proposer &&
     !proposer.bankrupt &&
     proposer.id === proposerId &&
     recipient &&
     !recipient.bankrupt &&
     recipient.id !== proposerId &&
+    state.players.some((player) => player.id === proposerId) &&
     (hasAssets(offer) || hasAssets(request)) &&
     hasTradeAssets(state, proposerId, offer) &&
     hasTradeAssets(state, recipientId, request) &&
