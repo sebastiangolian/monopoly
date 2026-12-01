@@ -106,7 +106,7 @@ describe('drawing from card spaces', () => {
     ['chance', 0, [3, 4]],
     ['communityChest', 30, [1, 2]],
   ] as const)('reshuffles the %s discard pile when its draw pile is empty', (deck, position, roll) => {
-    const discarded = [4, 6]
+    const discarded = [3, 6]
     const emptied = {
       ...setup(deck, [], position),
       decks: {
