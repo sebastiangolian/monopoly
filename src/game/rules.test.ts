@@ -291,6 +291,34 @@ describe('bankruptcy to the bank', () => {
     expect(bankrupt.bankruptcySummary).toMatchObject({ debtorName: 'Ann', creditorName: 'Bob' })
   })
 
+  it('keeps winnerId unset until bankruptcy leaves exactly one survivor', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const first = declareBankruptcy({
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: 0, amount: 10 },
+    })
+
+    expect(first.players.filter((player) => !player.bankrupt)).toHaveLength(2)
+    expect(first.phase).toBe('debt')
+    expect(first.winnerId).toBeNull()
+
+    const final = declareBankruptcy({
+      ...first,
+      phase: 'debt',
+      debt: { debtorId: 2, creditorId: 0, amount: 10 },
+    })
+
+    expect(final.players.filter((player) => !player.bankrupt)).toHaveLength(1)
+    expect(final.phase).toBe('gameOver')
+    expect(final.winnerId).toBe(0)
+    expect(final.current).toBe(final.players.findIndex((player) => player.id === 0))
+    expect(final.debt).toBeNull()
+    expect(final.pendingPayments).toEqual([])
+    expect(final.debtResumePhase).toBeNull()
+    expect(final.debtContinuation).toBeNull()
+  })
+
   it('eliminates the debtor from turn order and resumes with the creditor next', () => {
     const base = createGame(['Ann', 'Bob', 'Cara'])
     const indebted = {
@@ -963,6 +991,7 @@ describe('off-turn debt resolution', () => {
     const finished = declareBankruptcy(state)
 
     expect(finished.phase).toBe('debt')
+    expect(finished.winnerId).toBeNull()
     expect(finished.debt).toEqual({ debtorId: 2, creditorId: 0, amount: 10 })
     const lastBankruptcy = declareBankruptcy(finished)
     expect(lastBankruptcy.phase).toBe('gameOver')
