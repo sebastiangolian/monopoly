@@ -3,6 +3,19 @@ import { describe, expect, it, vi } from 'vitest'
 import Setup from './Setup'
 
 describe('Setup defaults', () => {
+  it('keeps only the selected previous players when the new game starts', () => {
+    const onStart = vi.fn()
+    const markup = renderToStaticMarkup(
+      <Setup initialNames={['Alice', 'Bob', 'Cara', 'Dan']} initialCount={2} onStart={onStart} />,
+    )
+
+    expect(markup).toContain('<option value="2" selected="">2</option>')
+    expect(markup).toContain('value="Alice"')
+    expect(markup).toContain('value="Bob"')
+    expect(markup).not.toContain('value="Cara"')
+    expect(markup).not.toContain('value="Dan"')
+  })
+
   it('prefills the previous player count and names', () => {
     const markup = renderToStaticMarkup(
       <Setup initialNames={['Alice', 'Bob', 'Cara']} initialCount={3} onStart={vi.fn()} />,
