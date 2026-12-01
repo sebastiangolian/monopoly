@@ -24,6 +24,10 @@ describe('board token movement path', () => {
     expect(getMovementPath(movement(38, 4, 2))).toEqual([39, 0, 1, 2])
   })
 
+  it('returns no intermediate animation steps when reduced motion is requested', () => {
+    expect(getMovementPath(movement(4, 3, 7), true)).toEqual([])
+  })
+
   it('handles card movement across GO', () => {
     expect(getMovementPath({ ...movement(36, 4, 0), viaCard: true, passedGo: true, salary: 200 })).toEqual([37, 38, 39, 0])
   })
