@@ -300,7 +300,7 @@ describe('bankruptcy to the bank', () => {
     })
 
     expect(first.players.filter((player) => !player.bankrupt)).toHaveLength(2)
-    expect(first.phase).toBe('debt')
+    expect(first.phase).toBe('endTurn')
     expect(first.winnerId).toBeNull()
 
     const final = declareBankruptcy({
