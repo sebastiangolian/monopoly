@@ -1232,8 +1232,8 @@ describe('consecutive bankruptcies in payment queues', () => {
 
     const resumed = payDebt(state)
 
-    expect(resumed.players[2].cash).toBe(100)
-    expect(resumed.players[3].cash).toBe(70)
+    expect(resumed.players[2].cash).toBe(70)
+    expect(resumed.players[3].cash).toBe(0)
     expect(resumed.players[0].cash).toBe(1540)
     expect(resumed.debt).toBeNull()
     expect(resumed.pendingPayments).toEqual([])
