@@ -86,6 +86,13 @@ function PropertyDialog({ space, index, game, onClose }: {
   const diceTotal = game.dice ? game.dice[0] + game.dice[1] : null
   const currentRent = calculateRent(index, game.owners, diceTotal ?? 0, game.mortgaged, game.buildings)
   const mortgage = mortgageValue(space)
+  const currentRentLabel = ownerId === undefined
+    ? '$0 (brak właściciela)'
+    : mortgaged
+      ? '$0 (hipoteka)'
+      : space.type === 'utility' && diceTotal === null
+        ? 'Zależny od rzutu kośćmi'
+        : `${currentRent}`
 
   return (
     <div className="space-dialog__backdrop" onClick={onClose}>
@@ -100,14 +107,20 @@ function PropertyDialog({ space, index, game, onClose }: {
         <h2 id={`space-dialog-title-${index}`}>{space.name}</h2>
         <dl className="space-dialog__facts">
           <div><dt>Cena zakupu</dt><dd>${space.price}</dd></div>
-          <div><dt>Właściciel</dt><dd>{owner ? owner.name : 'Brak'}</dd></div>
+          <div><dt>Właściciel</dt><dd>{owner ? owner.name : 'Brak (pole dostępne)'}</dd></div>
           <div><dt>Wartość hipoteki</dt><dd>${mortgage}</dd></div>
           <div><dt>Status</dt><dd>{mortgaged ? 'Zastawiona (hipoteka)' : 'Bez hipoteki'}</dd></div>
-          <div><dt>Aktualny czynsz</dt><dd>{space.type === 'utility' && diceTotal === null ? 'Zależny od rzutu kośćmi' : `$${currentRent}`}</dd></div>
+          <div><dt>Aktualny czynsz</dt><dd>{currentRentLabel}</dd></div>
           {space.type === 'property' && <div><dt>Koszt budowy domu</dt><dd>${HOUSE_COST_BY_GROUP[space.group]}</dd></div>}
         </dl>
         <h3>Tabela czynszów</h3>
         <RentTable space={space} />
+        {space.type === 'utility' && owner && !mortgaged && diceTotal === null && (
+          <p className="space-dialog__hint">Czynsz jest obliczany po rzucie kośćmi; mnożnik zależy od liczby przedsiębiorstw należących do właściciela.</p>
+        )}
+        {space.type === 'railroad' && owner && !mortgaged && (
+          <p className="space-dialog__hint">Czynsz zależy od liczby dworców należących do właściciela.</p>
+        )}
         {space.type === 'property' && !game.buildings[index] && owner && (
           <p className="space-dialog__hint">Właściciel kompletnej grupy kolorystycznej pobiera podwójny czynsz za ulicę bez zabudowy.</p>
         )}
