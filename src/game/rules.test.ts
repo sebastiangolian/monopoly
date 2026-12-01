@@ -194,7 +194,7 @@ describe('building houses', () => {
     const otherStreets = SPACES.map((space, index) => ({ space, index }))
       .filter(({ space }) => space.type === 'property' && space.name !== 'Baltic Avenue' && space.name !== 'Mediterranean Avenue')
       .slice(0, 8)
-    const fullBankBuildings = Object.fromEntries(otherStreets.map(({ index }) => [index, 4]))
+    const fullBankBuildings = Object.fromEntries(otherStreets.map(({ index }) => [index, 4])) as GameState['buildings']
     const owners = { [target]: 0, [neighbour]: 0 }
     const exhausted = setup(owners, { phase: 'roll', buildings: fullBankBuildings })
     expect(MAX_HOUSES).toBe(32)
