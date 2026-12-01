@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { SPACES } from '../board/spaces'
-import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, jailAttemptsLeft, ownedBy } from '../game/rules'
+import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, calculateFinalStandings, jailAttemptsLeft, ownedBy } from '../game/rules'
 import type { Debt, GameState } from '../game/state'
 
 type GamePanelProps = {
@@ -47,6 +47,7 @@ export default function GamePanel({
   const paymentQueue: Debt[] = game.debt
     ? [game.debt, ...game.pendingPayments]
     : []
+  const finalStandings = game.phase === 'gameOver' ? calculateFinalStandings(game) : []
 
   return (
     <div className="panel">
@@ -64,7 +65,35 @@ export default function GamePanel({
       {game.phase === 'gameOver' && (
         <section className="panel__game-over" role="status" aria-labelledby="winner-heading">
           <h2 id="winner-heading">Game over</h2>
-          <p><strong>Winner:</strong> {playerName(game.winnerId)}</p>
+          <p className="panel__winner"><strong>{playerName(game.winnerId)} wins!</strong></p>
+          <h3>Final standings</h3>
+          <div className="panel__standings-scroll">
+            <table className="panel__standings">
+              <caption>Final player standings and net worth</caption>
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Player</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Cash</th>
+                  <th scope="col">Property value</th>
+                  <th scope="col">Net worth</th>
+                </tr>
+              </thead>
+              <tbody>
+                {finalStandings.map((standing, index) => (
+                  <tr key={standing.playerId} className={standing.playerId === game.winnerId ? 'is-winner' : undefined}>
+                    <td>{index + 1}</td>
+                    <th scope="row">{standing.playerName}</th>
+                    <td>{standing.bankrupt ? 'Bankrupt' : 'Winner'}</td>
+                    <td>${standing.cash.toLocaleString()}</td>
+                    <td>${standing.propertyValue.toLocaleString()}</td>
+                    <td><strong>${standing.netWorth.toLocaleString()}</strong></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
       {game.bankruptcySummary && (
