@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
-import type { Debt, GameState } from '../game/state'
+import type { Debt, DeckName, GameState, TradeOfferSide } from '../game/state'
 
 type GamePanelProps = {
   game: GameState
@@ -23,6 +23,9 @@ type GamePanelProps = {
   onAuctionBid: (playerId: number, amount: number) => void
   onAuctionDropOut: (playerId: number) => void
   onEndTurn: () => void
+  onCreateTrade: (recipientId: number, proposerGives: TradeOfferSide, recipientGives: TradeOfferSide) => void
+  onAcceptTrade: (recipientId: number) => void
+  onDeclineTrade: (recipientId: number) => void
   onMortgage: (index: number) => void
   onUnmortgage: (index: number) => void
   onBuildHouse: (index: number) => void
@@ -51,6 +54,9 @@ export default function GamePanel({
   onAuctionBid,
   onAuctionDropOut,
   onEndTurn,
+  onCreateTrade,
+  onAcceptTrade,
+  onDeclineTrade,
   onMortgage,
   onUnmortgage,
   onBuildHouse,
@@ -62,6 +68,10 @@ export default function GamePanel({
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
   const [auctionBid, setAuctionBid] = useState('')
+  const [tradeRecipient, setTradeRecipient] = useState('')
+  const [tradeCash, setTradeCash] = useState(['0', '0'])
+  const [tradeProperties, setTradeProperties] = useState<[string[], string[]]>([[], []])
+  const [tradeCards, setTradeCards] = useState<[DeckName[], DeckName[]]>([[], []])
   const space = SPACES[game.players[game.current].position] ?? SPACES[0]
   const auction = game.phase === 'auction' ? game.auction : null
   const auctionProperty = auction ? SPACES[auction.propertyIndex] : null
@@ -133,6 +143,39 @@ export default function GamePanel({
         )}
       </p>
       <p className="panel__message" role="status" aria-live="polite" aria-atomic="true">{game.message}</p>
+      {game.tradeOffer ? (() => {
+        const offer = game.tradeOffer
+        const proposer = game.players.find((candidate) => candidate.id === offer.proposerId)
+        const recipient = game.players.find((candidate) => candidate.id === offer.recipientId)
+        const renderSide = (label: string, side: TradeOfferSide) => (
+          <section className="panel__trade-side">
+            <h3>{label}</h3>
+            <p>Cash: ${side.cash.toLocaleString()}</p>
+            <p>Properties: {side.propertyIndices.length
+              ? side.propertyIndices.map((index) => `${SPACES[index].name}${game.mortgaged.includes(index) ? ' (mortgaged)' : ''}`).join(', ')
+              : 'None'}</p>
+            <p>Get Out of Jail Free cards: {side.jailFreeCards.length
+              ? side.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ')
+              : 'None'}</p>
+          </section>
+        )
+        return (
+          <section className="panel__trade-handover" aria-labelledby="trade-handover-heading" role="dialog" aria-modal="true">
+            <h2 id="trade-handover-heading">Trade offer — hand over the device</h2>
+            <p className="panel__trade-hint">Pass the device to <strong>{recipient?.name ?? 'the recipient'}</strong>. Review both sides before deciding.</p>
+            <div className="panel__trade-parties">
+              {renderSide(`${proposer?.name ?? 'Proposer'} gives`, offer.proposerGives)}
+              {renderSide(`${recipient?.name ?? 'Recipient'} gives`, offer.recipientGives)}
+            </div>
+            {recipient && (
+              <div className="panel__trade-actions">
+                <button type="button" onClick={() => onAcceptTrade(recipient.id)}>Accept trade</button>
+                <button type="button" onClick={() => onDeclineTrade(recipient.id)}>Decline trade</button>
+              </div>
+            )}
+          </section>
+        )
+      })() : null}
       {game.phase !== 'gameOver' && (
         <div className="panel__restart">
           {confirmRestart ? (
@@ -337,6 +380,94 @@ export default function GamePanel({
           </div>
         </section>
       )}
+      {!game.tradeOffer && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (() => {
+        const proposer = game.phase === 'debt'
+          ? game.players.find((candidate) => candidate.id === game.debt?.debtorId)
+          : game.players[game.current]
+        const recipients = game.players.filter((candidate) => candidate.id !== proposer?.id && !candidate.bankrupt)
+        const available = (playerId: number) => ownedBy(game.owners, playerId).filter((index) => {
+          const candidate = SPACES[index]
+          return candidate.type === 'property' || candidate.type === 'railroad' || candidate.type === 'utility'
+        })
+        const selectedRecipient = recipients.find((candidate) => String(candidate.id) === tradeRecipient)
+        const sideOptions = (playerId: number, sideIndex: 0 | 1) => (
+          <fieldset className="panel__trade-editor">
+            <legend>{sideIndex === 0 ? 'You give' : 'They give'}</legend>
+            <label>
+              Cash
+              <input type="number" min="0" step="1" value={tradeCash[sideIndex]}
+                onChange={(event) => setTradeCash((values) => values.map((value, index) => index === sideIndex ? event.target.value : value))} />
+            </label>
+            <label>
+              Properties
+              <select multiple value={tradeProperties[sideIndex]}
+                onChange={(event) => setTradeProperties((values) => values.map((value, index) =>
+                  index === sideIndex ? Array.from(event.target.selectedOptions, (option) => option.value) : value) as [string[], string[]])}>
+                {available(playerId).map((index) => <option key={index} value={String(index)}>
+                  {SPACES[index].name}{game.mortgaged.includes(index) ? ' (mortgaged)' : ''}
+                </option>)}
+              </select>
+            </label>
+            <fieldset>
+              <legend>Get Out of Jail Free cards</legend>
+              {(['chance', 'communityChest'] as DeckName[]).map((deck) => {
+                const count = game.players.find((candidate) => candidate.id === playerId)?.jailFreeCards.filter((card) => card === deck).length ?? 0
+                return count > 0 && <label key={deck}>
+                  <input type="checkbox" checked={tradeCards[sideIndex].includes(deck)}
+                    onChange={(event) => setTradeCards((values) => values.map((value, index) => {
+                      if (index !== sideIndex) return value
+                      return event.target.checked ? [...value, deck] : value.filter((card) => card !== deck)
+                    }) as [DeckName[], DeckName[]])} />
+                  {deck === 'chance' ? 'Chance' : 'Community Chest'} ({count})
+                </label>
+              })}
+            </fieldset>
+          </fieldset>
+        )
+        if (!proposer || recipients.length === 0) return null
+        return (
+          <details className="panel__trade-create">
+            <summary>{game.phase === 'debt' ? 'Propose a trade to raise funds' : 'Propose a trade'}</summary>
+            <p>Choose what each player offers. Select multiple properties with Ctrl/Cmd-click.</p>
+            <label>
+              Trade with
+              <select value={tradeRecipient} onChange={(event) => {
+                setTradeRecipient(event.target.value)
+                setTradeProperties([[], []])
+                setTradeCards([[], []])
+                setTradeCash(['0', '0'])
+              }}>
+                <option value="">Choose player</option>
+                {recipients.map((candidate) => <option key={candidate.id} value={String(candidate.id)}>
+                  {candidate.name} — ${candidate.cash}
+                </option>)}
+              </select>
+            </label>
+            {selectedRecipient && (
+              <form onSubmit={(event) => {
+                event.preventDefault()
+                const proposerSide: TradeOfferSide = {
+                  cash: Number(tradeCash[0]),
+                  propertyIndices: tradeProperties[0].map(Number),
+                  jailFreeCards: tradeCards[0],
+                }
+                const recipientSide: TradeOfferSide = {
+                  cash: Number(tradeCash[1]),
+                  propertyIndices: tradeProperties[1].map(Number),
+                  jailFreeCards: tradeCards[1],
+                }
+                onCreateTrade(selectedRecipient.id, proposerSide, recipientSide)
+              }}>
+                {sideOptions(proposer.id, 0)}
+                {sideOptions(selectedRecipient.id, 1)}
+                <button type="submit" disabled={tradeCash.some((value) => !Number.isSafeInteger(Number(value)) || Number(value) < 0)}>
+                  Send trade offer
+                </button>
+              </form>
+            )}
+          </details>
+        )
+      })()}
       <div className="panel__actions">        {game.phase === 'jail' && (
           <>
             <button onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : 'Not enough cash'}>
