@@ -340,7 +340,7 @@ describe('building hotels', () => {
       .filter(({ candidate }) => candidate.type === 'property' && candidate.group === space.group)
       .map(({ index }) => index)
     const owners = Object.fromEntries(group.map((index) => [index, 0]))
-    const buildings = Object.fromEntries(group.map((index) => [index, 4]))
+    const buildings = Object.fromEntries(group.map((index) => [index, 4])) as GameState['buildings']
     const state = setup(owners, { phase: 'roll', buildings })
     const upgraded = buildHotel(state, target)
     expect(upgraded.buildings[target]).toBe('hotel')
