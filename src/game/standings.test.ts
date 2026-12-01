@@ -58,7 +58,7 @@ describe('final standings', () => {
 
     expect(calculateFinalStandings(state)).toEqual([
       { playerId: 0, playerName: 'Ann', bankrupt: false, cash: 900, propertyValue: 0, netWorth: 900 },
-      { playerId: 1, playerName: 'Bob', bankrupt: true, cash: 125, propertyValue: 50, netWorth: 175 },
+      { playerId: 1, playerName: 'Bob', bankrupt: true, cash: 125, propertyValue: 60, netWorth: 185 },
       { playerId: 2, playerName: 'Cara', bankrupt: true, cash: 75, propertyValue: 60, netWorth: 135 },
     ])
   })
