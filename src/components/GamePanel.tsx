@@ -153,6 +153,7 @@ export default function GamePanel({
           {game.bankruptcySummary.creditorName ? (
             <>
               <p><strong>Cash transferred:</strong> ${game.bankruptcySummary.cash}</p>
+              <p><strong>Building liquidation proceeds:</strong> ${game.bankruptcySummary.buildingProceeds}</p>
               <p><strong>Properties transferred ({game.bankruptcySummary.properties.length}):</strong> {game.bankruptcySummary.properties.length ? game.bankruptcySummary.properties.join(', ') : 'None'}</p>
               {transferredMortgages.length > 0 && (
                 <p role="note">The new owner is immediately charged ${transferInterest} in 10% mortgage interest by the bank; any unpaid amount becomes a bank debt. These properties remain mortgaged, and later unmortgaging costs the mortgage value plus 10% interest.</p>
@@ -160,7 +161,9 @@ export default function GamePanel({
               <p><strong>Get Out of Jail Free cards transferred ({game.bankruptcySummary.jailFreeCards.length}):</strong> {game.bankruptcySummary.jailFreeCards.length ? game.bankruptcySummary.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</p>
             </>
           ) : (
-            <p>The debtor leaves the game; properties are released and Jail Free cards return to their decks.</p>
+            <>
+              {game.bankruptcySummary.buildingProceeds > 0 && <p><strong>Buildings liquidated:</strong> ${game.bankruptcySummary.buildingProceeds} returned to the bank.</p>}
+              <p>The debtor leaves the game; properties are released and Jail Free cards return to their decks.</p>
           )}
         </section>
       )}
