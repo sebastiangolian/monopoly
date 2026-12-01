@@ -242,6 +242,7 @@ describe('mortgaged properties transferred through bankruptcy', () => {
   })
 })
 
+describe('mortgage transfer debt recovery', () => {
   it('lets the recipient settle transfer-interest debt and later unmortgage for the full cost', () => {
     const base = createGame(['Ann', 'Bob', 'Cara'])
     const baltic = index('Baltic Avenue')
@@ -301,3 +302,5 @@ describe('mortgaged properties transferred through bankruptcy', () => {
     expect(eliminated.mortgaged).toEqual([baltic])
     expect(eliminated.debt).toBeNull()
   })
+
+})
