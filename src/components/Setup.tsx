@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS } from '../game/rules'
 
 type SetupProps = {
+  initialNames?: string[]
+  initialCount?: number
   onStart: (names: string[]) => void
 }
 
-export default function Setup({ onStart }: SetupProps) {
-  const [count, setCount] = useState(MIN_PLAYERS)
+export default function Setup({ initialNames, initialCount, onStart }: SetupProps) {
+  const [count, setCount] = useState(initialCount ?? MIN_PLAYERS)
   const [names, setNames] = useState<string[]>(() =>
-    Array.from({ length: MAX_PLAYERS }, (_, i) => `Player ${i + 1}`),
+    Array.from({ length: MAX_PLAYERS }, (_, i) => initialNames?.[i] ?? `Player ${i + 1}`),
   )
 
   return (
