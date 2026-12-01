@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
@@ -19,6 +19,8 @@ type GamePanelProps = {
   onRollForDoubles: () => void
   onBuy: () => void
   onPass: () => void
+  onAuctionBid: (playerId: number, amount: number) => void
+  onAuctionDropOut: (playerId: number) => void
   onEndTurn: () => void
   onMortgage: (index: number) => void
   onUnmortgage: (index: number) => void
@@ -44,6 +46,8 @@ export default function GamePanel({
   onRollForDoubles,
   onBuy,
   onPass,
+  onAuctionBid,
+  onAuctionDropOut,
   onEndTurn,
   onMortgage,
   onUnmortgage,
@@ -55,7 +59,19 @@ export default function GamePanel({
 }: GamePanelProps) {
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
+  const [auctionBid, setAuctionBid] = useState('')
   const space = SPACES[game.players[game.current].position] ?? SPACES[0]
+  const auction = game.phase === 'auction' ? game.auction : null
+  const auctionProperty = auction ? SPACES[auction.propertyIndex] : null
+  const auctionBidder = auction?.currentBidderId === null || !auction
+    ? undefined
+    : game.players.find((player) => player.id === auction.currentBidderId)
+  const auctionLeader = auction?.highestBidderId === null || !auction
+    ? undefined
+    : game.players.find((player) => player.id === auction.highestBidderId)
+  useEffect(() => {
+    setAuctionBid(String((auction?.currentBid ?? 0) + 1))
+  }, [auction?.currentBid, auction?.currentBidderId])
   const price = 'price' in space ? space.price : 0
   const playerName = (id: number | null) => id === null
     ? 'Bank'
@@ -96,7 +112,7 @@ export default function GamePanel({
           </span>
         )}
       </p>
-      <p className="panel__message" aria-live="polite">{game.message}</p>
+      <p className="panel__message" role="status" aria-live="polite" aria-atomic="true">{game.message}</p>
       {game.phase !== 'gameOver' && (
         <div className="panel__restart">
           {confirmRestart ? (
@@ -182,6 +198,58 @@ export default function GamePanel({
           🔒 In Jail — bail ${JAIL_BAIL}; {jailAttemptsLeft(game.players[game.current])} of {MAX_JAIL_ATTEMPTS} doubles
           attempts remaining. Failing the last attempt costs ${JAIL_BAIL} and you move by that roll.
         </p>
+      )}
+      {game.phase === 'auction' && auction && auctionProperty && (
+        <section className="panel__auction" aria-labelledby="auction-heading">
+          <h2 id="auction-heading">Property auction</h2>
+          <p className="panel__auction-property"><strong>{auctionProperty.name}</strong>
+            {'price' in auctionProperty && <span> Listed price: ${auctionProperty.price}</span>}
+          </p>
+          <dl className="panel__auction-summary">
+            <div><dt>Current offer</dt><dd>${auction.currentBid.toLocaleString()}</dd></div>
+            <div><dt>Leading bidder</dt><dd>{auctionLeader ? auctionLeader.name : 'No bids yet'}</dd></div>
+            <div><dt>Next to act</dt><dd>{auctionBidder?.name ?? 'Auction complete'}</dd></div>
+            <div><dt>Available cash</dt><dd>{auctionBidder ? `${auctionBidder.cash.toLocaleString()}` : '—'}</dd></div>
+          </dl>
+          {auctionBidder ? (
+            <>
+              <form className="panel__auction-form" onSubmit={(event) => {
+                event.preventDefault()
+                const amount = Number(auctionBid)
+                if (Number.isSafeInteger(amount) && amount > auction.currentBid && amount > 0 && amount <= auctionBidder.cash) {
+                  onAuctionBid(auctionBidder.id, amount)
+                }
+              }}>
+                <label htmlFor="auction-bid">Your offer (minimum ${auction.currentBid + 1}; maximum ${auctionBidder.cash})</label>
+                <input id="auction-bid" name="bid" type="number" inputMode="numeric" min={auction.currentBid + 1}
+                  max={auctionBidder.cash} step="1" required value={auctionBid}
+                  onChange={(event) => setAuctionBid(event.target.value)} />
+                <button type="submit" disabled={!Number.isSafeInteger(Number(auctionBid)) || Number(auctionBid) <= auction.currentBid || Number(auctionBid) > auctionBidder.cash}>
+                  Raise offer
+                </button>
+                <button type="button" className="panel__auction-drop" onClick={() => onAuctionDropOut(auctionBidder.id)}>
+                  Drop out
+                </button>
+              </form>
+              <p className="panel__auction-hint">Pass the device to {auctionBidder.name} before choosing an action.</p>
+            </>
+          ) : (
+            <p role="status">The auction has no remaining bidder actions.</p>
+          )}
+          <details className="panel__auction-participants">
+            <summary>Participants and status</summary>
+            <ol>
+              {auction.participants.map((participant) => {
+                const participantPlayer = game.players.find((player) => player.id === participant.playerId)
+                if (!participantPlayer) return null
+                return <li key={participant.playerId}>
+                  <span>{participantPlayer.name} — ${participantPlayer.cash.toLocaleString()}</span>
+                  <strong>{participant.status === 'dropped' ? 'Withdrawn' : participant.playerId === auction.highestBidderId ? 'Leading' : 'In auction'}</strong>
+                </li>
+              })}
+            </ol>
+          </details>
+        </section>
       )}
       {game.phase === 'debt' && game.debt && (
         <section className="panel__debt" role="alert" aria-labelledby="debt-heading">
