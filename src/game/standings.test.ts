@@ -41,6 +41,28 @@ describe('final standings', () => {
     })
   })
 
+  it('includes bankrupt players’ remaining cash and property value in their net worth', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const state: GameState = {
+      ...base,
+      phase: 'gameOver',
+      winnerId: 0,
+      bankruptcyOrder: [2, 1],
+      owners: { [index('Mediterranean Avenue')]: 2, [index('Baltic Avenue')]: 1 },
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, cash: 900 }
+        : player.id === 1
+          ? { ...player, bankrupt: true, cash: 125 }
+          : { ...player, bankrupt: true, cash: 75 }),
+    }
+
+    expect(calculateFinalStandings(state)).toEqual([
+      { playerId: 0, playerName: 'Ann', bankrupt: false, cash: 900, propertyValue: 0, netWorth: 900 },
+      { playerId: 1, playerName: 'Bob', bankrupt: true, cash: 125, propertyValue: 50, netWorth: 175 },
+      { playerId: 2, playerName: 'Cara', bankrupt: true, cash: 75, propertyValue: 60, netWorth: 135 },
+    ])
+  })
+
   it('records each actual bankruptcy in elimination order for later reversal', () => {
     const base = createGame(['Ann', 'Bob', 'Cara'])
     const first = declareBankruptcy({
