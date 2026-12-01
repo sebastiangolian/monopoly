@@ -46,7 +46,7 @@ export function restoreDialogTriggerFocus(trigger: Pick<HTMLElement, 'focus'> | 
 
 export function handleDialogKeyDown(
   event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'preventDefault'>,
-  dialog: Pick<HTMLElement, 'querySelectorAll' | 'focus'>,
+  dialog: HTMLElement,
   activeElement: Element | null,
   onClose: () => void,
 ): void {
