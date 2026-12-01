@@ -115,6 +115,28 @@ describe('unmortgaging', () => {
     expect(next.players[0].cash).toBe(1467)
   })
 
+  it.each(['Baltic Avenue', 'Reading Railroad', 'Electric Company'])(
+    'unmortgages a %s when the owner has exactly enough cash',
+    (name) => {
+      const index = idx(name)
+      const space = SPACES[index]
+      if (!('price' in space)) throw new Error(`Expected ${name} to be purchasable`)
+      const cost = unmortgageCost(space)
+      const state = setup({ [index]: 0 }, {
+        mortgaged: [index],
+        players: createGame(['Ann', 'Bob']).players.map((player) =>
+          player.id === 0 ? { ...player, cash: cost } : player,
+        ),
+      })
+
+      const next = unmortgageProperty(state, index)
+
+      expect(next.players[0].cash).toBe(0)
+      expect(next.owners[index]).toBe(0)
+      expect(next.mortgaged).toEqual([])
+    },
+  )
+
   it('does not change cash or mortgage status when the owner cannot afford it', () => {
     const index = idx('Baltic Avenue')
     const state = setup({ [index]: 0 }, {
