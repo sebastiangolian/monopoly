@@ -149,7 +149,7 @@ describe('Manage properties house-building actions', () => {
     const base = ownedBrownGroup()
     const noCash = renderPanel({
       ...base,
-      players: base.players.map((player, index) => index === 0 ? { ...player, cash: 49 } : player),
+      players: base.players.map((player, index) => index === 0 ? { ...player, cash: 0 } : player),
     }, false)
     const uneven = renderPanel({
       ...base,
