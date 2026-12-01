@@ -2485,7 +2485,7 @@ describe('property repair cards', () => {
     ['communityChest', 2, [1, 1], 40, 115, 195],
   ] as const)(
     'charges the correct combined house and hotel costs for %s',
-    (deckName, position, dice, houseCost, hotelCost, expected) => {
+    (deckName, _position, dice, houseCost, hotelCost, expected) => {
       const houseA = idx('Mediterranean Avenue')
       const houseB = idx('Baltic Avenue')
       const hotel = idx('Oriental Avenue')
