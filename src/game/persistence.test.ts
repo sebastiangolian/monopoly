@@ -33,6 +33,52 @@ describe('game persistence', () => {
     expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
   })
 
+  it('round-trips an ordered event history with the saved game', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      events: [
+        ...(base.events ?? []),
+        { id: 2, turn: 1, actorId: 0, type: 'diceRolled', dice: [3, 4], total: 7, doubles: false, context: 'turn' },
+        { id: 3, turn: 1, actorId: 0, type: 'playerMoved', from: 0, to: 7, steps: 7, viaCard: false, passedGo: false, salary: 0 },
+      ],
+    }
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(true)
+    expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
+  })
+
+  it('loads Stage 18 version 1 saves without events and initializes an empty history', () => {
+    const legacyGame = { ...createGame(['Ann', 'Bob']) } as Record<string, unknown>
+    delete legacyGame.events
+    const storage = memoryStorage(JSON.stringify({ version: 1, game: legacyGame }))
+    expect(readGameSave(storage)).toEqual({
+      status: 'loaded',
+      game: { ...legacyGame, events: [] },
+    })
+  })
+
+  it.each([
+    { label: 'non-sequential event ids', events: [
+      { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
+      { id: 3, turn: 1, actorId: 0, type: 'diceRolled', dice: [2, 5], total: 7, doubles: false, context: 'turn' },
+    ] },
+    { label: 'invalid player references', events: [
+      { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
+      { id: 2, turn: 1, actorId: 9, type: 'diceRolled', dice: [2, 5], total: 7, doubles: false, context: 'turn' },
+    ] },
+    { label: 'invalid dice totals', events: [
+      { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
+      { id: 2, turn: 1, actorId: 0, type: 'diceRolled', dice: [2, 5], total: 8, doubles: false, context: 'turn' },
+    ] },
+  ])('rejects invalid event history: $label', ({ events }) => {
+    const game = { ...createGame(['Ann', 'Bob']), events } as unknown as GameState
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(false)
+    expect(storage.setItem).not.toHaveBeenCalled()
+    expect(readGameSave(memoryStorage(JSON.stringify({ version: GAME_SAVE_VERSION, game })))).toEqual({ status: 'invalid' })
+  })
+
   it('preserves the full progressed state, including an outstanding trade offer', () => {
     const base = createGame(['Ann', 'Bob'])
     const game: GameState = {

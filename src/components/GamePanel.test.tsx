@@ -63,6 +63,60 @@ function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false
   )
 }
 
+describe('Game log', () => {
+  it('shows every recorded action in chronological order with player names and amounts, independent of active turn', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      current: 1,
+      events: [
+        { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
+        { id: 2, turn: 1, actorId: 0, type: 'diceRolled', dice: [2, 3], total: 5, doubles: false, context: 'turn' },
+        { id: 3, turn: 1, actorId: 0, type: 'rentPaid', propertyIndex: SPACES.findIndex((space) => space.name === 'Baltic Avenue'), debtorId: 0, creditorId: 1, amount: 50, paid: 50, unpaid: 0 },
+        { id: 4, turn: 1, actorId: 1, type: 'propertyPurchased', propertyIndex: SPACES.findIndex((space) => space.name === 'Boardwalk'), price: 400 },
+      ],
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('Game log')
+    expect(markup).toContain('4 events')
+    expect(markup).toContain('Ann rolled 2 + 3 = 5')
+    expect(markup).toContain('Ann paid $50 rent to Bob for Baltic Avenue')
+    expect(markup).toContain('Bob bought Boardwalk for $400')
+    expect(markup.indexOf('Game started with Ann, Bob')).toBeLessThan(markup.indexOf('Ann rolled 2 + 3 = 5'))
+    expect(markup.indexOf('Ann rolled 2 + 3 = 5')).toBeLessThan(markup.indexOf('Ann paid $50 rent to Bob'))
+    expect(markup).toContain('Turn 1 · #4')
+  })
+
+  it('shows both dice and their total accessibly, including doubles during a Jail attempt', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      phase: 'jail',
+      dice: [4, 4],
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, inJail: true, jailAttempts: 1 }
+        : player),
+      events: [
+        ...(base.events ?? []),
+        { id: 2, turn: 1, actorId: 0, type: 'diceRolled', dice: [4, 4], total: 8, doubles: true, context: 'jail' },
+        { id: 3, turn: 1, actorId: 0, type: 'jail', action: 'releasedByDoubles', reason: 'doubles', attempt: 1 },
+      ],
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('aria-label="Dice: 4 and 4"')
+    expect(markup).toContain('aria-label="First die: 4"')
+    expect(markup).toContain('aria-label="Second die: 4"')
+    expect(markup).toContain('= 8 (doubles)')
+    expect(markup).toContain('Ann rolled 4 + 4 = 8 (doubles) while in Jail.')
+  })
+
+  it('shows an empty state for legacy games without event history', () => {
+    const game = { ...createGame(['Ann', 'Bob']) }
+    delete (game as { events?: GameState['events'] }).events
+    expect(renderPanel(game, false)).toContain('No recorded actions yet.')
+  })
+})
+
 describe('Manage properties panel', () => {
   it('lists owned properties with prices, mortgage values, status and actions', () => {
     const base = createGame(['Ann', 'Bob'])
@@ -679,7 +733,10 @@ describe('GamePanel payment queue', () => {
   it('confirms restart and returns to a clean setup with default player names', () => {
     const originalUseState = vi.mocked(useState).getMockImplementation()!
     const state: unknown[] = [
+      { status: 'missing' },
       createGame(['Ann', 'Bob']),
+      null,
+      '',
       { names: ['Ann', 'Bob'], count: 2 },
     ]
     let stateIndex = 0
@@ -993,6 +1050,28 @@ describe('Debt building sale actions', () => {
   })
 })
 
+
+describe('Visible dice results', () => {
+  it('shows both individual dice and their total after a normal roll', () => {
+    const game = { ...createGame(['Ann', 'Bob']), dice: [2, 5] as const }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('First die: 2')
+    expect(markup).toContain('Second die: 5')
+    expect(markup).toContain('= 7')
+  })
+
+  it('shows both dice for a failed Jail attempt', () => {
+    const game = {
+      ...createGame(['Ann', 'Bob']),
+      phase: 'jail' as const,
+      dice: [1, 4] as const,
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('First die: 1')
+    expect(markup).toContain('Second die: 4')
+    expect(markup).toContain('= 5')
+  })
+})
 
 describe('GamePanel property auction', () => {
   const auctionGame = (currentBidderId: number | null = 0, currentBid = 0): GameState => {

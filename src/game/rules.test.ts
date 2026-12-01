@@ -1526,6 +1526,7 @@ describe('doubles and Jail', () => {
   })
   it('lets the same player roll again after doubles on a quiet space', () => {
     const s = rollAndMove(setup(), [3, 3]) // Oriental Avenue
+    expect(s.dice).toEqual([3, 3])
     expect(s.phase).toBe('decision')
     let after = pass(s)
     after = dropOutOfAuction(after, 0)
@@ -1582,6 +1583,7 @@ describe('doubles and Jail', () => {
     expect(s.players[0].position).toBe(JAIL_POSITION)
     expect(s.players[0].inJail).toBe(true)
     expect(s.players[0].cash).toBe(1500)
+    expect(s.dice).toEqual([3, 3])
     expect(s.phase).toBe('endTurn')
     const n = endTurn(s)
     expect(n.current).toBe(1)
@@ -1675,6 +1677,7 @@ describe('Jail rules', () => {
   it('doubles release the player and move by the total without an extra roll', () => {
     const s = rollForDoubles(jailed({}, { jailAttempts: 1 }), [2, 2]) // 10 -> 14 Virginia Avenue
     expect(s.players[1].position).toBe(JAIL_POSITION + 4)
+    expect(s.dice).toEqual([2, 2])
     expect(s.players[1].inJail).toBe(false)
     expect(s.players[1].jailAttempts).toBe(0)
     expect(s.players[1].cash).toBe(1500)
@@ -1693,6 +1696,7 @@ describe('Jail rules', () => {
     expect(s.players[1].inJail).toBe(true)
     expect(s.players[1].jailAttempts).toBe(1)
     expect(s.players[1].cash).toBe(1500)
+    expect(s.dice).toEqual([1, 2])
     s = rollForDoubles({ ...endTurn(endTurn(s)), current: 1, phase: 'jail' }, [3, 4])
     expect(s.players[1].jailAttempts).toBe(2)
     expect(s.players[1].position).toBe(JAIL_POSITION)

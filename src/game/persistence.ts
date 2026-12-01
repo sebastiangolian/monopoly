@@ -1,5 +1,6 @@
 import { SPACES } from '../board/spaces'
 import { CARDS } from './cards'
+import type { GameEvent, GameEventHistory } from './events'
 import type {
   AuctionState,
   BankAuctionQueue,
@@ -120,7 +121,7 @@ function isAuction(value: unknown, players: readonly Player[]): value is Auction
     !value.turnOrder.every((id) => isId(id, players)) ||
     new Set(value.turnOrder).size !== value.turnOrder.length ||
     value.participants.length !== value.turnOrder.length ||
-    !value.participants.every((participant, index) => participant.playerId === value.turnOrder[index]) ||
+    !value.participants.every((participant, index) => participant.playerId === (value.turnOrder as unknown[])[index]) ||
     !(value.currentBidderId === null || isId(value.currentBidderId, players)) ||
     !isInteger(value.currentBid) ||
     !(value.highestBidderId === null || isId(value.highestBidderId, players))
@@ -148,6 +149,118 @@ function isBankAuctionQueue(value: unknown): value is BankAuctionQueue {
       return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
     }) &&
     bankAuctionResumePhases.includes(value.resumePhase as Phase)
+}
+
+
+function isGameEvent(value: unknown, players: readonly Player[]): value is GameEvent {
+  if (!isRecord(value) ||
+    !isInteger(value.id, 1) ||
+    !isInteger(value.turn, 1) ||
+    !(value.actorId === null || isId(value.actorId, players)) ||
+    typeof value.type !== 'string') return false
+
+  const boardIndex = (index: unknown) => isInteger(index, 0, SPACES.length - 1)
+  const propertyIndex = (index: unknown) => boardIndex(index) &&
+    ['property', 'railroad', 'utility'].includes(SPACES[index as number].type)
+  const amount = (candidate: unknown) => isInteger(candidate)
+  const dice = (candidate: unknown) => Array.isArray(candidate) &&
+    candidate.length === 2 && candidate.every((die) => isInteger(die, 1, 6))
+  switch (value.type) {
+    case 'gameStarted':
+      return Array.isArray(value.playerIds) && value.playerIds.length === players.length &&
+        value.playerIds.every((id) => isId(id, players)) &&
+        new Set(value.playerIds).size === value.playerIds.length
+    case 'diceRolled':
+      return dice(value.dice) && value.total === (value.dice as [number, number])[0] + (value.dice as [number, number])[1] &&
+        value.doubles === ((value.dice as [number, number])[0] === (value.dice as [number, number])[1]) &&
+        (value.context === 'turn' || value.context === 'jail')
+    case 'playerMoved':
+      return isInteger(value.from, 0, SPACES.length - 1) &&
+        isInteger(value.to, 0, SPACES.length - 1) &&
+        isInteger(value.steps, 0, SPACES.length - 1) &&
+        typeof value.viaCard === 'boolean' && typeof value.passedGo === 'boolean' &&
+        amount(value.salary)
+    case 'propertyPurchased':
+      return propertyIndex(value.propertyIndex) && amount(value.price)
+    case 'purchaseDeclined':
+      return propertyIndex(value.propertyIndex)
+    case 'rentPaid':
+      return propertyIndex(value.propertyIndex) && isId(value.debtorId, players) &&
+        isId(value.creditorId, players) && value.debtorId !== value.creditorId &&
+        amount(value.amount) && amount(value.paid) && amount(value.unpaid) &&
+        value.paid + value.unpaid === value.amount
+    case 'cashCollected':
+      return (value.reason === 'card' || value.reason === 'other') && amount(value.amount)
+    case 'payment':
+      return ['tax', 'card', 'bail', 'repair', 'other'].includes(value.reason as string) &&
+        isId(value.debtorId, players) &&
+        (value.creditorId === null || isId(value.creditorId, players)) &&
+        amount(value.amount) && amount(value.paid) && amount(value.unpaid) &&
+        value.paid + value.unpaid === value.amount
+    case 'taxPaid':
+      return boardIndex(value.propertyIndex) &&
+        (value.tax === 'income' || value.tax === 'luxury') &&
+        amount(value.amount) && amount(value.paid) && amount(value.unpaid) &&
+        value.paid + value.unpaid === value.amount
+    case 'cardDrawn':
+      return isDeckName(value.deck) && typeof value.cardText === 'string' &&
+        CARDS[value.deck].some((card) => card.text === value.cardText) &&
+        typeof value.outcome === 'string'
+    case 'jail':
+      return ['sent', 'attemptFailed', 'releasedByDoubles', 'releasedByCard', 'releasedByBail'].includes(value.action as string) &&
+        ['goToJail', 'threeDoubles', 'card', 'bail', 'doubles'].includes(value.reason as string) &&
+        (value.attempt === undefined || isInteger(value.attempt, 1, 3)) &&
+        (value.dice === undefined || dice(value.dice)) &&
+        (value.amount === undefined || amount(value.amount))
+    case 'auction':
+      return ['started', 'bid', 'passed', 'won', 'endedWithoutSale'].includes(value.action as string) &&
+        propertyIndex(value.propertyIndex) &&
+        (value.bidderId === undefined || isId(value.bidderId, players)) &&
+        (value.amount === undefined || isInteger(value.amount, 1))
+    case 'trade':
+      return ['proposed', 'accepted', 'rejected'].includes(value.action as string) &&
+        isId(value.proposerId, players) && isId(value.recipientId, players) &&
+        value.proposerId !== value.recipientId &&
+        (value.offer === undefined || isAssets(value.offer, players)) &&
+        (value.request === undefined || isAssets(value.request, players))
+    case 'debt':
+      return ['incurred', 'settled', 'bankrupt'].includes(value.action as string) &&
+        isId(value.debtorId, players) &&
+        (value.creditorId === null || isId(value.creditorId, players)) &&
+        amount(value.amount) && (value.paid === undefined || amount(value.paid))
+    case 'bankruptcy':
+      return isId(value.debtorId, players) &&
+        (value.creditorId === null || isId(value.creditorId, players)) &&
+        value.debtorId !== value.creditorId && amount(value.cashTransferred) &&
+        isUniqueIntegerArray(value.propertyIndices, 0, SPACES.length - 1) &&
+        value.propertyIndices.every(propertyIndex) &&
+        isUniqueDeckNameArray(value.jailFreeCardsReturned)
+    case 'propertyFinancing':
+      return (value.action === 'mortgaged' || value.action === 'unmortgaged') &&
+        propertyIndex(value.propertyIndex) && amount(value.amount)
+    case 'buildingChanged':
+      return ['builtHouse', 'builtHotel', 'soldBuilding'].includes(value.action as string) &&
+        propertyIndex(value.propertyIndex) &&
+        (value.previousLevel === null || value.previousLevel === 'hotel' || isInteger(value.previousLevel, 1, 4)) &&
+        (value.nextLevel === null || value.nextLevel === 'hotel' || isInteger(value.nextLevel, 1, 4)) &&
+        amount(value.amount)
+    case 'turnEnded':
+      return isId(value.nextPlayerId, players) && phases.includes(value.phase as Phase)
+    case 'gameWon':
+      return isId(value.winnerId, players)
+    default:
+      return false
+  }
+}
+
+function isGameEventHistory(value: unknown, players: readonly Player[]): value is GameEventHistory {
+  if (!Array.isArray(value)) return false
+  let previousTurn = 0
+  return value.every((event, index) => {
+    if (!isGameEvent(event, players) || event.id !== index + 1 || event.turn < previousTurn) return false
+    previousTurn = event.turn
+    return true
+  })
 }
 
 function isGameState(value: unknown): value is GameState {
@@ -204,14 +317,16 @@ function isGameState(value: unknown): value is GameState {
       value.dice.every((die) => isInteger(die, 1, 6))
     )) ||
     !isInteger(value.doublesCount, 0, 2) ||
-    typeof value.message !== 'string'
+    typeof value.message !== 'string' ||
+    (value.events !== undefined && !isGameEventHistory(value.events, players))
   ) return false
 
-  if (value.bankruptcyOrder !== undefined &&
-    (!isUniqueIntegerArray(value.bankruptcyOrder, 0, players.length - 1) ||
-      !value.bankruptcyOrder.every((id) => players[id].bankrupt))) return false
+  const state = value as unknown as GameState
+  if (state.bankruptcyOrder !== undefined &&
+    (!isUniqueIntegerArray(state.bankruptcyOrder, 0, players.length - 1) ||
+      !state.bankruptcyOrder.every((id) => players[id].bankrupt))) return false
 
-  for (const [rawIndex, ownerId] of Object.entries(value.owners)) {
+  for (const [rawIndex, ownerId] of Object.entries(state.owners)) {
     const index = Number(rawIndex)
     const space = SPACES[index]
     if (
@@ -223,72 +338,73 @@ function isGameState(value: unknown): value is GameState {
     ) return false
   }
 
-  for (const [rawIndex, development] of Object.entries(value.buildings)) {
+  for (const [rawIndex, development] of Object.entries(state.buildings)) {
     const index = Number(rawIndex)
     if (
       !/^(0|[1-9]\d*)$/.test(rawIndex) ||
       !isInteger(index, 0, SPACES.length - 1) ||
       SPACES[index].type !== 'property' ||
       !isInteger(development, 1, 4) && development !== 'hotel' ||
-      value.owners[index] === undefined
+      state.owners[index] === undefined
     ) return false
   }
 
-  if (!value.mortgaged.every((index) => {
+  if (!state.mortgaged.every((index) => {
     const space = SPACES[index]
     return (space.type === 'property' || space.type === 'railroad' || space.type === 'utility') &&
-      value.owners[index] !== undefined
+      state.owners[index] !== undefined
   })) return false
 
   // Monopoly development is bounded by the physical bank supply.
-  const housesInUse = Object.values(value.buildings).reduce(
+  const housesInUse = Object.values(state.buildings).reduce(
     (total, development) => total + (typeof development === 'number' ? development : 0),
     0,
   )
-  const hotelsInUse = Object.values(value.buildings).filter((development) => development === 'hotel').length
+  const hotelsInUse = Object.values(state.buildings).filter((development) => development === 'hotel').length
   if (housesInUse > 32 || hotelsInUse > 12) return false
-  for (const index of Object.keys(value.buildings).map(Number)) {
-    if (value.mortgaged.includes(index)) return false
+  for (const index of Object.keys(state.buildings).map(Number)) {
+    if (state.mortgaged.includes(index)) return false
   }
 
-  if (value.auction !== null && !isAuction(value.auction, players)) return false
-  if (value.trade !== null && !isTrade(value.trade, players)) return false
-  if (value.bankAuctionQueue !== null && !isBankAuctionQueue(value.bankAuctionQueue)) return false
+  if (state.auction !== null && !isAuction(state.auction, players)) return false
+  if (state.trade !== null && !isTrade(state.trade, players)) return false
+  if (state.bankAuctionQueue !== null && !isBankAuctionQueue(state.bankAuctionQueue)) return false
 
   // Phase and continuation fields must describe one coherent, resumable state.
-  if ((value.phase === 'auction') !== (value.auction !== null)) return false
-  if ((value.phase === 'trade') !== (value.trade !== null)) return false
-  if (value.phase === 'debt' && value.debt === null) return false
-  if (value.debt !== null && value.phase !== 'debt' &&
-    !(value.phase === 'trade' && value.trade?.resumePhase === 'debt')) return false
-  if (value.phase === 'gameOver' !== (value.winnerId !== null)) return false
-  if (value.auction !== null && (value.trade !== null || value.debt !== null)) return false
-  if (value.bankAuctionQueue !== null && value.phase === 'auction' && value.auction === null) return false
-  if (value.debt === null) {
-    if (value.debtResumePhase !== null || value.pendingPayments.length > 0 || value.debtContinuation !== null) return false
+  if ((state.phase === 'auction') !== (state.auction !== null)) return false
+  if ((state.phase === 'trade') !== (state.trade !== null)) return false
+  if (state.phase === 'debt' && state.debt === null) return false
+  if (state.debt !== null && state.phase !== 'debt' &&
+    !(state.phase === 'trade' && state.trade?.resumePhase === 'debt')) return false
+  if (state.phase === 'gameOver' !== (state.winnerId !== null)) return false
+  if (state.auction !== null && (state.trade !== null || state.debt !== null)) return false
+  if (state.bankAuctionQueue !== null && state.phase === 'auction' && state.auction === null) return false
+  if (state.debt === null) {
+    if (state.debtResumePhase !== null || state.pendingPayments.length > 0 || state.debtContinuation !== null) return false
   } else {
-    if (value.debtResumePhase === null || value.phase !== 'debt' && value.phase !== 'trade') return false
-    if (players[value.debt.debtorId].bankrupt) return false
-    if (value.debt.creditorId !== null && players[value.debt.creditorId].bankrupt) return false
-    if (value.debtContinuation !== null && value.debtContinuation.type === 'jailBail' &&
-      (!players[value.debt.debtorId].inJail || value.debt.creditorId !== null)) return false
+    if (state.debtResumePhase === null || state.phase !== 'debt' && state.phase !== 'trade') return false
+    if (players[state.debt.debtorId].bankrupt) return false
+    if (state.debt.creditorId !== null && players[state.debt.creditorId].bankrupt) return false
+    if (state.debtContinuation !== null && state.debtContinuation.type === 'jailBail' &&
+      (!players[state.debt.debtorId].inJail || state.debt.creditorId !== null)) return false
   }
-  if (value.phase === 'trade' && value.trade !== null) {
-    const proposer = players[value.trade.proposerId]
-    const recipient = players[value.trade.recipientId]
+  const trade = state.trade
+  if (state.phase === 'trade' && trade !== null) {
+    const proposer = players[trade.proposerId]
+    const recipient = players[trade.recipientId]
     if (proposer.bankrupt || recipient.bankrupt) return false
-    if (value.trade.offer.cash > proposer.cash || value.trade.request.cash > recipient.cash) return false
-    if (value.trade.offer.properties.some((index) => value.owners[index] !== proposer.id) ||
-      value.trade.request.properties.some((index) => value.owners[index] !== recipient.id)) return false
-    if (!isUniqueDeckNameArray(value.trade.offer.jailFreeCards) ||
-      !isUniqueDeckNameArray(value.trade.request.jailFreeCards) ||
-      value.trade.offer.jailFreeCards.some((deck) => !proposer.jailFreeCards.includes(deck)) ||
-      value.trade.request.jailFreeCards.some((deck) => !recipient.jailFreeCards.includes(deck))) return false
-    if (value.trade.offer.properties.some((index) => value.trade.request.properties.includes(index))) return false
+    if (trade.offer.cash > proposer.cash || trade.request.cash > recipient.cash) return false
+    if (trade.offer.properties.some((index) => state.owners[index] !== proposer.id) ||
+      trade.request.properties.some((index) => state.owners[index] !== recipient.id)) return false
+    if (!isUniqueDeckNameArray(trade.offer.jailFreeCards) ||
+      !isUniqueDeckNameArray(trade.request.jailFreeCards) ||
+      trade.offer.jailFreeCards.some((deck) => !proposer.jailFreeCards.includes(deck)) ||
+      trade.request.jailFreeCards.some((deck) => !recipient.jailFreeCards.includes(deck))) return false
+    if (trade.offer.properties.some((index) => trade.request.properties.includes(index))) return false
   }
-  if (value.auction !== null) {
-    const auction = value.auction
-    if (value.owners[auction.propertyIndex] !== undefined) return false
+  if (state.auction !== null) {
+    const auction = state.auction
+    if (state.owners[auction.propertyIndex] !== undefined) return false
     if (auction.participants.some(({ playerId }) => players[playerId].bankrupt)) return false
     if (auction.currentBidderId !== null &&
       !auction.participants.some(({ playerId, status }) => playerId === auction.currentBidderId && status === 'active')) return false
@@ -296,25 +412,25 @@ function isGameState(value: unknown): value is GameState {
       !auction.participants.some(({ playerId }) => playerId === auction.highestBidderId)) return false
     if (auction.currentBidderId === null && auction.participants.some(({ status }) => status === 'active')) return false
   }
-  if (value.bankAuctionQueue !== null) {
-    if (value.bankAuctionQueue.propertyIndices.some((index) => value.owners[index] !== undefined)) return false
-    if (value.bankAuctionQueue.propertyIndices.some((index) =>
-      value.auction !== null && value.auction.propertyIndex === index)) return false
+  if (state.bankAuctionQueue !== null) {
+    if (state.bankAuctionQueue.propertyIndices.some((index) => state.owners[index] !== undefined)) return false
+    if (state.bankAuctionQueue.propertyIndices.some((index) =>
+      state.auction !== null && state.auction.propertyIndex === index)) return false
   }
-  if (value.phase === 'gameOver') {
+  if (state.phase === 'gameOver') {
     if (players.filter((player) => !player.bankrupt).length !== 1 ||
-      players[value.winnerId as number].bankrupt) return false
-  } else if (value.winnerId !== null) return false
-  if (value.bankruptcySummary !== null && !(
-    isRecord(value.bankruptcySummary) &&
-    typeof value.bankruptcySummary.debtorName === 'string' &&
-    (value.bankruptcySummary.creditorName === null || typeof value.bankruptcySummary.creditorName === 'string') &&
-    isInteger(value.bankruptcySummary.cash) &&
-    Array.isArray(value.bankruptcySummary.properties) &&
-    value.bankruptcySummary.properties.every((name) => typeof name === 'string') &&
-    isInteger(value.bankruptcySummary.buildingProceeds) &&
-    Array.isArray(value.bankruptcySummary.jailFreeCards) &&
-    value.bankruptcySummary.jailFreeCards.every(isDeckName)
+      players[state.winnerId as number].bankrupt) return false
+  } else if (state.winnerId !== null) return false
+  if (state.bankruptcySummary !== null && !(
+    isRecord(state.bankruptcySummary) &&
+    typeof state.bankruptcySummary.debtorName === 'string' &&
+    (state.bankruptcySummary.creditorName === null || typeof state.bankruptcySummary.creditorName === 'string') &&
+    isInteger(state.bankruptcySummary.cash) &&
+    Array.isArray(state.bankruptcySummary.properties) &&
+    state.bankruptcySummary.properties.every((name) => typeof name === 'string') &&
+    isInteger(state.bankruptcySummary.buildingProceeds) &&
+    Array.isArray(state.bankruptcySummary.jailFreeCards) &&
+    state.bankruptcySummary.jailFreeCards.every(isDeckName)
   )) return false
 
   return true
@@ -330,7 +446,7 @@ export function saveGame(game: GameState, storage?: StorageLike): boolean {
   try {
     if (!validateGameState(game)) return false
     const target = storage ?? window.localStorage
-    const envelope: SaveEnvelope = { version: GAME_SAVE_VERSION, game }
+    const envelope: SaveEnvelope = { version: GAME_SAVE_VERSION, game: { ...game, events: game.events ?? [] } }
     const serialized = JSON.stringify(envelope)
     target.setItem(GAME_SAVE_KEY, serialized)
     return true
@@ -357,7 +473,7 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
     if (!isRecord(parsed) || !isInteger(parsed.version, 1)) return { status: 'invalid' }
     if (parsed.version !== GAME_SAVE_VERSION) return { status: 'unsupported-version' }
     if (!validateGameState(parsed.game)) return { status: 'invalid' }
-    return { status: 'loaded', game: parsed.game }
+    return { status: 'loaded', game: { ...(parsed.game as GameState), events: (parsed.game as GameState).events ?? [] } }
   } catch {
     return { status: 'unavailable' }
   }

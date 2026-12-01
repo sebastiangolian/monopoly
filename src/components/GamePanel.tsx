@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import GameLog from './GameLog'
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
@@ -140,12 +141,14 @@ export default function GamePanel({
         <strong>{game.players[game.current].name}</strong>'s turn
         {game.dice && (
           <span className="panel__dice" aria-label={`Dice: ${game.dice[0]} and ${game.dice[1]}`}>
-            {' '}🎲 {game.dice[0]} + {game.dice[1]} = {game.dice[0] + game.dice[1]}
-            {game.dice[0] === game.dice[1] && ' (doubles)'}
+            <span className="panel__die" aria-label={`First die: ${game.dice[0]}`}>{game.dice[0]}</span>
+            <span className="panel__die" aria-label={`Second die: ${game.dice[1]}`}>{game.dice[1]}</span>
+            <span className="panel__dice-total">= {game.dice[0] + game.dice[1]}{game.dice[0] === game.dice[1] ? ' (doubles)' : ''}</span>
           </span>
         )}
       </p>
       <p className="panel__message" role="status" aria-live="polite" aria-atomic="true">{game.message}</p>
+      <GameLog game={game} />
       {game.phase !== 'gameOver' && (
         <div className="panel__restart">
           {confirmRestart ? (
