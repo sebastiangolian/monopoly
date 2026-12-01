@@ -1676,6 +1676,7 @@ describe('Jail rules', () => {
   it('doubles release the player and move by the total without an extra roll', () => {
     const s = rollForDoubles(jailed({}, { jailAttempts: 1 }), [2, 2]) // 10 -> 14 Virginia Avenue
     expect(s.players[1].position).toBe(JAIL_POSITION + 4)
+    expect(s.dice).toEqual([2, 2])
     expect(s.players[1].inJail).toBe(false)
     expect(s.players[1].jailAttempts).toBe(0)
     expect(s.players[1].cash).toBe(1500)
