@@ -52,6 +52,9 @@ function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false
       onAuctionBid={vi.fn()}
       onAuctionDropOut={vi.fn()}
       onEndTurn={vi.fn()}
+      onCreateTrade={vi.fn()}
+      onAcceptTrade={vi.fn()}
+      onDeclineTrade={vi.fn()}
       onMortgage={vi.fn()}
       onUnmortgage={vi.fn()}
       onBuildHouse={vi.fn()}
@@ -1196,5 +1199,72 @@ describe('GamePanel property auction', () => {
     expect(markup).toContain('The auction has no remaining bidder actions.')
     expect(markup).not.toContain('Raise offer')
     expect(markup).not.toContain('Drop out')
+  })
+})
+
+
+describe('player trade panel', () => {
+  it('shows trade composition controls for the active player and eligible assets', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const game: GameState = {
+      ...base,
+      owners: { [baltic]: 0 },
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, jailFreeCards: ['chance'] }
+        : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('Propose a trade')
+    expect(markup).toContain('Trade partner')
+    expect(markup).toContain('Baltic Avenue')
+    expect(markup).toContain('Get Out of Jail Free')
+    expect(markup).toContain('Cash offered')
+  })
+
+  it('shows the handover review with both sides and accept/decline actions', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const reading = SPACES.findIndex((space) => space.name === 'Reading Railroad')
+    const game: GameState = {
+      ...base,
+      owners: { [baltic]: 0, [reading]: 1 },
+      tradeOffer: {
+        proposerId: 0,
+        recipientId: 1,
+        proposerGives: { cash: 100, propertyIndices: [baltic], jailFreeCards: ['chance'] },
+        recipientGives: { cash: 50, propertyIndices: [reading], jailFreeCards: ['communityChest'] },
+        status: 'pending',
+      },
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('Trade offer — hand over the device')
+    expect(markup).toContain('Pass the device to')
+    expect(markup).toContain('Ann gives')
+    expect(markup).toContain('Bob gives')
+    expect(markup).toContain('Cash: $100')
+    expect(markup).toContain('Baltic Avenue')
+    expect(markup).toContain('Reading Railroad')
+    expect(markup).toContain('Accept trade')
+    expect(markup).toContain('Decline trade')
+    expect(markup).not.toContain('Restart</button>')
+    expect(markup).not.toContain('Settle debt')
+  })
+
+  it('offers debtors trade creation controls even when they are not the current player', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
+    const game: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: 2, amount: 100 },
+      owners: { [baltic]: 1 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('Propose a trade')
+    expect(markup).toContain('Trade partner')
+    expect(markup).toContain('Settle debt — $100')
   })
 })
