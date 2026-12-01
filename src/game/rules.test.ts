@@ -218,7 +218,7 @@ describe('rent calculation', () => {
     Object.entries(PROPERTY_RENT).flatMap(([name, rents]) =>
       rents.map((rent, level) => ({ name, level, rent, development: level === 5 ? 'hotel' as const : level as 0 | 1 | 2 | 3 | 4 })),
     ),
-  )('charges the table rent for $name at development level $level', ({ name, level, rent, development }) => {
+  )('charges the table rent for $name at development level $level', ({ name, rent, development }) => {
     const index = idx(name)
     const buildings = development === 0 ? {} : { [index]: development }
     expect(calculateRent(index, { [index]: 0 }, 7, [], buildings)).toBe(rent)
