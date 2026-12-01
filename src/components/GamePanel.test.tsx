@@ -367,6 +367,7 @@ describe('Manage properties house-building actions', () => {
         onUnmortgage: vi.fn(),
         onBuildHouse,
       onBuildHotel: vi.fn(),
+      onSellBuilding: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -427,6 +428,7 @@ describe('Manage properties mortgage actions', () => {
         onUnmortgage: vi.fn(),
         onBuildHouse: vi.fn(),
         onBuildHotel: vi.fn(),
+        onSellBuilding: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -545,6 +547,7 @@ describe('GamePanel payment queue', () => {
         onUnmortgage: vi.fn(),
         onBuildHouse: vi.fn(),
       onBuildHotel: vi.fn(),
+      onSellBuilding: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -611,6 +614,7 @@ describe('GamePanel payment queue', () => {
         onUnmortgage: vi.fn(),
         onBuildHouse: vi.fn(),
       onBuildHotel: vi.fn(),
+      onSellBuilding: vi.fn(),
         onPass: vi.fn(),
         onEndTurn: vi.fn(),
         onNewGame: vi.fn(),
@@ -750,6 +754,7 @@ describe('GamePanel payment queue', () => {
         onUnmortgage={vi.fn()}
         onBuildHouse={vi.fn()}
         onBuildHotel={vi.fn()}
+        onSellBuilding: vi.fn(),
         onNewGame={onNewGame}
         onRestart={vi.fn()}
       />,
@@ -880,6 +885,7 @@ describe('Manage properties unmortgage actions', () => {
         onUnmortgage,
         onBuildHouse: vi.fn(),
       onBuildHotel: vi.fn(),
+      onSellBuilding: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
