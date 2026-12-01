@@ -2838,8 +2838,8 @@ describe('player trades', () => {
   function tradeState(patch: Partial<GameState> = {}) {
     const base = setup({ [mediterranean]: 0, [boardwalk]: 1 }, {
       players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 0
-        ? { ...player, jailFreeCards: ['chance'] }
-        : { ...player, jailFreeCards: ['communityChest'] }),
+        ? { ...player, jailFreeCards: ['chance'] as const }
+        : { ...player, jailFreeCards: ['communityChest'] as const }),
       ...patch,
     })
     return base
