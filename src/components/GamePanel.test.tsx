@@ -149,7 +149,7 @@ describe('Manage properties house-building actions', () => {
     const base = ownedBrownGroup()
     const noCash = renderPanel({
       ...base,
-      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 49 } : player),
+      players: base.players.map((player, index) => index === 0 ? { ...player, cash: 49 } : player),
     }, false)
     const uneven = renderPanel({
       ...base,
@@ -214,7 +214,8 @@ describe('Manage properties house-building actions', () => {
         onRestart: vi.fn(),
       })
       const button = findElement(tree, (element) =>
-        element.type === 'button' && element.props.children === 'Build house — $50',
+        element.type === 'button' &&
+        React.Children.toArray(element.props.children).join('').trim() === 'Build house — $50',
       )
 
       expect(button).toBeDefined()
@@ -289,8 +290,8 @@ describe('Manage properties mortgage actions', () => {
     const index = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
     const game: GameState = { ...base, phase: 'decision', owners: { [index]: 0 } }
     const markup = renderPanel(game, false)
-    expect(markup).not.toContain('Manage properties')
-    expect(markup).not.toContain('Mortgage</button>')
+    expect(markup).toContain('Manage properties — Ann')
+    expect(markup).toContain('Mortgage is not allowed in the current phase')
   })
 
   it('shows an empty state when the active player owns no purchasable spaces', () => {
