@@ -99,44 +99,56 @@ export default function GamePanel({
       )}
       {game.phase === 'debt' && game.debt && (
         <section className="panel__debt" role="alert" aria-labelledby="debt-heading">
-          <h2 id="debt-heading">Outstanding debt</h2>
-          <p className="panel__next-action"><strong>Next action:</strong> {playerName(game.debt.debtorId)} must resolve this payment.</p>
-          <p><strong>Active turn:</strong> {playerName(game.players[game.current].id)} — their turn is paused.</p>
-          <p><strong>Current debtor:</strong> {playerName(game.debt.debtorId)}</p>
+          <h2 id="debt-heading">Payment required</h2>
+          <div className="panel__next-action" aria-live="polite">
+            <p><strong>Next player required to act:</strong></p>
+            <p>
+              <span className="token" style={{ background: game.players.find((player) => player.id === game.debt?.debtorId)?.color }} aria-hidden="true" />{' '}
+              <strong>{playerName(game.debt.debtorId)}</strong> must resolve the outstanding payment now.
+            </p>
+          </div>
+          <p><strong>Interrupted turn:</strong> {playerName(game.players[game.current].id)} — play resumes after the full queue is resolved.</p>
+          <p><strong>Debtor:</strong> {playerName(game.debt.debtorId)}</p>
           <p><strong>Creditor:</strong> {playerName(game.debt.creditorId)}</p>
-          <p><strong>Amount owed:</strong> ${game.debt.amount}</p>
-          <p>Play remains paused until every payment in this queue is settled or removed by bankruptcy.</p>
-          <div className="panel__payment-queue" aria-label="Ordered payment queue">
-            <h3>Payment queue ({paymentQueue.length})</h3>
+          <p className="panel__debt-amount"><strong>Outstanding amount:</strong> ${game.debt.amount}</p>
+          <div className="panel__payment-queue" aria-label="Ordered remaining payment queue">
+            <h3>Remaining payment queue ({paymentQueue.length})</h3>
             <ol>
               {paymentQueue.map((payment, index) => (
                 <li key={index} aria-current={index === 0 ? 'step' : undefined}>
-                  <span className="panel__queue-position">{index === 0 ? 'Now' : '#' + (index + 1)}</span>
-                  <span><strong>{playerName(payment.debtorId)}</strong> pays {playerName(payment.creditorId)} — ${payment.amount}</span>
+                  <span className="panel__queue-position">{index === 0 ? 'Next' : `#${index + 1}`}</span>
+                  <span>
+                    <strong>{playerName(payment.debtorId)}</strong> pays {playerName(payment.creditorId)} — ${payment.amount}
+                    {index === 0 && <span className="panel__queue-current"> (current obligation)</span>}
+                  </span>
                 </li>
               ))}
             </ol>
           </div>
-          {!canPayDebt && (
-            confirmBankruptcy ? (
-              <div role="group" aria-label="Confirm bankruptcy">
-                <p>{game.debt.creditorId === null ? "Declare bankruptcy to the bank? Your properties will be released and you will leave the game." : `Declare bankruptcy to ${playerName(game.debt.creditorId)}? Your remaining cash, properties and Get Out of Jail Free cards will be transferred to them, and you will leave the game.`} This cannot be undone.</p>
-                <button onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>Confirm bankruptcy</button>
-                <button onClick={() => setConfirmBankruptcy(false)}>Cancel</button>
-              </div>
-            ) : (
-              <button onClick={() => setConfirmBankruptcy(true)}>Declare bankruptcy</button>
-            )
-          )}
+          <div className="panel__debt-actions" aria-label="Debt resolution actions">
+            <button onClick={onPayDebt} disabled={!canPayDebt} title={canPayDebt ? undefined : 'The debtor does not have enough cash to settle this debt'}>
+              Settle debt — ${game.debt.amount}
+            </button>
+            {!canPayDebt && (
+              confirmBankruptcy ? (
+                <div role="group" aria-label="Confirm bankruptcy">
+                  <p>
+                    {game.debt.creditorId === null
+                      ? "Declare bankruptcy to the bank? Your properties will be released and you will leave the game."
+                      : `Declare bankruptcy to ${playerName(game.debt.creditorId)}? Your remaining cash, properties and Get Out of Jail Free cards will be transferred to them, and you will leave the game.`}
+                    {' '}This cannot be undone.
+                  </p>
+                  <button onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>Confirm bankruptcy</button>
+                  <button onClick={() => setConfirmBankruptcy(false)}>Cancel</button>
+                </div>
+              ) : (
+                <button onClick={() => setConfirmBankruptcy(true)}>Declare bankruptcy…</button>
+              )
+            )}
+          </div>
         </section>
       )}
-      <div className="panel__actions">
-        {game.phase === 'debt' && game.debt && (
-          <button onClick={onPayDebt} disabled={!canPayDebt} title={canPayDebt ? undefined : 'The debtor needs more cash'}>
-            Pay debt (${game.debt.amount})
-          </button>
-        )}
-        {game.phase === 'jail' && (
+      <div className="panel__actions">        {game.phase === 'jail' && (
           <>
             <button onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : 'Not enough cash'}>
               Pay ${JAIL_BAIL} bail
