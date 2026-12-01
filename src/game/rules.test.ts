@@ -2955,6 +2955,46 @@ describe('player trades', () => {
     expect(validateTrade(state, 0, 1, { ...offer, properties: [mediterranean] }, request)).toBe(false)
   })
 
+  it('charges each recipient 10% mortgage interest rounded up per property and preserves mortgages', () => {
+    const state = tradeState({ mortgaged: [mediterranean, boardwalk] })
+    const accepted = acceptTrade(proposeTrade(state, 0, 1, offer, request), 1)
+
+    expect(accepted.phase).toBe('roll')
+    expect(accepted.debt).toBeNull()
+    expect(accepted.players.map((player) => player.cash)).toEqual([1480, 1497])
+    expect(accepted.owners).toEqual({ [mediterranean]: 1, [boardwalk]: 0 })
+    expect(accepted.mortgaged).toEqual([mediterranean, boardwalk])
+    // $60 properties each incur $3, while Boardwalk incurs $20.
+    expect(accepted.message).toContain('mortgage transfer interest')
+  })
+
+  it('uses the debt flow for unpaid mortgage transfer interest and queues the other participant payment', () => {
+    const state = tradeState({
+      mortgaged: [mediterranean, boardwalk],
+      players: createGame(['Ann', 'Bob']).players.map((player) => player.id === 1
+        ? { ...player, cash: 0, jailFreeCards: ['communityChest'] as const }
+        : { ...player, jailFreeCards: ['chance'] as const }),
+    })
+    const accepted = acceptTrade(proposeTrade(state, 0, 1, offer, request), 1)
+
+    expect(accepted.phase).toBe('debt')
+    expect(accepted.debt).toEqual({ debtorId: 1, creditorId: null, amount: 3 })
+    expect(accepted.pendingPayments).toEqual([{ debtorId: 0, creditorId: null, amount: 20 }])
+    expect(accepted.debtResumePhase).toBe('roll')
+    expect(accepted.mortgaged).toEqual([mediterranean, boardwalk])
+
+    const funded = {
+      ...accepted,
+      players: accepted.players.map((player) => player.id === 1 ? { ...player, cash: 3 } : player),
+    }
+    const resolved = payDebt(funded)
+    expect(resolved.phase).toBe('roll')
+    expect(resolved.debt).toBeNull()
+    expect(resolved.pendingPayments).toEqual([])
+    expect(resolved.players.map((player) => player.cash)).toEqual([1480, 0])
+    expect(resolved.mortgaged).toEqual([mediterranean, boardwalk])
+  })
+
   it('revalidates assets at acceptance and leaves the pending offer intact if they changed', () => {
     const proposed = proposeTrade(tradeState(), 0, 1, offer, request)
     const changed = {
