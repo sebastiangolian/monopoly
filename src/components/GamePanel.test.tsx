@@ -86,7 +86,7 @@ describe('GamePanel payment queue', () => {
     const markup = renderPanel(game, false)
 
     expect(markup).toContain('Game over')
-    expect(markup).toContain('Winner:</strong> Bob')
+    expect(markup).toContain('Bob wins!')
   })
 
   it('renders complete final standings with winner first and bankrupt players in reverse elimination order', () => {
