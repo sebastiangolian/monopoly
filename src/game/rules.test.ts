@@ -1284,6 +1284,7 @@ describe('bankruptcy to the bank', () => {
       debtorName: 'Ann',
       creditorName: 'Bob',
       cash: 275,
+      buildingProceeds: 0,
       properties: ['Mediterranean Avenue', 'Baltic Avenue', 'Reading Railroad', 'Electric Company'],
       jailFreeCards: ['chance', 'communityChest'],
     })
