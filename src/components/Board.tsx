@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react'
 import { SPACES } from '../board/spaces'
-import type { Player } from '../game/state'
+import type { GameState } from '../game/state'
 import Space, { type BoardSide } from './Space'
 
 type BoardProps = {
-  /** Content for the central area (future game status, players, controls). */
   children?: ReactNode
-  players?: readonly Player[]
-  activePlayerId?: number
+  game: GameState
 }
 
 const SIZE = 11
@@ -29,7 +27,8 @@ function place(index: number): { row: number; col: number; side: BoardSide } {
   return { row: index - 30 + 1, col: SIZE, side: 'right' }
 }
 
-export default function Board({ children, players = [], activePlayerId }: BoardProps) {
+export default function Board({ children, game }: BoardProps) {
+  const activePlayer = game.players[game.current]
   return (
     <div className="board" role="list" aria-label="Monopoly board">
       {SPACES.map((space, index) => {
@@ -38,10 +37,12 @@ export default function Board({ children, players = [], activePlayerId }: BoardP
           <Space
             key={index}
             space={space}
+            index={index}
             side={side}
             style={{ gridRow: row, gridColumn: col }}
-            tokens={players.filter((p) => !p.bankrupt && p.position === index)}
-            activePlayerId={activePlayerId}
+            game={game}
+            tokens={game.players.filter((p) => !p.bankrupt && p.position === index)}
+            activePlayerId={activePlayer?.id}
           />
         )
       })}
