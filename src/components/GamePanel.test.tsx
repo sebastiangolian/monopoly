@@ -6,7 +6,7 @@ import App from '../App'
 import GamePanel from './GamePanel'
 import Setup from './Setup'
 import { SPACES, unmortgageCost } from '../board/spaces'
-import { createGame } from '../game/rules'
+import { availableHotelSupply, createGame, MAX_HOTELS } from '../game/rules'
 import type { GameState } from '../game/state'
 
 vi.mock('react', async (importOriginal) => {
@@ -52,6 +52,7 @@ function renderPanel(game: GameState, canPayDebt: boolean) {
       onMortgage={vi.fn()}
       onUnmortgage={vi.fn()}
       onBuildHouse={vi.fn()}
+      onBuildHotel={vi.fn()}
       onNewGame={vi.fn()}
       onRestart={vi.fn()}
     />,
@@ -120,6 +121,53 @@ describe('Manage properties house-building actions', () => {
     expect(markup).toContain('Development: 0 of 4 houses')
     expect(markup).toContain('House cost: $50')
     expect(markup).toContain('Build house — $50')
+  })
+
+  it('shows hotel bank supply, hotel development and the upgrade cost', () => {
+    const base = ownedBrownGroup()
+    const game: GameState = {
+      ...base,
+      buildings: { [baltic]: 4, [mediterranean]: 'hotel' },
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain(`Bank hotel supply: ${MAX_HOTELS - 1} of ${MAX_HOTELS} available`)
+    expect(markup).toContain('Development: 4 of 4 houses')
+    expect(markup).toContain('Development: Hotel')
+    expect(markup).toContain('Hotel upgrade cost: $50')
+    expect(markup).toContain('Build hotel — $50')
+  })
+
+  it('enables hotel upgrades only for a fully developed owned group with cash and hotel supply', () => {
+    const base = ownedBrownGroup()
+    const fullyDeveloped = renderPanel({
+      ...base,
+      buildings: { [baltic]: 4, [mediterranean]: 4 },
+    }, false)
+    const button = fullyDeveloped.match(/<button[^>]*>Build hotel — \\$50<\\/button>/)?.[0]
+    expect(button).toBeDefined()
+    expect(button).not.toContain('disabled')
+
+    const noCash = renderPanel({
+      ...base,
+      buildings: { [baltic]: 4, [mediterranean]: 4 },
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
+    }, false)
+    const noSupply = renderPanel({
+      ...base,
+      buildings: {
+        [baltic]: 4,
+        [mediterranean]: 4,
+        ...Object.fromEntries(SPACES.map((space, index) => ({ space, index }))
+          .filter(({ space, index }) => space.type === 'property' && index !== baltic && index !== mediterranean)
+          .slice(0, MAX_HOTELS)
+          .map(({ index }) => [index, 'hotel'])),
+      },
+    }, false)
+    const incomplete = renderPanel(base, false)
+    expect(noCash).toContain('Not enough cash to build a hotel')
+    expect(noSupply).toContain('The bank has no hotels available')
+    expect(noSupply).toContain('Bank hotel supply: 0 of 12 available')
+    expect(incomplete).toContain('Every street in the colour group must have four houses or a hotel')
   })
 
   it('enables building for a complete unmortgaged group on the active player turn', () => {
@@ -210,6 +258,8 @@ describe('Manage properties house-building actions', () => {
         onMortgage: vi.fn(),
         onUnmortgage: vi.fn(),
         onBuildHouse,
+      onBuildHotel: vi.fn(),
+      onBuildHotel: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -268,7 +318,8 @@ describe('Manage properties mortgage actions', () => {
         onEndTurn: vi.fn(),
         onMortgage,
         onUnmortgage: vi.fn(),
-        onBuildHouse: vi.fn(),
+        onBuildHouse: vi.fn()
+      onBuildHotel: vi.fn(),,
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -385,7 +436,8 @@ describe('GamePanel payment queue', () => {
         onEndTurn: vi.fn(),
         onMortgage: vi.fn(),
         onUnmortgage: vi.fn(),
-        onBuildHouse: vi.fn(),
+        onBuildHouse: vi.fn()
+      onBuildHotel: vi.fn(),,
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -450,7 +502,8 @@ describe('GamePanel payment queue', () => {
         onBuy: vi.fn(),
         onMortgage: vi.fn(),
         onUnmortgage: vi.fn(),
-        onBuildHouse: vi.fn(),
+        onBuildHouse: vi.fn()
+      onBuildHotel: vi.fn(),,
         onPass: vi.fn(),
         onEndTurn: vi.fn(),
         onNewGame: vi.fn(),
@@ -717,7 +770,8 @@ describe('Manage properties unmortgage actions', () => {
         onEndTurn: vi.fn(),
         onMortgage: vi.fn(),
         onUnmortgage,
-        onBuildHouse: vi.fn(),
+        onBuildHouse: vi.fn()
+      onBuildHotel: vi.fn(),,
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
