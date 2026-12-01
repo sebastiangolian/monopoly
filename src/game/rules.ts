@@ -60,6 +60,7 @@ export function createGame(
     bankruptcySummary: null,
     winnerId: null,
     auction: null,
+    bankAuctionQueue: null,
     current: 0,
     phase: 'roll',
     owners: {},
