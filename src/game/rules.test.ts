@@ -3074,7 +3074,7 @@ describe('player trades', () => {
     })
     const debtOffer = { cash: 0, properties: [mediterranean], jailFreeCards: ['chance'] as const }
     const debtRequest = { cash: 100, properties: [], jailFreeCards: [] }
-    const accepted = acceptTrade(proposeTrade(state, 0, 1, debtOffer, debtRequest), 1)
+    const accepted = acceptTrade(completeTradeHandover(proposeTrade(state, 0, 1, debtOffer, debtRequest), 1), 1)
 
     expect(accepted.phase).toBe('debt')
     expect(accepted.debt).toEqual({ debtorId: 1, creditorId: null, amount: 25 })
