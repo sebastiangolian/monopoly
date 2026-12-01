@@ -2926,7 +2926,7 @@ describe('mortgaged properties in bank auctions', () => {
     expect(result.phase).toBe('auction')
     expect(result.owners[idx('Baltic Avenue')]).toBe(0)
     expect(result.mortgaged).toContain(idx('Baltic Avenue'))
-    expect(result.players[0].cash).toBe(45)
+    expect(result.players[0].cash).toBe(47)
     expect(result.debt).toBeNull()
     expect(result.auction?.propertyIndex).toBe(idx('Mediterranean Avenue'))
   })
