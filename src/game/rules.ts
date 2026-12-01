@@ -943,7 +943,10 @@ function finishIfOnePlayerRemains(state: GameState): GameState {
 /** Start the first queued bank auction only after all blocking payments clear. */
 function startNextBankAuction(state: GameState): GameState {
   const queue = state.bankAuctionQueue
-  if (state.debt || state.phase === 'gameOver' || state.phase === 'auction' || !queue?.propertyIndices.length) return state
+  if (!queue || state.debt || state.phase === 'gameOver' || state.phase === 'auction') return state
+  if (queue.propertyIndices.length === 0) {
+    return { ...state, bankAuctionQueue: null, phase: queue.resumePhase }
+  }
   const propertyIndex = queue.propertyIndices[0]
   const space = SPACES[propertyIndex]
   if (!isPurchasable(space) || state.owners[propertyIndex] !== undefined) {
@@ -1189,6 +1192,7 @@ export function payRent(state: GameState, debtorId: number, creditorId: number, 
  */
 export function startAuction(state: GameState, propertyIndex = state.players[state.current]?.position): GameState {
   if (
+    state.bankAuctionQueue ||
     state.phase !== 'decision' ||
     !Number.isInteger(propertyIndex) ||
     propertyIndex === undefined ||
@@ -1296,20 +1300,20 @@ function finishAuction(state: GameState): GameState {
     state.owners[auction.propertyIndex] === undefined
 
   if (validWinner) {
-    return settle({
+    return startNextBankAuction(settle({
       ...state,
       players: updatePlayer(state, winner.id, { cash: winner.cash - auction.currentBid }),
       owners: { ...state.owners, [auction.propertyIndex]: winner.id },
       auction: null,
       message: `${winner.name} won ${property.name} at auction for ${auction.currentBid}.`,
-    })
+    }))
   }
 
-  return settle({
+  return startNextBankAuction(settle({
     ...state,
     auction: null,
     message: `No valid bids for ${property.name}; it remains owned by the bank.`,
-  })
+  }))
 }
 
 /** Submit a strictly higher whole-dollar bid during the bidder's turn. */
