@@ -1185,7 +1185,6 @@ export function startAuction(state: GameState, propertyIndex = state.players[sta
   }
 }
 
-/** Find the next active participant after a player in the auction's fixed order. */
 /**
  * Select the next participant who can make a strictly higher offer.
  * Participants without enough cash are automatically marked as dropped.
@@ -1209,7 +1208,7 @@ function advanceAuction(
     if (candidateId === auction.highestBidderId) continue
 
     const player = players.find((candidate) => candidate.id === candidateId)
-    if (!player || player.bankrupt || player.cash <= auction.currentBid) {
+    if (!player || player.bankrupt || !Number.isFinite(player.cash) || player.cash <= auction.currentBid) {
       participants[participantIndex] = { ...participants[participantIndex], status: 'dropped' }
       continue
     }
@@ -1231,6 +1230,7 @@ export function placeAuctionBid(state: GameState, playerId: number, amount: numb
     auction.currentBidderId !== playerId ||
     !player ||
     player.bankrupt ||
+    !Number.isFinite(player.cash) ||
     !Number.isSafeInteger(amount) ||
     amount <= auction.currentBid ||
     amount <= 0 ||
