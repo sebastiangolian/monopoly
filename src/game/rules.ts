@@ -944,13 +944,13 @@ function processPendingPayments(state: GameState): GameState {
   // a payment to or from an eliminated player in the active queue.
   const payments = state.pendingPayments.filter((payment) => {
     const debtor = state.players.find((player) => player.id === payment.debtorId)
-    const creditor = state.players.find((player) => player.id === payment.creditorId)
+    const creditor = payment.creditorId === null
+      ? undefined
+      : state.players.find((player) => player.id === payment.creditorId)
     return Boolean(
       debtor &&
       !debtor.bankrupt &&
-      creditor &&
-      !creditor.bankrupt &&
-      debtor.id !== creditor.id &&
+      (payment.creditorId === null || (creditor && !creditor.bankrupt && creditor.id !== debtor.id)) &&
       Number.isFinite(payment.amount) &&
       payment.amount >= 0,
     )
