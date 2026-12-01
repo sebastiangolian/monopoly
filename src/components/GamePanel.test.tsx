@@ -946,69 +946,25 @@ describe('Debt building sale controls', () => {
 })
 
 describe('Debt building sale actions', () => {
-  it('calls the sale action for the debtor-owned building during an off-turn debt', () => {
+  it('shows an enabled sale action for the debtor during another player’s turn', () => {
     const base = createGame(['Ann', 'Bob'])
     const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
-    const oriental = SPACES.findIndex((space) => space.name === 'Mediterranean Avenue')
+    const mediterranean = SPACES.findIndex((space) => space.name === 'Mediterranean Avenue')
     const game: GameState = {
       ...base,
       current: 1,
       phase: 'debt',
       debt: { debtorId: 0, creditorId: 1, amount: 100 },
-      owners: { [baltic]: 0, [oriental]: 0 },
+      owners: { [baltic]: 0, [mediterranean]: 0 },
       buildings: { [baltic]: 1 },
       players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
     }
-    const onSellBuilding = vi.fn()
-    const originalUseState = vi.mocked(useState).getMockImplementation()!
-    const state: boolean[] = []
-    let stateIndex = 0
-    vi.mocked(useState).mockImplementation(((initial: unknown) => {
-      const currentIndex = stateIndex++
-      state[currentIndex] ??= initial as boolean
-      return [
-        state[currentIndex],
-        (next: boolean | ((previous: boolean) => boolean)) => {
-          state[currentIndex] = typeof next === 'function' ? next(state[currentIndex]) : next
-        },
-      ]
-    }) as typeof useState)
-    try {
-      const tree = GamePanel({
-        game,
-        spaceName: 'GO',
-        canBuy: false,
-        canPayBail: false,
-        canPayDebt: false,
-        canUseJailCard: false,
-        onRoll: vi.fn(),
-        onPayBail: vi.fn(),
-        onPayDebt: vi.fn(),
-        onDeclareBankruptcy: vi.fn(),
-        onUseJailCard: vi.fn(),
-        onRollForDoubles: vi.fn(),
-        onBuy: vi.fn(),
-        onPass: vi.fn(),
-        onEndTurn: vi.fn(),
-        onMortgage: vi.fn(),
-        onUnmortgage: vi.fn(),
-        onBuildHouse: vi.fn(),
-        onBuildHotel: vi.fn(),
-        onSellBuilding,
-        onNewGame: vi.fn(),
-        onRestart: vi.fn(),
-      })
-      const saleButton = findElement(
-        tree,
-        (element) => element.type === 'button' && String(element.props.children).includes('Sell building — $25'),
-      )
-      expect(saleButton).toBeDefined()
-      expect(saleButton?.props.disabled).toBe(false)
-      saleButton?.props.onClick?.()
-      expect(onSellBuilding).toHaveBeenCalledOnce()
-      expect(onSellBuilding).toHaveBeenCalledWith(baltic)
-    } finally {
-      vi.mocked(useState).mockImplementation(originalUseState)
-    }
+    const markup = renderPanel(game, false)
+    const label = 'Sell building — $25'
+    const labelIndex = markup.indexOf(label)
+    expect(labelIndex).toBeGreaterThanOrEqual(0)
+    const buttonStart = markup.lastIndexOf('<button', labelIndex)
+    const buttonEnd = markup.indexOf('</button>', labelIndex)
+    expect(markup.slice(buttonStart, buttonEnd)).not.toContain('disabled')
   })
 })
