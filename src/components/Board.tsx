@@ -28,7 +28,8 @@ function place(index: number): { row: number; col: number; side: BoardSide } {
   return { row: index - 30 + 1, col: SIZE, side: 'right' }
 }
 
-export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' }>): number[] {
+export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' }>, reducedMotion = false): number[] {
+  if (reducedMotion) return []
   return Array.from({ length: Math.max(0, event.steps) }, (_, index) => (event.from + index + 1) % SPACES.length)
 }
 
@@ -60,7 +61,10 @@ export default function Board({ children, game }: BoardProps) {
 
     const player = game.players.find((candidate) => candidate.id === movement.actorId)
     if (!player) return
-    const path = getMovementPath(movement)
+    const reducedMotion = typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const path = getMovementPath(movement, reducedMotion)
     setTokenPositions((current) => ({ ...current, [player.id]: movement.from }))
     setMovingPlayerId(player.id)
     path.forEach((position, index) => {
