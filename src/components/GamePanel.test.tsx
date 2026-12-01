@@ -23,6 +23,7 @@ function renderPanel(game: GameState, canPayDebt: boolean) {
       onBuy={vi.fn()}
       onPass={vi.fn()}
       onEndTurn={vi.fn()}
+      onNewGame={vi.fn()}
     />,
   )
 }
@@ -73,6 +74,33 @@ describe('GamePanel payment queue', () => {
     expect(settleButton).toBeDefined()
     expect(settleButton).not.toContain('disabled')
     expect(markup).not.toContain('Declare bankruptcy…')
+  })
+
+  it('offers a new game action after displaying final standings', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = { ...base, phase: 'gameOver', winnerId: 0 }
+    const onNewGame = vi.fn()
+    const markup = renderToStaticMarkup(
+      <GamePanel
+        game={game}
+        spaceName="GO"
+        canBuy={false}
+        canPayBail={false}
+        canPayDebt={false}
+        canUseJailCard={false}
+        onRoll={vi.fn()}
+        onPayBail={vi.fn()}
+        onPayDebt={vi.fn()}
+        onDeclareBankruptcy={vi.fn()}
+        onUseJailCard={vi.fn()}
+        onRollForDoubles={vi.fn()}
+        onBuy={vi.fn()}
+        onPass={vi.fn()}
+        onEndTurn={vi.fn()}
+        onNewGame={onNewGame}
+      />,
+    )
+    expect(markup).toContain('New game')
   })
 
   it('renders the winner supplied by the game-over transition', () => {
