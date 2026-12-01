@@ -840,24 +840,27 @@ export function rollForDoubles(state: GameState, dice: readonly [number, number]
   assertDice(dice)
   const player = state.players[state.current]
 
+  const rolled = recordEvent(state, { type: 'diceRolled', dice, total: dice[0] + dice[1], doubles: dice[0] === dice[1], context: 'jail' }, player.id)
   if (dice[0] === dice[1]) {
-    const moved = moveActivePlayer(state, dice, 0)
+    const released = recordEvent(rolled, { type: 'jail', action: 'releasedByDoubles', reason: 'doubles', dice }, player.id)
+    const moved = moveActivePlayer(released, dice, 0)
     return { ...moved, message: `${player.name} rolled doubles and leaves Jail. ${moved.message}` }
   }
   const attempts = player.jailAttempts + 1
   if (attempts < MAX_JAIL_ATTEMPTS) {
     return {
-      ...state,
+      ...recordEvent({
+      ...rolled,
       dice,
-      players: updatePlayer(state, player.id, { jailAttempts: attempts }),
+      players: updatePlayer(rolled, player.id, { jailAttempts: attempts }),
       phase: 'endTurn',
       message: `${player.name} failed to roll doubles (attempt ${attempts} of ${MAX_JAIL_ATTEMPTS}) and stays in Jail.`,
-    }
+    }, { type: 'jail', action: 'attemptFailed', reason: 'doubles', attempt: attempts, dice }, player.id)
   }
   // Third failure: mandatory bail uses the shared payment flow. An unaffordable
   // bail pauses the turn before the player leaves Jail.
   const charged = chargePayment(
-    { ...state, dice, debtContinuation: { type: 'jailBail', dice }, players: updatePlayer(state, player.id, { jailAttempts: attempts }) },
+    { ...rolled, dice, debtContinuation: { type: 'jailBail', dice }, players: updatePlayer(rolled, player.id, { jailAttempts: attempts }) },
     player.id,
     null,
     JAIL_BAIL,
@@ -866,11 +869,11 @@ export function rollForDoubles(state: GameState, dice: readonly [number, number]
   if (charged.debt) {
     return { ...charged, message: `${player.name} failed a third time. ${charged.message}` }
   }
-  const released = {
+  const released = recordEvent({
     ...charged,
     debtContinuation: null,
     players: updatePlayer(charged, player.id, { inJail: false, jailAttempts: 0 }),
-  }
+  }, { type: 'jail', action: 'releasedByBail', reason: 'bail', amount: JAIL_BAIL }, player.id)
   const moved = moveActivePlayer(released, dice, 0)
   return { ...moved, message: `${player.name} failed a third time. ${charged.message} ${moved.message}` }
 }
@@ -914,9 +917,10 @@ export function chargePayment(
       : `${debtor.name} pays $${amount}${subject}.`
 
   const updated: GameState = { ...state, players, debt, phase: debt ? 'debt' : state.phase, message }
-  return recordEvent(updated, label === 'rent'
-    ? { type: 'rentPaid', propertyIndex: state.players.find((p) => p.id === debtorId)?.position ?? -1, debtorId, creditorId: creditorId!, amount, paid, unpaid }
-    : { type: 'payment', reason: label === 'tax' ? 'tax' : label === 'bail' ? 'bail' : label.includes('repair') ? 'repair' : label.includes('card') ? 'card' : 'other', debtorId, creditorId, amount, paid, unpaid }, debtorId)
+  const paymentEvent = label === 'rent'
+    ? recordEvent(updated, { type: 'rentPaid', propertyIndex: state.players.find((p) => p.id === debtorId)?.position ?? -1, debtorId, creditorId: creditorId!, amount, paid, unpaid }, debtorId)
+    : recordEvent(updated, { type: 'payment', reason: label === 'tax' ? 'tax' : label === 'bail' ? 'bail' : label.includes('repair') ? 'repair' : label.includes('card') ? 'card' : 'other', debtorId, creditorId, amount, paid, unpaid }, debtorId)
+  return unpaid > 0 ? recordEvent(paymentEvent, { type: 'debt', action: 'incurred', debtorId, creditorId, amount: unpaid }, debtorId) : paymentEvent
 }
 
 /**
@@ -992,7 +996,8 @@ function startNextBankAuction(state: GameState): GameState {
     bankAuctionQueue: { ...queue, propertyIndices: queue.propertyIndices.slice(1) },
     message: 'Bank auction for ' + space.name + ' started. ' + (bidder?.name ?? 'No eligible player') + ' bids first.',
   }
-  return readyAuction.currentBidderId === null ? finishAuction(started) : started
+  const auctionStarted = recordEvent(started, { type: 'auction', action: 'started', propertyIndex }, activePlayer.id)
+  return readyAuction.currentBidderId === null ? finishAuction(auctionStarted) : auctionStarted
 }
 function processPendingPayments(state: GameState): GameState {
   // A queued obligation is valid only while both parties remain in play. Remove
@@ -1411,6 +1416,7 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
       : [],
     message: `${recipient.name} accepted ${proposer.name}'s trade.`,
   }
+  settled = recordEvent(settled, { type: 'trade', action: 'accepted', proposerId: trade.proposerId, recipientId: trade.recipientId, offer: trade.offer, request: trade.request }, recipientId)
   if (trade.resumePhase === 'debt') {
     return canPayDebt(settled) ? payDebt(settled) : settled
   }
@@ -1445,7 +1451,7 @@ export function rejectTrade(state: GameState, recipientId: number): GameState {
     phase: trade.resumePhase,
     trade: null,
     message: `${recipient.name} rejected ${proposer.name}'s trade.`,
-  }
+  }, { type: 'trade', action: 'rejected', proposerId: trade.proposerId, recipientId: trade.recipientId }, recipientId)
 }
 
 /** Charges rent through the shared payment flow. */
@@ -1574,12 +1580,13 @@ function finishAuction(state: GameState): GameState {
       auction: null,
       message: `${winner.name} won ${property.name} at auction for ${auction.currentBid}.`,
     })
+    const won = recordEvent(awarded, { type: 'auction', action: 'won', propertyIndex: auction.propertyIndex, bidderId: winner.id, amount: auction.currentBid }, winner.id)
     const mortgageInterestDue = state.mortgaged.includes(auction.propertyIndex)
       ? mortgageInterest(property)
       : 0
     const charged = mortgageInterestDue > 0
-      ? chargePayment(awarded, winner.id, null, mortgageInterestDue, 'mortgage transfer interest')
-      : awarded
+      ? chargePayment(won, winner.id, null, mortgageInterestDue, 'mortgage transfer interest')
+      : won
     return charged.debt ? charged : startNextBankAuction(charged)
   }
 
@@ -1621,7 +1628,8 @@ export function placeAuctionBid(state: GameState, playerId: number, amount: numb
     auction: readyAuction,
     message: `${player.name} bids ${amount}.`,
   }
-  return readyAuction.currentBidderId === null ? finishAuction(updated) : updated
+  const withBid = recordEvent(updated, { type: 'auction', action: 'bid', propertyIndex: auction.propertyIndex, bidderId: playerId, amount }, playerId)
+  return readyAuction.currentBidderId === null ? finishAuction(withBid) : withBid
 }
 
 /** Permanently withdraw the current participant from the auction. */
@@ -1648,7 +1656,8 @@ export function dropOutOfAuction(state: GameState, playerId: number): GameState 
     auction: nextAuction,
     message: `${player.name} dropped out of the auction.`,
   }
-  return nextAuction.currentBidderId === null ? finishAuction(updated) : updated
+  const withPass = recordEvent(updated, { type: 'auction', action: 'passed', propertyIndex: auction.propertyIndex, bidderId: playerId }, playerId)
+  return nextAuction.currentBidderId === null ? finishAuction(withPass) : withPass
 }
 
 export function canBuy(state: GameState): boolean {
