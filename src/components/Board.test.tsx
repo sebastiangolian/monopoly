@@ -31,4 +31,13 @@ describe('board token movement path', () => {
   it('handles card movement across GO', () => {
     expect(getMovementPath({ ...movement(36, 4, 0), viaCard: true, passedGo: true, salary: 200 })).toEqual([37, 38, 39, 0])
   })
+
+  it('does not create steps for a zero-distance move', () => {
+    expect(getMovementPath(movement(12, 0, 12))).toEqual([])
+  })
+
+  it('uses the recorded movement distance even when the path crosses the board boundary more than once', () => {
+    expect(getMovementPath(movement(38, 42, 0))).toHaveLength(42)
+    expect(getMovementPath(movement(38, 42, 0)).at(-1)).toBe(39)
+  })
 })
