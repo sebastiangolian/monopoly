@@ -1167,7 +1167,7 @@ export function declareBankruptcy(state: GameState): GameState {
             propertyIndices: [
               ...(state.bankAuctionQueue?.propertyIndices ?? []),
               ...returnedProperties,
-            ],
+            ].sort((a, b) => a - b),
             resumePhase: state.bankAuctionQueue?.resumePhase ?? resumePhase,
           }
         })(),
