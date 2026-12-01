@@ -393,8 +393,8 @@ describe('Manage properties mortgage actions', () => {
         onEndTurn: vi.fn(),
         onMortgage,
         onUnmortgage: vi.fn(),
-        onBuildHouse: vi.fn()
-      onBuildHotel: vi.fn(),
+        onBuildHouse: vi.fn(),
+        onBuildHotel: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
