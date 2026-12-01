@@ -596,7 +596,12 @@ export function payDebt(state: GameState): GameState {
       : `${debtor.name} pays ${amount} to the bank and clears the debt.`,
   }
   let next = processPendingPayments(paid)
-  if (next.debt || state.debtContinuation?.type !== 'jailBail') return next
+  if (
+    next.debt ||
+    next.phase === 'gameOver' ||
+    next.players.find((player) => player.id === debtorId)?.bankrupt ||
+    state.debtContinuation?.type !== 'jailBail'
+  ) return next
 
   const dice = state.debtContinuation.dice
   const released = {
@@ -685,7 +690,8 @@ export function declareBankruptcy(state: GameState): GameState {
     decks,
     debt: null,
     pendingPayments: remainingPayments,
-    debtContinuation: null,
+    // Preserve the active player's deferred action when an off-turn debtor is eliminated.
+    debtContinuation: debtorId === state.current ? null : state.debtContinuation,
     phase: 'debt',
     message: creditor
       ? `${debtor.name} is bankrupt to ${creditor.name}. ${assetSummary}`
