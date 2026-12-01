@@ -931,6 +931,8 @@ function finishIfOnePlayerRemains(state: GameState): GameState {
     debtResumePhase: null,
     pendingPayments: [],
     debtContinuation: null,
+    bankAuctionQueue: null,
+    auction: null,
     dice: null,
     lastCard: null,
     doublesCount: 0,
