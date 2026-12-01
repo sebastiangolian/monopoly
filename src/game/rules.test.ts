@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { INCOME_TAX_AMOUNT, LUXURY_TAX_AMOUNT, SPACES, mortgageValue, unmortgageCost } from '../board/spaces'
+import { INCOME_TAX_AMOUNT, LUXURY_TAX_AMOUNT, SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { CARDS } from './cards'
 import {
   JAIL_BAIL,
@@ -49,6 +49,19 @@ describe('mortgage values', () => {
     expect(mediterranean && 'price' in mediterranean ? unmortgageCost(mediterranean) : 0).toBe(33)
   })
 
+  it.each(['Baltic Avenue', 'Reading Railroad', 'Electric Company'])(
+    'calculates mortgage interest and release cost for %s',
+    (name) => {
+      const space = SPACES.find((candidate) => candidate.name === name)
+      expect(space && 'price' in space ? mortgageInterest(space) : 0).toBe(
+        name === 'Baltic Avenue' ? 3 : name === 'Reading Railroad' ? 10 : 8,
+      )
+      expect(space && 'price' in space ? unmortgageCost(space) : 0).toBe(
+        name === 'Baltic Avenue' ? 33 : name === 'Reading Railroad' ? 110 : 83,
+      )
+    },
+  )
+
   it('rounds fractional interest up to the next whole currency unit', () => {
     const parkPlace = SPACES.find((space) => space.name === 'Park Place')
     expect(parkPlace && 'price' in parkPlace ? mortgageValue(parkPlace) : 0).toBe(175)
@@ -88,6 +101,18 @@ describe('unmortgaging', () => {
     const next = unmortgageProperty(state, index)
     expect(next.players[0].cash).toBe(0)
     expect(next.mortgaged).toEqual([])
+  })
+
+  it('preserves other mortgages and ownership when one property is released', () => {
+    const baltic = idx('Baltic Avenue')
+    const mediterranean = idx('Mediterranean Avenue')
+    const state = setup({ [baltic]: 0, [mediterranean]: 0 }, { mortgaged: [baltic] })
+    const next = unmortgageProperty(state, baltic)
+
+    expect(next.owners).toEqual(state.owners)
+    expect(next.mortgaged).toEqual([])
+    expect(calculateRent(baltic, next.owners, 7, next.mortgaged)).toBe(8)
+    expect(next.players[0].cash).toBe(1467)
   })
 
   it('does not change cash or mortgage status when the owner cannot afford it', () => {
