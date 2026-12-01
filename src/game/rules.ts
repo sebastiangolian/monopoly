@@ -614,7 +614,14 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
     case 'railroad':
     case 'utility':
       if (ownerId === undefined) {
-        return { ...state, phase: 'decision', message: `${landed} Buy it for $${space.price}?` }
+        if (player.cash < space.price) {
+          return startAuction({
+            ...state,
+            phase: 'decision',
+            message: `${landed} ${player.name} cannot afford ${space.name}; auction starts.`,
+          }, position)
+        }
+        return { ...state, phase: 'decision', message: `${landed} Buy it for ${space.price}?` }
       }
       if (ownerId !== player.id) {
         if (state.mortgaged.includes(position)) {
@@ -1165,7 +1172,7 @@ export function startAuction(state: GameState, propertyIndex = state.players[sta
     .map((player) => ({ playerId: player.id, status: 'active' as const }))
   if (participants.length === 0) return state
 
-  const auction = {
+  const auction: NonNullable<GameState['auction']> = {
     propertyIndex,
     participants,
     turnOrder: participants.map(({ playerId }) => playerId),
@@ -1173,9 +1180,12 @@ export function startAuction(state: GameState, propertyIndex = state.players[sta
     currentBid: 0,
     highestBidderId: null,
   }
-  const readyAuction = advanceAuction(auction, state.players, participants[participants.length - 1].playerId)
-
-  return {
+  const readyAuction = advanceAuction(
+    auction,
+    state.players,
+    participants[participants.length - 1].playerId,
+  )
+  const started: GameState = {
     ...state,
     phase: 'auction',
     auction: readyAuction,
@@ -1329,9 +1339,12 @@ export function canBuy(state: GameState): boolean {
 }
 
 export function buy(state: GameState): GameState {
-  if (!canBuy(state)) return state
+  if (state.phase !== 'decision') return state
   const player = state.players[state.current]
-  const space = SPACES[player.position] as Purchasable
+  const candidate = SPACES[player.position]
+  if (!isPurchasable(candidate) || state.owners[player.position] !== undefined) return state
+  if (player.cash < candidate.price) return startAuction(state, player.position)
+  const space = candidate
   return settle({
     ...state,
     players: updatePlayer(state, player.id, { cash: player.cash - space.price }),
@@ -1343,10 +1356,10 @@ export function buy(state: GameState): GameState {
 export function pass(state: GameState): GameState {
   if (state.phase === 'gameOver' || state.phase !== 'decision') return state
   const player = state.players[state.current]
-  return settle({
+  return startAuction({
     ...state,
-    message: `${player.name} passed on ${SPACES[player.position].name}.`,
-  })
+    message: `${player.name} passed on ${SPACES[player.position].name}; auction starts.`,
+  }, player.position)
 }
 
 export function endTurn(state: GameState): GameState {
