@@ -2444,6 +2444,129 @@ describe('game-over action lock', () => {
 })
 
 
+describe('property repair cards', () => {
+  it.each([
+    ['chance', 7, [3, 4], 25, 100, 150],
+    ['communityChest', 2, [1, 1], 40, 115, 195],
+  ] as const)(
+    'charges the correct combined house and hotel costs for %s',
+    (deckName, position, dice, houseCost, hotelCost, expected) => {
+      const houseA = idx('Mediterranean Avenue')
+      const houseB = idx('Baltic Avenue')
+      const hotel = idx('Oriental Avenue')
+      const state = setup(
+        { [houseA]: 0, [houseB]: 0, [hotel]: 0 },
+        {
+          players: createGame(['Ann', 'Bob']).players.map((player) =>
+            player.id === 0 ? { ...player, cash: 500 } : player,
+          ),
+          buildings: { [houseA]: 1, [houseB]: 1, [hotel]: 'hotel' },
+          decks: {
+            chance: { draw: deckName === 'chance' ? [15] : [], discard: [] },
+            communityChest: { draw: deckName === 'communityChest' ? [15] : [], discard: [] },
+          },
+        },
+        0,
+      )
+      const next = rollAndMove(state, dice)
+
+      expect(next.lastCard?.text).toBe(CARDS[deckName][15].text)
+      expect(next.players[0].cash).toBe(500 - expected)
+      expect(next.debt).toBeNull()
+      expect(next.phase).not.toBe('debt')
+      expect(next.message).toContain(`${expected}`)
+      expect(houseCost * 2 + hotelCost).toBe(expected)
+    },
+  )
+
+  it.each([
+    ['chance', 7, [3, 4], 25, 100, 150],
+    ['communityChest', 2, [1, 1], 40, 115, 195],
+  ] as const)(
+    'accepts the exact repair amount without entering debt for %s',
+    (deckName, _position, dice, houseCost, hotelCost, amount) => {
+      const property = idx('Mediterranean Avenue')
+      const hotel = idx('Oriental Avenue')
+      const state = setup(
+        { [property]: 0, [hotel]: 0 },
+        {
+          players: createGame(['Ann', 'Bob']).players.map((player) =>
+            player.id === 0 ? { ...player, cash: amount } : player,
+          ),
+          buildings: { [property]: 2, [hotel]: 'hotel' },
+          decks: {
+            chance: { draw: deckName === 'chance' ? [15] : [], discard: [] },
+            communityChest: { draw: deckName === 'communityChest' ? [15] : [], discard: [] },
+          },
+        },
+      )
+      const next = rollAndMove(state, dice)
+
+      expect(next.players[0].cash).toBe(0)
+      expect(next.debt).toBeNull()
+      expect(next.phase).not.toBe('debt')
+      expect(houseCost * 2 + hotelCost).toBe(amount)
+    },
+  )
+
+  it.each([
+    ['chance', [3, 4], 150],
+    ['communityChest', [1, 1], 195],
+  ] as const)(
+    'deducts all available cash and records the exact shortfall in debt for %s',
+    (deckName, dice, amount) => {
+      const houseA = idx('Mediterranean Avenue')
+      const houseB = idx('Baltic Avenue')
+      const hotel = idx('Oriental Avenue')
+      const state = setup(
+        { [houseA]: 0, [houseB]: 0, [hotel]: 0 },
+        {
+          players: createGame(['Ann', 'Bob']).players.map((player) =>
+            player.id === 0 ? { ...player, cash: amount - 1 } : player,
+          ),
+          buildings: { [houseA]: 1, [houseB]: 1, [hotel]: 'hotel' },
+          decks: {
+            chance: { draw: deckName === 'chance' ? [15] : [], discard: [] },
+            communityChest: { draw: deckName === 'communityChest' ? [15] : [], discard: [] },
+          },
+        },
+      )
+      const next = rollAndMove(state, dice)
+
+      expect(next.players[0].cash).toBe(0)
+      expect(next.debt).toEqual({ debtorId: 0, creditorId: null, amount: 1 })
+      expect(next.phase).toBe('debt')
+      expect(next.debtResumePhase).toBe('endTurn')
+      expect(next.message).toContain('$1 unpaid')
+    },
+  )
+
+  it.each([
+    ['chance', [3, 4]],
+    ['communityChest', [1, 1]],
+  ] as const)(
+    'charges nothing and creates no debt when the player has no buildings for %s',
+    (deckName, dice) => {
+      const property = idx('Mediterranean Avenue')
+      const state = setup(
+        { [property]: 0 },
+        {
+          decks: {
+            chance: { draw: deckName === 'chance' ? [15] : [], discard: [] },
+            communityChest: { draw: deckName === 'communityChest' ? [15] : [], discard: [] },
+          },
+        },
+      )
+      const next = rollAndMove(state, dice)
+
+      expect(next.players[0].cash).toBe(state.players[0].cash)
+      expect(next.debt).toBeNull()
+      expect(next.phase).not.toBe('debt')
+    },
+  )
+})
+
+
 describe('Debt recovery through building sales and mortgages', () => {
   it('lets the debtor sell the last house, mortgage the cleared group and settle the creditor', () => {
     const base = createGame(['Ann', 'Bob'])
