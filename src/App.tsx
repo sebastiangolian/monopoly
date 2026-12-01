@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SPACES } from './board/spaces'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
@@ -30,6 +30,7 @@ import {
   acceptTrade,
   rejectTrade,
 } from './game/rules'
+import { removeGameSave, saveGame } from './game/persistence'
 import type { GameState } from './game/state'
 
 const die = () => 1 + Math.floor(Math.random() * 6)
@@ -37,6 +38,10 @@ const die = () => 1 + Math.floor(Math.random() * 6)
 export default function App() {
   const [game, setGame] = useState<GameState | null>(null)
   const [setup, setSetup] = useState({ names: [] as string[], count: 2 })
+
+  useEffect(() => {
+    if (game) saveGame(game)
+  }, [game])
 
   if (!game) {
     return (
@@ -65,8 +70,12 @@ export default function App() {
             game={game}
             spaceName={space.name}
             isBankAuction={game.bankAuctionQueue !== null}
-            onNewGame={() => setGame(null)}
+            onNewGame={() => {
+              removeGameSave()
+              setGame(null)
+            }}
             onRestart={() => {
+              removeGameSave()
               setSetup({ names: [], count: 2 })
               setGame(null)
             }}
