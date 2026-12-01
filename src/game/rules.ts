@@ -199,11 +199,15 @@ export function buildHouse(state: GameState, index: number): GameState {
   ) return state
 
   const currentLevel = state.buildings[index] ?? 0
-  if (currentLevel !== 0 && currentLevel !== 1 && currentLevel !== 2 && currentLevel !== 3) return state
+  if (!Number.isInteger(currentLevel) || currentLevel < 0 || currentLevel >= 4) return state
 
   const groupLevels = group.map(({ index: groupIndex }) => state.buildings[groupIndex] ?? 0)
-  if (groupLevels.some((level) => typeof level !== 'number' || level < 0 || level > 3)) return state
-  if (currentLevel >= 4 || currentLevel > Math.min(...groupLevels) ) return state
+  if (groupLevels.some((level) => typeof level !== 'number' || !Number.isInteger(level) || level < 0 || level > 4)) return state
+
+  const nextGroupLevels = groupLevels.map((level, groupIndex) =>
+    group[groupIndex].index === index ? currentLevel + 1 : level,
+  )
+  if (Math.max(...nextGroupLevels) - Math.min(...nextGroupLevels) > 1) return state
 
   const cost = HOUSE_COST_BY_GROUP[space.group]
   if (!Number.isFinite(player.cash) || player.cash < cost) return state
