@@ -27,6 +27,8 @@ import {
   rollForDoubles,
   useJailCard,
   proposeTrade,
+  completeTradeHandover,
+  cancelTrade,
   acceptTrade,
   rejectTrade,
   validateTrade,
@@ -96,8 +98,10 @@ export default function App() {
               setGame(proposeTrade(game, proposerId, recipientId, offer, request))
               return true
             }}
+            onCompleteTradeHandover={() => update((g) => completeTradeHandover(g, g.trade?.recipientId ?? -1))}
             onAcceptTrade={() => update((g) => acceptTrade(g, g.trade?.recipientId ?? -1))}
             onRejectTrade={() => update((g) => rejectTrade(g, g.trade?.recipientId ?? -1))}
+            onCancelTrade={() => update((g) => cancelTrade(g, g.trade?.proposerId ?? -1))}
           />
         </Board>
       </main>
