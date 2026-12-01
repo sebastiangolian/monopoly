@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest'
+import { createGame } from './rules'
+
+describe('new game state', () => {
+  it('creates a clean game without carrying over previous gameplay data', () => {
+    const previous = createGame(['Alice', 'Bob', 'Cara'])
+    const finished = {
+      ...previous,
+      phase: 'gameOver' as const,
+      winnerId: 0,
+      bankruptcyOrder: [2, 1],
+      owners: { 3: 0, 5: 1 },
+      players: previous.players.map((player) => player.id === 1
+        ? { ...player, bankrupt: true, cash: 0, position: -1 }
+        : player),
+    }
+
+    expect(finished.phase).toBe('gameOver')
+    expect(finished.owners).toEqual({ 3: 0, 5: 1 })
+    expect(finished.bankruptcyOrder).toEqual([2, 1])
+    const next = createGame(['Alice', 'Bob', 'Cara'])
+
+    expect(next.players.map(({ id, name, cash, position, bankrupt, inJail, jailAttempts, jailFreeCards }) => ({
+      id, name, cash, position, bankrupt, inJail, jailAttempts, jailFreeCards,
+    }))).toEqual([
+      { id: 0, name: 'Alice', cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
+      { id: 1, name: 'Bob', cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
+      { id: 2, name: 'Cara', cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
+    ])
+    expect(next.phase).toBe('roll')
+    expect(next.winnerId).toBeNull()
+    expect(next.bankruptcyOrder).toEqual([])
+    expect(next.owners).toEqual({})
+    expect(next.debt).toBeNull()
+    expect(next.pendingPayments).toEqual([])
+    expect(next.debtResumePhase).toBeNull()
+    expect(next.debtContinuation).toBeNull()
+    expect(next.dice).toBeNull()
+    expect(next.doublesCount).toBe(0)
+    expect(next.bankruptcySummary).toBeNull()
+  })
+})

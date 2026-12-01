@@ -2,7 +2,7 @@ import { SPACES } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import { BASE_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
-import { playersAfterActiveInTurnOrder, type DeckName, type GameState, type Player } from './state'
+import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player } from './state'
 
 export const STARTING_CASH = 1500
 export const GO_SALARY = 200
@@ -54,6 +54,7 @@ export function createGame(
     : shuffledWithSeed(cardIds.communityChest, chance.seed)
   return {
     players,
+    bankruptcyOrder: [],
     bankruptcySummary: null,
     winnerId: null,
     current: 0,
@@ -73,6 +74,43 @@ export function createGame(
     doublesCount: 0,
     message: `${players[0].name} to roll.`,
   }
+}
+
+/**
+ * Calculate deterministic final standings. The winner is always first; eliminated
+ * players follow in reverse elimination order (most recently bankrupt first).
+ * Net worth is remaining cash plus the printed purchase price of owned spaces.
+ */
+export function calculateFinalStandings(state: GameState): FinalStanding[] {
+  const winner = state.players.find((player) => player.id === state.winnerId && !player.bankrupt)
+  const eliminatedIds = [...(state.bankruptcyOrder ?? [])].reverse()
+  const eliminated = eliminatedIds
+    .map((id) => state.players.find((player) => player.id === id))
+    .filter((player): player is Player => Boolean(player?.bankrupt))
+  const ordered = winner
+    ? [winner, ...eliminated]
+    : eliminated
+
+  // Keep the result deterministic even for legacy or externally constructed states
+  // that do not yet carry a complete elimination history.
+  const included = new Set(ordered.map((player) => player.id))
+  const remaining = state.players
+    .filter((player) => player.bankrupt && !included.has(player.id))
+    .sort((a, b) => b.id - a.id)
+  return [...ordered, ...remaining].map((player) => {
+    const propertyValue = ownedBy(state.owners, player.id).reduce((total, index) => {
+      const space = SPACES[index]
+      return total + (isPurchasable(space) ? space.price : 0)
+    }, 0)
+    return {
+      playerId: player.id,
+      playerName: player.name,
+      bankrupt: player.bankrupt,
+      cash: player.cash,
+      propertyValue,
+      netWorth: player.cash + propertyValue,
+    }
+  })
 }
 
 export function ownedBy(owners: GameState['owners'], playerId: number): number[] {
@@ -147,7 +185,7 @@ function assertDice(dice: readonly [number, number]) {
 
 /** Roll and move the active player; resolves rent or opens a buy decision. */
 export function rollAndMove(state: GameState, dice: readonly [number, number]): GameState {
-  if (state.phase !== 'roll') return state
+  if (state.phase === 'gameOver' || state.phase !== 'roll') return state
   assertDice(dice)
   const doublesCount = dice[0] === dice[1] ? state.doublesCount + 1 : 0
   const player = state.players[state.current]
@@ -366,7 +404,7 @@ function nearestSpace(from: number, kind: 'railroad' | 'utility'): number {
 
 /** True when the jailed active player holds a Get Out of Jail Free card. */
 export function canUseJailCard(state: GameState): boolean {
-  return state.phase === 'jail' && state.players[state.current].jailFreeCards.length > 0
+  return state.phase !== 'gameOver' && state.phase === 'jail' && state.players[state.current].jailFreeCards.length > 0
 }
 
 /** Use a held Get Out of Jail Free card: the player is released and the card returns to its deck. */
@@ -389,7 +427,7 @@ export function useJailCard(state: GameState): GameState {
 
 /** Bail is affordable only with enough cash; bankruptcy is out of scope. */
 export function canPayBail(state: GameState): boolean {
-  return state.phase === 'jail' && state.players[state.current].cash >= JAIL_BAIL
+  return state.phase !== 'gameOver' && state.phase === 'jail' && state.players[state.current].cash >= JAIL_BAIL
 }
 
 /** Pay bail at the start of a Jail turn: release the player, who then rolls normally. */
@@ -421,7 +459,7 @@ export function jailAttemptsLeft(player: Player): number {
  * If bail is unaffordable, the resulting debt pauses the game while the player remains jailed.
  */
 export function rollForDoubles(state: GameState, dice: readonly [number, number]): GameState {
-  if (state.phase !== 'jail') return state
+  if (state.phase === 'gameOver' || state.phase !== 'jail') return state
   assertDice(dice)
   const player = state.players[state.current]
 
@@ -506,7 +544,7 @@ export function chargePayment(
  * card payments are then processed in order, and the interrupted action resumes.
  */
 export function canPayDebt(state: GameState): boolean {
-  if (state.phase !== 'debt' || !state.debt) return false
+  if (state.phase === 'gameOver' || state.phase !== 'debt' || !state.debt) return false
   const { debtorId, creditorId, amount } = state.debt
   const debtor = state.players.find((player) => player.id === debtorId)
   const creditor = creditorId === null
@@ -623,7 +661,7 @@ export function payDebt(state: GameState): GameState {
  * cards. Both paths use the same elimination and debt-cleanup transition.
  */
 export function declareBankruptcy(state: GameState): GameState {
-  if (state.phase !== 'debt' || !state.debt) return state
+  if (state.phase === 'gameOver' || state.phase !== 'debt' || !state.debt) return state
   const { debtorId, creditorId } = state.debt
   const debtor = state.players.find((player) => player.id === debtorId)
   const creditor = creditorId === null
@@ -683,6 +721,7 @@ export function declareBankruptcy(state: GameState): GameState {
   const bankruptState: GameState = {
     ...state,
     players,
+    bankruptcyOrder: [...(state.bankruptcyOrder ?? []), debtorId],
     bankruptcySummary: {
       debtorName: debtor.name,
       creditorName: creditor?.name ?? null,
@@ -715,7 +754,7 @@ export function payRent(state: GameState, debtorId: number, creditorId: number, 
   return chargePayment(state, debtorId, creditorId, amount, 'rent')
 }
 export function canBuy(state: GameState): boolean {
-  if (state.phase !== 'decision') return false
+  if (state.phase === 'gameOver' || state.phase !== 'decision') return false
   const player = state.players[state.current]
   const space = SPACES[player.position]
   return isPurchasable(space) && state.owners[player.position] === undefined && player.cash >= space.price
@@ -734,7 +773,7 @@ export function buy(state: GameState): GameState {
 }
 
 export function pass(state: GameState): GameState {
-  if (state.phase !== 'decision') return state
+  if (state.phase === 'gameOver' || state.phase !== 'decision') return state
   const player = state.players[state.current]
   return settle({
     ...state,
@@ -743,7 +782,7 @@ export function pass(state: GameState): GameState {
 }
 
 export function endTurn(state: GameState): GameState {
-  if (state.phase !== 'endTurn') return state
+  if (state.phase === 'gameOver' || state.phase !== 'endTurn') return state
   const finished = finishIfOnePlayerRemains(state)
   if (finished.phase === 'gameOver') return finished
   const activePlayers = state.players.filter((player) => !player.bankrupt)

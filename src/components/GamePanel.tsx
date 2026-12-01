@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { SPACES } from '../board/spaces'
-import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, jailAttemptsLeft, ownedBy } from '../game/rules'
+import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, calculateFinalStandings, jailAttemptsLeft, ownedBy } from '../game/rules'
 import type { Debt, GameState } from '../game/state'
 
 type GamePanelProps = {
@@ -19,6 +19,8 @@ type GamePanelProps = {
   onBuy: () => void
   onPass: () => void
   onEndTurn: () => void
+  onNewGame: () => void
+  onRestart: () => void
 }
 
 export default function GamePanel({
@@ -37,8 +39,11 @@ export default function GamePanel({
   onBuy,
   onPass,
   onEndTurn,
+  onNewGame,
+  onRestart,
 }: GamePanelProps) {
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
+  const [confirmRestart, setConfirmRestart] = useState(false)
   const space = SPACES[game.players[game.current].position] ?? SPACES[0]
   const price = 'price' in space ? space.price : 0
   const playerName = (id: number | null) => id === null
@@ -47,6 +52,7 @@ export default function GamePanel({
   const paymentQueue: Debt[] = game.debt
     ? [game.debt, ...game.pendingPayments]
     : []
+  const finalStandings = game.phase === 'gameOver' ? calculateFinalStandings(game) : []
 
   return (
     <div className="panel">
@@ -61,10 +67,53 @@ export default function GamePanel({
         )}
       </p>
       <p className="panel__message" aria-live="polite">{game.message}</p>
+      {game.phase !== 'gameOver' && (
+        <div className="panel__restart">
+          {confirmRestart ? (
+            <section role="alertdialog" aria-modal="true" aria-labelledby="restart-heading" aria-describedby="restart-description">
+              <h2 id="restart-heading">Restart game?</h2>
+              <p id="restart-description">The current game will be discarded and cannot be recovered. You will return to a fresh setup screen.</p>
+              <button type="button" onClick={onRestart}>Confirm restart</button>
+              <button type="button" onClick={() => setConfirmRestart(false)}>Cancel</button>
+            </section>
+          ) : (
+            <button type="button" onClick={() => setConfirmRestart(true)}>Restart</button>
+          )}
+        </div>
+      )}
       {game.phase === 'gameOver' && (
         <section className="panel__game-over" role="status" aria-labelledby="winner-heading">
           <h2 id="winner-heading">Game over</h2>
-          <p><strong>Winner:</strong> {playerName(game.winnerId)}</p>
+          <p className="panel__winner"><strong>{playerName(game.winnerId)} wins!</strong></p>
+          <h3>Final standings</h3>
+          <div className="panel__standings-scroll">
+            <table className="panel__standings">
+              <caption>Final player standings and net worth</caption>
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Player</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Cash</th>
+                  <th scope="col">Property value</th>
+                  <th scope="col">Net worth</th>
+                </tr>
+              </thead>
+              <tbody>
+                {finalStandings.map((standing, index) => (
+                  <tr key={standing.playerId} className={standing.playerId === game.winnerId ? 'is-winner' : undefined}>
+                    <td>{index + 1}</td>
+                    <th scope="row">{standing.playerName}</th>
+                    <td>{standing.bankrupt ? 'Bankrupt' : 'Winner'}</td>
+                    <td>${standing.cash.toLocaleString()}</td>
+                    <td>${standing.propertyValue.toLocaleString()}</td>
+                    <td><strong>${standing.netWorth.toLocaleString()}</strong></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button type="button" className="panel__new-game" onClick={onNewGame}>New game</button>
         </section>
       )}
       {game.bankruptcySummary && (
