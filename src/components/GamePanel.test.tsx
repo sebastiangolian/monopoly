@@ -142,24 +142,27 @@ describe('GamePanel payment queue', () => {
       })
     }
 
-    const initialTree = render()
-    const restartButton = findElement(
-      initialTree,
-      (element) => element.type === 'button' && element.props.children === 'Restart',
-    )
+    try {
+      const initialTree = render()
+      const restartButton = findElement(
+        initialTree,
+        (element) => element.type === 'button' && element.props.children === 'Restart',
+      )
 
-    expect(restartButton).toBeDefined()
-    restartButton?.props.onClick?.()
+      expect(restartButton).toBeDefined()
+      restartButton?.props.onClick?.()
 
-    const updatedTree = render()
-    const dialog = findElement(
-      updatedTree,
-      (element) => element.type === 'section' && element.props.role === 'alertdialog',
-    )
+      const updatedTree = render()
+      const dialog = findElement(
+        updatedTree,
+        (element) => element.type === 'section' && element.props.role === 'alertdialog',
+      )
 
-    expect(dialog).toBeDefined()
-    expect(renderToStaticMarkup(updatedTree)).toContain('Confirm restart')
-    vi.mocked(useState).mockImplementation(originalUseState)
+      expect(dialog).toBeDefined()
+      expect(renderToStaticMarkup(updatedTree)).toContain('Confirm restart')
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
   })
 
   it('closes restart confirmation on Cancel without changing the current game', () => {
