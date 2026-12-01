@@ -3076,7 +3076,7 @@ describe('player trades', () => {
 
   it('transfers mortgages unchanged and charges each recipient rounded interest through debt', () => {
     const state = tradeState({
-      owners: { [baltic]: 0, [reading]: 0 },
+      owners: { [baltic]: 0, [reading]: 1 },
       mortgaged: [baltic, reading],
       players: createGame(['Ann', 'Bob']).players.map((player) =>
         player.id === 0 ? { ...player, cash: 2 } : { ...player, cash: 100 }),
@@ -3102,12 +3102,12 @@ describe('player trades', () => {
     const base = createGame(['Ann', 'Bob'])
     const state = {
       ...base,
-      owners: { [states]: 1, [virginia]: 1 },
+      owners: { [states]: 0, [virginia]: 0 },
       mortgaged: [states, virginia],
     }
-    const pending = createTradeOffer(state, 1, emptySide, {
+    const pending = createTradeOffer(state, 1, {
       ...emptySide, propertyIndices: [states, virginia],
-    })
+    }, emptySide)
     const accepted = acceptTradeOffer(pending, 1)
     expect(accepted.players[1].cash).toBe(1485)
     expect(accepted.debt).toBeNull()
