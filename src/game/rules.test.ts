@@ -6,6 +6,7 @@ import {
   JAIL_POSITION,
   buy,
   buildHouse,
+  buildHotel,
   availableHouseSupply,
   availableHotelSupply,
   MAX_HOUSES,
@@ -230,6 +231,84 @@ describe('hotel supply', () => {
     expect(availableHotelSupply(withHotels)).toBe(10)
     expect(availableHotelSupply({ ...withHotels, buildings: { ...withHotels.buildings, 9: 'hotel' } })).toBe(9)
     expect(availableHotelSupply({ ...withHotels, buildings: Object.fromEntries(Array.from({ length: 13 }, (_, i) => [i, 'hotel'])) })).toBe(0)
+  })
+})
+
+describe('building hotels', () => {
+  const groupFor = (name: string) => {
+    const space = SPACES[idx(name)]
+    if (space.type !== 'property') throw new Error(`${name} is not a street`)
+    return SPACES.map((candidate, index) => ({ candidate, index }))
+      .filter(({ candidate }) => candidate.type === 'property' && candidate.group === space.group)
+      .map(({ index }) => index)
+  }
+
+  it('upgrades a four-house street, charges the group house cost and returns four houses to the bank', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const state = setup({ [target]: 0, [neighbour]: 0 }, {
+      phase: 'roll',
+      buildings: { [target]: 4, [neighbour]: 4 },
+    })
+    const next = buildHotel(state, target)
+    expect(next.buildings[target]).toBe('hotel')
+    expect(next.buildings[neighbour]).toBe(4)
+    expect(next.players[0].cash).toBe(state.players[0].cash - HOUSE_COST_BY_GROUP.brown)
+    expect(availableHouseSupply(next)).toBe(availableHouseSupply(state) + 4)
+    expect(availableHotelSupply(next)).toBe(availableHotelSupply(state) - 1)
+  })
+
+  it('allows an upgrade when every other street in the group already has a hotel', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const state = setup({ [target]: 0, [neighbour]: 0 }, {
+      phase: 'roll',
+      buildings: { [target]: 4, [neighbour]: 'hotel' },
+    })
+    expect(buildHotel(state, target).buildings[target]).toBe('hotel')
+  })
+
+  it('requires ownership of the complete colour group and four houses on the target street', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const incomplete = setup({ [target]: 0 }, { buildings: { [target]: 4 } })
+    expect(buildHotel(incomplete, target)).toBe(incomplete)
+
+    const notFullyDeveloped = setup({ [target]: 0, [neighbour]: 0 }, {
+      buildings: { [target]: 3, [neighbour]: 4 },
+    })
+    expect(buildHotel(notFullyDeveloped, target)).toBe(notFullyDeveloped)
+
+    const unevenGroup = setup({ [target]: 0, [neighbour]: 0 }, {
+      buildings: { [target]: 4 },
+    })
+    expect(buildHotel(unevenGroup, target)).toBe(unevenGroup)
+  })
+
+  it('rejects hotel upgrades when a group property is mortgaged or the phase blocks building', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const mortgaged = setup({ [target]: 0, [neighbour]: 0 }, {
+      buildings: { [target]: 4, [neighbour]: 4 },
+      mortgaged: [neighbour],
+    })
+    expect(buildHotel(mortgaged, target)).toBe(mortgaged)
+
+    for (const phase of ['debt', 'gameOver'] as const) {
+      const blocked = setup({ [target]: 0, [neighbour]: 0 }, {
+        phase,
+        buildings: { [target]: 4, [neighbour]: 4 },
+      })
+      expect(buildHotel(blocked, target)).toBe(blocked)
+    }
+  })
+
+  it('requires enough cash for the group-specific house cost', () => {
+    const [target, neighbour] = groupFor('Baltic Avenue')
+    const state = setup({ [target]: 0, [neighbour]: 0 }, {
+      phase: 'roll',
+      buildings: { [target]: 4, [neighbour]: 4 },
+      players: createGame(['Ann', 'Bob']).players.map((player) =>
+        player.id === 0 ? { ...player, cash: HOUSE_COST_BY_GROUP.brown - 1 } : player,
+      ),
+    })
+    expect(buildHotel(state, target)).toBe(state)
   })
 })
 
