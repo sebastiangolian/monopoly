@@ -101,7 +101,7 @@ function PropertyDialog({ space, index, game, onClose, dialogRef }: {
         className="space-dialog"
         role="dialog"
         aria-modal="true"
-        aria-labelledby={`space-dialog-title-${index}`}
+        aria-labelledby={`space-dialog-title-${index}`}\n        aria-describedby={`space-dialog-description-${index}`}\n        tabIndex={-1}\n        ref={dialogRef}
         onClick={(event) => event.stopPropagation()}
       >
         <button className="space-dialog__close" type="button" onClick={onClose} aria-label="Zamknij szczegóły">×</button>
