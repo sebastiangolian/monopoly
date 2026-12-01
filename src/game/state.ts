@@ -91,6 +91,9 @@ export type FinalStanding = {
   netWorth: number
 }
 
+/** Development level for a street: one to four houses, or a hotel. Missing entries are undeveloped. */
+export type PropertyDevelopment = 1 | 2 | 3 | 4 | 'hotel'
+
 export type GameState = {
   /** Player ids in the order they were eliminated; used for final standings. */
   bankruptcyOrder?: readonly number[]
@@ -104,6 +107,8 @@ export type GameState = {
   phase: Phase
   /** Space index -> id of the owning player. Absent = unowned. */
   owners: Readonly<Record<number, number>>
+  /** Board index -> development level; absent entries represent zero houses. */
+  buildings: Readonly<Record<number, PropertyDevelopment>>
   /** Board indexes of properties currently mortgaged. Ownership is retained. */
   mortgaged: readonly number[]
   /** The head of the payment queue: the single obligation currently blocking play. */
