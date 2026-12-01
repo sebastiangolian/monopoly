@@ -1,7 +1,7 @@
 import type { DeckName, Phase, TradeAssets } from './state'
 
 /** Stable, serializable description of one domain transition in a game. */
-type GameEventBase = {
+export type GameEventBase = {
   /** Monotonically increasing within one game; also provides deterministic ordering. */
   id: number
   /** One-based turn number at the time the event was produced. */
