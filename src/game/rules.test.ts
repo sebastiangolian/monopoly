@@ -1130,3 +1130,36 @@ describe('multi-player debt queue', () => {
     expect(danBankrupt.pendingPayments).toEqual([])
   })
 })
+
+
+describe('eliminated-player debt protection', () => {
+  it('does not settle a debt to a creditor who has already gone bankrupt', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const state: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: 2, amount: 40 },
+      players: base.players.map((player) => player.id === 1
+        ? { ...player, cash: 100 }
+        : player.id === 2 ? { ...player, bankrupt: true, cash: 0 } : player),
+    }
+
+    expect(canPayDebt(state)).toBe(false)
+    expect(payDebt(state)).toBe(state)
+  })
+
+  it('does not create new obligations involving an eliminated debtor or creditor', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const bankruptDebtor = {
+      ...base,
+      players: base.players.map((player) => player.id === 1 ? { ...player, bankrupt: true } : player),
+    }
+    const bankruptCreditor = {
+      ...base,
+      players: base.players.map((player) => player.id === 2 ? { ...player, bankrupt: true } : player),
+    }
+
+    expect(chargePayment(bankruptDebtor, 1, 0, 25)).toBe(bankruptDebtor)
+    expect(chargePayment(bankruptCreditor, 0, 2, 25)).toBe(bankruptCreditor)
+  })
+})
