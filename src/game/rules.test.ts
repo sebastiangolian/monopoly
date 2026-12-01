@@ -252,6 +252,11 @@ describe('rent calculation', () => {
     expect(calculateRent(mediterranean, owners, 7, [baltic], { [mediterranean]: 1 })).toBe(40)
   })
 
+  it('charges no rent for a developed property while it is mortgaged', () => {
+    const baltic = idx('Baltic Avenue')
+    expect(calculateRent(baltic, { [baltic]: 0 }, 7, [baltic], { [baltic]: 4 })).toBe(0)
+  })
+
   it('returns zero for invalid board indexes and unowned streets', () => {
     expect(calculateRent(-1, {}, 7)).toBe(0)
     expect(calculateRent(SPACES.length, {}, 7)).toBe(0)
