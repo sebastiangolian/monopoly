@@ -917,8 +917,10 @@ export function chargePayment(
 
   const updated: GameState = { ...state, players, debt, phase: debt ? 'debt' : state.phase, message }
   const paymentEvent = label === 'rent'
-    ? recordEvent(updated, { type: 'rentPaid', propertyIndex: state.players.find((p) => p.id === debtorId)?.position ?? -1, debtorId, creditorId: creditorId!, amount, paid, unpaid }, debtorId)
-    : recordEvent(updated, { type: 'payment', reason: label === 'tax' ? 'tax' : label === 'bail' ? 'bail' : label.includes('repair') ? 'repair' : label.includes('card') ? 'card' : 'other', debtorId, creditorId, amount, paid, unpaid }, debtorId)
+    ? recordEvent(updated, { type: 'rentPaid', propertyIndex: debtor.position, debtorId, creditorId: creditorId!, amount, paid, unpaid }, debtorId)
+    : label === 'tax'
+      ? recordEvent(updated, { type: 'taxPaid', propertyIndex: debtor.position, tax: SPACES[debtor.position].name === 'Income Tax' ? 'income' : 'luxury', amount, paid, unpaid }, debtorId)
+      : recordEvent(updated, { type: 'payment', reason: label === 'bail' ? 'bail' : label.includes('repair') ? 'repair' : label.includes('card') ? 'card' : 'other', debtorId, creditorId, amount, paid, unpaid }, debtorId)
   return unpaid > 0 ? recordEvent(paymentEvent, { type: 'debt', action: 'incurred', debtorId, creditorId, amount: unpaid }, debtorId) : paymentEvent
 }
 
