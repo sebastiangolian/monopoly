@@ -254,7 +254,7 @@ describe('mortgage regression coverage', () => {
   it('retains mortgaged railroads in the railroad ownership count', () => {
     const railroads = SPACES.map((space, index) => space.type === 'railroad' ? index : -1).filter((index) => index >= 0)
     const owners = Object.fromEntries(railroads.slice(0, 3).map((index) => [index, 0]))
-    expect(calculateRent(railroads[0], owners, 7, [railroads[1]])).toBe(0)
+    expect(calculateRent(railroads[1], owners, 7, [railroads[1]])).toBe(0)
     expect(calculateRent(railroads[2], owners, 7, [railroads[1]])).toBe(100)
   })
 
