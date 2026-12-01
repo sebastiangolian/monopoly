@@ -1126,8 +1126,25 @@ export function declareBankruptcy(state: GameState): GameState {
   const remainingPayments = state.pendingPayments.filter(
     (payment) => payment.debtorId !== debtorId && payment.creditorId !== debtorId,
   )
+  const bankruptingActivePlayer = debtorId === state.players[state.current]?.id
+  const nextCurrent = bankruptingActivePlayer
+    ? players.findIndex((player, index) =>
+        index !== state.current && !player.bankrupt,
+      ) >= 0
+      ? players.findIndex((player, index) =>
+          index !== state.current && !player.bankrupt,
+        )
+      : state.current
+    : state.current
+  const resumePhase = bankruptingActivePlayer
+    ? 'roll' as const
+    : state.debtResumePhase ?? 'endTurn'
   const bankruptState: GameState = {
     ...state,
+    current: nextCurrent,
+    dice: bankruptingActivePlayer ? null : state.dice,
+    doublesCount: bankruptingActivePlayer ? 0 : state.doublesCount,
+    debtResumePhase: resumePhase, 
     players,
     bankruptcyOrder: [...(state.bankruptcyOrder ?? []), debtorId],
     bankruptcySummary: {
@@ -1155,7 +1172,7 @@ export function declareBankruptcy(state: GameState): GameState {
               ...(state.bankAuctionQueue?.propertyIndices ?? []),
               ...returnedProperties,
             ],
-            resumePhase: state.bankAuctionQueue?.resumePhase ?? state.debtResumePhase ?? 'endTurn',
+            resumePhase: state.bankAuctionQueue?.resumePhase ?? resumePhase,
           }
         })(),
     // Preserve the active player's deferred action when an off-turn debtor is eliminated.
