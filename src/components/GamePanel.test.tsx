@@ -2,7 +2,9 @@ import * as React from 'react'
 import { useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import App from '../App'
 import GamePanel from './GamePanel'
+import Setup from './Setup'
 import { SPACES } from '../board/spaces'
 import { createGame } from '../game/rules'
 import type { GameState } from '../game/state'
@@ -236,6 +238,73 @@ describe('GamePanel payment queue', () => {
       expect(cancelledMarkup).toContain("Ann")
       expect(game).toEqual(originalGame)
       expect(onRestart).not.toHaveBeenCalled()
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+
+  it('confirms restart and returns to a clean setup with default player names', () => {
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    const state: unknown[] = [
+      createGame(['Ann', 'Bob']),
+      { names: ['Ann', 'Bob'], count: 2 },
+    ]
+    let stateIndex = 0
+    vi.mocked(useState).mockImplementation(((initial: unknown) => {
+      const index = stateIndex++
+      state[index] ??= typeof initial === 'function'
+        ? (initial as () => unknown)()
+        : initial
+      return [
+        state[index],
+        (next: unknown) => {
+          state[index] = typeof next === 'function'
+            ? (next as (previous: unknown) => unknown)(state[index])
+            : next
+        },
+      ]
+    }) as typeof useState)
+
+    try {
+      const renderApp = () => {
+        stateIndex = 0
+        return App()
+      }
+
+      const activeGameTree = renderApp()
+      const gamePanel = findElement(
+        activeGameTree,
+        (element) => element.type === GamePanel,
+      ) as React.ReactElement<{ onRestart: () => void }> | undefined
+
+      expect(gamePanel).toBeDefined()
+      gamePanel?.props.onRestart()
+
+      const setupTree = renderApp()
+      const setupElement = findElement(
+        setupTree,
+        (element) => element.type === Setup,
+      ) as React.ReactElement<{ initialNames?: string[]; initialCount?: number }> | undefined
+
+      expect(setupElement).toBeDefined()
+      expect(setupElement?.props.initialNames).toEqual([])
+      expect(setupElement?.props.initialCount).toBe(2)
+
+      state.length = 0
+      stateIndex = 0
+      const setupMarkup = renderToStaticMarkup(
+        Setup({
+          initialNames: setupElement?.props.initialNames,
+          initialCount: setupElement?.props.initialCount,
+          onStart: vi.fn(),
+        }),
+      )
+
+      expect(setupMarkup).toContain('value="Player 1"')
+      expect(setupMarkup).toContain('value="Player 2"')
+      expect(setupMarkup).toContain('<option value="2" selected="">2</option>')
+      expect(setupMarkup).not.toContain('value="Ann"')
+      expect(setupMarkup).not.toContain('value="Bob"')
     } finally {
       vi.mocked(useState).mockImplementation(originalUseState)
     }
