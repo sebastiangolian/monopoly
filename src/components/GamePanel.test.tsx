@@ -304,7 +304,7 @@ describe('Manage properties house-building actions', () => {
     }
     const onBuildHotel = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as typeof useState)
+    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
         game,
@@ -321,6 +321,8 @@ describe('Manage properties house-building actions', () => {
         onRollForDoubles: vi.fn(),
         onBuy: vi.fn(),
         onPass: vi.fn(),
+        onAuctionBid: vi.fn(),
+        onAuctionDropOut: vi.fn(),
         onEndTurn: vi.fn(),
         onMortgage: vi.fn(),
         onUnmortgage: vi.fn(),
@@ -348,7 +350,7 @@ describe('Manage properties house-building actions', () => {
     const game = ownedBrownGroup()
     const onBuildHouse = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as typeof useState)
+    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
         game,
@@ -365,6 +367,8 @@ describe('Manage properties house-building actions', () => {
         onRollForDoubles: vi.fn(),
         onBuy: vi.fn(),
         onPass: vi.fn(),
+        onAuctionBid: vi.fn(),
+        onAuctionDropOut: vi.fn(),
         onEndTurn: vi.fn(),
         onMortgage: vi.fn(),
         onUnmortgage: vi.fn(),
@@ -408,7 +412,7 @@ describe('Manage properties mortgage actions', () => {
           state[currentIndex] = typeof next === 'function' ? next(state[currentIndex]) : next
         },
       ]
-    }) as typeof useState)
+    }) as unknown as typeof useState)
     try {
       stateIndex = 0
       const tree = GamePanel({
@@ -426,6 +430,8 @@ describe('Manage properties mortgage actions', () => {
         onRollForDoubles: vi.fn(),
         onBuy: vi.fn(),
         onPass: vi.fn(),
+        onAuctionBid: vi.fn(),
+        onAuctionDropOut: vi.fn(),
         onEndTurn: vi.fn(),
         onMortgage,
         onUnmortgage: vi.fn(),
@@ -526,7 +532,7 @@ describe('GamePanel payment queue', () => {
           state[index] = typeof next === 'function' ? next(state[index]) : next
         },
       ]
-    }) as typeof useState)
+    }) as unknown as typeof useState)
 
     const render = () => {
       stateIndex = 0
@@ -545,6 +551,8 @@ describe('GamePanel payment queue', () => {
         onRollForDoubles: vi.fn(),
         onBuy: vi.fn(),
         onPass: vi.fn(),
+        onAuctionBid: vi.fn(),
+        onAuctionDropOut: vi.fn(),
         onEndTurn: vi.fn(),
         onMortgage: vi.fn(),
         onUnmortgage: vi.fn(),
@@ -595,7 +603,7 @@ describe('GamePanel payment queue', () => {
           state[index] = typeof next === 'function' ? next(state[index]) : next
         },
       ]
-    }) as typeof useState)
+    }) as unknown as typeof useState)
 
     const render = () => {
       stateIndex = 0
@@ -619,6 +627,8 @@ describe('GamePanel payment queue', () => {
       onBuildHotel: vi.fn(),
       onSellBuilding: vi.fn(),
         onPass: vi.fn(),
+        onAuctionBid: vi.fn(),
+        onAuctionDropOut: vi.fn(),
         onEndTurn: vi.fn(),
         onNewGame: vi.fn(),
         onRestart,
@@ -685,7 +695,7 @@ describe('GamePanel payment queue', () => {
             : next
         },
       ]
-    }) as typeof useState)
+    }) as unknown as typeof useState)
 
     try {
       const renderApp = () => {
@@ -866,7 +876,7 @@ describe('Manage properties unmortgage actions', () => {
     }
     const onUnmortgage = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as typeof useState)
+    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
         game,
@@ -883,6 +893,8 @@ describe('Manage properties unmortgage actions', () => {
         onRollForDoubles: vi.fn(),
         onBuy: vi.fn(),
         onPass: vi.fn(),
+        onAuctionBid: vi.fn(),
+        onAuctionDropOut: vi.fn(),
         onEndTurn: vi.fn(),
         onMortgage: vi.fn(),
         onUnmortgage,
@@ -1038,7 +1050,7 @@ describe('GamePanel property auction', () => {
         values[index],
         (next: unknown) => { values[index] = typeof next === 'function' ? next(values[index]) : next },
       ]
-    }) as typeof useState)
+    }) as unknown as typeof useState)
 
     const onAuctionBid = vi.fn()
     const onAuctionDropOut = vi.fn()
@@ -1099,7 +1111,7 @@ describe('GamePanel property auction', () => {
 
   it('routes drop-out to the current bidder and changes the displayed participant when state advances', () => {
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
     const onAuctionBid = vi.fn()
     const onAuctionDropOut = vi.fn()
     const game = auctionGame(1, 75)
