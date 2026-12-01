@@ -1261,6 +1261,7 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
     state.phase !== 'trade' ||
     !trade ||
     trade.recipientId !== recipientId ||
+    (trade.resumePhase === 'debt' ? state.debt?.debtorId !== trade.proposerId : Boolean(state.debt)) ||
     !hasTradeAssets(state, trade.proposerId, trade.offer) ||
     !hasTradeAssets(state, trade.recipientId, trade.request)
   ) return state
