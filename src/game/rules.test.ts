@@ -2599,6 +2599,56 @@ describe('property repair cards', () => {
       expect(next.phase).not.toBe('debt')
     },
   )
+
+  it.each([
+    ['chance', [3, 4], 25, 50, 40],
+    ['communityChest', [1, 1], 40, 80, 70],
+  ] as const)(
+    'resumes the turn after the %s repair debt is settled through building sales',
+    (deckName, dice, houseCost, totalCost, initialCash) => {
+      const mediterranean = idx('Mediterranean Avenue')
+      const baltic = idx('Baltic Avenue')
+      const state = setup(
+        { [mediterranean]: 0, [baltic]: 0 },
+        {
+          players: createGame(['Ann', 'Bob']).players.map((player) =>
+            player.id === 0 ? { ...player, cash: initialCash } : player,
+          ),
+          buildings: { [mediterranean]: 1, [baltic]: 1 },
+          decks: {
+            chance: { draw: deckName === 'chance' ? [15] : [], discard: [] },
+            communityChest: { draw: deckName === 'communityChest' ? [15] : [], discard: [] },
+          },
+        },
+      )
+
+      const indebted = rollAndMove(state, dice)
+      expect(indebted.phase).toBe('debt')
+      expect(indebted.debt).toEqual({ debtorId: 0, creditorId: null, amount: totalCost - initialCash })
+      expect(indebted.players[0].cash).toBe(0)
+      expect(indebted.lastCard?.text).toBe(CARDS[deckName][15].text)
+      expect(indebted.decks[deckName].discard).toEqual([15])
+
+      const sold = sellBuilding(indebted, mediterranean)
+      expect(sold.phase).toBe('debt')
+      expect(sold.debt?.amount).toBe(totalCost - initialCash)
+      expect(sold.players[0].cash).toBe(25)
+      expect(sold.buildings).toEqual({ [baltic]: 1 })
+
+      const resumed = payDebt(sold)
+      expect(resumed.debt).toBeNull()
+      expect(resumed.phase).toBe('endTurn')
+      expect(resumed.debtResumePhase).toBeNull()
+      expect(resumed.players[0].cash).toBe(25 - (totalCost - initialCash))
+      expect(resumed.lastCard?.text).toBe(CARDS[deckName][15].text)
+      expect(resumed.decks[deckName].discard).toEqual([15])
+      expect(resumed.current).toBe(0)
+      expect(resumed.dice).toEqual(dice)
+      expect(resumed.buildings).toEqual({ [baltic]: 1 })
+      expect(houseCost * 2).toBe(totalCost)
+    },
+  )
+
 })
 
 
