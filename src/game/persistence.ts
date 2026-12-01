@@ -55,6 +55,12 @@ function isDeckName(value: unknown): value is DeckName {
   return deckNames.includes(value as DeckName)
 }
 
+function isUniqueDeckNameArray(value: unknown): value is DeckName[] {
+  return Array.isArray(value) &&
+    value.every(isDeckName) &&
+    new Set(value).size === value.length
+}
+
 function isPlayer(value: unknown, index: number): value is Player {
   if (!isRecord(value)) return false
   const jailPosition = SPACES.findIndex((space) => space.type === 'corner' && space.kind === 'jail')
@@ -95,8 +101,7 @@ function isAssets(value: unknown, players: readonly Player[]): value is TradeAss
       const space = SPACES[index]
       return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
     }) &&
-    Array.isArray(value.jailFreeCards) &&
-    value.jailFreeCards.every(isDeckName) &&
+    isUniqueDeckNameArray(value.jailFreeCards) &&
     players.length > 0
 }
 
@@ -275,7 +280,9 @@ function isGameState(value: unknown): value is GameState {
     if (value.trade.offer.cash > proposer.cash || value.trade.request.cash > recipient.cash) return false
     if (value.trade.offer.properties.some((index) => value.owners[index] !== proposer.id) ||
       value.trade.request.properties.some((index) => value.owners[index] !== recipient.id)) return false
-    if (value.trade.offer.jailFreeCards.some((deck) => !proposer.jailFreeCards.includes(deck)) ||
+    if (!isUniqueDeckNameArray(value.trade.offer.jailFreeCards) ||
+      !isUniqueDeckNameArray(value.trade.request.jailFreeCards) ||
+      value.trade.offer.jailFreeCards.some((deck) => !proposer.jailFreeCards.includes(deck)) ||
       value.trade.request.jailFreeCards.some((deck) => !recipient.jailFreeCards.includes(deck))) return false
     if (value.trade.offer.properties.some((index) => value.trade.request.properties.includes(index))) return false
   }
