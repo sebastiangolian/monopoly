@@ -482,9 +482,11 @@ describe('bank auction continuation after bankruptcy', () => {
     const result = declareBankruptcy(state)
 
     expect(result.phase).toBe('auction')
-    expect(result.auction?.propertyIndex).toBe(park)
+    // The existing queued property and newly returned property are merged
+    // into board order, so Baltic Avenue is auctioned before Park Place.
+    expect(result.auction?.propertyIndex).toBe(baltic)
     expect(result.bankAuctionQueue).toEqual({
-      propertyIndices: [baltic],
+      propertyIndices: [park],
       resumePhase: 'roll',
     })
     expect(result.current).toBe(0)
