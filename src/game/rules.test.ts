@@ -235,7 +235,7 @@ describe('mortgage regression coverage', () => {
   it('does not charge rent when a player lands on a mortgaged property', () => {
     const baltic = idx('Baltic Avenue')
     const state = setup({ [baltic]: 1 }, { mortgaged: [baltic] }, 1)
-    const landed = rollAndMove(state, [1, 1])
+    const landed = rollAndMove(state, [1, 2])
     expect(landed.players[0].position).toBe(baltic)
     expect(landed.players[0].cash).toBe(1500)
     expect(landed.players[1].cash).toBe(1500)
