@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SPACES } from '../board/spaces'
+import type { GameEvent } from '../game/events'
 import type { GameState } from '../game/state'
 import Space, { type BoardSide } from './Space'
 
@@ -27,8 +28,54 @@ function place(index: number): { row: number; col: number; side: BoardSide } {
   return { row: index - 30 + 1, col: SIZE, side: 'right' }
 }
 
+export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' }>): number[] {
+  return Array.from({ length: Math.max(0, event.steps) }, (_, index) => (event.from + index + 1) % SPACES.length)
+}
+
 export default function Board({ children, game }: BoardProps) {
   const activePlayer = game.players[game.current]
+  const [tokenPositions, setTokenPositions] = useState<Record<number, number>>(
+    () => Object.fromEntries(game.players.map((player) => [player.id, player.position])),
+  )
+  const [movingPlayerId, setMovingPlayerId] = useState<number | null>(null)
+  const processedEventId = useRef(game.events?.[game.events.length - 1]?.id ?? 0)
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+
+  useEffect(() => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+    const events = game.events ?? []
+    const latestEventId = events[events.length - 1]?.id ?? processedEventId.current
+    const movement = [...events].reverse().find(
+      (event): event is Extract<GameEvent, { type: 'playerMoved' }> =>
+        event.id > processedEventId.current && event.type === 'playerMoved',
+    )
+    processedEventId.current = latestEventId
+
+    if (!movement || movement.actorId === null) {
+      setTokenPositions(Object.fromEntries(game.players.map((player) => [player.id, player.position])))
+      setMovingPlayerId(null)
+      return
+    }
+
+    const player = game.players.find((candidate) => candidate.id === movement.actorId)
+    if (!player) return
+    const path = getMovementPath(movement)
+    setTokenPositions((current) => ({ ...current, [player.id]: movement.from }))
+    setMovingPlayerId(player.id)
+    path.forEach((position, index) => {
+      timers.current.push(setTimeout(() => {
+        setTokenPositions((current) => ({ ...current, [player.id]: position }))
+        if (index === path.length - 1) setMovingPlayerId(null)
+      }, (index + 1) * 170))
+    })
+    if (path.length === 0) {
+      setTokenPositions((current) => ({ ...current, [player.id]: movement.to }))
+      setMovingPlayerId(null)
+    }
+  }, [game.events])
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
   return (
     <div className="board" role="list" aria-label="Monopoly board">
       {SPACES.map((space, index) => {
@@ -41,8 +88,9 @@ export default function Board({ children, game }: BoardProps) {
             side={side}
             style={{ gridRow: row, gridColumn: col }}
             game={game}
-            tokens={game.players.filter((p) => !p.bankrupt && p.position === index)}
+            tokens={game.players.filter((p) => !p.bankrupt && (tokenPositions[p.id] ?? p.position) === index)}
             activePlayerId={activePlayer?.id}
+            movingPlayerId={movingPlayerId}
           />
         )
       })}
