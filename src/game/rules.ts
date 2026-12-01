@@ -475,7 +475,11 @@ export function chargePayment(
   if (state.phase === 'gameOver' || state.debt || !Number.isFinite(amount) || amount < 0) return state
   const debtor = state.players.find((p) => p.id === debtorId)
   const creditor = creditorId === null ? undefined : state.players.find((p) => p.id === creditorId)
-  if (!debtor || (creditorId !== null && !creditor)) return state
+  if (
+    !debtor ||
+    debtor.bankrupt ||
+    (creditorId !== null && (!creditor || creditor.bankrupt || creditor.id === debtorId))
+  ) return state
 
   const paid = Math.min(Math.max(0, debtor.cash), amount)
   const unpaid = amount - paid
@@ -503,8 +507,17 @@ export function chargePayment(
  */
 export function canPayDebt(state: GameState): boolean {
   if (state.phase !== 'debt' || !state.debt) return false
-  const debtor = state.players.find((p) => p.id === state.debt?.debtorId)
-  return Boolean(debtor && !debtor.bankrupt && debtor.cash >= state.debt.amount)
+  const { debtorId, creditorId, amount } = state.debt
+  const debtor = state.players.find((player) => player.id === debtorId)
+  const creditor = creditorId === null
+    ? undefined
+    : state.players.find((player) => player.id === creditorId)
+  return Boolean(
+    debtor &&
+    !debtor.bankrupt &&
+    debtor.cash >= amount &&
+    (creditorId === null || (creditor && !creditor.bankrupt && creditor.id !== debtorId)),
+  )
 }
 
 /** Enter the terminal phase as soon as elimination leaves a single player. */
