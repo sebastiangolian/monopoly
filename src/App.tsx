@@ -26,13 +26,17 @@ const die = () => 1 + Math.floor(Math.random() * 6)
 
 export default function App() {
   const [game, setGame] = useState<GameState | null>(null)
+  const [setup, setSetup] = useState({ names: [] as string[], count: 2 })
 
   if (!game) {
     return (
       <div className="app">
         <Header title="Monopoly" />
         <main className="app__main">
-          <Setup onStart={(names) => setGame(createGame(names))} />
+          <Setup initialNames={setup.names} initialCount={setup.count} onStart={(names) => {
+            setSetup({ names, count: names.length })
+            setGame(createGame(names))
+          }} />
         </main>
       </div>
     )
@@ -50,6 +54,7 @@ export default function App() {
           <GamePanel
             game={game}
             spaceName={space.name}
+            onNewGame={() => setGame(null)}
             canBuy={canBuy(game)}
             canPayBail={canPayBail(game)}
             canPayDebt={canPayDebt(game)}
