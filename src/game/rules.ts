@@ -319,7 +319,7 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       const shortfall = next.debt?.debtorId === player.id
         ? ` ${player.name} still owes $${next.debt.amount} to ${state.players.find((p) => p.id === next.debt?.creditorId)?.name ?? 'the bank'}.`
         : ''
-      return settle(finish(next, `${player.name} pays $${effect.amount} to each other player.${shortfall}`))
+      return settle(finish(next, `${player.name} pays ${effect.amount} to each other player.${shortfall}`))
     }
     case 'collectFromEach': {
       const payments = playersAfterActiveInTurnOrder(state.players, state.current).map((other) => ({
