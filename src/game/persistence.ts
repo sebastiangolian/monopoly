@@ -388,18 +388,19 @@ function isGameState(value: unknown): value is GameState {
     if (state.debtContinuation !== null && state.debtContinuation.type === 'jailBail' &&
       (!players[state.debt.debtorId].inJail || state.debt.creditorId !== null)) return false
   }
-  if (state.phase === 'trade' && state.trade !== null) {
-    const proposer = players[state.trade.proposerId]
-    const recipient = players[state.trade.recipientId]
+  const trade = trade
+  if (state.phase === 'trade' && trade !== null) {
+    const proposer = players[trade.proposerId]
+    const recipient = players[trade.recipientId]
     if (proposer.bankrupt || recipient.bankrupt) return false
-    if (state.trade.offer.cash > proposer.cash || state.trade.request.cash > recipient.cash) return false
-    if (state.trade.offer.properties.some((index) => state.owners[index] !== proposer.id) ||
-      state.trade.request.properties.some((index) => state.owners[index] !== recipient.id)) return false
-    if (!isUniqueDeckNameArray(state.trade.offer.jailFreeCards) ||
-      !isUniqueDeckNameArray(state.trade.request.jailFreeCards) ||
-      state.trade.offer.jailFreeCards.some((deck) => !proposer.jailFreeCards.includes(deck)) ||
-      state.trade.request.jailFreeCards.some((deck) => !recipient.jailFreeCards.includes(deck))) return false
-    if (state.trade.offer.properties.some((index) => state.trade.request.properties.includes(index))) return false
+    if (trade.offer.cash > proposer.cash || trade.request.cash > recipient.cash) return false
+    if (trade.offer.properties.some((index) => state.owners[index] !== proposer.id) ||
+      trade.request.properties.some((index) => state.owners[index] !== recipient.id)) return false
+    if (!isUniqueDeckNameArray(trade.offer.jailFreeCards) ||
+      !isUniqueDeckNameArray(trade.request.jailFreeCards) ||
+      trade.offer.jailFreeCards.some((deck) => !proposer.jailFreeCards.includes(deck)) ||
+      trade.request.jailFreeCards.some((deck) => !recipient.jailFreeCards.includes(deck))) return false
+    if (trade.offer.properties.some((index) => trade.request.properties.includes(index))) return false
   }
   if (state.auction !== null) {
     const auction = state.auction
