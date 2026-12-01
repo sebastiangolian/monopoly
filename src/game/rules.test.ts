@@ -2036,7 +2036,7 @@ describe('off-turn debt resolution', () => {
     const resumed = payDebt(state)
 
     expect(resumed.current).toBe(0)
-    expect(resumed.phase).toBe(deckName === 'communityChest' ? 'roll' : 'endTurn')
+    expect(resumed.phase).toBe('endTurn')
     expect(resumed.dice).toEqual([2, 3])
     expect(resumed.doublesCount).toBe(0)
     expect(endTurn(resumed).current).toBe(1)
@@ -2637,7 +2637,7 @@ describe('property repair cards', () => {
 
       const resumed = payDebt(sold)
       expect(resumed.debt).toBeNull()
-      expect(resumed.phase).toBe('endTurn')
+      expect(resumed.phase).toBe(deckName === 'communityChest' ? 'roll' : 'endTurn')
       expect(resumed.debtResumePhase).toBeNull()
       expect(resumed.players[0].cash).toBe(25 - (totalCost - initialCash))
       expect(resumed.lastCard?.text).toBe(CARDS[deckName][15].text)
