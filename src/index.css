@@ -1127,3 +1127,17 @@ body {
     font-size: 0.95rem;
   }
 }
+
+/* Preserve a readable floor for board labels on narrow devices. */
+.space {
+  font-size: clamp(6px, 1.35cqw, 11px);
+}
+
+.space--corner {
+  font-size: clamp(7px, 1.7cqw, 13px);
+}
+
+.space__details-trigger {
+  min-width: 0;
+  min-height: 0;
+}
