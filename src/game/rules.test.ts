@@ -5,6 +5,7 @@ import {
   JAIL_BAIL,
   JAIL_POSITION,
   buy,
+  buildHouse,
   mortgageProperty,
   unmortgageProperty,
   calculateRent,
@@ -229,6 +230,21 @@ describe('rent calculation', () => {
     ['red', 150], ['yellow', 150], ['green', 200], ['darkBlue', 200],
   ] as const)('uses the classic house cost for the %s group', (group, cost) => {
     expect(HOUSE_COST_BY_GROUP[group]).toBe(cost)
+  })
+
+  it('applies the new house rent immediately while preserving undeveloped, railroad and utility rent rules', () => {
+    const baltic = idx('Baltic Avenue')
+    const mediterranean = idx('Mediterranean Avenue')
+    const reading = idx('Reading Railroad')
+    const electric = idx('Electric Company')
+    const owners = { [baltic]: 0, [mediterranean]: 0, [reading]: 0, [electric]: 0 }
+    const before = setup(owners, { phase: 'roll' })
+    const after = buildHouse(before, baltic)
+
+    expect(calculateRent(baltic, after.owners, 7, after.mortgaged, after.buildings)).toBe(PROPERTY_RENT['Baltic Avenue'][1])
+    expect(calculateRent(mediterranean, after.owners, 7, after.mortgaged, after.buildings)).toBe(PROPERTY_RENT['Mediterranean Avenue'][0] * 2)
+    expect(calculateRent(reading, after.owners, 7, after.mortgaged, after.buildings)).toBe(25)
+    expect(calculateRent(electric, after.owners, 7, after.mortgaged, after.buildings)).toBe(28)
   })
 
   it('does not double developed-property rent when the owner holds the complete colour group', () => {
