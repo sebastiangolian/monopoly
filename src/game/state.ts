@@ -95,6 +95,33 @@ export type BankAuctionQueue = {
   resumePhase: Exclude<Phase, 'debt' | 'auction' | 'gameOver'>
 }
 
+/**
+ * Assets offered by one side of a player-to-player trade.
+ *
+ * Property indexes refer to board positions (the same keys used by GameState.owners
+ * and GameState.mortgaged). Jail cards retain their deck identity so an accepted
+ * trade can move the exact held cards without changing either deck pile.
+ */
+export type TradeOfferSide = {
+  cash: number
+  propertyIndices: readonly number[]
+  jailFreeCards: readonly DeckName[]
+}
+
+/**
+ * A pending, serializable trade proposal. The proposer is the active player;
+ * the recipient must explicitly accept or decline after the device is handed
+ * over. The offer is a snapshot and must be revalidated against the live game
+ * state before acceptance.
+ */
+export type TradeOffer = {
+  proposerId: number
+  recipientId: number
+  proposerGives: TradeOfferSide
+  recipientGives: TradeOfferSide
+  status: 'pending'
+}
+
 /** `debt` and `auction` block normal play until their respective flows resolve. */
 export type Phase = 'debt' | 'auction' | 'jail' | 'roll' | 'decision' | 'endTurn' | 'gameOver'
 
@@ -147,6 +174,8 @@ export type GameState = {
   winnerId: number | null
   /** Current auction snapshot; null outside the auction phase. */
   auction: AuctionState | null
+  /** Pending player-to-player proposal; null when no handover decision is due. */
+  tradeOffer: TradeOffer | null
   /** Remaining bank-returned properties and the phase to resume after their auctions. */
   bankAuctionQueue: BankAuctionQueue | null
   players: readonly Player[]
