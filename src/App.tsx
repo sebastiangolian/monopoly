@@ -30,7 +30,7 @@ import {
   acceptTrade,
   rejectTrade,
 } from './game/rules'
-import type { GameState, TradeAssets } from './game/state'
+import type { GameState } from './game/state'
 
 const die = () => 1 + Math.floor(Math.random() * 6)
 
