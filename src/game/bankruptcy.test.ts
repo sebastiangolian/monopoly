@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { INCOME_TAX_AMOUNT, SPACES } from '../board/spaces'
+import { INCOME_TAX_AMOUNT, SPACES, unmortgageCost } from '../board/spaces'
 import { CARDS } from './cards'
 import {
   JAIL_BAIL,
@@ -8,6 +8,7 @@ import {
   declareBankruptcy,
   endTurn,
   payDebt,
+  unmortgageProperty,
   rollAndMove,
   rollForDoubles,
 } from './rules'
@@ -240,3 +241,63 @@ describe('mortgaged properties transferred through bankruptcy', () => {
     expect(result.pendingPayments).toEqual([])
   })
 })
+
+  it('lets the recipient settle transfer-interest debt and later unmortgage for the full cost', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const baltic = index('Baltic Avenue')
+    const state: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: 0, amount: 100 },
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, cash: 1 }
+        : player.id === 1 ? { ...player, cash: 0 } : player),
+      owners: { [baltic]: 1 },
+      mortgaged: [baltic],
+    }
+
+    const transferred = declareBankruptcy(state)
+    expect(transferred.debt).toEqual({ debtorId: 0, creditorId: null, amount: 2 })
+    expect(transferred.mortgaged).toEqual([baltic])
+    expect(transferred.owners[baltic]).toBe(0)
+
+    const funded: GameState = {
+      ...transferred,
+      players: transferred.players.map((player) => player.id === 0
+        ? { ...player, cash: unmortgageCost(SPACES[baltic] as Extract<typeof SPACES[number], { price: number }>) + 2 }
+        : player),
+    }
+    const settled = payDebt(funded)
+    expect(settled.debt).toBeNull()
+    expect(settled.players[0].cash).toBe(unmortgageCost(SPACES[baltic] as Extract<typeof SPACES[number], { price: number }>))
+    expect(settled.owners[baltic]).toBe(0)
+    expect(settled.mortgaged).toEqual([baltic])
+
+    const released = unmortgageProperty(settled, baltic)
+    expect(released.debt).toBeNull()
+    expect(released.players[0].cash).toBe(0)
+    expect(released.mortgaged).toEqual([])
+    expect(released.owners[baltic]).toBe(0)
+  })
+
+  it('allows the recipient to go bankrupt to the bank if transfer interest remains unaffordable', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const baltic = index('Baltic Avenue')
+    const state: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: 0, amount: 100 },
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, cash: 1 }
+        : player.id === 1 ? { ...player, cash: 0 } : player),
+      owners: { [baltic]: 1 },
+      mortgaged: [baltic],
+    }
+
+    const transferred = declareBankruptcy(state)
+    const eliminated = declareBankruptcy(transferred)
+    expect(eliminated.players[0].bankrupt).toBe(true)
+    expect(eliminated.owners[baltic]).toBeUndefined()
+    expect(eliminated.mortgaged).toEqual([baltic])
+    expect(eliminated.debt).toBeNull()
+  })
