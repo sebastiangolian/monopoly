@@ -1,6 +1,6 @@
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
-import { BASE_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
+import { PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
 import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player } from './state'
 
@@ -60,6 +60,7 @@ export function createGame(
     current: 0,
     phase: 'roll',
     owners: {},
+    buildings: {},
     mortgaged: [],
     debt: null,
     debtResumePhase: null,
@@ -215,18 +216,23 @@ export function calculateRent(
   owners: GameState['owners'],
   diceTotal: number,
   mortgaged: GameState['mortgaged'] = [],
+  buildings: GameState['buildings'] = {},
 ): number {
   const space = SPACES[index]
   const ownerId = owners[index]
-  if (ownerId === undefined || mortgaged.includes(index)) return 0
+  if (!space || ownerId === undefined || mortgaged.includes(index)) return 0
   const sameOwner = (s: BoardSpace, i: number) => s.type === space.type && owners[i] === ownerId
 
   switch (space.type) {
     case 'property': {
-      const base = BASE_RENT[space.name] ?? 0
+      const development = buildings[index]
+      const rentLevel = development === 'hotel' ? 5 : development ?? 0
+      const rent = PROPERTY_RENT[space.name]?.[rentLevel] ?? 0
+      if (development !== undefined) return rent
+
       const group = SPACES.filter((s) => s.type === 'property' && s.group === space.group)
       const complete = group.every((s) => owners[SPACES.indexOf(s)] === ownerId)
-      return complete ? base * 2 : base
+      return complete ? rent * 2 : rent
     }
     case 'railroad': {
       const count = SPACES.filter(sameOwner).length
@@ -367,7 +373,7 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
         if (state.mortgaged.includes(position)) {
           return settle({ ...state, message: `${landed} ${space.name} is mortgaged; no rent is due.` })
         }
-        let rent = calculateRent(position, state.owners, diceTotal, state.mortgaged)
+        let rent = calculateRent(position, state.owners, diceTotal, state.mortgaged, state.buildings)
         if (rule === 'doubleRailroad') rent *= 2
         if (rule === 'tenTimesDice') rent = diceTotal * 10
         const paid = payRent(state, player.id, ownerId, rent)

@@ -10,6 +10,7 @@ describe('new game state', () => {
       winnerId: 0,
       bankruptcyOrder: [2, 1],
       owners: { 3: 0, 5: 1 },
+      buildings: { 1: 2, 39: 'hotel' },
       players: previous.players.map((player) => player.id === 1
         ? { ...player, bankrupt: true, cash: 0, position: -1 }
         : player),
@@ -17,6 +18,7 @@ describe('new game state', () => {
 
     expect(finished.phase).toBe('gameOver')
     expect(finished.owners).toEqual({ 3: 0, 5: 1 })
+    expect(finished.buildings).toEqual({ 1: 2, 39: 'hotel' })
     expect(finished.bankruptcyOrder).toEqual([2, 1])
     const next = createGame(['Alice', 'Bob', 'Cara'])
 
@@ -31,6 +33,7 @@ describe('new game state', () => {
     expect(next.winnerId).toBeNull()
     expect(next.bankruptcyOrder).toEqual([])
     expect(next.owners).toEqual({})
+    expect(next.buildings).toEqual({})
     expect(next.debt).toBeNull()
     expect(next.pendingPayments).toEqual([])
     expect(next.debtResumePhase).toBeNull()

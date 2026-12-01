@@ -25,6 +25,7 @@ import {
   useJailCard,
 } from './rules'
 import { playersAfterActiveInTurnOrder } from './state'
+import { HOUSE_COST_BY_GROUP, PROPERTY_RENT } from './rents'
 import type { GameState } from './state'
 
 const idx = (name: string) => SPACES.findIndex((s) => s.name === name)
@@ -206,6 +207,61 @@ describe('unmortgaging', () => {
 })
 
 describe('rent calculation', () => {
+  it('defines a rent table for every street and no non-street space', () => {
+    const streetNames = SPACES.filter((space) => space.type === 'property').map((space) => space.name).sort()
+    expect(Object.keys(PROPERTY_RENT).sort()).toEqual(streetNames)
+    expect(streetNames).toHaveLength(22)
+    expect(Object.values(PROPERTY_RENT).every((rents) => rents.length === 6)).toBe(true)
+  })
+
+  it.each(
+    Object.entries(PROPERTY_RENT).flatMap(([name, rents]) =>
+      rents.map((rent, level) => ({ name, level, rent, development: level === 5 ? 'hotel' as const : level as 0 | 1 | 2 | 3 | 4 })),
+    ),
+  )('charges the table rent for $name at development level $level', ({ name, rent, development }) => {
+    const index = idx(name)
+    const buildings = development === 0 ? {} : { [index]: development }
+    expect(calculateRent(index, { [index]: 0 }, 7, [], buildings)).toBe(rent)
+  })
+
+  it.each([
+    ['brown', 50], ['lightBlue', 50], ['pink', 100], ['orange', 100],
+    ['red', 150], ['yellow', 150], ['green', 200], ['darkBlue', 200],
+  ] as const)('uses the classic house cost for the %s group', (group, cost) => {
+    expect(HOUSE_COST_BY_GROUP[group]).toBe(cost)
+  })
+
+  it('does not double developed-property rent when the owner holds the complete colour group', () => {
+    const baltic = idx('Baltic Avenue')
+    const mediterranean = idx('Mediterranean Avenue')
+    const owners = { [baltic]: 0, [mediterranean]: 0 }
+    expect(calculateRent(baltic, owners, 7, [], { [baltic]: 1 })).toBe(20)
+    expect(calculateRent(mediterranean, owners, 7, [], { [mediterranean]: 'hotel' })).toBe(250)
+  })
+
+  it('does not double undeveloped rent for an incomplete colour group', () => {
+    const baltic = idx('Baltic Avenue')
+    expect(calculateRent(baltic, { [baltic]: 0, [idx('Mediterranean Avenue')]: 1 }, 7)).toBe(4)
+  })
+
+  it('does not double developed rent when a complete group contains a mortgaged neighbour', () => {
+    const baltic = idx('Baltic Avenue')
+    const mediterranean = idx('Mediterranean Avenue')
+    const owners = { [baltic]: 0, [mediterranean]: 0 }
+    expect(calculateRent(mediterranean, owners, 7, [baltic])).toBe(4)
+    expect(calculateRent(mediterranean, owners, 7, [baltic], { [mediterranean]: 1 })).toBe(10)
+  })
+
+  it('charges no rent for a developed property while it is mortgaged', () => {
+    const baltic = idx('Baltic Avenue')
+    expect(calculateRent(baltic, { [baltic]: 0 }, 7, [baltic], { [baltic]: 4 })).toBe(0)
+  })
+
+  it('returns zero for invalid board indexes and unowned streets', () => {
+    expect(calculateRent(-1, {}, 7)).toBe(0)
+    expect(calculateRent(SPACES.length, {}, 7)).toBe(0)
+    expect(calculateRent(idx('Boardwalk'), {}, 7)).toBe(0)
+  })
   it('charges base rent for a lone colour-group property', () => {
     expect(calculateRent(idx('Baltic Avenue'), { [idx('Baltic Avenue')]: 0 }, 7)).toBe(4)
   })
