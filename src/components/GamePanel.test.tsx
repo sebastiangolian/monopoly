@@ -6,7 +6,7 @@ import App from '../App'
 import GamePanel from './GamePanel'
 import Setup from './Setup'
 import { SPACES, unmortgageCost } from '../board/spaces'
-import { createGame } from '../game/rules'
+import { createGame, MAX_HOTELS } from '../game/rules'
 import type { GameState } from '../game/state'
 
 vi.mock('react', async (importOriginal) => {
@@ -52,6 +52,7 @@ function renderPanel(game: GameState, canPayDebt: boolean) {
       onMortgage={vi.fn()}
       onUnmortgage={vi.fn()}
       onBuildHouse={vi.fn()}
+      onBuildHotel={vi.fn()}
       onNewGame={vi.fn()}
       onRestart={vi.fn()}
     />,
@@ -122,6 +123,66 @@ describe('Manage properties house-building actions', () => {
     expect(markup).toContain('Build house — $50')
   })
 
+  it('shows hotel bank supply, hotel development and the upgrade cost', () => {
+    const base = ownedBrownGroup()
+    const game: GameState = {
+      ...base,
+      buildings: { [baltic]: 4, [mediterranean]: 'hotel' },
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain(`Bank hotel supply: ${MAX_HOTELS - 1} of ${MAX_HOTELS} available`)
+    expect(markup).toContain('Development: 4 of 4 houses')
+    expect(markup).toContain('Development: Hotel')
+    expect(markup).toContain('Hotel upgrade cost: $50')
+    expect(markup).toContain('Build hotel — $50')
+  })
+
+  it('enables hotel upgrades only for a fully developed owned group with cash and hotel supply', () => {
+    const base = ownedBrownGroup()
+    const fullyDeveloped = renderPanel({
+      ...base,
+      buildings: { [baltic]: 4, [mediterranean]: 4 },
+    }, false)
+    const button = fullyDeveloped.match(/<button[^>]*>Build hotel — \$50<\/button>/)?.[0]
+    expect(button).toBeDefined()
+    expect(button).not.toContain('disabled')
+
+    const noCash = renderPanel({
+      ...base,
+      buildings: { [baltic]: 4, [mediterranean]: 4 },
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
+    }, false)
+    const noSupply = renderPanel({
+      ...base,
+      buildings: {
+        [baltic]: 4,
+        [mediterranean]: 4,
+        ...Object.fromEntries(SPACES.map((space, index) => ({ space, index }))
+          .filter(({ space, index }) => space.type === 'property' && index !== baltic && index !== mediterranean)
+          .slice(0, MAX_HOTELS)
+          .map(({ index }) => [index, 'hotel'])),
+      },
+    }, false)
+    const incomplete = renderPanel(base, false)
+    const mortgaged = renderPanel({
+      ...base,
+      buildings: { [baltic]: 4, [mediterranean]: 4 },
+      mortgaged: [mediterranean],
+    }, false)
+    const wrongPhase = renderPanel({
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
+      buildings: { [baltic]: 4, [mediterranean]: 4 },
+    }, false)
+    expect(noCash).toContain('Not enough cash to build a hotel')
+    expect(noSupply).toContain('The bank has no hotels available')
+    expect(noSupply).toContain('Bank hotel supply: 0 of 12 available')
+    expect(incomplete).toContain('Every street in the colour group must have four houses or a hotel')
+    expect(mortgaged).toContain('You must own every property in the colour group and none may be mortgaged')
+    expect(wrongPhase).toContain('Hotels can only be built during your own turn')
+  })
+
   it('enables building for a complete unmortgaged group on the active player turn', () => {
     const markup = renderPanel(ownedBrownGroup(), false)
     const button = markup.match(/<button[^>]*>Build house — \$50<\/button>/)?.[0]
@@ -185,6 +246,69 @@ describe('Manage properties house-building actions', () => {
     expect(button).toContain('disabled')
   })
 
+  it('disables hotel upgrades for an existing hotel and an off-turn owner', () => {
+    const base = ownedBrownGroup()
+    const alreadyHotel = renderPanel({
+      ...base,
+      buildings: { [baltic]: 'hotel', [mediterranean]: 4 },
+    }, false)
+    const offTurn = renderPanel({
+      ...base,
+      current: 1,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
+      buildings: { [baltic]: 4, [mediterranean]: 4 },
+    }, false)
+    expect(alreadyHotel).toContain('This property already has a hotel')
+    expect(offTurn).toContain('Hotels can only be built during your own turn')
+  })
+
+  it('calls the hotel upgrade action with the selected property index', () => {
+    const game: GameState = {
+      ...ownedBrownGroup(),
+      buildings: { [baltic]: 4, [mediterranean]: 4 },
+    }
+    const onBuildHotel = vi.fn()
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    vi.mocked(useState).mockImplementation((() => [false, vi.fn()]) as typeof useState)
+    try {
+      const tree = GamePanel({
+        game,
+        spaceName: 'GO',
+        canBuy: false,
+        canPayBail: false,
+        canPayDebt: false,
+        canUseJailCard: false,
+        onRoll: vi.fn(),
+        onPayBail: vi.fn(),
+        onPayDebt: vi.fn(),
+        onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(),
+        onRollForDoubles: vi.fn(),
+        onBuy: vi.fn(),
+        onPass: vi.fn(),
+        onEndTurn: vi.fn(),
+        onMortgage: vi.fn(),
+        onUnmortgage: vi.fn(),
+        onBuildHouse: vi.fn(),
+        onBuildHotel,
+        onNewGame: vi.fn(),
+        onRestart: vi.fn(),
+      })
+      const button = findElement(tree, (element) =>
+        element.type === 'button' &&
+        React.Children.toArray(element.props.children).join('').trim() === 'Build hotel — $50',
+      )
+      expect(button).toBeDefined()
+      expect(button?.props.disabled).toBe(false)
+      button?.props.onClick?.()
+      expect(onBuildHotel).toHaveBeenCalledOnce()
+      expect(onBuildHotel).toHaveBeenCalledWith(Math.min(baltic, mediterranean))
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+
   it('calls the build action with the selected property index', () => {
     const game = ownedBrownGroup()
     const onBuildHouse = vi.fn()
@@ -210,6 +334,7 @@ describe('Manage properties house-building actions', () => {
         onMortgage: vi.fn(),
         onUnmortgage: vi.fn(),
         onBuildHouse,
+      onBuildHotel: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -269,6 +394,7 @@ describe('Manage properties mortgage actions', () => {
         onMortgage,
         onUnmortgage: vi.fn(),
         onBuildHouse: vi.fn(),
+        onBuildHotel: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -386,6 +512,7 @@ describe('GamePanel payment queue', () => {
         onMortgage: vi.fn(),
         onUnmortgage: vi.fn(),
         onBuildHouse: vi.fn(),
+      onBuildHotel: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })
@@ -451,6 +578,7 @@ describe('GamePanel payment queue', () => {
         onMortgage: vi.fn(),
         onUnmortgage: vi.fn(),
         onBuildHouse: vi.fn(),
+      onBuildHotel: vi.fn(),
         onPass: vi.fn(),
         onEndTurn: vi.fn(),
         onNewGame: vi.fn(),
@@ -589,6 +717,7 @@ describe('GamePanel payment queue', () => {
         onMortgage={vi.fn()}
         onUnmortgage={vi.fn()}
         onBuildHouse={vi.fn()}
+        onBuildHotel={vi.fn()}
         onNewGame={onNewGame}
         onRestart={vi.fn()}
       />,
@@ -718,6 +847,7 @@ describe('Manage properties unmortgage actions', () => {
         onMortgage: vi.fn(),
         onUnmortgage,
         onBuildHouse: vi.fn(),
+      onBuildHotel: vi.fn(),
         onNewGame: vi.fn(),
         onRestart: vi.fn(),
       })

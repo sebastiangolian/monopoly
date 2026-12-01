@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
-import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, availableHouseSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy } from '../game/rules'
+import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy } from '../game/rules'
 import type { Debt, GameState } from '../game/state'
 
 type GamePanelProps = {
@@ -23,6 +23,7 @@ type GamePanelProps = {
   onMortgage: (index: number) => void
   onUnmortgage: (index: number) => void
   onBuildHouse: (index: number) => void
+  onBuildHotel: (index: number) => void
   onNewGame: () => void
   onRestart: () => void
 }
@@ -46,6 +47,7 @@ export default function GamePanel({
   onMortgage,
   onUnmortgage,
   onBuildHouse,
+  onBuildHotel,
   onNewGame,
   onRestart,
 }: GamePanelProps) {
@@ -251,7 +253,8 @@ export default function GamePanel({
       {propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
         <section className="panel__properties" aria-labelledby="manage-properties-heading">
           <h2 id="manage-properties-heading">Manage properties — {propertyManager.name}</h2>
-          <p>Bank house supply: {availableHouseSupply(game)} of 32 available</p>
+          <p>Bank house supply: {availableHouseSupply(game)} of {MAX_HOUSES} available</p>
+          <p>Bank hotel supply: {availableHotelSupply(game)} of {MAX_HOTELS} available</p>
           {manageableProperties.length === 0 ? (
             <p>No purchasable properties owned.</p>
           ) : (
@@ -298,6 +301,26 @@ export default function GamePanel({
                           : Math.max(...nextGroupLevels) - Math.min(...nextGroupLevels) > 1
                             ? 'Build evenly across the colour group'
                             : undefined
+                const groupFullyDeveloped = groupProperties.length > 0 && groupProperties.every(({ candidateIndex }) => {
+                  const level = game.buildings[candidateIndex]
+                  return level === 4 || level === 'hotel'
+                })
+                const canBuildHotel = space.type === 'property' && isOwnTurnBuildPhase &&
+                  !propertyManager.bankrupt && development === 4 && groupFullyDeveloped &&
+                  groupIsBuildable && propertyManager.cash >= houseCost && availableHotelSupply(game) > 0
+                const hotelDisabledReason = !isOwnTurnBuildPhase
+                  ? 'Hotels can only be built during your own turn'
+                  : !groupIsBuildable
+                    ? 'You must own every property in the colour group and none may be mortgaged'
+                    : !groupFullyDeveloped
+                      ? 'Every street in the colour group must have four houses or a hotel'
+                      : development === 'hotel'
+                        ? 'This property already has a hotel'
+                        : availableHotelSupply(game) < 1
+                          ? 'The bank has no hotels available'
+                          : propertyManager.cash < houseCost
+                            ? 'Not enough cash to build a hotel'
+                            : undefined
                 const debtActionAllowed = game.phase !== 'debt' || Boolean(
                   game.debt &&
                   Number.isFinite(game.debt.amount) &&
@@ -324,9 +347,14 @@ export default function GamePanel({
                       <>
                         <span>Development: {development === 'hotel' ? 'Hotel' : String(development) + ' of 4 houses'}</span>
                         <span>House cost: ${houseCost}</span>
+                        <span>Hotel upgrade cost: ${houseCost}</span>
                         <button type="button" onClick={() => onBuildHouse(index)} disabled={!canBuildHouse}
                           title={canBuildHouse ? undefined : buildDisabledReason}>
                           Build house — ${houseCost}
+                        </button>
+                        <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
+                          title={canBuildHotel ? undefined : hotelDisabledReason}>
+                          Build hotel — ${houseCost}
                         </button>
                       </>
                     )}

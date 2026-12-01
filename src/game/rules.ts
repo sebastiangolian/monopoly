@@ -9,6 +9,7 @@ export const GO_SALARY = 200
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 4
 export const MAX_HOUSES = 32
+export const MAX_HOTELS = 12
 export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835'] as const
 /** Board index of the Jail / Just Visiting corner. */
 export const JAIL_POSITION = SPACES.findIndex((s) => s.type === 'corner' && s.kind === 'jail')
@@ -178,6 +179,12 @@ export function availableHouseSupply(state: GameState): number {
   return Math.max(0, MAX_HOUSES - housesInUse)
 }
 
+/** Number of hotels currently available in the bank. */
+export function availableHotelSupply(state: GameState): number {
+  const hotelsInUse = Object.values(state.buildings).filter((development) => development === 'hotel').length
+  return Math.max(0, MAX_HOTELS - hotelsInUse)
+}
+
 export function buildHouse(state: GameState, index: number): GameState {
   if (
     !['jail', 'roll', 'decision', 'endTurn'].includes(state.phase) ||
@@ -234,6 +241,55 @@ export function buildHouse(state: GameState, index: number): GameState {
     players: updatePlayer(state, player.id, { cash: player.cash - cost }),
     buildings: { ...state.buildings, [index]: currentLevel + 1 as 1 | 2 | 3 | 4 },
     message: `${player.name} built a house on ${space.name} for ${cost}.`,
+  }
+}
+
+/**
+ * Upgrade a fully developed street to a hotel, returning its four houses to the bank.
+ * Every street in the complete, unmortgaged colour group must have four houses or a hotel.
+ */
+export function buildHotel(state: GameState, index: number): GameState {
+  if (
+    !['jail', 'roll', 'decision', 'endTurn'].includes(state.phase) ||
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= SPACES.length
+  ) return state
+
+  const space = SPACES[index]
+  if (space.type !== 'property') return state
+
+  const player = state.players[state.current]
+  if (
+    !player ||
+    player.bankrupt ||
+    state.owners[index] !== player.id ||
+    state.buildings[index] !== 4
+  ) return state
+
+  const group = SPACES
+    .map((candidate, spaceIndex) => ({ space: candidate, index: spaceIndex }))
+    .filter((entry) => entry.space.type === 'property' && entry.space.group === space.group)
+  if (
+    group.length === 0 ||
+    group.some(({ index: groupIndex }) => {
+      const development = state.buildings[groupIndex]
+      return state.owners[groupIndex] !== player.id ||
+        state.mortgaged.includes(groupIndex) ||
+        (development !== 4 && development !== 'hotel')
+    })
+  ) return state
+
+  if (availableHotelSupply(state) < 1) return state
+
+  const cost = HOUSE_COST_BY_GROUP[space.group]
+  if (!Number.isFinite(player.cash) || player.cash < cost) return state
+
+  return {
+    ...state,
+    players: updatePlayer(state, player.id, { cash: player.cash - cost }),
+    buildings: { ...state.buildings, [index]: 'hotel' },
+    message: `${player.name} built a hotel on ${space.name} for ${cost}.`,
   }
 }
 
