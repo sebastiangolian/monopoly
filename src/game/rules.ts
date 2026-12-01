@@ -188,12 +188,12 @@ export function mortgageProperty(state: GameState, index: number): GameState {
     if (groupHasBuildings) return state
   }
 
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValue(space) }),
     mortgaged: [...state.mortgaged, index],
     message: `${owner.name} mortgaged ${space.name} and received ${mortgageValue(space)}.`,
-  }
+  }, { type: 'propertyFinancing', action: 'mortgaged', propertyIndex: index, amount: mortgageValue(space) }, ownerId)
 }
 
 /**
@@ -357,12 +357,12 @@ export function buildHouse(state: GameState, index: number): GameState {
   const cost = HOUSE_COST_BY_GROUP[space.group]
   if (!Number.isFinite(player.cash) || player.cash < cost) return state
 
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, player.id, { cash: player.cash - cost }),
     buildings: { ...state.buildings, [index]: currentLevel + 1 as 1 | 2 | 3 | 4 },
     message: `${player.name} built a house on ${space.name} for ${cost}.`,
-  }
+  }, { type: 'buildingChanged', action: 'builtHouse', propertyIndex: index, previousLevel: currentLevel || null, nextLevel: currentLevel + 1, amount: cost }, player.id)
 }
 
 /**
@@ -411,7 +411,7 @@ export function buildHotel(state: GameState, index: number): GameState {
     players: updatePlayer(state, player.id, { cash: player.cash - cost }),
     buildings: { ...state.buildings, [index]: 'hotel' },
     message: `${player.name} built a hotel on ${space.name} for ${cost}.`,
-  }
+  }, { type: 'buildingChanged', action: 'builtHotel', propertyIndex: index, previousLevel: 4, nextLevel: 'hotel', amount: cost }, player.id)
 }
 
 /**
@@ -458,7 +458,7 @@ export function unmortgageProperty(state: GameState, index: number): GameState {
     players: updatePlayer(state, ownerId, { cash: owner.cash - cost }),
     mortgaged: state.mortgaged.filter((spaceIndex) => spaceIndex !== index),
     message: `${owner.name} unmortgaged ${space.name} for ${cost}.`,
-  }
+  }, { type: 'propertyFinancing', action: 'unmortgaged', propertyIndex: index, amount: cost }, ownerId)
 }
 
 /** Rent for landing on `index`, owned by `ownerId`. Pure; `diceTotal` is used for utilities. */
@@ -1310,7 +1310,7 @@ export function proposeTrade(
 ): GameState {
   if (!validateTrade(state, proposerId, recipientId, offer, request)) return state
   const resumePhase = state.phase as TradeResumePhase
-  return {
+  return recordEvent({
     ...state,
     phase: 'trade',
     trade: {
@@ -1329,7 +1329,7 @@ export function proposeTrade(
       resumePhase,
     },
     message: `${state.players.find((player) => player.id === proposerId)!.name} proposed a trade to ${state.players.find((player) => player.id === recipientId)!.name}.`,
-  }
+  }, { type: 'trade', action: 'proposed', proposerId, recipientId, offer, request }, proposerId)
 }
 
 /** Remove the requested number of cards from a player's hand, preserving order. */
@@ -1665,12 +1665,12 @@ export function buy(state: GameState): GameState {
   if (!isPurchasable(candidate) || state.owners[player.position] !== undefined) return state
   if (player.cash < candidate.price) return startAuction(state, player.position)
   const space = candidate
-  return settle({
+  return settle(recordEvent({
     ...state,
     players: updatePlayer(state, player.id, { cash: player.cash - space.price }),
     owners: { ...state.owners, [player.position]: player.id },
-    message: `${player.name} bought ${space.name} for $${space.price}.`,
-  })
+    message: `${player.name} bought ${space.name} for ${space.price}.`,
+  }, { type: 'propertyPurchased', propertyIndex: player.position, price: space.price }, player.id))
 }
 
 export function pass(state: GameState): GameState {
