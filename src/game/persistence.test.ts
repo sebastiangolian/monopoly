@@ -58,21 +58,21 @@ describe('game persistence', () => {
   it.each([
     {
       label: 'duplicate Jail Free cards in the offer',
-      patch: (game: GameState) => ({
+      patch: (game: GameState): GameState => ({
         ...game,
         trade: { ...game.trade!, offer: { ...game.trade!.offer, jailFreeCards: ['chance', 'chance'] } },
       }),
     },
     {
       label: 'duplicate Jail Free cards in the request',
-      patch: (game: GameState) => ({
+      patch: (game: GameState): GameState => ({
         ...game,
         trade: { ...game.trade!, request: { ...game.trade!.request, jailFreeCards: ['communityChest', 'communityChest'] } },
       }),
     },
     {
       label: 'a Jail Free card not held by the proposer',
-      patch: (game: GameState) => ({
+      patch: (game: GameState): GameState => ({
         ...game,
         trade: { ...game.trade!, offer: { ...game.trade!.offer, jailFreeCards: ['chance'] } },
       }),
