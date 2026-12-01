@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import * as persistence from './game/persistence'
 import { createGame } from './game/rules'
@@ -44,6 +44,7 @@ function mockStateHooks() {
 }
 
 describe('App saved-game startup', () => {
+  afterEach(() => vi.restoreAllMocks())
   it('offers resume and new game, and restores the complete saved state', () => {
     const game = createGame(['Ann', 'Bob'])
     vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'loaded', game })
@@ -69,10 +70,14 @@ describe('App saved-game startup', () => {
     expect(remove).toHaveBeenCalledOnce()
     expect(setters[2]).toHaveBeenCalledWith(null)
 
-    const freshSetters = mockStateHooks()
-    const setupTree = App()
-    findElement(setupTree, (element) => element.type === 'button' && element.props.children === 'Start game')?.props.onClick()
-    expect(freshSetters[1]).toHaveBeenCalledWith(expect.objectContaining({
+  })
+
+  it('starts a new game from the setup screen when no save exists', () => {
+    vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'missing' })
+    const setters = mockStateHooks()
+    const tree = App()
+    findElement(tree, (element) => element.type === 'button' && element.props.children === 'Start game')?.props.onClick()
+    expect(setters[1]).toHaveBeenCalledWith(expect.objectContaining({
       players: expect.arrayContaining([expect.objectContaining({ name: 'Ann' })]),
     }))
   })
