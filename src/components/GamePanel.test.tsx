@@ -143,7 +143,7 @@ describe('Manage properties house-building actions', () => {
       ...base,
       buildings: { [baltic]: 4, [mediterranean]: 4 },
     }, false)
-    const button = fullyDeveloped.match(/<button[^>]*>Build hotel — \\$50<\\/button>/)?.[0]
+    const button = fullyDeveloped.match(/<button[^>]*>Build hotel — \$50<\/button>/)?.[0]
     expect(button).toBeDefined()
     expect(button).not.toContain('disabled')
 
@@ -164,10 +164,23 @@ describe('Manage properties house-building actions', () => {
       },
     }, false)
     const incomplete = renderPanel(base, false)
+    const mortgaged = renderPanel({
+      ...base,
+      buildings: { [baltic]: 4, [mediterranean]: 4 },
+      mortgaged: [mediterranean],
+    }, false)
+    const wrongPhase = renderPanel({
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 25 },
+      buildings: { [baltic]: 4, [mediterranean]: 4 },
+    }, false)
     expect(noCash).toContain('Not enough cash to build a hotel')
     expect(noSupply).toContain('The bank has no hotels available')
     expect(noSupply).toContain('Bank hotel supply: 0 of 12 available')
     expect(incomplete).toContain('Every street in the colour group must have four houses or a hotel')
+    expect(mortgaged).toContain('You must own every property in the colour group and none may be mortgaged')
+    expect(wrongPhase).toContain('Hotels can only be built during your own turn')
   })
 
   it('enables building for a complete unmortgaged group on the active player turn', () => {
