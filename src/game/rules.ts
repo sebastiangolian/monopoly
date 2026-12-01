@@ -523,7 +523,7 @@ export function canPayDebt(state: GameState): boolean {
 /** Enter the terminal phase as soon as elimination leaves a single player. */
 function finishIfOnePlayerRemains(state: GameState): GameState {
   const survivors = state.players.filter((player) => !player.bankrupt)
-  if (survivors.length !== 1) return state
+  if (survivors.length !== 1) return { ...state, winnerId: null }
   const winner = survivors[0]
   return {
     ...state,
