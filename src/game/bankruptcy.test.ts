@@ -331,3 +331,33 @@ describe('mortgage transfer debt recovery', () => {
   })
 
 })
+
+
+describe('bankruptcy auction queue state', () => {
+  it('initializes an empty serializable bank-auction continuation', () => {
+    const game = createGame(['Ann', 'Bob'])
+
+    expect(game.bankAuctionQueue).toBeNull()
+    expect(JSON.parse(JSON.stringify(game))).toMatchObject({
+      bankAuctionQueue: null,
+      auction: null,
+      phase: 'roll',
+    })
+  })
+
+  it('preserves deterministic property order and the resume phase when serialized', () => {
+    const game = createGame(['Ann', 'Bob'])
+    const state: GameState = {
+      ...game,
+      bankAuctionQueue: {
+        propertyIndices: [1, 5, 12, 28],
+        resumePhase: 'endTurn',
+      },
+    }
+
+    expect(JSON.parse(JSON.stringify(state)).bankAuctionQueue).toEqual({
+      propertyIndices: [1, 5, 12, 28],
+      resumePhase: 'endTurn',
+    })
+  })
+})
