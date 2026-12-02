@@ -12,7 +12,7 @@ export const selectors = {
   actions: (page: Page) => page.getByRole('group', { name: 'Available actions' }),
   properties: (page: Page) => page.getByRole('region', { name: /^Manage properties/ }),
   property: (page: Page, name: string) => page.getByRole('region', { name: /^Manage properties/ }).getByRole('listitem').filter({ hasText: name }),
-  auction: (page: Page) => page.getByRole('region', { name: 'Property auction' }),
+  auction: (page: Page) => page.locator('[data-game-sheet="auction"]'),
   dialog: (page: Page, name: string) => page.getByRole('dialog', { name }),
   card: (page: Page, deck: 'chance' | 'communityChest') => page.locator(`.card-draw--${deck}`),
 } as const
