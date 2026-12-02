@@ -45,7 +45,7 @@ export default function App() {
   const [savedGame, setSavedGame] = useState<GameState | null>(() =>
     startupSave.status === 'loaded' ? startupSave.game : null,
   )
-  const [saveMessage] = useState(() => {
+  const saveMessage = (() => {
     switch (startupSave.status) {
       case 'invalid':
         return ui.saveDamaged
@@ -56,7 +56,7 @@ export default function App() {
       default:
         return ''
     }
-  })
+  })()
   const [setup, setSetup] = useState({ names: [] as string[], count: 2 })
 
   useEffect(() => {
