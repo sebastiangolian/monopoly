@@ -80,7 +80,8 @@ test.describe('Stage 31 deterministic debt flows', () => {
     await expect(debt).toHaveAttribute('aria-modal', 'true')
     await expect(debt).toContainText('$25')
 
-    await page.getByRole('tab', { name: 'Properties' }).click()
+    await debt.getByRole('button', { name: 'Properties' }).click()
+    await expect(debt).toBeHidden()
     const properties = page.locator('.panel__properties')
     await expect(properties).toBeVisible()
     const baltic = properties.getByRole('listitem').filter({ hasText: 'Baltic Avenue' })
@@ -88,6 +89,7 @@ test.describe('Stage 31 deterministic debt flows', () => {
     await expect(selectors.players(page)).toContainText('Alice — $40')
 
     await page.getByRole('tab', { name: 'Game' }).click()
+    await expect(debt).toBeVisible()
     await debt.getByRole('button', { name: /settle/i }).click()
     await expect(page.locator('[data-game-sheet="debt"]')).toHaveCount(0)
     await expect(selectors.players(page)).toContainText('Alice — $15')
