@@ -27,8 +27,22 @@ function distance(a: Point, b: Point): number {
   return Math.hypot(b.x - a.x, b.y - a.y)
 }
 
-function clampZoom(scale: number): number {
+export function clampZoom(scale: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, scale))
+}
+
+export function getZoomScaleFromGesture(startScale: number, startDistance: number, currentDistance: number): number {
+  return clampZoom(startScale * currentDistance / Math.max(1, startDistance))
+}
+
+export function getZoomOffset(
+  startOffset: number,
+  startOrigin: number,
+  nextOrigin: number,
+  nextScale: number,
+  startScale: number,
+): number {
+  return nextOrigin - (startOrigin - startOffset) * (nextScale / startScale)
 }
 
 function zoomLabels(language: Language) {
@@ -133,14 +147,14 @@ export default function Board({ children, game, language = 'en' }: BoardProps) {
     if (pointers.current.size >= 2) {
       const [a, b] = [...pointers.current.values()]
       const center = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
-      const nextScale = clampZoom(start.scale * distance(a, b) / Math.max(1, start.distance))
+      const nextScale = getZoomScaleFromGesture(start.scale, start.distance, distance(a, b))
       const rect = event.currentTarget.getBoundingClientRect()
       const origin = { x: start.center.x - rect.left, y: start.center.y - rect.top }
       const nextOrigin = { x: center.x - rect.left, y: center.y - rect.top }
       setZoom({
         scale: nextScale,
-        x: nextOrigin.x - (origin.x - start.x) * (nextScale / start.scale),
-        y: nextOrigin.y - (origin.y - start.y) * (nextScale / start.scale),
+        x: getZoomOffset(start.x, origin.x, nextOrigin.x, nextScale, start.scale),
+        y: getZoomOffset(start.y, origin.y, nextOrigin.y, nextScale, start.scale),
       })
     } else if (start.scale > 1) {
       const point = pointers.current.get(event.pointerId)!
