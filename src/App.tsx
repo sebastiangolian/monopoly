@@ -99,7 +99,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header title="Monopoly" language={language} />
+      <Header title="Monopoly" language={language} onLanguageChange={setLanguage} />
       <PwaUpdatePrompt game={game} />
       <main className="app__main">
         <Board game={game} language={language}>
