@@ -203,8 +203,8 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
     <div
       className={classes.join(' ')}
       style={{ ...style, ...(owner ? { '--owner-color': owner.color } as CSSProperties : {}) }}
-      role="listitem"
-      aria-label={`${space.name}${owner ? `, owned by ${owner.name}` : ''}${development ? `, ${buildingLabel(development)}` : ''}${mortgaged ? ', mortgaged' : ''}`}
+      role="group"
+      aria-label={`Space ${index + 1} of 40: ${space.name}${owner ? `, owned by ${owner.name}` : ''}${development ? `, ${buildingLabel(development)}` : ''}${mortgaged ? ', mortgaged' : ''}`}
     >
       {group && <span className="space__band" aria-hidden="true" />}
       {purchasable && owner && (
@@ -237,6 +237,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
               className={['token', p.id === activePlayerId && 'is-active', p.id === movingPlayerId && 'token--moving'].filter(Boolean).join(' ')}
               style={{ background: p.color }}
               title={p.inJail ? `${p.name} (in Jail)` : p.name}
+              role="img"
               aria-label={`${p.name}'s token${p.inJail ? ', in Jail' : ''}`}
             />
           ))}
