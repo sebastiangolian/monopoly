@@ -114,6 +114,56 @@ describe('safe automatic reload coordination', () => {
     expect(reload).toHaveBeenCalledOnce()
   })
 
+
+  it('saves the latest game before the deferred reload', () => {
+    const storage = memoryStorage()
+    vi.stubGlobal('window', { localStorage: storage })
+    vi.stubGlobal('document', {
+      querySelector: () => null,
+      activeElement: {},
+      documentElement: {},
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    vi.stubGlobal('MutationObserver', class {
+      constructor(_callback: MutationCallback) {}
+      observe() {}
+      disconnect() {}
+    })
+    const game = createGame(['Alice', 'Bob'])
+    const reload = vi.fn()
+
+    scheduleSafeReload(() => game, reload)
+
+    expect(readGameSave()).toEqual({ status: 'loaded', game })
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('does not reload when the current game cannot be saved', () => {
+    const storage = memoryStorage()
+    storage.setItem.mockImplementation(() => { throw new Error('quota exceeded') })
+    vi.stubGlobal('window', { localStorage: storage })
+    vi.stubGlobal('document', {
+      querySelector: () => null,
+      activeElement: {},
+      documentElement: {},
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    vi.stubGlobal('MutationObserver', class {
+      constructor(_callback: MutationCallback) {}
+      observe() {}
+      disconnect() {}
+    })
+    const onSaveFailed = vi.fn()
+    const reload = vi.fn()
+
+    scheduleSafeReload(() => createGame(['Alice', 'Bob']), reload, onSaveFailed)
+
+    expect(reload).not.toHaveBeenCalled()
+    expect(onSaveFailed).toHaveBeenCalledOnce()
+  })
+
   it('reloads immediately when no dialog or editable field is active', () => {
     vi.stubGlobal('document', {
       querySelector: () => null,
