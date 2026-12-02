@@ -512,24 +512,24 @@ export default function GamePanel({
           </form>
         </section>
       )}
-      <div className="panel__actions" role="group" aria-label="Available actions">        {game.phase === 'jail' && (
+      <div className="panel__actions" role="group" aria-label={ui.panel.availableActions}>        {game.phase === 'jail' && (
           <>
-            <button type="button" onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : 'Not enough cash'}>
-              Pay ${JAIL_BAIL} bail
+            <button type="button" onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : ui.panel.notEnoughCash}>
+              {ui.panel.payBail} ${JAIL_BAIL}
             </button>
-            {canUseJailCard && <button type="button" onClick={onUseJailCard}>Use Get Out of Jail Free card</button>}
-            <button type="button" onClick={onRollForDoubles}>Roll for doubles</button>
+            {canUseJailCard && <button type="button" onClick={onUseJailCard} >{ui.panel.useJailCard}</button>}
+            <button type="button" onClick={onRollForDoubles} >{ui.panel.rollDoubles}</button>
           </>
         )}
         {game.phase === 'roll' && (
-          <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? 'Roll again' : 'Roll dice'}</button>
+          <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>
         )}
         {game.phase === 'decision' && (
           <>
-            <button type="button" onClick={onBuy} disabled={!canBuy} title={canBuy ? undefined : 'Not enough cash'}>
-              Buy {spaceName} (${price})
+            <button type="button" onClick={onBuy} disabled={!canBuy} title={canBuy ? undefined : ui.panel.notEnoughCash}>
+              {ui.panel.buyProperty} {spaceName} (${formatNumber(price, language)})
             </button>
-            <button type="button" onClick={onPass}>Pass</button>
+            <button type="button" onClick={onPass} >{ui.panel.pass}</button>
           </>
         )}
         {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
