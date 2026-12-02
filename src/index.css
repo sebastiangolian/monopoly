@@ -1902,3 +1902,62 @@ label:has(> input[type='radio']),
     font-size: 0.68rem;
   }
 }
+
+/* Stage 30: board-only zoom and panning; page scrolling remains available outside this surface. */
+.board-viewport {
+  width: min(100%, calc(100dvh - 6rem), 900px);
+  margin: 0 auto;
+}
+.board-viewport__controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding: 0.25rem 0;
+}
+.board-viewport__controls button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #6b7280;
+  border-radius: 6px;
+  background: #fff;
+  color: #171717;
+  font: inherit;
+  font-weight: 650;
+}
+.board-viewport__controls button:disabled {
+  opacity: 0.45;
+}
+.board-viewport__controls button:focus-visible,
+.board-viewport__stage:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+.board-viewport__zoom {
+  min-width: 3.5rem;
+  text-align: right;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.board-viewport__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: contain;
+  border-radius: 2px;
+}
+.board-viewport__stage .board {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .board-viewport__stage .board {
+    transition: transform 90ms ease-out;
+  }
+}
