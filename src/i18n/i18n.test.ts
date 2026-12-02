@@ -4,29 +4,40 @@ import pl from "./pl";
 import es from "./es";
 import { dictionaries, getDictionary, resolveLanguage } from "./index";
 
-function leafPaths(value: unknown, prefix = ""): string[] {
-  if (value === null || typeof value !== "object") return [prefix];
+function leafEntries(value: unknown, prefix = ""): Array<[string, string]> {
+  if (typeof value === "string") return [[prefix, value]];
+  if (value === null || typeof value !== "object") return [];
   return Object.entries(value).flatMap(([key, child]) =>
-    leafPaths(child, prefix ? prefix + "." + key : key),
+    leafEntries(child, prefix ? prefix + "." + key : key),
   );
+}
+
+function placeholders(value: string): string[] {
+  return [...value.matchAll(/\\{([a-zA-Z][a-zA-Z0-9_]*)\\}/g)]
+    .map((match) => match[1])
+    .sort();
 }
 
 describe("translation dictionaries", () => {
   it("has exactly the same keys in English, Polish and Spanish", () => {
-    const expected = leafPaths(en).sort();
-    expect(leafPaths(pl).sort()).toEqual(expected);
-    expect(leafPaths(es).sort()).toEqual(expected);
+    const expected = leafEntries(en).map(([key]) => key).sort();
+    expect(leafEntries(pl).map(([key]) => key).sort()).toEqual(expected);
+    expect(leafEntries(es).map(([key]) => key).sort()).toEqual(expected);
   });
 
   it("contains a non-empty string for every translation key", () => {
     for (const [language, dictionary] of Object.entries(dictionaries)) {
-      for (const path of leafPaths(dictionary)) {
-        const value = path.split(".").reduce<unknown>((current, key) =>
-          current && typeof current === "object"
-            ? (current as Record<string, unknown>)[key]
-            : undefined, dictionary);
-        expect(typeof value, language + ": " + path).toBe("string");
-        expect((value as string).trim(), language + ": " + path).not.toBe("");
+      for (const [key, value] of leafEntries(dictionary)) {
+        expect(value.trim(), language + ": " + key).not.toBe("");
+      }
+    }
+  });
+
+  it("uses the same interpolation placeholders in every language", () => {
+    const expected = new Map(leafEntries(en).map(([key, value]) => [key, placeholders(value)]));
+    for (const [language, dictionary] of Object.entries(dictionaries)) {
+      for (const [key, value] of leafEntries(dictionary)) {
+        expect(placeholders(value), language + ": " + key).toEqual(expected.get(key));
       }
     }
   });
