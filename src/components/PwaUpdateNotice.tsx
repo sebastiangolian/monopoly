@@ -16,7 +16,7 @@ export default function PwaUpdateNotice({ error, language, updatedVersion, onApp
     : t.pwa.updateAvailable
 
   return (
-    <aside className="pwa-update" aria-label="Application update">
+    <aside className="pwa-update" aria-label={t.pwa.applicationUpdate}>
       <p role="status" aria-live="polite" aria-atomic="true">
         {message}
       </p>
