@@ -534,9 +534,9 @@ export default function GamePanel({
       </div>
       {propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
         <section className="panel__properties" aria-labelledby="manage-properties-heading">
-          <h2 id="manage-properties-heading">{dictionary.property.manage} — {propertyManager.name}</h2>
-          <p>{dictionary.property.houseSupply}: {availableHouseSupply(game)} / {MAX_HOUSES}</p>
-          <p>{dictionary.property.hotelSupply}: {availableHotelSupply(game)} / {MAX_HOTELS}</p>
+          <h2 id="manage-properties-heading">{ui.panel.manageProperties} — {propertyManager.name}</h2>
+          <p>{ui.panel.houseSupply}: {availableHouseSupply(game)} / {MAX_HOUSES}</p>
+          <p>{ui.panel.hotelSupply}: {availableHotelSupply(game)} / {MAX_HOTELS}</p>
           {manageableProperties.length === 0 ? (
             <p>{ui.panel.noProperties}</p>
           ) : (
