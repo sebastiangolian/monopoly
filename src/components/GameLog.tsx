@@ -1,101 +1,100 @@
 import { SPACES } from '../board/spaces'
+import { CARDS } from '../game/cards'
 import type { GameEvent } from '../game/events'
 import type { GameState, TradeAssets } from '../game/state'
+import { getDictionary, type Language } from '../i18n'
 
-type GameLogProps = { game: GameState }
+type GameLogProps = { game: GameState; language?: Language }
 
-function money(amount: number): string {
-  return '$' + amount.toLocaleString()
+function money(amount: number, locale: string): string {
+  return '$' + amount.toLocaleString(locale)
 }
 
-function assets(value: TradeAssets): string {
-  const parts = [
-    ...(value.cash > 0 ? [money(value.cash)] : []),
-    ...value.properties.map((index) => SPACES[index]?.name ?? 'Unknown property'),
-    ...value.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance card' : 'Community Chest card'),
-  ]
-  return parts.join(', ') || 'nothing'
+function interpolate(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\\{([a-zA-Z][a-zA-Z0-9_]*)\\}/g, (_, key: string) => String(values[key] ?? ''))
 }
 
-function describe(event: GameEvent, game: GameState): string {
+function describe(event: GameEvent, game: GameState, language: Language): string {
+  const t = getDictionary(language).log
+  const locale = language === 'pl' ? 'pl-PL' : language === 'es' ? 'es-ES' : 'en-US'
   const name = (id: number | null) => id === null
-    ? 'the Bank'
-    : game.players.find((player) => player.id === id)?.name ?? 'Player ' + (id + 1)
+    ? getDictionary(language).common.bank
+    : game.players.find((player) => player.id === id)?.name ?? getDictionary(language).common.player + ' ' + (id + 1)
   const actor = name(event.actorId)
+  const property = (index: number) => SPACES[index]?.name ?? getDictionary(language).common.unknownProperty
+  const amount = (value: number) => money(value, locale)
+  const assets = (value: TradeAssets) => [
+    ...(value.cash > 0 ? [amount(value.cash)] : []),
+    ...value.properties.map(property),
+    ...value.jailFreeCards.map((deck) => deck === 'chance' ? getDictionary(language).cards.chance : getDictionary(language).cards.communityChest),
+  ].join(', ') || getDictionary(language).common.nothing
+  const render = (key: keyof typeof t, values: Record<string, string | number> = {}) =>
+    interpolate(t[key], values)
   switch (event.type) {
-    case 'gameStarted': return 'Game started with ' + event.playerIds.map(name).join(', ') + '.'
-    case 'diceRolled': return actor + ' rolled ' + event.dice.join(' + ') + ' = ' + event.total +
-      (event.doubles ? ' (doubles)' : '') + (event.context === 'jail' ? ' while in Jail' : '') + '.'
-    case 'playerMoved': return actor + ' moved from ' + SPACES[event.from].name + ' to ' + SPACES[event.to].name +
-      (event.viaCard ? ' by card' : ' (' + event.steps + ' spaces)') +
-      (event.passedGo ? ' and collected ' + money(event.salary) + ' for passing GO' : '') + '.'
-    case 'propertyPurchased': return actor + ' bought ' + SPACES[event.propertyIndex].name + ' for ' + money(event.price) + '.'
-    case 'purchaseDeclined': return actor + ' declined to buy ' + SPACES[event.propertyIndex].name + '.'
-    case 'rentPaid': return name(event.debtorId) + ' paid ' + money(event.paid) + ' rent to ' +
-      name(event.creditorId) + ' for ' + SPACES[event.propertyIndex].name +
-      (event.unpaid ? '; ' + money(event.unpaid) + ' remains unpaid' : '') + '.'
-    case 'cashCollected': return actor + ' collected ' + money(event.amount) + (event.reason === 'card' ? ' from a card' : '') + '.'
-    case 'payment': return name(event.debtorId) + ' paid ' + money(event.paid) + ' to ' + name(event.creditorId) +
-      ' (' + ({ tax: 'tax', card: 'card instruction', bail: 'Jail bail', repair: 'building repairs', other: 'payment' }[event.reason]) + ')' + (event.unpaid ? '; ' + money(event.unpaid) + ' remains unpaid' : '') + '.'
-    case 'taxPaid': return actor + ' paid ' + money(event.paid) + ' in ' +
-      (event.tax === 'income' ? 'income' : 'luxury') + ' tax' +
-      (event.unpaid ? '; ' + money(event.unpaid) + ' remains unpaid' : '') + '.'
-    case 'cardDrawn': return actor + ' drew ' + (event.deck === 'chance' ? 'Chance' : 'Community Chest') +
-      ': “' + event.cardText + '” — ' + event.outcome
+    case 'gameStarted': return render('gameStarted', { players: event.playerIds.map(name).join(', ') })
+    case 'diceRolled': return render('diceRolled', {
+      player: actor, dice: event.dice.join(' + '), total: event.total,
+      suffix: (event.doubles ? ' (' + getDictionary(language).game.doubles + ')' : '') +
+        (event.context === 'jail' ? ' (' + getDictionary(language).game.jail + ')' : ''),
+    })
+    case 'playerMoved': return render('playerMoved', {
+      player: actor, from: property(event.from), to: property(event.to),
+      detail: event.viaCard ? '' : ' (' + event.steps + ')',
+      salary: event.passedGo ? ' + ' + amount(event.salary) : '',
+    })
+    case 'propertyPurchased': return render('propertyPurchased', { player: actor, property: property(event.propertyIndex), amount: amount(event.price) })
+    case 'purchaseDeclined': return render('purchaseDeclined', { player: actor, property: property(event.propertyIndex) })
+    case 'rentPaid': return render('rentPaid', { debtor: name(event.debtorId), creditor: name(event.creditorId), property: property(event.propertyIndex), amount: amount(event.paid), unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
+    case 'cashCollected': return render('cashCollected', { player: actor, amount: amount(event.amount), reason: event.reason === 'card' ? ' (' + getDictionary(language).cards.chance + ')' : '' })
+    case 'payment': return render('payment', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.paid), reason: event.reason, unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
+    case 'taxPaid': return render('taxPaid', { player: actor, amount: amount(event.paid), tax: event.tax, unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
+    case 'cardDrawn': return render('cardDrawn', { player: actor, deck: event.deck === 'chance' ? getDictionary(language).cards.chance : getDictionary(language).cards.communityChest, card: CARDS[event.deck][event.cardId]?.text ?? '', outcome: '' })
     case 'jail':
-      if (event.action === 'sent') return actor + ' was sent to Jail (' + (event.reason === 'threeDoubles' ? 'three consecutive doubles' : event.reason === 'goToJail' ? 'Go To Jail' : event.reason === 'card' ? 'card effect' : event.reason) + ').'
-      if (event.action === 'attemptFailed') return actor + ' failed Jail doubles attempt ' + (event.attempt ?? '') + '.'
-      if (event.action === 'releasedByDoubles') return actor + ' rolled doubles and left Jail.'
-      if (event.action === 'releasedByCard') return actor + ' used a Get Out of Jail Free card.'
-      return actor + ' paid ' + money(event.amount ?? 0) + ' bail and left Jail.'
+      if (event.action === 'sent') return render('jailSent', { player: actor, reason: event.reason })
+      if (event.action === 'attemptFailed') return render('jailAttemptFailed', { player: actor, attempt: event.attempt ?? '' })
+      if (event.action === 'releasedByDoubles') return render('jailReleasedDoubles', { player: actor })
+      if (event.action === 'releasedByCard') return render('jailReleasedCard', { player: actor })
+      return render('jailBailPaid', { player: actor, amount: amount(event.amount ?? 0) })
     case 'auction':
-      if (event.action === 'started') return 'Auction started for ' + SPACES[event.propertyIndex].name + '.'
-      if (event.action === 'bid') return name(event.bidderId ?? null) + ' bid ' + money(event.amount ?? 0) + ' for ' + SPACES[event.propertyIndex].name + '.'
-      if (event.action === 'passed') return name(event.bidderId ?? null) + ' passed in the auction for ' + SPACES[event.propertyIndex].name + '.'
-      if (event.action === 'won') return name(event.bidderId ?? null) + ' won ' + SPACES[event.propertyIndex].name + ' for ' + money(event.amount ?? 0) + '.'
-      return 'Auction for ' + SPACES[event.propertyIndex].name + ' ended without a sale.'
+      if (event.action === 'started') return render('auctionStarted', { property: property(event.propertyIndex) })
+      if (event.action === 'bid') return render('auctionBid', { player: name(event.bidderId ?? null), property: property(event.propertyIndex), amount: amount(event.amount ?? 0) })
+      if (event.action === 'passed') return render('auctionPassed', { player: name(event.bidderId ?? null), property: property(event.propertyIndex) })
+      if (event.action === 'won') return render('auctionWon', { player: name(event.bidderId ?? null), property: property(event.propertyIndex), amount: amount(event.amount ?? 0) })
+      return render('auctionNoSale', { property: property(event.propertyIndex) })
     case 'trade':
-      if (event.action === 'proposed') return name(event.proposerId) + ' offered a trade to ' + name(event.recipientId) +
-        ': ' + assets(event.offer ?? { cash: 0, properties: [], jailFreeCards: [] }) +
-        ' for ' + assets(event.request ?? { cash: 0, properties: [], jailFreeCards: [] }) + '.'
-      return name(event.recipientId) + ' ' + event.action + ' the trade from ' + name(event.proposerId) + '.'
+      if (event.action === 'proposed') return render('tradeProposed', { proposer: name(event.proposerId), recipient: name(event.recipientId), offer: assets(event.offer ?? { cash: 0, properties: [], jailFreeCards: [] }), request: assets(event.request ?? { cash: 0, properties: [], jailFreeCards: [] }) })
+      return render('tradeResponded', { proposer: name(event.proposerId), recipient: name(event.recipientId), action: event.action === 'accepted' ? 'accepted' : 'rejected' })
     case 'debt':
-      if (event.action === 'incurred') return name(event.debtorId) + ' owes ' + name(event.creditorId) + ' ' + money(event.amount) + '.'
-      if (event.action === 'settled') return name(event.debtorId) + ' settled a debt of ' + money(event.paid ?? event.amount) + ' to ' + name(event.creditorId) + '.'
-      return name(event.debtorId) + ' was declared bankrupt while owing ' + money(event.amount) + ' to ' + name(event.creditorId) + '.'
-    case 'bankruptcy': return name(event.debtorId) + ' went bankrupt; ' +
-      (event.creditorId === null ? 'assets returned to the Bank' : 'assets transferred to ' + name(event.creditorId)) +
-      '. ' + money(event.cashTransferred) + ' cash transferred; properties: ' +
-      (event.propertyIndices.map((index) => SPACES[index]?.name ?? 'Unknown property').join(', ') || 'none') +
-      '; Get Out of Jail Free cards returned: ' + (event.jailFreeCardsReturned.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') || 'none') + '.';
-    case 'propertyFinancing': return actor + ' ' + (event.action === 'mortgaged' ? 'mortgaged ' : 'unmortgaged ') +
-      SPACES[event.propertyIndex].name + ' for ' + money(event.amount) + '.'
-    case 'buildingChanged': return actor + ' ' +
-      (event.action === 'builtHouse' ? 'built a house on ' : event.action === 'builtHotel' ? 'built a hotel on ' : 'sold a building on ') +
-      SPACES[event.propertyIndex].name + ' (' + money(event.amount) + ').'
-    case 'turnEnded': return 'Turn ended. ' + name(event.nextPlayerId) + ' is next.'
-    case 'gameWon': return name(event.winnerId) + ' won the game!'
+      if (event.action === 'incurred') return render('debtIncurred', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.amount) })
+      if (event.action === 'settled') return render('debtSettled', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.paid ?? event.amount) })
+      return render('debtBankrupt', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.amount) })
+    case 'bankruptcy': return render('bankruptcy', { player: name(event.debtorId), destination: event.creditorId === null ? getDictionary(language).common.bank : name(event.creditorId), cash: amount(event.cashTransferred), properties: event.propertyIndices.map(property).join(', ') || getDictionary(language).common.none, cards: event.jailFreeCardsReturned.join(', ') || getDictionary(language).common.none })
+    case 'propertyFinancing': return render('propertyFinancing', { player: actor, action: event.action, property: property(event.propertyIndex), amount: amount(event.amount) })
+    case 'buildingChanged': return render('buildingChanged', { player: actor, action: event.action, property: property(event.propertyIndex), amount: amount(event.amount) })
+    case 'turnEnded': return render('turnEnded', { player: name(event.nextPlayerId) })
+    case 'gameWon': return render('gameWon', { player: name(event.winnerId) })
   }
 }
 
-export default function GameLog({ game }: GameLogProps) {
+export default function GameLog({ game, language = 'en' }: GameLogProps) {
   const events = game.events ?? []
   const latestEvent = events[events.length - 1]
+  const t = getDictionary(language).log
   return (
     <section className="game-log" aria-labelledby="game-log-heading">
-      {latestEvent && <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{describe(latestEvent, game)}</p>}
+      {latestEvent && <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{describe(latestEvent, game, language)}</p>}
       <div className="game-log__header">
-        <h2 id="game-log-heading">Game log</h2>
-        <span>{events.length} {events.length === 1 ? 'event' : 'events'}</span>
+        <h2 id="game-log-heading">{t.title}</h2>
+        <span>{events.length} {events.length === 1 ? t.event : t.events}</span>
       </div>
       {events.length === 0 ? (
-        <p className="game-log__empty">No recorded actions yet.</p>
+        <p className="game-log__empty">{t.empty}</p>
       ) : (
-        <ol className="game-log__entries" aria-label="Game events in chronological order">
+        <ol className="game-log__entries" aria-label={t.chronological}>
           {events.map((event) => (
             <li className="game-log__entry" key={event.id}>
-              <span className="game-log__meta">Turn {event.turn} · #{event.id}</span>
-              <p>{describe(event, game)}</p>
+              <span className="game-log__meta">{getDictionary(language).common.turn} {event.turn} · #{event.id}</span>
+              <p>{describe(event, game, language)}</p>
             </li>
           ))}
         </ol>
