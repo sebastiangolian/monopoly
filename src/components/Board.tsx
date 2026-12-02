@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SPACES } from '../board/spaces'
 import type { GameEvent } from '../game/events'
-import type { GameState } from '../game/state'
+import type { GameState } from '../game/state'\nimport type { Language } from '../i18n/types'\nimport { getUi } from '../i18n/ui'
 import Space, { type BoardSide } from './Space'
 
 type BoardProps = {
@@ -33,7 +33,7 @@ export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' 
   return Array.from({ length: Math.max(0, event.steps) }, (_, index) => (event.from + index + 1) % SPACES.length)
 }
 
-export default function Board({ children, game }: BoardProps) {
+export default function Board({ children, game, language = 'en' }: BoardProps) {\n  const t = getUi(language)
   const activePlayer = game.players[game.current]
   const [tokenPositions, setTokenPositions] = useState<Record<number, number>>(
     () => Object.fromEntries(game.players.map((player) => [player.id, player.position])),
@@ -81,7 +81,7 @@ export default function Board({ children, game }: BoardProps) {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   return (
-    <div className="board" role="group" aria-label="Monopoly board with 40 spaces arranged clockwise">
+    <div className="board" role="group" aria-label={t.boardLabel}>
       {SPACES.map((space, index) => {
         const { row, col, side } = place(index)
         return (
@@ -98,7 +98,7 @@ export default function Board({ children, game }: BoardProps) {
           />
         )
       })}
-      <div className="board__center" role="group" aria-label="Game status and controls">{children}</div>
+      <div className="board__center" role="group" aria-label={t.boardStatus}>{children}</div>
     </div>
   )
 }
