@@ -8,36 +8,6 @@ import { createGame } from './game/rules'
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
   return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn() }
-  it('switches language during an active game without replacing gameplay state', () => {
-    const game = {
-      ...createGame(['Ann', 'Bob']),
-      events: [
-        { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
-      ],
-    } as unknown as ReturnType<typeof createGame>
-    vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'missing' })
-    let index = 0
-    const setters: ReturnType<typeof vi.fn>[] = []
-    vi.mocked(React.useState).mockImplementation(((initial: unknown) => {
-      const current = index++
-      const value = current === 2 ? game : typeof initial === 'function' ? (initial as () => unknown)() : initial
-      const setter = vi.fn()
-      setters.push(setter)
-      return [value, setter]
-    }) as never)
-
-    const tree = App()
-    const header = findElement(tree, (element) => typeof element.props.onLanguageChange === 'function')
-    header?.props.onLanguageChange('es')
-
-    expect(setters[0]).toHaveBeenCalledWith('es')
-    expect(setters[2]).not.toHaveBeenCalled()
-    expect(game.events).toEqual([
-      { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
-    ])
-    expect(game.players.map((player) => player.name)).toEqual(['Ann', 'Bob'])
-  })
-
 })
 
 vi.mock('./components/Setup', async () => {
@@ -188,6 +158,37 @@ describe('App language integration', () => {
     const markup = renderToStaticMarkup(App())
     expect(markup).toContain('Zapisana gra jest uszkodzona.')
     expect(markup).not.toContain('The saved game is damaged.')
+  })
+
+
+  it('switches language during an active game without replacing gameplay state', () => {
+    const game = {
+      ...createGame(['Ann', 'Bob']),
+      events: [
+        { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
+      ],
+    } as unknown as ReturnType<typeof createGame>
+    vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'missing' })
+    let index = 0
+    const setters: ReturnType<typeof vi.fn>[] = []
+    vi.mocked(React.useState).mockImplementation(((initial: unknown) => {
+      const current = index++
+      const value = current === 2 ? game : typeof initial === 'function' ? (initial as () => unknown)() : initial
+      const setter = vi.fn()
+      setters.push(setter)
+      return [value, setter]
+    }) as never)
+
+    const tree = App()
+    const header = findElement(tree, (element) => typeof element.props.onLanguageChange === 'function')
+    header?.props.onLanguageChange('es')
+
+    expect(setters[0]).toHaveBeenCalledWith('es')
+    expect(setters[2]).not.toHaveBeenCalled()
+    expect(game.events).toEqual([
+      { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
+    ])
+    expect(game.players.map((player) => player.name)).toEqual(['Ann', 'Bob'])
   })
 
 })
