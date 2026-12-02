@@ -16,6 +16,10 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install temporary axe audit dependencies
-        run: npm install --no-save --package-lock=false axe-core@4.10.3 jsdom@26.1.0 @types/jsdom@21.1.7
+        run: npm install --no-save --package-lock=false axe-core@4.10.3 jsdom@26.1.0 @types/jsdom@21.1.7 @playwright/test@1.58.2
       - run: VITE_AXE_AUDIT=1 npm test
       - run: npm run build
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Run real-browser keyboard accessibility test
+        run: npx playwright test
