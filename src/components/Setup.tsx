@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import type { Language } from '../i18n/types'\nimport { getUi, interpolate } from '../i18n/ui'\nimport { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS } from '../game/rules'
+import type { Language } from '../i18n/types'
+import { getUi, interpolate } from '../i18n/ui'
+import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS } from '../game/rules'
 
 type SetupProps = {
   initialNames?: string[]
@@ -7,7 +9,8 @@ type SetupProps = {
   onStart: (names: string[]) => void
 }
 
-export default function Setup({ initialNames, initialCount, onStart, language = 'en' }: SetupProps) {\n  const t = getUi(language)
+export default function Setup({ initialNames, initialCount, onStart, language = 'en' }: SetupProps) {
+  const t = getUi(language)
   const [count, setCount] = useState(initialCount ?? MIN_PLAYERS)
   const [names, setNames] = useState<string[]>(() =>
     Array.from({ length: MAX_PLAYERS }, (_, i) => initialNames?.[i] ?? interpolate(t.playerName, { number: i + 1 })),
