@@ -20,7 +20,7 @@ export type GameEvent =
   | (GameEventBase & { type: 'cashCollected'; reason: 'card' | 'other'; amount: number })
   | (GameEventBase & { type: 'payment'; reason: 'tax' | 'card' | 'bail' | 'repair' | 'other'; debtorId: number; creditorId: number | null; amount: number; paid: number; unpaid: number })
   | (GameEventBase & { type: 'taxPaid'; propertyIndex: number; tax: 'income' | 'luxury'; amount: number; paid: number; unpaid: number })
-  | (GameEventBase & { type: 'cardDrawn'; deck: DeckName; cardText: string; outcome: string })
+  | (GameEventBase & { type: 'cardDrawn'; deck: DeckName; cardId: number })
   | (GameEventBase & { type: 'jail'; action: 'sent' | 'attemptFailed' | 'releasedByDoubles' | 'releasedByCard' | 'releasedByBail'; reason: 'goToJail' | 'threeDoubles' | 'card' | 'bail' | 'doubles'; attempt?: number; dice?: readonly [number, number]; amount?: number })
   | (GameEventBase & { type: 'auction'; action: 'started' | 'bid' | 'passed' | 'won' | 'endedWithoutSale'; propertyIndex: number; bidderId?: number; amount?: number })
   | (GameEventBase & { type: 'trade'; action: 'proposed' | 'accepted' | 'rejected'; proposerId: number; recipientId: number; offer?: TradeAssets; request?: TradeAssets })
