@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import GameLog from './GameLog'
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
@@ -68,6 +68,12 @@ export default function GamePanel({
 }: GamePanelProps) {
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
+  const restartTriggerRef = useRef<HTMLButtonElement>(null)
+  const restartDialogRef = useRef<HTMLElement>(null)
+  const bankruptcyTriggerRef = useRef<HTMLButtonElement>(null)
+  const bankruptcyDialogRef = useRef<HTMLElement>(null)
+  const tradeDialogRef = useRef<HTMLElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const [auctionBid, setAuctionBid] = useState('')
   const [tradeRecipient, setTradeRecipient] = useState('')
   const [tradeOfferCash, setTradeOfferCash] = useState('0')
@@ -104,6 +110,50 @@ export default function GamePanel({
     ? mortgageInterest(auctionProperty)
     : 0
   useEffect(() => {
+    const dialog = confirmRestart ? restartDialogRef.current
+      : confirmBankruptcy ? bankruptcyDialogRef.current
+        : game.phase === 'trade' && game.trade ? tradeDialogRef.current : null
+    if (!dialog) return
+    const trigger = confirmRestart ? restartTriggerRef.current
+      : confirmBankruptcy ? bankruptcyTriggerRef.current : null
+    const dismiss = () => {
+      if (confirmRestart) setConfirmRestart(false)
+      else if (confirmBankruptcy) setConfirmBankruptcy(false)
+      else onRejectTrade?.()
+    }
+    const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector))
+    ;(focusable()[0] ?? dialog).focus()
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        if (confirmRestart || confirmBankruptcy || onRejectTrade) {
+          event.preventDefault()
+          dismiss()
+        }
+        return
+      }
+      if (event.key !== 'Tab') return
+      const items = focusable()
+      if (!items.length) { event.preventDefault(); dialog.focus(); return }
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (document.activeElement === dialog) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first).focus()
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      if (trigger?.isConnected) trigger.focus()
+      else if (panelRef.current?.isConnected) panelRef.current.focus()
+    }
+  }, [confirmRestart, confirmBankruptcy, game.phase, game.trade, onRejectTrade])
+  useEffect(() => {
     setAuctionBid(String((auction?.currentBid ?? 0) + 1))
   }, [auction?.currentBid, auction?.currentBidderId])
   const price = 'price' in space ? space.price : 0
@@ -135,7 +185,7 @@ export default function GamePanel({
     : []
 
   return (
-    <div className="panel">
+    <div className="panel" ref={panelRef} tabIndex={-1}>
       <p className="panel__turn">
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
         <strong>{game.players[game.current].name}</strong>'s turn
@@ -152,14 +202,14 @@ export default function GamePanel({
       {game.phase !== 'gameOver' && (
         <div className="panel__restart">
           {confirmRestart ? (
-            <section role="alertdialog" aria-modal="true" aria-labelledby="restart-heading" aria-describedby="restart-description">
+            <section ref={restartDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="restart-heading" aria-describedby="restart-description" tabIndex={-1}>
               <h2 id="restart-heading">Restart game?</h2>
               <p id="restart-description">The current game will be discarded and cannot be recovered. You will return to a fresh setup screen.</p>
               <button type="button" onClick={onRestart}>Confirm restart</button>
               <button type="button" onClick={() => setConfirmRestart(false)}>Cancel</button>
             </section>
           ) : (
-            <button type="button" onClick={() => setConfirmRestart(true)}>Restart</button>
+            <button ref={restartTriggerRef} type="button" onClick={() => setConfirmRestart(true)}>Restart</button>
           )}
         </div>
       )}
@@ -336,7 +386,8 @@ export default function GamePanel({
             </button>
             {!canPayDebt && (
               confirmBankruptcy ? (
-                <div role="group" aria-label="Confirm bankruptcy">
+                <div ref={bankruptcyDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="bankruptcy-heading" tabIndex={-1}>
+                  <h3 id="bankruptcy-heading">Confirm bankruptcy</h3>
                   <p>
                     {game.debt.creditorId === null
                       ? "Declare bankruptcy to the bank? Your properties will be released and you will leave the game."
@@ -347,7 +398,7 @@ export default function GamePanel({
                   <button type="button" onClick={() => setConfirmBankruptcy(false)}>Cancel</button>
                 </div>
               ) : (
-                <button type="button" onClick={() => setConfirmBankruptcy(true)}>Declare bankruptcy…</button>
+                <button ref={bankruptcyTriggerRef} type="button" onClick={() => setConfirmBankruptcy(true)}>Declare bankruptcy…</button>
               )
             )}
           </div>
@@ -366,7 +417,7 @@ export default function GamePanel({
           </ul>
         )
         return (
-          <section className="panel__trade panel__trade-handover" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading">
+          <section ref={tradeDialogRef} className="panel__trade panel__trade-handover" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" tabIndex={-1}>
             <h2 id="trade-handover-heading">Trade offer — pass the device</h2>
             <p className="panel__trade-hint">Give the device to <strong>{recipient?.name ?? 'the recipient'}</strong>. Review both sides before responding.</p>
             <div className="panel__trade-sides">
