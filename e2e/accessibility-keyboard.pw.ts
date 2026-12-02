@@ -35,7 +35,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
 
   await tabToButton('Roll dice')
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('button', { name: 'Buy Reading Railroad ($200)' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Buy property Reading Railroad ($200)' })).toBeVisible()
   // The live region announces only the latest event (the move); the roll is in the visible game log.
   await expect(page.getByRole('list', { name: 'Game events in chronological order' })).toContainText('Ann rolled 2 + 3 = 5.')
   await expect(page.getByRole('status')).toContainText('Ann moved from GO to Reading Railroad (5 spaces).')
@@ -47,7 +47,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await expect(propertyDialog).toBeVisible()
   await expect(propertyDialog).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('button', { name: 'Zamknij szczegóły' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Zamknij szczegóły nieruchomości' })).toBeFocused()
   // Shift+Tab wraps within the dialog; its only control keeps the focus.
   await page.keyboard.press('Shift+Tab')
   await expect(page.getByRole('button', { name: 'Zamknij szczegóły' })).toBeFocused()
@@ -63,7 +63,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await tabToButton('End turn')
   await page.keyboard.press('Enter')
   await expect(page.locator('.panel__turn')).toContainText("Bob's turn")
-  await expect(page.getByText('Bob to roll.')).toBeVisible()
+  await expect(page.getByText('Turn ended. Bob is next.')).toBeVisible()
   await expect(page.getByRole('status')).toContainText('Turn ended. Bob is next.')
 
   await tabToButton('Restart')
