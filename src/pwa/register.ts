@@ -3,6 +3,8 @@ import { Workbox } from 'workbox-window'
 export const PWA_UPDATE_CHECK_INTERVAL_MS = 30 * 60 * 1000
 
 export function registerPwaUpdate(onNeedRefresh: () => void) {
+  if (!('serviceWorker' in navigator)) return async () => {}
+
   const workbox = new Workbox(`${import.meta.env.BASE_URL}sw.js`, {
     scope: import.meta.env.BASE_URL,
     type: 'classic',
@@ -27,6 +29,8 @@ export function registerPwaUpdate(onNeedRefresh: () => void) {
   void workbox.register({ immediate: true }).then((registered) => {
     registration = registered
     void checkForUpdates()
+  }).catch(() => {
+    // Service worker registration can fail in unsupported or restricted environments.
   })
 
   document.addEventListener('visibilitychange', () => {
