@@ -2317,7 +2317,7 @@ label:has(> input[type='radio']),
 
 
 /* Stage 31: landscape gameplay keeps the board and active controls side by side. */
-@media (orientation: landscape) and (min-width: 480px) and (max-height: 900px) {
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
   html,
   body,
   #root {
