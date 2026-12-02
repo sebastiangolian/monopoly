@@ -71,7 +71,7 @@ describe('App saved-game startup', () => {
     const tree = App()
     findElement(tree, (element) => element.type === 'button' && element.props.children === 'Start game')?.props.onClick()
     expect(remove).toHaveBeenCalledOnce()
-    expect(setters[2]).toHaveBeenCalledWith(null)
+    expect(setters[3]).toHaveBeenCalledWith(null)
 
   })
 
