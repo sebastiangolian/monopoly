@@ -293,10 +293,12 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
           ))}
         </span>
       )}
-      {dialogOpen && purchasable && createPortal(
-        <PropertyDialog space={space} index={index} game={game} onClose={() => setDialogOpen(false)} dialogRef={dialogRef} language={language} />,
-        document.body,
-      )}
+      {dialogOpen && purchasable && (typeof document === 'undefined'
+        ? <PropertyDialog space={space} index={index} game={game} onClose={() => setDialogOpen(false)} dialogRef={dialogRef} language={language} />
+        : createPortal(
+          <PropertyDialog space={space} index={index} game={game} onClose={() => setDialogOpen(false)} dialogRef={dialogRef} language={language} />,
+          document.body,
+        ))}
     </div>
   )
 }
