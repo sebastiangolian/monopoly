@@ -38,9 +38,18 @@ export const pwaOptions = {
 }
 
 const version = packageJson.version
-const commitSha =
-  process.env.GITHUB_SHA?.slice(0, 7) ||
-  execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { encoding: 'utf8' }).trim()
+
+function getCommitSha() {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7)
+
+  try {
+    return execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { encoding: 'utf8' }).trim()
+  } catch {
+    return 'local'
+  }
+}
+
+const commitSha = getCommitSha()
 
 export default defineConfig({
   base: appBase,
