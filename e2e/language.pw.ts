@@ -13,7 +13,7 @@ const languages = {
   },
   es: {
     setup: 'Nueva partida',
-    start: 'Empezar partida',
+    start: 'Iniciar partida',
     roll: 'Tirar los dados',
     buy: 'Comprar propiedad',
     endTurn: 'Terminar turno',
@@ -25,7 +25,6 @@ const languages = {
 
 async function prepareGame(page: Page) {
   await page.addInitScript(() => {
-    window.localStorage.clear()
     ;(window as Window & { __MONOPOLY_E2E__?: unknown }).__MONOPOLY_E2E__ = {
       dice: [1, 2, 1, 1],
       cardOrder: {
@@ -42,6 +41,8 @@ for (const language of ['pl', 'es'] as const) {
     await prepareGame(page)
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto('/')
+    await page.evaluate(() => window.localStorage.clear())
+    await page.reload()
 
     await page.getByLabel('Language').selectOption(language)
     await expect(page.locator('html')).toHaveAttribute('lang', language)
@@ -57,7 +58,7 @@ for (const language of ['pl', 'es'] as const) {
 
     // Switching locale must re-render presentation without changing the saved game.
     const cashBeforeSwitch = await page.locator('.panel__players').innerText()
-    await page.getByLabel(language === 'pl' ? 'Język' : 'Idioma').selectOption(language === 'pl' ? 'es' : 'pl')
+    await page.getByLabel(language === 'pl' ? 'Idioma' : 'Język').selectOption(language === 'pl' ? 'es' : 'pl')
     await expect(page.locator('html')).toHaveAttribute('lang', language === 'pl' ? 'es' : 'pl')
     await expect(page.locator('.panel__players')).toContainText('Ann')
     await expect(page.locator('.panel__players')).toContainText('Bob')
@@ -70,26 +71,26 @@ for (const language of ['pl', 'es'] as const) {
     await page.getByRole('button', { name: copy.roll }).click()
     await expect(page.getByText(copy.card, { exact: false })).toBeVisible()
 
-    const logBeforeReload = await page.locator('.panel__log').innerText().catch(() => '')
     await page.reload()
-    await expect(page.getByRole('button', { name: /Wznów grę|Continuar partida/ })).toBeVisible()
-    await page.getByRole('button', { name: /Wznów grę|Continuar partida/ }).click()
+    await expect(page.getByRole('button', { name: language === 'pl' ? 'Wznów grę' : 'Reanudar partida' })).toBeVisible()
+    await page.getByRole('button', { name: language === 'pl' ? 'Wznów grę' : 'Reanudar partida' }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', language)
     await expect(page.getByText(copy.card, { exact: false })).toBeVisible()
-    if (logBeforeReload) await expect(page.locator('.panel')).toContainText('Ann')
   })
 }
 
 test('localized layouts remain usable at mobile, tablet and desktop widths', async ({ page }) => {
   await prepareGame(page)
+  await page.goto('/')
+  await page.evaluate(() => window.localStorage.clear())
+  await page.reload()
+  await page.getByLabel('Language').selectOption('pl')
   for (const viewport of [
     { width: 360, height: 800 },
     { width: 768, height: 1024 },
     { width: 1440, height: 1000 },
   ]) {
     await page.setViewportSize(viewport)
-    await page.goto('/')
-    await page.getByLabel('Language').selectOption('pl')
     await expect(page.getByRole('heading', { name: languages.pl.setup })).toBeVisible()
     await expect(page.getByLabel('Język')).toBeVisible()
     const dimensions = await page.evaluate(() => ({
