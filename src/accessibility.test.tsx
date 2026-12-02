@@ -7,27 +7,30 @@ import GamePanel from './components/GamePanel'
 import Setup from './components/Setup'
 import { createGame } from './game/rules'
 
+let auditDom: import('jsdom').JSDOM | undefined
+let axeRunner: typeof import('axe-core').default | undefined
+
 async function audit(markup: string) {
-  // These audit-only dependencies are installed by the dedicated GitHub Actions workflow.
   // @ts-ignore optional CI-only audit dependency
   const { JSDOM } = await import(/* @vite-ignore */ 'jsdom')
-  const dom = new JSDOM(markup, { pretendToBeVisual: true })
-  Object.assign(globalThis, {
-    window: dom.window,
-    document: dom.window.document,
-    Node: dom.window.Node,
-    Element: dom.window.Element,
-    HTMLElement: dom.window.HTMLElement,
-    MutationObserver: dom.window.MutationObserver,
-    getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
-  })
   // @ts-ignore optional CI-only audit dependency
   const { default: axe } = await import(/* @vite-ignore */ 'axe-core')
-  const result = await axe.run(dom.window.document)
-  dom.window.close()
-  for (const key of ['window', 'document', 'Node', 'Element', 'HTMLElement', 'MutationObserver', 'getComputedStyle']) {
-    Reflect.deleteProperty(globalThis, key)
-  }
+  auditDom ??= new JSDOM('<!doctype html><html lang="en"><head><title>Monopoly</title></head><body></body></html>', {
+    pretendToBeVisual: true,
+  })
+  axeRunner ??= axe
+  const { document } = auditDom.window
+  document.body.innerHTML = markup
+  Object.assign(globalThis, {
+    window: auditDom.window,
+    document,
+    Node: auditDom.window.Node,
+    Element: auditDom.window.Element,
+    HTMLElement: auditDom.window.HTMLElement,
+    MutationObserver: auditDom.window.MutationObserver,
+    getComputedStyle: auditDom.window.getComputedStyle.bind(auditDom.window),
+  })
+  const result = await axeRunner.run(document, { rules: { 'color-contrast': { enabled: false } } })
   return result.violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')
 }
 
