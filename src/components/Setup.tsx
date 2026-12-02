@@ -47,7 +47,7 @@ export default function Setup({
     >
       <h2 id="setup-heading">{t.setupTitle}</h2>
       <fieldset className="setup__editions">
-        <legend>Board edition</legend>
+        <legend>{t.editionLabel}</legend>
         {Object.values(EDITIONS).map((edition: Edition) => (
           <label key={edition.id} className="setup__edition">
             <input
