@@ -387,21 +387,22 @@ export default function GamePanel({
               Settle debt — ${game.debt.amount}
             </button>
             {!canPayDebt && (
-              confirmBankruptcy && (
-                <div ref={bankruptcyDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="bankruptcy-heading" tabIndex={-1}>
-                  <h3 id="bankruptcy-heading">Confirm bankruptcy</h3>
-                  <p>
-                    {game.debt.creditorId === null
-                      ? "Declare bankruptcy to the bank? Your properties will be released and you will leave the game."
-                      : `Declare bankruptcy to ${playerName(game.debt.creditorId)}? Your remaining cash, properties and Get Out of Jail Free cards will be transferred to them, and you will leave the game.`}
-                    {' '}This cannot be undone.
-                  </p>
-                  <button type="button" onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>Confirm bankruptcy</button>
-                  <button type="button" onClick={() => setConfirmBankruptcy(false)} data-dialog-initial-focus>Cancel</button>
-                </div>
-              ) : (
-                <button ref={bankruptcyTriggerRef} type="button" onClick={() => { bankruptcyOpenerRef.current = bankruptcyTriggerRef.current; setConfirmBankruptcy(true) }}>Declare bankruptcy…</button>
-              )
+              <>
+                {confirmBankruptcy && (
+                  <div ref={bankruptcyDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="bankruptcy-heading" tabIndex={-1}>
+                    <h3 id="bankruptcy-heading">Confirm bankruptcy</h3>
+                    <p>
+                      {game.debt.creditorId === null
+                        ? "Declare bankruptcy to the bank? Your properties will be released and you will leave the game."
+                        : `Declare bankruptcy to ${playerName(game.debt.creditorId)}? Your remaining cash, properties and Get Out of Jail Free cards will be transferred to them, and you will leave the game.`}
+                      {' '}This cannot be undone.
+                    </p>
+                    <button type="button" onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>Confirm bankruptcy</button>
+                    <button type="button" onClick={() => setConfirmBankruptcy(false)} data-dialog-initial-focus>Cancel</button>
+                  </div>
+                )}
+                <button ref={bankruptcyTriggerRef} type="button" hidden={confirmBankruptcy} onClick={() => { bankruptcyOpenerRef.current = bankruptcyTriggerRef.current; setConfirmBankruptcy(true) }}>Declare bankruptcy…</button>
+              </>
             )}
           </div>
         </section>
