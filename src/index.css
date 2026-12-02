@@ -2267,3 +2267,36 @@ label:has(> input[type='radio']),
     display: block !important;
   }
 }
+
+@media (max-width: 599px) {
+  .panel > .panel__trade-handover {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.25rem;
+  }
+
+  .panel__trade-handover-gate {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    width: min(100%, 28rem);
+    margin: auto;
+    text-align: center;
+  }
+
+  .panel__trade-handover-gate .panel__trade-hint {
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+
+  .panel__trade-reveal {
+    width: 100%;
+    min-height: 3.5rem;
+    font-size: 1.05rem;
+  }
+
+  .panel__trade-handover .panel__trade-actions {
+    margin-top: auto;
+  }
+}
