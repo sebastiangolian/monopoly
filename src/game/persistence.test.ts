@@ -48,6 +48,25 @@ describe('game persistence', () => {
     expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
   })
 
+  it('migrates legacy card event display strings to stable card ids', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const legacyEvent = {
+      id: 2, turn: 1, actorId: 0, type: 'cardDrawn',
+      deck: 'chance', cardText: 'Advance to GO. Collect $200.', outcome: 'moveTo',
+    }
+    const game = { ...base, events: [...(base.events ?? []), legacyEvent] }
+    const storage = memoryStorage(JSON.stringify({ version: GAME_SAVE_VERSION, game }))
+    const loaded = readGameSave(storage)
+    expect(loaded.status).toBe('loaded')
+    if (loaded.status === 'loaded') {
+      expect(loaded.game.events?.at(-1)).toMatchObject({
+        type: 'cardDrawn', deck: 'chance', cardId: 0,
+      })
+      expect(loaded.game.events?.at(-1)).not.toHaveProperty('cardText')
+      expect(loaded.game.events?.at(-1)).not.toHaveProperty('outcome')
+    }
+  })
+
   it('loads Stage 18 version 1 saves without events and initializes an empty history', () => {
     const legacyGame = { ...createGame(['Ann', 'Bob']) } as Record<string, unknown>
     delete legacyGame.events
