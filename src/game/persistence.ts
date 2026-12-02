@@ -1,3 +1,4 @@
+import { DEFAULT_EDITION_ID } from '../editions'
 import { SPACES } from '../board/spaces'
 import { CARDS } from './cards'
 import type { GameEvent, GameEventHistory } from './events'
@@ -484,7 +485,7 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
       delete migratedEvent.outcome
       return { ...migratedEvent, cardId }
     })
-    const migratedGame = { ...savedGame, events: migratedEvents }
+    const migratedGame = { ...savedGame, editionId: savedGame.editionId ?? DEFAULT_EDITION_ID, events: migratedEvents }
     if (!validateGameState(migratedGame)) return { status: 'invalid' }
     return { status: 'loaded', game: { ...migratedGame, events: migratedEvents as GameEventHistory } }
   } catch {
