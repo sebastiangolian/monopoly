@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { getEdition } from '../editions'
 import { createGame } from '../game/rules'
 import Board from './Board'
-import { clampZoom, getMovementPath, getZoomOffset, getZoomScaleFromGesture } from './Board'
+import { clampZoom, getMovementPath, getZoomKeyboardAction, getZoomOffset, getZoomScaleFromGesture } from './Board'
 import type { GameEvent } from '../game/events'
 
 describe('board token movement path', () => {
@@ -160,5 +160,20 @@ describe('board prices and player rendering', () => {
     const markup = renderToStaticMarkup(<Board game={createGame(['Ann', 'Bob'], { editionId })} />)
     expect(markup).toContain('space__note')
     expect(markup).toContain('space__name-full')
+  })
+})
+
+describe('board keyboard zoom controls', () => {
+  it.each([
+    ['+', 'in'], ['=', 'in'], ['-', 'out'], ['_', 'out'], ['0', 'fit'],
+  ] as const)('maps %s to %s', (key, action) => {
+    expect(getZoomKeyboardAction(key)).toBe(action)
+  })
+
+  it('ignores unrelated keys, modifier shortcuts and focused buttons', () => {
+    expect(getZoomKeyboardAction('a')).toBeNull()
+    expect(getZoomKeyboardAction('+', { ctrlKey: true })).toBeNull()
+    expect(getZoomKeyboardAction('0', { metaKey: true })).toBeNull()
+    expect(getZoomKeyboardAction('-', {}, true)).toBeNull()
   })
 })
