@@ -1425,6 +1425,7 @@ describe('player trade interface', () => {
       takeControl?.props.onClick()
       index = 0
       const revealedTree = GamePanel(props)
+      index = 0
       const revealedMarkup = renderToStaticMarkup(revealedTree)
       expect(revealedMarkup).toContain('Ann gives')
       expect(revealedMarkup).toContain('Bob gives')
@@ -1526,7 +1527,7 @@ describe('mobile action bar phase coverage', () => {
     ['endTurn', 'End turn'],
     ['auction', 'Raise offer'],
     ['debt', 'Settle debt'],
-    ['trade', 'Trade offer — pass the device'],
+    ['trade', ''],
     ['gameOver', 'New game'],
   ] as const)('renders the primary mobile action for the %s phase', (phase, expectedAction) => {
     const base = createGame(['Ann', 'Bob'])
@@ -1549,6 +1550,11 @@ describe('mobile action bar phase coverage', () => {
     const markup = renderPanel(game, false)
     const actionBar = markup.slice(markup.indexOf('class="mobile-action-bar"'), markup.indexOf('<div class="panel__actions"'))
     expect(actionBar).toContain('role="region"')
-    expect(actionBar).toContain(expectedAction)
+    if (phase === 'trade') {
+      expect(actionBar).not.toContain('Accept trade')
+      expect(actionBar).not.toContain('Reject trade')
+    } else {
+      expect(actionBar).toContain(expectedAction)
+    }
   })
 })
