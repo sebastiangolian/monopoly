@@ -11,6 +11,7 @@ function memoryStorage() {
   return {
     getItem: () => value,
     setItem: (_key: string, next: string) => { value = next },
+    removeItem: () => { value = null },
   }
 }
 
