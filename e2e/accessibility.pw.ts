@@ -17,7 +17,7 @@ declare global {
 }
 
 test('setup and active game have no axe-core accessibility violations', async ({ game, page }) => {
-  await game.open()
+  await page.goto('/')
   await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
 
   const setupAudit = await page.evaluate(() => window.axe.run(document))
