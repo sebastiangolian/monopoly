@@ -1,8 +1,8 @@
 import { SPACES } from '../board/spaces'
-import { CARDS } from '../game/cards'
 import type { GameEvent } from '../game/events'
 import type { GameState, TradeAssets } from '../game/state'
 import { getDictionary, type Language } from '../i18n'
+import { getUi } from '../i18n/ui'
 
 type GameLogProps = { game: GameState; language?: Language }
 
@@ -16,7 +16,7 @@ function interpolate(template: string, values: Record<string, string | number>):
 
 function describe(event: GameEvent, game: GameState, language: Language): string {
   const t = getDictionary(language)
-  const ui = getUi(language).log
+  const ui = getUi(language)
   const locale = language === 'pl' ? 'pl-PL' : language === 'es' ? 'es-ES' : 'en-US'
   const name = (id: number | null) => id === null
     ? getDictionary(language).common.bank
