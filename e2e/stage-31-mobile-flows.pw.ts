@@ -63,15 +63,68 @@ test.describe('Stage 31 mobile game flows', () => {
     await expect(selectors.players(page)).toContainText('Bob — $1,600')
   })
 
-  test('keeps debt settlement actions visible in the full-height debt sheet', async ({ game, page }) => {
-    // The current fixture seeds dice, cards and ownership, but not player cash
-    // or development. Do not mutate React state from the browser to fake debt.
-    test.skip(true, 'Needs a deterministic legal debt-state fixture (starting cash/development).')
+  test('raises funds through the Properties tab and settles rent debt on a phone', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, '__MONOPOLY_E2E__', {
+        configurable: false,
+        enumerable: false,
+        writable: false,
+        value: {
+          dice: [2, 3],
+          propertyOwners: { 3: 0, 5: 1 },
+          playerCash: [10, 1500],
+        },
+      })
+    })
     await game.startGame()
+
+    await game.roll()
     const debt = page.locator('[data-game-sheet="debt"]')
     await expect(debt).toBeVisible()
     await expect(debt).toHaveAttribute('aria-modal', 'true')
-    await expect(debt.getByRole('button', { name: /settle/i })).toBeVisible()
+    await expect(debt).toContainText('$25')
+
+    await page.getByRole('tab', { name: 'Properties' }).click()
+    const properties = selectors.properties(page)
+    await expect(properties).toBeVisible()
+    const baltic = properties.getByRole('listitem').filter({ hasText: 'Baltic Avenue' })
+    await baltic.getByRole('button', { name: 'Mortgage' }).click()
+    await expect(selectors.players(page)).toContainText('Alice — $40')
+
+    await page.getByRole('tab', { name: 'Game' }).click()
+    await debt.getByRole('button', { name: /settle/i }).click()
+    await expect(page.locator('[data-game-sheet="debt"]')).toHaveCount(0)
+    await expect(selectors.players(page)).toContainText('Alice — $15')
+  })
+
+  test('confirms bankruptcy to the creditor when the debtor cannot raise funds', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, '__MONOPOLY_E2E__', {
+        configurable: false,
+        enumerable: false,
+        writable: false,
+        value: {
+          dice: [2, 3],
+          propertyOwners: { 5: 1 },
+          playerCash: [0, 1500],
+        },
+      })
+    })
+    await game.startGame()
+    await game.roll()
+
+    const debt = page.locator('[data-game-sheet="debt"]')
+    await expect(debt).toBeVisible()
+    await expect(debt).toContainText('$25')
+    await debt.getByRole('button', { name: /declare bankruptcy/i }).click()
+
+    const confirmation = page.getByRole('alertdialog')
+    await expect(confirmation).toBeVisible()
+    await confirmation.getByRole('button', { name: /confirm bankruptcy/i }).click()
+
+    await expect(debt).toHaveCount(0)
+    await expect(page.getByText(/Bob.*wins|Bob.*winner/i)).toBeVisible()
+    await expect(selectors.players(page)).toContainText(/Alice.*bankrupt/i)
   })
 })
 
