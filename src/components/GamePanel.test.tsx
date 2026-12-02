@@ -242,11 +242,7 @@ describe('mobile gameplay action regression', () => {
   it('keeps the active turn action wired when switching to the Players tab', () => {
     const onRoll = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    let stateIndex = 0
-    vi.mocked(useState).mockImplementation(((initial: unknown) => {
-      const index = stateIndex++
-      return [initial, vi.fn()]
-    }) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
         game: createGame(['Ann', 'Bob']), spaceName: 'GO', canBuy: false,
