@@ -67,7 +67,7 @@ Stages are small and ordered by dependency: each one builds on the previous one.
 | 22 | [End-to-end tests for full-game flows](https://github.com/sebastiangolian/monopoly/issues/37) | D | Done |
 | 23 | [PWA, offline play and error handling](https://github.com/sebastiangolian/monopoly/issues/38) | D | Done (manual checks pending) |
 | 24 | [Release 1.0](https://github.com/sebastiangolian/monopoly/issues/39) | D | Preparation merged; automated deployment passed; manual release gates outstanding |
-| 25 | [Language support – English, Polish and Spanish](https://github.com/sebastiangolian/monopoly/issues/66) | E | Planned |
+| 25 | [Language support – English, Polish and Spanish](https://github.com/sebastiangolian/monopoly/issues/66) | E | In progress — PR #89; unit/build and responsive checks pass, full Playwright verification pending |
 
 ### Milestone A – Playable from start to winner (Stages 1–6)
 
@@ -116,7 +116,7 @@ The full property economy.
 
 ### Milestone E – After 1.0 (Stage 25)
 
-25. **Language support.** English, Polish and Spanish for the UI, card texts and game log, with a language switch; the board keeps its classic property names.
+25. **Language support.** English, Polish and Spanish for the UI, card texts and game log, with a language switch; the board keeps its classic property names. Implementation and regression tests are in [PR #89](https://github.com/sebastiangolian/monopoly/pull/89) (`Closes #66`). **Verification so far:** GitHub Actions passed `npm test` (680 passed, 5 skipped) and `npm run build`; the axe-enabled test suite and responsive screenshot workflow also passed. The full-game Playwright and browser keyboard-accessibility runs are still pending on the latest commit, so Stage 25 is intentionally not marked Done yet. **Scope deviation:** automated gameplay coverage exercises the primary setup/turn/purchase/card/log/persistence flow in all three languages and responsive viewports; secondary dialogs and management panels are not each driven through a full browser flow in every locale, and no physical-device testing is claimed.
 
 ## Definition of done (version 1.0)
 
@@ -150,7 +150,7 @@ The full property economy.
 - House rules such as a Free Parking jackpot, and other editions or localized boards.
 - Accounts, cloud saves and multiple save slots.
 - Advanced animations and sound.
-- Translations: the UI is English-only until Stage 25 (#66), planned after 1.0.
+- Further board editions and translations beyond English, Polish and Spanish remain out of scope for version 1.0.
 
 ## Delivery principles
 
