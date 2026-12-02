@@ -11,7 +11,7 @@ test.describe('Stage 31 mobile game flows', () => {
     await expect(page.getByRole('tab', { name: 'Game', exact: true })).toHaveAttribute('aria-selected', 'true')
 
     await game.roll()
-    await expect(selectors.button(page, /Buy.*Reading Railroad.*\$200/)).toBeVisible()
+    await expect(page.locator('.mobile-action-bar__actions').getByRole('button', { name: 'Buy property' })).toBeVisible()
     await game.buy()
     await page.getByRole('tab', { name: 'Players', exact: true }).click()
     await expect(selectors.players(page)).toContainText('Reading Railroad')
