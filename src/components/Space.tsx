@@ -20,6 +20,7 @@ type SpaceProps = {
   tokens?: readonly Player[]
   activePlayerId?: number
   movingPlayerId?: number | null
+  language?: Language
 }
 
 const CORNER_ICONS = { go: '➡️', jail: '🔒', freeParking: '🅿️', goToJail: '👮' } as const
@@ -115,7 +116,9 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
   game: GameState
   onClose: () => void
   dialogRef: RefObject<HTMLElement | null>
+  language?: Language
 }) {
+  const t = getUi(language)
   const ownerId = game.owners[index]
   const owner = game.players.find((player) => player.id === ownerId)
   const mortgaged = game.mortgaged.includes(index)
