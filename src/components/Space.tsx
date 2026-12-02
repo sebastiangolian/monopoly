@@ -220,7 +220,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
         <span className="space__ownership" title={interpolate(t.ownedBy, { owner: owner.name })} aria-label={interpolate(t.ownerLabel, { owner: owner.name })}>{owner.name.slice(0, 1).toUpperCase()}</span>
       )}
       {development && (
-        <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development)} title={buildingLabel(development)}>
+        <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development, language)} title={buildingLabel(development, language)}>
           {development === 'hotel' ? '★' : '■'.repeat(development)}
         </span>
       )}
