@@ -483,10 +483,9 @@ export function calculateRent(
       const development = buildings[index]
       const level = development === 'hotel' ? 5 : development ?? 0
       const spaceId = edition.spaces[index]?.id
-      const defaultSpaceId = DEFAULT_EDITION.spaces[index]?.id
       const rents = edition.pricing.mode === 'custom'
         ? spaceId ? edition.pricing.propertyRents[spaceId] : undefined
-        : defaultSpaceId ? PROPERTY_RENT[index] : undefined
+        : PROPERTY_RENT[index]
       const rent = rents?.[level] ?? 0
       if (development !== undefined) return rent
       const group = board.filter((candidate) => candidate.type === 'property' && candidate.group === space.group)
@@ -529,14 +528,6 @@ function getPrice(state: GameState, index: number): number {
 function getHouseCost(state: GameState, group: import('../board/types').PropertyGroup): number {
   const pricing = getEditionForState(state).pricing
   return pricing.mode === 'custom' ? pricing.houseCosts[group] : HOUSE_COST_BY_GROUP[group]
-}
-
-function getPropertyRents(state: GameState, index: number) {
-  const edition = getEditionForState(state)
-  const spaceId = edition.spaces[index]?.id
-  return edition.pricing.mode === 'custom'
-    ? spaceId ? edition.pricing.propertyRents[spaceId] : undefined
-    : PROPERTY_RENT[index]
 }
 
 function getRailroadRentsForEdition(edition: Edition): readonly number[] {
