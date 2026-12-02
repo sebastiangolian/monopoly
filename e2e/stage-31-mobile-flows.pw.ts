@@ -63,23 +63,17 @@ test.describe('Stage 31 mobile game flows', () => {
     await expect(selectors.players(page)).toContainText('Bob — $1,600')
   })
 
-  test('raises funds through the Properties tab and settles rent debt on a phone', async ({ page }) => {
-    await page.addInitScript(() => {
-      Object.defineProperty(window, '__MONOPOLY_E2E__', {
-        configurable: false,
-        enumerable: false,
-        writable: false,
-        value: {
-          dice: [2, 3],
-          propertyOwners: { 3: 0, 5: 1 },
-          playerCash: [10, 1500],
-        },
-      })
-    })
+test.describe('Stage 31 deterministic debt flows', () => {
+  test.use({
+    viewport: phone,
+    e2eConfig: { dice: [2, 3], propertyOwners: { 3: 0, 5: 1 }, playerCash: [10, 1500] },
+  })
+
+  test('raises funds through the Properties tab and settles rent debt on a phone', async ({ game, page }) => {
     await game.startGame()
 
-    await game.roll()
     const debt = page.locator('[data-game-sheet="debt"]')
+    await game.roll()
     await expect(debt).toBeVisible()
     await expect(debt).toHaveAttribute('aria-modal', 'true')
     await expect(debt).toContainText('$25')
@@ -96,20 +90,15 @@ test.describe('Stage 31 mobile game flows', () => {
     await expect(page.locator('[data-game-sheet="debt"]')).toHaveCount(0)
     await expect(selectors.players(page)).toContainText('Alice — $15')
   })
+})
 
-  test('confirms bankruptcy to the creditor when the debtor cannot raise funds', async ({ page }) => {
-    await page.addInitScript(() => {
-      Object.defineProperty(window, '__MONOPOLY_E2E__', {
-        configurable: false,
-        enumerable: false,
-        writable: false,
-        value: {
-          dice: [2, 3],
-          propertyOwners: { 5: 1 },
-          playerCash: [0, 1500],
-        },
-      })
-    })
+test.describe('Stage 31 deterministic bankruptcy flow', () => {
+  test.use({
+    viewport: phone,
+    e2eConfig: { dice: [2, 3], propertyOwners: { 5: 1 }, playerCash: [0, 1500] },
+  })
+
+  test('confirms bankruptcy to the creditor when the debtor cannot raise funds', async ({ game, page }) => {
     await game.startGame()
     await game.roll()
 
@@ -127,7 +116,6 @@ test.describe('Stage 31 mobile game flows', () => {
     await expect(selectors.players(page)).toContainText(/Alice.*bankrupt/i)
   })
 })
-
 test('landscape phone keeps board and active panel side by side without document scrolling', async ({ game, page }) => {
   await page.setViewportSize({ width: 844, height: 390 })
   await game.startGame()
