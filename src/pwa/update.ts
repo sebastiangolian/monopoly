@@ -20,7 +20,7 @@ export function isSafeToReload() {
     '[role="dialog"], [role="alertdialog"], dialog[open]',
   )
   const activeElement = document.activeElement
-  const isEditing = activeElement instanceof HTMLElement &&
+  const isEditing = typeof HTMLElement !== 'undefined' && activeElement instanceof HTMLElement &&
     activeElement.matches(EDITABLE_ACTIVE_ELEMENT) &&
     !activeElement.hasAttribute('disabled') &&
     !activeElement.hasAttribute('readonly')
