@@ -2059,3 +2059,78 @@ label:has(> input[type='radio']),
     transition: transform 90ms ease-out;
   }
 }
+
+
+/* Stage 31: compact phone navigation for the shared game information panel. */
+.mobile-panel-tabs {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .mobile-panel-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    margin: -0.25rem -0.25rem 0.65rem;
+    padding: 0.35rem;
+    border-bottom: 1px solid #9ca3af;
+    background: #fff;
+  }
+
+  .mobile-panel-tabs button {
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.2rem;
+    border: 1px solid #9ca3af;
+    border-radius: 0.45rem;
+    background: #f3f4f6;
+    color: #171717;
+    font: inherit;
+    font-size: clamp(0.68rem, 2.8vw, 0.85rem);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-panel-tabs button[aria-selected='true'] {
+    border: 2px solid #0b6e4f;
+    background: #ecfdf5;
+    color: #14532d;
+  }
+
+  .mobile-panel-tabs button:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+
+  .panel[data-mobile-tab-active='game'] > [data-mobile-tab='players'],
+  .panel[data-mobile-tab-active='game'] > [data-mobile-tab='properties'],
+  .panel[data-mobile-tab-active='game'] > [data-mobile-tab='log'] {
+    display: none !important;
+  }
+
+  .panel[data-mobile-tab-active='players'] > :not(.mobile-panel-tabs):not([data-mobile-tab='players']):not(.mobile-action-bar),
+  .panel[data-mobile-tab-active='properties'] > :not(.mobile-panel-tabs):not([data-mobile-tab='properties']):not(.mobile-action-bar),
+  .panel[data-mobile-tab-active='log'] > :not(.mobile-panel-tabs):not([data-mobile-tab='log']):not(.mobile-action-bar) {
+    display: none !important;
+  }
+
+  .panel > [data-mobile-tab='players'],
+  .panel > [data-mobile-tab='properties'],
+  .panel > [data-mobile-tab='log'] {
+    min-width: 0;
+    margin-top: 0.25rem;
+  }
+
+  .panel[data-mobile-tab-active='players'] > [data-mobile-tab='players'],
+  .panel[data-mobile-tab-active='properties'] > [data-mobile-tab='properties'],
+  .panel[data-mobile-tab-active='log'] > [data-mobile-tab='log'] {
+    display: block;
+  }
+
+  .panel[data-mobile-tab-active='log'] .game-log__entries {
+    max-height: min(55dvh, 30rem);
+  }
+}
