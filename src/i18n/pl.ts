@@ -35,7 +35,7 @@ const pl = {
     cashCollected: "{player} otrzymuje {amount}{reason}.",
     payment: "{debtor} płaci {amount} graczowi {creditor} ({reason}){unpaid}.",
     taxPaid: "{player} płaci podatek {tax} w wysokości {amount}{unpaid}.",
-    cardDrawn: "{player} dobiera kartę {deck}: „{card}” — {outcome}",
+    cardDrawn: "{player} dobiera kartę {deck}: „{card}”", cardSource: " z karty",
     jailSent: "{player} trafia do więzienia ({reason}).",
     jailAttemptFailed: "{player} nie uzyskuje dubletu przy próbie numer {attempt}.",
     jailReleasedDoubles: "{player} wyrzuca dublet i opuszcza więzienie.",
