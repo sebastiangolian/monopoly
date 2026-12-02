@@ -18,9 +18,10 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
         return {
           tag: element?.tagName,
           text: element?.textContent?.trim().replace(/\s+/g, ' '),
+          ariaLabel: element?.getAttribute('aria-label'),
         }
       })
-      if (active.tag === 'BUTTON' && active.text === name) return
+      if (active.tag === 'BUTTON' && (active.text === name || active.ariaLabel === name)) return
     }
     throw new Error(`Could not reach "${name}" using Tab navigation`)
   }
@@ -36,7 +37,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await expect(page.getByRole('status')).toContainText('Ann rolled 2 + 3 = 5.')
 
   const propertyTrigger = page.getByRole('button', { name: 'Pokaż szczegóły: Reading Railroad' })
-  await tabToButton('Reading Railroad')
+  await tabToButton('Pokaż szczegóły: Reading Railroad')
   await page.keyboard.press('Enter')
   const propertyDialog = page.getByRole('dialog', { name: 'Reading Railroad' })
   await expect(propertyDialog).toBeVisible()
