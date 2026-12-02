@@ -1,5 +1,6 @@
 import * as React from 'react'
-import { readFileSync } from 'node:fs'
+import responsiveStyles from '../index.css?raw'
+import gamePanelSource from './GamePanel.tsx?raw'
 import { useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
@@ -240,7 +241,7 @@ describe('mobile tab interaction and accessibility regressions', () => {
 
 
 describe('mobile modal focus management regressions', () => {
-  const component = readFileSync(new URL('./GamePanel.tsx', import.meta.url), 'utf8')
+  const component = gamePanelSource
 
   it('moves focus into active sheets, traps Tab navigation and restores focus after dismissal', () => {
     expect(component).toContain("querySelector<HTMLElement>('[data-dialog-initial-focus]')")
@@ -283,7 +284,7 @@ describe('mobile gameplay action regression', () => {
 })
 
 describe('responsive gameplay layout regressions', () => {
-  const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
+  const css = responsiveStyles
 
   it('preserves the portrait phone stack, four-tab navigation and fixed action bar', () => {
     expect(css).toMatch(/@media \(max-width: 599px\)\s*\{[\s\S]*?\.game-layout\s*\{[\s\S]*?flex-direction: column/)
