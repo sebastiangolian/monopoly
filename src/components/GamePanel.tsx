@@ -214,31 +214,31 @@ export default function GamePanel({
         <div className="panel__restart">
           {confirmRestart && (
             <section ref={restartDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="restart-heading" aria-describedby="restart-description" tabIndex={-1}>
-              <h2 id="restart-heading">Restart game?</h2>
-              <p id="restart-description">The current game will be discarded and cannot be recovered. You will return to a fresh setup screen.</p>
-              <button type="button" onClick={onRestart}>Confirm restart</button>
-              <button type="button" onClick={() => setConfirmRestart(false)} data-dialog-initial-focus>Cancel</button>
+              <h2 id="restart-heading">{dictionary.game.restartTitle}</h2>
+              <p id="restart-description">{dictionary.game.restartDescription}</p>
+              <button type="button" onClick={onRestart}>{dictionary.game.confirmRestart}</button>
+              <button type="button" onClick={() => setConfirmRestart(false)} data-dialog-initial-focus>{dictionary.common.cancel}</button>
             </section>
           )}
-          <button ref={restartTriggerRef} type="button" hidden={confirmRestart} onClick={() => { restartOpenerRef.current = restartTriggerRef.current; setConfirmRestart(true) }}>Restart</button>
+          <button ref={restartTriggerRef} type="button" hidden={confirmRestart} onClick={() => { restartOpenerRef.current = restartTriggerRef.current; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
         </div>
       )}
       {game.phase === 'gameOver' && (
         <section className="panel__game-over" aria-labelledby="winner-heading">
-          <h2 id="winner-heading">Game over</h2>
+          <h2 id="winner-heading">{dictionary.game.gameOver}</h2>
           <p className="panel__winner"><strong>{playerName(game.winnerId)} wins!</strong></p>
-          <h3>Final standings</h3>
+          <h3>{dictionary.game.finalStandings}</h3>
           <div className="panel__standings-scroll">
             <table className="panel__standings">
-              <caption>Final player standings and net worth</caption>
+              <caption>{dictionary.accessibility.standings}</caption>
               <thead>
                 <tr>
                   <th scope="col">#</th>
-                  <th scope="col">Player</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Cash</th>
-                  <th scope="col">Property value</th>
-                  <th scope="col">Net worth</th>
+                  <th scope="col">{dictionary.common.player}</th>
+                  <th scope="col">{dictionary.game.status}</th>
+                  <th scope="col">{dictionary.common.cash}</th>
+                  <th scope="col">{dictionary.game.propertyValue}</th>
+                  <th scope="col">{dictionary.game.netWorth}</th>
                 </tr>
               </thead>
               <tbody>
@@ -255,27 +255,27 @@ export default function GamePanel({
               </tbody>
             </table>
           </div>
-          <button type="button" className="panel__new-game" onClick={onNewGame}>New game</button>
+          <button type="button" className="panel__new-game" onClick={onNewGame}>{dictionary.game.newGame}</button>
         </section>
       )}
       {game.bankruptcySummary && (
         <section className="panel__debt panel__bankruptcy" aria-labelledby="bankruptcy-summary-heading">
-          <h2 id="bankruptcy-summary-heading">Bankruptcy: {game.bankruptcySummary.debtorName}</h2>
-          <p><strong>Creditor:</strong> {game.bankruptcySummary.creditorName ?? 'Bank'}</p>
+          <h2 id="bankruptcy-summary-heading">{dictionary.game.bankrupt}cy: {game.bankruptcySummary.debtorName}</h2>
+          <p><strong>{dictionary.dialogs.creditor}:</strong> {game.bankruptcySummary.creditorName ?? 'Bank'}</p>
           {game.bankruptcySummary.creditorName ? (
             <>
-              <p><strong>Cash transferred:</strong> ${game.bankruptcySummary.cash}</p>
-              <p><strong>Building liquidation proceeds:</strong> ${game.bankruptcySummary.buildingProceeds}</p>
-              <p><strong>Properties transferred ({game.bankruptcySummary.properties.length}):</strong> {game.bankruptcySummary.properties.length ? game.bankruptcySummary.properties.join(', ') : 'None'}</p>
+              <p><strong>{dictionary.common.cash} transferred:</strong> ${game.bankruptcySummary.cash}</p>
+              <p><strong>{dictionary.dialogs.buildingProceeds}:</strong> ${game.bankruptcySummary.buildingProceeds}</p>
+              <p><strong>{dictionary.dialogs.propertiesTransferred} ({game.bankruptcySummary.properties.length}):</strong> {game.bankruptcySummary.properties.length ? game.bankruptcySummary.properties.join(', ') : 'None'}</p>
               {transferredMortgages.length > 0 && (
                 <p role="note">The new owner is immediately charged ${transferInterest} in 10% mortgage interest by the bank; any unpaid amount becomes a bank debt. These properties remain mortgaged, and later unmortgaging costs the mortgage value plus 10% interest.</p>
               )}
-              <p><strong>Get Out of Jail Free cards transferred ({game.bankruptcySummary.jailFreeCards.length}):</strong> {game.bankruptcySummary.jailFreeCards.length ? game.bankruptcySummary.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</p>
+              <p><strong>{dictionary.dialogs.cardsTransferred} ({game.bankruptcySummary.jailFreeCards.length}):</strong> {game.bankruptcySummary.jailFreeCards.length ? game.bankruptcySummary.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</p>
             </>
           ) : (
             <>
               {game.bankruptcySummary.buildingProceeds > 0 && <p><strong>Buildings liquidated:</strong> ${game.bankruptcySummary.buildingProceeds} returned to the bank.</p>}
-              <p>The debtor leaves the game; properties are released and Jail Free cards return to their decks.</p>
+              <p>{dictionary.dialogs.assetsReturned}</p>
             </>
           )}
         </section>
@@ -374,7 +374,7 @@ export default function GamePanel({
           </div>
           <p><strong>Interrupted turn:</strong> {playerName(game.players[game.current].id)} — play resumes after the full queue is resolved.</p>
           <p><strong>Debtor:</strong> {playerName(game.debt.debtorId)}</p>
-          <p><strong>Creditor:</strong> {playerName(game.debt.creditorId)}</p>
+          <p><strong>{dictionary.dialogs.creditor}:</strong> {playerName(game.debt.creditorId)}</p>
           <p className="panel__debt-amount"><strong>Outstanding amount:</strong> ${game.debt.amount}</p>
           <div className="panel__payment-queue" aria-label="Ordered remaining payment queue">
             <h3>Remaining payment queue ({paymentQueue.length})</h3>
@@ -406,7 +406,7 @@ export default function GamePanel({
                       {' '}This cannot be undone.
                     </p>
                     <button type="button" onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>Confirm bankruptcy</button>
-                    <button type="button" onClick={() => setConfirmBankruptcy(false)} data-dialog-initial-focus>Cancel</button>
+                    <button type="button" onClick={() => setConfirmBankruptcy(false)} data-dialog-initial-focus>{dictionary.common.cancel}</button>
                   </div>
                 )}
                 <button ref={bankruptcyTriggerRef} type="button" hidden={confirmBankruptcy} onClick={() => { bankruptcyOpenerRef.current = bankruptcyTriggerRef.current; setConfirmBankruptcy(true) }}>Declare bankruptcy…</button>
@@ -422,7 +422,7 @@ export default function GamePanel({
         const recipient = game.players.find((candidate) => candidate.id === trade.recipientId)
         const describeAssets = (assets: TradeAssets) => (
           <ul>
-            <li>Cash: ${assets.cash.toLocaleString()}</li>
+            <li>{dictionary.common.cash}: ${assets.cash.toLocaleString()}</li>
             <li>Properties: {assets.properties.length ? assets.properties.map((index) => SPACES[index]?.name ?? 'Unknown property').join(', ') : 'None'}</li>
             <li>Get Out of Jail Free: {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</li>
           </ul>
@@ -473,7 +473,7 @@ export default function GamePanel({
             </select>
             <div className="panel__trade-sides">
               <fieldset><legend>You give</legend>
-                <label htmlFor="trade-offer-cash">Cash (available: ${(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.cash ?? 0).toLocaleString()})</label>
+                <label htmlFor="trade-offer-cash">{dictionary.common.cash} (available: ${(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.cash ?? 0).toLocaleString()})</label>
                 <input id="trade-offer-cash" type="number" min="0" step="1" inputMode="numeric" required value={tradeOfferCash} onChange={(event) => setTradeOfferCash(event.target.value)} />
                 <span>Properties</span>
                 {ownedBy(game.owners, game.phase === 'debt' ? game.debt?.debtorId ?? -1 : game.players[game.current].id).map((index) => (
@@ -487,7 +487,7 @@ export default function GamePanel({
                 ))}
               </fieldset>
               <fieldset><legend>You receive</legend>
-                <label htmlFor="trade-request-cash">Cash requested</label>
+                <label htmlFor="trade-request-cash">{dictionary.common.cash} requested</label>
                 <input id="trade-request-cash" type="number" min="0" step="1" inputMode="numeric" required value={tradeRequestCash} onChange={(event) => setTradeRequestCash(event.target.value)} />
                 <span>Properties requested</span>
                 {tradeRecipient !== '' && ownedBy(game.owners, Number(tradeRecipient)).map((index) => (
@@ -629,7 +629,7 @@ export default function GamePanel({
                       <strong>{space.name}</strong>
                       <span>Purchase price: ${space.price}</span>
                       <span>Mortgage value: ${mortgageValue(space)}</span>
-                      <span>Status: {mortgaged ? 'Mortgaged' : 'Not mortgaged'}</span>
+                      <span>{dictionary.game.status}: {mortgaged ? 'Mortgaged' : 'Not mortgaged'}</span>
                       {mortgaged && <span>Unmortgage cost: ${releaseCost}</span>}
                     </div>
                     {space.type === 'property' && (
