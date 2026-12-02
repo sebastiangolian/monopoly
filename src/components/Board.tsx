@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { SPACES } from '../board/spaces'
 import { getEdition } from '../editions'
 import type { GameEvent } from '../game/events'
@@ -70,7 +70,6 @@ export default function Board({ children, game, language = 'en' }: BoardProps) {
   const [movingPlayerId, setMovingPlayerId] = useState<number | null>(null)
   const processedEventId = useRef(game.events?.[game.events.length - 1]?.id ?? 0)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  const viewportRef = useRef<HTMLDivElement>(null)
   const pointers = useRef<Map<number, Point>>(new Map())
   const gesture = useRef<{ scale: number; x: number; y: number; distance: number; center: Point } | null>(null)
   const lastTap = useRef(0)
@@ -83,7 +82,7 @@ export default function Board({ children, game, language = 'en' }: BoardProps) {
     scale: clampZoom(current.scale + amount),
     ...(current.scale + amount <= MIN_ZOOM ? { x: 0, y: 0 } : {}),
   }))
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.target instanceof HTMLButtonElement) return
     if (event.key === '+' || event.key === '=') {
       event.preventDefault()
@@ -200,14 +199,13 @@ export default function Board({ children, game, language = 'en' }: BoardProps) {
   const spaces = getEdition(game.editionId).spaces.map(({ space }) => space)
   return (
     <section className="board-viewport" aria-label={t.boardLabel}>
-      <div className="board-viewport__controls" aria-label={labels.instructions}>
+      <div className="board-viewport__controls" role="group" aria-label={labels.instructions}>
         <button type="button" onClick={() => changeZoom(ZOOM_STEP)} aria-label={labels.zoomIn} disabled={zoom.scale >= MAX_ZOOM}>+</button>
         <button type="button" onClick={() => changeZoom(-ZOOM_STEP)} aria-label={labels.zoomOut} disabled={zoom.scale <= MIN_ZOOM}>−</button>
         <button type="button" onClick={fitBoard}>{labels.fit}</button>
         <span className="board-viewport__zoom" aria-live="polite">{Math.round(zoom.scale * 100)}%</span>
       </div>
       <div
-        ref={viewportRef}
         className="board-viewport__stage"
         role="group"
         aria-label={t.boardLabel}
