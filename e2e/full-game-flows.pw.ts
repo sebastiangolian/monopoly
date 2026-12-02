@@ -24,9 +24,7 @@ test.describe('property purchase and rent', () => {
     await expect(selectors.turn(page)).toContainText("Bob's turn")
     await game.roll()
 
-    await expect(page.getByText('Outstanding amount: $25')).toBeVisible()
-    await expect(selectors.button(page, 'Settle debt — $25')).toBeEnabled()
-    await game.clickButton('Settle debt — $25')
+    // A solvent player pays rent immediately; the debt UI is only for unpaid obligations.
     await expect(selectors.players(page)).toContainText('Alice — $1325')
     await expect(selectors.players(page)).toContainText('Bob — $1475')
   })
@@ -57,7 +55,7 @@ test.describe('Community Chest cards', () => {
 })
 
 test.describe('Jail card flow', () => {
-  test.use({ e2eConfig: { dice: [3, 4], cardOrder: { chance: orderWithFirst(9) } } })
+  test.use({ e2eConfig: { dice: [3, 4, 1, 2], cardOrder: { chance: orderWithFirst(9) } } })
 
   test('executes a Chance card that sends the player to Jail', async ({ game, page }) => {
     await game.startGame()
@@ -66,6 +64,15 @@ test.describe('Jail card flow', () => {
     await expect(selectors.card(page, 'chance').locator('.card-draw__text')).toHaveText(
       'Go to Jail. Do not pass GO, do not collect $200.',
     )
+    await expect(selectors.actions(page)).toContainText('End turn')
+
+    // Jail status takes effect on Alice's next turn, after Bob completes his turn.
+    await game.endTurn()
+    await game.roll()
+    await game.buy()
+    await game.endTurn()
+
+    await expect(selectors.turn(page)).toContainText("Alice's turn")
     await expect(page.getByText(/In Jail — bail \$50/)).toBeVisible()
     await expect(selectors.actions(page)).toContainText('Pay $50 bail')
     await expect(selectors.actions(page)).toContainText('Roll for doubles')
