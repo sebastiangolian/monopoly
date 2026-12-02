@@ -133,6 +133,12 @@ describe('game persistence', () => {
     expect(readGameSave(storage)).toEqual({ status: 'invalid' })
   })
 
+  it('loads a save with game events when app version metadata is missing', () => {
+    const game = createGame(['Ann', 'Bob'])
+    const storage = memoryStorage(JSON.stringify({ version: GAME_SAVE_VERSION, game }))
+    expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
+  })
+
   it('loads Stage 18 version 1 saves without app version or events and initializes an empty history', () => {
     const legacyGame = { ...createGame(['Ann', 'Bob']) } as Record<string, unknown>
     delete legacyGame.events
