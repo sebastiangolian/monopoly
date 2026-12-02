@@ -177,8 +177,8 @@ describe('accessibility audit', () => {
       await activate('Buy property Reading Railroad ($200)')
       expect(document.body.textContent).toContain('End turn')
       await activate('End turn')
-      expect(document.body.textContent).toContain("Bob's turn")
-      expect(document.body.textContent).toContain('Bob to roll.')
+      expect(document.querySelector('.panel__turn')?.textContent).toContain('Bob')
+      expect(document.body.textContent).toContain('Bob is next.')
     } finally {
       await act(async () => root.unmount())
       dom.window.close()
