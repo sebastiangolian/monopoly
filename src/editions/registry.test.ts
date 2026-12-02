@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { EDITIONS, europeEdition, getEdition, polandEdition, usaEdition } from './index'
 import { createEdition } from './shared'
-import type { Edition, SpaceId } from './types'
+import type { Edition } from './types'
 
 const groups = ['brown', 'lightBlue', 'pink', 'orange', 'red', 'yellow', 'green', 'darkBlue'] as const
-const purchasable = (edition: Edition) => edition.spaces.filter(({ space }) =>
-  space.type === 'property' || space.type === 'railroad' || space.type === 'utility',
-)
-
 function validateEdition(edition: Edition) {
   const ids = edition.spaces.map(({ id }) => id)
   const idSet = new Set(ids)
@@ -48,6 +44,9 @@ function validateEdition(edition: Edition) {
     })
     expect(edition.pricing.railroadRents).toHaveLength(4)
     expect(edition.pricing.utilityMultipliers).toHaveLength(2)
+    expect(Object.keys(edition.pricing.houseCosts).sort()).toEqual([...groups].sort())
+    Object.values(edition.pricing.railroadRents).forEach((rent) => expect(rent).toBeGreaterThan(0))
+    Object.values(edition.pricing.utilityMultipliers).forEach((multiplier) => expect(multiplier).toBeGreaterThan(0))
     Object.values(edition.pricing.houseCosts).forEach((cost) => expect(cost).toBeGreaterThan(0))
     Object.keys(edition.pricing.prices ?? {}).forEach((id) => expect(idSet.has(id)).toBe(true))
     Object.keys(edition.pricing.mortgageValues ?? {}).forEach((id) => expect(idSet.has(id)).toBe(true))
@@ -80,9 +79,9 @@ describe('edition registry', () => {
     expect(usaEdition.economy).toMatchObject({
       startingCash: 1500, goSalary: 200, jailBail: 50, incomeTax: 200, luxuryTax: 100,
     })
-    expect(usaEdition.spaces.map(({ space }) => space.name)).toEqual(
-      europeEdition.spaces.map(({ space }, index) => index === 0 ? space.name : expect.any(String)),
-    )
+    expect(usaEdition.spaces[1].space.name).toBe('Mediterranean Avenue')
+    expect(europeEdition.spaces[1].space.name).toBe('Dublin')
+    expect(polandEdition.spaces[1].space.name).toBe('Gdańsk')
     expect(europeEdition.currency.symbol).toBe('€')
     expect(polandEdition.currency).toMatchObject({ symbol: 'zł', position: 'after', groupSeparator: ' ' })
   })
