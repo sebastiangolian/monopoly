@@ -24,7 +24,7 @@ test.describe('player trades', () => {
     // Check each player's own row: filtering the whole list by a name still matched the other rows.
     const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
     const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })
-    await expect(alice).toContainText('No properties')
+    await expect(alice).toContainText('No purchasable properties')
     await expect(alice).not.toContainText('Baltic Avenue')
     await expect(bob).toContainText('Baltic Avenue')
   })
