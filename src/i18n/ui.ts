@@ -125,6 +125,7 @@ export const ui = {
   railroadHint: string; monopolyHint: string; houseCost: string; pay: string; ownerLabel: string; ownedBy: string;
   spaceLabel: string; buildingHouse: string; hotel: string; house: string; houses: string; inJail: string;
   playerToken: string; showDetails: string; propertyRentLevels: readonly string[];
+  panel: Record<string, string>;
   cards: { chance: readonly string[]; communityChest: readonly string[] };
 }>
 
