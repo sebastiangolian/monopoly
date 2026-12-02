@@ -111,46 +111,49 @@ export default function App() {
       <Header title="Monopoly" language={language} onLanguageChange={setLanguage} />
       <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
-        <Board game={game} language={language}>
-          <GamePanel
-            game={game}
-            language={language}
-            spaceName={space.name}
-            isBankAuction={game.bankAuctionQueue !== null}
-            onNewGame={() => {
-              removeGameSave()
-              setGame(null)
-            }}
-            onRestart={() => {
-              removeGameSave()
-              setSetup({ names: [], count: 2, editionId: 'usa' })
-              setGame(null)
-            }}
-            canBuy={canBuy(game)}
-            canPayBail={canPayBail(game)}
-            canPayDebt={canPayDebt(game)}
-            canUseJailCard={canUseJailCard(game)}
-            onRoll={() => update((g) => rollAndMove(g, rollAppDice()))}
-            onPayBail={() => update(payBail)}
-            onPayDebt={() => update(payDebt)}
-            onDeclareBankruptcy={() => update(declareBankruptcy)}
-            onUseJailCard={() => update(useJailCard)}
-            onRollForDoubles={() => update((g) => rollForDoubles(g, rollAppDice()))}
-            onBuy={() => update(buy)}
-            onPass={() => update(pass)}
-            onAuctionBid={(playerId, amount) => update((g) => placeAuctionBid(g, playerId, amount))}
-            onAuctionDropOut={(playerId) => update((g) => dropOutOfAuction(g, playerId))}
-            onEndTurn={() => update(endTurn)}
-            onMortgage={(index) => update((g) => mortgageProperty(g, index))}
-            onUnmortgage={(index) => update((g) => unmortgageProperty(g, index))}
-            onBuildHouse={(index) => update((g) => buildHouse(g, index))}
-            onBuildHotel={(index) => update((g) => buildHotel(g, index))}
-            onSellBuilding={(index) => update((g) => sellBuilding(g, index))}
-            onProposeTrade={(recipientId, offer, request) => update((g) => proposeTrade(g, g.phase === 'debt' ? g.debt!.debtorId : g.players[g.current].id, recipientId, offer, request))}
-            onAcceptTrade={() => update((g) => acceptTrade(g, g.trade?.recipientId ?? -1))}
-            onRejectTrade={() => update((g) => rejectTrade(g, g.trade?.recipientId ?? -1))}
-          />
-        </Board>
+        <div className="game-layout">
+          <Board game={game} language={language} />
+          <div className="game-layout__panel">
+            <GamePanel
+              game={game}
+              language={language}
+              spaceName={space.name}
+              isBankAuction={game.bankAuctionQueue !== null}
+              onNewGame={() => {
+                removeGameSave()
+                setGame(null)
+              }}
+              onRestart={() => {
+                removeGameSave()
+                setSetup({ names: [], count: 2, editionId: 'usa' })
+                setGame(null)
+              }}
+              canBuy={canBuy(game)}
+              canPayBail={canPayBail(game)}
+              canPayDebt={canPayDebt(game)}
+              canUseJailCard={canUseJailCard(game)}
+              onRoll={() => update((g) => rollAndMove(g, rollAppDice()))}
+              onPayBail={() => update(payBail)}
+              onPayDebt={() => update(payDebt)}
+              onDeclareBankruptcy={() => update(declareBankruptcy)}
+              onUseJailCard={() => update(useJailCard)}
+              onRollForDoubles={() => update((g) => rollForDoubles(g, rollAppDice()))}
+              onBuy={() => update(buy)}
+              onPass={() => update(pass)}
+              onAuctionBid={(playerId, amount) => update((g) => placeAuctionBid(g, playerId, amount))}
+              onAuctionDropOut={(playerId) => update((g) => dropOutOfAuction(g, playerId))}
+              onEndTurn={() => update(endTurn)}
+              onMortgage={(index) => update((g) => mortgageProperty(g, index))}
+              onUnmortgage={(index) => update((g) => unmortgageProperty(g, index))}
+              onBuildHouse={(index) => update((g) => buildHouse(g, index))}
+              onBuildHotel={(index) => update((g) => buildHotel(g, index))}
+              onSellBuilding={(index) => update((g) => sellBuilding(g, index))}
+              onProposeTrade={(recipientId, offer, request) => update((g) => proposeTrade(g, g.phase === 'debt' ? g.debt!.debtorId : g.players[g.current].id, recipientId, offer, request))}
+              onAcceptTrade={() => update((g) => acceptTrade(g, g.trade?.recipientId ?? -1))}
+              onRejectTrade={() => update((g) => rejectTrade(g, g.trade?.recipientId ?? -1))}
+            />
+          </div>
+        </div>
       </main>
     </div>
   )
