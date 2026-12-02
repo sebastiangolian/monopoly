@@ -1,5 +1,5 @@
 import * as React from 'react'
-import responsiveStyles from '../index.css?raw'
+import responsiveStyles from '../index.css?inline'
 import gamePanelSource from './GamePanel.tsx?raw'
 import { useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -13,7 +13,7 @@ import type { GameState } from '../game/state'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
-  return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn(), useRef: vi.fn(() => ({ current: null })) }
+  return { ...actual, useState: vi.fn((initial: unknown) => [initial, vi.fn()]), useEffect: vi.fn(), useRef: vi.fn(() => ({ current: null })) }
 })
 
 function findElement(
@@ -1624,7 +1624,7 @@ describe('player trade interface', () => {
     const onAcceptTrade = vi.fn()
     const onRejectTrade = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial === null ? game.trade : initial, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
       game, spaceName: 'GO', canBuy: false, canPayBail: false, canPayDebt: false, canUseJailCard: false,
