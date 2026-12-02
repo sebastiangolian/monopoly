@@ -481,7 +481,13 @@ export function calculateRent(
     case 'property': {
       const development = buildings[index]
       const level = development === 'hotel' ? 5 : development ?? 0
-      const rents = edition.pricing.mode === 'custom' ? edition.pricing.propertyRents[edition.spaces[index]?.id] : DEFAULT_EDITION.pricing.mode === 'custom' ? DEFAULT_EDITION.pricing.propertyRents[DEFAULT_EDITION.spaces[index]?.id] : undefined
+      const spaceId = edition.spaces[index]?.id
+      const defaultSpaceId = DEFAULT_EDITION.spaces[index]?.id
+      const rents = edition.pricing.mode === 'custom'
+        ? spaceId ? edition.pricing.propertyRents[spaceId] : undefined
+        : DEFAULT_EDITION.pricing.mode === 'custom' && defaultSpaceId
+          ? DEFAULT_EDITION.pricing.propertyRents[defaultSpaceId]
+          : undefined
       const rent = rents?.[level] ?? 0
       if (development !== undefined) return rent
       const group = board.filter((candidate) => candidate.type === 'property' && candidate.group === space.group)
@@ -528,7 +534,13 @@ function getHouseCost(state: GameState, group: import('../board/types').Property
 
 function getPropertyRents(state: GameState, index: number) {
   const edition = getEditionForState(state)
-  return edition.pricing.mode === 'custom' ? edition.pricing.propertyRents[edition.spaces[index]?.id] : DEFAULT_EDITION.pricing.mode === 'custom' ? DEFAULT_EDITION.pricing.propertyRents[DEFAULT_EDITION.spaces[index]?.id] : undefined
+  const spaceId = edition.spaces[index]?.id
+  const defaultSpaceId = DEFAULT_EDITION.spaces[index]?.id
+  return edition.pricing.mode === 'custom'
+    ? spaceId ? edition.pricing.propertyRents[spaceId] : undefined
+    : DEFAULT_EDITION.pricing.mode === 'custom' && defaultSpaceId
+      ? DEFAULT_EDITION.pricing.propertyRents[defaultSpaceId]
+      : undefined
 }
 
 function getRailroadRentsForEdition(edition: Edition): readonly number[] {
@@ -546,7 +558,7 @@ function roundMortgage(value: number, rounding: Edition['mortgage']['rounding'])
 function mortgageValueFor(state: GameState, space: Purchasable, index: number): number {
   const edition = getEditionForState(state)
   const id = edition.spaces[index]?.id
-  const override = edition.pricing.mode === 'custom' ? edition.pricing.mortgageValues?.[id] : undefined
+  const override = edition.pricing.mode === 'custom' && id ? edition.pricing.mortgageValues?.[id] : undefined
   return override ?? roundMortgage(space.price * edition.mortgage.valueRatio, edition.mortgage.rounding)
 }
 function mortgageInterestFor(state: GameState, space: Purchasable, index: number): number {
