@@ -3,7 +3,10 @@ import GameLog from './GameLog'
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
-import type { Debt, GameState, TradeAssets, DeckName } from '../game/state'\nimport type { Language } from '../i18n/types'\nimport { getDictionary } from '../i18n/index'\nimport { getUi } from '../i18n/ui'
+import type { Debt, GameState, TradeAssets, DeckName } from '../game/state'
+import type { Language } from '../i18n/types'
+import { getDictionary } from '../i18n/index'
+import { getUi } from '../i18n/ui'
 
 type GamePanelProps = {
   game: GameState
