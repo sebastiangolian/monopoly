@@ -173,7 +173,7 @@ export default function GamePanel({
   }, [auction?.currentBid, auction?.currentBidderId])
   const price = 'price' in space ? space.price : 0
   const playerName = (id: number | null) => id === null
-    ? 'Bank'
+    ? dictionary.common.bank
     : game.players.find((player) => player.id === id)?.name ?? ui.panel.unknownPlayer
   const paymentQueue: Debt[] = game.debt
     ? [game.debt, ...game.pendingPayments]
@@ -205,10 +205,10 @@ export default function GamePanel({
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
         <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>
         {game.dice && (
-          <span className="panel__dice" role="img" aria-label={`Dice rolled: ${game.dice[0]} and ${game.dice[1]}, total ${game.dice[0] + game.dice[1]}${game.dice[0] === game.dice[1] ? ", doubles" : ""}`}>
+          <span className="panel__dice" role="img" aria-label={interpolate(dictionary.accessibility.dice, { first: game.dice[0], second: game.dice[1], total: game.dice[0] + game.dice[1], suffix: game.dice[0] === game.dice[1] ? ui.panel.doublesSuffix : '' })}>
             <span className="panel__die" aria-hidden="true">{game.dice[0]}</span>
             <span className="panel__die" aria-hidden="true">{game.dice[1]}</span>
-            <span className="panel__dice-total">= {game.dice[0] + game.dice[1]}{game.dice[0] === game.dice[1] ? ' (doubles)' : ''}</span>
+            <span className="panel__dice-total">= {game.dice[0] + game.dice[1]}{game.dice[0] === game.dice[1] ? ` (${dictionary.game.doubles})` : ''}</span>
           </span>
         )}
       </p>
@@ -265,20 +265,20 @@ export default function GamePanel({
       {game.bankruptcySummary && (
         <section className="panel__debt panel__bankruptcy" aria-labelledby="bankruptcy-summary-heading">
           <h2 id="bankruptcy-summary-heading">{interpolate(dictionary.dialogs.bankruptcyTitle, { player: game.bankruptcySummary.debtorName })}</h2>
-          <p><strong>{dictionary.dialogs.creditor}:</strong> {game.bankruptcySummary.creditorName ?? 'Bank'}</p>
+          <p><strong>{dictionary.dialogs.creditor}:</strong> {game.bankruptcySummary.creditorName ?? dictionary.common.bank}</p>
           {game.bankruptcySummary.creditorName ? (
             <>
               <p><strong>{dictionary.dialogs.cashTransferred}:</strong> ${game.bankruptcySummary.cash}</p>
               <p><strong>{dictionary.dialogs.buildingProceeds}:</strong> ${game.bankruptcySummary.buildingProceeds}</p>
-              <p><strong>{dictionary.dialogs.propertiesTransferred} ({game.bankruptcySummary.properties.length}):</strong> {game.bankruptcySummary.properties.length ? game.bankruptcySummary.properties.join(', ') : 'None'}</p>
+              <p><strong>{dictionary.dialogs.propertiesTransferred} ({game.bankruptcySummary.properties.length}):</strong> {game.bankruptcySummary.properties.length ? game.bankruptcySummary.properties.join(', ')  : dictionary.common.none}</p>
               {transferredMortgages.length > 0 && (
-                <p role="note">The new owner is immediately charged ${transferInterest} in 10% mortgage interest by the bank; any unpaid amount becomes a bank debt. These properties remain mortgaged, and later unmortgaging costs the mortgage value plus 10% interest.</p>
+                <p role="note">{interpolate(dictionary.dialogs.mortgageInterest, { amount: `${formatNumber(transferInterest, language)}` })}</p>
               )}
-              <p><strong>{dictionary.dialogs.cardsTransferred} ({game.bankruptcySummary.jailFreeCards.length}):</strong> {game.bankruptcySummary.jailFreeCards.length ? game.bankruptcySummary.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</p>
+              <p><strong>{dictionary.dialogs.cardsTransferred} ({game.bankruptcySummary.jailFreeCards.length}):</strong> {game.bankruptcySummary.jailFreeCards.length ? game.bankruptcySummary.jailFreeCards.map((deck) => deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest).join(', ')  : dictionary.common.none}</p>
             </>
           ) : (
             <>
-              {game.bankruptcySummary.buildingProceeds > 0 && <p><strong>Buildings liquidated:</strong> ${game.bankruptcySummary.buildingProceeds} returned to the bank.</p>}
+              {game.bankruptcySummary.buildingProceeds > 0 && <p><strong>{ui.panel.buildingsLiquidated}</strong> ${formatNumber(game.bankruptcySummary.buildingProceeds, language)} {ui.panel.returnedToBank}</p>}
               <p>{ui.panel.assetsReturned}</p>
             </>
           )}
@@ -294,28 +294,25 @@ export default function GamePanel({
       )}
       {game.phase === 'jail' && (
         <p className="panel__jail">
-          🔒 In Jail — bail ${JAIL_BAIL}; {jailAttemptsLeft(game.players[game.current])} of {MAX_JAIL_ATTEMPTS} doubles
-          attempts remaining. Failing the last attempt costs ${JAIL_BAIL} and you move by that roll.
+          🔒 {interpolate(ui.panel.jailStatus, { bail: JAIL_BAIL, remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}
         </p>
       )}
       {game.phase === 'auction' && auction && auctionProperty && (
         <section className="panel__auction" aria-labelledby="auction-heading" data-auction-kind={isBankAuction ? 'bankruptcy' : 'declined-property'}>
-          <h2 id="auction-heading">{isBankAuction ? 'Bankruptcy property auction' : 'Property auction'}</h2>
+          <h2 id="auction-heading">{isBankAuction ? ui.panel.auctionTitleBankruptcy : ui.panel.auctionTitleProperty}</h2>
           {isBankAuction && (
             <p className="panel__auction-queue">
-              Bank auction {game.bankAuctionQueue?.propertyIndices.length === 0
-                ? '— final property in this queue'
-                : '— more properties will be auctioned after this one'}
+              {ui.panel.bankAuctionLabel} {game.bankAuctionQueue?.propertyIndices.length === 0 ? ui.panel.finalProperty : ui.panel.moreAuctionProperties}
               {game.bankAuctionQueue && game.bankAuctionQueue.propertyIndices.length > 0 &&
                 ` (${game.bankAuctionQueue.propertyIndices.length} remaining)`}
             </p>
           )}
           <p className="panel__auction-property"><strong>{auctionProperty.name}</strong>
-            {'price' in auctionProperty && <span> Listed price: ${auctionProperty.price}</span>}
+            {'price' in auctionProperty && <span> {ui.panel.listedPrice} ${formatNumber(auctionProperty.price, language)}</span>}
           </p>
           <p className="panel__auction-mortgage">
             {auctionPropertyMortgaged
-              ? <>Mortgage retained on transfer. Winner must immediately pay ${formatNumber(auctionMortgageInterest, language)} interest to the bank.</>
+              ? <>{interpolate(ui.panel.mortgageRetained, { amount: `${formatNumber(auctionMortgageInterest, language)}` })}</>
               : ui.panel.noMortgage}
           </p>
           <dl className="panel__auction-summary">
@@ -334,7 +331,7 @@ export default function GamePanel({
                   onAuctionBid(auctionBidder.id, amount)
                 }
               }}>
-                <label htmlFor="auction-bid">Your offer (minimum ${auction.currentBid + 1}; maximum ${auctionBidder.cash})</label>
+                <label htmlFor="auction-bid">{interpolate(ui.panel.offerRange, { minimum: `${formatNumber(auction.currentBid + 1, language)}`, maximum: `${formatNumber(auctionBidder.cash, language)}` })}</label>
                 <input id="auction-bid" name="bid" type="number" inputMode="numeric" min={auction.currentBid + 1}
                   max={auctionBidder.cash} step="1" required value={auctionBid}
                   onChange={(event) => setAuctionBid(event.target.value)} />
@@ -345,7 +342,7 @@ export default function GamePanel({
                   {ui.panel.dropOut}
                 </button>
               </form>
-              <p className="panel__auction-hint">Pass the device to {auctionBidder.name} before choosing an action.</p>
+              <p className="panel__auction-hint">{interpolate(ui.panel.passDeviceTo, { player: auctionBidder.name })}</p>
             </>
           ) : (
             <p>{ui.panel.auctionNoActions}</p>
@@ -380,14 +377,14 @@ export default function GamePanel({
           <p><strong>{dictionary.dialogs.creditor}:</strong> {playerName(game.debt.creditorId)}</p>
           <p className="panel__debt-amount"><strong>{ui.panel.outstandingAmount}</strong> ${game.debt.amount}</p>
           <div className="panel__payment-queue" aria-label={ui.panel.paymentQueue}>
-            <h3>Remaining payment queue ({paymentQueue.length})</h3>
+            <h3>{interpolate(ui.panel.remainingPaymentQueue, { count: paymentQueue.length })}</h3>
             <ol>
               {paymentQueue.map((payment, index) => (
                 <li key={index} aria-current={index === 0 ? 'step' : undefined}>
-                  <span className="panel__queue-position">{index === 0 ? 'Next' : `#${index + 1}`}</span>
+                  <span className="panel__queue-position">{index === 0 ? ui.panel.next : `#${index + 1}`}</span>
                   <span>
-                    <strong>{playerName(payment.debtorId)}</strong> pays {playerName(payment.creditorId)} — ${payment.amount}
-                    {index === 0 && <span className="panel__queue-current"> (current obligation)</span>}
+                    <strong>{playerName(payment.debtorId)}</strong> {ui.panel.pays} {playerName(payment.creditorId)} — ${formatNumber(payment.amount, language)}
+                    {index === 0 && <span className="panel__queue-current"> {ui.panel.currentObligation}</span>}
                   </span>
                 </li>
               ))}
@@ -425,18 +422,18 @@ export default function GamePanel({
         const recipient = game.players.find((candidate) => candidate.id === trade.recipientId)
         const describeAssets = (assets: TradeAssets) => (
           <ul>
-            <li>Cash: ${formatNumber(assets.cash, language)}</li>
-            <li>Properties: {assets.properties.length ? assets.properties.map((index) => SPACES[index]?.name ?? 'Unknown property').join(', ') : 'None'}</li>
-            <li>Get Out of Jail Free: {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</li>
+            <li>{ui.panel.tradeCash} ${formatNumber(assets.cash, language)}</li>
+            <li>Properties: {assets.properties.length ? assets.properties.map((index) => SPACES[index]?.name ?? dictionary.common.unknownProperty).join(', ')  : dictionary.common.none}</li>
+            <li>Get Out of Jail Free: {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest).join(', ')  : dictionary.common.none}</li>
           </ul>
         )
         return (
           <section ref={tradeDialogRef} className="panel__trade panel__trade-handover" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" tabIndex={-1}>
-            <h2 id="trade-handover-heading">Trade offer — pass the device</h2>
-            <p className="panel__trade-hint">Give the device to <strong>{recipient?.name ?? 'the recipient'}</strong>. Review both sides before responding.</p>
+            <h2 id="trade-handover-heading">{ui.panel.tradeOfferPass}</h2>
+            <p className="panel__trade-hint">{ui.panel.giveDeviceTo} <strong>{recipient?.name ?? ui.panel.recipient}</strong>. {ui.panel.reviewTrade}</p>
             <div className="panel__trade-sides">
-              <section><h3>{proposer?.name ?? 'Proposer'} gives</h3>{describeAssets(trade.offer)}</section>
-              <section><h3>{recipient?.name ?? 'Recipient'} gives</h3>{describeAssets(trade.request)}</section>
+              <section><h3>{proposer?.name ?? ui.panel.proposer} {ui.panel.gives}</h3>{describeAssets(trade.offer)}</section>
+              <section><h3>{recipient?.name ?? ui.panel.recipientLabel} {ui.panel.gives}</h3>{describeAssets(trade.request)}</section>
             </div>
             <div className="panel__trade-actions">
               <button type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
@@ -476,7 +473,7 @@ export default function GamePanel({
             </select>
             <div className="panel__trade-sides">
               <fieldset><legend>{ui.panel.youGive}</legend>
-                <label htmlFor="trade-offer-cash">Cash (available: ${formatNumber(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.cash ?? 0, language)})</label>
+                <label htmlFor="trade-offer-cash">{interpolate(ui.panel.cashAvailable, { amount: formatNumber(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.cash ?? 0, language) })}</label>
                 <input id="trade-offer-cash" type="number" min="0" step="1" inputMode="numeric" required value={tradeOfferCash} onChange={(event) => setTradeOfferCash(event.target.value)} />
                 <span>{ui.panel.properties}</span>
                 {ownedBy(game.owners, game.phase === 'debt' ? game.debt?.debtorId ?? -1 : game.players[game.current].id).map((index) => (
@@ -486,7 +483,7 @@ export default function GamePanel({
                 <span>{ui.panel.jailCards}</span>
                 {(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.jailFreeCards ?? []).map((deck, index) => (
                   <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeOfferCards.filter((card) => card === deck).length > (game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.jailFreeCards.slice(0, index + 1).filter((card) => card === deck).length ?? 0) - 1}
-                    onChange={(event) => setTradeOfferCards((current) => event.target.checked ? [...current, deck] : current.filter((_, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck)))} />{deck === 'chance' ? 'Chance' : 'Community Chest'}</label>
+                    onChange={(event) => setTradeOfferCards((current) => event.target.checked ? [...current, deck] : current.filter((_, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck)))} />{deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}</label>
                 ))}
               </fieldset>
               <fieldset><legend>{ui.panel.youReceive}</legend>
@@ -495,16 +492,16 @@ export default function GamePanel({
                 <span>{ui.panel.propertiesRequested}</span>
                 {tradeRecipient !== '' && ownedBy(game.owners, Number(tradeRecipient)).map((index) => (
                   <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeRequestProperties.includes(index)}
-                    onChange={(event) => setTradeRequestProperties((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />{SPACES[index].name}{game.mortgaged.includes(index) ? ' (mortgaged)' : ''}</label>
+                    onChange={(event) => setTradeRequestProperties((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />{SPACES[index].name}{game.mortgaged.includes(index) ? ui.panel.mortgagedSuffix : ''}</label>
                 ))}
                 <span>{ui.panel.jailCardsRequested}</span>
                 {(game.players.find((candidate) => candidate.id === Number(tradeRecipient))?.jailFreeCards ?? []).map((deck, index) => (
                   <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeRequestCards.filter((card) => card === deck).length > (game.players.find((candidate) => candidate.id === Number(tradeRecipient))?.jailFreeCards.slice(0, index + 1).filter((card) => card === deck).length ?? 0) - 1}
-                    onChange={(event) => setTradeRequestCards((current) => event.target.checked ? [...current, deck] : current.filter((_, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck)))} />{deck === 'chance' ? 'Chance' : 'Community Chest'}</label>
+                    onChange={(event) => setTradeRequestCards((current) => event.target.checked ? [...current, deck] : current.filter((_, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck)))} />{deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}</label>
                 ))}
               </fieldset>
             </div>
-            <p className="panel__trade-hint">A colour group containing buildings cannot be traded. Mortgaged properties remain mortgaged and trigger 10% interest for the new owner.</p>
+            <p className="panel__trade-hint">{ui.panel.tradeRestriction}</p>
             <button type="submit" disabled={!tradeRecipient || (!Number(tradeOfferCash) && !Number(tradeRequestCash) &&
               !tradeOfferProperties.length && !tradeRequestProperties.length && !tradeOfferCards.length && !tradeRequestCards.length)}>
               {ui.panel.reviewSendOffer}
@@ -596,7 +593,7 @@ export default function GamePanel({
                 const hotelDisabledReason = !isOwnTurnBuildPhase
                   ? ui.panel.hotelsOwnTurn
                   : !groupIsBuildable
-                    ? 'You must own every property in the colour group and none may be mortgaged'
+                    ? ui.panel.ownColourGroup
                     : !groupFullyDeveloped
                       ? ui.panel.fourHouseHotel
                       : development === 'hotel'
@@ -679,17 +676,17 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
               <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
               {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
@@ -705,20 +702,20 @@ export default function GamePanel({
                         </button>
                         <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
-                          Build hotel — ${houseCost}
+                          {ui.panel.buildHotel} — ${formatNumber(houseCost, language)}
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
-                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
-                            Sell building — ${Math.floor(houseCost / 2)}
+                            title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
+                            {ui.panel.sellBuilding} — ${formatNumber(Math.floor(houseCost / 2), language)}
                           </button>
                         )}
                       </>
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -738,18 +735,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -764,16 +761,16 @@ export default function GamePanel({
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
-                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
-                            Sell building — ${Math.floor(houseCost / 2)}
+                            title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
+                            {ui.panel.sellBuilding} — ${formatNumber(Math.floor(houseCost / 2), language)}
                           </button>
                         )}
                       </>
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -793,18 +790,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -819,20 +816,20 @@ export default function GamePanel({
                         </button>
                         <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
-                          Build hotel — ${houseCost}
+                          {ui.panel.buildHotel} — ${formatNumber(houseCost, language)}
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
-                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
-                            Sell building — ${Math.floor(houseCost / 2)}
+                            title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
+                            {ui.panel.sellBuilding} — ${formatNumber(Math.floor(houseCost / 2), language)}
                           </button>
                         )}
                       </>
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -852,18 +849,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -881,8 +878,8 @@ export default function GamePanel({
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -902,18 +899,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -928,20 +925,20 @@ export default function GamePanel({
                         </button>
                         <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
-                          Build hotel — ${houseCost}
+                          {ui.panel.buildHotel} — ${formatNumber(houseCost, language)}
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
-                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
-                            Sell building — ${Math.floor(houseCost / 2)}
+                            title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
+                            {ui.panel.sellBuilding} — ${formatNumber(Math.floor(houseCost / 2), language)}
                           </button>
                         )}
                       </>
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -961,18 +958,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -987,16 +984,16 @@ export default function GamePanel({
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
-                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
-                            Sell building — ${Math.floor(houseCost / 2)}
+                            title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
+                            {ui.panel.sellBuilding} — ${formatNumber(Math.floor(houseCost / 2), language)}
                           </button>
                         )}
                       </>
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -1016,18 +1013,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -1042,20 +1039,20 @@ export default function GamePanel({
                         </button>
                         <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
-                          Build hotel — ${houseCost}
+                          {ui.panel.buildHotel} — ${formatNumber(houseCost, language)}
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
-                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
-                            Sell building — ${Math.floor(houseCost / 2)}
+                            title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
+                            {ui.panel.sellBuilding} — ${formatNumber(Math.floor(houseCost / 2), language)}
                           </button>
                         )}
                       </>
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -1075,18 +1072,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -1117,18 +1114,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -1143,20 +1140,20 @@ export default function GamePanel({
                         </button>
                         <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
-                          Build hotel — ${houseCost}
+                          {ui.panel.buildHotel} — ${formatNumber(houseCost, language)}
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
-                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
-                            Sell building — ${Math.floor(houseCost / 2)}
+                            title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
+                            {ui.panel.sellBuilding} — ${formatNumber(Math.floor(houseCost / 2), language)}
                           </button>
                         )}
                       </>
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -1176,18 +1173,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -1202,16 +1199,16 @@ export default function GamePanel({
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
-                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
-                            Sell building — ${Math.floor(houseCost / 2)}
+                            title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
+                            {ui.panel.sellBuilding} — ${formatNumber(Math.floor(houseCost / 2), language)}
                           </button>
                         )}
                       </>
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -1231,18 +1228,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -1257,20 +1254,20 @@ export default function GamePanel({
                         </button>
                         <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
-                          Build hotel — ${houseCost}
+                          {ui.panel.buildHotel} — ${formatNumber(houseCost, language)}
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
-                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
-                            Sell building — ${Math.floor(houseCost / 2)}
+                            title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
+                            {ui.panel.sellBuilding} — ${formatNumber(Math.floor(houseCost / 2), language)}
                           </button>
                         )}
                       </>
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -1290,18 +1287,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -1319,8 +1316,8 @@ export default function GamePanel({
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -1340,18 +1337,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -1366,20 +1363,20 @@ export default function GamePanel({
                         </button>
                         <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
-                          Build hotel — ${houseCost}
+                          {ui.panel.buildHotel} — ${formatNumber(houseCost, language)}
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
-                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
-                            Sell building — ${Math.floor(houseCost / 2)}
+                            title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
+                            {ui.panel.sellBuilding} — ${formatNumber(Math.floor(houseCost / 2), language)}
                           </button>
                         )}
                       </>
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -1399,18 +1396,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -1425,16 +1422,16 @@ export default function GamePanel({
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
-                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
-                            Sell building — ${Math.floor(houseCost / 2)}
+                            title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
+                            {ui.panel.sellBuilding} — ${formatNumber(Math.floor(houseCost / 2), language)}
                           </button>
                         )}
                       </>
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -1454,18 +1451,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
@@ -1480,20 +1477,20 @@ export default function GamePanel({
                         </button>
                         <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
-                          Build hotel — ${houseCost}
+                          {ui.panel.buildHotel} — ${formatNumber(houseCost, language)}
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
-                            title={canSellBuilding ? undefined : 'This building cannot be sold in the current debt state'}>
-                            Sell building — ${Math.floor(houseCost / 2)}
+                            title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
+                            {ui.panel.sellBuilding} — ${formatNumber(Math.floor(houseCost / 2), language)}
                           </button>
                         )}
                       </>
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? 'Unmortgaging is not allowed in the current debt state' : 'Not enough cash to unmortgage'}>
-                        Unmortgage — ${releaseCost}
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        {ui.panel.unmortgage} — ${formatNumber(releaseCost, language)}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
@@ -1513,18 +1510,18 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
-                  {' '}🔒 In Jail ({jailAttemptsLeft(p)} attempts left)
+                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
+              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: formatNumber(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
               <div className="panel__owned">
                 {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
