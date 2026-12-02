@@ -89,9 +89,16 @@ describe('structured game event localization', () => {
     const polishEdition = createGame(['Ann', 'Bob'], { editionId: 'poland' })
     const europeEdition = createGame(['Ann', 'Bob'], { editionId: 'europe' })
 
-    expect(describeGameEvent(event, polishEdition, 'en')).toContain('Przejdź na START.')
-    expect(describeGameEvent(event, polishEdition, 'en')).not.toContain('Advance to GO')
-    expect(describeGameEvent(event, europeEdition, 'pl')).toContain(getUi('pl').cards.chance[0])
+    const polishCard = describeGameEvent(event, polishEdition, 'en')
+    const europeanCard = describeGameEvent(event, europeEdition, 'pl')
+
+    expect(polishCard).toContain('Przejdź na START.')
+    expect(polishCard).toContain('200 zł')
+    expect(polishCard).not.toContain('€')
+    expect(polishCard).not.toContain('Advance to GO')
+    expect(europeanCard).toContain('Przejdź na START.')
+    expect(europeanCard).toContain('200 €')
+    expect(europeanCard).not.toContain('$200')
   })
 
 })
