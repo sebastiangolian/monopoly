@@ -197,9 +197,9 @@ export default function GamePanel({
 
   return (
     <div className="panel" ref={panelRef} tabIndex={-1}>
-      <p className="panel__turn" aria-label={`Current turn: ${game.players[game.current].name}`}>
+      <p className="panel__turn" aria-label={interpolate(dictionary.accessibility.currentTurn, { player: game.players[game.current].name })}>
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
-        <strong>{game.players[game.current].name}</strong>'s turn
+        <strong>{game.players[game.current].name}</strong>{dictionary.common.turn}
         {game.dice && (
           <span className="panel__dice" role="img" aria-label={`Dice rolled: ${game.dice[0]} and ${game.dice[1]}, total ${game.dice[0] + game.dice[1]}${game.dice[0] === game.dice[1] ? ", doubles" : ""}`}>
             <span className="panel__die" aria-hidden="true">{game.dice[0]}</span>
@@ -316,11 +316,11 @@ export default function GamePanel({
               : 'No mortgage on this property.'}
           </p>
           <dl className="panel__auction-summary">
-            <div><dt>Current offer</dt><dd>${auction.currentBid.toLocaleString()}</dd></div>
-            <div><dt>Leading bidder</dt><dd>{auctionLeader ? auctionLeader.name : 'No bids yet'}</dd></div>
-            <div><dt>Current participant</dt><dd>{auctionBidder?.name ?? 'Auction complete'}</dd></div>
-            <div><dt>Next participant</dt><dd>{nextAuctionParticipant?.name ?? '—'}</dd></div>
-            <div><dt>Available cash</dt><dd>{auctionBidder ? '$' + auctionBidder.cash.toLocaleString() : '—'}</dd></div>
+            <div><dt>{ui.panel.currentOffer}</dt><dd>${auction.currentBid.toLocaleString()}</dd></div>
+            <div><dt>{ui.panel.leadingBidder}</dt><dd>{auctionLeader ? auctionLeader.name : 'No bids yet'}</dd></div>
+            <div><dt>{ui.panel.currentParticipant}</dt><dd>{auctionBidder?.name ?? 'Auction complete'}</dd></div>
+            <div><dt>{ui.panel.nextParticipant}</dt><dd>{nextAuctionParticipant?.name ?? '—'}</dd></div>
+            <div><dt>{ui.panel.availableCash}</dt><dd>{auctionBidder ? '$' + auctionBidder.cash.toLocaleString() : '—'}</dd></div>
           </dl>
           {auctionBidder ? (
             <>
@@ -366,17 +366,17 @@ export default function GamePanel({
         <section className="panel__debt" role="alert" aria-labelledby="debt-heading">
           <h2 id="debt-heading">{ui.panel.paymentRequired}</h2>
           <div className="panel__next-action">
-            <p><strong>Next player required to act:</strong></p>
+            <p><strong>{ui.panel.nextPlayerAction}</strong></p>
             <p>
               <span className="token" style={{ background: game.players.find((player) => player.id === game.debt?.debtorId)?.color }} aria-hidden="true" />{' '}
-              <strong>{playerName(game.debt.debtorId)}</strong> must resolve the outstanding payment now.
+              <strong>{playerName(game.debt.debtorId)}</strong> {ui.panel.resolvePayment}
             </p>
           </div>
-          <p><strong>Interrupted turn:</strong> {playerName(game.players[game.current].id)} — play resumes after the full queue is resolved.</p>
-          <p><strong>Debtor:</strong> {playerName(game.debt.debtorId)}</p>
-          <p><strong>Creditor:</strong> {playerName(game.debt.creditorId)}</p>
-          <p className="panel__debt-amount"><strong>Outstanding amount:</strong> ${game.debt.amount}</p>
-          <div className="panel__payment-queue" aria-label="Ordered remaining payment queue">
+          <p><strong>{ui.panel.interruptedTurn}</strong> {playerName(game.players[game.current].id)} — play resumes after the full queue is resolved.</p>
+          <p><strong>{ui.panel.debtor}</strong> {playerName(game.debt.debtorId)}</p>
+          <p><strong>{dictionary.dialogs.creditor}:</strong> {playerName(game.debt.creditorId)}</p>
+          <p className="panel__debt-amount"><strong>{ui.panel.outstandingAmount}</strong> ${game.debt.amount}</p>
+          <div className="panel__payment-queue" aria-label={ui.panel.paymentQueue}>
             <h3>Remaining payment queue ({paymentQueue.length})</h3>
             <ol>
               {paymentQueue.map((payment, index) => (
@@ -390,7 +390,7 @@ export default function GamePanel({
               ))}
             </ol>
           </div>
-          <div className="panel__debt-actions" aria-label="Debt resolution actions">
+          <div className="panel__debt-actions" aria-label={ui.panel.debtActions}>
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt} title={canPayDebt ? undefined : 'The debtor does not have enough cash to settle this debt'}>
               Settle debt — ${game.debt.amount}
             </button>
@@ -398,7 +398,7 @@ export default function GamePanel({
               <>
                 {confirmBankruptcy && (
                   <div ref={bankruptcyDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="bankruptcy-heading" tabIndex={-1}>
-                    <h3 id="bankruptcy-heading">Confirm bankruptcy</h3>
+                    <h3 id="bankruptcy-heading">{ui.panel.confirmBankruptcy}</h3>
                     <p>
                       {game.debt.creditorId === null
                         ? "Declare bankruptcy to the bank? Your properties will be released and you will leave the game."
@@ -668,7 +668,7 @@ export default function GamePanel({
           )}
         </section>
       )}
-      <ul className="panel__players" aria-label="Players, cash, status and owned properties">
+      <ul className="panel__players" aria-label={ui.panel.availableActions}>
         {game.players.map((p, playerIndex) => {
           const owned = ownedBy(game.owners, p.id)
           const owed = paymentQueue
@@ -684,12 +684,12 @@ export default function GamePanel({
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
-                <span title="Get Out of Jail Free"> 🎟️ ×{p.jailFreeCards.length}</span>
+                <span title={dictionary.cards.getOutOfJailFree}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
               {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
               {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
               <div className="panel__owned">
-                {owned.length === 0 ? 'No properties' : owned.map((i) => SPACES[i].name).join(', ')}
+                {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
             </li>
           )
