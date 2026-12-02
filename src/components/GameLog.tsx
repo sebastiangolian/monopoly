@@ -11,7 +11,7 @@ function money(amount: number, locale: string): string {
 }
 
 function interpolate(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\\{([a-zA-Z][a-zA-Z0-9_]*)\\}/g, (_, key: string) => String(values[key] ?? ''))
+  return template.replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g, (_, key: string) => String(values[key] ?? ''))
 }
 
 function describe(event: GameEvent, game: GameState, language: Language): string {
