@@ -101,6 +101,7 @@ export default function GamePanel({
   const latestEvent = game.events?.[game.events.length - 1]
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
+  const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
   const restartTriggerRef = useRef<HTMLButtonElement>(null)
   const restartOpenerRef = useRef<HTMLElement | null>(null)
@@ -110,6 +111,7 @@ export default function GamePanel({
   const bankruptcyDialogRef = useRef<HTMLDivElement>(null)
   const tradeDialogRef = useRef<HTMLElement>(null)
   const tradeCreateDialogRef = useRef<HTMLElement>(null)
+  const tradeCreateTriggerRef = useRef<HTMLButtonElement>(null)
   const auctionDialogRef = useRef<HTMLElement>(null)
   const debtDialogRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -153,22 +155,24 @@ export default function GamePanel({
         : game.phase === 'trade' && game.trade ? tradeDialogRef.current
           : game.phase === 'auction' ? auctionDialogRef.current
             : game.phase === 'debt' ? debtDialogRef.current
-              : ['jail', 'roll', 'decision', 'endTurn'].includes(game.phase) ? tradeCreateDialogRef.current : null
+              : tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) ? tradeCreateDialogRef.current : null
     if (!dialog) return
     const activeDialog = dialog
     const trigger = confirmRestart ? restartOpenerRef.current
-      : confirmBankruptcy ? bankruptcyOpenerRef.current : null
+      : confirmBankruptcy ? bankruptcyOpenerRef.current
+        : tradeSheetOpen ? tradeCreateTriggerRef.current : null
     const dismiss = () => {
       if (confirmRestart) setConfirmRestart(false)
       else if (confirmBankruptcy) setConfirmBankruptcy(false)
       else if (game.phase === 'trade' && game.trade) onRejectTrade?.()
+      else if (tradeSheetOpen) setTradeSheetOpen(false)
     }
     const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
     const focusable = () => Array.from(activeDialog.querySelectorAll<HTMLElement>(focusableSelector))
     ;(activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog).focus()
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        if (confirmRestart || confirmBankruptcy || (game.phase === 'trade' && game.trade && onRejectTrade)) {
+        if (confirmRestart || confirmBankruptcy || (game.phase === 'trade' && game.trade && onRejectTrade) || tradeSheetOpen) {
           event.preventDefault()
           dismiss()
         }
@@ -194,7 +198,7 @@ export default function GamePanel({
       if (trigger?.isConnected) trigger.focus()
       else if (panelRef.current?.isConnected) panelRef.current.focus()
     }
-  }, [confirmRestart, confirmBankruptcy, game.phase, game.trade, onRejectTrade])
+  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, onRejectTrade])
   useEffect(() => {
     setAuctionBid(String((auction?.currentBid ?? 0) + 1))
   }, [auction?.currentBid, auction?.currentBidderId])
@@ -490,6 +494,9 @@ export default function GamePanel({
         )
       })()}
       {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && (
+        <button ref={tradeCreateTriggerRef} type="button" className="panel__trade-launch" onClick={() => setTradeSheetOpen(true)}>{dictionary.dialogs.proposeTrade}</button>
+      )}
+      {tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && (
         <section ref={tradeCreateDialogRef} className="panel__trade mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-create-heading" tabIndex={-1} data-game-sheet="trade-create">
           <h2 id="trade-create-heading">{dictionary.dialogs.proposeTrade}</h2>
           <p>{ui.panel.tradeDescription}</p>
@@ -510,6 +517,7 @@ export default function GamePanel({
             setTradeOfferCash('0'); setTradeRequestCash('0')
             setTradeOfferProperties([]); setTradeRequestProperties([])
             setTradeOfferCards([]); setTradeRequestCards([])
+            setTradeSheetOpen(false)
           }}>
             <label htmlFor="trade-recipient">{ui.panel.tradeWith}</label>
             <select id="trade-recipient" required value={tradeRecipient} onChange={(event) => setTradeRecipient(event.target.value)}>
