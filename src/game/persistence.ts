@@ -1,4 +1,4 @@
-import { DEFAULT_EDITION_ID } from '../editions'
+import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import { SPACES } from '../board/spaces'
 import { CARDS } from './cards'
 import type { GameEvent, GameEventHistory } from './events'
@@ -263,7 +263,7 @@ function isGameEventHistory(value: unknown, players: readonly Player[]): value i
 }
 
 function isGameState(value: unknown): value is GameState {
-  if (!isRecord(value)) return false
+  if (!isRecord(value) || typeof value.editionId !== 'string' || !Object.hasOwn(EDITIONS, value.editionId)) return false
   const players = value.players
   if (
     !Array.isArray(players) ||
