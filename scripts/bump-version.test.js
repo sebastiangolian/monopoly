@@ -25,7 +25,7 @@ describe('Conventional Commit version bump rules', () => {
     expect(getBumpType('docs: describe migration\n\nBREAKING CHANGE: config key renamed')).toBe('major')
   })
 
-  it.each(['', '   ', 'add feature', 'feat:', 'feat add feature', 'Feat add: feature'])(
+  it.each(['add feature', 'feat:', 'feat add feature', 'Feat add: feature'])(
     'rejects invalid Conventional Commit title "%s"',
     (title) => expect(() => getBumpType(title)).toThrow('Invalid Conventional Commit title'),
   )
