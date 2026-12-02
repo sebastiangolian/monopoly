@@ -57,7 +57,7 @@ for (const language of ['pl', 'es'] as const) {
 
     await page.getByRole('button', { name: copy.roll }).click()
     await expect(page.getByText(copy.property, { exact: false })).toBeVisible()
-    await page.getByRole('button', { name: copy.buy }).click()
+    await page.getByRole('button', { name: new RegExp(copy.buy) }).click()
     await expect(page.locator('.panel__players')).toContainText(copy.player1)
     await expect(page.locator('.panel__properties')).toContainText(copy.property)
 
