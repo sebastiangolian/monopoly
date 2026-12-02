@@ -20,11 +20,10 @@ export function createEdition(
     const renamed = names[index] ? { ...source, name: names[index] } as BoardSpace : { ...source } as BoardSpace
     return { id: SPACE_IDS[index], space: renamed }
   })
-  const indexByOriginalName = new Map(SPACES.map((space, index) => [space.name, index]))
-  const cards = (deck: 'chance' | 'communityChest'): readonly EditionCard[] =>
+    const cards = (deck: 'chance' | 'communityChest'): readonly EditionCard[] =>
     CARDS[deck].map((card, index) => {
       const effect = card.effect.type === 'moveTo'
-        ? { type: 'moveTo' as const, spaceId: SPACE_IDS[indexByOriginalName.get(card.effect.space)!] }
+        ? { type: 'moveTo' as const, spaceId: SPACE_IDS[card.effect.spaceIndex] }
         : { ...card.effect }
       let text = card.text
       for (const [spaceIndex, replacement] of Object.entries(names)) {
@@ -45,7 +44,7 @@ export function createEdition(
   ) as Record<CornerKind, SpaceId>
   const propertyRents = Object.fromEntries(
     SPACES.flatMap((space, index) => space.type === 'property'
-      ? [[SPACE_IDS[index], PROPERTY_RENT[space.name]]]
+      ? [[SPACE_IDS[index], PROPERTY_RENT[index]]]
       : []),
   )
   const decks: EditionDecks = { chance: cards('chance'), communityChest: cards('communityChest') }
