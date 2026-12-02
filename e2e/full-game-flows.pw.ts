@@ -38,8 +38,8 @@ test.describe('Chance cards', () => {
   test('draws and executes a Chance cash card', async ({ game, page }) => {
     await game.startGame()
     await game.roll()
-    await expect(page.locator('.card-draw--chance .card-draw__text')).toHaveText('Bank pays you a dividend of $50.')
-    await expect(page.locator('.card-draw--chance .card-draw__outcome')).toContainText('$50')
+    await expect(selectors.card(page, 'chance').locator('.card-draw__text')).toHaveText('Bank pays you a dividend of $50.')
+    await expect(selectors.card(page, 'chance').locator('.card-draw__outcome')).toContainText('$50')
     await expect(selectors.players(page)).toContainText('Alice — $1550')
   })
 })
@@ -50,8 +50,8 @@ test.describe('Community Chest cards', () => {
   test('draws a Community Chest card and applies its cash effect', async ({ game, page }) => {
     await game.startGame()
     await game.roll()
-    await expect(page.locator('.card-draw--communityChest .card-draw__text')).toHaveText('Bank error in your favour. Collect $200.')
-    await expect(page.locator('.card-draw--communityChest .card-draw__outcome')).toContainText('$200')
+    await expect(selectors.card(page, 'communityChest').locator('.card-draw__text')).toHaveText('Bank error in your favour. Collect $200.')
+    await expect(selectors.card(page, 'communityChest').locator('.card-draw__outcome')).toContainText('$200')
     await expect(selectors.players(page)).toContainText('Alice — $1700')
   })
 })
@@ -63,7 +63,7 @@ test.describe('Jail card flow', () => {
     await game.startGame()
     await game.roll()
 
-    await expect(page.locator('.card-draw--chance .card-draw__text')).toHaveText(
+    await expect(selectors.card(page, 'chance').locator('.card-draw__text')).toHaveText(
       'Go to Jail. Do not pass GO, do not collect $200.',
     )
     await expect(page.getByText(/In Jail — bail \$50/)).toBeVisible()
