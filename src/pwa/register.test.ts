@@ -13,8 +13,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('workbox-window', () => ({
-  Workbox: class {
-    constructor(url: string, options: unknown) {
+  Workbox: vi.fn(function (url: string, options: unknown) {
       const instance = {
         url,
         options,
@@ -26,8 +25,7 @@ vi.mock('workbox-window', () => ({
       }
       mocks.instances.push(instance)
       return instance
-    }
-  },
+  }),
 }))
 
 describe('PWA update registration', () => {
