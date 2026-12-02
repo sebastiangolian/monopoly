@@ -99,12 +99,13 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header title="Monopoly" />
+      <Header title="Monopoly" language={language} />
       <PwaUpdatePrompt game={game} />
       <main className="app__main">
         <Board game={game} language={language}>
           <GamePanel
             game={game}
+            language={language}
             spaceName={space.name}
             isBankAuction={game.bankAuctionQueue !== null}
             onNewGame={() => {
