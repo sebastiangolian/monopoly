@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SPACES } from '../board/spaces'
 import { createGame } from '../game/rules'
+import { getEdition } from '../editions'
 import type { GameState, PropertyDevelopment } from '../game/state'
 import type { Language } from '../i18n/types'
 import Space, { handleDialogKeyDown, PropertyDialog, restoreDialogTriggerFocus } from './Space'
@@ -122,6 +123,17 @@ describe('Board property indicators and details', () => {
     expect(markup).toContain('$320')
     expect(markup).toContain('$450')
     expect(markup).toContain('aria-describedby="space-dialog-description-3"')
+  })
+
+  it('formats board prices using the selected edition currency', () => {
+    vi.mocked(useState).mockReturnValue([false, vi.fn()])
+    const edition = getEdition('poland')
+    const game = state({ editionId: 'poland' })
+    const markup = renderToStaticMarkup(
+      <Space space={edition.spaces[1].space} index={1} side="bottom" style={{}} game={game} language="en" />,
+    )
+    expect(markup).toContain('Gdańsk')
+    expect(markup).toContain('60 zł')
   })
 
   it('shows railroad rent tiers and mortgage value', () => {
