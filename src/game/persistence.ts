@@ -478,8 +478,10 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
       if (!isDeckName(deck)) return event
       const cardId = CARDS[deck].findIndex((card) => card.text === event.cardText)
       if (cardId < 0) return event
-      const { cardText: _cardText, outcome: _outcome, ...rest } = event
-      return { ...rest, cardId }
+      const migratedEvent = { ...event }
+      delete migratedEvent.cardText
+      delete migratedEvent.outcome
+      return { ...migratedEvent, cardId }
     })
     const migratedGame = { ...savedGame, events: migratedEvents }
     if (!validateGameState(migratedGame)) return { status: 'invalid' }
