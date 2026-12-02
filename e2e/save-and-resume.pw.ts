@@ -9,7 +9,7 @@ test.describe('save and resume', () => {
 
     await expect(selectors.turn(page)).toContainText("Alice's turn")
     await game.roll()
-    await expect(selectors.button(page, 'Buy Reading Railroad ($200)')).toBeVisible()
+    await expect(selectors.button(page, 'Buy property Reading Railroad ($200)')).toBeVisible()
     await game.buy()
 
     await expect(selectors.players(page)).toContainText('Alice — $1300')
