@@ -812,7 +812,8 @@ export default function GamePanel({
             </li>
           )
         })}
-      </ul>
+        </ul>
+      </div>
     </div>
   )
 }
