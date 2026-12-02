@@ -122,7 +122,7 @@ export default function Board({ children, game, language = 'en' }: BoardProps) {
   }
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
-    event.currentTarget.setPointerCapture(event.pointerId)
+    if (event.pointerType === 'touch') event.currentTarget.setPointerCapture(event.pointerId)
     const point = { x: event.clientX, y: event.clientY }
     pointers.current.set(event.pointerId, point)
     if (pointers.current.size === 1) {
