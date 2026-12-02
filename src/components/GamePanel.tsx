@@ -154,8 +154,8 @@ export default function GamePanel({
       : confirmBankruptcy ? bankruptcyDialogRef.current
         : game.phase === 'trade' && game.trade ? tradeDialogRef.current
           : game.phase === 'auction' ? auctionDialogRef.current
-            : game.phase === 'debt' ? debtDialogRef.current
-              : tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) ? tradeCreateDialogRef.current : null
+            : tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) ? tradeCreateDialogRef.current
+              : game.phase === 'debt' ? debtDialogRef.current : null
     if (!dialog) return
     const activeDialog = dialog
     const trigger = confirmRestart ? restartOpenerRef.current
@@ -499,6 +499,7 @@ export default function GamePanel({
       {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && (
         <section ref={tradeCreateDialogRef} className="panel__trade mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-create-heading" tabIndex={-1} data-game-sheet="trade-create" data-sheet-open={tradeSheetOpen}>
           <h2 id="trade-create-heading">{dictionary.dialogs.proposeTrade}</h2>
+          <button type="button" className="mobile-game-sheet__close" onClick={() => setTradeSheetOpen(false)}>{dictionary.common.close}</button>
           <p>{ui.panel.tradeDescription}</p>
           <form onSubmit={(event) => {
             event.preventDefault()
