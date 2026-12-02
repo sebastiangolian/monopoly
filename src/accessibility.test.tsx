@@ -7,7 +7,7 @@ import { createGame } from './game/rules'
 
 async function audit(markup: string) {
   // These audit-only dependencies are installed by the dedicated GitHub Actions workflow.
-  // @ts-expect-error jsdom is an optional CI-only dependency
+  // @ts-ignore jsdom is an optional CI-only dependency
   const { JSDOM } = await import('jsdom')
   const dom = new JSDOM(markup, { pretendToBeVisual: true })
   Object.assign(globalThis, {
@@ -19,7 +19,7 @@ async function audit(markup: string) {
     MutationObserver: dom.window.MutationObserver,
     getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
   })
-  // @ts-expect-error axe-core is an optional CI-only dependency
+  // @ts-ignore axe-core is an optional CI-only dependency
   const { default: axe } = await import('axe-core')
   const result = await axe.run(dom.window.document)
   dom.window.close()
