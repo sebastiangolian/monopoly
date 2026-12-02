@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -32,7 +33,14 @@ export const pwaOptions = {
   },
 }
 
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+const commitSha = process.env.GITHUB_SHA?.slice(0, 7) || 'local'
+
 export default defineConfig({
   base: appBase,
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    __APP_COMMIT_SHA__: JSON.stringify(commitSha),
+  },
   plugins: [react(), VitePWA(pwaOptions)],
 })
