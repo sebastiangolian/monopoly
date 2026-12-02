@@ -8,7 +8,7 @@ describe('Setup board edition selection', () => {
       <Setup initialNames={['Alice', 'Bob', 'Cara', 'Dan']} initialCount={2} onStart={vi.fn()} />,
     )
     expect(markup).toContain('name="board-edition"')
-    expect(markup).toContain('value="usa" checked=""')
+    expect(markup.match(/<input[^>]*name="board-edition"[^>]*>/)?.[0]).toContain('checked=""')
     expect(markup).toContain('value="europe"')
     expect(markup).toContain('value="poland"')
     expect(markup).toContain('The original classic Monopoly board.')
@@ -28,7 +28,8 @@ describe('Setup board edition selection', () => {
     const markup = renderToStaticMarkup(
       <Setup initialEditionId={editionId} onStart={vi.fn()} />,
     )
-    expect(markup).toContain(`value="${editionId}" checked=""`)
+    const selectedInput = markup.match(/<input[^>]*name="board-edition"[^>]*>/g)?.find((input) => input.includes(`value="${editionId}"`))
+    expect(selectedInput).toContain('checked=""')
     expect(markup).toContain(`<strong>${editionName}</strong>`)
   })
 
