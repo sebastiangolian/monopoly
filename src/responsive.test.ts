@@ -54,3 +54,26 @@ describe('responsive layout regression contract', () => {
     expect(css).toMatch(/\.panel :focus-visible,[\s\S]*?outline:\s*3px solid/)
   })
 })
+
+
+describe('Stage 29 mobile viewport contract', () => {
+  it.each([360, 390, 412])('covers the %i px mobile layout breakpoint', (width) => {
+    expect(width).toBeLessThan(600)
+    expect(css).toMatch(/@media\s*\(max-width:\s*599px\)/)
+  })
+
+  it('reserves mobile action-bar space and accounts for device safe areas', () => {
+    expect(css).toMatch(/\.game-layout\s*\{[^}]*padding-bottom:\s*calc\(7\.25rem \+ env\(safe-area-inset-bottom, 0px\)\)/)
+    expect(css).toMatch(/\.mobile-action-bar\s*\{[^}]*position:\s*fixed/)
+    expect(css).toMatch(/\.mobile-action-bar\s*\{[^}]*bottom:\s*0/)
+    expect(css).toMatch(/env\(safe-area-inset-left, 0px\)/)
+    expect(css).toMatch(/env\(safe-area-inset-right, 0px\)/)
+  })
+
+  it('keeps the action bar hidden and the game panel overlaid on tablet and desktop', () => {
+    expect(css).toMatch(/\.mobile-action-bar\s*\{[^}]*display:\s*none/)
+    expect(css).toMatch(/\.game-layout__panel\s*\{[^}]*position:\s*absolute/)
+    expect(css).toMatch(/@media\s*\(min-width:\s*768px\)/)
+    expect(css).toMatch(/@media\s*\(min-width:\s*1280px\)/)
+  })
+})

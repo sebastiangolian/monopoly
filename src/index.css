@@ -39,6 +39,35 @@ body {
   margin: 0 auto;
 }
 
+/* Keep the board and its single game panel as siblings so CSS can move the panel
+   below the board on phones without mounting a second copy of game state. */
+.game-layout {
+  position: relative;
+  width: min(100%, calc(100dvh - 6rem), 900px);
+  margin: 0 auto;
+}
+
+.game-layout .board {
+  width: 100%;
+  margin: 0;
+}
+
+.game-layout__panel {
+  position: absolute;
+  inset: 14.3%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.game-layout__panel > .panel {
+  width: 100%;
+  max-height: 100%;
+}
+
 /* ---- Board ---- */
 
 .board {
@@ -1032,6 +1061,30 @@ body {
   min-height: 2.75rem;
 }
 
+@media (max-width: 599px) {
+  .game-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .game-layout .board {
+    width: min(100%, calc(100dvh - 5.5rem));
+    margin: 0 auto;
+  }
+
+  .game-layout__panel {
+    position: static;
+    inset: auto;
+    overflow: visible;
+  }
+
+  .game-layout__panel > .panel {
+    max-height: none;
+  }
+}
+
 @media (max-width: 520px) {
   .app__main {
     padding: 0.25rem;
@@ -1524,4 +1577,328 @@ label:has(> input[type='radio']),
   vertical-align: middle;
   opacity: 0.85;
   cursor: help;
+}
+
+
+/* The panel overlays the light board centre on wider screens, so use the
+   board's dark text colour rather than inheriting the app's white text. */
+.game-layout__panel {
+  color: #111;
+}
+
+/* Stage 29: mobile actions stay reachable while the board and panel scroll. */
+.mobile-action-bar {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .mobile-action-bar {
+    position: fixed;
+    z-index: 1000;
+    inset-inline: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.65rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
+    background: var(--surface, #fff);
+    border-top: 1px solid var(--border, #c8c8c8);
+    box-shadow: 0 -4px 16px rgb(0 0 0 / 14%);
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .mobile-action-bar__status {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    font-size: 0.78rem;
+    overflow: hidden;
+  }
+
+  .mobile-action-bar__status strong {
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-action-bar__status .panel__dice {
+    display: flex;
+    gap: 0.15rem;
+  }
+
+  .mobile-action-bar__status .panel__die {
+    min-width: 1.35rem;
+    padding: 0.15rem;
+    font-size: 0.75rem;
+  }
+
+  .mobile-action-bar__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .mobile-action-bar__actions button {
+    min-width: 0;
+    min-height: 2.65rem;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.78rem;
+    white-space: normal;
+  }
+
+  .mobile-action-bar__actions input {
+    width: 4.5rem;
+    min-width: 0;
+    min-height: 2.65rem;
+    box-sizing: border-box;
+  }
+
+  .panel > .panel__actions {
+    display: none;
+  }
+
+  .game-layout {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 380px) {
+  .mobile-action-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
+  .mobile-action-bar__status {
+    justify-content: center;
+  }
+
+  .mobile-action-bar__actions {
+    justify-content: stretch;
+  }
+
+  .mobile-action-bar__actions > button {
+    flex: 1 1 0;
+  }
+}
+
+
+/* Stage 29: the board center becomes a concise status surface on phones. */
+.board__mobile-status {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .board__center {
+    padding: 1.5cqw;
+    overflow: hidden;
+  }
+
+  .board__mobile-status {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.45rem;
+    width: 100%;
+    max-height: 100%;
+    min-width: 0;
+    color: #17251d;
+    line-height: 1.2;
+  }
+
+  .board__mobile-player {
+    max-width: 100%;
+    font-size: clamp(0.7rem, 3cqw, 1rem);
+    overflow-wrap: anywhere;
+  }
+
+  .board__mobile-dice {
+    display: flex;
+    gap: 0.35rem;
+    font-weight: 800;
+  }
+
+  .board__mobile-dice span {
+    display: grid;
+    place-items: center;
+    width: clamp(1.35rem, 6cqw, 2rem);
+    aspect-ratio: 1;
+    border: 1px solid #26382c;
+    border-radius: 0.3rem;
+    background: #fff;
+    font-size: clamp(0.8rem, 3.5cqw, 1.1rem);
+  }
+
+  .board__mobile-message {
+    display: -webkit-box;
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-size: clamp(0.55rem, 2cqw, 0.75rem);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .header {
+    padding: 0.4rem 0.6rem;
+    gap: 0.35rem;
+  }
+
+  .header__title {
+    gap: 0.3rem;
+    font-size: clamp(1.15rem, 5vw, 1.55rem);
+    line-height: 1.1;
+  }
+
+  .header__version {
+    padding: 0.08rem 0.3rem;
+    font-size: 0.34em;
+    line-height: 1.25;
+  }
+
+  .header__language {
+    gap: 0;
+    font-size: 0.75rem;
+  }
+
+  .header__language > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .header__language select {
+    min-width: 0;
+    min-height: 2rem;
+    padding: 0.2rem 1.5rem 0.2rem 0.4rem;
+    font-size: 0.78rem;
+  }
+}
+
+
+/* Stage 29: reserve real space for the mobile action bar and contain every
+   control within the visual viewport, including devices with a bottom inset. */
+@media (max-width: 599px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+
+  .app {
+    min-height: 100svh;
+    min-height: 100dvh;
+    padding-bottom: 0;
+  }
+
+  .app__main {
+    width: 100%;
+    min-width: 0;
+    padding-inline: max(0.25rem, env(safe-area-inset-left, 0px))
+      max(0.25rem, env(safe-area-inset-right, 0px));
+    overflow-x: clip;
+  }
+
+  .game-layout {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 0.5rem;
+    padding-bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .game-layout .board {
+    width: min(100%, calc(100dvh - 5.5rem));
+    max-width: 100%;
+  }
+
+  .game-layout__panel,
+  .game-layout__panel > .panel {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .mobile-action-bar {
+    inset-inline: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100vw;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+    padding: 0.45rem max(0.5rem, env(safe-area-inset-left, 0px))
+      calc(0.45rem + env(safe-area-inset-bottom, 0px))
+      max(0.5rem, env(safe-area-inset-right, 0px));
+  }
+
+  .mobile-action-bar__status {
+    justify-content: center;
+    max-width: 100%;
+    min-height: 1.25rem;
+  }
+
+  .mobile-action-bar__status strong {
+    min-width: 0;
+    max-width: 55%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-action-bar__actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    justify-content: stretch;
+    width: 100%;
+    max-width: 100%;
+    gap: 0.35rem;
+  }
+
+  .mobile-action-bar__actions > button,
+  .mobile-action-bar__actions > input {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 2.65rem;
+    padding-inline: 0.35rem;
+    overflow-wrap: anywhere;
+    font-size: clamp(0.68rem, 2.8vw, 0.8rem);
+  }
+
+  .mobile-action-bar__actions > input {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 380px) {
+  .game-layout {
+    padding-bottom: calc(7.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-action-bar {
+    gap: 0.3rem;
+    padding-top: 0.35rem;
+  }
+
+  .mobile-action-bar__actions {
+    gap: 0.25rem;
+  }
+
+  .mobile-action-bar__actions > button,
+  .mobile-action-bar__actions > input {
+    min-height: 2.5rem;
+    font-size: 0.68rem;
+  }
 }

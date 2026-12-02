@@ -529,6 +529,42 @@ export default function GamePanel({
           </form>
         </section>
       )}
+      <div className="mobile-action-bar" role="region" aria-label={ui.panel.availableActions}>
+        <div className="mobile-action-bar__status">
+          <span className="token" style={{ background: game.players.find((player) => player.id === (game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id))?.color }} aria-hidden="true" />
+          <strong>{playerName(game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id)}</strong>
+          {game.dice && <span className="panel__dice" aria-label={interpolate(dictionary.accessibility.dice, { first: game.dice[0], second: game.dice[1], total: game.dice[0] + game.dice[1], suffix: game.dice[0] === game.dice[1] ? ui.panel.doublesSuffix : '' })}>
+            <span className="panel__die">{game.dice[0]}</span><span className="panel__die">{game.dice[1]}</span>
+          </span>}
+        </div>
+        <div className="mobile-action-bar__actions" role="group">
+          {game.phase === 'roll' && <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>}
+          {game.phase === 'jail' && <>
+            <button type="button" onClick={onPayBail} disabled={!canPayBail}>{ui.panel.payBail}</button>
+            {canUseJailCard && <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>}
+            <button type="button" onClick={onRollForDoubles}>{ui.panel.rollDoubles}</button>
+          </>}
+          {game.phase === 'decision' && <>
+            <button type="button" onClick={onBuy} disabled={!canBuy}>{ui.panel.buyProperty}</button>
+            <button type="button" onClick={onPass}>{ui.panel.pass}</button>
+          </>}
+          {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
+          {game.phase === 'auction' && auction && auctionBidder && <>
+            <input aria-label={ui.panel.raiseOffer} type="number" inputMode="numeric" min={auction.currentBid + 1} max={auctionBidder.cash} step="1" value={auctionBid} onChange={(event) => setAuctionBid(event.target.value)} />
+            <button type="button" disabled={!Number.isSafeInteger(Number(auctionBid)) || Number(auctionBid) <= auction.currentBid || Number(auctionBid) > auctionBidder.cash} onClick={() => onAuctionBid(auctionBidder.id, Number(auctionBid))}>{ui.panel.raiseOffer}</button>
+            <button type="button" className="panel__auction-drop" onClick={() => onAuctionDropOut(auctionBidder.id)}>{ui.panel.dropOut}</button>
+          </>}
+          {game.phase === 'debt' && game.debt && <>
+            <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
+            {!canPayDebt && <button type="button" onClick={() => setConfirmBankruptcy(true)}>{ui.panel.declareBankruptcy}</button>}
+          </>}
+          {game.phase === 'trade' && <>
+            <button type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
+            <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()}>{dictionary.dialogs.rejectTrade}</button>
+          </>}
+          {game.phase === 'gameOver' && <button type="button" onClick={onNewGame}>{dictionary.game.newGame}</button>}
+        </div>
+      </div>
       <div className="panel__actions" role="group" aria-label={ui.panel.availableActions}>        {game.phase === 'jail' && (
           <>
             <button type="button" onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : ui.panel.notEnoughCash}>
