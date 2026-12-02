@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { SPACES } from './board/spaces'
+import { getEdition } from './editions'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Header from './components/Header'
@@ -102,7 +102,8 @@ export default function App() {
   }
 
   const player = game.players[game.current]
-  const space = SPACES[player.position] ?? SPACES[0]
+  const edition = getEdition(game.editionId)
+  const space = edition.spaces[player.position]?.space ?? edition.spaces[0].space
   const update = (fn: (g: GameState) => GameState) => setGame((g) => (g ? fn(g) : g))
 
   return (
