@@ -23,6 +23,7 @@ describe('Conventional Commit version bump rules', () => {
   it('treats a BREAKING CHANGE footer as major for any commit type', () => {
     expect(getBumpType('fix: change persisted format\n\nBREAKING CHANGE: old saves are incompatible')).toBe('major')
     expect(getBumpType('docs: describe migration\n\nBREAKING CHANGE: config key renamed')).toBe('major')
+    expect(getBumpType('fix: change persisted format\r\n\r\nBREAKING CHANGE: old saves are incompatible')).toBe('major')
   })
 
   it.each(['add feature', 'feat:', 'feat add feature', 'Feat add: feature'])(
