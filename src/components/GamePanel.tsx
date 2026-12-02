@@ -169,8 +169,8 @@ export default function GamePanel({
   }, [auction?.currentBid, auction?.currentBidderId])
   const price = 'price' in space ? space.price : 0
   const playerName = (id: number | null) => id === null
-    ? 'Bank'
-    : game.players.find((player) => player.id === id)?.name ?? 'Unknown player'
+    ? dictionary.common.bank
+    : game.players.find((player) => player.id === id)?.name ?? dictionary.common.player
   const paymentQueue: Debt[] = game.debt
     ? [game.debt, ...game.pendingPayments]
     : []
@@ -197,7 +197,7 @@ export default function GamePanel({
 
   return (
     <div className="panel" ref={panelRef} tabIndex={-1}>
-      <p className="panel__turn" aria-label={`Current turn: ${game.players[game.current].name}`}>
+      <p className="panel__turn" aria-label={interpolate(dictionary.accessibility.currentTurn, { player: game.players[game.current].name })}>
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
         <strong>{game.players[game.current].name}</strong>'s turn
         {game.dice && (
@@ -261,7 +261,7 @@ export default function GamePanel({
       {game.bankruptcySummary && (
         <section className="panel__debt panel__bankruptcy" aria-labelledby="bankruptcy-summary-heading">
           <h2 id="bankruptcy-summary-heading">{interpolate(dictionary.dialogs.bankruptcyTitle, { player: game.bankruptcySummary.debtorName })}</h2>
-          <p><strong>{dictionary.dialogs.creditor}:</strong> {game.bankruptcySummary.creditorName ?? 'Bank'}</p>
+          <p><strong>{dictionary.dialogs.creditor}:</strong> {game.bankruptcySummary.creditorName ?? dictionary.common.bank}</p>
           {game.bankruptcySummary.creditorName ? (
             <>
               <p><strong>{dictionary.dialogs.cashTransferred}:</strong> ${game.bankruptcySummary.cash}</p>
@@ -316,11 +316,11 @@ export default function GamePanel({
               : 'No mortgage on this property.'}
           </p>
           <dl className="panel__auction-summary">
-            <div><dt>Current offer</dt><dd>${auction.currentBid.toLocaleString()}</dd></div>
-            <div><dt>Leading bidder</dt><dd>{auctionLeader ? auctionLeader.name : 'No bids yet'}</dd></div>
-            <div><dt>Current participant</dt><dd>{auctionBidder?.name ?? 'Auction complete'}</dd></div>
-            <div><dt>Next participant</dt><dd>{nextAuctionParticipant?.name ?? '—'}</dd></div>
-            <div><dt>Available cash</dt><dd>{auctionBidder ? '$' + auctionBidder.cash.toLocaleString() : '—'}</dd></div>
+            <div><dt>{ui.panel.currentOffer}</dt><dd>${auction.currentBid.toLocaleString()}</dd></div>
+            <div><dt>{ui.panel.leadingBidder}</dt><dd>{auctionLeader ? auctionLeader.name : ui.panel.noBids}</dd></div>
+            <div><dt>{ui.panel.currentParticipant}</dt><dd>{auctionBidder?.name ?? ui.panel.auctionComplete}</dd></div>
+            <div><dt>{ui.panel.nextParticipant}</dt><dd>{nextAuctionParticipant?.name ?? '—'}</dd></div>
+            <div><dt>{ui.panel.availableCash}</dt><dd>{auctionBidder ? '$' + auctionBidder.cash.toLocaleString() : '—'}</dd></div>
           </dl>
           {auctionBidder ? (
             <>
@@ -345,17 +345,17 @@ export default function GamePanel({
               <p className="panel__auction-hint">Pass the device to {auctionBidder.name} before choosing an action.</p>
             </>
           ) : (
-            <p>The auction has no remaining bidder actions.</p>
+            <p>{ui.panel.auctionNoActions}</p>
           )}
           <details className="panel__auction-participants">
-            <summary>Participants and status</summary>
+            <summary>{ui.panel.participantsStatus}</summary>
             <ol>
               {auction.participants.map((participant) => {
                 const participantPlayer = game.players.find((player) => player.id === participant.playerId)
                 if (!participantPlayer) return null
                 return <li key={participant.playerId}>
                   <span>{participantPlayer.name} — ${participantPlayer.cash.toLocaleString()}</span>
-                  <strong>{participant.status === 'dropped' ? 'Withdrawn' : participant.playerId === auction.highestBidderId ? 'Leading' : 'In auction'}</strong>
+                  <strong>{participant.status === 'dropped' ? ui.panel.withdrawn : participant.playerId === auction.highestBidderId ? ui.panel.leading : ui.panel.inAuction}</strong>
                 </li>
               })}
             </ol>
@@ -366,17 +366,17 @@ export default function GamePanel({
         <section className="panel__debt" role="alert" aria-labelledby="debt-heading">
           <h2 id="debt-heading">{ui.panel.paymentRequired}</h2>
           <div className="panel__next-action">
-            <p><strong>Next player required to act:</strong></p>
+            <p><strong>{ui.panel.nextPlayerAction}</strong></p>
             <p>
               <span className="token" style={{ background: game.players.find((player) => player.id === game.debt?.debtorId)?.color }} aria-hidden="true" />{' '}
-              <strong>{playerName(game.debt.debtorId)}</strong> must resolve the outstanding payment now.
+              <strong>{playerName(game.debt.debtorId)}</strong> {ui.panel.resolvePayment}
             </p>
           </div>
-          <p><strong>Interrupted turn:</strong> {playerName(game.players[game.current].id)} — play resumes after the full queue is resolved.</p>
-          <p><strong>Debtor:</strong> {playerName(game.debt.debtorId)}</p>
+          <p><strong>{ui.panel.interruptedTurn}</strong> {playerName(game.players[game.current].id)} — play resumes after the full queue is resolved.</p>
+          <p><strong>{ui.panel.debtor}</strong> {playerName(game.debt.debtorId)}</p>
           <p><strong>Creditor:</strong> {playerName(game.debt.creditorId)}</p>
-          <p className="panel__debt-amount"><strong>Outstanding amount:</strong> ${game.debt.amount}</p>
-          <div className="panel__payment-queue" aria-label="Ordered remaining payment queue">
+          <p className="panel__debt-amount"><strong>{ui.panel.outstandingAmount}</strong> ${game.debt.amount}</p>
+          <div className="panel__payment-queue" aria-label={ui.panel.paymentQueue}>
             <h3>Remaining payment queue ({paymentQueue.length})</h3>
             <ol>
               {paymentQueue.map((payment, index) => (
@@ -390,7 +390,7 @@ export default function GamePanel({
               ))}
             </ol>
           </div>
-          <div className="panel__debt-actions" aria-label="Debt resolution actions">
+          <div className="panel__debt-actions" aria-label={ui.panel.debtActions}>
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt} title={canPayDebt ? undefined : 'The debtor does not have enough cash to settle this debt'}>
               Settle debt — ${game.debt.amount}
             </button>
@@ -398,18 +398,18 @@ export default function GamePanel({
               <>
                 {confirmBankruptcy && (
                   <div ref={bankruptcyDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="bankruptcy-heading" tabIndex={-1}>
-                    <h3 id="bankruptcy-heading">Confirm bankruptcy</h3>
+                    <h3 id="bankruptcy-heading">{ui.panel.confirmBankruptcy}</h3>
                     <p>
                       {game.debt.creditorId === null
                         ? "Declare bankruptcy to the bank? Your properties will be released and you will leave the game."
                         : `Declare bankruptcy to ${playerName(game.debt.creditorId)}? Your remaining cash, properties and Get Out of Jail Free cards will be transferred to them, and you will leave the game.`}
                       {' '}This cannot be undone.
                     </p>
-                    <button type="button" onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>Confirm bankruptcy</button>
+                    <button type="button" onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>{ui.panel.confirmBankruptcy}</button>
                     <button type="button" onClick={() => setConfirmBankruptcy(false)} data-dialog-initial-focus>Cancel</button>
                   </div>
                 )}
-                <button ref={bankruptcyTriggerRef} type="button" hidden={confirmBankruptcy} onClick={() => { bankruptcyOpenerRef.current = bankruptcyTriggerRef.current; setConfirmBankruptcy(true) }}>Declare bankruptcy…</button>
+                <button ref={bankruptcyTriggerRef} type="button" hidden={confirmBankruptcy} onClick={() => { bankruptcyOpenerRef.current = bankruptcyTriggerRef.current; setConfirmBankruptcy(true) }}>{ui.panel.declareBankruptcy}</button>
               </>
             )}
           </div>
@@ -429,8 +429,8 @@ export default function GamePanel({
         )
         return (
           <section ref={tradeDialogRef} className="panel__trade panel__trade-handover" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" tabIndex={-1}>
-            <h2 id="trade-handover-heading">Trade offer — pass the device</h2>
-            <p className="panel__trade-hint">Give the device to <strong>{recipient?.name ?? 'the recipient'}</strong>. Review both sides before responding.</p>
+            <h2 id="trade-handover-heading">{ui.panel.tradePassDevice}</h2>
+            <p className="panel__trade-hint">{ui.panel.giveDeviceTo} <strong>{recipient?.name ?? ui.panel.recipientFallback}</strong>. {ui.panel.reviewBothSides}</p>
             <div className="panel__trade-sides">
               <section><h3>{proposer?.name ?? 'Proposer'} gives</h3>{describeAssets(trade.offer)}</section>
               <section><h3>{recipient?.name ?? 'Recipient'} gives</h3>{describeAssets(trade.request)}</section>
@@ -445,7 +445,7 @@ export default function GamePanel({
       {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && (
         <section className="panel__trade" aria-labelledby="trade-create-heading">
           <h2 id="trade-create-heading">{dictionary.dialogs.proposeTrade}</h2>
-          <p>Trade properties, cash and Get Out of Jail Free cards with another player.</p>
+          <p>{ui.panel.tradeDescription}</p>
           <form onSubmit={(event) => {
             event.preventDefault()
             const proposer = game.phase === 'debt'
@@ -464,44 +464,44 @@ export default function GamePanel({
             setTradeOfferProperties([]); setTradeRequestProperties([])
             setTradeOfferCards([]); setTradeRequestCards([])
           }}>
-            <label htmlFor="trade-recipient">Trade with</label>
+            <label htmlFor="trade-recipient">{ui.panel.tradeWith}</label>
             <select id="trade-recipient" required value={tradeRecipient} onChange={(event) => setTradeRecipient(event.target.value)}>
-              <option value="">Choose a player</option>
+              <option value="">{ui.panel.choosePlayer}</option>
               {game.players.filter((candidate) => !candidate.bankrupt &&
                 candidate.id !== (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))
                 .map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
             </select>
             <div className="panel__trade-sides">
-              <fieldset><legend>You give</legend>
+              <fieldset><legend>{ui.panel.youGive}</legend>
                 <label htmlFor="trade-offer-cash">Cash (available: ${(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.cash ?? 0).toLocaleString()})</label>
                 <input id="trade-offer-cash" type="number" min="0" step="1" inputMode="numeric" required value={tradeOfferCash} onChange={(event) => setTradeOfferCash(event.target.value)} />
-                <span>Properties</span>
+                <span>{ui.panel.properties}</span>
                 {ownedBy(game.owners, game.phase === 'debt' ? game.debt?.debtorId ?? -1 : game.players[game.current].id).map((index) => (
                   <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeOfferProperties.includes(index)}
                     onChange={(event) => setTradeOfferProperties((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />{SPACES[index].name}{game.mortgaged.includes(index) ? ' (mortgaged)' : ''}</label>
                 ))}
-                <span>Jail Free cards</span>
+                <span>{ui.panel.jailFreeCards}</span>
                 {(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.jailFreeCards ?? []).map((deck, index) => (
                   <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeOfferCards.filter((card) => card === deck).length > (game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.jailFreeCards.slice(0, index + 1).filter((card) => card === deck).length ?? 0) - 1}
                     onChange={(event) => setTradeOfferCards((current) => event.target.checked ? [...current, deck] : current.filter((_, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck)))} />{deck === 'chance' ? 'Chance' : 'Community Chest'}</label>
                 ))}
               </fieldset>
-              <fieldset><legend>You receive</legend>
+              <fieldset><legend>{ui.panel.youReceive}</legend>
                 <label htmlFor="trade-request-cash">Cash requested</label>
                 <input id="trade-request-cash" type="number" min="0" step="1" inputMode="numeric" required value={tradeRequestCash} onChange={(event) => setTradeRequestCash(event.target.value)} />
-                <span>Properties requested</span>
+                <span>{ui.panel.propertiesRequested}</span>
                 {tradeRecipient !== '' && ownedBy(game.owners, Number(tradeRecipient)).map((index) => (
                   <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeRequestProperties.includes(index)}
                     onChange={(event) => setTradeRequestProperties((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />{SPACES[index].name}{game.mortgaged.includes(index) ? ' (mortgaged)' : ''}</label>
                 ))}
-                <span>Jail Free cards requested</span>
+                <span>{ui.panel.jailFreeRequested}</span>
                 {(game.players.find((candidate) => candidate.id === Number(tradeRecipient))?.jailFreeCards ?? []).map((deck, index) => (
                   <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeRequestCards.filter((card) => card === deck).length > (game.players.find((candidate) => candidate.id === Number(tradeRecipient))?.jailFreeCards.slice(0, index + 1).filter((card) => card === deck).length ?? 0) - 1}
                     onChange={(event) => setTradeRequestCards((current) => event.target.checked ? [...current, deck] : current.filter((_, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck)))} />{deck === 'chance' ? 'Chance' : 'Community Chest'}</label>
                 ))}
               </fieldset>
             </div>
-            <p className="panel__trade-hint">A colour group containing buildings cannot be traded. Mortgaged properties remain mortgaged and trigger 10% interest for the new owner.</p>
+            <p className="panel__trade-hint">{ui.panel.tradeRestriction}</p>
             <button type="submit" disabled={!tradeRecipient || (!Number(tradeOfferCash) && !Number(tradeRequestCash) &&
               !tradeOfferProperties.length && !tradeRequestProperties.length && !tradeOfferCards.length && !tradeRequestCards.length)}>
               Review and send offer
@@ -509,24 +509,24 @@ export default function GamePanel({
           </form>
         </section>
       )}
-      <div className="panel__actions" role="group" aria-label="Available actions">        {game.phase === 'jail' && (
+      <div className="panel__actions" role="group" aria-label={ui.panel.availableActions}>        {game.phase === 'jail' && (
           <>
             <button type="button" onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : 'Not enough cash'}>
               Pay ${JAIL_BAIL} bail
             </button>
-            {canUseJailCard && <button type="button" onClick={onUseJailCard}>Use Get Out of Jail Free card</button>}
-            <button type="button" onClick={onRollForDoubles}>Roll for doubles</button>
+            {canUseJailCard && <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>}
+            <button type="button" onClick={onRollForDoubles}>{ui.panel.rollDoubles}</button>
           </>
         )}
         {game.phase === 'roll' && (
-          <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? 'Roll again' : 'Roll dice'}</button>
+          <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>
         )}
         {game.phase === 'decision' && (
           <>
             <button type="button" onClick={onBuy} disabled={!canBuy} title={canBuy ? undefined : 'Not enough cash'}>
               Buy {spaceName} (${price})
             </button>
-            <button type="button" onClick={onPass}>Pass</button>
+            <button type="button" onClick={onPass}>{ui.panel.pass}</button>
           </>
         )}
         {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{ui.panel.endTurn}</button>}
@@ -659,7 +659,7 @@ export default function GamePanel({
                         Unmortgage — ${releaseCost}
                       </button>
                     ) : (
-                      <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>Mortgage</button>
+                      <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
                     )}
                   </li>
                 )
@@ -689,7 +689,7 @@ export default function GamePanel({
               {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
               {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
               <div className="panel__owned">
-                {owned.length === 0 ? 'No properties' : owned.map((i) => SPACES[i].name).join(', ')}
+                {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => SPACES[i].name).join(', ')}
               </div>
             </li>
           )
