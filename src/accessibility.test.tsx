@@ -1,12 +1,14 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { JSDOM } from 'jsdom'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Setup from './components/Setup'
 import { createGame } from './game/rules'
 
 async function audit(markup: string) {
+  // These audit-only dependencies are installed by the dedicated GitHub Actions workflow.
+  // @ts-expect-error jsdom is an optional CI-only dependency
+  const { JSDOM } = await import('jsdom')
   const dom = new JSDOM(markup, { pretendToBeVisual: true })
   Object.assign(globalThis, {
     window: dom.window,
@@ -17,6 +19,7 @@ async function audit(markup: string) {
     MutationObserver: dom.window.MutationObserver,
     getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
   })
+  // @ts-expect-error axe-core is an optional CI-only dependency
   const { default: axe } = await import('axe-core')
   const result = await axe.run(dom.window.document)
   dom.window.close()
@@ -62,18 +65,19 @@ function renderGameScreen(game = createGame(['Ann', 'Bob'])) {
 }
 
 describe('accessibility audit', () => {
-  it('has no serious or critical axe violations on the new-game screen', async () => {
+  const axeAudit = it.skipIf(!import.meta.env.VITE_AXE_AUDIT)
+  axeAudit('has no serious or critical axe violations on the new-game screen', async () => {
     const markup = renderToStaticMarkup(
       <main><Setup onStart={() => {}} /></main>,
     )
     expect(await audit(markup)).toEqual([])
   })
 
-  it('has no serious or critical axe violations on the main game screen', async () => {
+  axeAudit('has no serious or critical axe violations on the main game screen', async () => {
     expect(await audit(renderGameScreen())).toEqual([])
   })
 
-  it('has no serious or critical axe violations in the trade handover dialog', async () => {
+  axeAudit('has no serious or critical axe violations in the trade handover dialog', async () => {
     const base = createGame(['Ann', 'Bob'])
     const game = {
       ...base,
