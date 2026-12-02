@@ -3,6 +3,7 @@ import GameLog, { describeGameEvent } from './GameLog'
 import { getEdition } from '../editions'
 import { formatCurrency, formatCardCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
+import { CARDS } from '../game/cards'
 import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
 import type { Debt, GameState, TradeAssets, DeckName } from '../game/state'
 import type { Language } from '../i18n/types'
@@ -308,7 +309,7 @@ export default function GamePanel({
           <strong className="card-draw__deck">
             {game.lastCard.deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}
           </strong>
-          <p className="card-draw__text">{formatCardCurrency(game.lastCard.text, edition, language)}</p>
+          <p className="card-draw__text">{formatCardCurrency(ui.cards[game.lastCard.deck][CARDS[game.lastCard.deck].findIndex((card) => card.text === game.lastCard?.text)] ?? game.lastCard.text, edition, language)}</p>
         </div>
       )}
       {game.phase === 'jail' && (
