@@ -197,7 +197,7 @@ export default function GamePanel({
           </span>
         )}
       </p>
-      <p className="panel__message" aria-live="off">{game.message}</p>
+      <p className="panel__message">{game.message}</p>
       <GameLog game={game} />
       {game.phase !== 'gameOver' && (
         <div className="panel__restart">
