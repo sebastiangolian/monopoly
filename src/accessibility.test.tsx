@@ -109,7 +109,6 @@ describe('accessibility audit', () => {
     Object.assign(globalThis, {
       window: dom.window,
       document: dom.window.document,
-      navigator: dom.window.navigator,
       Node: dom.window.Node,
       Element: dom.window.Element,
       HTMLElement: dom.window.HTMLElement,
@@ -170,7 +169,7 @@ describe('accessibility audit', () => {
     expect(document.activeElement).toBe(trigger)
     await act(async () => root.unmount())
     dom.window.close()
-    for (const key of ['window', 'document', 'navigator', 'Node', 'Element', 'HTMLElement', 'MutationObserver', 'getComputedStyle', 'IS_REACT_ACT_ENVIRONMENT']) {
+    for (const key of ['window', 'document', 'Node', 'Element', 'HTMLElement', 'MutationObserver', 'getComputedStyle', 'IS_REACT_ACT_ENVIRONMENT']) {
       Reflect.deleteProperty(globalThis, key)
     }
   })
