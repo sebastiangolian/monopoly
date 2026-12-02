@@ -32,10 +32,12 @@ import {
 } from './game/rules'
 import { readGameSave, removeGameSave, saveGame } from './game/persistence'
 import type { GameState } from './game/state'
-import { createAppGame, rollAppDice } from './game/e2eControls'\nimport type { Language } from './i18n/types'
+import { createAppGame, rollAppDice } from './game/e2eControls'
+import type { Language } from './i18n/types'
 
 export default function App() {
-  const [language] = useState<Language>('en')\n  const [startupSave] = useState(() => readGameSave())
+  const [language] = useState<Language>('en')
+  const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
   const [savedGame, setSavedGame] = useState<GameState | null>(() =>
     startupSave.status === 'loaded' ? startupSave.game : null,
