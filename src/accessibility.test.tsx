@@ -1,3 +1,5 @@
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import Board from './components/Board'
@@ -94,6 +96,83 @@ describe('accessibility audit', () => {
     expect(markup).toContain('role="dialog"')
     expect(markup).toContain('aria-modal="true"')
     expect(await audit(markup)).toEqual([])
+  })
+
+
+  const keyboardAudit = it.skipIf(!import.meta.env.VITE_AXE_AUDIT)
+  keyboardAudit('traps focus in the restart dialog and restores it after Escape', async () => {
+    // @ts-ignore jsdom is an optional CI-only dependency
+    const { JSDOM } = await import('jsdom')
+    const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
+      pretendToBeVisual: true,
+    })
+    Object.assign(globalThis, {
+      window: dom.window,
+      document: dom.window.document,
+      navigator: dom.window.navigator,
+      Node: dom.window.Node,
+      Element: dom.window.Element,
+      HTMLElement: dom.window.HTMLElement,
+      MutationObserver: dom.window.MutationObserver,
+      getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
+      IS_REACT_ACT_ENVIRONMENT: true,
+    })
+    const container = dom.window.document.getElementById('root')!
+    const root = createRoot(container)
+    const game = createGame(['Ann', 'Bob'])
+    const noop = () => {}
+    await act(async () => {
+      root.render(
+        <GamePanel
+          game={game}
+          spaceName="GO"
+          canBuy={false}
+          canPayBail={false}
+          canPayDebt={false}
+          canUseJailCard={false}
+          onRoll={noop}
+          onPayBail={noop}
+          onPayDebt={noop}
+          onDeclareBankruptcy={noop}
+          onUseJailCard={noop}
+          onRollForDoubles={noop}
+          onBuy={noop}
+          onPass={noop}
+          onAuctionBid={noop}
+          onAuctionDropOut={noop}
+          onEndTurn={noop}
+          onMortgage={noop}
+          onUnmortgage={noop}
+          onBuildHouse={noop}
+          onBuildHotel={noop}
+          onSellBuilding={noop}
+          onNewGame={noop}
+          onRestart={noop}
+        />,
+      )
+    })
+    const trigger = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Restart')!
+    await act(async () => { trigger.click() })
+    expect(container.querySelector('[role="alertdialog"]')).not.toBeNull()
+    expect(document.activeElement?.textContent).toBe('Cancel')
+    await act(async () => {
+      document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    })
+    expect(document.activeElement?.textContent).toBe('Confirm restart')
+    await act(async () => {
+      document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }))
+    })
+    expect(document.activeElement?.textContent).toBe('Cancel')
+    await act(async () => {
+      document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    })
+    expect(container.querySelector('[role="alertdialog"]')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+    await act(async () => root.unmount())
+    dom.window.close()
+    for (const key of ['window', 'document', 'navigator', 'Node', 'Element', 'HTMLElement', 'MutationObserver', 'getComputedStyle', 'IS_REACT_ACT_ENVIRONMENT']) {
+      Reflect.deleteProperty(globalThis, key)
+    }
   })
 
   it('keeps game actions keyboard-operable and screen-reader status available', () => {
