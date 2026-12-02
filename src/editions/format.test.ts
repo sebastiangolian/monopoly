@@ -17,5 +17,6 @@ describe('edition currency formatting', () => {
 
   it('formats currency amounts embedded in card descriptions', () => {
     expect(formatCardCurrency('Collect $200 and pay $50.', polandEdition, 'en')).toBe('Collect 200 zł and pay 50 zł.')
+    expect(formatCardCurrency('Otrzymujesz 1000 zł.', polandEdition, 'pl')).toBe('Otrzymujesz 1 000 zł.')
   })
 })
