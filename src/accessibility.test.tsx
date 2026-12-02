@@ -32,7 +32,7 @@ async function audit(markup: string) {
   const { default: axe } = await import(/* @vite-ignore */ 'axe-core')
   axeRunner ??= axe
   const result = await axeRunner.run(document, { rules: { 'color-contrast': { enabled: false } } })
-  return result.violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')
+  return result.violations.filter((violation: { impact?: string }) => violation.impact === 'serious' || violation.impact === 'critical')
 }
 
 function renderGameScreen(game = createGame(['Ann', 'Bob'])) {
