@@ -17,7 +17,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
         const element = document.activeElement
         return {
           tag: element?.tagName,
-          text: element?.textContent?.trim().replace(/\\s+/g, ' '),
+          text: element?.textContent?.trim().replace(/\s+/g, ' '),
         }
       })
       if (active.tag === 'BUTTON' && active.text === name) return
