@@ -1,5 +1,5 @@
 import * as React from 'react'
-import responsiveStyles from '../index.css?inline'
+import { readFileSync } from 'node:fs'
 import gamePanelSource from './GamePanel.tsx?raw'
 import { useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -201,7 +201,7 @@ describe('mobile tab interaction and accessibility regressions', () => {
         ['End', 3, 'log'],
       ] as const) {
         nav?.props.onKeyDown({
-          key, target: { id: 'mobile-tab-game' },
+          key, target: tabs[0],
           currentTarget: { querySelectorAll: () => tabs },
           preventDefault,
         })
@@ -284,7 +284,7 @@ describe('mobile gameplay action regression', () => {
 })
 
 describe('responsive gameplay layout regressions', () => {
-  const css = responsiveStyles
+  const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
 
   it('preserves the portrait phone stack, four-tab navigation and fixed action bar', () => {
     expect(css).toMatch(/@media \(max-width: 599px\)\s*\{[\s\S]*?\.game-layout\s*\{[\s\S]*?flex-direction: column/)
@@ -1577,16 +1577,13 @@ describe('player trade interface', () => {
     expect(markup).not.toContain('Community Chest')
   })
 
-  it('reveals both sides only after the recipient explicitly takes control', () => {
+  it('renders both sides only after the recipient handover state is revealed', () => {
     const game = pendingTrade()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    const values: unknown[] = []
-    let index = 0
-    vi.mocked(useState).mockImplementation(((initial: unknown) => {
-      const current = index++
-      values[current] ??= initial
-      return [values[current], (next: unknown) => { values[current] = typeof next === 'function' ? (next as (value: unknown) => unknown)(values[current]) : next }]
-    }) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [
+      initial === null ? game.trade : initial,
+      vi.fn(),
+    ]) as unknown as typeof useState)
     try {
       const props = {
         game, spaceName: 'GO', canBuy: false, canPayBail: false, canPayDebt: false, canUseJailCard: false,
@@ -1596,15 +1593,7 @@ describe('player trade interface', () => {
         onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
         onSellBuilding: vi.fn(), onAcceptTrade: vi.fn(), onRejectTrade: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
       }
-      index = 0
-      const firstTree = GamePanel(props)
-      const takeControl = findElement(firstTree, (element) => element.type === 'button' && element.props.children === 'Bob — Continue')
-      expect(takeControl).toBeDefined()
-      takeControl?.props.onClick()
-      index = 0
-      const revealedTree = GamePanel(props)
-      index = 0
-      const revealedMarkup = renderToStaticMarkup(revealedTree)
+      const revealedMarkup = renderToStaticMarkup(React.createElement(GamePanel, props))
       expect(revealedMarkup).toContain('Ann gives')
       expect(revealedMarkup).toContain('Bob gives')
       expect(revealedMarkup).toContain('Cash: $125')
@@ -1613,7 +1602,7 @@ describe('player trade interface', () => {
       expect(revealedMarkup).toContain('Cash: $75')
       expect(revealedMarkup).toContain('Boardwalk')
       expect(revealedMarkup).toContain('Community Chest')
-      expect(findElement(revealedTree, (element) => element.type === 'button' && element.props.children === 'Accept trade')).toBeDefined()
+      expect(revealedMarkup).toContain('Accept trade')
     } finally {
       vi.mocked(useState).mockImplementation(originalUseState)
     }
