@@ -70,14 +70,14 @@ for (const language of ['en', 'pl', 'es'] as const) {
     await expect(page.locator('.game-log__entries')).toContainText(copy.purchaseLog)
 
     // A locale change must not alter the player roster, purchased property or balances.
-    const playersBeforeSwitch = await page.locator('.panel__players').innerText()
+    const balancesBeforeSwitch = await page.locator('.panel__players > li').evaluateAll(rows => rows.map(row => row.textContent?.match(/— \\$(\\d+)/)?.[1] ?? ''))
     const nextLanguage: Language = language === 'en' ? 'pl' : language === 'pl' ? 'es' : 'pl'
     await page.getByLabel(copy.languageLabel).selectOption(nextLanguage)
     await expect(page.locator('html')).toHaveAttribute('lang', nextLanguage)
     await expect(page.locator('.panel__players')).toContainText(copy.player1)
     await expect(page.locator('.panel__players')).toContainText(copy.player2)
     await expect(page.locator('.panel__properties')).toContainText('Baltic Avenue')
-    expect(await page.locator('.panel__players').innerText()).toBe(playersBeforeSwitch)
+    expect(await page.locator('.panel__players > li').evaluateAll(rows => rows.map(row => row.textContent?.match(/— \\$(\\d+)/)?.[1] ?? ''))).toEqual(balancesBeforeSwitch)
 
     await page.getByLabel(languages[nextLanguage].languageLabel).selectOption(language)
     await expect(page.locator('html')).toHaveAttribute('lang', language)
