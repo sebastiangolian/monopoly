@@ -75,6 +75,7 @@ export default function GamePanel({
   const ui = getUi(language)
   const dictionary = getDictionary(language)
   const latestEvent = game.events?.[game.events.length - 1]
+  const latestCardEvent = [...(game.events ?? [])].reverse().find((event) => event.type === 'cardDrawn')
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
   const restartTriggerRef = useRef<HTMLButtonElement>(null)
