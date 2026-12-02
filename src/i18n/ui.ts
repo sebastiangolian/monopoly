@@ -2,6 +2,7 @@ import type { Language } from './types'
 
 export const ui = {
   en: {
+    panel: { bankAuction: 'Bankruptcy property auction', propertyAuction: 'Property auction', bankAuctionLabel: 'Bank auction', finalProperty: '— final property in this queue', moreAuctionProperties: '— more properties will be auctioned after this one', next: 'Next', remainingQueue: 'Remaining payment queue', settleDebt: 'Settle debt — {amount}', bankruptcyToBank: 'Declare bankruptcy to the bank? Your properties will be released and you will leave the game.', bankruptcyToPlayer: 'Declare bankruptcy to {player}? Your remaining cash, properties and Get Out of Jail Free cards will be transferred to them, and you will leave the game.', cannotUndo: 'This cannot be undone.', mortgage: 'Mortgage', },
     saveDamaged: 'The saved game is damaged. Start a new game to continue.', saveIncompatible: 'This saved game was created by an incompatible version. Start a new game to continue.', saveUnavailable: 'Saved games are unavailable in this browser. You can still start a new game.', savedGameFound: 'Saved game found', savedGameQuestion: 'Would you like to continue your previous game or start a new one?', resumeGame: 'Resume game',
     setupTitle: 'New game', players: 'Players', playerName: 'Player {number} name', startGame: 'Start game',
     boardLabel: 'Monopoly board with 40 spaces arranged clockwise', boardStatus: 'Game status and controls',
@@ -40,6 +41,7 @@ export const ui = {
     },
   },
   pl: {
+    panel: { bankAuction: 'Aukcja nieruchomości po bankructwie', propertyAuction: 'Aukcja nieruchomości', bankAuctionLabel: 'Aukcja bankowa', finalProperty: '— ostatnia nieruchomość w kolejce', moreAuctionProperties: '— po tej aukcji będą licytowane kolejne nieruchomości', next: 'Następny', remainingQueue: 'Kolejka pozostałych płatności', settleDebt: 'Spłać dług — {amount}', bankruptcyToBank: 'Ogłosić bankructwo wobec banku? Twoje nieruchomości zostaną zwolnione, a Ty opuścisz grę.', bankruptcyToPlayer: 'Ogłosić bankructwo wobec gracza {player}? Pozostała gotówka, nieruchomości i karty „Wyjdź z więzienia” zostaną mu przekazane, a Ty opuścisz grę.', cannotUndo: 'Tej operacji nie można cofnąć.', mortgage: 'Zastaw', },
     saveDamaged: 'Zapisana gra jest uszkodzona. Rozpocznij nową grę, aby kontynuować.', saveIncompatible: 'Zapisana gra pochodzi z niezgodnej wersji. Rozpocznij nową grę, aby kontynuować.', saveUnavailable: 'Zapisy gier są niedostępne w tej przeglądarce. Nadal możesz rozpocząć nową grę.', savedGameFound: 'Znaleziono zapisaną grę', savedGameQuestion: 'Czy chcesz kontynuować poprzednią grę, czy rozpocząć nową?', resumeGame: 'Wznów grę',
     setupTitle: 'Nowa gra', players: 'Liczba graczy', playerName: 'Imię gracza {number}', startGame: 'Rozpocznij grę',
     boardLabel: 'Plansza Monopoly z 40 polami ułożonymi zgodnie z ruchem wskazówek zegara', boardStatus: 'Stan gry i sterowanie',
@@ -81,6 +83,7 @@ export const ui = {
     },
   },
   es: {
+    panel: { bankAuction: 'Subasta de propiedades por bancarrota', propertyAuction: 'Subasta de propiedades', bankAuctionLabel: 'Subasta del banco', finalProperty: '— última propiedad de esta cola', moreAuctionProperties: '— se subastarán más propiedades después de esta', next: 'Siguiente', remainingQueue: 'Cola de pagos pendientes', settleDebt: 'Saldar deuda — {amount}', bankruptcyToBank: '¿Declarar bancarrota ante el banco? Tus propiedades quedarán libres y abandonarás la partida.', bankruptcyToPlayer: '¿Declarar bancarrota ante {player}? Tu efectivo, propiedades y tarjetas para salir de la cárcel se transferirán a esa persona y abandonarás la partida.', cannotUndo: 'Esta acción no se puede deshacer.', mortgage: 'Hipotecar', },
     saveDamaged: 'La partida guardada está dañada. Inicia una nueva partida para continuar.', saveIncompatible: 'Esta partida se creó con una versión incompatible. Inicia una nueva partida para continuar.', saveUnavailable: 'Las partidas guardadas no están disponibles en este navegador. Aun así, puedes iniciar una nueva partida.', savedGameFound: 'Partida guardada encontrada', savedGameQuestion: '¿Quieres continuar la partida anterior o iniciar una nueva?', resumeGame: 'Reanudar partida',
     setupTitle: 'Nueva partida', players: 'Número de jugadores', playerName: 'Nombre del jugador {number}', startGame: 'Iniciar partida',
     boardLabel: 'Tablero de Monopoly con 40 casillas en sentido horario', boardStatus: 'Estado y controles de la partida',
