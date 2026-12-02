@@ -33,6 +33,13 @@ describe('Setup board edition selection', () => {
     expect(markup).toContain(`<strong>${editionName}</strong>`)
   })
 
+  it.each([['en', 'Board edition'], ['pl', 'Edycja planszy'], ['es', 'Edición del tablero']] as const)(
+    'localizes the edition selector in %s', (language, label) => {
+      const markup = renderToStaticMarkup(<Setup language={language} onStart={vi.fn()} />)
+      expect(markup).toContain(`<legend>${label}</legend>`)
+    },
+  )
+
   it('prefills the previous player count and names', () => {
     const markup = renderToStaticMarkup(
       <Setup initialNames={['Alice', 'Bob', 'Cara']} initialCount={3} onStart={vi.fn()} />,
