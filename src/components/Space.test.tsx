@@ -7,7 +7,7 @@ import { createGame } from '../game/rules'
 import { getEdition } from '../editions'
 import type { GameState, PropertyDevelopment } from '../game/state'
 import type { Language } from '../i18n/types'
-import Space, { handleDialogKeyDown, PropertyDialog, restoreDialogTriggerFocus } from './Space'
+import Space, { handleDialogKeyDown, PropertyDialog, restoreDialogTriggerFocus, shouldDismissDialogOnSwipe } from './Space'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
@@ -392,3 +392,30 @@ describe('Property dialog pointer interactions', () => {
     expect(onClose).toHaveBeenCalledTimes(2)
   })
 })
+
+
+describe('Property dialog mobile sheet gestures', () => {
+  it('dismisses on a deliberate downward swipe at the top of the sheet', () => {
+    expect(shouldDismissDialogOnSwipe(100, 40, 210, 45, 0)).toBe(true)
+  })
+
+  it('does not dismiss on a short or predominantly horizontal gesture', () => {
+    expect(shouldDismissDialogOnSwipe(100, 40, 160, 45, 0)).toBe(false)
+    expect(shouldDismissDialogOnSwipe(100, 40, 220, 150, 0)).toBe(false)
+  })
+
+  it('does not dismiss while the dialog content is scrolled', () => {
+    expect(shouldDismissDialogOnSwipe(100, 40, 220, 45, 12)).toBe(false)
+  })
+
+  it('renders the mobile sheet grabber without replacing the existing dialog content', () => {
+    vi.mocked(useState).mockReturnValue([true, vi.fn()])
+    const markup = renderSpace(state())
+    expect(markup).toContain('space-dialog__grabber')
+    expect(markup).toContain('space-dialog__facts')
+    expect(markup).toContain('space-dialog__rent-table')
+    expect(markup).toContain('space-dialog__close')
+    expect(markup).toContain('aria-modal="true"')
+  })
+})
+
