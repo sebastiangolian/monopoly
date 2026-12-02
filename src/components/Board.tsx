@@ -45,6 +45,18 @@ export function getZoomOffset(
   return nextOrigin - (startOrigin - startOffset) * (nextScale / startScale)
 }
 
+export function getZoomKeyboardAction(
+  key: string,
+  modifiers: { altKey?: boolean; ctrlKey?: boolean; metaKey?: boolean } = {},
+  targetIsButton = false,
+): 'in' | 'out' | 'fit' | null {
+  if (modifiers.altKey || modifiers.ctrlKey || modifiers.metaKey || targetIsButton) return null
+  if (key === '+' || key === '=') return 'in'
+  if (key === '-' || key === '_') return 'out'
+  if (key === '0') return 'fit'
+  return null
+}
+
 function zoomLabels(language: Language) {
   return {
     en: { fit: 'Fit board', zoomIn: 'Zoom in', zoomOut: 'Zoom out', instructions: 'Use plus and minus to zoom, zero to fit the board. Pinch to zoom and drag to pan.' },
@@ -97,17 +109,16 @@ export default function Board({ children, game, language = 'en' }: BoardProps) {
     ...(current.scale + amount <= MIN_ZOOM ? { x: 0, y: 0 } : {}),
   }))
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.target instanceof HTMLButtonElement) return
-    if (event.key === '+' || event.key === '=') {
-      event.preventDefault()
-      changeZoom(ZOOM_STEP)
-    } else if (event.key === '-' || event.key === '_') {
-      event.preventDefault()
-      changeZoom(-ZOOM_STEP)
-    } else if (event.key === '0') {
-      event.preventDefault()
-      fitBoard()
-    }
+    const action = getZoomKeyboardAction(
+      event.key,
+      event,
+      event.target instanceof HTMLButtonElement,
+    )
+    if (!action) return
+    event.preventDefault()
+    if (action === 'in') changeZoom(ZOOM_STEP)
+    else if (action === 'out') changeZoom(-ZOOM_STEP)
+    else fitBoard()
   }
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
