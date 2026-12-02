@@ -6,10 +6,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Redeploy once the version bump commit lands on main. No `branches` filter here:
+  # it matches the triggering run's head branch, which is the merged PR branch, so a
+  # `branches: [main]` filter never fires. The bump workflow only runs for PRs into main.
   workflow_run:
     workflows: [Bump application version]
     types: [completed]
-    branches: [main]
 
 permissions:
   contents: read
@@ -26,6 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # After a version bump, build the latest main (including the bump commit).
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || '' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
