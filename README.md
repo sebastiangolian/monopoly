@@ -86,7 +86,7 @@ The app is served at [https://sebastiangolian.github.io/monopoly/](https://sebas
 
 The application version has one source of truth: the `version` field in `package.json`. Do not edit that field or the corresponding `package-lock.json` metadata manually.
 
-When a pull request is merged into `main`, the deployment workflow reads its title as a [Conventional Commit](https://www.conventionalcommits.org/) message and automatically increments the version before building and deploying. Use a squash merge so the pull request title becomes the single commit message used for versioning. The workflow commits the updated `package.json` and `package-lock.json` back to `main`; no local Git hook or manual version bump is required.
+When a pull request is merged into `main`, the deployment workflow reads its title as a [Conventional Commit](https://www.conventionalcommits.org/) message and automatically increments the version before building and deploying. Use a squash merge so the pull request title becomes the single commit message used for versioning. The workflow runs `npm test` and `npm run build` against the bumped version before committing the updated `package.json` and `package-lock.json` back to `main`; if validation fails, it does not commit the bump. No local Git hook or manual version bump is required.
 
 The increment level is determined by the pull request title:
 
