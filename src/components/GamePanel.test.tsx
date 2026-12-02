@@ -107,7 +107,7 @@ describe('Game log', () => {
     expect(markup).toContain('aria-hidden="true">4')
     expect(markup).toContain('aria-hidden="true">4')
     expect(markup).toContain('= 8 (doubles)')
-    expect(markup).toContain('Ann rolled 4 + 4 = 8 (doubles) while in Jail.')
+    expect(markup).toContain('Ann rolled 4 + 4 = 8 (doubles) (In Jail).')
   })
 
   it('shows an empty state for legacy games without event history', () => {
@@ -733,10 +733,10 @@ describe('GamePanel payment queue', () => {
   it('confirms restart and returns to a clean setup with default player names', () => {
     const originalUseState = vi.mocked(useState).getMockImplementation()!
     const state: unknown[] = [
+      'en',
       { status: 'missing' },
       createGame(['Ann', 'Bob']),
       null,
-      '',
       { names: ['Ann', 'Bob'], count: 2 },
     ]
     let stateIndex = 0
@@ -790,8 +790,8 @@ describe('GamePanel payment queue', () => {
         }),
       )
 
-      expect(setupMarkup).toContain('value="Player 1"')
-      expect(setupMarkup).toContain('value="Player 2"')
+      expect(setupMarkup).toContain('value="Player 1 name"')
+      expect(setupMarkup).toContain('value="Player 2 name"')
       expect(setupMarkup).toContain('<option value="2" selected="">2</option>')
       expect(setupMarkup).not.toContain('value="Ann"')
       expect(setupMarkup).not.toContain('value="Bob"')
@@ -1335,7 +1335,7 @@ describe('player trade interface', () => {
     const dialog = findElement(tree, (element) => element.type === 'section' && element.props.role === 'dialog')
     expect(dialog?.props['aria-modal']).toBe('true')
     const accept = findElement(tree, (element) => element.type === 'button' && element.props.children === 'Accept trade')
-    const decline = findElement(tree, (element) => element.type === 'button' && element.props.children === 'Decline trade')
+    const decline = findElement(tree, (element) => element.type === 'button' && element.props.children === 'Reject trade')
     expect(accept).toBeDefined()
     expect(decline).toBeDefined()
     accept?.props.onClick()
@@ -1349,7 +1349,7 @@ describe('player trade interface', () => {
 
   it('offers trade creation during debt and identifies the debtor assets', () => {
     const markup = renderPanel(pendingTrade('debt'), false)
-    expect(markup).toContain('Propose a trade')
+    expect(markup).toContain('Propose trade')
     expect(markup).toContain('Choose a player')
     expect(markup).toContain('Cash (available: $1,500)')
     expect(markup).toContain('Baltic Avenue')

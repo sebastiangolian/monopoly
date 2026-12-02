@@ -33,26 +33,36 @@ import {
 import { readGameSave, removeGameSave, saveGame } from './game/persistence'
 import type { GameState } from './game/state'
 import { createAppGame, rollAppDice } from './game/e2eControls'
+import type { Language } from './i18n/types'
+import { getUi } from './i18n/ui'
+import { getInitialLanguage, persistLanguagePreference } from './i18n/preferences'
 
 export default function App() {
+  const [language, setLanguage] = useState<Language>(getInitialLanguage)
+  const ui = getUi(language)
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
   const [savedGame, setSavedGame] = useState<GameState | null>(() =>
     startupSave.status === 'loaded' ? startupSave.game : null,
   )
-  const [saveMessage] = useState(() => {
+  const saveMessage = (() => {
     switch (startupSave.status) {
       case 'invalid':
-        return 'The saved game is damaged. Start a new game to continue.'
+        return ui.saveDamaged
       case 'unsupported-version':
-        return 'This saved game was created by an incompatible version. Start a new game to continue.'
+        return ui.saveIncompatible
       case 'unavailable':
-        return 'Saved games are unavailable in this browser. You can still start a new game.'
+        return ui.saveUnavailable
       default:
         return ''
     }
-  })
+  })()
   const [setup, setSetup] = useState({ names: [] as string[], count: 2 })
+
+  useEffect(() => {
+    document.documentElement.lang = language
+    persistLanguagePreference(language)
+  }, [language])
 
   useEffect(() => {
     if (game) saveGame(game)
@@ -61,26 +71,26 @@ export default function App() {
   if (!game) {
     return (
       <div className="app">
-        <Header title="Monopoly" />
+        <Header title="Monopoly" language={language} onLanguageChange={setLanguage} />
         <PwaUpdatePrompt game={game} />
         <main className="app__main">
           {savedGame ? (
             <section className="setup" aria-labelledby="saved-game-title">
-              <h2 id="saved-game-title">Saved game found</h2>
-              <p>Would you like to continue your previous game or start a new one?</p>
+              <h2 id="saved-game-title">{ui.savedGameFound}</h2>
+              <p>{ui.savedGameQuestion}</p>
               <button type="button" onClick={() => {
                 setGame(savedGame)
                 setSavedGame(null)
-              }}>Resume game</button>
+              }}>{ui.resumeGame}</button>
               <button type="button" onClick={() => {
                 removeGameSave()
                 setSavedGame(null)
-              }}>New game</button>
+              }}>{ui.startGame}</button>
             </section>
           ) : (
             <>
               {saveMessage && <p role="status" className="setup__message">{saveMessage}</p>}
-              <Setup initialNames={setup.names} initialCount={setup.count} onStart={(names) => {
+              <Setup language={language} initialNames={setup.names} initialCount={setup.count} onStart={(names) => {
                 setSetup({ names, count: names.length })
                 setGame(createAppGame(names))
               }} />
@@ -97,12 +107,13 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header title="Monopoly" />
+      <Header title="Monopoly" language={language} onLanguageChange={setLanguage} />
       <PwaUpdatePrompt game={game} />
       <main className="app__main">
-        <Board game={game}>
+        <Board game={game} language={language}>
           <GamePanel
             game={game}
+            language={language}
             spaceName={space.name}
             isBankAuction={game.bankAuctionQueue !== null}
             onNewGame={() => {

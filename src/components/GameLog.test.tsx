@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createGame } from '../game/rules'
+import { readGameSave, saveGame } from '../game/persistence'
+import type { GameState } from '../game/state'
+import { getUi } from '../i18n/ui'
+import GameLog, { describeGameEvent } from './GameLog'
+
+function memoryStorage() {
+  let value: string | null = null
+  return {
+    getItem: () => value,
+    setItem: (_key: string, next: string) => { value = next },
+    removeItem: () => { value = null },
+  }
+}
+
+describe('localized saved game history', () => {
+  it.each([
+    ['pl', 'Rozpoczęto grę'],
+    ['es', 'Partida iniciada'],
+  ] as const)('renders existing structured events in %s after reloading the save', (language, translatedText) => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      events: [
+        ...(base.events ?? []),
+        { id: 2, turn: 1, actorId: 0, type: 'cardDrawn', deck: 'chance', cardId: 0 },
+      ],
+    }
+    const storage = memoryStorage()
+
+    expect(saveGame(game, storage)).toBe(true)
+    const loaded = readGameSave(storage)
+    expect(loaded.status).toBe('loaded')
+    if (loaded.status !== 'loaded') return
+
+    const markup = renderToStaticMarkup(<GameLog game={loaded.game} language={language} />)
+    expect(markup).toContain(translatedText)
+    expect(markup).toContain('Ann')
+    expect(markup).toContain('Bob')
+    expect(markup).toContain(getUi(language).cards.chance[0])
+  })
+})
+
+
+describe('structured game event localization', () => {
+  it.each([
+    ['en', 'bought'],
+    ['pl', 'kupuje'],
+    ['es', 'compra'],
+  ] as const)('translates property purchase events in %s without changing event data', (language, expected) => {
+    const game = createGame(['Ann', 'Bob'])
+    const event = {
+      id: 2, turn: 1, actorId: 0, type: 'propertyPurchased',
+      propertyIndex: 1, price: 60,
+    } as const
+    const before = JSON.stringify(event)
+    const description = describeGameEvent(event, game, language)
+
+    expect(description).toContain(expected)
+    expect(description).toContain('Ann')
+    expect(description).toContain('60')
+    expect(JSON.stringify(event)).toBe(before)
+  })
+
+  it('localizes a structured card event and dynamic player data in Polish and Spanish', () => {
+    const game = createGame(['Ann', 'Bob'])
+    const event = {
+      id: 2, turn: 1, actorId: 0, type: 'cardDrawn',
+      deck: 'chance', cardId: 0,
+    } as const
+
+    const polish = describeGameEvent(event, game, 'pl')
+    const spanish = describeGameEvent(event, game, 'es')
+
+    expect(polish).toContain(getUi('pl').cards.chance[0])
+    expect(spanish).toContain(getUi('es').cards.chance[0])
+    expect(polish).not.toContain('Advance to GO')
+    expect(spanish).not.toContain('Advance to GO')
+    expect(polish).toContain('Ann')
+    expect(spanish).toContain('Ann')
+  })
+})

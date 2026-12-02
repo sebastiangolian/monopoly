@@ -67,7 +67,7 @@ Stages are small and ordered by dependency: each one builds on the previous one.
 | 22 | [End-to-end tests for full-game flows](https://github.com/sebastiangolian/monopoly/issues/37) | D | Done |
 | 23 | [PWA, offline play and error handling](https://github.com/sebastiangolian/monopoly/issues/38) | D | Done (manual checks pending) |
 | 24 | [Release 1.0](https://github.com/sebastiangolian/monopoly/issues/39) | D | Preparation merged; automated deployment passed; manual release gates outstanding |
-| 25 | [Language support – English, Polish and Spanish](https://github.com/sebastiangolian/monopoly/issues/66) | E | Planned |
+| 25 | [Language support – English, Polish and Spanish](https://github.com/sebastiangolian/monopoly/issues/66) | E | In progress — PR #89; full-game Playwright and responsive screenshot workflows pass on `64e2b607`; unit tests, build and axe audit pass; Chromium keyboard-accessibility check still running |
 
 ### Milestone A – Playable from start to winner (Stages 1–6)
 
@@ -116,7 +116,7 @@ The full property economy.
 
 ### Milestone E – After 1.0 (Stage 25)
 
-25. **Language support.** English, Polish and Spanish for the UI, card texts and game log, with a language switch; the board keeps its classic property names.
+25. **Language support.** English, Polish and Spanish for the UI, card texts and game log, with a language switch; the board keeps its classic property names. Implementation and regression tests are in [PR #89](https://github.com/sebastiangolian/monopoly/pull/89) (`Closes #66`). **Verification on commit `64e2b607cac20330ec1ca3e82b1135260849cb4d` (2 Dec 2026):** `npm test` passed (689 tests across 25 files), `npm run build` passed, and `VITE_AXE_AUDIT=1 npm test` passed. The dedicated full-game Playwright workflow [#46888439255](https://github.com/sebastiangolian/monopoly/actions/runs/46888439255) completed successfully, including unit tests, production build, Chromium installation and all full-game browser tests. The responsive screenshot workflow [#46888439443](https://github.com/sebastiangolian/monopoly/actions/runs/46888439443) also passed, capturing and uploading the nine configured Chromium screenshots at 360×800, 768×1024 and 1280×900. The separate accessibility/quality workflow [#46888439356](https://github.com/sebastiangolian/monopoly/actions/runs/46888439356) has passed its axe-audited unit suite and production build; Chromium installation is still in progress and its real-browser keyboard-accessibility test has not yet run. Therefore Stage 25 remains **In progress** until that required browser accessibility check completes successfully. The earlier full-game E2E failures caused by grouping-unaware currency assertions were corrected; the latest full-game E2E workflow is green. **Scope deviations and limitations:** automated browser coverage does not drive every secondary dialog and management panel through every locale; responsive screenshots use emulated Chromium viewports, not physical devices. No physical-device testing or native screen-reader speech verification is claimed.
 
 ## Definition of done (version 1.0)
 
@@ -150,7 +150,7 @@ The full property economy.
 - House rules such as a Free Parking jackpot, and other editions or localized boards.
 - Accounts, cloud saves and multiple save slots.
 - Advanced animations and sound.
-- Translations: the UI is English-only until Stage 25 (#66), planned after 1.0.
+- Further board editions and translations beyond English, Polish and Spanish remain out of scope for version 1.0.
 
 ## Delivery principles
 

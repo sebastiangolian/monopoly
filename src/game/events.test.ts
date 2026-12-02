@@ -59,7 +59,9 @@ describe('domain event history', () => {
     expect(result.events?.slice(-4).map((event) => event.type)).toEqual([
       'diceRolled', 'playerMoved', 'cardDrawn', 'cashCollected',
     ])
-    expect(result.events?.at(-2)).toMatchObject({ type: 'cardDrawn', deck: 'chance' })
+    expect(result.events?.at(-2)).toMatchObject({ type: 'cardDrawn', deck: 'chance', cardId: dividendId })
+    expect(result.events?.at(-2)).not.toHaveProperty('cardText')
+    expect(result.events?.at(-2)).not.toHaveProperty('outcome')
     expect(result.events?.at(-1)).toMatchObject({ type: 'cashCollected', reason: 'card', amount: 50 })
   })
 

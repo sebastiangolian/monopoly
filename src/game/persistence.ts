@@ -203,9 +203,7 @@ function isGameEvent(value: unknown, players: readonly Player[]): value is GameE
         amount(value.amount) && amount(value.paid) && amount(value.unpaid) &&
         value.paid + value.unpaid === value.amount
     case 'cardDrawn':
-      return isDeckName(value.deck) && typeof value.cardText === 'string' &&
-        CARDS[value.deck].some((card) => card.text === value.cardText) &&
-        typeof value.outcome === 'string'
+      return isDeckName(value.deck) && isInteger(value.cardId, 0, CARDS[value.deck].length - 1)
     case 'jail':
       return ['sent', 'attemptFailed', 'releasedByDoubles', 'releasedByCard', 'releasedByBail'].includes(value.action as string) &&
         ['goToJail', 'threeDoubles', 'card', 'bail', 'doubles'].includes(value.reason as string) &&
@@ -472,8 +470,23 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
 
     if (!isRecord(parsed) || !isInteger(parsed.version, 1)) return { status: 'invalid' }
     if (parsed.version !== GAME_SAVE_VERSION) return { status: 'unsupported-version' }
-    if (!validateGameState(parsed.game)) return { status: 'invalid' }
-    return { status: 'loaded', game: { ...(parsed.game as GameState), events: (parsed.game as GameState).events ?? [] } }
+    if (!isRecord(parsed.game)) return { status: 'invalid' }
+    const savedGame = parsed.game as unknown as GameState
+    if (savedGame.events !== undefined && !Array.isArray(savedGame.events)) return { status: 'invalid' }
+    const migratedEvents = (savedGame.events ?? []).map((event) => {
+      if (!isRecord(event) || event.type !== 'cardDrawn' || typeof event.cardText !== 'string') return event
+      const deck = event.deck
+      if (!isDeckName(deck)) return event
+      const cardId = CARDS[deck].findIndex((card) => card.text === event.cardText)
+      if (cardId < 0) return event
+      const migratedEvent = { ...event }
+      delete migratedEvent.cardText
+      delete migratedEvent.outcome
+      return { ...migratedEvent, cardId }
+    })
+    const migratedGame = { ...savedGame, events: migratedEvents }
+    if (!validateGameState(migratedGame)) return { status: 'invalid' }
+    return { status: 'loaded', game: { ...migratedGame, events: migratedEvents as GameEventHistory } }
   } catch {
     return { status: 'unavailable' }
   }

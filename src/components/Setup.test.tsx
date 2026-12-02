@@ -26,4 +26,14 @@ describe('Setup defaults', () => {
     expect(markup).toContain('value="Bob"')
     expect(markup).toContain('value="Cara"')
   })
+  it.each([
+    ['en', 'Player 1 name'],
+    ['pl', 'Imię gracza 1'],
+    ['es', 'Nombre del jugador 1'],
+  ] as const)('uses localized default player names for %s', (language, playerName) => {
+    const markup = renderToStaticMarkup(<Setup language={language} onStart={vi.fn()} />)
+    expect(markup).toContain(`aria-label="${playerName}"`)
+    expect(markup).toContain(`value="${playerName}"`)
+  })
+
 })
