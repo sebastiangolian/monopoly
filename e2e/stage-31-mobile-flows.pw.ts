@@ -13,10 +13,13 @@ test.describe('Stage 31 mobile game flows', () => {
     await game.roll()
     await expect(selectors.button(page, 'Buy property Reading Railroad ($200)')).toBeVisible()
     await game.buy()
+    await page.getByRole('tab', { name: 'Players', exact: true }).click()
     await expect(selectors.players(page)).toContainText('Reading Railroad')
+    await page.getByRole('tab', { name: 'Game', exact: true }).click()
     await game.endTurn()
     await game.roll()
 
+    await page.getByRole('tab', { name: 'Players', exact: true }).click()
     await expect(selectors.players(page)).toContainText('Alice — $1,325')
     await expect(selectors.players(page)).toContainText('Bob — $1,475')
     await expect(page.getByRole('tab', { name: 'Game' })).toHaveAttribute('aria-selected', 'true')
@@ -36,6 +39,7 @@ test.describe('Stage 31 mobile game flows', () => {
     await auction.getByRole('button', { name: 'Drop out' }).click()
 
     await expect(auction).toHaveCount(0)
+    await page.getByRole('tab', { name: 'Players', exact: true }).click()
     await expect(selectors.players(page)).toContainText('Alice — $1,400')
     await expect(selectors.players(page)).toContainText('Reading Railroad')
   })
@@ -70,6 +74,7 @@ test.describe('Stage 31 mobile game flows', () => {
     await handover.getByRole('button', { name: 'Accept trade' }).click()
 
     await expect(handover).toHaveCount(0)
+    await page.getByRole('tab', { name: 'Players', exact: true }).click()
     await expect(selectors.players(page)).toContainText('Alice — $1,400')
     await expect(selectors.players(page)).toContainText('Bob — $1,600')
   })
@@ -104,6 +109,7 @@ test.describe('Stage 31 deterministic debt flows', () => {
     await expect(debt).toBeVisible()
     await debt.getByRole('button', { name: /settle/i }).click()
     await expect(page.locator('[data-game-sheet="debt"]')).toHaveCount(0)
+    await page.getByRole('tab', { name: 'Players', exact: true }).click()
     await expect(selectors.players(page)).toContainText('Alice — $25')
   })
 })
