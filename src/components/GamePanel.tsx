@@ -639,16 +639,16 @@ export default function GamePanel({
                         <span>{ui.panel.hotelUpgradeCost} ${formatNumber(houseCost, language)}</span>
                         <button type="button" onClick={() => onBuildHouse(index)} disabled={!canBuildHouse}
                           title={canBuildHouse ? undefined : buildDisabledReason}>
-                          {interpolate(ui.panel.buildHouse, { amount: String.fromCharCode(36) + formatNumber(houseCost, language) })}
+                          {interpolate(ui.panel.buildHouseWithCost, { amount: String.fromCharCode(36) + formatNumber(houseCost, language) })}
                         </button>
                         <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
-                          {interpolate(ui.panel.buildHotel, { amount: String.fromCharCode(36) + formatNumber(houseCost, language) })}
+                          {interpolate(ui.panel.buildHotelWithCost, { amount: String.fromCharCode(36) + formatNumber(houseCost, language) })}
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
                             title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
-                            {interpolate(ui.panel.sellBuilding, { amount: String.fromCharCode(36) + formatNumber(Math.floor(houseCost / 2), language) })}
+                            {interpolate(ui.panel.sellBuildingWithCost, { amount: String.fromCharCode(36) + formatNumber(Math.floor(houseCost / 2), language) })}
                           </button>
                         )}
                       </>
@@ -656,7 +656,7 @@ export default function GamePanel({
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
                         title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
-                        {interpolate(ui.panel.unmortgage, { amount: String.fromCharCode(36) + formatNumber(releaseCost, language) })}
+                        {interpolate(ui.panel.unmortgageAction, { amount: String.fromCharCode(36) + formatNumber(releaseCost, language) })}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
