@@ -25,7 +25,7 @@ describe('UI and card translations', () => {
   })
 
   it('keeps interpolation placeholders consistent across languages', () => {
-    const placeholders = (value: string) => [...value.matchAll(/\\{([a-zA-Z][a-zA-Z0-9_]*)\\}/g)].map((match) => match[1]).sort()
+    const placeholders = (value: string) => [...value.matchAll(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g)].map((match) => match[1]).sort()
     const expected = new Map(entries(ui.en).map(([key, value]) => [key, placeholders(value)]))
     for (const language of ['pl', 'es'] as const) {
       for (const [key, value] of entries(ui[language])) expect(placeholders(value), `${language}: ${key}`).toEqual(expected.get(key))
