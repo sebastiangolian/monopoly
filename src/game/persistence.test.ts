@@ -48,6 +48,20 @@ describe('game persistence', () => {
     expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
   })
 
+  it('round-trips language-independent card event data', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      events: [
+        ...(base.events ?? []),
+        { id: 2, turn: 1, actorId: 0, type: 'cardDrawn', deck: 'chance', cardId: 0 },
+      ],
+    }
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(true)
+    expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
+  })
+
   it('migrates legacy card event display strings to stable card ids', () => {
     const base = createGame(['Ann', 'Bob'])
     const legacyEvent = {
