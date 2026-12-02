@@ -684,7 +684,7 @@ export default function GamePanel({
                 </span>
               )}
               {p.jailFreeCards.length > 0 && (
-                <span title={dictionary.cards.getOutOfJailFree}> 🎟️ ×{p.jailFreeCards.length}</span>
+                <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
               {owed > 0 && <span className="panel__debt"> (owes ${owed} in queued payments)</span>}
               {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> (must act now)</span>}
