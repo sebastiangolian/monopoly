@@ -124,4 +124,40 @@ describe('App language integration', () => {
     expect(document.documentElement.lang).toBe('en')
     expect(setItem).toHaveBeenCalledWith('monopoly-language', 'en')
   })
+  it('keeps saved gameplay state untouched when changing language before resuming', () => {
+    const game = {
+      ...createGame(['Ann', 'Bob']),
+      events: [
+        { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
+      ],
+    } as ReturnType<typeof createGame>
+    vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'loaded', game })
+    const setters = mockStateHooks()
+    const tree = App()
+    const header = findElement(tree, (element) => typeof element.props.onLanguageChange === 'function')
+    header?.props.onLanguageChange('pl')
+
+    expect(setters[0]).toHaveBeenCalledWith('pl')
+    expect(setters[2]).not.toHaveBeenCalled()
+
+    findElement(tree, (element) => element.type === 'button' && element.props.children === 'Resume game')?.props.onClick()
+    expect(setters[2]).toHaveBeenCalledWith(game)
+    expect(game.events).toHaveLength(1)
+    expect(game.players.map((player) => player.name)).toEqual(['Ann', 'Bob'])
+  })
+
+  it('renders save-status messages in the currently selected language', () => {
+    vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'invalid' })
+    let call = 0
+    vi.mocked(React.useState).mockImplementation(((initial: unknown) => {
+      call += 1
+      const value = call === 1 ? 'pl' : typeof initial === 'function' ? (initial as () => unknown)() : initial
+      return [value, vi.fn()]
+    }) as never)
+
+    const markup = renderToStaticMarkup(App())
+    expect(markup).toContain('Zapisana gra jest uszkodzona.')
+    expect(markup).not.toContain('The saved game is damaged.')
+  })
+
 })
