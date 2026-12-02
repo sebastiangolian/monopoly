@@ -2,7 +2,7 @@ import { test, expect } from './fixtures'
 import { selectors } from './selectors'
 
 test.describe('building houses', () => {
-  test.use({ e2eConfig: { dice: [1, 1, 1, 2] } })
+  test.use({ e2eConfig: { dice: [1, 1, 1, 1] } })
 
   test('builds evenly across a complete colour group and updates cash and development', async ({ game, page }) => {
     await game.startGame()
@@ -29,23 +29,20 @@ test.describe('building houses', () => {
 })
 
 test.describe('mortgaging properties', () => {
-  test.use({ e2eConfig: { dice: [1, 1, 1, 2] } })
+  test.use({ e2eConfig: { dice: [1, 2] } })
 
   test('mortgages an owned property and credits its mortgage value', async ({ game, page }) => {
     await game.startGame()
     await game.roll()
     await game.buy()
-    await game.roll()
-    await game.buy()
-    await game.endTurn()
 
-    const mediterranean = selectors.property(page, 'Mediterranean Avenue')
-    await expect(mediterranean).toContainText('Status: Not mortgaged')
-    await mediterranean.getByRole('button', { name: 'Mortgage' }).click()
+    const baltic = selectors.property(page, 'Baltic Avenue')
+    await expect(baltic).toContainText('Status: Not mortgaged')
+    await baltic.getByRole('button', { name: 'Mortgage' }).click()
 
-    await expect(mediterranean).toContainText('Status: Mortgaged')
-    await expect(mediterranean).toContainText('Unmortgage cost: $33')
-    await expect(selectors.players(page)).toContainText('Alice — $1410')
+    await expect(baltic).toContainText('Status: Mortgaged')
+    await expect(baltic).toContainText('Unmortgage cost: $33')
+    await expect(selectors.players(page)).toContainText('Alice — $1470')
   })
 })
 
