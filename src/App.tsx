@@ -10,7 +10,6 @@ import {
   canPayBail,
   canPayDebt,
   canUseJailCard,
-  createGame,
   declareBankruptcy,
   endTurn,
   pass,
@@ -32,8 +31,7 @@ import {
 } from './game/rules'
 import { readGameSave, removeGameSave, saveGame } from './game/persistence'
 import type { GameState } from './game/state'
-
-const die = () => 1 + Math.floor(Math.random() * 6)
+import { createAppGame, rollAppDice } from './game/e2eControls'
 
 export default function App() {
   const [startupSave] = useState(() => readGameSave())
@@ -82,7 +80,7 @@ export default function App() {
               {saveMessage && <p role="status" className="setup__message">{saveMessage}</p>}
               <Setup initialNames={setup.names} initialCount={setup.count} onStart={(names) => {
                 setSetup({ names, count: names.length })
-                setGame(createGame(names))
+                setGame(createAppGame(names))
               }} />
             </>
           )}
@@ -117,12 +115,12 @@ export default function App() {
             canPayBail={canPayBail(game)}
             canPayDebt={canPayDebt(game)}
             canUseJailCard={canUseJailCard(game)}
-            onRoll={() => update((g) => rollAndMove(g, [die(), die()]))}
+            onRoll={() => update((g) => rollAndMove(g, rollAppDice()))}
             onPayBail={() => update(payBail)}
             onPayDebt={() => update(payDebt)}
             onDeclareBankruptcy={() => update(declareBankruptcy)}
             onUseJailCard={() => update(useJailCard)}
-            onRollForDoubles={() => update((g) => rollForDoubles(g, [die(), die()]))}
+            onRollForDoubles={() => update((g) => rollForDoubles(g, rollAppDice()))}
             onBuy={() => update(buy)}
             onPass={() => update(pass)}
             onAuctionBid={(playerId, amount) => update((g) => placeAuctionBid(g, playerId, amount))}
