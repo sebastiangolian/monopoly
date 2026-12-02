@@ -2,6 +2,17 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Header from './Header'
 
+describe('header version', () => {
+  it('displays the application version and exposes the commit SHA as a tooltip', () => {
+    const markup = renderToStaticMarkup(<Header title="Monopoly" language="en" />)
+
+    expect(markup).toContain('Monopoly')
+    expect(markup).toMatch(/v\\d+\\.\\d+\\.\\d+/)
+    expect(markup).toContain('title="Commit: ')
+    expect(markup).toMatch(/aria-label="Version \\d+\\.\\d+\\.\\d+, commit /)
+  })
+})
+
 describe('language selector', () => {
   it('exposes an accessible selector with all supported languages', () => {
     const markup = renderToStaticMarkup(

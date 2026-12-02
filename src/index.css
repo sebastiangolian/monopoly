@@ -1503,3 +1503,25 @@ label:has(> input[type='radio']),
   outline: 3px solid #fbbf24;
   outline-offset: 3px;
 }
+
+
+.header__title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.header__version {
+  display: inline-block;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.42em;
+  font-weight: 600;
+  line-height: 1.4;
+  vertical-align: middle;
+  opacity: 0.85;
+  cursor: help;
+}
