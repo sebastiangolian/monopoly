@@ -12,4 +12,5 @@ export const selectors = {
   actions: (page: Page) => page.getByRole('group', { name: 'Available actions' }),
   properties: (page: Page) => page.getByRole('region', { name: /^Manage properties/ }),
   dialog: (page: Page, name: string) => page.getByRole('dialog', { name }),
+  card: (page: Page, deck: 'chance' | 'communityChest') => page.locator(`.card-draw--${deck}`),
 } as const
