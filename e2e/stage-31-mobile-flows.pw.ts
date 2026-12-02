@@ -68,8 +68,10 @@ test.describe('Stage 31 mobile game flows', () => {
     await expect(handover.locator('.panel__trade-reveal')).toBeFocused()
     await expect(handover.locator('[data-trade-private="true"]')).toBeVisible()
     await expect(handover).not.toContainText('100')
+    await expect(page.locator('.panel')).not.toContainText('$100')
     await handover.getByRole('button', { name: /Bob.*Continue/i }).click()
     await expect(handover).toContainText('$100')
+    await expect(page.locator('.panel')).toContainText('$100')
     await expect(handover.getByRole('button', { name: 'Accept trade' })).toBeFocused()
     await handover.getByRole('button', { name: 'Accept trade' }).click()
 
