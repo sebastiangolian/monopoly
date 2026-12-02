@@ -1,0 +1,51 @@
+name: Bump application version
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  bump-version:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply version bump
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in {1..10}; do
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/bump-version.js "$PR_TITLE" "$PR_BODY"
+
+            if git diff --quiet; then
+              echo "No version changes to commit."
+              exit 0
+            fi
+
+            git add package.json package-lock.json
+            git commit -m "chore: bump application version"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+
+            echo "main changed during the bump; retrying against its latest version (attempt $attempt)."
+          done
+
+          echo "Could not publish version bump after 10 attempts." >&2
+          exit 1
