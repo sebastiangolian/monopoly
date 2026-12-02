@@ -109,6 +109,9 @@ export default function GamePanel({
   const bankruptcyOpenerRef = useRef<HTMLElement | null>(null)
   const bankruptcyDialogRef = useRef<HTMLDivElement>(null)
   const tradeDialogRef = useRef<HTMLElement>(null)
+  const tradeCreateDialogRef = useRef<HTMLElement>(null)
+  const auctionDialogRef = useRef<HTMLElement>(null)
+  const debtDialogRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [auctionBid, setAuctionBid] = useState('')
   const [tradeRecipient, setTradeRecipient] = useState('')
@@ -147,7 +150,10 @@ export default function GamePanel({
   useEffect(() => {
     const dialog = confirmRestart ? restartDialogRef.current
       : confirmBankruptcy ? bankruptcyDialogRef.current
-        : game.phase === 'trade' && game.trade ? tradeDialogRef.current : null
+        : game.phase === 'trade' && game.trade ? tradeDialogRef.current
+          : game.phase === 'auction' ? auctionDialogRef.current
+            : game.phase === 'debt' ? debtDialogRef.current
+              : ['jail', 'roll', 'decision', 'endTurn'].includes(game.phase) ? tradeCreateDialogRef.current : null
     if (!dialog) return
     const activeDialog = dialog
     const trigger = confirmRestart ? restartOpenerRef.current
@@ -155,14 +161,14 @@ export default function GamePanel({
     const dismiss = () => {
       if (confirmRestart) setConfirmRestart(false)
       else if (confirmBankruptcy) setConfirmBankruptcy(false)
-      else onRejectTrade?.()
+      else if (game.phase === 'trade' && game.trade) onRejectTrade?.()
     }
     const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
     const focusable = () => Array.from(activeDialog.querySelectorAll<HTMLElement>(focusableSelector))
     ;(activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog).focus()
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        if (confirmRestart || confirmBankruptcy || onRejectTrade) {
+        if (confirmRestart || confirmBankruptcy || (game.phase === 'trade' && game.trade && onRejectTrade)) {
           event.preventDefault()
           dismiss()
         }
@@ -339,7 +345,7 @@ export default function GamePanel({
         </p>
       )}
       {game.phase === 'auction' && auction && auctionProperty && (
-        <section className="panel__auction" aria-labelledby="auction-heading" data-auction-kind={isBankAuction ? 'bankruptcy' : 'declined-property'}>
+        <section ref={auctionDialogRef} className="panel__auction mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="auction-heading" tabIndex={-1} data-game-sheet="auction" data-auction-kind={isBankAuction ? 'bankruptcy' : 'declined-property'}>
           <h2 id="auction-heading">{isBankAuction ? ui.panel.auctionTitleBankruptcy : ui.panel.auctionTitleProperty}</h2>
           {isBankAuction && (
             <p className="panel__auction-queue">
@@ -404,7 +410,7 @@ export default function GamePanel({
         </section>
       )}
       {game.phase === 'debt' && game.debt && (
-        <section className="panel__debt" role="alert" aria-labelledby="debt-heading">
+        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt">
           <h2 id="debt-heading">{ui.panel.paymentRequired}</h2>
           <div className="panel__next-action">
             <p><strong>{ui.panel.nextPlayerAction}</strong></p>
@@ -469,7 +475,7 @@ export default function GamePanel({
           </ul>
         )
         return (
-          <section ref={tradeDialogRef} className="panel__trade panel__trade-handover" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" tabIndex={-1}>
+          <section ref={tradeDialogRef} className="panel__trade panel__trade-handover mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" tabIndex={-1} data-game-sheet="trade-confirmation">
             <h2 id="trade-handover-heading">{ui.panel.tradeOfferPass}</h2>
             <p className="panel__trade-hint">{ui.panel.giveDeviceTo} <strong>{recipient?.name ?? ui.panel.recipient}</strong>. {ui.panel.reviewTrade}</p>
             <div className="panel__trade-sides">
@@ -484,7 +490,7 @@ export default function GamePanel({
         )
       })()}
       {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && (
-        <section className="panel__trade" aria-labelledby="trade-create-heading">
+        <section ref={tradeCreateDialogRef} className="panel__trade mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-create-heading" tabIndex={-1} data-game-sheet="trade-create">
           <h2 id="trade-create-heading">{dictionary.dialogs.proposeTrade}</h2>
           <p>{ui.panel.tradeDescription}</p>
           <form onSubmit={(event) => {
