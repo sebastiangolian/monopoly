@@ -63,6 +63,8 @@ test.describe('Stage 31 mobile game flows', () => {
     await expect(selectors.players(page)).toContainText('Bob — $1,600')
   })
 
+})
+
 test.describe('Stage 31 deterministic debt flows', () => {
   test.use({
     viewport: phone,
@@ -79,7 +81,7 @@ test.describe('Stage 31 deterministic debt flows', () => {
     await expect(debt).toContainText('$25')
 
     await page.getByRole('tab', { name: 'Properties' }).click()
-    const properties = selectors.properties(page)
+    const properties = page.locator('.panel__properties')
     await expect(properties).toBeVisible()
     const baltic = properties.getByRole('listitem').filter({ hasText: 'Baltic Avenue' })
     await baltic.getByRole('button', { name: 'Mortgage' }).click()
@@ -112,8 +114,9 @@ test.describe('Stage 31 deterministic bankruptcy flow', () => {
     await confirmation.getByRole('button', { name: /confirm bankruptcy/i }).click()
 
     await expect(debt).toHaveCount(0)
-    await expect(page.getByText(/Bob.*wins|Bob.*winner/i)).toBeVisible()
-    await expect(selectors.players(page)).toContainText(/Alice.*bankrupt/i)
+    await expect(page.locator('.panel__winner')).toContainText('Bob')
+    const aliceStanding = page.locator('.panel__standings tbody tr').filter({ hasText: 'Alice' })
+    await expect(aliceStanding).toContainText(/Bankrupt/i)
   })
 })
 test('landscape phone keeps board and active panel side by side without document scrolling', async ({ game, page }) => {
