@@ -1486,7 +1486,6 @@ label:has(> input[type='radio']),
   cursor: pointer;
 }
 .setup__edition:has(input:checked) {
-  background: rgba(255, 255, 255, 0.12);
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
@@ -1499,7 +1498,6 @@ label:has(> input[type='radio']),
 }
 .setup__edition-description {
   font-size: 0.85rem;
-  opacity: 0.85;
 }
 .setup__edition input:focus-visible {
   outline: 3px solid #fbbf24;
