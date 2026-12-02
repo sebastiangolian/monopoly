@@ -26,10 +26,12 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
     throw new Error(`Could not reach "${name}" using Tab navigation`)
   }
 
+  await page.getByRole('textbox', { name: 'Player 1 name' }).fill('Ann')
+  await page.getByRole('textbox', { name: 'Player 2 name' }).fill('Bob')
   await tabToButton('Start game')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Monopoly' })).toBeVisible()
-  await expect(page.locator('[aria-label="Current turn: Ann"]')).toBeVisible()
+  await expect(page.locator('.panel__turn')).toContainText("Ann's turn")
 
   await tabToButton('Roll dice')
   await page.keyboard.press('Enter')
@@ -57,7 +59,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
 
   await tabToButton('End turn')
   await page.keyboard.press('Enter')
-  await expect(page.locator('[aria-label="Current turn: Bob"]')).toBeVisible()
+  await expect(page.locator('.panel__turn')).toContainText("Bob's turn")
   await expect(page.getByText('Bob to roll.')).toBeVisible()
   await expect(page.getByRole('status')).toContainText('Turn ended. Bob is next.')
 
