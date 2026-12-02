@@ -15,9 +15,9 @@ describe('language selector and app version', () => {
     expect(markup).toContain(`aria-label="${label}"`)
     expect(markup).toContain(`v${__APP_VERSION__}`)
     expect(markup).toContain(`title="Commit: ${__APP_COMMIT_SHA__}"`)
-    expect(markup).toContain('<option value="en">')
-    expect(markup).toContain('<option value="pl"')
-    expect(markup).toContain('<option value="es">')
+    expect(markup).toMatch(/<option value="en"(?: selected="")?>/)
+    expect(markup).toMatch(/<option value="pl"(?: selected="")?>/)
+    expect(markup).toMatch(/<option value="es"(?: selected="")?>/)
   })
 
   it('reports the selected language to the application', () => {
