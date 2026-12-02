@@ -7,6 +7,8 @@ export type SpaceId = string
 export type EditionSpace = {
   id: SpaceId
   space: BoardSpace
+  /** Compact board label used when the full edition name cannot fit. */
+  abbreviation?: string
 }
 
 export type CurrencyFormat = {
