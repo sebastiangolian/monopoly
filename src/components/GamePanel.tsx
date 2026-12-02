@@ -255,7 +255,7 @@ export default function GamePanel({
               </tbody>
             </table>
           </div>
-          <button type="button" className="panel__new-game" onClick={onNewGame}}>{dictionary.game.newGame}</button>
+          <button type="button" className="panel__new-game" onClick={onNewGame}>{dictionary.game.newGame}</button>
         </section>
       )}
       {game.bankruptcySummary && (
