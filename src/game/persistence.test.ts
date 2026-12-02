@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createGame } from './rules'
+import { DEFAULT_EDITION_ID, getEdition } from '../editions'
+import { formatCurrency } from '../editions/format'
 import {
   GAME_SAVE_KEY,
   GAME_SAVE_VERSION,
@@ -31,6 +33,46 @@ describe('game persistence', () => {
       JSON.stringify({ version: GAME_SAVE_VERSION, game }),
     )
     expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
+  })
+
+  it.each(['usa', 'europe', 'poland'])('serializes and restores the %s edition', (editionId) => {
+    const game = createGame(['Ann', 'Bob'], { editionId })
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(true)
+    const serialized = JSON.parse(storage.value()!)
+    expect(serialized.game.editionId).toBe(editionId)
+    const loaded = readGameSave(storage)
+    expect(loaded).toEqual({ status: 'loaded', game })
+    if (loaded.status === 'loaded') {
+      const edition = getEdition(loaded.game.editionId)
+      expect(edition.spaces[0]).toEqual(getEdition(editionId).spaces[0])
+      expect(formatCurrency(1500, edition, 'en')).toBe(
+        editionId === 'usa' ? '$1,500' : editionId === 'europe' ? '1.500 €' : '1 500 zł',
+      )
+    }
+  })
+
+  it('migrates saves without an edition id to the USA default', () => {
+    const legacyGame = { ...createGame(['Ann', 'Bob']) } as Record<string, unknown>
+    delete legacyGame.editionId
+    const storage = memoryStorage(JSON.stringify({ version: GAME_SAVE_VERSION, game: legacyGame }))
+    const loaded = readGameSave(storage)
+    expect(loaded.status).toBe('loaded')
+    if (loaded.status === 'loaded') {
+      expect(loaded.game.editionId).toBe(DEFAULT_EDITION_ID)
+      expect(formatCurrency(1500, getEdition(loaded.game.editionId), 'en')).toBe('$1,500')
+    }
+  })
+
+  it('rejects saves that reference an unregistered edition', () => {
+    const game = { ...createGame(['Ann', 'Bob']), editionId: 'atlantis' }
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(false)
+    expect(storage.setItem).not.toHaveBeenCalled()
+    expect(readGameSave(memoryStorage(JSON.stringify({
+      version: GAME_SAVE_VERSION,
+      game,
+    })))).toEqual({ status: 'invalid' })
   })
 
   it('round-trips an ordered event history with the saved game', () => {

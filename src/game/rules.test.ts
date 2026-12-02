@@ -754,18 +754,17 @@ describe('unmortgaging', () => {
 
 describe('rent calculation', () => {
   it('defines a rent table for every street and no non-street space', () => {
-    const streetNames = SPACES.filter((space) => space.type === 'property').map((space) => space.name).sort()
-    expect(Object.keys(PROPERTY_RENT).sort()).toEqual(streetNames)
-    expect(streetNames).toHaveLength(22)
+    const streetIndices = SPACES.flatMap((space, index) => space.type === 'property' ? [index] : []).sort((a, b) => a - b)
+    expect(Object.keys(PROPERTY_RENT).map(Number).sort((a, b) => a - b)).toEqual(streetIndices)
+    expect(streetIndices).toHaveLength(22)
     expect(Object.values(PROPERTY_RENT).every((rents) => rents.length === 6)).toBe(true)
   })
 
   it.each(
-    Object.entries(PROPERTY_RENT).flatMap(([name, rents]) =>
-      rents.map((rent, level) => ({ name, level, rent, development: level === 5 ? 'hotel' as const : level as 0 | 1 | 2 | 3 | 4 })),
+    Object.entries(PROPERTY_RENT).flatMap(([index, rents]) =>
+      rents.map((rent, level) => ({ index: Number(index), level, rent, development: level === 5 ? 'hotel' as const : level as 0 | 1 | 2 | 3 | 4 })),
     ),
-  )('charges the table rent for $name at development level $level', ({ name, rent, development }) => {
-    const index = idx(name)
+  )('charges the table rent for board index $index at development level $level', ({ index, rent, development }) => {
     const buildings = development === 0 ? {} : { [index]: development }
     expect(calculateRent(index, { [index]: 0 }, 7, [], buildings)).toBe(rent)
   })
@@ -786,8 +785,8 @@ describe('rent calculation', () => {
     const before = setup(owners, { phase: 'roll' })
     const after = buildHouse(before, baltic)
 
-    expect(calculateRent(baltic, after.owners, 7, after.mortgaged, after.buildings)).toBe(PROPERTY_RENT['Baltic Avenue'][1])
-    expect(calculateRent(mediterranean, after.owners, 7, after.mortgaged, after.buildings)).toBe(PROPERTY_RENT['Mediterranean Avenue'][0] * 2)
+    expect(calculateRent(baltic, after.owners, 7, after.mortgaged, after.buildings)).toBe(PROPERTY_RENT[baltic][1])
+    expect(calculateRent(mediterranean, after.owners, 7, after.mortgaged, after.buildings)).toBe(PROPERTY_RENT[mediterranean][0] * 2)
     expect(calculateRent(reading, after.owners, 7, after.mortgaged, after.buildings)).toBe(25)
     expect(calculateRent(electric, after.owners, 7, after.mortgaged, after.buildings)).toBe(28)
   })

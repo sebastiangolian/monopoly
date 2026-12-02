@@ -1,21 +1,22 @@
-import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
-import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
-import { CARDS, shuffledWithSeed, type Card } from './cards'
+import { shuffledWithSeed } from './cards'
+import { CLASSIC_RAILROAD_RENTS, CLASSIC_UTILITY_MULTIPLIERS, HOUSE_COST_BY_GROUP, PROPERTY_RENT } from './rents'
+import { DEFAULT_EDITION, DEFAULT_EDITION_ID, getEdition } from '../editions'
+import type { Edition, EditionCard } from '../editions/types'
 import type { GameEvent, GameEventPayload } from './events'
 import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player, type TradeAssets, type TradeResumePhase } from './state'
 
-export const STARTING_CASH = 1500
-export const GO_SALARY = 200
+export const STARTING_CASH = DEFAULT_EDITION.economy.startingCash
+export const GO_SALARY = DEFAULT_EDITION.economy.goSalary
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 4
 export const MAX_HOUSES = 32
 export const MAX_HOTELS = 12
 export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835'] as const
 /** Board index of the Jail / Just Visiting corner. */
-export const JAIL_POSITION = SPACES.findIndex((s) => s.type === 'corner' && s.kind === 'jail')
+export const JAIL_POSITION = DEFAULT_EDITION.spaces.findIndex((s) => s.space.type === 'corner' && s.space.kind === 'jail')
 const JAIL_AFTER_DOUBLES = 3
-export const JAIL_BAIL = 50
+export const JAIL_BAIL = DEFAULT_EDITION.economy.jailBail
 export const MAX_JAIL_ATTEMPTS = 3
 
 type Purchasable = Extract<BoardSpace, { type: 'property' | 'railroad' | 'utility' }>
@@ -31,8 +32,9 @@ export type Shuffle = <T>(items: readonly T[]) => T[]
 
 export function createGame(
   names: readonly string[],
-  options: { seed?: number; shuffle?: Shuffle } = {},
+  options: { seed?: number; shuffle?: Shuffle; editionId?: string } = {},
 ): GameState {
+  const edition = getEdition(options.editionId ?? DEFAULT_EDITION_ID)
   const seed = options.seed ?? 0x6d2b79f5
   if (names.length < MIN_PLAYERS || names.length > MAX_PLAYERS) {
     throw new RangeError(`A game needs ${MIN_PLAYERS}–${MAX_PLAYERS} players.`)
@@ -40,7 +42,7 @@ export function createGame(
   const players = names.map((name, id) => ({
     id,
     name: name.trim() || `Player ${id + 1}`,
-    cash: STARTING_CASH,
+    cash: edition.economy.startingCash,
     position: 0,
     color: PLAYER_COLORS[id],
     inJail: false,
@@ -48,7 +50,7 @@ export function createGame(
     bankrupt: false,
     jailFreeCards: [],
   }))
-  const cardIds = { chance: CARDS.chance.map((_, i) => i), communityChest: CARDS.communityChest.map((_, i) => i) }
+  const cardIds = { chance: edition.decks.chance.map((_, i) => i), communityChest: edition.decks.communityChest.map((_, i) => i) }
   const chance = options.shuffle
     ? { items: options.shuffle(cardIds.chance), seed }
     : shuffledWithSeed(cardIds.chance, seed)
@@ -56,6 +58,7 @@ export function createGame(
     ? { items: options.shuffle(cardIds.communityChest), seed: chance.seed }
     : shuffledWithSeed(cardIds.communityChest, chance.seed)
   return recordEvent({
+    editionId: edition.id,
     players,
     events: [],
     bankruptcyOrder: [],
@@ -108,8 +111,8 @@ export function calculateFinalStandings(state: GameState): FinalStanding[] {
     .sort((a, b) => b.id - a.id)
   return [...ordered, ...remaining].map((player) => {
     const propertyValue = ownedBy(state.owners, player.id).reduce((total, index) => {
-      const space = SPACES[index]
-      return total + (isPurchasable(space) ? space.price : 0)
+      const space = getSpaces(state)[index]
+      return total + (isPurchasable(space) ? getPrice(state, index) : 0)
     }, 0)
     return {
       playerId: player.id,
@@ -137,7 +140,7 @@ export function calculateRepairCost(
   hotelCost: number,
 ): number {
   return ownedBy(state.owners, playerId).reduce((total, index) => {
-    const space = SPACES[index]
+    const space = getSpaces(state)[index]
     if (space.type !== 'property') return total
     const development = state.buildings[index]
     if (development === undefined) return total
@@ -151,9 +154,9 @@ export function mortgageProperty(state: GameState, index: number): GameState {
     !['roll', 'endTurn', 'debt'].includes(state.phase) ||
     !Number.isInteger(index) ||
     index < 0 ||
-    index >= SPACES.length
+    index >= getSpaces(state).length
   ) return state
-  const space = SPACES[index]
+  const space = getSpaces(state)[index]
   const ownerId = state.owners[index]
   if (!isPurchasable(space) || ownerId === undefined || state.mortgaged.includes(index)) return state
   const actorId = state.phase === 'debt'
@@ -180,7 +183,7 @@ export function mortgageProperty(state: GameState, index: number): GameState {
   ) return state
 
   if (space.type === 'property') {
-    const groupHasBuildings = SPACES.some((candidate, candidateIndex) =>
+    const groupHasBuildings = getSpaces(state).some((candidate, candidateIndex) =>
       candidate.type === 'property' &&
       candidate.group === space.group &&
       Object.hasOwn(state.buildings, candidateIndex),
@@ -190,10 +193,10 @@ export function mortgageProperty(state: GameState, index: number): GameState {
 
   return recordEvent({
     ...state,
-    players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValue(space) }),
+    players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValueFor(state, space, index) }),
     mortgaged: [...state.mortgaged, index],
-    message: `${owner.name} mortgaged ${space.name} and received ${mortgageValue(space)}.`,
-  }, { type: 'propertyFinancing', action: 'mortgaged', propertyIndex: index, amount: mortgageValue(space) }, ownerId)
+    message: `${owner.name} mortgaged ${space.name} and received ${mortgageValueFor(state, space, index)}.`,
+  }, { type: 'propertyFinancing', action: 'mortgaged', propertyIndex: index, amount: mortgageValueFor(state, space, index) }, ownerId)
 }
 
 /**
@@ -227,10 +230,10 @@ export function sellBuilding(state: GameState, index: number): GameState {
     !['roll', 'endTurn', 'debt'].includes(state.phase) ||
     !Number.isInteger(index) ||
     index < 0 ||
-    index >= SPACES.length
+    index >= getSpaces(state).length
   ) return state
 
-  const space = SPACES[index]
+  const space = getSpaces(state)[index]
   if (space.type !== 'property') return state
 
   const ownerId = state.owners[index]
@@ -255,7 +258,7 @@ export function sellBuilding(state: GameState, index: number): GameState {
     ) return state
   }
 
-  const group = SPACES
+  const group = getSpaces(state)
     .map((candidate, spaceIndex) => ({ space: candidate, index: spaceIndex }))
     .filter((entry) => entry.space.type === 'property' && entry.space.group === space.group)
   if (
@@ -267,7 +270,7 @@ export function sellBuilding(state: GameState, index: number): GameState {
 
   if (!Object.hasOwn(state.buildings, index) || !Number.isFinite(owner.cash)) return state
   const development = state.buildings[index]
-  const cost = HOUSE_COST_BY_GROUP[space.group]
+  const cost = getHouseCost(state, space.group)
   const proceeds = cost / 2
 
   if (development !== 'hotel' && (
@@ -311,10 +314,10 @@ export function buildHouse(state: GameState, index: number): GameState {
     !['jail', 'roll', 'decision', 'endTurn'].includes(state.phase) ||
     !Number.isInteger(index) ||
     index < 0 ||
-    index >= SPACES.length
+    index >= getSpaces(state).length
   ) return state
 
-  const space = SPACES[index]
+  const space = getSpaces(state)[index]
   if (space.type !== 'property') return state
 
   const ownerId = state.owners[index]
@@ -326,7 +329,7 @@ export function buildHouse(state: GameState, index: number): GameState {
     ownerId !== player.id
   ) return state
 
-  const group = SPACES
+  const group = getSpaces(state)
     .map((candidate, spaceIndex) => ({ space: candidate, index: spaceIndex }))
     .filter((entry) => entry.space.type === 'property' && entry.space.group === space.group)
   if (
@@ -354,7 +357,7 @@ export function buildHouse(state: GameState, index: number): GameState {
 
   if (availableHouseSupply(state) < 1) return state
 
-  const cost = HOUSE_COST_BY_GROUP[space.group]
+  const cost = getHouseCost(state, space.group)
   if (!Number.isFinite(player.cash) || player.cash < cost) return state
 
   return recordEvent({
@@ -374,10 +377,10 @@ export function buildHotel(state: GameState, index: number): GameState {
     !['jail', 'roll', 'decision', 'endTurn'].includes(state.phase) ||
     !Number.isInteger(index) ||
     index < 0 ||
-    index >= SPACES.length
+    index >= getSpaces(state).length
   ) return state
 
-  const space = SPACES[index]
+  const space = getSpaces(state)[index]
   if (space.type !== 'property') return state
 
   const player = state.players[state.current]
@@ -388,7 +391,7 @@ export function buildHotel(state: GameState, index: number): GameState {
     state.buildings[index] !== 4
   ) return state
 
-  const group = SPACES
+  const group = getSpaces(state)
     .map((candidate, spaceIndex) => ({ space: candidate, index: spaceIndex }))
     .filter((entry) => entry.space.type === 'property' && entry.space.group === space.group)
   if (
@@ -403,7 +406,7 @@ export function buildHotel(state: GameState, index: number): GameState {
 
   if (availableHotelSupply(state) < 1) return state
 
-  const cost = HOUSE_COST_BY_GROUP[space.group]
+  const cost = getHouseCost(state, space.group)
   if (!Number.isFinite(player.cash) || player.cash < cost) return state
 
   return recordEvent({
@@ -423,9 +426,9 @@ export function unmortgageProperty(state: GameState, index: number): GameState {
     !['roll', 'endTurn', 'debt'].includes(state.phase) ||
     !Number.isInteger(index) ||
     index < 0 ||
-    index >= SPACES.length
+    index >= getSpaces(state).length
   ) return state
-  const space = SPACES[index]
+  const space = getSpaces(state)[index]
   const ownerId = state.owners[index]
   if (!isPurchasable(space) || ownerId === undefined || !state.mortgaged.includes(index)) return state
   const actorId = state.phase === 'debt'
@@ -436,7 +439,7 @@ export function unmortgageProperty(state: GameState, index: number): GameState {
   const creditor = state.debt?.creditorId === null
     ? undefined
     : state.players.find((player) => player.id === state.debt?.creditorId)
-  const cost = unmortgageCost(space)
+  const cost = unmortgageCostFor(state, space, index)
   if (
     !owner ||
     owner.bankrupt ||
@@ -468,36 +471,88 @@ export function calculateRent(
   diceTotal: number,
   mortgaged: GameState['mortgaged'] = [],
   buildings: GameState['buildings'] = {},
+  edition: Edition = DEFAULT_EDITION,
 ): number {
-  const space = SPACES[index]
+  const board = edition.spaces.map(({ space }) => space)
+  const space = board[index]
   const ownerId = owners[index]
   if (!space || ownerId === undefined || mortgaged.includes(index)) return 0
-  const sameOwner = (s: BoardSpace, i: number) => s.type === space.type && owners[i] === ownerId
-
+  const sameOwner = (candidate: BoardSpace, candidateIndex: number) => candidate.type === space.type && owners[candidateIndex] === ownerId
   switch (space.type) {
     case 'property': {
       const development = buildings[index]
-      const rentLevel = development === 'hotel' ? 5 : development ?? 0
-      const rent = PROPERTY_RENT[space.name]?.[rentLevel] ?? 0
+      const level = development === 'hotel' ? 5 : development ?? 0
+      const spaceId = edition.spaces[index]?.id
+      const rents = edition.pricing.mode === 'custom'
+        ? spaceId ? edition.pricing.propertyRents[spaceId] : undefined
+        : PROPERTY_RENT[index]
+      const rent = rents?.[level] ?? 0
       if (development !== undefined) return rent
-
-      const group = SPACES.filter((s) => s.type === 'property' && s.group === space.group)
-      const complete = group.every((s) => owners[SPACES.indexOf(s)] === ownerId)
-      return complete ? rent * 2 : rent
+      const group = board.filter((candidate) => candidate.type === 'property' && candidate.group === space.group)
+      return group.every((candidate) => owners[board.indexOf(candidate)] === ownerId) ? rent * 2 : rent
     }
     case 'railroad': {
-      const count = SPACES.filter(sameOwner).length
-      return RAILROAD_RENT[count - 1]
+      const count = board.filter(sameOwner).length
+      return getRailroadRentsForEdition(edition)[count - 1] ?? 0
     }
     case 'utility': {
-      const count = SPACES.filter(sameOwner).length
-      return diceTotal * UTILITY_MULTIPLIERS[count - 1]
+      const count = board.filter(sameOwner).length
+      return diceTotal * (getUtilityMultipliersForEdition(edition)[count - 1] ?? 0)
     }
     default:
       return 0
   }
 }
 
+function getEditionForState(state: Pick<GameState, 'editionId'>): Edition {
+  return getEdition(state.editionId ?? DEFAULT_EDITION_ID)
+}
+
+function getSpaces(state: Pick<GameState, 'editionId'>): BoardSpace[] {
+  const edition = getEditionForState(state)
+  return edition.spaces.map(({ id, space }, index) => {
+    const price = edition.pricing.mode === 'custom' ? edition.pricing.prices?.[id] : undefined
+    if (space.type === 'tax') {
+      return { ...space, amount: index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax }
+    }
+    if (isPurchasable(space) && price !== undefined) return { ...space, price }
+    return space
+  })
+}
+
+function getPrice(state: GameState, index: number): number {
+  const space = getSpaces(state)[index]
+  return isPurchasable(space) ? space.price : 0
+}
+
+function getHouseCost(state: GameState, group: import('../board/types').PropertyGroup): number {
+  const pricing = getEditionForState(state).pricing
+  return pricing.mode === 'custom' ? pricing.houseCosts[group] : HOUSE_COST_BY_GROUP[group]
+}
+
+function getRailroadRentsForEdition(edition: Edition): readonly number[] {
+  return edition.pricing.mode === 'custom' ? edition.pricing.railroadRents : CLASSIC_RAILROAD_RENTS
+}
+function getUtilityMultipliersForEdition(edition: Edition): readonly number[] {
+  return edition.pricing.mode === 'custom' ? edition.pricing.utilityMultipliers : CLASSIC_UTILITY_MULTIPLIERS
+}
+
+function roundMortgage(value: number, rounding: Edition['mortgage']['rounding']): number {
+  return rounding === 'ceil' ? Math.ceil(value) : rounding === 'floor' ? Math.floor(value) : Math.round(value)
+}
+function mortgageValueFor(state: GameState, space: Purchasable, index: number): number {
+  const edition = getEditionForState(state)
+  const id = edition.spaces[index]?.id
+  const override = edition.pricing.mode === 'custom' && id ? edition.pricing.mortgageValues?.[id] : undefined
+  return override ?? roundMortgage(space.price * edition.mortgage.valueRatio, edition.mortgage.rounding)
+}
+function mortgageInterestFor(state: GameState, space: Purchasable, index: number): number {
+  const edition = getEditionForState(state)
+  return roundMortgage(mortgageValueFor(state, space, index) * edition.mortgage.interestRate, edition.mortgage.rounding)
+}
+function unmortgageCostFor(state: GameState, space: Purchasable, index: number): number {
+  return mortgageValueFor(state, space, index) + mortgageInterestFor(state, space, index)
+}
 
 /** Append a serializable domain event without changing transition semantics. */
 function recordEvent(state: GameState, event: GameEventPayload, actorId: number | null = state.players[state.current]?.id ?? null): GameState {
@@ -530,7 +585,8 @@ function settle(state: GameState): GameState {
 }
 
 function sendToJail(state: GameState, playerId: number): GameState {
-  return { ...state, players: updatePlayer(state, playerId, { position: JAIL_POSITION, inJail: true, jailAttempts: 0 }) }
+  const jailIndex = getEditionForState(state).spaces.findIndex(({ id }) => id === getEditionForState(state).corners.jail)
+  return { ...state, players: updatePlayer(state, playerId, { position: jailIndex, inJail: true, jailAttempts: 0 }) }
 }
 
 function assertDice(dice: readonly [number, number]) {
@@ -569,8 +625,8 @@ function moveActivePlayer(
   const player = state.players[state.current]
   const total = dice[0] + dice[1]
   const raw = player.position + total
-  const position = raw % SPACES.length
-  const salary = raw >= SPACES.length ? GO_SALARY : 0
+  const position = raw % getSpaces(state).length
+  const salary = raw >= getSpaces(state).length ? getEditionForState(state).economy.goSalary : 0
   const next: GameState = {
     ...state,
     dice,
@@ -585,7 +641,7 @@ function moveActivePlayer(
     phase: 'endTurn',
   }
   const moved = recordEvent(next, { type: 'playerMoved', from: player.position, to: position, steps: total, viaCard: false, passedGo: salary > 0, salary }, player.id)
-  return landOn(moved, `${player.name} rolled ${total} and landed on ${SPACES[position].name}.`)
+  return landOn(moved, `${player.name} rolled ${total} and landed on ${getSpaces(state)[position].name}.`)
 }
 
 /** How rent is worked out when a card sends the player to a railroad or utility. */
@@ -603,7 +659,7 @@ function assertNever(value: never): never {
 function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): GameState {
   const player = state.players[state.current]
   const position = player.position
-  const space = SPACES[position]
+  const space = getSpaces(state)[position]
   const ownerId = state.owners[position]
   const diceTotal = state.dice ? state.dice[0] + state.dice[1] : 0
 
@@ -624,7 +680,8 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
     case 'card':
       return drawCard(state, space.deck, landed)
     case 'tax': {
-      const paid = chargePayment(state, player.id, null, space.amount, 'tax')
+      const taxAmount = position === 4 ? getEditionForState(state).economy.incomeTax : getEditionForState(state).economy.luxuryTax
+      const paid = chargePayment(state, player.id, null, taxAmount, 'tax')
       return settle({ ...paid, message: `${landed} ${paid.message}` })
     }
     case 'property':
@@ -644,7 +701,7 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
         if (state.mortgaged.includes(position)) {
           return settle({ ...state, message: `${landed} ${space.name} is mortgaged; no rent is due.` })
         }
-        let rent = calculateRent(position, state.owners, diceTotal, state.mortgaged, state.buildings)
+        let rent = calculateRent(position, state.owners, diceTotal, state.mortgaged, state.buildings, getEditionForState(state))
         if (rule === 'doubleRailroad') rent *= 2
         if (rule === 'tenTimesDice') rent = diceTotal * 10
         const paid = payRent(state, player.id, ownerId, rent)
@@ -671,7 +728,7 @@ function drawCard(state: GameState, deckName: DeckName, landed: string): GameSta
     return settle({ ...state, message: `${landed} The ${DECK_LABELS[deckName]} deck is empty.` })
   }
   const [id, ...rest] = draw
-  const card = CARDS[deckName][id]
+  const card = getEditionForState(state).decks[deckName][id]
   const keep = card.effect.type === 'jailFree'
   const withDeck: GameState = {
     ...state,
@@ -685,7 +742,7 @@ function drawCard(state: GameState, deckName: DeckName, landed: string): GameSta
   return applyCard(drawn, deckName, card, `${landed} Drew ${DECK_LABELS[deckName]}: "${card.text}"`)
 }
 
-function applyCard(state: GameState, deck: DeckName, card: Card, intro: string): GameState {
+function applyCard(state: GameState, deck: DeckName, card: EditionCard, intro: string): GameState {
   const player = state.players[state.current]
   const effect = card.effect
   const finish = (next: GameState, outcome: string): GameState => ({
@@ -695,15 +752,15 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
   })
   /** Moves the player to `target`, paying GO salary when `forward` and the move wraps past GO. */
   const moveTo = (target: number, forward: boolean, rule: RentRule): GameState => {
-    const salary = forward && target < player.position ? GO_SALARY : 0
-    const outcome = `${player.name} moves to ${SPACES[target].name}${salary ? ` and collects $${salary} for passing GO` : ''}.`
+    const salary = forward && target < player.position ? getEditionForState(state).economy.goSalary : 0
+    const outcome = `${player.name} moves to ${getSpaces(state)[target].name}${salary ? ` and collects $${salary} for passing GO` : ''}.`
     const moved: GameState = {
       ...state,
       players: updatePlayer(state, player.id, { position: target, cash: player.cash + salary }),
       phase: 'endTurn',
       lastCard: { deck, text: card.text, outcome },
     }
-    const movement = recordEvent(moved, { type: 'playerMoved', from: player.position, to: target, steps: (target - player.position + SPACES.length) % SPACES.length, viaCard: true, passedGo: salary > 0, salary }, player.id)
+    const movement = recordEvent(moved, { type: 'playerMoved', from: player.position, to: target, steps: (target - player.position + getSpaces(state).length) % getSpaces(state).length, viaCard: true, passedGo: salary > 0, salary }, player.id)
     return landOn(movement, `${intro} ${outcome}`, rule)
   }
 
@@ -749,15 +806,15 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       return settle(finish(next, `${player.name} collects $${effect.amount} from each other player.${shortfall}`))
     }
     case 'moveTo':
-      return moveTo(SPACES.findIndex((s) => s.name === effect.space), true, 'normal')
+      return moveTo(getEditionForState(state).spaces.findIndex((s) => s.id === effect.spaceId), true, 'normal')
     case 'nearest':
       return moveTo(
-        nearestSpace(player.position, effect.kind),
+        nearestSpace(state, player.position, effect.kind),
         true,
         effect.kind === 'railroad' ? 'doubleRailroad' : 'tenTimesDice',
       )
     case 'moveBack':
-      return moveTo((player.position - effect.spaces + SPACES.length) % SPACES.length, false, 'normal')
+      return moveTo((player.position - effect.spaces + getSpaces(state).length) % getSpaces(state).length, false, 'normal')
     case 'goToJail':
       return finish(recordEvent({ ...sendToJail(state, player.id), phase: 'endTurn' }, { type: 'jail', action: 'sent', reason: 'card' }, player.id), `${player.name} goes directly to Jail.`)
     case 'jailFree':
@@ -771,10 +828,10 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
 }
 
 /** Index of the next railroad/utility strictly ahead of `from` (wrapping around the board). */
-function nearestSpace(from: number, kind: 'railroad' | 'utility'): number {
-  for (let step = 1; step <= SPACES.length; step++) {
-    const index = (from + step) % SPACES.length
-    if (SPACES[index].type === kind) return index
+function nearestSpace(state: GameState, from: number, kind: 'railroad' | 'utility'): number {
+  for (let step = 1; step <= getSpaces(state).length; step++) {
+    const index = (from + step) % getSpaces(state).length
+    if (getSpaces(state)[index].type === kind) return index
   }
   throw new Error(`No ${kind} on the board.`)
 }
@@ -789,7 +846,7 @@ export function useJailCard(state: GameState): GameState {
   if (!canUseJailCard(state)) return state
   const player = state.players[state.current]
   const [deckName, ...held] = player.jailFreeCards
-  const jailFreeId = CARDS[deckName].findIndex((c) => c.effect.type === 'jailFree')
+  const jailFreeId = getEditionForState(state).decks[deckName].findIndex((c) => c.effect.type === 'jailFree')
   const deck = state.decks[deckName]
   return recordEvent({
     ...state,
@@ -804,7 +861,7 @@ export function useJailCard(state: GameState): GameState {
 
 /** Bail is affordable only with enough cash; bankruptcy is out of scope. */
 export function canPayBail(state: GameState): boolean {
-  return state.phase !== 'gameOver' && state.phase === 'jail' && state.players[state.current].cash >= JAIL_BAIL
+  return state.phase !== 'gameOver' && state.phase === 'jail' && state.players[state.current].cash >= getEditionForState(state).economy.jailBail
 }
 
 /** Pay bail at the start of a Jail turn: release the player, who then rolls normally. */
@@ -814,15 +871,15 @@ export function payBail(state: GameState): GameState {
   return recordEvent({
     ...state,
     players: updatePlayer(state, player.id, {
-      cash: player.cash - JAIL_BAIL,
+      cash: player.cash - getEditionForState(state).economy.jailBail,
       inJail: false,
       jailAttempts: 0,
     }),
     phase: 'roll',
     dice: null,
     doublesCount: 0,
-    message: `${player.name} pays ${JAIL_BAIL} bail and is released. Roll to move.`,
-  }, { type: 'jail', action: 'releasedByBail', reason: 'bail', amount: JAIL_BAIL }, player.id)
+    message: `${player.name} pays ${getEditionForState(state).economy.jailBail} bail and is released. Roll to move.`,
+  }, { type: 'jail', action: 'releasedByBail', reason: 'bail', amount: getEditionForState(state).economy.jailBail }, player.id)
 }
 
 /** Doubles attempts the player still has in the current Jail stay. */
@@ -862,7 +919,7 @@ export function rollForDoubles(state: GameState, dice: readonly [number, number]
     { ...rolled, dice, debtContinuation: { type: 'jailBail', dice }, players: updatePlayer(rolled, player.id, { jailAttempts: attempts }) },
     player.id,
     null,
-    JAIL_BAIL,
+    getEditionForState(state).economy.jailBail,
     'bail',
   )
   if (charged.debt) {
@@ -872,7 +929,7 @@ export function rollForDoubles(state: GameState, dice: readonly [number, number]
     ...charged,
     debtContinuation: null,
     players: updatePlayer(charged, player.id, { inJail: false, jailAttempts: 0 }),
-  }, { type: 'jail', action: 'releasedByBail', reason: 'bail', amount: JAIL_BAIL }, player.id)
+  }, { type: 'jail', action: 'releasedByBail', reason: 'bail', amount: getEditionForState(state).economy.jailBail }, player.id)
   const moved = moveActivePlayer(released, dice, 0)
   return { ...moved, message: `${player.name} failed a third time. ${charged.message} ${moved.message}` }
 }
@@ -919,7 +976,7 @@ export function chargePayment(
   const paymentEvent = label === 'rent'
     ? recordEvent(updated, { type: 'rentPaid', propertyIndex: debtor.position, debtorId, creditorId: creditorId!, amount, paid, unpaid }, debtorId)
     : label === 'tax'
-      ? recordEvent(updated, { type: 'taxPaid', propertyIndex: debtor.position, tax: SPACES[debtor.position].name === 'Income Tax' ? 'income' : 'luxury', amount, paid, unpaid }, debtorId)
+      ? recordEvent(updated, { type: 'taxPaid', propertyIndex: debtor.position, tax: debtor.position === 4 ? 'income' : 'luxury', amount, paid, unpaid }, debtorId)
       : recordEvent(updated, { type: 'payment', reason: label === 'bail' ? 'bail' : label.includes('repair') ? 'repair' : label.includes('card') ? 'card' : 'other', debtorId, creditorId, amount, paid, unpaid }, debtorId)
   return unpaid > 0 ? recordEvent(paymentEvent, { type: 'debt', action: 'incurred', debtorId, creditorId, amount: unpaid }, debtorId) : paymentEvent
 }
@@ -974,7 +1031,7 @@ function startNextBankAuction(state: GameState): GameState {
     return { ...state, bankAuctionQueue: null, phase: queue.resumePhase }
   }
   const propertyIndex = queue.propertyIndices[0]
-  const space = SPACES[propertyIndex]
+  const space = getSpaces(state)[propertyIndex]
   if (!isPurchasable(space) || state.owners[propertyIndex] !== undefined) {
     return startNextBankAuction({
       ...state,
@@ -1047,7 +1104,7 @@ function resumeDebtContinuation(
     ...state,
     debtContinuation: null,
     players: updatePlayer(state, player.id, { inJail: false, jailAttempts: 0 }),
-  }, { type: 'jail', action: 'releasedByBail', reason: 'bail', amount: JAIL_BAIL }, player.id)
+  }, { type: 'jail', action: 'releasedByBail', reason: 'bail', amount: getEditionForState(state).economy.jailBail }, player.id)
   const moved = moveActivePlayer(released, continuation.dice, 0)
   return { ...moved, message: `${player.name} pays the required bail and leaves Jail. ${moved.message}` }
 }
@@ -1100,10 +1157,10 @@ export function declareBankruptcy(state: GameState): GameState {
   // also returns the physical tokens to the bank's derived supply.
   const buildingProceeds = Object.entries(state.buildings).reduce((total, [spaceIndex, development]) => {
     if (state.owners[Number(spaceIndex)] !== debtorId) return total
-    const space = SPACES[Number(spaceIndex)]
+    const space = getSpaces(state)[Number(spaceIndex)]
     if (space.type !== 'property') return total
     const buildingCount = development === 'hotel' ? 1 : development
-    return total + buildingCount * HOUSE_COST_BY_GROUP[space.group] / 2
+    return total + buildingCount * getHouseCost(state, space.group) / 2
   }, 0)
   const buildings = Object.fromEntries(
     Object.entries(state.buildings).filter(([spaceIndex]) => state.owners[Number(spaceIndex)] !== debtorId),
@@ -1118,7 +1175,7 @@ export function declareBankruptcy(state: GameState): GameState {
   const decks = { ...state.decks }
   if (!creditor) {
     for (const deckName of debtor.jailFreeCards) {
-      const jailFreeId = CARDS[deckName].findIndex((card) => card.effect.type === 'jailFree')
+      const jailFreeId = getEditionForState(state).decks[deckName].findIndex((card) => card.effect.type === 'jailFree')
       if (jailFreeId >= 0) {
         decks[deckName] = {
           ...decks[deckName],
@@ -1146,7 +1203,7 @@ export function declareBankruptcy(state: GameState): GameState {
       : player)
   }
 
-  const transferredPropertyNames = transferredProperties.map((index) => SPACES[index].name)
+  const transferredPropertyNames = transferredProperties.map((index) => getSpaces(state)[index].name)
   const assetSummary = creditor
     ? `${creditor.name} receives ${debtor.cash + buildingProceeds} (${debtor.cash} cash and ${buildingProceeds} from buildings), ${transferredPropertyNames.length} properties (${transferredPropertyNames.join(', ') || 'none'}) and ${debtor.jailFreeCards.length} Get Out of Jail Free card(s).`
     : 'Their properties are now unowned and Jail cards return to their decks.'
@@ -1190,7 +1247,7 @@ export function declareBankruptcy(state: GameState): GameState {
       ? state.bankAuctionQueue
       : (() => {
           const returnedProperties = transferredProperties
-            .filter((index) => isPurchasable(SPACES[index]))
+            .filter((index) => isPurchasable(getSpaces(state)[index]))
             .sort((a, b) => a - b)
           if (returnedProperties.length === 0 && !state.bankAuctionQueue) return null
           return {
@@ -1214,8 +1271,8 @@ export function declareBankruptcy(state: GameState): GameState {
   const transferInterest = creditor
     ? transferredProperties.reduce((total, index) => {
         if (!state.mortgaged.includes(index)) return total
-        const space = SPACES[index]
-        return total + (isPurchasable(space) ? mortgageInterest(space) : 0)
+        const space = getSpaces(state)[index]
+        return total + (isPurchasable(space) ? mortgageInterestFor(state, space, index) : 0)
       }, 0)
     : 0
   const afterInterest = transferInterest > 0
@@ -1250,10 +1307,10 @@ function hasTradeAssets(state: GameState, playerId: number, assets: TradeAssets)
   ) return false
 
   for (const index of assets.properties) {
-    if (!Number.isSafeInteger(index) || index < 0 || index >= SPACES.length) return false
-    const space = SPACES[index]
+    if (!Number.isSafeInteger(index) || index < 0 || index >= getSpaces(state).length) return false
+    const space = getSpaces(state)[index]
     if (!isPurchasable(space) || state.owners[index] !== playerId) return false
-    if (space.type === 'property' && SPACES.some((candidate, candidateIndex) =>
+    if (space.type === 'property' && getSpaces(state).some((candidate, candidateIndex) =>
       candidate.type === 'property' &&
       candidate.group === space.group &&
       Object.hasOwn(state.buildings, candidateIndex),
@@ -1395,13 +1452,13 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
       debtorId: trade.recipientId,
       creditorId: null,
       amount: trade.offer.properties.reduce((total, index) =>
-        state.mortgaged.includes(index) ? total + mortgageInterest(SPACES[index] as Purchasable) : total, 0),
+        state.mortgaged.includes(index) ? total + mortgageInterestFor(state, getSpaces(state)[index] as Purchasable, index) : total, 0),
     },
     {
       debtorId: trade.proposerId,
       creditorId: null,
       amount: trade.request.properties.reduce((total, index) =>
-        state.mortgaged.includes(index) ? total + mortgageInterest(SPACES[index] as Purchasable) : total, 0),
+        state.mortgaged.includes(index) ? total + mortgageInterestFor(state, getSpaces(state)[index] as Purchasable, index) : total, 0),
     },
   ].filter((payment) => payment.amount > 0)
 
@@ -1471,10 +1528,10 @@ export function startAuction(state: GameState, propertyIndex = state.players[sta
     !Number.isInteger(propertyIndex) ||
     propertyIndex === undefined ||
     propertyIndex < 0 ||
-    propertyIndex >= SPACES.length
+    propertyIndex >= getSpaces(state).length
   ) return state
 
-  const space = SPACES[propertyIndex]
+  const space = getSpaces(state)[propertyIndex]
   const activePlayer = state.players[state.current]
   if (
     !activePlayer ||
@@ -1561,7 +1618,7 @@ function finishAuction(state: GameState): GameState {
   const auction = state.auction
   if (state.phase !== 'auction' || !auction || auction.currentBidderId !== null) return state
 
-  const property = SPACES[auction.propertyIndex]
+  const property = getSpaces(state)[auction.propertyIndex]
   const winner = auction.highestBidderId === null
     ? undefined
     : state.players.find((player) => player.id === auction.highestBidderId)
@@ -1584,7 +1641,7 @@ function finishAuction(state: GameState): GameState {
     })
     const won = recordEvent(awarded, { type: 'auction', action: 'won', propertyIndex: auction.propertyIndex, bidderId: winner.id, amount: auction.currentBid }, winner.id)
     const mortgageInterestDue = state.mortgaged.includes(auction.propertyIndex)
-      ? mortgageInterest(property)
+      ? mortgageInterestFor(state, property, auction.propertyIndex)
       : 0
     const charged = mortgageInterestDue > 0
       ? chargePayment(won, winner.id, null, mortgageInterestDue, 'mortgage transfer interest')
@@ -1666,23 +1723,23 @@ export function dropOutOfAuction(state: GameState, playerId: number): GameState 
 export function canBuy(state: GameState): boolean {
   if (state.phase === 'gameOver' || state.phase !== 'decision') return false
   const player = state.players[state.current]
-  const space = SPACES[player.position]
-  return isPurchasable(space) && state.owners[player.position] === undefined && player.cash >= space.price
+  const space = getSpaces(state)[player.position]
+  return isPurchasable(space) && state.owners[player.position] === undefined && player.cash >= getPrice(state, player.position)
 }
 
 export function buy(state: GameState): GameState {
   if (state.phase !== 'decision') return state
   const player = state.players[state.current]
-  const candidate = SPACES[player.position]
+  const candidate = getSpaces(state)[player.position]
   if (!isPurchasable(candidate) || state.owners[player.position] !== undefined) return state
-  if (player.cash < candidate.price) return startAuction(state, player.position)
+  if (player.cash < getPrice(state, player.position)) return startAuction(state, player.position)
   const space = candidate
   return settle(recordEvent({
     ...state,
-    players: updatePlayer(state, player.id, { cash: player.cash - space.price }),
+    players: updatePlayer(state, player.id, { cash: player.cash - getPrice(state, player.position) }),
     owners: { ...state.owners, [player.position]: player.id },
-    message: `${player.name} bought ${space.name} for ${space.price}.`,
-  }, { type: 'propertyPurchased', propertyIndex: player.position, price: space.price }, player.id))
+    message: `${player.name} bought ${space.name} for ${getPrice(state, player.position)}.`,
+  }, { type: 'propertyPurchased', propertyIndex: player.position, price: getPrice(state, player.position) }, player.id))
 }
 
 export function pass(state: GameState): GameState {
@@ -1691,7 +1748,7 @@ export function pass(state: GameState): GameState {
   const declined = recordEvent(state, { type: 'purchaseDeclined', propertyIndex: player.position }, player.id)
   return startAuction({
     ...declined,
-    message: `${player.name} passed on ${SPACES[player.position].name}; auction starts.`,
+    message: `${player.name} passed on ${getSpaces(state)[player.position].name}; auction starts.`,
   }, player.position)
 }
 
@@ -1714,7 +1771,7 @@ export function endTurn(state: GameState): GameState {
     lastCard: null,
     doublesCount: 0,
     message: next.inJail
-      ? `${next.name} is in Jail: pay ${JAIL_BAIL} bail or try to roll doubles.`
+      ? `${next.name} is in Jail: pay ${getEditionForState(state).economy.jailBail} bail or try to roll doubles.`
       : `${next.name} to roll.`,
   }, { type: 'turnEnded', nextPlayerId: next.id, phase: next.inJail ? 'jail' : 'roll' }, state.players[state.current].id)
 }

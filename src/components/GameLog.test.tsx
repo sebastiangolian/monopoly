@@ -81,4 +81,24 @@ describe('structured game event localization', () => {
     expect(polish).toContain('Ann')
     expect(spanish).toContain('Ann')
   })
+  it('keeps Polish edition card wording Polish regardless of UI language', () => {
+    const event = {
+      id: 2, turn: 1, actorId: 0, type: 'cardDrawn',
+      deck: 'chance', cardId: 0,
+    } as const
+    const polishEdition = createGame(['Ann', 'Bob'], { editionId: 'poland' })
+    const europeEdition = createGame(['Ann', 'Bob'], { editionId: 'europe' })
+
+    const polishCard = describeGameEvent(event, polishEdition, 'en')
+    const europeanCard = describeGameEvent(event, europeEdition, 'pl')
+
+    expect(polishCard).toContain('Przejdź na START.')
+    expect(polishCard).toContain('200 zł')
+    expect(polishCard).not.toContain('€')
+    expect(polishCard).not.toContain('Advance to GO')
+    expect(europeanCard).toContain('Przejdź na START.')
+    expect(europeanCard).toContain('200 €')
+    expect(europeanCard).not.toContain('$200')
+  })
+
 })

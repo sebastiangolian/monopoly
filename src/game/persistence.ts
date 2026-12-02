@@ -1,3 +1,4 @@
+import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import { SPACES } from '../board/spaces'
 import { CARDS } from './cards'
 import type { GameEvent, GameEventHistory } from './events'
@@ -262,7 +263,7 @@ function isGameEventHistory(value: unknown, players: readonly Player[]): value i
 }
 
 function isGameState(value: unknown): value is GameState {
-  if (!isRecord(value)) return false
+  if (!isRecord(value) || typeof value.editionId !== 'string' || !Object.hasOwn(EDITIONS, value.editionId)) return false
   const players = value.players
   if (
     !Array.isArray(players) ||
@@ -484,7 +485,7 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
       delete migratedEvent.outcome
       return { ...migratedEvent, cardId }
     })
-    const migratedGame = { ...savedGame, events: migratedEvents }
+    const migratedGame = { ...savedGame, editionId: savedGame.editionId ?? DEFAULT_EDITION_ID, events: migratedEvents }
     if (!validateGameState(migratedGame)) return { status: 'invalid' }
     return { status: 'loaded', game: { ...migratedGame, events: migratedEvents as GameEventHistory } }
   } catch {

@@ -1367,3 +1367,29 @@ describe('player trade interface', () => {
     expect(markup).toContain('Review and send offer')
   })
 })
+
+
+describe('edition-aware currency in GamePanel controls and panels', () => {
+  it.each([
+    { editionId: 'usa', cash: '$1,234', price: '$60', mortgage: '$30', house: '$50' },
+    { editionId: 'europe', cash: '1.234 €', price: '60 €', mortgage: '30 €', house: '50 €' },
+    { editionId: 'poland', cash: '1 234 zł', price: '60 zł', mortgage: '30 zł', house: '50 zł' },
+  ])('formats player balances and property action amounts for the $editionId edition without duplicate symbols', ({
+    editionId, cash, price, mortgage, house,
+  }) => {
+    const base = createGame(['Ann', 'Bob'], { editionId })
+    const game: GameState = {
+      ...base,
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 1234 } : player),
+      owners: { 1: 0, 3: 0 },
+    }
+
+    const markup = renderPanel(game, false)
+
+    expect(markup).toContain(`<strong>Ann</strong> — ${cash}`)
+    expect(markup).toContain(`Purchase price: ${price}`)
+    expect(markup).toContain(`Mortgage value: ${mortgage}`)
+    expect(markup).toContain(`Build house — ${house}`)
+    expect(markup).not.toContain(`${cash.replace(/[0-9., ]/g, '')}${cash}`)
+  })
+})

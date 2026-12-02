@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { mortgageValue } from '../board/spaces'
+import { getEdition } from '../editions'
+import { formatCurrency } from '../editions/format'
 import type { BoardSpace } from '../board/types'
 import type { GameState, Player, PropertyDevelopment } from '../game/state'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from '../game/rents'
@@ -25,14 +26,18 @@ type SpaceProps = {
 
 const CORNER_ICONS = { go: '➡️', jail: '🔒', freeParking: '🅿️', goToJail: '👮' } as const
 
-function details(space: BoardSpace, language: Language): { icon?: string; note?: string } {
+function details(space: BoardSpace, index: number, language: Language, game: GameState): { icon?: string; note?: string } {
+  const edition = getEdition(game.editionId)
+  const money = (amount: number) => formatCurrency(amount, edition, language)
+  const id = edition.spaces[index]?.id
+  const price = edition.pricing.mode === 'custom' && id && edition.pricing.prices?.[id] !== undefined ? edition.pricing.prices[id] : 'price' in space ? space.price : 0
   const t = getUi(language)
   switch (space.type) {
     case 'corner': return { icon: CORNER_ICONS[space.kind] }
-    case 'property': return { note: `$${space.price}` }
-    case 'railroad': return { icon: '🚂', note: `$${space.price}` }
-    case 'utility': return { icon: space.icon, note: `$${space.price}` }
-    case 'tax': return { icon: '💰', note: `${t.pay} ${space.amount}` }
+    case 'property': return { note: money(price) }
+    case 'railroad': return { icon: '🚂', note: money(price) }
+    case 'utility': return { icon: space.icon, note: money(price) }
+    case 'tax': return { icon: '💰', note: `${t.pay} ${money(index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax)}` }
     case 'card': return { icon: space.deck === 'chance' ? '❓' : '📦' }
   }
 }
@@ -77,16 +82,18 @@ export function handleDialogKeyDown(
   }
 }
 
-function RentTable({ space, language = 'en' }: { space: PurchasableSpace; language?: Language }) {
+function RentTable({ space, index, edition, language = 'en' }: { space: PurchasableSpace; index: number; edition: ReturnType<typeof getEdition>; language?: Language }) {
+  const money = (amount: number) => formatCurrency(amount, edition, language)
   const t = getUi(language)
   if (space.type === 'property') {
-    const rents = PROPERTY_RENT[space.name]
+    const spaceId = edition.spaces[index]?.id
+    const rents = edition.pricing.mode === 'custom' ? (spaceId ? edition.pricing.propertyRents[spaceId] : undefined) : PROPERTY_RENT[index]
     return rents ? (
       <table className="space-dialog__rent-table">
         <thead><tr><th>{t.level}</th><th>{t.rent}</th></tr></thead>
         <tbody>
           {t.propertyRentLevels.map((level, index) => (
-            <tr key={level}><td>{level}</td><td>${rents[index]}</td></tr>
+            <tr key={level}><td>{level}</td><td>{money(rents[index])}</td></tr>
           ))}
         </tbody>
       </table>
@@ -96,8 +103,8 @@ function RentTable({ space, language = 'en' }: { space: PurchasableSpace; langua
     return (
       <table className="space-dialog__rent-table">
         <thead><tr><th>{t.railroadCount}</th><th>{t.rent}</th></tr></thead>
-        <tbody>{RAILROAD_RENT.map((rent, index) => (
-          <tr key={rent}><td>{index + 1}</td><td>${rent}</td></tr>
+        <tbody>{(edition.pricing.mode === 'custom' ? edition.pricing.railroadRents : RAILROAD_RENT).map((rent, index) => (
+          <tr key={rent}><td>{index + 1}</td><td>{money(rent)}</td></tr>
         ))}</tbody>
       </table>
     )
@@ -105,7 +112,7 @@ function RentTable({ space, language = 'en' }: { space: PurchasableSpace; langua
   return (
     <table className="space-dialog__rent-table">
       <thead><tr><th>{t.utilityCount}</th><th>{t.diceMultiplier}</th></tr></thead>
-      <tbody>{UTILITY_MULTIPLIERS.map((multiplier, index) => (
+      <tbody>{(edition.pricing.mode === 'custom' ? edition.pricing.utilityMultipliers : UTILITY_MULTIPLIERS).map((multiplier, index) => (
         <tr key={multiplier}><td>{index + 1}</td><td>×{multiplier}</td></tr>
       ))}</tbody>
     </table>
@@ -121,19 +128,29 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
   language?: Language
 }) {
   const t = getUi(language)
+  const edition = getEdition(game.editionId)
+  const money = (amount: number) => formatCurrency(amount, edition, language)
   const ownerId = game.owners[index]
   const owner = game.players.find((player) => player.id === ownerId)
   const mortgaged = game.mortgaged.includes(index)
   const diceTotal = game.dice ? game.dice[0] + game.dice[1] : null
-  const currentRent = calculateRent(index, game.owners, diceTotal ?? 0, game.mortgaged, game.buildings)
-  const mortgage = mortgageValue(space)
+  const currentRent = calculateRent(index, game.owners, diceTotal ?? 0, game.mortgaged, game.buildings, getEdition(game.editionId))
+  const spaceId = edition.spaces[index]?.id
+  const price = edition.pricing.mode === 'custom' && spaceId && edition.pricing.prices?.[spaceId] !== undefined
+    ? edition.pricing.prices[spaceId]
+    : space.price
+  const mortgageOverride = edition.pricing.mode === 'custom' && spaceId ? edition.pricing.mortgageValues?.[spaceId] : undefined
+  const mortgageAmount = price * edition.mortgage.valueRatio
+  const mortgage = mortgageOverride ?? (edition.mortgage.rounding === 'floor'
+    ? Math.floor(mortgageAmount)
+    : edition.mortgage.rounding === 'ceil' ? Math.ceil(mortgageAmount) : Math.round(mortgageAmount))
   const currentRentLabel = ownerId === undefined
-    ? '$0 (' + t.noOwner + ')'
+    ? money(0) + ' (' + t.noOwner + ')'
     : mortgaged
-      ? '$0 (' + t.mortgaged + ')'
+      ? money(0) + ' (' + t.mortgaged + ')'
       : space.type === 'utility' && diceTotal === null
         ? t.rentDependsDice
-        : `$${currentRent}`
+        : money(currentRent)
 
   return (
     <div className="space-dialog__backdrop" onClick={onClose}>
@@ -151,15 +168,15 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
         <h2 id={`space-dialog-title-${index}`}>{space.name}</h2>
         <p id={`space-dialog-description-${index}`} className="space-dialog__sr-only">{t.propertyDescription}</p>
         <dl className="space-dialog__facts">
-          <div><dt>{t.purchasePrice}</dt><dd>${space.price}</dd></div>
+          <div><dt>{t.purchasePrice}</dt><dd>{money(price)}</dd></div>
           <div><dt>{t.owner}</dt><dd>{owner ? owner.name : t.noOwner}</dd></div>
-          <div><dt>{t.mortgageValue}</dt><dd>${mortgage}</dd></div>
+          <div><dt>{t.mortgageValue}</dt><dd>{money(mortgage)}</dd></div>
           <div><dt>{t.status}</dt><dd>{mortgaged ? t.mortgaged : t.notMortgaged}</dd></div>
           <div><dt>{t.currentRent}</dt><dd>{currentRentLabel}</dd></div>
-          {space.type === 'property' && <div><dt>{t.houseCost}</dt><dd>${HOUSE_COST_BY_GROUP[space.group]}</dd></div>}
+          {space.type === 'property' && <div><dt>{t.houseCost}</dt><dd>{money(edition.pricing.mode === 'custom' ? edition.pricing.houseCosts[space.group] : HOUSE_COST_BY_GROUP[space.group])}</dd></div>}
         </dl>
         <h3>{t.rentTable}</h3>
-        <RentTable space={space} language={language} />
+        <RentTable space={space} index={index} edition={edition} language={language} />
         {space.type === 'utility' && owner && !mortgaged && diceTotal === null && (
           <p className="space-dialog__hint">{t.utilityHint}</p>
         )}
@@ -196,7 +213,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       restoreDialogTriggerFocus(triggerRef.current)
     }
   }, [dialogOpen])
-  const { icon, note } = details(space, language)
+  const { icon, note } = details(space, index, language, game)
   const group = space.type === 'property' ? space.group : undefined
   const ownerId = game.owners[index]
   const owner = game.players.find((player) => player.id === ownerId)

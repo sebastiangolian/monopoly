@@ -1,14 +1,14 @@
 import type { DeckName } from './state'
 
-/** What a card does. Space names refer to `board/spaces.ts`. */
+/** Edition-independent card effects. Board destinations use stable clockwise board indexes. */
 export type CardEffect =
   | { type: 'collect'; amount: number }
   | { type: 'pay'; amount: number }
   | { type: 'repair'; houseCost: number; hotelCost: number }
   | { type: 'collectFromEach'; amount: number }
   | { type: 'payEach'; amount: number }
-  /** Advance (clockwise) to a named space; passing or landing on GO pays the salary. */
-  | { type: 'moveTo'; space: string }
+  /** Advance (clockwise) to a stable board index; passing or landing on GO pays the salary. */
+  | { type: 'moveTo'; spaceIndex: number }
   /** Advance to the nearest railroad (owner is paid twice the normal rent) or utility (10x dice). */
   | { type: 'nearest'; kind: 'railroad' | 'utility' }
   | { type: 'moveBack'; spaces: number }
@@ -22,9 +22,9 @@ export type Card = { text: string; effect: CardEffect }
  */
 export const CARDS: Readonly<Record<DeckName, readonly Card[]>> = {
   chance: [
-    { text: 'Advance to GO. Collect $200.', effect: { type: 'moveTo', space: 'GO' } },
-    { text: 'Advance to Illinois Avenue.', effect: { type: 'moveTo', space: 'Illinois Avenue' } },
-    { text: 'Advance to St. Charles Place.', effect: { type: 'moveTo', space: 'St. Charles Place' } },
+    { text: 'Advance to GO. Collect $200.', effect: { type: 'moveTo', spaceIndex: 0 } },
+    { text: 'Advance to Illinois Avenue.', effect: { type: 'moveTo', spaceIndex: 24 } },
+    { text: 'Advance to St. Charles Place.', effect: { type: 'moveTo', spaceIndex: 11 } },
     { text: 'Advance to the nearest Utility.', effect: { type: 'nearest', kind: 'utility' } },
     { text: 'Advance to the nearest Railroad. Pay the owner twice the rent.', effect: { type: 'nearest', kind: 'railroad' } },
     { text: 'Advance to the nearest Railroad. Pay the owner twice the rent.', effect: { type: 'nearest', kind: 'railroad' } },
@@ -33,14 +33,14 @@ export const CARDS: Readonly<Record<DeckName, readonly Card[]>> = {
     { text: 'Go back 3 spaces.', effect: { type: 'moveBack', spaces: 3 } },
     { text: 'Go to Jail. Do not pass GO, do not collect $200.', effect: { type: 'goToJail' } },
     { text: 'Speeding fine. Pay $15.', effect: { type: 'pay', amount: 15 } },
-    { text: 'Take a trip to Reading Railroad.', effect: { type: 'moveTo', space: 'Reading Railroad' } },
-    { text: 'Take a walk on the Boardwalk.', effect: { type: 'moveTo', space: 'Boardwalk' } },
+    { text: 'Take a trip to Reading Railroad.', effect: { type: 'moveTo', spaceIndex: 5 } },
+    { text: 'Take a walk on the Boardwalk.', effect: { type: 'moveTo', spaceIndex: 39 } },
     { text: 'You have been elected Chairman of the Board. Pay each player $50.', effect: { type: 'payEach', amount: 50 } },
     { text: 'Your building loan matures. Collect $150.', effect: { type: 'collect', amount: 150 } },
     { text: 'Make general repairs on all your property: Pay $25 per house and $100 per hotel.', effect: { type: 'repair', houseCost: 25, hotelCost: 100 } },
   ],
   communityChest: [
-    { text: 'Advance to GO. Collect $200.', effect: { type: 'moveTo', space: 'GO' } },
+    { text: 'Advance to GO. Collect $200.', effect: { type: 'moveTo', spaceIndex: 0 } },
     { text: 'Bank error in your favour. Collect $200.', effect: { type: 'collect', amount: 200 } },
     { text: "Doctor's fee. Pay $50.", effect: { type: 'pay', amount: 50 } },
     { text: 'From sale of stock you get $50.', effect: { type: 'collect', amount: 50 } },

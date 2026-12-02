@@ -1,4 +1,4 @@
-import { SPACES } from '../board/spaces'
+import { getEdition, DEFAULT_EDITION_ID } from '../editions'
 import { createGame } from './rules'
 import type { DeckName, GameState } from './state'
 
@@ -35,12 +35,14 @@ function isPermutation(order: readonly number[] | undefined, length: number): or
 }
 
 /** Start a game, optionally applying deterministic E2E-only deck and ownership fixtures. */
-export function createAppGame(names: readonly string[]): GameState {
+export function createAppGame(names: readonly string[], editionId = DEFAULT_EDITION_ID): GameState {
   diceIndex = 0
-  if (!E2E_MODE) return createGame(names)
+  if (!E2E_MODE) return createGame(names, { editionId })
 
   let deckIndex = 0
+  const edition = getEdition(editionId)
   const game = createGame(names, {
+    editionId,
     shuffle: (items) => {
       const deck: DeckName = deckIndex++ === 0 ? 'chance' : 'communityChest'
       const order = getControls()?.cardOrder?.[deck]
@@ -48,15 +50,15 @@ export function createAppGame(names: readonly string[]): GameState {
     },
   })
   const ownedProperties = [...new Set(getControls()?.ownedProperties ?? [])]
-    .filter((index) => Number.isInteger(index) && index >= 0 && index < SPACES.length &&
-      ['property', 'railroad', 'utility'].includes(SPACES[index].type))
+    .filter((index) => Number.isInteger(index) && index >= 0 && index < edition.spaces.length &&
+      ['property', 'railroad', 'utility'].includes(edition.spaces[index].space.type))
   if (ownedProperties.length === 0) return game
 
   const owners = { ...game.owners }
   let purchaseCost = 0
   for (const index of ownedProperties) {
     owners[index] = game.players[0].id
-    const space = SPACES[index]
+    const space = edition.spaces[index].space
     if ('price' in space) purchaseCost += space.price
   }
   return {

@@ -160,6 +160,8 @@ export type FinalStanding = {
 export type PropertyDevelopment = 1 | 2 | 3 | 4 | 'hotel'
 
 export type GameState = {
+  /** Stable selected board edition identifier. */
+  editionId: string
   /** Ordered domain history; optional only for backwards compatibility with pre-Stage 19 saves. */
   events?: GameEventHistory
   /** Player ids in the order they were eliminated; used for final standings. */

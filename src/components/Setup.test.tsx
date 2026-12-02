@@ -2,30 +2,54 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import Setup from './Setup'
 
-describe('Setup defaults', () => {
-  it('keeps only the selected previous players when the new game starts', () => {
-    const onStart = vi.fn()
+describe('Setup board edition selection', () => {
+  it('shows all registered editions and defaults to USA', () => {
     const markup = renderToStaticMarkup(
-      <Setup initialNames={['Alice', 'Bob', 'Cara', 'Dan']} initialCount={2} onStart={onStart} />,
+      <Setup initialNames={['Alice', 'Bob', 'Cara', 'Dan']} initialCount={2} onStart={vi.fn()} />,
     )
-
-    expect(markup).toContain('<option value="2" selected="">2</option>')
+    expect(markup).toContain('name="board-edition"')
+    expect(markup.match(/<input[^>]*name="board-edition"[^>]*>/)?.[0]).toContain('checked=""')
+    expect(markup).toContain('value="europe"')
+    expect(markup).toContain('value="poland"')
+    expect(markup).toContain('The original classic Monopoly board.')
+    expect(markup).toContain('A tour of iconic European cities.')
+    expect(markup).toContain('Klasyczna plansza z polskimi miastami.')
     expect(markup).toContain('value="Alice"')
     expect(markup).toContain('value="Bob"')
     expect(markup).not.toContain('value="Cara"')
     expect(markup).not.toContain('value="Dan"')
   })
 
+  it.each([
+    ['usa', 'USA'],
+    ['europe', 'Europe'],
+    ['poland', 'Polska'],
+  ])('restores the previously selected %s edition', (editionId, editionName) => {
+    const markup = renderToStaticMarkup(
+      <Setup initialEditionId={editionId} onStart={vi.fn()} />,
+    )
+    const selectedInput = markup.match(/<input[^>]*name="board-edition"[^>]*>/g)?.find((input) => input.includes(`value="${editionId}"`))
+    expect(selectedInput).toContain('checked=""')
+    expect(markup).toContain(`<strong>${editionName}</strong>`)
+  })
+
+  it.each([['en', 'Board edition'], ['pl', 'Edycja planszy'], ['es', 'Edición del tablero']] as const)(
+    'localizes the edition selector in %s', (language, label) => {
+      const markup = renderToStaticMarkup(<Setup language={language} onStart={vi.fn()} />)
+      expect(markup).toContain(`<legend>${label}</legend>`)
+    },
+  )
+
   it('prefills the previous player count and names', () => {
     const markup = renderToStaticMarkup(
       <Setup initialNames={['Alice', 'Bob', 'Cara']} initialCount={3} onStart={vi.fn()} />,
     )
-
     expect(markup).toContain('<option value="3" selected="">3</option>')
     expect(markup).toContain('value="Alice"')
     expect(markup).toContain('value="Bob"')
     expect(markup).toContain('value="Cara"')
   })
+
   it.each([
     ['en', 'Player 1 name'],
     ['pl', 'Imię gracza 1'],
@@ -35,5 +59,4 @@ describe('Setup defaults', () => {
     expect(markup).toContain(`aria-label="${playerName}"`)
     expect(markup).toContain(`value="${playerName}"`)
   })
-
 })
