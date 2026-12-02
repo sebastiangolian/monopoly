@@ -9,8 +9,8 @@ import { createGame } from './game/rules'
 
 async function audit(markup: string) {
   // These audit-only dependencies are installed by the dedicated GitHub Actions workflow.
-  const jsdomModule = 'jsdom'
-  const { JSDOM } = await import(/* @vite-ignore */ jsdomModule)
+  // @ts-ignore optional CI-only audit dependency
+  const { JSDOM } = await import(/* @vite-ignore */ 'jsdom')
   const dom = new JSDOM(markup, { pretendToBeVisual: true })
   Object.assign(globalThis, {
     window: dom.window,
@@ -21,8 +21,8 @@ async function audit(markup: string) {
     MutationObserver: dom.window.MutationObserver,
     getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
   })
-  const axeModule = 'axe-core'
-  const { default: axe } = await import(/* @vite-ignore */ axeModule)
+  // @ts-ignore optional CI-only audit dependency
+  const { default: axe } = await import(/* @vite-ignore */ 'axe-core')
   const result = await axe.run(dom.window.document)
   dom.window.close()
   for (const key of ['window', 'document', 'Node', 'Element', 'HTMLElement', 'MutationObserver', 'getComputedStyle']) {
@@ -101,8 +101,8 @@ describe('accessibility audit', () => {
 
   const keyboardAudit = it.skipIf(!import.meta.env.VITE_AXE_AUDIT)
   keyboardAudit('traps focus in the restart dialog and restores it after Escape', async () => {
-    const jsdomModule = 'jsdom'
-    const { JSDOM } = await import(/* @vite-ignore */ jsdomModule)
+    // @ts-ignore optional CI-only audit dependency
+    const { JSDOM } = await import(/* @vite-ignore */ 'jsdom')
     const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
       pretendToBeVisual: true,
     })
