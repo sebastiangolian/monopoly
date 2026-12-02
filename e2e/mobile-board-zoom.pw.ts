@@ -89,6 +89,15 @@ for (const viewport of phoneViewports) {
 
       await trigger.click()
       await expect(dialog).toBeVisible()
+      await dialog.evaluate((element) => {
+        const touch = (y: number) => new Touch({ identifier: 1, target: element, clientX: 20, clientY: y })
+        element.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [touch(100)], changedTouches: [touch(100)] }))
+        element.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [touch(210)] }))
+      })
+      await expect(dialog).toBeHidden()
+
+      await trigger.click()
+      await expect(dialog).toBeVisible()
       await page.locator('.space-dialog__backdrop').click({ position: { x: 4, y: 4 } })
       await expect(dialog).toBeHidden()
     })
@@ -116,4 +125,13 @@ test('tablet and desktop board geometry stays within the established centered pa
     expect(geometry.panel.bottom).toBeLessThan(geometry.board.bottom)
     await page.reload()
   }
+})
+
+test('prices remain available when the board has enough room', async ({ game, page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await game.startGame()
+  const price = page.locator('.space__note').first()
+  await expect(price).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(price).toBeHidden()
 })
