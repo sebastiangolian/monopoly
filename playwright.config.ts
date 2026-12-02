@@ -5,9 +5,12 @@ export default defineConfig({
   testMatch: '**/*.pw.ts',
   fullyParallel: false,
   reporter: 'list',
+  outputDir: './test-results',
   use: {
     baseURL: 'http://127.0.0.1:4173/monopoly/',
     trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
   projects: [
     {
