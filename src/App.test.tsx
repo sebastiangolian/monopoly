@@ -47,6 +47,21 @@ function mockStateHooks() {
 }
 
 describe('App saved-game startup', () => {
+  it('shows the application version in the shared header on setup and gameplay screens', () => {
+    vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'missing' })
+    mockStateHooks()
+    expect(renderToStaticMarkup(App())).toContain(`v${__APP_VERSION__}`)
+
+    const game = createGame(['Ann', 'Bob'])
+    let index = 0
+    vi.mocked(React.useState).mockImplementation(((initial: unknown) => {
+      const current = index++
+      const value = current === 2 ? game : typeof initial === 'function' ? (initial as () => unknown)() : initial
+      return [value, vi.fn()]
+    }) as never)
+    expect(renderToStaticMarkup(App())).toContain(`v${__APP_VERSION__}`)
+  })
+
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.mocked(React.useEffect).mockReset() })
   it('offers resume and start game, and restores the complete saved state', () => {
     const game = createGame(['Ann', 'Bob'])
