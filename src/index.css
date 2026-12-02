@@ -1308,3 +1308,10 @@ label:has(> input[type='radio']),
   font-weight: 900;
   line-height: 1;
 }
+
+/* Keep the keyboard focus contract explicit for game-panel controls. */
+.panel :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #171717;
+}
