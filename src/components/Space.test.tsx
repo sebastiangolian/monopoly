@@ -171,14 +171,14 @@ describe('Board property indicators and details', () => {
     expect(renderSpace(twoUtilities, utilityIndex, 'pl')).toContain('$70')
 
     const mortgaged = state({ owners: { [utilityIndex]: 0 }, mortgaged: [utilityIndex], dice: [3, 4] })
-    expect(renderSpace(mortgaged, utilityIndex, 'pl')).toContain('$0 (hipoteka)')
+    expect(renderSpace(mortgaged, utilityIndex, 'pl')).toContain('$0 (Obciążona hipoteką)')
   })
 
   it('explains unavailable rent for an unowned utility and labels its dialog trigger', () => {
     vi.mocked(useState).mockReturnValue([true, vi.fn()])
     const markup = renderSpace(state(), utilityIndex, 'pl')
     expect(markup).toContain('Brak (pole dostępne)')
-    expect(markup).toContain('$0 (brak właściciela)')
+    expect(markup).toContain('$0 (Brak (pole dostępne))')
     expect(markup).toContain('aria-haspopup="dialog"')
     expect(markup).toContain('Pokaż szczegóły: Electric Company')
   })
@@ -186,7 +186,7 @@ describe('Board property indicators and details', () => {
   it('renders the dialog close control with an accessible name', () => {
     vi.mocked(useState).mockReturnValue([true, vi.fn()])
     const markup = renderSpace(state(), propertyIndex, 'pl')
-    expect(markup).toContain('aria-label="Zamknij szczegóły"')
+    expect(markup).toContain('aria-label="Zamknij szczegóły nieruchomości"')
   })
 })
 
