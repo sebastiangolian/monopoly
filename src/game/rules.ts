@@ -111,7 +111,7 @@ export function calculateFinalStandings(state: GameState): FinalStanding[] {
   return [...ordered, ...remaining].map((player) => {
     const propertyValue = ownedBy(state.owners, player.id).reduce((total, index) => {
       const space = getSpaces(state)[index]
-      return total + (isPurchasable(space) ? space.price : 0)
+      return total + (isPurchasable(space) ? getPrice(state, index) : 0)
     }, 0)
     return {
       playerId: player.id,
@@ -481,7 +481,7 @@ export function calculateRent(
     case 'property': {
       const development = buildings[index]
       const level = development === 'hotel' ? 5 : development ?? 0
-      const rents = edition.pricing.mode === 'custom' ? edition.pricing.propertyRents[edition.spaces[index]?.id] : undefined
+      const rents = edition.pricing.mode === 'custom' ? edition.pricing.propertyRents[edition.spaces[index]?.id] : DEFAULT_EDITION.pricing.mode === 'custom' ? DEFAULT_EDITION.pricing.propertyRents[DEFAULT_EDITION.spaces[index]?.id] : undefined
       const rent = rents?.[level] ?? 0
       if (development !== undefined) return rent
       const group = board.filter((candidate) => candidate.type === 'property' && candidate.group === space.group)
@@ -528,7 +528,7 @@ function getHouseCost(state: GameState, group: import('../board/types').Property
 
 function getPropertyRents(state: GameState, index: number) {
   const edition = getEditionForState(state)
-  return edition.pricing.mode === 'custom' ? edition.pricing.propertyRents[edition.spaces[index]?.id] : undefined
+  return edition.pricing.mode === 'custom' ? edition.pricing.propertyRents[edition.spaces[index]?.id] : DEFAULT_EDITION.pricing.mode === 'custom' ? DEFAULT_EDITION.pricing.propertyRents[DEFAULT_EDITION.spaces[index]?.id] : undefined
 }
 
 function getRailroadRentsForEdition(edition: Edition): readonly number[] {
@@ -545,7 +545,7 @@ function roundMortgage(value: number, rounding: Edition['mortgage']['rounding'])
 }
 function mortgageValueFor(state: GameState, space: Purchasable): number {
   const edition = getEditionForState(state)
-  return roundMortgage(space.price * edition.mortgage.valueRatio, 'floor')
+  return roundMortgage(space.price * edition.mortgage.valueRatio, edition.mortgage.rounding)
 }
 function mortgageInterestFor(state: GameState, space: Purchasable): number {
   const edition = getEditionForState(state)
@@ -586,7 +586,8 @@ function settle(state: GameState): GameState {
 }
 
 function sendToJail(state: GameState, playerId: number): GameState {
-  return { ...state, players: updatePlayer(state, playerId, { position: JAIL_POSITION, inJail: true, jailAttempts: 0 }) }
+  const jailIndex = getEditionForState(state).spaces.findIndex(({ id }) => id === getEditionForState(state).corners.jail)
+  return { ...state, players: updatePlayer(state, playerId, { position: jailIndex, inJail: true, jailAttempts: 0 }) }
 }
 
 function assertDice(dice: readonly [number, number]) {
