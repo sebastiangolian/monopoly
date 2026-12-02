@@ -15,11 +15,11 @@ test.describe('building houses', () => {
     await mediterranean.getByRole('button', { name: 'Build house — $50' }).click()
     await expect(mediterranean).toContainText('1 of 4 houses')
     await expect(baltic).toContainText('0 of 4 houses')
-    await expect(selectors.players(page)).toContainText('Alice — $1330')
+    await expect(selectors.players(page)).toContainText('Alice — $1,330')
 
     await baltic.getByRole('button', { name: 'Build house — $50' }).click()
     await expect(baltic).toContainText('1 of 4 houses')
-    await expect(selectors.players(page)).toContainText('Alice — $1280')
+    await expect(selectors.players(page)).toContainText('Alice — $1,280')
     await expect(selectors.properties(page)).toContainText('Bank house supply: 30 of 32 available')
   })
 })
@@ -38,7 +38,7 @@ test.describe('mortgaging properties', () => {
 
     await expect(baltic).toContainText('Status: Mortgaged')
     await expect(baltic).toContainText('Unmortgage cost: $33')
-    await expect(selectors.players(page)).toContainText('Alice — $1470')
+    await expect(selectors.players(page)).toContainText('Alice — $1,470')
   })
 })
 
@@ -63,7 +63,7 @@ test.describe('property auctions', () => {
     await auction.getByRole('button', { name: 'Drop out' }).click()
 
     await expect(auction).toHaveCount(0)
-    await expect(selectors.players(page)).toContainText('Alice — $1400')
+    await expect(selectors.players(page)).toContainText('Alice — $1,400')
     await expect(selectors.players(page)).toContainText('Baltic Avenue')
     await expect(selectors.players(page)).toContainText('Bob — $1500')
   })
