@@ -4,6 +4,7 @@ import { getUi, interpolate } from '../i18n/ui'
 import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS } from '../game/rules'
 
 type SetupProps = {
+  language?: Language
   initialNames?: string[]
   initialCount?: number
   onStart: (names: string[]) => void
@@ -27,7 +28,7 @@ export default function Setup({ initialNames, initialCount, onStart, language = 
     >
       <h2 id="setup-heading">{t.setupTitle}</h2>
       <label>
-        Players
+        {t.players}
         <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
           {Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i).map((n) => (
             <option key={n} value={n}>
