@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { mortgageValue } from '../board/spaces'
 import { getEdition } from '../editions'
+import { formatCurrency } from '../editions/format'
 import { formatCurrency } from '../editions/format'
 import type { BoardSpace } from '../board/types'
 import type { GameState, Player, PropertyDevelopment } from '../game/state'
@@ -34,8 +34,8 @@ function details(space: BoardSpace, language: Language, game: GameState): { icon
   switch (space.type) {
     case 'corner': return { icon: CORNER_ICONS[space.kind] }
     case 'property': return { note: money(space.price) }
-    case 'railroad': return { icon: '🚂', note: `$${space.price}` }
-    case 'utility': return { icon: space.icon, note: `$${space.price}` }
+    case 'railroad': return { icon: '🚂', note: money(space.price) }
+    case 'utility': return { icon: space.icon, note: money(space.price) }
     case 'tax': return { icon: '💰', note: `${t.pay} ${money(space.amount)}` }
     case 'card': return { icon: space.deck === 'chance' ? '❓' : '📦' }
   }
