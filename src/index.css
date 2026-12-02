@@ -32,6 +32,24 @@ body {
   font-size: clamp(1.5rem, 5vw, 2.5rem);
 }
 
+.header__language {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.header__language select {
+  min-height: 2.5rem;
+  max-width: 100%;
+  font: inherit;
+}
+
+.header__language select:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
+}
+
 .app__main {
   flex: 1;
   padding: 0.5rem;
