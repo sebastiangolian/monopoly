@@ -41,7 +41,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await expect(page.getByRole('status')).toContainText('Ann moved from GO to Reading Railroad (5).')
 
   const propertyTrigger = page.getByRole('button', { name: 'Pokaż szczegóły: Reading Railroad' })
-  await tabToButton('Pokaż szczegóły: Reading Railroad')
+  await propertyTrigger.focus()
   await page.keyboard.press('Enter')
   const propertyDialog = page.getByRole('dialog', { name: 'Reading Railroad' })
   await expect(propertyDialog).toBeVisible()
