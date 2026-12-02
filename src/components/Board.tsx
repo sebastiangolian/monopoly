@@ -9,6 +9,7 @@ import Space, { type BoardSide } from './Space'
 type BoardProps = {
   children?: ReactNode
   game: GameState
+  language?: Language
 }
 
 const SIZE = 11
