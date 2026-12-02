@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createGame } from './rules'\nimport { DEFAULT_EDITION_ID, getEdition } from '../editions'\nimport { formatCurrency } from '../editions/format'
+import { createGame } from './rules'
+import { DEFAULT_EDITION_ID, getEdition } from '../editions'
+import { formatCurrency } from '../editions/format'
 import {
   GAME_SAVE_KEY,
   GAME_SAVE_VERSION,
