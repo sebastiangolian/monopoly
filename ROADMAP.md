@@ -76,6 +76,13 @@ Stages are small and ordered by dependency: each one builds on the previous one.
 | 31 | [Mobile panels: tabs and bottom sheets for log, players, properties and trade](https://github.com/sebastiangolian/monopoly/issues/101) | F | Planned |
 | 32 | [PWA install experience](https://github.com/sebastiangolian/monopoly/issues/102) | F | Planned |
 | 33 | [Mobile and PWA verification on real devices](https://github.com/sebastiangolian/monopoly/issues/103) | F | Planned |
+| 34 | [Computer players: player type and game setup](https://github.com/sebastiangolian/monopoly/issues/105) | G | Planned |
+| 35 | [Computer player engine and turn driver](https://github.com/sebastiangolian/monopoly/issues/106) | G | Planned |
+| 36 | [Computer players in auctions and debt](https://github.com/sebastiangolian/monopoly/issues/107) | G | Planned |
+| 37 | [Computer players build houses, hotels and manage mortgages](https://github.com/sebastiangolian/monopoly/issues/108) | G | Planned |
+| 38 | [Trading with computer players](https://github.com/sebastiangolian/monopoly/issues/109) | G | Planned |
+| 39 | [Computer difficulty levels](https://github.com/sebastiangolian/monopoly/issues/110) | G | Planned |
+| 40 | [Computer turn experience: speed, pause and feedback](https://github.com/sebastiangolian/monopoly/issues/111) | G | Planned |
 
 ### Milestone A – Playable from start to winner (Stages 1–6)
 
@@ -142,6 +149,18 @@ A phone-first game screen and a native-feeling installed app. On a 390 px phone 
 32. **PWA install experience.** In-app install button, iOS *Add to Home Screen* support, manifest `id`, screenshots and shortcuts, safe areas, optional screen wake lock.
 33. **Device verification.** Android and iOS checklist (install, offline, update, resume), Lighthouse mobile audit in CI, results recorded in `docs/device-checks.md`.
 
+### Milestone G – Play against the computer (Stages 34–40)
+
+Computer opponents that play by the same rules as humans, fully offline: a pure, seeded decision engine in the domain layer picks one legal action at a time, and a UI driver applies it. Can start independently of Milestone F.
+
+34. **Player type and setup.** Human or computer per seat, at least one human, saved with the game.
+35. **Engine and turn driver.** `chooseComputerAction` for rolling, buying, Jail and ending the turn; headless simulations of whole bot games.
+36. **Auctions and debt.** Property valuation, bidding, and raising funds before bankruptcy, also outside the bot's own turn.
+37. **Building and mortgages.** Even development with a cash reserve; unmortgaging when rich.
+38. **Trading.** Bots answer human offers and propose trades that complete colour groups.
+39. **Difficulty levels.** *Easy*, *Normal*, *Hard* presets checked by seeded balance simulations.
+40. **Computer turn experience.** Speed, pause, *Skip to my turn*, thinking indicator and accessible announcements.
+
 ## Definition of done (version 1.0)
 
 - [x] A new game can be started with 2–4 local players.
@@ -170,7 +189,7 @@ A phone-first game screen and a native-feeling installed app. On a 390 px phone 
 ## Out of scope for version 1.0
 
 - Online multiplayer and matchmaking.
-- Computer-controlled (AI) players.
+- Computer-controlled players: planned after 1.0 in Milestone G (Stages 34–40, #105–#111).
 - House rules such as a Free Parking jackpot.
 - Board editions other than the classic USA board: planned after 1.0 in Stage 26 (#77).
 - Accounts, cloud saves and multiple save slots.
