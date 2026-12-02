@@ -14,7 +14,7 @@ const es = {
     playerCountHint: "Elige entre 2 y 8 jugadores",
   },
   header: { language: "Idioma", english: "Inglés", polish: "Polaco", spanish: "Español" },
-  pwa: { updateAvailable: "Hay una nueva versión lista. La partida se guardará antes de actualizar la aplicación.", updatedToVersion: "Monopoly se ha actualizado a la versión v{version}.", reloadToUpdate: "Actualizar ahora" },
+  pwa: { applicationUpdate: "Actualización de la aplicación", updateAvailable: "Hay una nueva versión lista. La partida se guardará antes de actualizar la aplicación.", updatedToVersion: "Monopoly se ha actualizado a la versión v{version}.", reloadToUpdate: "Actualizar ahora", saveFailed: "No se pudo guardar la partida actual. No se aplicó la actualización." },
   game: {
     currentTurn: "Turno de {player}", diceRolled: "Dados: {first} y {second}, total {total}",
     doubles: "dobles", roll: "Tirar los dados", endTurn: "Terminar turno", restart: "Reiniciar",
