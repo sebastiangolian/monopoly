@@ -2239,3 +2239,9 @@ label:has(> input[type='radio']),
     box-shadow: 0 0 0 100vmax rgb(0 0 0 / 58%);
   }
 }
+
+@media (max-width: 599px) {
+  .panel > .mobile-game-sheet[data-sheet-open='false'] {
+    display: none !important;
+  }
+}
