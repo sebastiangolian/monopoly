@@ -25,6 +25,12 @@ const pl = {
     gameBoard: "Plansza Monopoly z 40 polami ułożonymi zgodnie z ruchem wskazówek zegara", gameStatus: "Stan gry i sterowanie",
   },
   log: {
+    paymentTax: "podatek", paymentCard: "instrukcja karty", paymentBail: "kaucja", paymentRepair: "naprawy budynków", paymentOther: "płatność",
+    taxIncome: "dochodowy", taxLuxury: "luksusowy", jailReasonGoToJail: "pole Idź do więzienia", jailReasonThreeDoubles: "trzy kolejne dublety",
+    jailReasonCard: "efekt karty", jailReasonBail: "kaucja", jailReasonDoubles: "dublet", tradeAccepted: "zaakceptował", tradeRejected: "odrzucił",
+    propertyMortgaged: "zastawia", propertyUnmortgaged: "wykupuje z hipoteki", buildingBuiltHouse: "buduje dom na",
+    buildingBuiltHotel: "buduje hotel na", buildingSold: "sprzedaje budynek na",
+    bankruptcyToBank: "majątek wraca do banku", bankruptcyToPlayer: "majątek przekazany graczowi {player}",
     title: "Dziennik gry", empty: "Brak zarejestrowanych działań.", event: "zdarzenie", events: "zdarzeń",
     chronological: "Zdarzenia gry w kolejności chronologicznej", gameStarted: "Rozpoczęto grę. Gracze: {players}.",
     diceRolled: "{player} wyrzuca {dice} = {total}{suffix}.",
