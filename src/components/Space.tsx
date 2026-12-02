@@ -163,7 +163,23 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
         tabIndex={-1}
         ref={dialogRef}
         onClick={(event) => event.stopPropagation()}
+        onTouchStart={(event) => {
+          touchStartY.current = event.touches[0]?.clientY ?? null
+          touchStartX.current = event.touches[0]?.clientX ?? null
+        }}
+        onTouchEnd={(event) => {
+          const startY = touchStartY.current
+          const startX = touchStartX.current
+          const end = event.changedTouches[0]
+          touchStartY.current = null
+          touchStartX.current = null
+          if (startY === null || startX === null || !end) return
+          const deltaY = end.clientY - startY
+          const deltaX = Math.abs(end.clientX - startX)
+          if (deltaY > 80 && deltaY > deltaX * 1.25 && event.currentTarget.scrollTop <= 0) onClose()
+        }}
       >
+        <span className="space-dialog__grabber" aria-hidden="true" />
         <button className="space-dialog__close" type="button" onClick={onClose} aria-label={t.closeDetails}>×</button>
         <h2 id={`space-dialog-title-${index}`}>{space.name}</h2>
         <p id={`space-dialog-description-${index}`} className="space-dialog__sr-only">{t.propertyDescription}</p>
@@ -196,6 +212,8 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
   const [dialogOpen, setDialogOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLElement>(null)
+  const touchStartY = useRef<number | null>(null)
+  const touchStartX = useRef<number | null>(null)
 
   useEffect(() => {
     if (!dialogOpen) return
