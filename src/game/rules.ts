@@ -192,7 +192,7 @@ export function mortgageProperty(state: GameState, index: number): GameState {
 
   return recordEvent({
     ...state,
-    players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValueFor(state, space) }),
+    players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValueFor(state, space, index) }),
     mortgaged: [...state.mortgaged, index],
     message: `${owner.name} mortgaged ${space.name} and received ${mortgageValueFor(state, space)}.`,
   }, { type: 'propertyFinancing', action: 'mortgaged', propertyIndex: index, amount: mortgageValueFor(state, space) }, ownerId)
@@ -438,7 +438,7 @@ export function unmortgageProperty(state: GameState, index: number): GameState {
   const creditor = state.debt?.creditorId === null
     ? undefined
     : state.players.find((player) => player.id === state.debt?.creditorId)
-  const cost = unmortgageCostFor(state, space)
+  const cost = unmortgageCostFor(state, space, index)
   if (
     !owner ||
     owner.bankrupt ||
@@ -543,16 +543,18 @@ function getUtilityMultipliers(state: GameState): readonly number[] { return get
 function roundMortgage(value: number, rounding: Edition['mortgage']['rounding']): number {
   return rounding === 'ceil' ? Math.ceil(value) : rounding === 'floor' ? Math.floor(value) : Math.round(value)
 }
-function mortgageValueFor(state: GameState, space: Purchasable): number {
+function mortgageValueFor(state: GameState, space: Purchasable, index: number): number {
   const edition = getEditionForState(state)
-  return roundMortgage(space.price * edition.mortgage.valueRatio, edition.mortgage.rounding)
+  const id = edition.spaces[index]?.id
+  const override = edition.pricing.mode === 'custom' ? edition.pricing.mortgageValues?.[id] : undefined
+  return override ?? roundMortgage(space.price * edition.mortgage.valueRatio, edition.mortgage.rounding)
 }
-function mortgageInterestFor(state: GameState, space: Purchasable): number {
+function mortgageInterestFor(state: GameState, space: Purchasable, index: number): number {
   const edition = getEditionForState(state)
-  return roundMortgage(mortgageValueFor(state, space) * edition.mortgage.interestRate, edition.mortgage.rounding)
+  return roundMortgage(mortgageValueFor(state, space, index) * edition.mortgage.interestRate, edition.mortgage.rounding)
 }
 function unmortgageCostFor(state: GameState, space: Purchasable): number {
-  return mortgageValueFor(state, space) + mortgageInterestFor(state, space)
+  return mortgageValueFor(state, space) + mortgageInterestFor(state, space, index)
 }
 
 /** Append a serializable domain event without changing transition semantics. */
@@ -1273,7 +1275,7 @@ export function declareBankruptcy(state: GameState): GameState {
     ? transferredProperties.reduce((total, index) => {
         if (!state.mortgaged.includes(index)) return total
         const space = getSpaces(state)[index]
-        return total + (isPurchasable(space) ? mortgageInterestFor(state, space) : 0)
+        return total + (isPurchasable(space) ? mortgageInterestFor(state, space, Number(spaceIndex)) : 0)
       }, 0)
     : 0
   const afterInterest = transferInterest > 0
@@ -1453,7 +1455,7 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
       debtorId: trade.recipientId,
       creditorId: null,
       amount: trade.offer.properties.reduce((total, index) =>
-        state.mortgaged.includes(index) ? total + mortgageInterestFor(state, getSpaces(state)[index] as Purchasable) : total, 0),
+        state.mortgaged.includes(index) ? total + mortgageInterestFor(state, getSpaces(state)[index] as Purchasable, index) : total, 0),
     },
     {
       debtorId: trade.proposerId,
@@ -1642,7 +1644,7 @@ function finishAuction(state: GameState): GameState {
     })
     const won = recordEvent(awarded, { type: 'auction', action: 'won', propertyIndex: auction.propertyIndex, bidderId: winner.id, amount: auction.currentBid }, winner.id)
     const mortgageInterestDue = state.mortgaged.includes(auction.propertyIndex)
-      ? mortgageInterestFor(state, property)
+      ? mortgageInterestFor(state, property, auction.propertyIndex)
       : 0
     const charged = mortgageInterestDue > 0
       ? chargePayment(won, winner.id, null, mortgageInterestDue, 'mortgage transfer interest')
