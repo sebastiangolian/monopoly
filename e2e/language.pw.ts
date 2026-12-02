@@ -10,6 +10,7 @@ const languages = {
     property: 'Baltic Avenue',
     card: 'Przejdź na START. Otrzymaj $200.',
     board: 'Plansza Monopoly z 40 polami ułożonymi zgodnie z ruchem wskazówek zegara',
+    player1Label: 'Imię gracza 1', player2Label: 'Imię gracza 2', player1: 'Alicja', player2: 'Bartek',
   },
   es: {
     setup: 'Nueva partida',
@@ -20,6 +21,7 @@ const languages = {
     property: 'Baltic Avenue',
     card: 'Avanza hasta la SALIDA. Cobra $200.',
     board: 'Tablero de Monopoly con 40 casillas en sentido horario',
+    player1Label: 'Nombre del jugador 1', player2Label: 'Nombre del jugador 2', player1: 'Alicia', player2: 'Beatriz',
   },
 } as const
 
@@ -48,22 +50,26 @@ for (const language of ['pl', 'es'] as const) {
     await expect(page.locator('html')).toHaveAttribute('lang', language)
     await expect(page.getByRole('heading', { name: copy.setup })).toBeVisible()
 
+    await page.getByRole('textbox', { name: copy.player1Label }).fill(copy.player1)
+    await page.getByRole('textbox', { name: copy.player2Label }).fill(copy.player2)
     await page.getByRole('button', { name: copy.start }).click()
     await expect(page.getByRole('group', { name: copy.board })).toBeVisible()
 
     await page.getByRole('button', { name: copy.roll }).click()
     await expect(page.getByText(copy.property, { exact: false })).toBeVisible()
     await page.getByRole('button', { name: copy.buy }).click()
-    await expect(page.getByText(/Ann|Jugador 1|Gracz 1/)).toBeVisible()
+    await expect(page.locator('.panel__players')).toContainText(copy.player1)
+    await expect(page.locator('.panel__properties')).toContainText(copy.property)
 
     // Switching locale must re-render presentation without changing the saved game.
     const cashBeforeSwitch = await page.locator('.panel__players').innerText()
     await page.getByLabel(language === 'pl' ? 'Idioma' : 'Język').selectOption(language === 'pl' ? 'es' : 'pl')
     await expect(page.locator('html')).toHaveAttribute('lang', language === 'pl' ? 'es' : 'pl')
-    await expect(page.locator('.panel__players')).toContainText('Ann')
-    await expect(page.locator('.panel__players')).toContainText('Bob')
-    expect(await page.locator('.panel__players').innerText()).toContain('Ann')
-    expect(cashBeforeSwitch).toContain('Ann')
+    await expect(page.locator('.panel__players')).toContainText(copy.player1)
+    await expect(page.locator('.panel__players')).toContainText(copy.player2)
+    await expect(page.locator('.panel__properties')).toContainText(copy.property)
+    expect(await page.locator('.panel__players').innerText()).toContain(copy.player1)
+    expect(cashBeforeSwitch).toContain(copy.player1)
 
     // Return to the requested language, finish the turn and draw the first Community Chest card.
     await page.getByLabel(language === 'pl' ? 'Idioma' : 'Język').selectOption(language)
