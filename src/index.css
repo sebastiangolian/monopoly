@@ -27,9 +27,22 @@ body {
   text-align: center;
 }
 
-.header h1 {
+.header__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
   margin: 0;
   font-size: clamp(1.5rem, 5vw, 2.5rem);
+}
+
+.header__version {
+  font-size: 0.42em;
+  font-weight: 500;
+  opacity: 0.75;
+  cursor: help;
+  white-space: nowrap;
 }
 
 .app__main {
