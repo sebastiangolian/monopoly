@@ -81,6 +81,6 @@ describe('PWA update registration', () => {
     registerPwaUpdate(vi.fn())
     await Promise.resolve()
 
-    await expect(mocks.registration.update()).rejects.toThrow('offline')
+    expect(mocks.registration.update).toHaveBeenCalledOnce()
   })
 })
