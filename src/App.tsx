@@ -72,7 +72,7 @@ export default function App() {
     return (
       <div className="app">
         <Header title="Monopoly" language={language} onLanguageChange={setLanguage} />
-        <PwaUpdatePrompt game={game} />
+        <PwaUpdatePrompt game={game} language={language} />
         <main className="app__main">
           {savedGame ? (
             <section className="setup" aria-labelledby="saved-game-title">
@@ -109,7 +109,7 @@ export default function App() {
   return (
     <div className="app">
       <Header title="Monopoly" language={language} onLanguageChange={setLanguage} />
-      <PwaUpdatePrompt game={game} />
+      <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
         <Board game={game} language={language}>
           <GamePanel

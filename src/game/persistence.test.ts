@@ -30,7 +30,7 @@ describe('game persistence', () => {
     expect(saveGame(game, storage)).toBe(true)
     expect(storage.setItem).toHaveBeenCalledWith(
       GAME_SAVE_KEY,
-      JSON.stringify({ version: GAME_SAVE_VERSION, game }),
+      JSON.stringify({ version: GAME_SAVE_VERSION, appVersion: __APP_VERSION__, game: { ...game, events: game.events ?? [] } }),
     )
     expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
   })
@@ -50,6 +50,35 @@ describe('game persistence', () => {
         editionId === 'usa' ? '$1,500' : editionId === 'europe' ? '1.500 €' : '1 500 zł',
       )
     }
+  })
+
+
+  it.each([null, '', 1, false])('rejects an invalid saved app version: %s', (appVersion) => {
+    const storage = memoryStorage(JSON.stringify({
+      version: GAME_SAVE_VERSION,
+      appVersion,
+      game: createGame(['Ann', 'Bob']),
+    }))
+    expect(readGameSave(storage)).toEqual({ status: 'invalid' })
+  })
+
+  it('loads Stage 18 saves without app version metadata or event history and preserves progress', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const legacyGame = {
+      ...base,
+      players: base.players.map((player, index) => index === 0
+        ? { ...player, cash: player.cash - 125, position: 7 }
+        : player),
+      current: 1,
+      message: 'Legacy progress',
+    } as Record<string, unknown>
+    delete legacyGame.events
+    const storage = memoryStorage(JSON.stringify({ version: 1, game: legacyGame }))
+
+    expect(readGameSave(storage)).toEqual({
+      status: 'loaded',
+      game: { ...legacyGame, editionId: DEFAULT_EDITION_ID, events: [] },
+    })
   })
 
   it('migrates saves without an edition id to the USA default', () => {

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createGame } from '../game/rules'
 import { readGameSave } from '../game/persistence'
-import { applyPwaUpdate } from './update'
+import { applyPwaUpdate, isSafeToReload, scheduleSafeReload } from './update'
 
 function memoryStorage() {
   let value: string | null = null
@@ -50,5 +50,136 @@ describe('safe PWA updates', () => {
     const updateSW = vi.fn(async () => {})
     await expect(applyPwaUpdate(null, updateSW)).resolves.toBe('updated')
     expect(updateSW).toHaveBeenCalledWith(true)
+  })
+})
+
+
+describe('safe automatic reload coordination', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('defers reload while a dialog is open and reloads when it closes', () => {
+    let dialogOpen = true
+    let observerCallback: MutationCallback = () => {}
+    const listeners = new Map<string, EventListener>()
+    const reload = vi.fn()
+    vi.stubGlobal('document', {
+      querySelector: () => dialogOpen ? {} : null,
+      activeElement: {},
+      documentElement: {},
+      addEventListener: (type: string, listener: EventListener) => listeners.set(type, listener),
+      removeEventListener: (type: string) => listeners.delete(type),
+    })
+    vi.stubGlobal('MutationObserver', class {
+      constructor(callback: MutationCallback) { observerCallback = callback }
+      observe() {}
+      disconnect() {}
+    })
+
+    scheduleSafeReload(() => null, reload)
+    expect(reload).not.toHaveBeenCalled()
+
+    dialogOpen = false
+    observerCallback([], {} as MutationObserver)
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('defers reload while a text or number field is being edited', () => {
+    class EditableElement {
+      matches = vi.fn(() => true)
+      hasAttribute = vi.fn(() => false)
+    }
+    const input = new EditableElement()
+    const listeners = new Map<string, EventListener>()
+    const reload = vi.fn()
+    vi.stubGlobal('HTMLElement', EditableElement)
+    vi.stubGlobal('document', {
+      querySelector: () => null,
+      activeElement: input,
+      documentElement: {},
+      addEventListener: (type: string, listener: EventListener) => listeners.set(type, listener),
+      removeEventListener: (type: string) => listeners.delete(type),
+    })
+    vi.stubGlobal('MutationObserver', class {
+      constructor(_callback: MutationCallback) {}
+      observe() {}
+      disconnect() {}
+    })
+
+    expect(isSafeToReload()).toBe(false)
+    scheduleSafeReload(() => null, reload)
+    expect(reload).not.toHaveBeenCalled()
+
+    Object.defineProperty(document, 'activeElement', { value: {}, configurable: true })
+    listeners.get('focusout')?.(new Event('focusout'))
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+
+  it('saves the latest game before the deferred reload', () => {
+    const storage = memoryStorage()
+    vi.stubGlobal('window', { localStorage: storage })
+    vi.stubGlobal('document', {
+      querySelector: () => null,
+      activeElement: {},
+      documentElement: {},
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    vi.stubGlobal('MutationObserver', class {
+      constructor(_callback: MutationCallback) {}
+      observe() {}
+      disconnect() {}
+    })
+    const game = createGame(['Alice', 'Bob'])
+    const reload = vi.fn()
+
+    scheduleSafeReload(() => game, reload)
+
+    expect(readGameSave()).toEqual({ status: 'loaded', game })
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('does not reload when the current game cannot be saved', () => {
+    const storage = memoryStorage()
+    storage.setItem.mockImplementation(() => { throw new Error('quota exceeded') })
+    vi.stubGlobal('window', { localStorage: storage })
+    vi.stubGlobal('document', {
+      querySelector: () => null,
+      activeElement: {},
+      documentElement: {},
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    vi.stubGlobal('MutationObserver', class {
+      constructor(_callback: MutationCallback) {}
+      observe() {}
+      disconnect() {}
+    })
+    const onSaveFailed = vi.fn()
+    const reload = vi.fn()
+
+    scheduleSafeReload(() => createGame(['Alice', 'Bob']), reload, onSaveFailed)
+
+    expect(reload).not.toHaveBeenCalled()
+    expect(onSaveFailed).toHaveBeenCalledOnce()
+  })
+
+  it('reloads immediately when no dialog or editable field is active', () => {
+    vi.stubGlobal('document', {
+      querySelector: () => null,
+      activeElement: {},
+      documentElement: {},
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    vi.stubGlobal('MutationObserver', class {
+      constructor(_callback: MutationCallback) {}
+      observe() {}
+      disconnect() {}
+    })
+    const reload = vi.fn()
+
+    scheduleSafeReload(() => null, reload)
+    expect(reload).toHaveBeenCalledOnce()
   })
 })

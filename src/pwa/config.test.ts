@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appBase, pwaOptions } from '../../vite.config'
+import config, { appBase, pwaOptions } from '../../vite.config'
 
 describe('PWA build configuration', () => {
   it('uses the GitHub Pages base path for the app, manifest scope and offline fallback', () => {
@@ -33,10 +33,15 @@ describe('PWA build configuration', () => {
     ]))
   })
 
-  it('uses prompted service-worker updates and precaches production assets', () => {
-    expect(pwaOptions.registerType).toBe('prompt')
+  it('activates service-worker updates automatically and precaches production assets', () => {
+    expect(pwaOptions.registerType).toBe('autoUpdate')
     expect(pwaOptions.workbox.globPatterns).toContain('**/*.{js,css,html,ico,png,svg,webmanifest}')
+    expect(pwaOptions.workbox.skipWaiting).toBe(true)
     expect(pwaOptions.workbox.cleanupOutdatedCaches).toBe(true)
     expect(pwaOptions.workbox.clientsClaim).toBe(true)
+  })
+  it('injects the package version and short build commit SHA', () => {
+    expect(JSON.parse(String(config.define?.__APP_VERSION__))).toMatch(/^\\d+\\.\\d+\\.\\d+$/)
+    expect(JSON.parse(String(config.define?.__APP_COMMIT_SHA__))).toMatch(/^(?:[a-f0-9]{7}|local)$/)
   })
 })

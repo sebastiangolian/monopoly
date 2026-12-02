@@ -1,16 +1,27 @@
+import type { Language } from '../i18n/types'
+import { getDictionary } from '../i18n/index'
+import { interpolate } from '../i18n/ui'
+
 type Props = {
   error: string
+  language: Language
+  updatedVersion?: string
   onApply: () => void
 }
 
-export default function PwaUpdateNotice({ error, onApply }: Props) {
+export default function PwaUpdateNotice({ error, language, updatedVersion, onApply }: Props) {
+  const t = getDictionary(language)
+  const message = updatedVersion
+    ? interpolate(t.pwa.updatedToVersion, { version: updatedVersion })
+    : t.pwa.updateAvailable
+
   return (
-    <aside className="pwa-update" aria-label="Application update">
+    <aside className="pwa-update" aria-label={t.pwa.applicationUpdate}>
       <p role="status" aria-live="polite" aria-atomic="true">
-        A new version of Monopoly is available. Your game will not be interrupted.
+        {message}
       </p>
       {error && <p role="alert">{error}</p>}
-      <button type="button" onClick={onApply}>Reload to update</button>
+      {!updatedVersion && <button type="button" onClick={onApply}>{t.pwa.reloadToUpdate}</button>}
     </aside>
   )
 }

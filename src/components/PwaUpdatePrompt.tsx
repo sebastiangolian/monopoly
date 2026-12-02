@@ -1,35 +1,73 @@
 import { useEffect, useRef, useState } from 'react'
 import { registerPwaUpdate } from '../pwa/register'
-import { applyPwaUpdate } from '../pwa/update'
+import { scheduleSafeReload } from '../pwa/update'
 import PwaUpdateNotice from './PwaUpdateNotice'
 import type { GameState } from '../game/state'
+import type { Language } from '../i18n/types'
+import { getDictionary } from '../i18n/index'
+
+const UPDATED_SESSION_KEY = 'monopoly:pwa-updated'
 
 type Props = {
   game: GameState | null
+  language: Language
 }
 
-export default function PwaUpdatePrompt({ game }: Props) {
-  const updateSW = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null)
+export default function PwaUpdatePrompt({ game, language }: Props) {
+  const gameRef = useRef(game)
+  const languageRef = useRef(language)
+  const cancelPendingReload = useRef<(() => void) | null>(null)
   const [updateAvailable, setUpdateAvailable] = useState(false)
+  const [updatedVersion, setUpdatedVersion] = useState<string | undefined>()
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    updateSW.current = registerPwaUpdate(() => setUpdateAvailable(true))
-  }, [])
+  gameRef.current = game
+  languageRef.current = language
 
-  const applyUpdate = async () => {
-    setError('')
-    const result = await applyPwaUpdate(game, async (reloadPage) => {
-      await updateSW.current?.(reloadPage)
-    })
-    if (result === 'save-failed') {
-      setError('The current game could not be saved. The update was not applied.')
-    } else if (result === 'update-failed') {
-      setError('The update could not be applied. Your saved game is still available.')
-    }
+  const requestSafeReload = () => {
+    cancelPendingReload.current?.()
+    cancelPendingReload.current = scheduleSafeReload(
+      () => gameRef.current,
+      () => {
+        try {
+          window.sessionStorage.setItem(UPDATED_SESSION_KEY, '1')
+        } catch {
+          // A restricted session storage must not block an otherwise safe update.
+        }
+        window.location.reload()
+      },
+      () => setError(getDictionary(languageRef.current).pwa.saveFailed),
+    )
   }
 
-  if (!updateAvailable) return null
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(UPDATED_SESSION_KEY) === '1') {
+        window.sessionStorage.removeItem(UPDATED_SESSION_KEY)
+        setUpdatedVersion(__APP_VERSION__)
+      }
+    } catch {
+      // The update still works when session storage is unavailable.
+    }
 
-  return <PwaUpdateNotice error={error} onApply={applyUpdate} />
+    registerPwaUpdate(() => {
+      setUpdateAvailable(true)
+      requestSafeReload()
+    })
+
+    return () => {
+      cancelPendingReload.current?.()
+    }
+  }, [])
+
+  if (!updateAvailable && !updatedVersion) return null
+
+  return (
+    <PwaUpdateNotice
+      error={error}
+      language={language}
+      updatedVersion={updatedVersion}
+      onApply={requestSafeReload}
+    />
+  )
 }

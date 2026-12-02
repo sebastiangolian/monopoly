@@ -14,6 +14,7 @@ const pl = {
     playerCountHint: "Wybierz od 2 do 8 graczy",
   },
   header: { language: "Język", english: "Angielski", polish: "Polski", spanish: "Hiszpański" },
+  pwa: { applicationUpdate: "Aktualizacja aplikacji", updateAvailable: "Nowa wersja jest gotowa. Przed odświeżeniem aplikacji gra zostanie zapisana.", updatedToVersion: "Zaktualizowano Monopoly do wersji v{version}.", reloadToUpdate: "Odśwież teraz", saveFailed: "Nie udało się zapisać bieżącej gry. Aktualizacja nie została zastosowana." },
   game: {
     currentTurn: "Tura gracza: {player}", diceRolled: "Rzut kośćmi: {first} i {second}, razem {total}",
     doubles: "dublet", roll: "Rzuć kośćmi", endTurn: "Zakończ turę", restart: "Rozpocznij od nowa",
