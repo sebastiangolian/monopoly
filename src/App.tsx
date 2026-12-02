@@ -36,7 +36,7 @@ import { createAppGame, rollAppDice } from './game/e2eControls'
 import type { Language } from './i18n/types'
 
 export default function App() {
-  const [language] = useState<Language>('en')
+  const [language, setLanguage] = useState<Language>('en')
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
   const [savedGame, setSavedGame] = useState<GameState | null>(() =>
@@ -63,7 +63,7 @@ export default function App() {
   if (!game) {
     return (
       <div className="app">
-        <Header title="Monopoly" language={language} />
+        <Header title="Monopoly" language={language} onLanguageChange={setLanguage} />
         <PwaUpdatePrompt game={game} />
         <main className="app__main">
           {savedGame ? (
