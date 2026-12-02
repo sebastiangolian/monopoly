@@ -69,8 +69,10 @@ export default function GamePanel({
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
   const restartTriggerRef = useRef<HTMLButtonElement>(null)
+  const restartOpenerRef = useRef<HTMLElement | null>(null)
   const restartDialogRef = useRef<HTMLElement>(null)
   const bankruptcyTriggerRef = useRef<HTMLButtonElement>(null)
+  const bankruptcyOpenerRef = useRef<HTMLElement | null>(null)
   const bankruptcyDialogRef = useRef<HTMLElement>(null)
   const tradeDialogRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -114,8 +116,8 @@ export default function GamePanel({
       : confirmBankruptcy ? bankruptcyDialogRef.current
         : game.phase === 'trade' && game.trade ? tradeDialogRef.current : null
     if (!dialog) return
-    const trigger = confirmRestart ? restartTriggerRef.current
-      : confirmBankruptcy ? bankruptcyTriggerRef.current : null
+    const trigger = confirmRestart ? restartOpenerRef.current
+      : confirmBankruptcy ? bankruptcyOpenerRef.current : null
     const dismiss = () => {
       if (confirmRestart) setConfirmRestart(false)
       else if (confirmBankruptcy) setConfirmBankruptcy(false)
@@ -209,7 +211,7 @@ export default function GamePanel({
               <button type="button" onClick={() => setConfirmRestart(false)} data-dialog-initial-focus>Cancel</button>
             </section>
           ) : (
-            <button ref={restartTriggerRef} type="button" onClick={() => setConfirmRestart(true)}>Restart</button>
+            <button ref={restartTriggerRef} type="button" onClick={(event) => { restartOpenerRef.current = event.currentTarget; setConfirmRestart(true) }}>Restart</button>
           )}
         </div>
       )}
