@@ -24,19 +24,19 @@ function describe(event: GameEvent, game: GameState, language: Language): string
   const property = (index: number) => SPACES[index]?.name ?? getDictionary(language).common.unknownProperty
   const amount = (value: number) => money(value, locale)
   const labels: Record<string, string> = language === 'pl' ? {
-    tax: 'podatek', card: 'instrukcja karty', bail: 'kaucja', repair: 'naprawy budynków', other: 'płatność',
+    tax: 'podatek', paymentCard: 'instrukcja karty', bail: 'kaucja', repair: 'naprawy budynków', other: 'płatność',
     income: 'dochodowy', luxury: 'luksusowy', goToJail: 'pole Idź do więzienia',
     threeDoubles: 'trzy kolejne dublety', doubles: 'dublet', card: 'efekt karty', cardSource: ' z karty', accepted: 'zaakceptował', rejected: 'odrzucił',
     mortgaged: 'zastawia', unmortgaged: 'wykupuje z hipoteki', builtHouse: 'buduje dom na',
     builtHotel: 'buduje hotel na', soldBuilding: 'sprzedaje budynek na',
   } : language === 'es' ? {
-    tax: 'impuesto', card: 'instrucción de carta', bail: 'fianza', repair: 'reparaciones', other: 'pago',
+    tax: 'impuesto', paymentCard: 'instrucción de carta', bail: 'fianza', repair: 'reparaciones', other: 'pago',
     income: 'sobre la renta', luxury: 'de lujo', goToJail: 'casilla Ir a la cárcel',
     threeDoubles: 'tres dobles consecutivos', doubles: 'dobles', card: 'efecto de carta', cardSource: ' de una carta', accepted: 'aceptó', rejected: 'rechazó',
     mortgaged: 'hipotecó', unmortgaged: 'deshipotecó', builtHouse: 'construyó una casa en',
     builtHotel: 'construyó un hotel en', soldBuilding: 'vendió un edificio en',
   } : {
-    tax: 'tax', card: 'card instruction', bail: 'Jail bail', repair: 'building repairs', other: 'payment',
+    tax: 'tax', paymentCard: 'card instruction', bail: 'Jail bail', repair: 'building repairs', other: 'payment',
     income: 'income', luxury: 'luxury', goToJail: 'Go To Jail',
     threeDoubles: 'three consecutive doubles', doubles: 'doubles', card: 'card effect', cardSource: ' from a card', accepted: 'accepted', rejected: 'rejected',
     mortgaged: 'mortgaged', unmortgaged: 'unmortgaged', builtHouse: 'built a house on',
@@ -65,7 +65,7 @@ function describe(event: GameEvent, game: GameState, language: Language): string
     case 'purchaseDeclined': return render('purchaseDeclined', { player: actor, property: property(event.propertyIndex) })
     case 'rentPaid': return render('rentPaid', { debtor: name(event.debtorId), creditor: name(event.creditorId), property: property(event.propertyIndex), amount: amount(event.paid), unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
     case 'cashCollected': return render('cashCollected', { player: actor, amount: amount(event.amount), reason: event.reason === 'card' ? labels.cardSource : '' })
-    case 'payment': return render('payment', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.paid), reason: labels[event.reason], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
+    case 'payment': return render('payment', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.paid), reason: event.reason === 'card' ? labels.paymentCard : labels[event.reason], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
     case 'taxPaid': return render('taxPaid', { player: actor, amount: amount(event.paid), tax: labels[event.tax], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
     case 'cardDrawn': return render('cardDrawn', { player: actor, deck: event.deck === 'chance' ? getDictionary(language).cards.chance : getDictionary(language).cards.communityChest, card: CARDS[event.deck][event.cardId]?.text ?? '' })
     case 'jail':
