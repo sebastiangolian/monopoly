@@ -1,4 +1,7 @@
+// @ts-ignore -- Vite config runs in Node; Node types are intentionally not part of the app project.
 import { execFileSync } from 'node:child_process'
+
+declare const process: { env: Record<string, string | undefined> }
 import packageJson from './package.json'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
