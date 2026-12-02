@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createGame } from '../game/rules'
+import Board from './Board'
 import { getMovementPath } from './Board'
 import type { GameEvent } from '../game/events'
 
@@ -39,5 +42,21 @@ describe('board token movement path', () => {
   it('uses the recorded movement distance even when the path crosses the board boundary more than once', () => {
     expect(getMovementPath(movement(38, 42, 0))).toHaveLength(42)
     expect(getMovementPath(movement(38, 42, 0)).at(-1)).toBe(0)
+  })
+})
+
+
+describe('localized board accessibility labels', () => {
+  it.each([
+    ['en', 'Monopoly board with 40 spaces arranged clockwise', 'Game status and controls'],
+    ['pl', 'Plansza Monopoly z 40 polami ułożonymi zgodnie z ruchem wskazówek zegara', 'Stan gry i sterowanie'],
+    ['es', 'Tablero de Monopoly con 40 casillas en sentido horario', 'Estado del juego y controles'],
+  ] as const)('renders accessible board labels in %s', (language, boardLabel, statusLabel) => {
+    const markup = renderToStaticMarkup(
+      <Board game={createGame(['Ann', 'Bob'])} language={language} />,
+    )
+
+    expect(markup).toContain(`aria-label="${boardLabel}"`)
+    expect(markup).toContain(`aria-label="${statusLabel}"`)
   })
 })
