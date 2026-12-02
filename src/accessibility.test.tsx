@@ -103,7 +103,8 @@ describe('accessibility audit', () => {
   })
 
 
-  it('plays a complete Monopoly turn using keyboard activation only', async () => {
+  const jsdomAudit = it.skipIf(!import.meta.env.VITE_AXE_AUDIT)
+  jsdomAudit('plays a complete Monopoly turn using keyboard activation only', async () => {
     // JSDOM does not implement the browser's native Enter-to-click default action,
     // so the test dispatches Enter and then the resulting native button click.
     // @ts-ignore optional CI-only audit dependency
