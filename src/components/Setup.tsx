@@ -16,12 +16,13 @@ export default function Setup({ initialNames, initialCount, onStart }: SetupProp
   return (
     <form
       className="setup"
+      aria-labelledby="setup-heading"
       onSubmit={(e) => {
         e.preventDefault()
         onStart(names.slice(0, count))
       }}
     >
-      <h2>New game</h2>
+      <h2 id="setup-heading">New game</h2>
       <label>
         Players
         <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
