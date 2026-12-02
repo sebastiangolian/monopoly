@@ -14,12 +14,9 @@ let axeRunner: any
 async function audit(markup: string) {
   // @ts-ignore optional CI-only audit dependency
   const { JSDOM } = await import(/* @vite-ignore */ 'jsdom')
-  // @ts-ignore optional CI-only audit dependency
-  const { default: axe } = await import(/* @vite-ignore */ 'axe-core')
   auditDom ??= new JSDOM('<!doctype html><html lang="en"><head><title>Monopoly</title></head><body></body></html>', {
     pretendToBeVisual: true,
   })
-  axeRunner ??= axe
   const { document } = auditDom.window
   document.body.innerHTML = markup
   Object.assign(globalThis, {
@@ -31,6 +28,9 @@ async function audit(markup: string) {
     MutationObserver: auditDom.window.MutationObserver,
     getComputedStyle: auditDom.window.getComputedStyle.bind(auditDom.window),
   })
+  // @ts-ignore optional CI-only audit dependency
+  const { default: axe } = await import(/* @vite-ignore */ 'axe-core')
+  axeRunner ??= axe
   const result = await axeRunner.run(document, { rules: { 'color-contrast': { enabled: false } } })
   return result.violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')
 }
