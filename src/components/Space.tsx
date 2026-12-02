@@ -134,6 +134,8 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
   language?: Language
 }) {
   const t = getUi(language)
+  const touchStartY = useRef<number | null>(null)
+  const touchStartX = useRef<number | null>(null)
   const edition = getEdition(game.editionId)
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const ownerId = game.owners[index]
@@ -216,9 +218,6 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
   const [dialogOpen, setDialogOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLElement>(null)
-  const touchStartY = useRef<number | null>(null)
-  const touchStartX = useRef<number | null>(null)
-
   useEffect(() => {
     if (!dialogOpen) return
 
