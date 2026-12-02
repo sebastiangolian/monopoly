@@ -40,14 +40,14 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await expect(page.getByRole('list', { name: 'Game events in chronological order' })).toContainText('Ann rolled 2 + 3 = 5.')
   await expect(page.getByRole('status')).toContainText('Ann moved from GO to Reading Railroad (5).')
 
-  const propertyTrigger = page.getByRole('button', { name: 'Pokaż szczegóły: Reading Railroad' })
+  const propertyTrigger = page.getByRole('button', { name: 'Show details: Reading Railroad' })
   await propertyTrigger.focus()
   await page.keyboard.press('Enter')
   const propertyDialog = page.getByRole('dialog', { name: 'Reading Railroad' })
   await expect(propertyDialog).toBeVisible()
   await expect(propertyDialog).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('button', { name: 'Zamknij szczegóły nieruchomości' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Close property details' })).toBeFocused()
   // Shift+Tab wraps within the dialog; its only control keeps the focus.
   await page.keyboard.press('Shift+Tab')
   await expect(page.getByRole('button', { name: 'Zamknij szczegóły' })).toBeFocused()
