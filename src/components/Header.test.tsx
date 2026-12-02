@@ -9,6 +9,8 @@ describe('language selector', () => {
     )
 
     expect(markup).toContain('aria-label="Język"')
+    expect(markup).toContain(`v${__APP_VERSION__}`)
+    expect(markup).toContain(`title="Commit: ${__APP_COMMIT_SHA__}"`)
     expect(markup).toContain('<option value="en">Angielski</option>')
     expect(markup).toContain('<option value="pl" selected="">Polski</option>')
     expect(markup).toContain('<option value="es">Hiszpański</option>')
