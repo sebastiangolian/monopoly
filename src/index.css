@@ -38,9 +38,9 @@ body {
 }
 
 .header__version {
+  color: #fff;
   font-size: 0.42em;
   font-weight: 500;
-  opacity: 0.75;
   cursor: help;
   white-space: nowrap;
 }
