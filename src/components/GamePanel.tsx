@@ -643,7 +643,7 @@ export default function GamePanel({
                         </button>
                         <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
-                          {interpolate(ui.panel.buildHotelWithCost, { amount: String.fromCharCode(36) + formatNumber(houseCost, language) })}
+                          {interpolate(ui.panel.buildHotelWithCost, { amount: formatNumber(houseCost, language) })}
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
