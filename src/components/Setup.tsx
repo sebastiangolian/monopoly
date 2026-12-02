@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
+import { LANGUAGES } from '../i18n/types'
 import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS } from '../game/rules'
 
 type SetupProps = {
@@ -16,6 +17,14 @@ export default function Setup({ initialNames, initialCount, onStart, language = 
   const [names, setNames] = useState<string[]>(() =>
     Array.from({ length: MAX_PLAYERS }, (_, i) => initialNames?.[i] ?? interpolate(t.playerName, { number: i + 1 })),
   )
+
+  useEffect(() => {
+    setNames((current) => current.map((name, index) => {
+      const number = index + 1
+      const isDefault = LANGUAGES.some((candidate) => name === interpolate(getUi(candidate).playerName, { number }))
+      return isDefault ? interpolate(t.playerName, { number }) : name
+    }))
+  }, [language, t.playerName])
 
   return (
     <form
