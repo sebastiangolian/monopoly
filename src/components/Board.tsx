@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { SPACES } from '../board/spaces'
 import { getEdition } from '../editions'
 import type { GameEvent } from '../game/events'
@@ -15,6 +15,29 @@ type BoardProps = {
 }
 
 const SIZE = 11
+const MIN_ZOOM = 1
+const MAX_ZOOM = 3
+const ZOOM_STEP = 0.25
+const DOUBLE_TAP_DELAY = 320
+
+type Point = { x: number; y: number }
+type ZoomState = { scale: number; x: number; y: number }
+
+function distance(a: Point, b: Point): number {
+  return Math.hypot(b.x - a.x, b.y - a.y)
+}
+
+function clampZoom(scale: number): number {
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, scale))
+}
+
+function zoomLabels(language: Language) {
+  return {
+    en: { fit: 'Fit board', zoomIn: 'Zoom in', zoomOut: 'Zoom out', instructions: 'Use plus and minus to zoom, zero to fit the board. Pinch to zoom and drag to pan.' },
+    pl: { fit: 'Dopasuj planszę', zoomIn: 'Powiększ planszę', zoomOut: 'Pomniejsz planszę', instructions: 'Użyj plusa i minusa, aby zmienić powiększenie, zera, aby dopasować planszę. Rozsuń palce, aby powiększyć, i przeciągnij, aby przesunąć.' },
+    es: { fit: 'Ajustar tablero', zoomIn: 'Ampliar tablero', zoomOut: 'Reducir tablero', instructions: 'Usa más y menos para ampliar, cero para ajustar el tablero. Pellizca para ampliar y arrastra para mover.' },
+  }[language]
+}
 
 /** Maps a space index (0 = GO, clockwise) to its grid cell and board side. */
 function place(index: number): { row: number; col: number; side: BoardSide } {
@@ -47,6 +70,93 @@ export default function Board({ children, game, language = 'en' }: BoardProps) {
   const [movingPlayerId, setMovingPlayerId] = useState<number | null>(null)
   const processedEventId = useRef(game.events?.[game.events.length - 1]?.id ?? 0)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const pointers = useRef<Map<number, Point>>(new Map())
+  const gesture = useRef<{ scale: number; x: number; y: number; distance: number; center: Point } | null>(null)
+  const lastTap = useRef(0)
+  const [zoom, setZoom] = useState<ZoomState>({ scale: 1, x: 0, y: 0 })
+  const labels = zoomLabels(language)
+
+  const fitBoard = () => setZoom({ scale: 1, x: 0, y: 0 })
+  const changeZoom = (amount: number) => setZoom((current) => ({
+    ...current,
+    scale: clampZoom(current.scale + amount),
+    ...(current.scale + amount <= MIN_ZOOM ? { x: 0, y: 0 } : {}),
+  }))
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target instanceof HTMLButtonElement) return
+    if (event.key === '+' || event.key === '=') {
+      event.preventDefault()
+      changeZoom(ZOOM_STEP)
+    } else if (event.key === '-' || event.key === '_') {
+      event.preventDefault()
+      changeZoom(-ZOOM_STEP)
+    } else if (event.key === '0') {
+      event.preventDefault()
+      fitBoard()
+    }
+  }
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    const point = { x: event.clientX, y: event.clientY }
+    pointers.current.set(event.pointerId, point)
+    if (pointers.current.size === 1) {
+      const now = Date.now()
+      if (now - lastTap.current < DOUBLE_TAP_DELAY) {
+        const rect = event.currentTarget.getBoundingClientRect()
+        const local = { x: event.clientX - rect.left, y: event.clientY - rect.top }
+        setZoom((current) => {
+          const scale = current.scale > 1 ? 1 : 2
+          if (scale === 1) return { scale, x: 0, y: 0 }
+          return { scale, x: local.x - (local.x - current.x) * (scale / current.scale), y: local.y - (local.y - current.y) * (scale / current.scale) }
+        })
+        lastTap.current = 0
+        pointers.current.delete(event.pointerId)
+        return
+      }
+      lastTap.current = now
+      gesture.current = { ...zoom, distance: 0, center: point }
+    } else if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()]
+      gesture.current = {
+        ...zoom,
+        distance: distance(a, b),
+        center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+      }
+    }
+  }
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!pointers.current.has(event.pointerId)) return
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    const start = gesture.current
+    if (!start) return
+    if (pointers.current.size >= 2) {
+      const [a, b] = [...pointers.current.values()]
+      const center = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+      const nextScale = clampZoom(start.scale * distance(a, b) / Math.max(1, start.distance))
+      const rect = event.currentTarget.getBoundingClientRect()
+      const origin = { x: start.center.x - rect.left, y: start.center.y - rect.top }
+      const nextOrigin = { x: center.x - rect.left, y: center.y - rect.top }
+      setZoom({
+        scale: nextScale,
+        x: nextOrigin.x - (origin.x - start.x) * (nextScale / start.scale),
+        y: nextOrigin.y - (origin.y - start.y) * (nextScale / start.scale),
+      })
+    } else if (start.scale > 1) {
+      const point = pointers.current.get(event.pointerId)!
+      setZoom({ scale: start.scale, x: start.x + point.x - start.center.x, y: start.y + point.y - start.center.y })
+    }
+  }
+  const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    pointers.current.delete(event.pointerId)
+    if (pointers.current.size === 1) {
+      const point = [...pointers.current.values()][0]
+      gesture.current = { ...zoom, distance: 0, center: point }
+    } else {
+      gesture.current = null
+    }
+  }
 
   useEffect(() => {
     timers.current.forEach(clearTimeout)
@@ -89,7 +199,26 @@ export default function Board({ children, game, language = 'en' }: BoardProps) {
   // Space names come from the selected edition; the shared SPACES list only defines the layout.
   const spaces = getEdition(game.editionId).spaces.map(({ space }) => space)
   return (
-    <div className="board" role="group" aria-label={t.boardLabel}>
+    <section className="board-viewport" aria-label={t.boardLabel}>
+      <div className="board-viewport__controls" aria-label={labels.instructions}>
+        <button type="button" onClick={() => changeZoom(ZOOM_STEP)} aria-label={labels.zoomIn} disabled={zoom.scale >= MAX_ZOOM}>+</button>
+        <button type="button" onClick={() => changeZoom(-ZOOM_STEP)} aria-label={labels.zoomOut} disabled={zoom.scale <= MIN_ZOOM}>−</button>
+        <button type="button" onClick={fitBoard}>{labels.fit}</button>
+        <span className="board-viewport__zoom" aria-live="polite">{Math.round(zoom.scale * 100)}%</span>
+      </div>
+      <div
+        ref={viewportRef}
+        className="board-viewport__stage"
+        role="group"
+        aria-label={t.boardLabel}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+      >
+        <div className="board" style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})` }}>
       {spaces.map((space, index) => {
         const { row, col, side } = place(index)
         return (
@@ -119,6 +248,8 @@ export default function Board({ children, game, language = 'en' }: BoardProps) {
         </div>
         {children}
       </div>
-    </div>
+        </div>
+      </div>
+    </section>
   )
 }
