@@ -533,11 +533,9 @@ function getHouseCost(state: GameState, group: import('../board/types').Property
 function getRailroadRentsForEdition(edition: Edition): readonly number[] {
   return edition.pricing.mode === 'custom' ? edition.pricing.railroadRents : CLASSIC_RAILROAD_RENTS
 }
-function getRailroadRents(state: GameState): readonly number[] { return getRailroadRentsForEdition(getEditionForState(state)) }
 function getUtilityMultipliersForEdition(edition: Edition): readonly number[] {
   return edition.pricing.mode === 'custom' ? edition.pricing.utilityMultipliers : CLASSIC_UTILITY_MULTIPLIERS
 }
-function getUtilityMultipliers(state: GameState): readonly number[] { return getUtilityMultipliersForEdition(getEditionForState(state)) }
 
 function roundMortgage(value: number, rounding: Edition['mortgage']['rounding']): number {
   return rounding === 'ceil' ? Math.ceil(value) : rounding === 'floor' ? Math.floor(value) : Math.round(value)
