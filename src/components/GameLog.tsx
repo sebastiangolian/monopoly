@@ -14,7 +14,7 @@ function interpolate(template: string, values: Record<string, string | number>):
   return template.replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g, (_, key: string) => String(values[key] ?? ''))
 }
 
-function describe(event: GameEvent, game: GameState, language: Language): string {
+export function describeGameEvent(event: GameEvent, game: GameState, language: Language): string {
   const t = getDictionary(language).log
   const ui = getUi(language)
   const locale = language === 'pl' ? 'pl-PL' : language === 'es' ? 'es-ES' : 'en-US'
@@ -99,7 +99,7 @@ export default function GameLog({ game, language = 'en' }: GameLogProps) {
   const t = getDictionary(language).log
   return (
     <section className="game-log" aria-labelledby="game-log-heading">
-      {latestEvent && <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{describe(latestEvent, game, language)}</p>}
+      {latestEvent && <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{describeGameEvent(latestEvent, game, language)}</p>}
       <div className="game-log__header">
         <h2 id="game-log-heading">{t.title}</h2>
         <span>{events.length} {events.length === 1 ? t.event : t.events}</span>
@@ -111,7 +111,7 @@ export default function GameLog({ game, language = 'en' }: GameLogProps) {
           {events.map((event) => (
             <li className="game-log__entry" key={event.id}>
               <span className="game-log__meta">{getDictionary(language).common.turn} {event.turn} · #{event.id}</span>
-              <p>{describe(event, game, language)}</p>
+              <p>{describeGameEvent(event, game, language)}</p>
             </li>
           ))}
         </ol>
