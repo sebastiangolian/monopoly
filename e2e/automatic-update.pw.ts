@@ -79,11 +79,7 @@ test('automatically switches from build A to build B and removes obsolete precac
     )
 
     activeBuild = buildB
-    await page.evaluate(async () => {
-      const registration = await navigator.serviceWorker.getRegistration()
-      if (!registration) throw new Error('Service worker registration is missing')
-      await registration.update()
-    })
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
 
     await expect(page.locator('meta[name="e2e-build"][content="B"]')).toHaveCount(1, { timeout: 20_000 })
     await expect.poll(() => page.evaluate(() => localStorage.getItem('pwa-update-e2e'))).toBe(
