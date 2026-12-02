@@ -12,6 +12,9 @@ function validateEdition(edition: Edition) {
   expect(idSet.size).toBe(40)
   expect(edition.spaces[0].space.type).toBe('corner')
   expect(edition.spaces[0].space).toMatchObject({ kind: 'go' })
+  for (const index of [10, 20, 30]) expect(edition.spaces[index].space.type).toBe('corner')
+  expect([5, 15, 25, 35].map((index) => edition.spaces[index].space.type)).toEqual(['railroad', 'railroad', 'railroad', 'railroad'])
+  expect([12, 28].map((index) => edition.spaces[index].space.type)).toEqual(['utility', 'utility'])
   expect(Object.keys(edition.colourGroups).sort()).toEqual([...groups].sort())
 
   const groupedIds = groups.flatMap((group) => {
