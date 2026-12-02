@@ -125,6 +125,23 @@ describe('Board property indicators and details', () => {
     expect(markup).toContain('aria-describedby="space-dialog-description-3"')
   })
 
+  it('renders edition-provided compact labels while preserving full accessible names', () => {
+    vi.mocked(useState).mockReturnValue([false, vi.fn()])
+    const poland = getEdition('poland')
+    const polishMarkup = renderToStaticMarkup(
+      <Space space={poland.spaces[32].space} index={32} side="bottom" style={{}} game={state({ editionId: 'poland' })} />,
+    )
+    expect(polishMarkup).toContain('Gorzów Wielkopolski')
+    expect(polishMarkup).toContain('Gorzów Wlkp.')
+
+    const usa = getEdition('usa')
+    const usaMarkup = renderToStaticMarkup(
+      <Space space={usa.spaces[5].space} index={5} side="bottom" style={{}} game={state()} />,
+    )
+    expect(usaMarkup).toContain('Reading Railroad')
+    expect(usaMarkup).toContain('Reading RR')
+  })
+
   it('formats board prices using the selected edition currency', () => {
     vi.mocked(useState).mockReturnValue([false, vi.fn()])
     const edition = getEdition('poland')
