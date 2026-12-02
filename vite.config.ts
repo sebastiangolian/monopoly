@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import packageJson from './package.json'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -33,8 +33,8 @@ export const pwaOptions = {
   },
 }
 
-const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
-const commitSha = process.env.GITHUB_SHA?.slice(0, 7) || 'local'
+const version = packageJson.version
+const commitSha = (globalThis as typeof globalThis & { process?: { env?: Record<string, string | undefined> } }).process?.env?.GITHUB_SHA?.slice(0, 7) || 'local'
 
 export default defineConfig({
   base: appBase,
