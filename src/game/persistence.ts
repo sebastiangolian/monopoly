@@ -19,6 +19,7 @@ export const GAME_SAVE_VERSION = 1
 
 type SaveEnvelope = {
   version: number
+  appVersion: string
   game: GameState
 }
 
@@ -445,7 +446,11 @@ export function saveGame(game: GameState, storage?: StorageLike): boolean {
   try {
     if (!validateGameState(game)) return false
     const target = storage ?? window.localStorage
-    const envelope: SaveEnvelope = { version: GAME_SAVE_VERSION, game: { ...game, events: game.events ?? [] } }
+    const envelope: SaveEnvelope = {
+      version: GAME_SAVE_VERSION,
+      appVersion: __APP_VERSION__,
+      game: { ...game, events: game.events ?? [] },
+    }
     const serialized = JSON.stringify(envelope)
     target.setItem(GAME_SAVE_KEY, serialized)
     return true
@@ -472,6 +477,9 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
     if (!isRecord(parsed) || !isInteger(parsed.version, 1)) return { status: 'invalid' }
     if (parsed.version !== GAME_SAVE_VERSION) return { status: 'unsupported-version' }
     if (!isRecord(parsed.game)) return { status: 'invalid' }
+    if (parsed.appVersion !== undefined && (typeof parsed.appVersion !== 'string' || parsed.appVersion.length === 0)) {
+      return { status: 'invalid' }
+    }
     const savedGame = parsed.game as unknown as GameState
     if (savedGame.events !== undefined && !Array.isArray(savedGame.events)) return { status: 'invalid' }
     const migratedEvents = (savedGame.events ?? []).map((event) => {
