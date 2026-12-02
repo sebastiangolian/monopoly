@@ -36,6 +36,7 @@ for (const viewport of phoneViewports) {
 
       // Scrolling outside the board remains a page gesture, not a board pan.
       const transformBeforeScroll = await board.getAttribute('style')
+      await page.mouse.move(4, 4)
       await page.mouse.wheel(0, 120)
       await expect(board).toHaveAttribute('style', transformBeforeScroll ?? '')
       expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(0)
