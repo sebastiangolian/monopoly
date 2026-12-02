@@ -65,7 +65,7 @@ Stages are small and ordered by dependency: each one builds on the previous one.
 | 20 | [Mobile and responsive review](https://github.com/sebastiangolian/monopoly/issues/35) | D | Done |
 | 21 | [Accessibility pass](https://github.com/sebastiangolian/monopoly/issues/36) | D | Done |
 | 22 | [End-to-end tests for full-game flows](https://github.com/sebastiangolian/monopoly/issues/37) | D | Done |
-| 23 | [PWA, offline play and error handling](https://github.com/sebastiangolian/monopoly/issues/38) | D | Done* |
+| 23 | [PWA, offline play and error handling](https://github.com/sebastiangolian/monopoly/issues/38) | D | Done (manual checks pending) |
 | 24 | [Release 1.0](https://github.com/sebastiangolian/monopoly/issues/39) | D | Planned |
 | 25 | [Language support – English, Polish and Spanish](https://github.com/sebastiangolian/monopoly/issues/66) | E | Planned |
 
