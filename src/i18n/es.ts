@@ -25,6 +25,12 @@ const es = {
     gameBoard: "Tablero de Monopoly con 40 casillas en sentido horario", gameStatus: "Estado y controles de la partida",
   },
   log: {
+    paymentTax: "impuesto", paymentCard: "instrucción de carta", paymentBail: "fianza", paymentRepair: "reparaciones", paymentOther: "pago",
+    taxIncome: "sobre la renta", taxLuxury: "de lujo", jailReasonGoToJail: "casilla Ir a la cárcel", jailReasonThreeDoubles: "tres dobles consecutivos",
+    jailReasonCard: "efecto de carta", jailReasonBail: "fianza", jailReasonDoubles: "dobles", tradeAccepted: "aceptó", tradeRejected: "rechazó",
+    propertyMortgaged: "hipotecó", propertyUnmortgaged: "deshipotecó", buildingBuiltHouse: "construyó una casa en",
+    buildingBuiltHotel: "construyó un hotel en", buildingSold: "vendió un edificio en",
+    bankruptcyToBank: "los bienes vuelven al banco", bankruptcyToPlayer: "bienes transferidos a {player}",
     title: "Registro de la partida", empty: "Todavía no hay acciones registradas.", event: "evento", events: "eventos",
     chronological: "Eventos de la partida en orden cronológico", gameStarted: "Partida iniciada con {players}.",
     diceRolled: "{player} ha sacado {dice} = {total}{suffix}.",
