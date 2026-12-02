@@ -173,8 +173,8 @@ describe('accessibility audit', () => {
 
     try {
       await activate('Roll dice')
-      expect(document.body.textContent).toContain('Buy Reading Railroad ($200)')
-      await activate('Buy Reading Railroad ($200)')
+      expect(document.body.textContent).toContain('Buy property Reading Railroad ($200)')
+      await activate('Buy property Reading Railroad ($200)')
       expect(document.body.textContent).toContain('End turn')
       await activate('End turn')
       expect(document.body.textContent).toContain("Bob's turn")
