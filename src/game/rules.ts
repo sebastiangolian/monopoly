@@ -1274,7 +1274,7 @@ export function declareBankruptcy(state: GameState): GameState {
     ? transferredProperties.reduce((total, index) => {
         if (!state.mortgaged.includes(index)) return total
         const space = getSpaces(state)[index]
-        return total + (isPurchasable(space) ? mortgageInterestFor(state, space, Number(spaceIndex)) : 0)
+        return total + (isPurchasable(space) ? mortgageInterestFor(state, space, index) : 0)
       }, 0)
     : 0
   const afterInterest = transferInterest > 0
