@@ -34,9 +34,10 @@ import { readGameSave, removeGameSave, saveGame } from './game/persistence'
 import type { GameState } from './game/state'
 import { createAppGame, rollAppDice } from './game/e2eControls'
 import type { Language } from './i18n/types'
+import { getInitialLanguage, persistLanguagePreference } from './i18n/preferences'
 
 export default function App() {
-  const [language, setLanguage] = useState<Language>('en')
+  const [language, setLanguage] = useState<Language>(getInitialLanguage)
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
   const [savedGame, setSavedGame] = useState<GameState | null>(() =>
@@ -55,6 +56,11 @@ export default function App() {
     }
   })
   const [setup, setSetup] = useState({ names: [] as string[], count: 2 })
+
+  useEffect(() => {
+    document.documentElement.lang = language
+    persistLanguagePreference(language)
+  }, [language])
 
   useEffect(() => {
     if (game) saveGame(game)
@@ -99,7 +105,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header title="Monopoly" language={language} />
+      <Header title="Monopoly" language={language} onLanguageChange={setLanguage} />
       <PwaUpdatePrompt game={game} />
       <main className="app__main">
         <Board game={game} language={language}>
