@@ -24,12 +24,12 @@ export function persistLanguagePreference(language: Language, storage?: Language
   }
 }
 
-export function getInitialLanguage(): Language {
-  const saved = readLanguagePreference()
+export function getInitialLanguage(browserLanguage?: string | null, storage?: LanguageStorage): Language {
+  const saved = readLanguagePreference(storage)
   if (saved) return saved
 
   try {
-    return resolveLanguage(typeof navigator === 'undefined' ? undefined : navigator.language)
+    return resolveLanguage(browserLanguage ?? (typeof navigator === 'undefined' ? undefined : navigator.language))
   } catch {
     return 'en'
   }
