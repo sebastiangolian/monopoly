@@ -46,8 +46,8 @@ describe('localized saved game history', () => {
 describe('structured game event localization', () => {
   it.each([
     ['en', 'bought'],
-    ['pl', 'kupił'],
-    ['es', 'compró'],
+    ['pl', 'kupuje'],
+    ['es', 'compra'],
   ] as const)('translates property purchase events in %s without changing event data', (language, expected) => {
     const game = createGame(['Ann', 'Bob'])
     const event = {
