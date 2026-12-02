@@ -1300,6 +1300,62 @@ describe('GamePanel property auction', () => {
 })
 
 
+describe('mobile gameplay sheets', () => {
+  it('exposes auction and debt as labelled modal workflows with their primary actions', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const auction: GameState = {
+      ...base,
+      phase: 'auction',
+      auction: {
+        propertyIndex: SPACES.findIndex((space) => space.name === 'Baltic Avenue'),
+        participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
+        turnOrder: [0, 1], currentBidderId: 0, currentBid: 0, highestBidderId: null,
+      },
+    }
+    const auctionMarkup = renderPanel(auction, false)
+    expect(auctionMarkup).toContain('data-game-sheet="auction"')
+    expect(auctionMarkup).toContain('role="dialog" aria-modal="true"')
+    expect(auctionMarkup).toContain('Raise offer')
+
+    const debt: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 100 },
+    }
+    const debtMarkup = renderPanel(debt, false)
+    expect(debtMarkup).toContain('data-game-sheet="debt"')
+    expect(debtMarkup).toContain('role="dialog" aria-modal="true"')
+    expect(debtMarkup).toContain('Settle debt — $100')
+    expect(debtMarkup).toContain('Declare bankruptcy')
+  })
+
+  it('keeps the trade form available on desktop and provides an explicit mobile sheet trigger', () => {
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+    expect(markup).toContain('class="panel__trade-launch"')
+    expect(markup).toContain('data-game-sheet="trade-create"')
+    expect(markup).toContain('data-sheet-open="false"')
+    expect(markup).toContain('Review and send offer')
+  })
+
+  it('marks a pending trade handover as a modal sheet with explicit accept and reject actions', () => {
+    const game = {
+      ...createGame(['Ann', 'Bob']),
+      phase: 'trade' as const,
+      trade: {
+        proposerId: 0, recipientId: 1,
+        offer: { cash: 0, properties: [], jailFreeCards: [] },
+        request: { cash: 0, properties: [], jailFreeCards: [] },
+        resumePhase: 'roll' as const,
+      },
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('data-game-sheet="trade-confirmation"')
+    expect(markup).toContain('role="dialog" aria-modal="true"')
+    expect(markup).toContain('Accept trade')
+    expect(markup).toContain('Reject trade')
+  })
+})
+
 describe('player trade interface', () => {
   const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
   const boardwalk = SPACES.findIndex((space) => space.name === 'Boardwalk')
