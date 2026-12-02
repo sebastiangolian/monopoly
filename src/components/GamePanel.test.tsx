@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { readFileSync } from 'node:fs'
 import { useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
@@ -135,6 +136,129 @@ describe('mobile game panel navigation', () => {
     expect(markup).toContain('id="mobile-log-panel" role="tabpanel"')
     expect(markup).toContain('class="mobile-action-bar"')
     expect(markup).toContain('Roll dice</button>')
+  })
+})
+
+
+describe('mobile tab interaction and accessibility regressions', () => {
+  it('updates the selected tab when a player chooses Players, Properties or Log', () => {
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    const setTab = vi.fn()
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [
+      initial === 'game' ? 'game' : initial,
+      setTab,
+    ]) as unknown as typeof useState)
+    try {
+      const tree = GamePanel({
+        game: createGame(['Ann', 'Bob']), spaceName: 'GO', canBuy: false,
+        canPayBail: false, canPayDebt: false, canUseJailCard: false,
+        onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
+        onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
+        onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
+        onSellBuilding: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
+      })
+      for (const [id, tab] of [
+        ['mobile-tab-players', 'players'],
+        ['mobile-tab-properties', 'properties'],
+        ['mobile-tab-log', 'log'],
+      ] as const) {
+        const button = findElement(tree, (element) => element.type === 'button' && element.props.id === id)
+        expect(button).toBeDefined()
+        button?.props.onClick()
+        expect(setTab).toHaveBeenLastCalledWith(tab)
+      }
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+
+  it('supports ArrowLeft, ArrowRight, Home and End with roving tab focus', () => {
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    const setTab = vi.fn()
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, setTab]) as unknown as typeof useState)
+    const tabIds = ['mobile-tab-game', 'mobile-tab-players', 'mobile-tab-properties', 'mobile-tab-log']
+    const focused: string[] = []
+    const tabs = tabIds.map((id) => ({ id, focus: () => focused.push(id) }))
+    const preventDefault = vi.fn()
+    try {
+      const tree = GamePanel({
+        game: createGame(['Ann', 'Bob']), spaceName: 'GO', canBuy: false,
+        canPayBail: false, canPayDebt: false, canUseJailCard: false,
+        onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
+        onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
+        onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
+        onSellBuilding: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
+      })
+      const nav = findElement(tree, (element) => element.type === 'nav' && element.props.role === 'tablist')
+      expect(nav).toBeDefined()
+      for (const [key, index, value] of [
+        ['ArrowRight', 1, 'players'],
+        ['ArrowLeft', 3, 'log'],
+        ['Home', 0, 'game'],
+        ['End', 3, 'log'],
+      ] as const) {
+        nav?.props.onKeyDown({
+          key, target: { id: 'mobile-tab-game' },
+          currentTarget: { querySelectorAll: () => tabs },
+          preventDefault,
+        })
+        expect(setTab).toHaveBeenLastCalledWith(value)
+        expect(focused.at(-1)).toBe(tabIds[index])
+      }
+      expect(preventDefault).toHaveBeenCalledTimes(4)
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+
+  it('keeps tab panels explicitly labelled and exposes only one selected tab in the default state', () => {
+    const tree = GamePanel({
+      game: createGame(['Ann', 'Bob']), spaceName: 'GO', canBuy: false,
+      canPayBail: false, canPayDebt: false, canUseJailCard: false,
+      onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
+      onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
+      onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
+      onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
+      onSellBuilding: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
+    })
+    const tabs: React.ReactElement<any>[] = []
+    React.Children.forEach(findElement(tree, (element) => element.type === 'nav')?.props.children,
+      (child) => { if (React.isValidElement(child)) tabs.push(child as React.ReactElement<any>) })
+    expect(tabs.filter((tab) => tab.props['aria-selected'] === true)).toHaveLength(1)
+    expect(tabs.filter((tab) => tab.props.tabIndex === 0)).toHaveLength(1)
+    for (const id of ['mobile-players-panel', 'mobile-properties-panel', 'mobile-log-panel']) {
+      const panel = findElement(tree, (element) => element.props.id === id)
+      expect(panel?.props.role).toBe('tabpanel')
+      expect(panel?.props.tabIndex).toBe(0)
+      expect(panel?.props['aria-labelledby']).toBe(id.replace('-panel', '').replace('mobile-', 'mobile-tab-'))
+    }
+  })
+})
+
+describe('responsive gameplay layout regressions', () => {
+  const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
+
+  it('preserves the portrait phone stack, four-tab navigation and fixed action bar', () => {
+    expect(css).toMatch(/@media \(max-width: 599px\)\s*\{[\s\S]*?\.game-layout\s*\{[\s\S]*?flex-direction: column/)
+    expect(css).toMatch(/\.mobile-panel-tabs\s*\{[\s\S]*?display: grid/)
+    expect(css).toMatch(/\.mobile-action-bar\s*\{[\s\S]*?display: none/)
+    expect(css).toMatch(/@media \(max-width: 599px\)\s*\{[\s\S]*?\.mobile-action-bar\s*\{[\s\S]*?position: fixed/)
+  })
+
+  it('places board left and panel right in landscape and constrains document scrolling', () => {
+    expect(css).toContain('@media (orientation: landscape) and (min-width: 480px) and (max-height: 900px)')
+    expect(css).toMatch(/\.game-layout\s*\{[\s\S]*?grid-template-columns: minmax\(0, min\(68dvh, 52vw\)\) minmax\(0, 1fr\)/)
+    expect(css).toMatch(/html,\s*body,\s*#root\s*\{[\s\S]*?height: 100%;[\s\S]*?overflow: hidden/)
+    expect(css).toMatch(/\.game-layout__panel\s*\{[\s\S]*?overflow-x: hidden;[\s\S]*?overflow-y: auto/)
+    expect(css).toMatch(/\.board-viewport__stage\s*\{[\s\S]*?min-height: 0/)
+  })
+
+  it('keeps a compact action bar on short landscape phones while avoiding document scroll', () => {
+    expect(css).toContain('@media (orientation: landscape) and (min-width: 480px) and (max-width: 599px) and (max-height: 450px)')
+    expect(css).toMatch(/\.mobile-action-bar\s*\{[\s\S]*?display: grid !important/)
+    expect(css).toMatch(/\.mobile-action-bar__actions\s*\{[\s\S]*?flex-wrap: wrap/)
   })
 })
 
