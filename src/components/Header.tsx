@@ -1,11 +1,1 @@
-type HeaderProps = {
-  title: string
-}
-
-export default function Header({ title }: HeaderProps) {
-  return (
-    <header className="header">
-      <h1>{title}</h1>
-    </header>
-  )
-}
+import type { Language } from '../i18n/types'\nimport { getDictionary } from '../i18n/index'\n\ntype HeaderProps = {\n  title: string\n  language?: Language\n  onLanguageChange?: (language: Language) => void\n}\n\nexport default function Header({ title, language = 'en', onLanguageChange }: HeaderProps) {\n  const t = getDictionary(language)\n  return (\n    <header className="header">\n      <h1>{title}</h1>\n      <label className="header__language">\n        <span>{t.header.language}</span>\n        <select aria-label={t.header.language} value={language} onChange={(event) => onLanguageChange?.(event.target.value as Language)}>\n          <option value="en">{t.header.english}</option>\n          <option value="pl">{t.header.polish}</option>\n          <option value="es">{t.header.spanish}</option>\n        </select>\n      </label>\n    </header>\n  )\n}\n
