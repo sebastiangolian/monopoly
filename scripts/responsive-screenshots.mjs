@@ -17,11 +17,12 @@ try {
     page.on('pageerror', (error) => { throw error })
 
     await page.goto(baseUrl, { waitUntil: 'networkidle' })
-    await page.getByRole('heading', { name: 'New game' }).waitFor()
+    await page.getByLabel('Language').selectOption('pl')
+    await page.getByRole('heading', { name: 'Nowa gra' }).waitFor()
     await page.screenshot({ path: outputDir + '/' + viewport.name + '-setup.png', fullPage: true })
 
-    await page.getByRole('button', { name: 'Start game' }).click()
-    await page.getByRole('group', { name: 'Monopoly board with 40 spaces arranged clockwise' }).waitFor()
+    await page.getByRole('button', { name: 'Rozpocznij grę' }).click()
+    await page.getByRole('group', { name: 'Plansza Monopoly z 40 polami ułożonymi zgodnie z ruchem wskazówek zegara' }).waitFor()
     await page.screenshot({ path: outputDir + '/' + viewport.name + '-game.png', fullPage: true })
 
     await page.getByRole('button', { name: 'Pokaż szczegóły: Mediterranean Avenue' }).click()
@@ -37,7 +38,7 @@ try {
       throw new Error(viewport.name + ': horizontal overflow ' + JSON.stringify(dimensions))
     }
 
-    await page.getByRole('button', { name: 'Zamknij szczegóły' }).click()
+    await page.getByRole('button', { name: 'Zamknij szczegóły nieruchomości' }).click()
     await page.close()
   }
 } finally {
