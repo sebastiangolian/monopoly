@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
-import { formatCurrency } from '../editions/format'
 import type { BoardSpace } from '../board/types'
 import type { GameState, Player, PropertyDevelopment } from '../game/state'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from '../game/rents'
