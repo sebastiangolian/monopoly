@@ -157,7 +157,7 @@ export default function GamePanel({
         : game.phase === 'trade' && game.trade ? tradeDialogRef.current
           : game.phase === 'auction' ? auctionDialogRef.current
             : tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) ? tradeCreateDialogRef.current
-              : game.phase === 'debt' ? debtDialogRef.current : null
+              : game.phase === 'debt' && mobileTab === 'game' ? debtDialogRef.current : null
     if (!dialog) return
     const activeDialog = dialog
     const previousBodyOverflow = document.body.style.overflow
@@ -204,7 +204,7 @@ export default function GamePanel({
       if (trigger?.isConnected) trigger.focus()
       else if (panelRef.current?.isConnected) panelRef.current.focus()
     }
-  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, onRejectTrade])
+  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, mobileTab, onRejectTrade])
   useEffect(() => {
     setAuctionBid(String((auction?.currentBid ?? 0) + 1))
   }, [auction?.currentBid, auction?.currentBidderId])
@@ -420,7 +420,7 @@ export default function GamePanel({
         </section>
       )}
       {game.phase === 'debt' && game.debt && (
-        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt">
+        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={mobileTab === 'game'}>
           <h2 id="debt-heading">{ui.panel.paymentRequired}</h2>
           <div className="panel__next-action">
             <p><strong>{ui.panel.nextPlayerAction}</strong></p>
@@ -433,6 +433,9 @@ export default function GamePanel({
           <p><strong>{ui.panel.debtor}</strong> {playerName(game.debt.debtorId)}</p>
           <p><strong>{dictionary.dialogs.creditor}:</strong> {playerName(game.debt.creditorId)}</p>
           <p className="panel__debt-amount"><strong>{ui.panel.outstandingAmount}</strong> {money(game.debt.amount, language)}</p>
+          <button type="button" className="panel__debt-manage" onClick={() => setMobileTab('properties')}>
+            {dictionary.common.properties}
+          </button>
           <div className="panel__payment-queue" aria-label={ui.panel.paymentQueue}>
             <h3>{interpolate(ui.panel.remainingPaymentQueue, { count: paymentQueue.length })}</h3>
             <ol>
