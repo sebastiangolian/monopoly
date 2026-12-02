@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { registerSW } from 'virtual:pwa-register'
+import { registerPwaUpdate } from '../pwa/register'
 import { applyPwaUpdate } from '../pwa/update'
 import PwaUpdateNotice from './PwaUpdateNotice'
 import type { GameState } from '../game/state'
@@ -8,19 +8,13 @@ type Props = {
   game: GameState | null
 }
 
-
 export default function PwaUpdatePrompt({ game }: Props) {
   const updateSW = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null)
   const [updateAvailable, setUpdateAvailable] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    updateSW.current = registerSW({
-      immediate: true,
-      onNeedRefresh() {
-        setUpdateAvailable(true)
-      },
-    })
+    updateSW.current = registerPwaUpdate(() => setUpdateAvailable(true))
   }, [])
 
   const applyUpdate = async () => {
