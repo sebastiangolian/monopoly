@@ -208,7 +208,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
     >
       {group && <span className="space__band" aria-hidden="true" />}
       {purchasable && owner && (
-        <span className="space__ownership" title={`Owned by ${owner.name}`} aria-label={`Owner: ${owner.name}`} />
+        <span className="space__ownership" title={`Owned by ${owner.name}`} aria-label={`Owner: ${owner.name}`}>{owner.name.slice(0, 1).toUpperCase()}</span>
       )}
       {development && (
         <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development)} title={buildingLabel(development)}>
@@ -238,8 +238,8 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
               style={{ background: p.color }}
               title={p.inJail ? `${p.name} (in Jail)` : p.name}
               role="img"
-              aria-label={`${p.name}'s token${p.inJail ? ', in Jail' : ''}`}
-            />
+              aria-label={`${p.name}'s token, player ${game.players.findIndex((player) => player.id === p.id) + 1}${p.inJail ? ', in Jail' : ''}`}
+            >{game.players.findIndex((player) => player.id === p.id) + 1}</span>
           ))}
         </span>
       )}
