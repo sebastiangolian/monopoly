@@ -51,6 +51,12 @@ function isPurchasable(space: BoardSpace): space is PurchasableSpace {
   return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
 }
 
+export function shouldDismissDialogOnSwipe(startY: number, startX: number, endY: number, endX: number, scrollTop: number): boolean {
+  const deltaY = endY - startY
+  const deltaX = Math.abs(endX - startX)
+  return scrollTop <= 0 && deltaY > 80 && deltaY > deltaX * 1.25
+}
+
 export function restoreDialogTriggerFocus(trigger: Pick<HTMLElement, 'focus'> | null): void {
   trigger?.focus()
 }
@@ -174,9 +180,7 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
           touchStartY.current = null
           touchStartX.current = null
           if (startY === null || startX === null || !end) return
-          const deltaY = end.clientY - startY
-          const deltaX = Math.abs(end.clientX - startX)
-          if (deltaY > 80 && deltaY > deltaX * 1.25 && event.currentTarget.scrollTop <= 0) onClose()
+          if (shouldDismissDialogOnSwipe(startY, startX, end.clientY, end.clientX, event.currentTarget.scrollTop)) onClose()
         }}
       >
         <span className="space-dialog__grabber" aria-hidden="true" />
