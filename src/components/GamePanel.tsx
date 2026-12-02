@@ -203,16 +203,15 @@ export default function GamePanel({
       <GameLog game={game} />
       {game.phase !== 'gameOver' && (
         <div className="panel__restart">
-          {confirmRestart ? (
+          {confirmRestart && (
             <section ref={restartDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="restart-heading" aria-describedby="restart-description" tabIndex={-1}>
               <h2 id="restart-heading">Restart game?</h2>
               <p id="restart-description">The current game will be discarded and cannot be recovered. You will return to a fresh setup screen.</p>
               <button type="button" onClick={onRestart}>Confirm restart</button>
               <button type="button" onClick={() => setConfirmRestart(false)} data-dialog-initial-focus>Cancel</button>
             </section>
-          ) : (
-            <button ref={restartTriggerRef} type="button" onClick={(event) => { restartOpenerRef.current = event.currentTarget; setConfirmRestart(true) }}>Restart</button>
           )}
+          <button ref={restartTriggerRef} type="button" hidden={confirmRestart} onClick={() => { restartOpenerRef.current = restartTriggerRef.current; setConfirmRestart(true) }}>Restart</button>
         </div>
       )}
       {game.phase === 'gameOver' && (
@@ -400,7 +399,7 @@ export default function GamePanel({
                   <button type="button" onClick={() => setConfirmBankruptcy(false)} data-dialog-initial-focus>Cancel</button>
                 </div>
               ) : (
-                <button ref={bankruptcyTriggerRef} type="button" onClick={() => setConfirmBankruptcy(true)}>Declare bankruptcy…</button>
+                <button ref={bankruptcyTriggerRef} type="button" onClick={() => { bankruptcyOpenerRef.current = bankruptcyTriggerRef.current; setConfirmBankruptcy(true) }}>Declare bankruptcy…</button>
               )
             )}
           </div>
