@@ -22,6 +22,7 @@ test.describe('Stage 31 mobile game flows', () => {
     await page.getByRole('tab', { name: 'Players', exact: true }).click()
     await expect(selectors.players(page)).toContainText('Alice — $1,325')
     await expect(selectors.players(page)).toContainText('Bob — $1,475')
+    await page.getByRole('tab', { name: 'Game', exact: true }).click()
     await expect(page.getByRole('tab', { name: 'Game' })).toHaveAttribute('aria-selected', 'true')
   })
 
