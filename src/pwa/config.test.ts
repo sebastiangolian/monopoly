@@ -36,7 +36,8 @@ describe('PWA build configuration', () => {
   it('activates service-worker updates automatically and precaches production assets', () => {
     expect(pwaOptions.registerType).toBe('autoUpdate')
     expect(pwaOptions.workbox.globPatterns).toContain('**/*.{js,css,html,ico,png,svg,webmanifest}')
-    expect(pwaOptions.workbox.skipWaiting).toBe(true)\n    expect(pwaOptions.workbox.cleanupOutdatedCaches).toBe(true)
+    expect(pwaOptions.workbox.skipWaiting).toBe(true)
+    expect(pwaOptions.workbox.cleanupOutdatedCaches).toBe(true)
     expect(pwaOptions.workbox.clientsClaim).toBe(true)
   })
   it('injects the package version and short build commit SHA', () => {
