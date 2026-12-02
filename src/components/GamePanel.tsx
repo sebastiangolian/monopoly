@@ -102,6 +102,7 @@ export default function GamePanel({
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
   const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
+  const [revealedTrade, setRevealedTrade] = useState<GameState['trade']>(null)
   const [confirmRestart, setConfirmRestart] = useState(false)
   const restartTriggerRef = useRef<HTMLButtonElement>(null)
   const restartOpenerRef = useRef<HTMLElement | null>(null)
@@ -123,6 +124,7 @@ export default function GamePanel({
   const [tradeRequestProperties, setTradeRequestProperties] = useState<number[]>([])
   const [tradeOfferCards, setTradeOfferCards] = useState<DeckName[]>([])
   const [tradeRequestCards, setTradeRequestCards] = useState<DeckName[]>([])
+  const tradeRevealed = Boolean(game.trade && revealedTrade === game.trade)
   const auction = game.phase === 'auction' ? game.auction : null
   const auctionProperty = auction ? board[auction.propertyIndex] : null
   const auctionBidder = auction?.currentBidderId === null || !auction
@@ -175,7 +177,7 @@ export default function GamePanel({
     ;(activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog).focus()
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        if (confirmRestart || confirmBankruptcy || (game.phase === 'trade' && game.trade && onRejectTrade) || tradeSheetOpen) {
+        if (confirmRestart || confirmBankruptcy || (game.phase === 'trade' && game.trade && tradeRevealed && onRejectTrade) || tradeSheetOpen) {
           event.preventDefault()
           dismiss()
         }
@@ -202,7 +204,7 @@ export default function GamePanel({
       if (trigger?.isConnected) trigger.focus()
       else if (panelRef.current?.isConnected) panelRef.current.focus()
     }
-  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, onRejectTrade])
+  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, onRejectTrade])
   useEffect(() => {
     setAuctionBid(String((auction?.currentBid ?? 0) + 1))
   }, [auction?.currentBid, auction?.currentBidderId])
@@ -485,7 +487,17 @@ export default function GamePanel({
         return (
           <section ref={tradeDialogRef} className="panel__trade panel__trade-handover mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" tabIndex={-1} data-game-sheet="trade-confirmation">
             <h2 id="trade-handover-heading">{ui.panel.tradeOfferPass}</h2>
-            <p className="panel__trade-hint">{ui.panel.giveDeviceTo} <strong>{recipient?.name ?? ui.panel.recipient}</strong>. {ui.panel.reviewTrade}</p>
+            {!tradeRevealed ? (
+              <div className="panel__trade-handover-gate" data-trade-private="true">
+                <p className="panel__trade-hint">{ui.panel.giveDeviceTo} <strong>{recipient?.name ?? ui.panel.recipient}</strong>.</p>
+                <p>{ui.panel.reviewTrade}</p>
+                <button type="button" className="panel__trade-reveal" onClick={() => setRevealedTrade(trade)} data-dialog-initial-focus>
+                  {recipient?.name ?? ui.panel.recipient} — {dictionary.common.continue}
+                </button>
+              </div>
+            ) : (
+              <>
+            <p className="panel__trade-hint">{ui.panel.reviewTrade}</p>
             <div className="panel__trade-sides">
               <section><h3>{proposer?.name ?? ui.panel.proposer} {ui.panel.gives}</h3>{describeAssets(trade.offer)}</section>
               <section><h3>{recipient?.name ?? ui.panel.recipientLabel} {ui.panel.gives}</h3>{describeAssets(trade.request)}</section>
@@ -494,6 +506,8 @@ export default function GamePanel({
               <button type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
               <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()} data-dialog-initial-focus>{dictionary.dialogs.rejectTrade}</button>
             </div>
+              </>
+            )}
           </section>
         )
       })()}
