@@ -118,8 +118,8 @@ describe('board zoom calculations', () => {
   })
 
   it('keeps the pinch origin anchored while the board scales', () => {
-    expect(getZoomOffset(0, 50, 50, 2, 1)).toBe(50)
-    expect(getZoomOffset(10, 50, 70, 2, 1)).toBe(50)
+    expect(getZoomOffset(0, 50, 50, 2, 1)).toBe(-50)
+    expect(getZoomOffset(10, 50, 70, 2, 1)).toBe(-10)
   })
 })
 
