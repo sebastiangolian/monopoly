@@ -2,6 +2,7 @@ import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import Board from './components/Board'
 import * as persistence from './game/persistence'
 import { createGame } from './game/rules'
 
@@ -109,6 +110,29 @@ describe('App language integration', () => {
     expect(header).toBeDefined()
     header?.props.onLanguageChange('es')
     expect(setters[0]).toHaveBeenCalledWith('es')
+  })
+
+
+  it('changes locale while retaining the active game state', () => {
+    const game = createGame(['Ann', 'Bob'])
+    vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'missing' })
+    const setters: ReturnType<typeof vi.fn>[] = []
+    let stateIndex = 0
+    vi.mocked(React.useState).mockImplementation(((initial: unknown) => {
+      const index = stateIndex++
+      const value = index === 2 ? game : typeof initial === 'function' ? (initial as () => unknown)() : initial
+      const setter = vi.fn()
+      setters.push(setter)
+      return [value, setter]
+    }) as never)
+
+    const tree = App()
+    const header = findElement(tree, (element) => typeof element.props.onLanguageChange === 'function')
+    header?.props.onLanguageChange('pl')
+
+    expect(setters[0]).toHaveBeenCalledWith('pl')
+    expect(setters[2]).not.toHaveBeenCalled()
+    expect(findElement(tree, (element) => element.type === Board && element.props.game === game)).toBeDefined()
   })
 
   it('updates the document language and persists the selected language', () => {
