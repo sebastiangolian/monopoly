@@ -53,9 +53,10 @@ for (const viewport of phoneViewports) {
       await page.dispatchEvent('.board-viewport__stage', 'pointerdown', { pointerId: 12, pointerType: 'touch', clientX: x, clientY: y, isPrimary: true })
       await expect(page.locator('.board-viewport__zoom')).toHaveText('200%')
 
+      await page.dispatchEvent('.board-viewport__stage', 'pointerdown', { pointerId: 13, pointerType: 'touch', clientX: x, clientY: y, isPrimary: true })
       const before = await page.locator('.board').getAttribute('style')
-      await page.dispatchEvent('.board-viewport__stage', 'pointermove', { pointerId: 12, pointerType: 'touch', clientX: x + 36, clientY: y + 24, isPrimary: true })
-      await page.dispatchEvent('.board-viewport__stage', 'pointerup', { pointerId: 12, pointerType: 'touch', clientX: x + 36, clientY: y + 24, isPrimary: true })
+      await page.dispatchEvent('.board-viewport__stage', 'pointermove', { pointerId: 13, pointerType: 'touch', clientX: x + 36, clientY: y + 24, isPrimary: true })
+      await page.dispatchEvent('.board-viewport__stage', 'pointerup', { pointerId: 13, pointerType: 'touch', clientX: x + 36, clientY: y + 24, isPrimary: true })
       const after = await page.locator('.board').getAttribute('style')
       expect(after).not.toBe(before)
 
