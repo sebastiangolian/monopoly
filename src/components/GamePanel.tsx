@@ -186,13 +186,13 @@ export default function GamePanel({
 
   return (
     <div className="panel" ref={panelRef} tabIndex={-1}>
-      <p className="panel__turn">
+      <p className="panel__turn" aria-label={`Current turn: ${game.players[game.current].name}`}>
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
         <strong>{game.players[game.current].name}</strong>'s turn
         {game.dice && (
-          <span className="panel__dice" aria-label={`Dice: ${game.dice[0]} and ${game.dice[1]}`}>
-            <span className="panel__die" aria-label={`First die: ${game.dice[0]}`}>{game.dice[0]}</span>
-            <span className="panel__die" aria-label={`Second die: ${game.dice[1]}`}>{game.dice[1]}</span>
+          <span className="panel__dice" role="img" aria-label={`Dice rolled: ${game.dice[0]} and ${game.dice[1]}, total ${game.dice[0] + game.dice[1]}${game.dice[0] === game.dice[1] ? ", doubles" : ""}`}>
+            <span className="panel__die" aria-hidden="true">{game.dice[0]}</span>
+            <span className="panel__die" aria-hidden="true">{game.dice[1]}</span>
             <span className="panel__dice-total">= {game.dice[0] + game.dice[1]}{game.dice[0] === game.dice[1] ? ' (doubles)' : ''}</span>
           </span>
         )}
@@ -498,7 +498,7 @@ export default function GamePanel({
           </form>
         </section>
       )}
-      <div className="panel__actions">        {game.phase === 'jail' && (
+      <div className="panel__actions" role="group" aria-label="Available actions">        {game.phase === 'jail' && (
           <>
             <button type="button" onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : 'Not enough cash'}>
               Pay ${JAIL_BAIL} bail
@@ -657,15 +657,15 @@ export default function GamePanel({
           )}
         </section>
       )}
-      <ul className="panel__players">
+      <ul className="panel__players" aria-label="Players, cash, status and owned properties">
         {game.players.map((p) => {
           const owned = ownedBy(game.owners, p.id)
           const owed = paymentQueue
             .filter((payment) => payment.debtorId === p.id)
             .reduce((total, payment) => total + payment.amount, 0)
           return (
-            <li key={p.id} className={p.id === game.current ? 'is-current' : undefined}>
-              <span className="token" style={{ background: p.color }} aria-hidden="true" />{' '}
+            <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
+              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name} player marker`} />{' '}
               <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
               {p.inJail && (
                 <span className="panel__jail">
