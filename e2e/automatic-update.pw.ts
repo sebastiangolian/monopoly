@@ -74,9 +74,9 @@ test('automatically switches from build A to build B and removes obsolete precac
     await page.goto(`http://127.0.0.1:${address.port}${basePath}`)
     await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
     await page.evaluate(() => localStorage.setItem('pwa-update-e2e', 'game-progress-preserved'))
-    await expect.poll(() => page.evaluate(() => caches.keys())).toContain(
-      await page.evaluate(async () => (await caches.keys()).find((key) => key.startsWith('workbox-precache-')) ?? ''),
-    )
+    await expect.poll(async () =>
+      (await page.evaluate(() => caches.keys())).some((key) => key.startsWith('workbox-precache-')),
+    ).toBe(true)
 
     activeBuild = buildB
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
