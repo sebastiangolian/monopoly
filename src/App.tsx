@@ -79,7 +79,7 @@ export default function App() {
               <button type="button" onClick={() => {
                 removeGameSave()
                 setSavedGame(null)
-              }}{ui.startGame}</button>
+              }}>{ui.startGame}</button>
             </section>
           ) : (
             <>
