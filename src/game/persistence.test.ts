@@ -30,7 +30,7 @@ describe('game persistence', () => {
     expect(saveGame(game, storage)).toBe(true)
     expect(storage.setItem).toHaveBeenCalledWith(
       GAME_SAVE_KEY,
-      JSON.stringify({ version: GAME_SAVE_VERSION, game }),
+      JSON.stringify({ version: GAME_SAVE_VERSION, appVersion: __APP_VERSION__, game: { ...game, events: game.events ?? [] } }),
     )
     expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
   })
@@ -40,6 +40,7 @@ describe('game persistence', () => {
     const storage = memoryStorage()
     expect(saveGame(game, storage)).toBe(true)
     const serialized = JSON.parse(storage.value()!)
+    expect(serialized.appVersion).toBe(__APP_VERSION__)
     expect(serialized.game.editionId).toBe(editionId)
     const loaded = readGameSave(storage)
     expect(loaded).toEqual({ status: 'loaded', game })
@@ -123,7 +124,7 @@ describe('game persistence', () => {
     }
   })
 
-  it('loads Stage 18 version 1 saves without events and initializes an empty history', () => {
+  it('loads Stage 18 version 1 saves without app version or events and initializes an empty history', () => {
     const legacyGame = { ...createGame(['Ann', 'Bob']) } as Record<string, unknown>
     delete legacyGame.events
     const storage = memoryStorage(JSON.stringify({ version: 1, game: legacyGame }))
