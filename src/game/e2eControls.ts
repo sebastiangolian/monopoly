@@ -52,8 +52,8 @@ export function rollAppDice(): [number, number] {
   const dice = getControls()?.dice
   const nextDie = () => {
     const value = dice?.[diceIndex++]
-    return Number.isInteger(value) && value! >= 1 && value! <= 6
-      ? value!
+    return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 6
+      ? value
       : 1 + Math.floor(Math.random() * 6)
   }
   return [nextDie(), nextDie()]
