@@ -27,3 +27,68 @@ test.describe('player trades', () => {
     await expect(selectors.players(page).filter({ hasText: 'Bob' })).toContainText('Baltic Avenue')
   })
 })
+
+
+test.describe('bankruptcy and winner', () => {
+  test.use({ e2eConfig: { dice: [1, 2, 1, 4, 1, 2, 1, 2, 1, 1] } })
+
+  test('eliminates an insolvent player and awards the game to the sole survivor', async ({ game, page }) => {
+    await game.startGame()
+
+    // Alice buys Baltic Avenue; Bob buys Reading Railroad; Alice buys Oriental
+    // Avenue; Bob buys Vermont Avenue. Every move is a real UI dice roll.
+    await game.roll()
+    await game.buy()
+    await game.endTurn()
+
+    await game.roll()
+    await game.buy()
+    await game.endTurn()
+
+    await game.roll()
+    await game.buy()
+    await game.endTurn()
+
+    await game.roll()
+    await game.buy()
+    await game.endTurn()
+
+    // Alice trades all remaining cash for Reading Railroad. Bob keeps Vermont,
+    // the next space Alice will land on, so the subsequent rent is unaffordable.
+    await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
+    await page.getByLabel(/Cash \(available:/).fill('1340')
+    await page.getByLabel('Reading Railroad', { exact: true }).check()
+    await selectors.button(page, 'Review and send offer').click()
+
+    const offer = selectors.dialog(page, 'Trade offer — pass the device')
+    await expect(offer).toContainText('Alice gives')
+    await expect(offer).toContainText('Cash: $1,340')
+    await expect(offer).toContainText('Bob gives')
+    await expect(offer).toContainText('Reading Railroad')
+    await offer.getByRole('button', { name: 'Accept trade' }).click()
+
+    await expect(selectors.players(page)).toContainText('Alice — $0')
+    await expect(selectors.players(page)).toContainText('Bob — $2540')
+
+    // The final deterministic double moves Alice from Oriental Avenue to
+    // Bob's Vermont Avenue. With no cash, she enters the blocking debt phase.
+    await game.roll()
+    await expect(page.getByRole('alert', { name: 'Payment required' })).toContainText('Outstanding amount: $6')
+    await expect(page.getByText('Creditor: Bob')).toBeVisible()
+
+    await selectors.button(page, 'Declare bankruptcy…').click()
+    const confirmation = page.getByRole('alertdialog', { name: 'Confirm bankruptcy' })
+    await expect(confirmation).toContainText('Declare bankruptcy to Bob')
+    await confirmation.getByRole('button', { name: 'Confirm bankruptcy' }).click()
+
+    await expect(page.getByRole('heading', { name: 'Game over' })).toBeVisible()
+    await expect(page.getByText('Bob wins!', { exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Bankruptcy: Alice' })).toBeVisible()
+    await expect(page.getByText('Creditor: Bob')).toBeVisible()
+    await expect(selectors.players(page)).toContainText('Alice — $0 (Bankrupt)')
+    await expect(selectors.players(page)).toContainText('Bob — $2540')
+    await expect(selectors.players(page).filter({ hasText: 'Bob' })).toContainText('Baltic Avenue')
+    await expect(selectors.players(page).filter({ hasText: 'Bob' })).toContainText('Oriental Avenue')
+    await expect(selectors.players(page).filter({ hasText: 'Bob' })).toContainText('Reading Railroad')
+  })
+})
