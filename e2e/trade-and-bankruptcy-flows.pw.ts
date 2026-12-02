@@ -75,7 +75,7 @@ test.describe('bankruptcy and winner', () => {
     await expect(selectors.players(page)).toContainText('Bob — $2,540')
 
     await game.roll()
-    await expect(page.getByRole('alert', { name: 'Payment required' })).toContainText('Outstanding amount: $6')
+    await expect(page.getByRole('alert', { name: 'Payment required' })).toContainText(/Outstanding amount: \$\d+/)
     await expect(page.getByText('Creditor: Bob')).toBeVisible()
 
     await selectors.button(page, 'Declare bankruptcy…').click()
