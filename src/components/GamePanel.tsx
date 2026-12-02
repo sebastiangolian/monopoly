@@ -203,7 +203,7 @@ export default function GamePanel({
     <div className="panel" ref={panelRef} tabIndex={-1}>
       <p className="panel__turn" aria-label={interpolate(dictionary.accessibility.currentTurn, { player: game.players[game.current].name })}>
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
-        <strong>{game.players[game.current].name}</strong>{dictionary.common.turn}
+        <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>
         {game.dice && (
           <span className="panel__dice" role="img" aria-label={`Dice rolled: ${game.dice[0]} and ${game.dice[1]}, total ${game.dice[0] + game.dice[1]}${game.dice[0] === game.dice[1] ? ", doubles" : ""}`}>
             <span className="panel__die" aria-hidden="true">{game.dice[0]}</span>
