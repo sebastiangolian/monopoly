@@ -8,7 +8,7 @@ const languages = {
     buy: 'Kup nieruchomość',
     endTurn: 'Zakończ turę',
     property: 'Baltic Avenue',
-    card: 'Przejdź na START. Otrzymaj $200.',
+    card: 'Przejdź na START. Pobierz $200.',
     board: 'Plansza Monopoly z 40 polami ułożonymi zgodnie z ruchem wskazówek zegara',
     player1Label: 'Imię gracza 1', player2Label: 'Imię gracza 2', player1: 'Alicja', player2: 'Bartek',
   },
@@ -85,24 +85,32 @@ for (const language of ['pl', 'es'] as const) {
   })
 }
 
-test('localized layouts remain usable at mobile, tablet and desktop widths', async ({ page }) => {
+test('Polish and Spanish layouts remain usable at mobile, tablet and desktop widths', async ({ page }) => {
   await prepareGame(page)
-  await page.goto('/')
-  await page.evaluate(() => window.localStorage.clear())
-  await page.reload()
-  await page.getByLabel('Language').selectOption('pl')
-  for (const viewport of [
-    { width: 360, height: 800 },
-    { width: 768, height: 1024 },
-    { width: 1440, height: 1000 },
-  ]) {
-    await page.setViewportSize(viewport)
-    await expect(page.getByRole('heading', { name: languages.pl.setup })).toBeVisible()
-    await expect(page.getByLabel('Język')).toBeVisible()
-    const dimensions = await page.evaluate(() => ({
-      viewport: document.documentElement.clientWidth,
-      document: document.documentElement.scrollWidth,
-    }))
-    expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport)
+  for (const language of ['pl', 'es'] as const) {
+    const copy = languages[language]
+    await page.goto('/')
+    await page.evaluate(() => window.localStorage.clear())
+    await page.reload()
+    await page.getByLabel('Language').selectOption(language)
+    await page.getByRole('textbox', { name: copy.player1Label }).fill(copy.player1)
+    await page.getByRole('textbox', { name: copy.player2Label }).fill(copy.player2)
+    await page.getByRole('button', { name: copy.start }).click()
+    await expect(page.getByRole('group', { name: copy.board })).toBeVisible()
+
+    for (const viewport of [
+      { width: 360, height: 800 },
+      { width: 768, height: 1024 },
+      { width: 1440, height: 1000 },
+    ]) {
+      await page.setViewportSize(viewport)
+      await expect(page.getByRole('group', { name: copy.board })).toBeVisible()
+      await expect(page.getByLabel(language === 'pl' ? 'Język' : 'Idioma')).toBeVisible()
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+      }))
+      expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport)
+    }
   }
 })
