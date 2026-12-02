@@ -1,3 +1,4 @@
+import { SPACES } from '../board/spaces'
 import { createGame } from './rules'
 import type { DeckName, GameState } from './state'
 
@@ -8,6 +9,7 @@ import type { DeckName, GameState } from './state'
 type E2EControls = {
   dice?: number[]
   cardOrder?: Partial<Record<DeckName, number[]>>
+  ownedProperties?: number[]
 }
 
 declare global {
@@ -32,19 +34,38 @@ function isPermutation(order: readonly number[] | undefined, length: number): or
   )
 }
 
-/** Start a game, optionally applying explicit card-id orders in E2E builds. */
+/** Start a game, optionally applying deterministic E2E-only deck and ownership fixtures. */
 export function createAppGame(names: readonly string[]): GameState {
   diceIndex = 0
   if (!E2E_MODE) return createGame(names)
 
   let deckIndex = 0
-  return createGame(names, {
+  const game = createGame(names, {
     shuffle: (items) => {
       const deck: DeckName = deckIndex++ === 0 ? 'chance' : 'communityChest'
       const order = getControls()?.cardOrder?.[deck]
       return isPermutation(order, items.length) ? order.map((index) => items[index]) : [...items]
     },
   })
+  const ownedProperties = [...new Set(getControls()?.ownedProperties ?? [])]
+    .filter((index) => Number.isInteger(index) && index >= 0 && index < SPACES.length &&
+      ['property', 'railroad', 'utility'].includes(SPACES[index].type))
+  if (ownedProperties.length === 0) return game
+
+  const owners = { ...game.owners }
+  let purchaseCost = 0
+  for (const index of ownedProperties) {
+    owners[index] = game.players[0].id
+    const space = SPACES[index]
+    if ('price' in space) purchaseCost += space.price
+  }
+  return {
+    ...game,
+    owners,
+    players: game.players.map((player, index) => index === 0
+      ? { ...player, cash: player.cash - purchaseCost }
+      : player),
+  }
 }
 
 /** Consume two queued test dice; an invalid or exhausted configured queue fails loudly. */
