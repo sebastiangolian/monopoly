@@ -116,7 +116,6 @@ export default function GamePanel({
   const [tradeRequestProperties, setTradeRequestProperties] = useState<number[]>([])
   const [tradeOfferCards, setTradeOfferCards] = useState<DeckName[]>([])
   const [tradeRequestCards, setTradeRequestCards] = useState<DeckName[]>([])
-  const space = board[game.players[game.current].position] ?? board[0]
   const auction = game.phase === 'auction' ? game.auction : null
   const auctionProperty = auction ? board[auction.propertyIndex] : null
   const auctionBidder = auction?.currentBidderId === null || !auction
@@ -139,7 +138,7 @@ export default function GamePanel({
       })()
     : undefined
   const auctionPropertyMortgaged = auction ? game.mortgaged.includes(auction.propertyIndex) : false
-  const auctionMortgageInterest = auctionProperty && auctionPropertyMortgaged &&
+  const auctionMortgageInterest = auction && auctionProperty && auctionPropertyMortgaged &&
     (auctionProperty.type === 'property' || auctionProperty.type === 'railroad' || auctionProperty.type === 'utility')
     ? mortgageInterestFor(auction.propertyIndex)
     : 0
