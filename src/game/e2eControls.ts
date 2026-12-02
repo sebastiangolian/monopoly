@@ -42,7 +42,7 @@ export function createAppGame(names: readonly string[]): GameState {
     shuffle: (items) => {
       const deck: DeckName = deckIndex++ === 0 ? 'chance' : 'communityChest'
       const order = getControls()?.cardOrder?.[deck]
-      return isPermutation(order, items.length) ? [...order] : [...items]
+      return isPermutation(order, items.length) ? order.map((index) => items[index]) : [...items]
     },
   })
 }
