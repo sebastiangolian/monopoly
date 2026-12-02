@@ -387,7 +387,7 @@ export default function GamePanel({
               Settle debt — ${game.debt.amount}
             </button>
             {!canPayDebt && (
-              confirmBankruptcy ? (
+              confirmBankruptcy && (
                 <div ref={bankruptcyDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="bankruptcy-heading" tabIndex={-1}>
                   <h3 id="bankruptcy-heading">Confirm bankruptcy</h3>
                   <p>
