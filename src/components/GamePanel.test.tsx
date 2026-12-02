@@ -117,6 +117,27 @@ describe('Game log', () => {
   })
 })
 
+describe('mobile game panel navigation', () => {
+  it('exposes Game, Players, Properties and Log tabs while keeping turn actions available', () => {
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+
+    expect(markup).toContain('role="tablist"')
+    expect(markup).toContain('id="mobile-tab-game"')
+    expect(markup).toContain('id="mobile-tab-players"')
+    expect(markup).toContain('id="mobile-tab-properties"')
+    expect(markup).toContain('id="mobile-tab-log"')
+    expect(markup).toContain('aria-selected="true"')
+    expect(markup).toContain('aria-controls="mobile-players-panel"')
+    expect(markup).toContain('aria-controls="mobile-properties-panel"')
+    expect(markup).toContain('aria-controls="mobile-log-panel"')
+    expect(markup).toContain('id="mobile-players-panel" role="tabpanel"')
+    expect(markup).toContain('id="mobile-properties-panel" role="tabpanel"')
+    expect(markup).toContain('id="mobile-log-panel" role="tabpanel"')
+    expect(markup).toContain('class="mobile-action-bar"')
+    expect(markup).toContain('Roll dice</button>')
+  })
+})
+
 describe('Manage properties panel', () => {
   it('lists owned properties with prices, mortgage values, status and actions', () => {
     const base = createGame(['Ann', 'Bob'])
