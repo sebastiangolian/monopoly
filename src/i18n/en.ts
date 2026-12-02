@@ -12,7 +12,7 @@ const en = {
     playerCountHint: "Choose between 2 and 8 players",
   },
   header: { language: "Language", english: "English", polish: "Polish", spanish: "Spanish" },
-  pwa: { updateAvailable: "A new version is ready. Your game will be saved before the app refreshes.", updatedToVersion: "Monopoly updated to v{version}.", reloadToUpdate: "Refresh now" },
+  pwa: { applicationUpdate: "Application update", updateAvailable: "A new version is ready. Your game will be saved before the app refreshes.", updatedToVersion: "Monopoly updated to v{version}.", reloadToUpdate: "Refresh now", saveFailed: "The current game could not be saved. The update was not applied." },
   game: {
     currentTurn: "{player}'s turn", diceRolled: "Dice rolled: {first} and {second}, total {total}",
     doubles: "doubles", roll: "Roll dice", endTurn: "End turn", restart: "Restart",
