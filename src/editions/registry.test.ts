@@ -114,7 +114,7 @@ describe('edition registry', () => {
     }, { 1: 'Test City' })
     validateEdition(fourth)
     expect(fourth.spaces[1].space.name).toBe('Test City')
-    const registry = EDITIONS as Record<string, Edition>
+    const registry = EDITIONS as unknown as Record<string, Edition>
     registry[fourth.id] = fourth
     try {
       expect(getEdition(fourth.id)).toBe(fourth)
