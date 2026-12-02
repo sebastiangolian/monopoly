@@ -68,6 +68,12 @@ export default function App() {
     if (game) saveGame(game)
   }, [game])
 
+  // Starting or resuming a game removes the setup form; discard any scroll
+  // position the browser introduced while focusing its submit button.
+  useEffect(() => {
+    if (game) window.scrollTo(0, 0)
+  }, [Boolean(game)])
+
   if (!game) {
     return (
       <div className="app">
