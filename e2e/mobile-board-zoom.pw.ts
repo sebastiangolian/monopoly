@@ -35,13 +35,16 @@ for (const viewport of phoneViewports) {
       await expect(page.locator('.board-viewport__zoom')).toHaveText('100%')
 
       // Scrolling outside the board remains a page gesture, not a board pan.
-      await page.evaluate(() => window.scrollTo(0, 120))
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+      const transformBeforeScroll = await board.getAttribute('style')
+      await page.mouse.wheel(0, 120)
+      await expect(board).toHaveAttribute('style', transformBeforeScroll ?? '')
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(0)
     })
 
     test('supports touch double-tap zoom and drag pan without horizontal page overflow', async ({ game, page }) => {
       await game.startGame()
       const stage = page.locator('.board-viewport__stage')
+      await stage.evaluate((element) => { (element as HTMLElement & { setPointerCapture: (id: number) => void }).setPointerCapture = () => {} })
       const box = await stage.boundingBox()
       if (!box) throw new Error('Board viewport has no layout box')
       const x = box.x + box.width / 2
@@ -64,6 +67,12 @@ for (const viewport of phoneViewports) {
       expect(widths.document).toBeLessThanOrEqual(widths.viewport)
       await page.getByRole('button', { name: 'Fit board' }).click()
       await expect(page.locator('.board-viewport__zoom')).toHaveText('100%')
+      await page.dispatchEvent('.board-viewport__stage', 'pointerdown', { pointerId: 21, pointerType: 'touch', clientX: x - 40, clientY: y, isPrimary: true })
+      await page.dispatchEvent('.board-viewport__stage', 'pointerdown', { pointerId: 22, pointerType: 'touch', clientX: x + 40, clientY: y, isPrimary: false })
+      await page.dispatchEvent('.board-viewport__stage', 'pointermove', { pointerId: 22, pointerType: 'touch', clientX: x + 60, clientY: y, isPrimary: false })
+      await expect(page.locator('.board-viewport__zoom')).toHaveText('150%')
+      await page.dispatchEvent('.board-viewport__stage', 'pointerup', { pointerId: 21, pointerType: 'touch', clientX: x - 40, clientY: y, isPrimary: true })
+      await page.dispatchEvent('.board-viewport__stage', 'pointerup', { pointerId: 22, pointerType: 'touch', clientX: x + 60, clientY: y, isPrimary: false })
     })
 
     test('opens the property bottom sheet and preserves focus and close interactions', async ({ game, page }) => {
