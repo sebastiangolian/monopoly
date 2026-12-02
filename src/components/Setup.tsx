@@ -3,17 +3,27 @@ import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import { LANGUAGES } from '../i18n/types'
 import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS } from '../game/rules'
+import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
+import type { Edition } from '../editions/types'
 
 type SetupProps = {
   language?: Language
   initialNames?: string[]
   initialCount?: number
-  onStart: (names: string[]) => void
+  initialEditionId?: string
+  onStart: (names: string[], editionId: string) => void
 }
 
-export default function Setup({ initialNames, initialCount, onStart, language = 'en' }: SetupProps) {
+export default function Setup({
+  initialNames,
+  initialCount,
+  initialEditionId = DEFAULT_EDITION_ID,
+  onStart,
+  language = 'en',
+}: SetupProps) {
   const t = getUi(language)
   const [count, setCount] = useState(initialCount ?? MIN_PLAYERS)
+  const [editionId, setEditionId] = useState(initialEditionId)
   const [names, setNames] = useState<string[]>(() =>
     Array.from({ length: MAX_PLAYERS }, (_, i) => initialNames?.[i] ?? interpolate(t.playerName, { number: i + 1 })),
   )
@@ -32,10 +42,28 @@ export default function Setup({ initialNames, initialCount, onStart, language = 
       aria-labelledby="setup-heading"
       onSubmit={(e) => {
         e.preventDefault()
-        onStart(names.slice(0, count))
+        onStart(names.slice(0, count), editionId)
       }}
     >
       <h2 id="setup-heading">{t.setupTitle}</h2>
+      <fieldset className="setup__editions">
+        <legend>Board edition</legend>
+        {Object.values(EDITIONS).map((edition: Edition) => (
+          <label key={edition.id} className="setup__edition">
+            <input
+              type="radio"
+              name="board-edition"
+              value={edition.id}
+              checked={editionId === edition.id}
+              onChange={() => setEditionId(edition.id)}
+            />
+            <span>
+              <strong>{edition.name}</strong>
+              <span className="setup__edition-description">{edition.description.short}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
       <label>
         {t.players}
         <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
