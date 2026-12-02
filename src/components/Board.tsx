@@ -96,6 +96,7 @@ export default function Board({ children, game, language = 'en' }: BoardProps) {
             side={side}
             style={{ gridRow: row, gridColumn: col }}
             game={game}
+            language={language}
             tokens={game.players.filter((p) => !p.bankrupt && (tokenPositions[p.id] ?? p.position) === index)}
             activePlayerId={activePlayer?.id}
             movingPlayerId={movingPlayerId}
