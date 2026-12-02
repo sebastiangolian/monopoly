@@ -15,7 +15,7 @@ function interpolate(template: string, values: Record<string, string | number>):
 }
 
 function describe(event: GameEvent, game: GameState, language: Language): string {
-  const t = getDictionary(language)
+  const t = getDictionary(language).log
   const ui = getUi(language)
   const locale = language === 'pl' ? 'pl-PL' : language === 'es' ? 'es-ES' : 'en-US'
   const name = (id: number | null) => id === null
