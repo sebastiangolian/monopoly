@@ -35,6 +35,7 @@ import type { GameState } from './game/state'
 import { createAppGame, rollAppDice } from './game/e2eControls'
 import type { Language } from './i18n/types'
 import { getUi } from './i18n/ui'
+import { getDictionary } from './i18n'
 
 export default function App() {
   const [language, setLanguage] = useState<Language>('en')
@@ -44,7 +45,7 @@ export default function App() {
   const [savedGame, setSavedGame] = useState<GameState | null>(() =>
     startupSave.status === 'loaded' ? startupSave.game : null,
   )
-  const [saveMessage] = useState(() => {
+  const saveMessage = (() => {
     switch (startupSave.status) {
       case 'invalid':
         return ui.saveDamaged
@@ -55,7 +56,7 @@ export default function App() {
       default:
         return ''
     }
-  })
+  })()
   const [setup, setSetup] = useState({ names: [] as string[], count: 2 })
 
   useEffect(() => {
