@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { getEdition } from '../editions'
 import { createGame } from '../game/rules'
 import Board from './Board'
 import { getMovementPath } from './Board'
@@ -60,3 +61,25 @@ describe('localized board accessibility labels', () => {
     expect(markup).toContain(`aria-label="${statusLabel}"`)
   })
 })
+
+describe('board edition', () => {
+  it.each(['usa', 'europe', 'poland'] as const)('renders every space name of the %s edition', (editionId) => {
+    const game = createGame(['Ann', 'Bob'], { editionId })
+    const markup = renderToStaticMarkup(<Board game={game} />)
+
+    for (const { space } of getEdition(editionId).spaces) {
+      expect(markup).toContain(`<span class="space__name">${escapeHtml(space.name)}</span>`)
+    }
+  })
+
+  it.each(['europe', 'poland'] as const)('does not show classic USA street names on the %s board', (editionId) => {
+    const markup = renderToStaticMarkup(<Board game={createGame(['Ann', 'Bob'], { editionId })} />)
+
+    expect(markup).not.toContain('Boardwalk')
+    expect(markup).not.toContain('Mediterranean Avenue')
+  })
+})
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;')
+}

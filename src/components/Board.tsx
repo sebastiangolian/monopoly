@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SPACES } from '../board/spaces'
+import { getEdition } from '../editions'
 import type { GameEvent } from '../game/events'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
@@ -84,9 +85,11 @@ export default function Board({ children, game, language = 'en' }: BoardProps) {
   }, [game.events])
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  // Space names come from the selected edition; the shared SPACES list only defines the layout.
+  const spaces = getEdition(game.editionId).spaces.map(({ space }) => space)
   return (
     <div className="board" role="group" aria-label={t.boardLabel}>
-      {SPACES.map((space, index) => {
+      {spaces.map((space, index) => {
         const { row, col, side } = place(index)
         return (
           <Space
