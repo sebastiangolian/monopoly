@@ -58,8 +58,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await tabToButton('Buy property Reading Railroad ($200)')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('button', { name: 'End turn' })).toBeVisible()
-  await page.getByRole('tab', { name: 'Players', exact: true }).click()
-  await expect(page.getByRole('tabpanel', { name: 'Players' }).getByText('Reading Railroad', { exact: true })).toBeVisible()
+  await expect(page.getByRole('tabpanel', { name: 'Properties' }).getByText('Reading Railroad', { exact: true })).toBeVisible()
 
   await tabToButton('End turn')
   await page.keyboard.press('Enter')
