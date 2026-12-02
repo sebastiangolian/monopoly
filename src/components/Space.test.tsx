@@ -65,7 +65,7 @@ describe('Board property indicators and details', () => {
     expect(markup).toContain('--owner-color:#e53935')
     expect(markup).toContain('space__ownership')
     expect(markup).toContain('Owner: Alice')
-    expect(markup).toContain('owned by Alice')
+    expect(markup).toContain('Owned by Alice')
   })
 
   it.each([
