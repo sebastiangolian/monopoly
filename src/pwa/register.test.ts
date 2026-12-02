@@ -13,19 +13,21 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('workbox-window', () => ({
-  Workbox: vi.fn().mockImplementation((url: string, options: unknown) => {
-    const instance = {
-      url,
-      options,
-      listeners: new Map(),
-      register: vi.fn(async () => mocks.registration),
-      addEventListener: vi.fn((type: string, listener: (event: { isUpdate?: boolean; isExternal?: boolean }) => void) => {
-        instance.listeners.set(type, listener)
-      }),
+  Workbox: class {
+    constructor(url: string, options: unknown) {
+      const instance = {
+        url,
+        options,
+        listeners: new Map<string, (event: { isUpdate?: boolean; isExternal?: boolean }) => void>(),
+        register: vi.fn(async () => mocks.registration),
+        addEventListener: vi.fn((type: string, listener: (event: { isUpdate?: boolean; isExternal?: boolean }) => void) => {
+          instance.listeners.set(type, listener)
+        }),
+      }
+      mocks.instances.push(instance)
+      return instance
     }
-    mocks.instances.push(instance)
-    return instance
-  }),
+  },
 }))
 
 describe('PWA update registration', () => {
