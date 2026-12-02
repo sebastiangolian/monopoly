@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import packageJson from './package.json'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -34,7 +35,9 @@ export const pwaOptions = {
 }
 
 const version = packageJson.version
-const commitSha = (globalThis as typeof globalThis & { process?: { env?: Record<string, string | undefined> } }).process?.env?.GITHUB_SHA?.slice(0, 7) || 'local'
+const commitSha =
+  process.env.GITHUB_SHA?.slice(0, 7) ||
+  execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { encoding: 'utf8' }).trim()
 
 export default defineConfig({
   base: appBase,
