@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import GameLog, { describeGameEvent } from './GameLog'
-import { mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { getEdition } from '../editions'
 import { formatCurrency, formatCardCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
@@ -77,6 +76,26 @@ export default function GamePanel({
   const edition = getEdition(game.editionId)
   const board = edition.spaces.map(({ space }) => space)
   const money = (amount: number, _locale?: Language) => formatCurrency(amount, edition, language)
+  const roundMortgage = (amount: number) => edition.mortgage.rounding === 'floor'
+    ? Math.floor(amount)
+    : edition.mortgage.rounding === 'ceil' ? Math.ceil(amount) : Math.round(amount)
+  const priceFor = (index: number) => {
+    const id = edition.spaces[index]?.id
+    const base = board[index]
+    return edition.pricing.mode === 'custom' && id && edition.pricing.prices?.[id] !== undefined
+      ? edition.pricing.prices[id]
+      : base && 'price' in base ? base.price : 0
+  }
+  const mortgageValueFor = (index: number) => {
+    const id = edition.spaces[index]?.id
+    const override = edition.pricing.mode === 'custom' && id ? edition.pricing.mortgageValues?.[id] : undefined
+    return override ?? roundMortgage(priceFor(index) * edition.mortgage.valueRatio)
+  }
+  const mortgageInterestFor = (index: number) => roundMortgage(mortgageValueFor(index) * edition.mortgage.interestRate)
+  const unmortgageCostFor = (index: number) => mortgageValueFor(index) + mortgageInterestFor(index)
+  const houseCostFor = (group: keyof typeof HOUSE_COST_BY_GROUP) => edition.pricing.mode === 'custom'
+    ? edition.pricing.houseCosts[group]
+    : HOUSE_COST_BY_GROUP[group]
   const ui = getUi(language)
   const dictionary = getDictionary(language)
   const latestEvent = game.events?.[game.events.length - 1]
@@ -125,7 +144,7 @@ export default function GamePanel({
   const auctionPropertyMortgaged = auction ? game.mortgaged.includes(auction.propertyIndex) : false
   const auctionMortgageInterest = auctionProperty && auctionPropertyMortgaged &&
     (auctionProperty.type === 'property' || auctionProperty.type === 'railroad' || auctionProperty.type === 'utility')
-    ? mortgageInterest(auctionProperty)
+    ? mortgageInterestFor(auction.propertyIndex)
     : 0
   useEffect(() => {
     const dialog = confirmRestart ? restartDialogRef.current
@@ -175,7 +194,7 @@ export default function GamePanel({
   useEffect(() => {
     setAuctionBid(String((auction?.currentBid ?? 0) + 1))
   }, [auction?.currentBid, auction?.currentBidderId])
-  const price = 'price' in space ? space.price : 0
+  const price = priceFor(game.players[game.current].position)
   const playerName = (id: number | null) => id === null
     ? dictionary.common.bank
     : game.players.find((player) => player.id === id)?.name ?? ui.panel.unknownPlayer
@@ -184,13 +203,13 @@ export default function GamePanel({
     : []
   const finalStandings = game.phase === 'gameOver' ? calculateFinalStandings(game) : []
   const transferredMortgages = game.bankruptcySummary?.creditorName
-    ? game.bankruptcySummary.properties.map((name) => edition.spaces.findIndex((candidate) => candidate.name === name))
+    ? game.bankruptcySummary.properties.map((name) => edition.spaces.findIndex((candidate) => candidate.space.name === name))
         .filter((index) => index >= 0 && game.mortgaged.includes(index) && game.owners[index] !== undefined)
     : []
   const transferInterest = transferredMortgages.reduce((total, index) => {
     const candidate = board[index]
     return candidate.type === 'property' || candidate.type === 'railroad' || candidate.type === 'utility'
-      ? total + mortgageInterest(candidate)
+      ? total + mortgageInterestFor(index)
       : total
   }, 0)
   const propertyManager = game.phase === 'debt'
@@ -312,7 +331,7 @@ export default function GamePanel({
             </p>
           )}
           <p className="panel__auction-property"><strong>{auctionProperty.name}</strong>
-            {'price' in auctionProperty && <span> {ui.panel.listedPrice} {money(auctionProperty.price, language)}</span>}
+            {'price' in auctionProperty && <span> {ui.panel.listedPrice} {money(priceFor(auction.propertyIndex))}</span>}
           </p>
           <p className="panel__auction-mortgage">
             {auctionPropertyMortgaged
@@ -564,7 +583,7 @@ export default function GamePanel({
                 const nextGroupLevels = groupLevels.map((level, groupIndex) =>
                   groupProperties[groupIndex].candidateIndex === index ? developmentLevel + 1 : level,
                 )
-                const houseCost = space.type === 'property' ? HOUSE_COST_BY_GROUP[space.group] : 0
+                const houseCost = space.type === 'property' ? houseCostFor(space.group) : 0
                 const groupIsBuildable = groupProperties.length > 0 && groupProperties.every(({ candidateIndex }) =>
                   game.owners[candidateIndex] === propertyManager.id && !game.mortgaged.includes(candidateIndex),
                 )
@@ -624,15 +643,15 @@ export default function GamePanel({
                 const canSellBuilding = game.phase === 'debt' && space.type === 'property' &&
                   hasDevelopment && !propertyManager.bankrupt && debtActionAllowed &&
                   sellBuilding(game, index) !== game
-                const releaseCost = unmortgageCost(space)
+                const releaseCost = unmortgageCostFor(index)
                 const canUnmortgage = !propertyManager.bankrupt && mortgaged &&
                   propertyManager.cash >= releaseCost && debtActionAllowed
                 return (
                   <li key={index}>
                     <div>
                       <strong>{space.name}</strong>
-                      <span>{ui.panel.purchasePrice} {money(space.price, language)}</span>
-                      <span>{ui.panel.mortgageValue} {money(mortgageValue(space), language)}</span>
+                      <span>{ui.panel.purchasePrice} {money(priceFor(index))}</span>
+                      <span>{ui.panel.mortgageValue} {money(mortgageValueFor(index))}</span>
                       <span>{ui.panel.status} {mortgaged ? ui.panel.mortgaged : ui.panel.notMortgaged}</span>
                       {mortgaged && <span>{ui.panel.unmortgageCost} {money(releaseCost, language)}</span>}
                     </div>
