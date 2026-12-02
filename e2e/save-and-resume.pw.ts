@@ -28,7 +28,7 @@ test.describe('save and resume', () => {
     await expect(selectors.turn(page)).toContainText("Bob's turn")
     await expect(selectors.button(page, 'Roll dice')).toBeVisible()
     await expect(selectors.players(page)).toContainText('Alice — $1,300')
-    await expect(selectors.players(page)).toContainText('Bob — $1500')
+    await expect(selectors.players(page)).toContainText('Bob — $1,500')
     await expect(selectors.players(page)).toContainText('Reading Railroad')
     await expect(selectors.players(page)).toContainText('Bob')
   })
