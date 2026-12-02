@@ -3,7 +3,7 @@ name: Accessibility and quality checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, feat/stage-21-accessibility]
 
 jobs:
   test:
