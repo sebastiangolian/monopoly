@@ -21,7 +21,7 @@ try {
     await page.screenshot({ path: outputDir + '/' + viewport.name + '-setup.png', fullPage: true })
 
     await page.getByRole('button', { name: 'Start game' }).click()
-    await page.getByRole('list', { name: 'Monopoly board' }).waitFor()
+    await page.getByRole('group', { name: 'Monopoly board with 40 spaces arranged clockwise' }).waitFor()
     await page.screenshot({ path: outputDir + '/' + viewport.name + '-game.png', fullPage: true })
 
     await page.getByRole('button', { name: 'Pokaż szczegóły: Mediterranean Avenue' }).click()

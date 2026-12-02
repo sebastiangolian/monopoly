@@ -203,12 +203,12 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
     <div
       className={classes.join(' ')}
       style={{ ...style, ...(owner ? { '--owner-color': owner.color } as CSSProperties : {}) }}
-      role="listitem"
-      aria-label={`${space.name}${owner ? `, owned by ${owner.name}` : ''}${development ? `, ${buildingLabel(development)}` : ''}${mortgaged ? ', mortgaged' : ''}`}
+      role="group"
+      aria-label={`Space ${index + 1} of 40: ${space.name}${owner ? `, owned by ${owner.name}` : ''}${development ? `, ${buildingLabel(development)}` : ''}${mortgaged ? ', mortgaged' : ''}`}
     >
       {group && <span className="space__band" aria-hidden="true" />}
       {purchasable && owner && (
-        <span className="space__ownership" title={`Owned by ${owner.name}`} aria-label={`Owner: ${owner.name}`} />
+        <span className="space__ownership" title={`Owned by ${owner.name}`} aria-label={`Owner: ${owner.name}`}>{owner.name.slice(0, 1).toUpperCase()}</span>
       )}
       {development && (
         <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development)} title={buildingLabel(development)}>
@@ -237,8 +237,9 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
               className={['token', p.id === activePlayerId && 'is-active', p.id === movingPlayerId && 'token--moving'].filter(Boolean).join(' ')}
               style={{ background: p.color }}
               title={p.inJail ? `${p.name} (in Jail)` : p.name}
-              aria-label={`${p.name}'s token${p.inJail ? ', in Jail' : ''}`}
-            />
+              role="img"
+              aria-label={`${p.name}'s token, player ${game.players.findIndex((player) => player.id === p.id) + 1}${p.inJail ? ', in Jail' : ''}`}
+            >{game.players.findIndex((player) => player.id === p.id) + 1}</span>
           ))}
         </span>
       )}

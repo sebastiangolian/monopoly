@@ -81,7 +81,7 @@ export default function Board({ children, game }: BoardProps) {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   return (
-    <div className="board" role="list" aria-label="Monopoly board">
+    <div className="board" role="group" aria-label="Monopoly board with 40 spaces arranged clockwise">
       {SPACES.map((space, index) => {
         const { row, col, side } = place(index)
         return (
@@ -98,7 +98,7 @@ export default function Board({ children, game }: BoardProps) {
           />
         )
       })}
-      <div className="board__center">{children}</div>
+      <div className="board__center" role="group" aria-label="Game status and controls">{children}</div>
     </div>
   )
 }
