@@ -36,9 +36,10 @@ import { createAppGame, rollAppDice } from './game/e2eControls'
 import type { Language } from './i18n/types'
 import { getUi } from './i18n/ui'
 import { getDictionary } from './i18n'
+import { getInitialLanguage, persistLanguagePreference } from './i18n/preferences'
 
 export default function App() {
-  const [language, setLanguage] = useState<Language>('en')
+  const [language, setLanguage] = useState<Language>(getInitialLanguage)
   const ui = getUi(language)
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
@@ -58,6 +59,11 @@ export default function App() {
     }
   })()
   const [setup, setSetup] = useState({ names: [] as string[], count: 2 })
+
+  useEffect(() => {
+    document.documentElement.lang = language
+    persistLanguagePreference(language)
+  }, [language])
 
   useEffect(() => {
     if (game) saveGame(game)
