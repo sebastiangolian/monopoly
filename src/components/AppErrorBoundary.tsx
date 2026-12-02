@@ -47,10 +47,10 @@ export default class AppErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.error) {
       return (
-        <main className="app-error" role="alert" aria-labelledby="app-error-title">
+        <main className="app-error" aria-labelledby="app-error-title">
           <section className="app-error__content">
             <h1 id="app-error-title">Monopoly could not continue</h1>
-            <p>An unexpected error interrupted the game. Your last saved game has been kept.</p>
+            <p role="alert">An unexpected error interrupted the game. Your last saved game has been kept.</p>
             <details>
               <summary>Error details</summary>
               <pre>{this.state.error.message || 'An unknown application error occurred.'}</pre>
