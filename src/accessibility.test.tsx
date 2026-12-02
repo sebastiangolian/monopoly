@@ -239,7 +239,7 @@ describe('accessibility audit', () => {
         />,
       )
     })
-    const trigger = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find((button: HTMLButtonElement) => button.textContent === 'Restart')!
+    const trigger = (Array.from(container.querySelectorAll('button')) as HTMLButtonElement[]).find((button) => button.textContent === 'Restart')!
     await act(async () => { trigger.click() })
     expect(container.querySelector('[role="alertdialog"]')).not.toBeNull()
     expect(document.activeElement?.textContent).toBe('Cancel')
