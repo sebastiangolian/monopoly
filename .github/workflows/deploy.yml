@@ -38,6 +38,9 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: node scripts/bump-version.js "$PR_TITLE"
 
+      - run: npm test
+      - run: npm run build
+
       - name: Commit version bump to main
         if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true
         run: |
@@ -48,9 +51,6 @@ jobs:
             git commit -m "chore: bump app version"
             git push origin HEAD:main
           fi
-
-      - run: npm test
-      - run: npm run build
 
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' || github.event.pull_request.merged == true
