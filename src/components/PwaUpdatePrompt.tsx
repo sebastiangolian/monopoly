@@ -3,15 +3,19 @@ import { registerPwaUpdate } from '../pwa/register'
 import { applyPwaUpdate } from '../pwa/update'
 import PwaUpdateNotice from './PwaUpdateNotice'
 import type { GameState } from '../game/state'
+import type { Language } from '../i18n/types'
+import { getUi } from '../i18n/ui'
 
 type Props = {
   game: GameState | null
+  language?: Language
 }
 
-export default function PwaUpdatePrompt({ game }: Props) {
+export default function PwaUpdatePrompt({ game, language = 'en' }: Props) {
+  const t = getUi(language).panel
   const updateSW = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null)
   const [updateAvailable, setUpdateAvailable] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<'save-failed' | 'update-failed' | ''>('')
 
   useEffect(() => {
     updateSW.current = registerPwaUpdate(() => setUpdateAvailable(true))
@@ -23,13 +27,13 @@ export default function PwaUpdatePrompt({ game }: Props) {
       await updateSW.current?.(reloadPage)
     })
     if (result === 'save-failed') {
-      setError('The current game could not be saved. The update was not applied.')
+      setError('save-failed')
     } else if (result === 'update-failed') {
-      setError('The update could not be applied. Your saved game is still available.')
+      setError('update-failed')
     }
   }
 
   if (!updateAvailable) return null
 
-  return <PwaUpdateNotice error={error} onApply={applyUpdate} />
+  return <PwaUpdateNotice language={language} error={error === 'save-failed' ? t.updateSaveFailed : error === 'update-failed' ? t.updateFailed : ''} onApply={applyUpdate} />
 }
