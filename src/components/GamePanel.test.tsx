@@ -1401,7 +1401,9 @@ describe('mobile action bar phase coverage', () => {
     ['jail', 'Roll for doubles'],
     ['decision', 'Buy property'],
     ['endTurn', 'End turn'],
+    ['auction', 'Raise offer'],
     ['debt', 'Settle debt'],
+    ['trade', 'Accept trade'],
     ['gameOver', 'New game'],
   ] as const)('renders the primary mobile action for the %s phase', (phase, expectedAction) => {
     const base = createGame(['Ann', 'Bob'])
@@ -1409,9 +1411,20 @@ describe('mobile action bar phase coverage', () => {
       ...base,
       phase,
       debt: phase === 'debt' ? { debtorId: 0, creditorId: 1, amount: 100 } : null,
+      auction: phase === 'auction' ? {
+        propertyIndex: 1,
+        participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
+        turnOrder: [0, 1], currentBidderId: 1, currentBid: 0, highestBidderId: null,
+      } : null,
+      trade: phase === 'trade' ? {
+        proposerId: 0, recipientId: 1,
+        offer: { cash: 0, properties: [], jailFreeCards: [] },
+        request: { cash: 0, properties: [], jailFreeCards: [] },
+        resumePhase: 'roll',
+      } : null,
     }
     const markup = renderPanel(game, false)
-    const actionBar = markup.slice(markup.indexOf('class="mobile-action-bar"'), markup.indexOf('</div>\n      <div class="panel__actions"'))
+    const actionBar = markup.slice(markup.indexOf('class="mobile-action-bar"'), markup.indexOf('<div class="panel__actions"'))
     expect(actionBar).toContain('role="region"')
     expect(actionBar).toContain(expectedAction)
   })
