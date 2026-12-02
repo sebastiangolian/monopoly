@@ -1,28 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { registerSW } from 'virtual:pwa-register'
 import { applyPwaUpdate } from '../pwa/update'
+import PwaUpdateNotice from './PwaUpdateNotice'
 import type { GameState } from '../game/state'
 
 type Props = {
   game: GameState | null
 }
 
-type NoticeProps = {
-  error: string
-  onApply: () => void
-}
-
-export function PwaUpdateNotice({ error, onApply }: NoticeProps) {
-  return (
-    <aside className="pwa-update" aria-label="Application update">
-      <p role="status" aria-live="polite" aria-atomic="true">
-        A new version of Monopoly is available. Your game will not be interrupted.
-      </p>
-      {error && <p role="alert">{error}</p>}
-      <button type="button" onClick={onApply}>Reload to update</button>
-    </aside>
-  )
-}
 
 export default function PwaUpdatePrompt({ game }: Props) {
   const updateSW = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null)
