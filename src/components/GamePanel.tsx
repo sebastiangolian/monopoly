@@ -304,7 +304,7 @@ export default function GamePanel({
             <p className="panel__auction-queue">
               {ui.panel.bankAuctionLabel} {game.bankAuctionQueue?.propertyIndices.length === 0 ? ui.panel.finalProperty : ui.panel.moreAuctionProperties}
               {game.bankAuctionQueue && game.bankAuctionQueue.propertyIndices.length > 0 &&
-                ` (${game.bankAuctionQueue.propertyIndices.length} remaining)`}
+                ` (${game.bankAuctionQueue.propertyIndices.length} ${ui.panel.remaining})`}
             </p>
           )}
           <p className="panel__auction-property"><strong>{auctionProperty.name}</strong>
@@ -372,7 +372,7 @@ export default function GamePanel({
               <strong>{playerName(game.debt.debtorId)}</strong> {ui.panel.resolvePayment}
             </p>
           </div>
-          <p><strong>{ui.panel.interruptedTurn}</strong> {playerName(game.players[game.current].id)} — play resumes after the full queue is resolved.</p>
+          <p><strong>{ui.panel.interruptedTurn}</strong> {playerName(game.players[game.current].id)} — {ui.panel.resumesAfterQueue}</p>
           <p><strong>{ui.panel.debtor}</strong> {playerName(game.debt.debtorId)}</p>
           <p><strong>{dictionary.dialogs.creditor}:</strong> {playerName(game.debt.creditorId)}</p>
           <p className="panel__debt-amount"><strong>{ui.panel.outstandingAmount}</strong> ${game.debt.amount}</p>
@@ -392,7 +392,7 @@ export default function GamePanel({
           </div>
           <div className="panel__debt-actions" aria-label={ui.panel.debtActions}>
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt} title={canPayDebt ? undefined : ui.panel.notEnoughCash}>
-              Settle debt — ${game.debt.amount}
+              {interpolate(ui.panel.settleDebt, { amount: String.fromCharCode(36) + formatNumber(game.debt.amount, language) })}
             </button>
             {!canPayDebt && (
               <>
@@ -423,8 +423,8 @@ export default function GamePanel({
         const describeAssets = (assets: TradeAssets) => (
           <ul>
             <li>{ui.panel.tradeCash} ${formatNumber(assets.cash, language)}</li>
-            <li>Properties: {assets.properties.length ? assets.properties.map((index) => SPACES[index]?.name ?? dictionary.common.unknownProperty).join(', ')  : dictionary.common.none}</li>
-            <li>Get Out of Jail Free: {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest).join(', ')  : dictionary.common.none}</li>
+            <li>{ui.panel.tradeProperties} {assets.properties.length ? assets.properties.map((index) => SPACES[index]?.name ?? dictionary.common.unknownProperty).join(', ') : dictionary.common.none}</li>
+            <li>{ui.panel.tradeJailCards} {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest).join(', ') : dictionary.common.none}</li>
           </ul>
         )
         return (
@@ -473,7 +473,7 @@ export default function GamePanel({
             </select>
             <div className="panel__trade-sides">
               <fieldset><legend>{ui.panel.youGive}</legend>
-                <label htmlFor="trade-offer-cash">{interpolate(ui.panel.cashAvailable, { amount: formatNumber(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.cash ?? 0, language) })}</label>
+                <label htmlFor="trade-offer-cash">{interpolate(ui.panel.cashAvailable, { amount: String.fromCharCode(36) + formatNumber(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.cash ?? 0, language) })}</label>
                 <input id="trade-offer-cash" type="number" min="0" step="1" inputMode="numeric" required value={tradeOfferCash} onChange={(event) => setTradeOfferCash(event.target.value)} />
                 <span>{ui.panel.properties}</span>
                 {ownedBy(game.owners, game.phase === 'debt' ? game.debt?.debtorId ?? -1 : game.players[game.current].id).map((index) => (
@@ -639,16 +639,16 @@ export default function GamePanel({
                         <span>{ui.panel.hotelUpgradeCost} ${formatNumber(houseCost, language)}</span>
                         <button type="button" onClick={() => onBuildHouse(index)} disabled={!canBuildHouse}
                           title={canBuildHouse ? undefined : buildDisabledReason}>
-                          {interpolate(ui.panel.buildHouse, { amount: '
+                          {interpolate(ui.panel.buildHouse, { amount: String.fromCharCode(36) + formatNumber(houseCost, language) })}
                         </button>
                         <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
-                          {interpolate(ui.panel.buildHotel, { amount: '
+                          {interpolate(ui.panel.buildHotel, { amount: String.fromCharCode(36) + formatNumber(houseCost, language) })}
                         </button>
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
                             title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
-                            {interpolate(ui.panel.sellBuilding, { amount: '
+                            {interpolate(ui.panel.sellBuilding, { amount: String.fromCharCode(36) + formatNumber(Math.floor(houseCost / 2), language) })}
                           </button>
                         )}
                       </>
@@ -656,7 +656,7 @@ export default function GamePanel({
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
                         title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
-                        {interpolate(ui.panel.unmortgage, { amount: '
+                        {interpolate(ui.panel.unmortgage, { amount: String.fromCharCode(36) + formatNumber(releaseCost, language) })}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
