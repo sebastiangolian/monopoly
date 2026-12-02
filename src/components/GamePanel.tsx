@@ -100,6 +100,7 @@ export default function GamePanel({
   const dictionary = getDictionary(language)
   const latestEvent = game.events?.[game.events.length - 1]
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
+  const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
   const [confirmRestart, setConfirmRestart] = useState(false)
   const restartTriggerRef = useRef<HTMLButtonElement>(null)
   const restartOpenerRef = useRef<HTMLElement | null>(null)
@@ -220,7 +221,13 @@ export default function GamePanel({
     : []
 
   return (
-    <div className="panel" ref={panelRef} tabIndex={-1}>
+    <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1}>
+      <nav className="mobile-panel-tabs" role="tablist" aria-label={language === 'pl' ? 'Nawigacja panelu gry' : language === 'es' ? 'Navegación del panel de juego' : 'Game panel navigation'}>
+        <button id="mobile-tab-game" type="button" role="tab" aria-selected={mobileTab === 'game'} aria-controls="game-panel-content" tabIndex={mobileTab === 'game' ? 0 : -1} onClick={() => setMobileTab('game')}>{language === 'pl' ? 'Gra' : language === 'es' ? 'Juego' : 'Game'}</button>
+        <button id="mobile-tab-players" type="button" role="tab" aria-selected={mobileTab === 'players'} aria-controls="mobile-players-panel" tabIndex={mobileTab === 'players' ? 0 : -1} onClick={() => setMobileTab('players')}>{dictionary.common.players}</button>
+        <button id="mobile-tab-properties" type="button" role="tab" aria-selected={mobileTab === 'properties'} aria-controls="mobile-properties-panel" tabIndex={mobileTab === 'properties' ? 0 : -1} onClick={() => setMobileTab('properties')}>{dictionary.common.properties}</button>
+        <button id="mobile-tab-log" type="button" role="tab" aria-selected={mobileTab === 'log'} aria-controls="mobile-log-panel" tabIndex={mobileTab === 'log' ? 0 : -1} onClick={() => setMobileTab('log')}>{dictionary.log.title}</button>
+      </nav>
       <p className="panel__turn" aria-label={interpolate(dictionary.accessibility.currentTurn, { player: game.players[game.current].name })}>
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
         <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>
@@ -233,7 +240,9 @@ export default function GamePanel({
         )}
       </p>
       <p className="panel__message">{latestEvent ? describeGameEvent(latestEvent, game, language) : dictionary.log.empty}</p>
-      <GameLog game={game} language={language} />
+      <section className="mobile-panel-tab-content" data-mobile-tab="log" id="mobile-log-panel" role="tabpanel" aria-labelledby="mobile-tab-log" tabIndex={0}>
+        <GameLog game={game} language={language} />
+      </section>
       {game.phase !== 'gameOver' && (
         <div className="panel__restart">
           {confirmRestart && (
@@ -588,7 +597,7 @@ export default function GamePanel({
         {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
       </div>
       {propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
-        <section className="panel__properties" aria-labelledby="manage-properties-heading">
+        <section className="panel__properties" data-mobile-tab="properties" id="mobile-properties-panel" role="tabpanel" aria-labelledby="mobile-tab-properties" tabIndex={0}>
           <h2 id="manage-properties-heading">{interpolate(ui.panel.manageProperties, { player: propertyManager.name })}</h2>
           <p>{interpolate(ui.panel.bankHouseSupply, { available: availableHouseSupply(game), total: MAX_HOUSES })}</p>
           <p>{interpolate(ui.panel.bankHotelSupply, { available: availableHotelSupply(game), total: MAX_HOTELS })}</p>
@@ -724,7 +733,7 @@ export default function GamePanel({
           )}
         </section>
       )}
-      <ul className="panel__players" aria-label={ui.panel.availableActions}>
+      <ul className="panel__players" data-mobile-tab="players" id="mobile-players-panel" role="tabpanel" aria-labelledby="mobile-tab-players" tabIndex={0} aria-label={dictionary.common.players}>
         {game.players.map((p, playerIndex) => {
           const owned = ownedBy(game.owners, p.id)
           const owed = paymentQueue
