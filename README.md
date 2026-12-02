@@ -82,6 +82,20 @@ gh api -X POST repos/<owner>/monopoly/pages -f build_type=workflow
 
 The app is served at [https://sebastiangolian.github.io/monopoly/](https://sebastiangolian.github.io/monopoly/).
 
+## Versioning
+
+The application version has one source of truth: the `version` field in `package.json`. Do not edit that field or the corresponding `package-lock.json` metadata manually.
+
+When a pull request is merged into `main`, the deployment workflow reads its title as a [Conventional Commit](https://www.conventionalcommits.org/) message and automatically increments the version before building and deploying. Use a squash merge so the pull request title becomes the single commit message used for versioning. The workflow commits the updated `package.json` and `package-lock.json` back to `main`; no local Git hook or manual version bump is required.
+
+The increment level is determined by the pull request title:
+
+- `feat!:` (including scoped forms such as `feat(ui)!`) or a `BREAKING CHANGE:` footer → **major** version.
+- `feat:` (including scoped forms such as `feat(game):`) → **minor** version.
+- Every other type, including `fix:`, `docs:`, `chore:`, `refactor:` and `test:` → **patch** version.
+
+The current version is displayed beside the Monopoly title on both setup and gameplay screens. Hover over it to see the short commit SHA used for the build. New saved games also record the application version that created them; older saves without this metadata remain supported.
+
 ## PWA
 
 `vite-plugin-pwa` generates the web manifest and the service worker during `npm run build`. The app can be installed and supports offline use after its assets have been cached by a successful visit.
