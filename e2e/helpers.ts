@@ -35,7 +35,9 @@ export class GameDriver {
   }
 
   async buy() {
-    await this.page.getByRole('button', { name: /^Buy(?: property)?(?: .+)?(?: \\(\\$\\d+\\))?$/ }).filter({ visible: true }).click()
+    const mobileBuy = this.page.locator('.mobile-action-bar__actions').getByRole('button', { name: /^Buy/ })
+    if (await mobileBuy.isVisible()) await mobileBuy.click()
+    else await selectors.button(this.page, /^Buy .+ \\(\\$\\d+\\)$/).click()
   }
 
   async pass() {
