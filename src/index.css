@@ -693,6 +693,52 @@ body {
   color: #555;
 }
 
+.space-dialog__grabber {
+  display: none;
+}
+@media (max-width: 520px) {
+  .space-dialog__backdrop {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .space-dialog {
+    width: 100%;
+    max-width: none;
+    max-height: min(85dvh, 42rem);
+    padding: 1.1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid #d1d5db;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.3);
+    overscroll-behavior: contain;
+    animation: space-sheet-enter 180ms ease-out;
+  }
+  .space-dialog__grabber {
+    display: block;
+    width: 2.5rem;
+    height: 4px;
+    margin: -0.35rem auto 1rem;
+    border-radius: 999px;
+    background: #9ca3af;
+  }
+  .space-dialog__close {
+    top: 0.65rem;
+    right: 0.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+@keyframes space-sheet-enter {
+  from { transform: translateY(24px); opacity: 0.8; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .space-dialog { animation: none; }
+}
+
 .space-dialog:focus { outline: none; }
 .space-dialog__close:focus-visible {
   outline: 3px solid #1d4ed8;
