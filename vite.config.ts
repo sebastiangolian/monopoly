@@ -6,13 +6,14 @@ import { VitePWA } from 'vite-plugin-pwa'
 export const appBase = '/monopoly/'
 
 export const pwaOptions = {
-  registerType: 'prompt' as const,
+  registerType: 'autoUpdate' as const,
   includeAssets: ['icon.svg', 'icon-maskable.svg', 'icon-192.png', 'icon-512.png'],
   workbox: {
     globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
     navigateFallback: `${appBase}index.html`,
-    cleanupOutdatedCaches: true,
+    skipWaiting: true,
     clientsClaim: true,
+    cleanupOutdatedCaches: true,
   },
   manifest: {
     name: 'Monopoly',
