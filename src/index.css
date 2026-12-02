@@ -39,6 +39,35 @@ body {
   margin: 0 auto;
 }
 
+/* Keep the board and its single game panel as siblings so CSS can move the panel
+   below the board on phones without mounting a second copy of game state. */
+.game-layout {
+  position: relative;
+  width: min(100%, calc(100dvh - 6rem), 900px);
+  margin: 0 auto;
+}
+
+.game-layout .board {
+  width: 100%;
+  margin: 0;
+}
+
+.game-layout__panel {
+  position: absolute;
+  inset: 14.3%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.game-layout__panel > .panel {
+  width: 100%;
+  max-height: 100%;
+}
+
 /* ---- Board ---- */
 
 .board {
@@ -1030,6 +1059,30 @@ body {
 
 .panel__auction-participants summary {
   min-height: 2.75rem;
+}
+
+@media (max-width: 599px) {
+  .game-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .game-layout .board {
+    width: min(100%, calc(100dvh - 5.5rem));
+    margin: 0 auto;
+  }
+
+  .game-layout__panel {
+    position: static;
+    inset: auto;
+    overflow: visible;
+  }
+
+  .game-layout__panel > .panel {
+    max-height: none;
+  }
 }
 
 @media (max-width: 520px) {
