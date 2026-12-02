@@ -40,7 +40,9 @@ export function createAppGame(names: readonly string[], editionId = DEFAULT_EDIT
   if (!E2E_MODE) return createGame(names, { editionId })
 
   let deckIndex = 0
-  const edition = getEdition(editionId)\n  const game = createGame(names, {\n    editionId,
+  const edition = getEdition(editionId)
+  const game = createGame(names, {
+    editionId,
     shuffle: (items) => {
       const deck: DeckName = deckIndex++ === 0 ? 'chance' : 'communityChest'
       const order = getControls()?.cardOrder?.[deck]
@@ -48,8 +50,8 @@ export function createAppGame(names: readonly string[], editionId = DEFAULT_EDIT
     },
   })
   const ownedProperties = [...new Set(getControls()?.ownedProperties ?? [])]
-    .filter((index) => Number.isInteger(index) && index >= 0 && index < SPACES.length &&
-      ['property', 'railroad', 'utility'].includes(SPACES[index].type))
+    .filter((index) => Number.isInteger(index) && index >= 0 && index < edition.spaces.length &&
+      ['property', 'railroad', 'utility'].includes(edition.spaces[index].space.type))
   if (ownedProperties.length === 0) return game
 
   const owners = { ...game.owners }
