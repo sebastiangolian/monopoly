@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { mortgageValue } from '../board/spaces'
+import { getEdition } from '../editions'
 import type { BoardSpace } from '../board/types'
 import type { GameState, Player, PropertyDevelopment } from '../game/state'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from '../game/rents'
@@ -77,10 +78,10 @@ export function handleDialogKeyDown(
   }
 }
 
-function RentTable({ space, language = 'en' }: { space: PurchasableSpace; language?: Language }) {
+function RentTable({ space, index, language = 'en' }: { space: PurchasableSpace; index: number; language?: Language }) {
   const t = getUi(language)
   if (space.type === 'property') {
-    const rents = PROPERTY_RENT[space.name]
+    const rents = PROPERTY_RENT[index]
     return rents ? (
       <table className="space-dialog__rent-table">
         <thead><tr><th>{t.level}</th><th>{t.rent}</th></tr></thead>
@@ -125,7 +126,7 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
   const owner = game.players.find((player) => player.id === ownerId)
   const mortgaged = game.mortgaged.includes(index)
   const diceTotal = game.dice ? game.dice[0] + game.dice[1] : null
-  const currentRent = calculateRent(index, game.owners, diceTotal ?? 0, game.mortgaged, game.buildings)
+  const currentRent = calculateRent(index, game.owners, diceTotal ?? 0, game.mortgaged, game.buildings, getEdition(game.editionId))
   const mortgage = mortgageValue(space)
   const currentRentLabel = ownerId === undefined
     ? '$0 (' + t.noOwner + ')'
@@ -159,7 +160,7 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
           {space.type === 'property' && <div><dt>{t.houseCost}</dt><dd>${HOUSE_COST_BY_GROUP[space.group]}</dd></div>}
         </dl>
         <h3>{t.rentTable}</h3>
-        <RentTable space={space} language={language} />
+        <RentTable space={space} index={index} language={language} />
         {space.type === 'utility' && owner && !mortgaged && diceTotal === null && (
           <p className="space-dialog__hint">{t.utilityHint}</p>
         )}
