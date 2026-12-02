@@ -3,6 +3,7 @@ import en from "./en";
 import pl from "./pl";
 import es from "./es";
 import { dictionaries, getDictionary, resolveLanguage } from "./index";
+import { ui } from "./ui";
 
 function leafEntries(value: unknown, prefix = ""): Array<[string, string]> {
   if (typeof value === "string") return [[prefix, value]];
@@ -60,5 +61,25 @@ describe("translation dictionaries", () => {
 
   it("exposes all supported languages", () => {
     expect(Object.keys(dictionaries).sort()).toEqual(["en", "es", "pl"]);
+  });
+});
+
+describe("GamePanel UI translations", () => {
+  it("has the same panel keys in English, Polish and Spanish", () => {
+    const expected = Object.keys(ui.en.panel).sort();
+    expect(Object.keys(ui.pl.panel).sort()).toEqual(expected);
+    expect(Object.keys(ui.es.panel).sort()).toEqual(expected);
+  });
+
+  it("keeps every panel translation non-empty and interpolation-compatible", () => {
+    const expected = Object.fromEntries(
+      Object.entries(ui.en.panel).map(([key, value]) => [key, placeholders(value)]),
+    );
+    for (const language of ["en", "pl", "es"] as const) {
+      for (const [key, value] of Object.entries(ui[language].panel)) {
+        expect(value.trim(), language + ": panel." + key).not.toBe("");
+        expect(placeholders(value), language + ": panel." + key).toEqual(expected[key]);
+      }
+    }
   });
 });
