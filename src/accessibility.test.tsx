@@ -26,8 +26,7 @@ async function audit(markup: string) {
   return result.violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')
 }
 
-function renderGameScreen() {
-  const game = createGame(['Ann', 'Bob'])
+function renderGameScreen(game = createGame(['Ann', 'Bob']))
   return renderToStaticMarkup(
     <main>
       <Board game={game}>
@@ -72,6 +71,25 @@ describe('accessibility audit', () => {
 
   it('has no serious or critical axe violations on the main game screen', async () => {
     expect(await audit(renderGameScreen())).toEqual([])
+  })
+
+  it('has no serious or critical axe violations in the trade handover dialog', async () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game = {
+      ...base,
+      phase: 'trade' as const,
+      trade: {
+        proposerId: 0,
+        recipientId: 1,
+        offer: { cash: 100, properties: [], jailFreeCards: [] },
+        request: { cash: 0, properties: [], jailFreeCards: [] },
+        resumePhase: 'roll' as const,
+      },
+    }
+    const markup = renderGameScreen(game)
+    expect(markup).toContain('role="dialog"')
+    expect(markup).toContain('aria-modal="true"')
+    expect(await audit(markup)).toEqual([])
   })
 
   it('keeps game actions keyboard-operable and screen-reader status available', () => {
