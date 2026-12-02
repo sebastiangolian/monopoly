@@ -84,4 +84,24 @@ The app is served at [https://sebastiangolian.github.io/monopoly/](https://sebas
 
 ## PWA
 
-`vite-plugin-pwa` generates the web manifest and the service worker during `npm run build`. The app can be installed and supports offline use after its assets have been cached by a successful visit.
+`vite-plugin-pwa` generates the web manifest and the service worker during `npm run build`. The app can be installed and supports offline use after its assets have been cached by a successful visit. New service-worker versions activate automatically; the app checks for updates at startup, when a hidden tab becomes visible, and every 30 minutes. Update checks bypass the HTTP cache, and the app preserves the autosaved game when it reloads.
+
+### Recovering from a stuck or broken service worker
+
+If a deployed service worker repeatedly serves a broken application and normal deployments cannot recover it, temporarily publish a self-unregistering worker at the **same service-worker script URL and scope** (for this GitHub Pages app, `/monopoly/sw.js`). The browser checks the worker script independently of the page cache, so replacing that script lets the recovery worker install even when the cached application is unusable.
+
+For an emergency recovery release, replace the generated `dist/sw.js` **after the build** with a minimal worker like this, then deploy that file at `/monopoly/sw.js`:
+
+```js
+self.addEventListener('install', () => self.skipWaiting())
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    await self.registration.unregister()
+    const clients = await self.clients.matchAll({ type: 'window' })
+    await Promise.all(clients.map((client) => client.navigate(client.url)))
+  })())
+})
+```
+
+The recovery worker takes control, unregisters its own registration and navigates open app tabs so they load the currently deployed page without the broken worker. It intentionally does not precache application assets. After the recovery deployment has reached clients, remove the temporary replacement and deploy a normal production build to restore PWA functionality. Verify the app reloads and the old registration is gone in the browser's Application → Service Workers panel. This is an emergency procedure; it does not restore local data that the browser or a broken application has already deleted.
