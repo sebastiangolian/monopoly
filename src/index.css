@@ -256,7 +256,8 @@ body {
   opacity: 0.8;
 }
 .panel__debt {
-  color: #d62828;
+  color: #fff;
+  font-weight: 650;
 }
 
 .space__tokens {
@@ -291,7 +292,8 @@ body {
   margin: 0;
 }
 .panel__jail {
-  color: #b45309;
+  color: #f5f5f5;
+  font-weight: 650;
 }
 .setup {
   max-width: 28rem;
@@ -326,7 +328,7 @@ body {
 
 
 .panel__next-action {
-  color: #fbbf24;
+  color: #fff;
   font-weight: 700;
 }
 .panel__payment-queue {
@@ -756,6 +758,710 @@ body {
   .panel__auction-form button,
   .panel__auction-form .panel__auction-drop {
     grid-column: 1;
+    width: 100%;
+  }
+}
+
+/* Player trading: compact offer builder and private hot-seat handover. */
+.panel__trade {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 2px solid #60a5fa;
+  border-radius: 10px;
+  background: #fff;
+  color: #171717;
+}
+.panel__trade h2, .panel__trade h3, .panel__trade p { margin: 0; }
+.panel__trade form { display: grid; gap: .6rem; }
+.panel__trade select, .panel__trade input[type='number'] {
+  width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem;
+  border: 1px solid #6b7280; border-radius: 6px; font: inherit;
+}
+.panel__trade-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.panel__trade-sides fieldset, .panel__trade-sides > section {
+  min-width: 0; margin: 0; padding: .75rem; border: 1px solid #d1d5db; border-radius: 8px;
+}
+.panel__trade-sides legend { font-weight: 700; padding: 0 .25rem; }
+.panel__trade-sides ul { margin: .5rem 0 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+.panel__trade-check { display: flex; align-items: center; gap: .5rem; min-height: 2rem; overflow-wrap: anywhere; }
+.panel__trade-check input { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; }
+.panel__trade-hint { color: #4b5563; font-size: .9rem; }
+.panel__trade-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.panel__trade-actions button, .panel__trade form > button { min-height: 2.75rem; padding: .55rem .85rem; }
+.panel__trade-actions button:first-child, .panel__trade form > button { background: #0b6e4f; color: white; }
+.panel__trade-actions .panel__trade-reject { background: white; color: #991b1b; border: 1px solid #991b1b; }
+.panel__trade :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+@media (max-width: 520px) {
+  .panel__trade { padding: .7rem; }
+  .panel__trade-sides { grid-template-columns: minmax(0, 1fr); }
+  .panel__trade-actions { display: grid; grid-template-columns: 1fr; }
+  .panel__trade-actions button { width: 100%; }
+}
+
+/* Shared chronological history, visible regardless of whose turn is active. */
+.game-log {
+  display: grid;
+  gap: .55rem;
+  min-width: 0;
+  margin: .75rem 0;
+  padding: .8rem;
+  border: 1px solid #9ca3af;
+  border-radius: 9px;
+  background: #fff;
+  color: #171717;
+}
+.game-log__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.game-log__header h2 { margin: 0; font-size: 1.05rem; }
+.game-log__header span { color: #4b5563; font-size: .85rem; }
+.game-log__entries {
+  display: grid;
+  gap: .45rem;
+  max-height: 15rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0 .35rem 0 1.8rem;
+}
+.game-log__entry {
+  min-width: 0;
+  padding: .4rem .45rem;
+  border-bottom: 1px solid #e5e7eb;
+  overflow-wrap: anywhere;
+}
+.game-log__entry:last-child { border-bottom: 0; }
+.game-log__meta {
+  display: block;
+  color: #4b5563;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+.game-log__entry p { margin: .12rem 0 0; line-height: 1.4; }
+.game-log__empty { margin: 0; color: #4b5563; }
+.game-log__entries:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+
+.panel__dice {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  margin-left: .35rem;
+  vertical-align: middle;
+}
+.panel__die {
+  display: inline-grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border: 1px solid #fff;
+  border-radius: .3rem;
+  background: #fff;
+  color: #171717;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+  font-size: .95rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.panel__dice-total { font-variant-numeric: tabular-nums; }
+.token--moving { animation: token-hop 170ms ease-in-out; }
+@keyframes token-hop {
+  0% { transform: translateY(0) scale(.9); }
+  45% { transform: translateY(-5px) scale(1.12); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+
+/* Respect the operating system accessibility preference: no motion, transitions or smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* Stage 20: keep every game surface inside its available viewport. */
+html,
+body {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.app,
+.app__main,
+.board,
+.board__center,
+.panel {
+  min-width: 0;
+}
+
+.app__main {
+  overflow-x: clip;
+}
+
+.board__center {
+  overflow: hidden;
+}
+
+.panel {
+  width: 100%;
+  max-width: 100%;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+.panel button,
+.setup button,
+.setup input,
+.setup select {
+  min-height: 2.75rem;
+}
+
+.panel__actions button,
+.panel__debt-actions button {
+  min-height: 2.75rem;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.panel__properties li {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.panel__properties li > div {
+  flex: 1 1 9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.panel__properties li > div + div {
+  flex: 0 1 auto;
+}
+
+.panel__properties button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  white-space: normal;
+}
+
+.space-dialog__backdrop {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.space-dialog {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.space-dialog__close {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.space-dialog__facts > div {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+}
+
+.space-dialog__facts dt,
+.space-dialog__facts dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.space-dialog__facts dd {
+  flex: 1 1 8rem;
+  text-align: left;
+}
+
+.space-dialog__rent-table {
+  table-layout: fixed;
+}
+
+.space-dialog__rent-table th,
+.space-dialog__rent-table td {
+  overflow-wrap: anywhere;
+}
+
+.panel__standings-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel__standings {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+}
+
+.panel__standings th,
+.panel__standings td {
+  padding: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.panel__trade-check {
+  min-height: 2.75rem;
+  padding-block: 0.25rem;
+}
+
+.panel__trade-check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  min-width: 1.25rem;
+  min-height: 1.25rem;
+}
+
+.panel__auction-participants summary {
+  min-height: 2.75rem;
+}
+
+@media (max-width: 520px) {
+  .app__main {
+    padding: 0.25rem;
+  }
+
+  .board {
+    width: min(100%, calc(100dvh - 5.5rem));
+  }
+
+  .board__center {
+    padding: 1cqw;
+  }
+
+  .panel {
+    padding: 0.35rem;
+    gap: 0.35rem;
+    font-size: clamp(0.7rem, 2.6cqw, 0.85rem);
+  }
+
+  .panel__properties {
+    padding: 0.4rem;
+  }
+
+  .panel__properties li {
+    gap: 0.35rem;
+  }
+
+  .panel__auction {
+    padding: 0.65rem;
+  }
+
+  .panel__auction-summary,
+  .panel__auction-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel__auction-form button,
+  .panel__auction-form .panel__auction-drop {
+    grid-column: 1;
+    width: 100%;
+  }
+
+  .panel__game-over {
+    padding: 0.5rem;
+  }
+
+  .space-dialog__backdrop {
+    place-items: start center;
+    padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem
+      max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .space-dialog {
+    width: 100%;
+    max-height: calc(100dvh - 1rem);
+    padding: 1rem;
+  }
+
+  .space-dialog__rent-table {
+    font-size: 0.82rem;
+  }
+
+  .setup {
+    width: 100%;
+    margin: 1rem auto;
+    padding-inline: 0.75rem;
+  }
+
+  .setup label {
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 768px) {
+  .app__main {
+    padding: 1rem;
+  }
+
+  .panel {
+    font-size: 0.9rem;
+  }
+
+  .panel__properties li {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+}
+
+@media (min-width: 1280px) {
+  .board__center {
+    padding: 1.5cqw;
+  }
+
+  .panel {
+    font-size: 0.95rem;
+  }
+}
+
+/* Preserve a readable floor for board labels on narrow devices. */
+.space {
+  font-size: clamp(6px, 1.35cqw, 11px);
+}
+
+.space--corner {
+  font-size: clamp(7px, 1.7cqw, 13px);
+}
+
+.space__details-trigger {
+  min-width: 0;
+  min-height: 0;
+}
+
+
+/* Stage 20: consistent touch targets, spacing and visible keyboard focus. */
+button:not(.space__details-trigger),
+select,
+textarea,
+input:not([type='checkbox']):not([type='radio']) {
+  min-height: 2.75rem;
+  max-width: 100%;
+}
+
+button:not(.space__details-trigger) {
+  min-width: 2.75rem;
+  padding-inline: 0.75rem;
+  touch-action: manipulation;
+  overflow-wrap: anywhere;
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: 1.5rem;
+  height: 1.5rem;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  flex: 0 0 auto;
+  accent-color: #0b6e4f;
+}
+
+label:has(> input[type='checkbox']),
+label:has(> input[type='radio']),
+.panel__trade-check {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-block: 0.35rem;
+  cursor: pointer;
+}
+
+.panel__actions,
+.panel__debt-actions,
+.panel__trade-actions {
+  gap: 0.65rem;
+}
+
+.panel__actions button,
+.panel__debt-actions button,
+.panel__trade-actions button {
+  min-height: 2.75rem;
+}
+
+:where(button, input, select, textarea, summary, a, [tabindex]):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #171717;
+}
+
+.space__details-trigger:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: -3px;
+}
+
+.space {
+  font-size: clamp(7.5px, 1.8cqw, 11px);
+}
+
+.space--corner {
+  font-size: clamp(8.5px, 1.9cqw, 13px);
+}
+
+@media (max-width: 520px) {
+  .panel__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel__actions button {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 0.4rem;
+  }
+
+  .panel__debt-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel__debt-actions button {
+    width: 100%;
+  }
+
+  .panel__trade-check {
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+  }
+
+  .space-dialog__facts > div {
+    padding-block: 0.4rem;
+  }
+
+  .space-dialog__close {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  button:not(.space__details-trigger),
+  select,
+  summary {
+    min-height: 2.75rem;
+  }
+
+  .panel__trade-check,
+  label:has(> input[type='checkbox']),
+  label:has(> input[type='radio']) {
+    min-height: 2.75rem;
+  }
+}
+
+
+/* Visually hidden content remains available to assistive technology. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Player identity is encoded by a visible number as well as token colour. */
+.token {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #111;
+  font-size: clamp(6px, 0.8cqw, 10px);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff;
+}
+.space__ownership {
+  display: grid;
+  place-items: center;
+  width: 1.4cqw;
+  height: 1.4cqw;
+  min-width: 8px;
+  min-height: 8px;
+  background: #fff;
+  color: #111;
+  font-size: clamp(5px, 0.65cqw, 8px);
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* Keep the keyboard focus contract explicit for game-panel controls. */
+.panel :focus-visible,
+.panel:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #171717;
+}
+
+
+/* Stage 23: announce available PWA updates without interrupting an active game. */
+.pwa-update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem 1rem;
+  padding: 0.75rem 1rem;
+  border-block: 2px solid #0b6e4f;
+  background: #ecfdf5;
+  color: #14532d;
+}
+.pwa-update p {
+  margin: 0;
+}
+.pwa-update [role='alert'] {
+  flex-basis: 100%;
+  color: #991b1b;
+}
+.pwa-update button {
+  min-height: 2.75rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #0b6e4f;
+  border-radius: 6px;
+  background: #0b6e4f;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.pwa-update button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
+
+/* Stage 23: clear, keyboard-operable recovery after an unexpected UI error. */
+.app-error {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 1.25rem;
+  background: #f3f4f6;
+  color: #171717;
+}
+.app-error__content {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 38rem);
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 2px solid #991b1b;
+  border-radius: 12px;
+  background: #fff;
+}
+.app-error__content h1,
+.app-error__content p {
+  margin: 0;
+}
+.app-error__content h1 {
+  font-size: 1.5rem;
+}
+.app-error__content details {
+  overflow-wrap: anywhere;
+}
+.app-error__content pre {
+  max-width: 100%;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.app-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.app-error__actions button {
+  min-height: 2.75rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #0b6e4f;
+  border-radius: 6px;
+  background: #0b6e4f;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.app-error__actions button + button {
+  border-color: #4b5563;
+  background: #fff;
+  color: #171717;
+}
+.app-error :focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .app-error__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Stage 25: keep the language control visible and usable at every viewport size. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.header__language {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.header__language select {
+  min-width: 8rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 2rem 0.5rem 0.65rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: #fff;
+  color: #171717;
+  font: inherit;
+}
+
+.header__language select:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px #171717;
+}
+
+@media (max-width: 360px) {
+  .header {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .header__language {
     width: 100%;
   }
 }

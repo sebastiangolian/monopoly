@@ -1,3 +1,5 @@
+import type { GameEventHistory } from './events'
+
 export type DeckName = 'chance' | 'communityChest'
 
 /** Card ids (indexes into `CARDS[deck]`): `draw` is drawn from the front; used cards go to `discard`. */
@@ -35,8 +37,8 @@ export type Player = {
 export type PaymentInstruction = {
   /** Stable player id of the player who must pay this instruction. */
   debtorId: number
-  /** Stable player id of the player receiving this payment. */
-  creditorId: number
+  /** Stable player id of the player receiving this payment; null means the bank. */
+  creditorId: number | null
   /** Amount owed by this debtor to this creditor for this instruction. */
   amount: number
 }
@@ -95,8 +97,27 @@ export type BankAuctionQueue = {
   resumePhase: Exclude<Phase, 'debt' | 'auction' | 'gameOver'>
 }
 
-/** `debt` and `auction` block normal play until their respective flows resolve. */
-export type Phase = 'debt' | 'auction' | 'jail' | 'roll' | 'decision' | 'endTurn' | 'gameOver'
+/** Debt, auctions and pending trades block normal play until their flows resolve. */
+export type Phase = 'debt' | 'auction' | 'trade' | 'jail' | 'roll' | 'decision' | 'endTurn' | 'gameOver'
+
+export type TradeAssets = {
+  cash: number
+  /** Board indexes of purchasable spaces offered by this participant. */
+  properties: readonly number[]
+  /** Get Out of Jail Free cards, identified by their source deck. */
+  jailFreeCards: readonly DeckName[]
+}
+
+export type TradeResumePhase = Exclude<Phase, 'auction' | 'trade'>
+
+/** A pending, serializable offer between two active players. */
+export type TradeState = {
+  proposerId: number
+  recipientId: number
+  offer: TradeAssets
+  request: TradeAssets
+  resumePhase: TradeResumePhase
+}
 
 export type BankruptcySummary = {
   debtorName: string
@@ -139,6 +160,8 @@ export type FinalStanding = {
 export type PropertyDevelopment = 1 | 2 | 3 | 4 | 'hotel'
 
 export type GameState = {
+  /** Ordered domain history; optional only for backwards compatibility with pre-Stage 19 saves. */
+  events?: GameEventHistory
   /** Player ids in the order they were eliminated; used for final standings. */
   bankruptcyOrder?: readonly number[]
   /** Most recent bankruptcy, retained for a clear post-resolution UI summary. */
@@ -149,6 +172,8 @@ export type GameState = {
   auction: AuctionState | null
   /** Remaining bank-returned properties and the phase to resume after their auctions. */
   bankAuctionQueue: BankAuctionQueue | null
+  /** Pending player-to-player offer; null outside the trade phase. */
+  trade: TradeState | null
   players: readonly Player[]
   /** Array index of the player whose turn was interrupted by a payment queue. */
   current: number
@@ -162,7 +187,7 @@ export type GameState = {
   /** The head of the payment queue: the single obligation currently blocking play. */
   debt: Debt | null
   /** Phase to resume after the current debt and every queued payment are resolved. */
-  debtResumePhase: Exclude<Phase, 'debt' | 'auction'> | null
+  debtResumePhase: Exclude<Phase, 'debt' | 'auction' | 'trade'> | null
   /**
    * Ordered tail of a multi-player payment queue. The current obligation is
    * represented by `debt`; entries here are processed in array order. Each

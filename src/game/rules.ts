@@ -2,7 +2,8 @@ import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../boar
 import type { BoardSpace } from '../board/types'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from './rents'
 import { CARDS, shuffledWithSeed, type Card } from './cards'
-import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player } from './state'
+import type { GameEvent, GameEventPayload } from './events'
+import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player, type TradeAssets, type TradeResumePhase } from './state'
 
 export const STARTING_CASH = 1500
 export const GO_SALARY = 200
@@ -54,13 +55,15 @@ export function createGame(
   const communityChest = options.shuffle
     ? { items: options.shuffle(cardIds.communityChest), seed: chance.seed }
     : shuffledWithSeed(cardIds.communityChest, chance.seed)
-  return {
+  return recordEvent({
     players,
+    events: [],
     bankruptcyOrder: [],
     bankruptcySummary: null,
     winnerId: null,
     auction: null,
     bankAuctionQueue: null,
+    trade: null,
     current: 0,
     phase: 'roll',
     owners: {},
@@ -79,7 +82,7 @@ export function createGame(
     dice: null,
     doublesCount: 0,
     message: `${players[0].name} to roll.`,
-  }
+  }, { type: 'gameStarted', playerIds: players.map((player) => player.id) }, null)
 }
 
 /**
@@ -185,12 +188,12 @@ export function mortgageProperty(state: GameState, index: number): GameState {
     if (groupHasBuildings) return state
   }
 
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValue(space) }),
     mortgaged: [...state.mortgaged, index],
     message: `${owner.name} mortgaged ${space.name} and received ${mortgageValue(space)}.`,
-  }
+  }, { type: 'propertyFinancing', action: 'mortgaged', propertyIndex: index, amount: mortgageValue(space) }, ownerId)
 }
 
 /**
@@ -283,24 +286,24 @@ export function sellBuilding(state: GameState, index: number): GameState {
 
   if (development === 'hotel') {
     if (availableHouseSupply(state) < 4) return state
-    return {
+    return recordEvent({
       ...state,
       players: updatePlayer(state, owner.id, { cash: owner.cash + proceeds }),
       buildings: { ...state.buildings, [index]: 4 },
       message: `${owner.name} sold the hotel on ${space.name} for ${proceeds} and received four houses from the bank.`,
-    }
+    }, { type: 'buildingChanged', action: 'soldBuilding', propertyIndex: index, previousLevel: 'hotel', nextLevel: 4, amount: proceeds }, owner.id)
   }
 
   const buildings = { ...state.buildings }
   if (development === 1) delete buildings[index]
   else buildings[index] = (development - 1) as 1 | 2 | 3
 
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, owner.id, { cash: owner.cash + proceeds }),
     buildings,
     message: `${owner.name} sold a house on ${space.name} for ${proceeds}.`,
-  }
+  }, { type: 'buildingChanged', action: 'soldBuilding', propertyIndex: index, previousLevel: development, nextLevel: development === 1 ? null : development - 1, amount: proceeds }, owner.id)
 }
 
 export function buildHouse(state: GameState, index: number): GameState {
@@ -354,12 +357,12 @@ export function buildHouse(state: GameState, index: number): GameState {
   const cost = HOUSE_COST_BY_GROUP[space.group]
   if (!Number.isFinite(player.cash) || player.cash < cost) return state
 
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, player.id, { cash: player.cash - cost }),
     buildings: { ...state.buildings, [index]: currentLevel + 1 as 1 | 2 | 3 | 4 },
     message: `${player.name} built a house on ${space.name} for ${cost}.`,
-  }
+  }, { type: 'buildingChanged', action: 'builtHouse', propertyIndex: index, previousLevel: currentLevel || null, nextLevel: currentLevel + 1, amount: cost }, player.id)
 }
 
 /**
@@ -403,12 +406,12 @@ export function buildHotel(state: GameState, index: number): GameState {
   const cost = HOUSE_COST_BY_GROUP[space.group]
   if (!Number.isFinite(player.cash) || player.cash < cost) return state
 
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, player.id, { cash: player.cash - cost }),
     buildings: { ...state.buildings, [index]: 'hotel' },
     message: `${player.name} built a hotel on ${space.name} for ${cost}.`,
-  }
+  }, { type: 'buildingChanged', action: 'builtHotel', propertyIndex: index, previousLevel: 4, nextLevel: 'hotel', amount: cost }, player.id)
 }
 
 /**
@@ -450,12 +453,12 @@ export function unmortgageProperty(state: GameState, index: number): GameState {
       ))
     ))
   ) return state
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, ownerId, { cash: owner.cash - cost }),
     mortgaged: state.mortgaged.filter((spaceIndex) => spaceIndex !== index),
     message: `${owner.name} unmortgaged ${space.name} for ${cost}.`,
-  }
+  }, { type: 'propertyFinancing', action: 'unmortgaged', propertyIndex: index, amount: cost }, ownerId)
 }
 
 /** Rent for landing on `index`, owned by `ownerId`. Pure; `diceTotal` is used for utilities. */
@@ -493,6 +496,15 @@ export function calculateRent(
     default:
       return 0
   }
+}
+
+
+/** Append a serializable domain event without changing transition semantics. */
+function recordEvent(state: GameState, event: GameEventPayload, actorId: number | null = state.players[state.current]?.id ?? null): GameState {
+  const history = state.events ?? []
+  const turn = history.filter((entry) => entry.type === 'turnEnded').length + 1
+  const next = { id: (history[history.length - 1]?.id ?? 0) + 1, turn, actorId, ...event } as GameEvent
+  return { ...state, events: [...history, next] }
 }
 
 function updatePlayer(state: GameState, id: number, patch: Partial<Player>): Player[] {
@@ -534,15 +546,18 @@ export function rollAndMove(state: GameState, dice: readonly [number, number]): 
   const doublesCount = dice[0] === dice[1] ? state.doublesCount + 1 : 0
   const player = state.players[state.current]
 
+  const rolled = recordEvent({ ...state, dice }, { type: 'diceRolled', dice, total: dice[0] + dice[1], doubles: dice[0] === dice[1], context: 'turn' }, player.id)
+
   if (doublesCount >= JAIL_AFTER_DOUBLES) {
+    const jailed = recordEvent(sendToJail({ ...rolled, doublesCount }, player.id), { type: 'jail', action: 'sent', reason: 'threeDoubles' }, player.id)
     return {
-      ...sendToJail({ ...state, dice, doublesCount }, player.id),
+      ...jailed,
       phase: 'endTurn',
       message: `${player.name} rolled doubles three times in a row and goes to Jail.`,
     }
   }
 
-  return moveActivePlayer(state, dice, doublesCount)
+  return moveActivePlayer(rolled, dice, doublesCount)
 }
 
 /** Moves the active player by the dice total and resolves the landing space. */
@@ -569,7 +584,8 @@ function moveActivePlayer(
     }),
     phase: 'endTurn',
   }
-  return landOn(next, `${player.name} rolled ${total} and landed on ${SPACES[position].name}.`)
+  const moved = recordEvent(next, { type: 'playerMoved', from: player.position, to: position, steps: total, viaCard: false, passedGo: salary > 0, salary }, player.id)
+  return landOn(moved, `${player.name} rolled ${total} and landed on ${SPACES[position].name}.`)
 }
 
 /** How rent is worked out when a card sends the player to a railroad or utility. */
@@ -601,7 +617,7 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
         case 'freeParking':
           return settle({ ...state, message: landed })
         case 'goToJail':
-          return { ...sendToJail(state, player.id), message: `${landed} ${player.name} goes to Jail.` }
+          return { ...recordEvent(sendToJail(state, player.id), { type: 'jail', action: 'sent', reason: 'goToJail' }, player.id), message: `${landed} ${player.name} goes to Jail.` }
         default:
           return assertNever(space.kind)
       }
@@ -665,7 +681,8 @@ function drawCard(state: GameState, deckName: DeckName, landed: string): GameSta
       [deckName]: { draw: rest, discard: keep ? discard : [...discard, id] },
     },
   }
-  return applyCard(withDeck, deckName, card, `${landed} Drew ${DECK_LABELS[deckName]}: "${card.text}"`)
+  const drawn = recordEvent(withDeck, { type: 'cardDrawn', deck: deckName, cardId: id }, state.players[state.current].id)
+  return applyCard(drawn, deckName, card, `${landed} Drew ${DECK_LABELS[deckName]}: "${card.text}"`)
 }
 
 function applyCard(state: GameState, deck: DeckName, card: Card, intro: string): GameState {
@@ -686,19 +703,20 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
       phase: 'endTurn',
       lastCard: { deck, text: card.text, outcome },
     }
-    return landOn(moved, `${intro} ${outcome}`, rule)
+    const movement = recordEvent(moved, { type: 'playerMoved', from: player.position, to: target, steps: (target - player.position + SPACES.length) % SPACES.length, viaCard: true, passedGo: salary > 0, salary }, player.id)
+    return landOn(movement, `${intro} ${outcome}`, rule)
   }
 
   switch (effect.type) {
     case 'collect':
       return settle(
         finish(
-          { ...state, players: updatePlayer(state, player.id, { cash: player.cash + effect.amount }) },
+          recordEvent({ ...state, players: updatePlayer(state, player.id, { cash: player.cash + effect.amount }) }, { type: 'cashCollected', reason: 'card', amount: effect.amount }, player.id),
           `${player.name} collects $${effect.amount}.`,
         ),
       )
     case 'pay': {
-      const paid = chargePayment(state, player.id, null, effect.amount)
+      const paid = chargePayment(state, player.id, null, effect.amount, 'card')
       return settle(finish(paid, paid.message))
     }
     case 'repair': {
@@ -741,7 +759,7 @@ function applyCard(state: GameState, deck: DeckName, card: Card, intro: string):
     case 'moveBack':
       return moveTo((player.position - effect.spaces + SPACES.length) % SPACES.length, false, 'normal')
     case 'goToJail':
-      return finish({ ...sendToJail(state, player.id), phase: 'endTurn' }, `${player.name} goes directly to Jail.`)
+      return finish(recordEvent({ ...sendToJail(state, player.id), phase: 'endTurn' }, { type: 'jail', action: 'sent', reason: 'card' }, player.id), `${player.name} goes directly to Jail.`)
     case 'jailFree':
       return settle(
         finish(
@@ -773,7 +791,7 @@ export function useJailCard(state: GameState): GameState {
   const [deckName, ...held] = player.jailFreeCards
   const jailFreeId = CARDS[deckName].findIndex((c) => c.effect.type === 'jailFree')
   const deck = state.decks[deckName]
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, player.id, { inJail: false, jailAttempts: 0, jailFreeCards: held }),
     decks: { ...state.decks, [deckName]: { ...deck, discard: [...deck.discard, jailFreeId] } },
@@ -781,7 +799,7 @@ export function useJailCard(state: GameState): GameState {
     dice: null,
     doublesCount: 0,
     message: `${player.name} uses a Get Out of Jail Free card and is released. Roll to move.`,
-  }
+  }, { type: 'jail', action: 'releasedByCard', reason: 'card' }, player.id)
 }
 
 /** Bail is affordable only with enough cash; bankruptcy is out of scope. */
@@ -793,7 +811,7 @@ export function canPayBail(state: GameState): boolean {
 export function payBail(state: GameState): GameState {
   if (!canPayBail(state)) return state
   const player = state.players[state.current]
-  return {
+  return recordEvent({
     ...state,
     players: updatePlayer(state, player.id, {
       cash: player.cash - JAIL_BAIL,
@@ -803,8 +821,8 @@ export function payBail(state: GameState): GameState {
     phase: 'roll',
     dice: null,
     doublesCount: 0,
-    message: `${player.name} pays $${JAIL_BAIL} bail and is released. Roll to move.`,
-  }
+    message: `${player.name} pays ${JAIL_BAIL} bail and is released. Roll to move.`,
+  }, { type: 'jail', action: 'releasedByBail', reason: 'bail', amount: JAIL_BAIL }, player.id)
 }
 
 /** Doubles attempts the player still has in the current Jail stay. */
@@ -822,24 +840,26 @@ export function rollForDoubles(state: GameState, dice: readonly [number, number]
   assertDice(dice)
   const player = state.players[state.current]
 
+  const rolled = recordEvent({ ...state, dice }, { type: 'diceRolled', dice, total: dice[0] + dice[1], doubles: dice[0] === dice[1], context: 'jail' }, player.id)
   if (dice[0] === dice[1]) {
-    const moved = moveActivePlayer(state, dice, 0)
+    const released = recordEvent(rolled, { type: 'jail', action: 'releasedByDoubles', reason: 'doubles', dice }, player.id)
+    const moved = moveActivePlayer(released, dice, 0)
     return { ...moved, message: `${player.name} rolled doubles and leaves Jail. ${moved.message}` }
   }
   const attempts = player.jailAttempts + 1
   if (attempts < MAX_JAIL_ATTEMPTS) {
-    return {
-      ...state,
+    return recordEvent({
+      ...rolled,
       dice,
-      players: updatePlayer(state, player.id, { jailAttempts: attempts }),
+      players: updatePlayer(rolled, player.id, { jailAttempts: attempts }),
       phase: 'endTurn',
       message: `${player.name} failed to roll doubles (attempt ${attempts} of ${MAX_JAIL_ATTEMPTS}) and stays in Jail.`,
-    }
+    }, { type: 'jail', action: 'attemptFailed', reason: 'doubles', attempt: attempts, dice }, player.id)
   }
   // Third failure: mandatory bail uses the shared payment flow. An unaffordable
   // bail pauses the turn before the player leaves Jail.
   const charged = chargePayment(
-    { ...state, dice, debtContinuation: { type: 'jailBail', dice }, players: updatePlayer(state, player.id, { jailAttempts: attempts }) },
+    { ...rolled, dice, debtContinuation: { type: 'jailBail', dice }, players: updatePlayer(rolled, player.id, { jailAttempts: attempts }) },
     player.id,
     null,
     JAIL_BAIL,
@@ -848,11 +868,11 @@ export function rollForDoubles(state: GameState, dice: readonly [number, number]
   if (charged.debt) {
     return { ...charged, message: `${player.name} failed a third time. ${charged.message}` }
   }
-  const released = {
+  const released = recordEvent({
     ...charged,
     debtContinuation: null,
     players: updatePlayer(charged, player.id, { inJail: false, jailAttempts: 0 }),
-  }
+  }, { type: 'jail', action: 'releasedByBail', reason: 'bail', amount: JAIL_BAIL }, player.id)
   const moved = moveActivePlayer(released, dice, 0)
   return { ...moved, message: `${player.name} failed a third time. ${charged.message} ${moved.message}` }
 }
@@ -886,7 +906,7 @@ export function chargePayment(
     return p
   })
   const debt = unpaid > 0 ? { debtorId, creditorId, amount: unpaid } : null
-  const subject = label ? ` ${label}` : ''
+  const subject = label && label !== 'card' ? ` ${label}` : ''
   const message = unpaid > 0
     ? creditor
       ? `${debtor.name} owes ${creditor.name} $${amount}${subject} but could pay only $${paid} ($${unpaid} unpaid).`
@@ -895,7 +915,13 @@ export function chargePayment(
       ? `${debtor.name} pays ${creditor.name} $${amount}${subject}.`
       : `${debtor.name} pays $${amount}${subject}.`
 
-  return { ...state, players, debt, phase: debt ? 'debt' : state.phase, message }
+  const updated: GameState = { ...state, players, debt, phase: debt ? 'debt' : state.phase, message }
+  const paymentEvent = label === 'rent'
+    ? recordEvent(updated, { type: 'rentPaid', propertyIndex: debtor.position, debtorId, creditorId: creditorId!, amount, paid, unpaid }, debtorId)
+    : label === 'tax'
+      ? recordEvent(updated, { type: 'taxPaid', propertyIndex: debtor.position, tax: SPACES[debtor.position].name === 'Income Tax' ? 'income' : 'luxury', amount, paid, unpaid }, debtorId)
+      : recordEvent(updated, { type: 'payment', reason: label === 'bail' ? 'bail' : label.includes('repair') ? 'repair' : label.includes('card') ? 'card' : 'other', debtorId, creditorId, amount, paid, unpaid }, debtorId)
+  return unpaid > 0 ? recordEvent(paymentEvent, { type: 'debt', action: 'incurred', debtorId, creditorId, amount: unpaid }, debtorId) : paymentEvent
 }
 
 /**
@@ -922,7 +948,7 @@ function finishIfOnePlayerRemains(state: GameState): GameState {
   const survivors = state.players.filter((player) => !player.bankrupt)
   if (survivors.length !== 1) return { ...state, winnerId: null }
   const winner = survivors[0]
-  return {
+  return recordEvent({
     ...state,
     current: state.players.findIndex((player) => player.id === winner.id),
     winnerId: winner.id,
@@ -937,7 +963,7 @@ function finishIfOnePlayerRemains(state: GameState): GameState {
     lastCard: null,
     doublesCount: 0,
     message: `${winner.name} wins! All other players are bankrupt.`,
-  }
+  }, { type: 'gameWon', winnerId: winner.id }, winner.id)
 }
 
 /** Start the first queued bank auction only after all blocking payments clear. */
@@ -971,7 +997,8 @@ function startNextBankAuction(state: GameState): GameState {
     bankAuctionQueue: { ...queue, propertyIndices: queue.propertyIndices.slice(1) },
     message: 'Bank auction for ' + space.name + ' started. ' + (bidder?.name ?? 'No eligible player') + ' bids first.',
   }
-  return readyAuction.currentBidderId === null ? finishAuction(started) : started
+  const auctionStarted = recordEvent(started, { type: 'auction', action: 'started', propertyIndex }, null)
+  return readyAuction.currentBidderId === null ? finishAuction(auctionStarted) : auctionStarted
 }
 function processPendingPayments(state: GameState): GameState {
   // A queued obligation is valid only while both parties remain in play. Remove
@@ -979,13 +1006,13 @@ function processPendingPayments(state: GameState): GameState {
   // a payment to or from an eliminated player in the active queue.
   const payments = state.pendingPayments.filter((payment) => {
     const debtor = state.players.find((player) => player.id === payment.debtorId)
-    const creditor = state.players.find((player) => player.id === payment.creditorId)
+    const creditor = payment.creditorId === null
+      ? undefined
+      : state.players.find((player) => player.id === payment.creditorId)
     return Boolean(
       debtor &&
       !debtor.bankrupt &&
-      creditor &&
-      !creditor.bankrupt &&
-      debtor.id !== creditor.id &&
+      (payment.creditorId === null || (creditor && !creditor.bankrupt && creditor.id !== debtor.id)) &&
       Number.isFinite(payment.amount) &&
       payment.amount >= 0,
     )
@@ -1016,11 +1043,11 @@ function resumeDebtContinuation(
   const player = state.players[state.current]
   if (!player || player.bankrupt) return { ...state, debtContinuation: null }
 
-  const released = {
+  const released = recordEvent({
     ...state,
     debtContinuation: null,
     players: updatePlayer(state, player.id, { inJail: false, jailAttempts: 0 }),
-  }
+  }, { type: 'jail', action: 'releasedByBail', reason: 'bail', amount: JAIL_BAIL }, player.id)
   const moved = moveActivePlayer(released, continuation.dice, 0)
   return { ...moved, message: `${player.name} pays the required bail and leaves Jail. ${moved.message}` }
 }
@@ -1046,7 +1073,8 @@ export function payDebt(state: GameState): GameState {
       ? `${debtor.name} pays ${creditor.name} ${amount} and clears the debt.`
       : `${debtor.name} pays ${amount} to the bank and clears the debt.`,
   }
-  const next = processPendingPayments(paid)
+  const settled = recordEvent(paid, { type: 'debt', action: 'settled', debtorId, creditorId, amount, paid: amount }, debtorId)
+  const next = processPendingPayments(settled)
   return resumeDebtContinuation(next, state.debtContinuation)
 }
 
@@ -1182,6 +1210,7 @@ export function declareBankruptcy(state: GameState): GameState {
   }
   // A player receiving mortgaged property owes the bank 10% interest immediately.
   // The mortgage remains in place; only the interest is charged.
+  const withBankruptcyEvent = recordEvent(bankruptState, { type: 'bankruptcy', debtorId, creditorId, cashTransferred: creditor ? debtor.cash + buildingProceeds : 0, propertyIndices: transferredProperties, jailFreeCardsReturned: creditor ? [] : [...debtor.jailFreeCards] }, debtorId)
   const transferInterest = creditor
     ? transferredProperties.reduce((total, index) => {
         if (!state.mortgaged.includes(index)) return total
@@ -1190,8 +1219,8 @@ export function declareBankruptcy(state: GameState): GameState {
       }, 0)
     : 0
   const afterInterest = transferInterest > 0
-    ? chargePayment(bankruptState, creditor!.id, null, transferInterest, 'mortgage transfer interest')
-    : bankruptState
+    ? chargePayment(withBankruptcyEvent, creditor!.id, null, transferInterest, 'mortgage transfer interest')
+    : withBankruptcyEvent
   // Preserve queued payments until any unpaid transfer interest is resolved.
   if (afterInterest.debt) return afterInterest
   const next = processPendingPayments(afterInterest)
@@ -1201,6 +1230,229 @@ export function declareBankruptcy(state: GameState): GameState {
 /** Transfers money between players through the shared payment flow. */
 export function transferMoney(state: GameState, debtorId: number, creditorId: number, amount: number): GameState {
   return chargePayment(state, debtorId, creditorId, amount)
+}
+
+/** Check that one participant still owns every asset named in a trade side. */
+function hasTradeAssets(state: GameState, playerId: number, assets: TradeAssets): boolean {
+  const player = state.players.find((candidate) => candidate.id === playerId)
+  if (
+    !player ||
+    player.bankrupt ||
+    !assets ||
+    !Number.isSafeInteger(player.cash) ||
+    player.cash < 0 ||
+    !Number.isSafeInteger(assets.cash) ||
+    assets.cash < 0 ||
+    assets.cash > player.cash ||
+    !Array.isArray(assets.properties) ||
+    !Array.isArray(assets.jailFreeCards) ||
+    new Set(assets.properties).size !== assets.properties.length
+  ) return false
+
+  for (const index of assets.properties) {
+    if (!Number.isSafeInteger(index) || index < 0 || index >= SPACES.length) return false
+    const space = SPACES[index]
+    if (!isPurchasable(space) || state.owners[index] !== playerId) return false
+    if (space.type === 'property' && SPACES.some((candidate, candidateIndex) =>
+      candidate.type === 'property' &&
+      candidate.group === space.group &&
+      Object.hasOwn(state.buildings, candidateIndex),
+    )) return false
+  }
+
+  const requestedCards: Record<DeckName, number> = { chance: 0, communityChest: 0 }
+  for (const deck of assets.jailFreeCards as readonly DeckName[]) {
+    if (deck !== 'chance' && deck !== 'communityChest') return false
+    requestedCards[deck]++
+  }
+  return (['chance', 'communityChest'] as const).every((deck) =>
+    player.jailFreeCards.filter((card) => card === deck).length >= requestedCards[deck],
+  )
+}
+
+/** Validate both sides of a proposed trade without changing the game state. */
+export function validateTrade(
+  state: GameState,
+  proposerId: number,
+  recipientId: number,
+  offer: TradeAssets,
+  request: TradeAssets,
+): boolean {
+  const proposerIdForPhase = state.phase === 'debt' ? state.debt?.debtorId : state.players[state.current]?.id
+  const proposer = proposerIdForPhase === proposerId
+    ? state.players.find((player) => player.id === proposerId)
+    : undefined
+  const recipient = state.players.find((player) => player.id === recipientId)
+  const hasAssets = (assets: TradeAssets) => Boolean(
+    assets && (assets.cash > 0 || assets.properties?.length > 0 || assets.jailFreeCards?.length > 0),
+  )
+  return Boolean(
+    ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(state.phase) &&
+    state.trade === null &&
+    (state.phase === 'debt' ? Boolean(state.debt && state.debt.debtorId === proposerId) : !state.debt) &&
+    !state.auction &&
+    proposer &&
+    !proposer.bankrupt &&
+    proposer.id === proposerId &&
+    recipient &&
+    !recipient.bankrupt &&
+    recipient.id !== proposerId &&
+    state.players.some((player) => player.id === proposerId) &&
+    (hasAssets(offer) || hasAssets(request)) &&
+    hasTradeAssets(state, proposerId, offer) &&
+    hasTradeAssets(state, recipientId, request) &&
+    Number.isSafeInteger(proposer.cash - offer.cash + request.cash) &&
+    Number.isSafeInteger(recipient.cash - request.cash + offer.cash),
+  )
+}
+
+/** Create a pending offer and pause normal play until the recipient responds. */
+export function proposeTrade(
+  state: GameState,
+  proposerId: number,
+  recipientId: number,
+  offer: TradeAssets,
+  request: TradeAssets,
+): GameState {
+  if (!validateTrade(state, proposerId, recipientId, offer, request)) return state
+  const resumePhase = state.phase as TradeResumePhase
+  return recordEvent({
+    ...state,
+    phase: 'trade',
+    trade: {
+      proposerId,
+      recipientId,
+      offer: {
+        cash: offer.cash,
+        properties: [...offer.properties],
+        jailFreeCards: [...offer.jailFreeCards],
+      },
+      request: {
+        cash: request.cash,
+        properties: [...request.properties],
+        jailFreeCards: [...request.jailFreeCards],
+      },
+      resumePhase,
+    },
+    message: `${state.players.find((player) => player.id === proposerId)!.name} proposed a trade to ${state.players.find((player) => player.id === recipientId)!.name}.`,
+  }, { type: 'trade', action: 'proposed', proposerId, recipientId, offer, request }, proposerId)
+}
+
+/** Remove the requested number of cards from a player's hand, preserving order. */
+function removeTradeCards(cards: readonly DeckName[], removed: readonly DeckName[]): DeckName[] {
+  const remaining = [...removed]
+  return cards.filter((card) => {
+    const index = remaining.indexOf(card)
+    if (index < 0) return true
+    remaining.splice(index, 1)
+    return false
+  })
+}
+
+/** Accept a pending offer; all assets are revalidated and exchanged atomically. */
+export function acceptTrade(state: GameState, recipientId: number): GameState {
+  const trade = state.trade
+  if (
+    state.phase !== 'trade' ||
+    !trade ||
+    trade.recipientId !== recipientId ||
+    (trade.resumePhase === 'debt' ? state.debt?.debtorId !== trade.proposerId : Boolean(state.debt)) ||
+    !hasTradeAssets(state, trade.proposerId, trade.offer) ||
+    !hasTradeAssets(state, trade.recipientId, trade.request)
+  ) return state
+
+  const players = state.players.map((player) => {
+    if (player.id === trade.proposerId) {
+      return {
+        ...player,
+        cash: player.cash - trade.offer.cash + trade.request.cash,
+        jailFreeCards: [
+          ...removeTradeCards(player.jailFreeCards, trade.offer.jailFreeCards),
+          ...trade.request.jailFreeCards,
+        ],
+      }
+    }
+    if (player.id === trade.recipientId) {
+      return {
+        ...player,
+        cash: player.cash - trade.request.cash + trade.offer.cash,
+        jailFreeCards: [
+          ...removeTradeCards(player.jailFreeCards, trade.request.jailFreeCards),
+          ...trade.offer.jailFreeCards,
+        ],
+      }
+    }
+    return player
+  })
+  const owners = { ...state.owners }
+  for (const index of trade.offer.properties) owners[index] = trade.recipientId
+  for (const index of trade.request.properties) owners[index] = trade.proposerId
+
+  const proposer = state.players.find((player) => player.id === trade.proposerId)!
+  const recipient = state.players.find((player) => player.id === trade.recipientId)!
+  const mortgagePayments = [
+    {
+      debtorId: trade.recipientId,
+      creditorId: null,
+      amount: trade.offer.properties.reduce((total, index) =>
+        state.mortgaged.includes(index) ? total + mortgageInterest(SPACES[index] as Purchasable) : total, 0),
+    },
+    {
+      debtorId: trade.proposerId,
+      creditorId: null,
+      amount: trade.request.properties.reduce((total, index) =>
+        state.mortgaged.includes(index) ? total + mortgageInterest(SPACES[index] as Purchasable) : total, 0),
+    },
+  ].filter((payment) => payment.amount > 0)
+
+  let settled: GameState = {
+    ...state,
+    players,
+    owners,
+    phase: trade.resumePhase,
+    debtResumePhase: trade.resumePhase === 'debt' ? state.debtResumePhase : trade.resumePhase,
+    trade: null,
+    pendingPayments: trade.resumePhase === 'debt'
+      ? [...state.pendingPayments, ...mortgagePayments]
+      : [],
+    message: `${recipient.name} accepted ${proposer.name}'s trade.`,
+  }
+  settled = recordEvent(settled, { type: 'trade', action: 'accepted', proposerId: trade.proposerId, recipientId: trade.recipientId, offer: trade.offer, request: trade.request }, recipientId)
+  if (trade.resumePhase === 'debt') {
+    return canPayDebt(settled) ? payDebt(settled) : settled
+  }
+  for (let i = 0; i < mortgagePayments.length; i++) {
+    const payment = mortgagePayments[i]
+    settled = chargePayment(settled, payment.debtorId, null, payment.amount, 'mortgage transfer interest')
+    if (settled.debt) {
+      return {
+        ...settled,
+        pendingPayments: mortgagePayments.slice(i + 1),
+        debtResumePhase: trade.resumePhase,
+      }
+    }
+  }
+  return {
+    ...settled,
+    phase: trade.resumePhase,
+    debtResumePhase: null,
+    pendingPayments: [],
+  }
+}
+
+/** Reject a pending offer without changing either participant's assets. */
+export function rejectTrade(state: GameState, recipientId: number): GameState {
+  const trade = state.trade
+  if (state.phase !== 'trade' || !trade || trade.recipientId !== recipientId) return state
+  const proposer = state.players.find((player) => player.id === trade.proposerId)
+  const recipient = state.players.find((player) => player.id === trade.recipientId)
+  if (!proposer || !recipient) return state
+  return recordEvent({
+    ...state,
+    phase: trade.resumePhase,
+    trade: null,
+    message: `${recipient.name} rejected ${proposer.name}'s trade.`,
+  }, { type: 'trade', action: 'rejected', proposerId: trade.proposerId, recipientId: trade.recipientId }, recipientId)
 }
 
 /** Charges rent through the shared payment flow. */
@@ -1261,7 +1513,8 @@ export function startAuction(state: GameState, propertyIndex = state.players[sta
       ? `Auction for ${space.name} started, but no player can make a valid bid.`
       : `Auction for ${space.name} started. ${state.players.find((player) => player.id === readyAuction.currentBidderId)?.name} bids first.`,
   }
-  return readyAuction.currentBidderId === null ? finishAuction(started) : started
+  const auctionStarted = recordEvent(started, { type: 'auction', action: 'started', propertyIndex }, null)
+  return readyAuction.currentBidderId === null ? finishAuction(auctionStarted) : auctionStarted
 }
 
 /**
@@ -1329,20 +1582,22 @@ function finishAuction(state: GameState): GameState {
       auction: null,
       message: `${winner.name} won ${property.name} at auction for ${auction.currentBid}.`,
     })
+    const won = recordEvent(awarded, { type: 'auction', action: 'won', propertyIndex: auction.propertyIndex, bidderId: winner.id, amount: auction.currentBid }, winner.id)
     const mortgageInterestDue = state.mortgaged.includes(auction.propertyIndex)
       ? mortgageInterest(property)
       : 0
     const charged = mortgageInterestDue > 0
-      ? chargePayment(awarded, winner.id, null, mortgageInterestDue, 'mortgage transfer interest')
-      : awarded
+      ? chargePayment(won, winner.id, null, mortgageInterestDue, 'mortgage transfer interest')
+      : won
     return charged.debt ? charged : startNextBankAuction(charged)
   }
 
-  return startNextBankAuction(settle({
+  const ended = recordEvent(settle({
     ...state,
     auction: null,
     message: `No valid bids for ${property.name}; it remains owned by the bank.`,
-  }))
+  }), { type: 'auction', action: 'endedWithoutSale', propertyIndex: auction.propertyIndex }, null)
+  return startNextBankAuction(ended)
 }
 
 /** Submit a strictly higher whole-dollar bid during the bidder's turn. */
@@ -1376,7 +1631,8 @@ export function placeAuctionBid(state: GameState, playerId: number, amount: numb
     auction: readyAuction,
     message: `${player.name} bids ${amount}.`,
   }
-  return readyAuction.currentBidderId === null ? finishAuction(updated) : updated
+  const withBid = recordEvent(updated, { type: 'auction', action: 'bid', propertyIndex: auction.propertyIndex, bidderId: playerId, amount }, playerId)
+  return readyAuction.currentBidderId === null ? finishAuction(withBid) : withBid
 }
 
 /** Permanently withdraw the current participant from the auction. */
@@ -1403,7 +1659,8 @@ export function dropOutOfAuction(state: GameState, playerId: number): GameState 
     auction: nextAuction,
     message: `${player.name} dropped out of the auction.`,
   }
-  return nextAuction.currentBidderId === null ? finishAuction(updated) : updated
+  const withPass = recordEvent(updated, { type: 'auction', action: 'passed', propertyIndex: auction.propertyIndex, bidderId: playerId }, playerId)
+  return nextAuction.currentBidderId === null ? finishAuction(withPass) : withPass
 }
 
 export function canBuy(state: GameState): boolean {
@@ -1420,19 +1677,20 @@ export function buy(state: GameState): GameState {
   if (!isPurchasable(candidate) || state.owners[player.position] !== undefined) return state
   if (player.cash < candidate.price) return startAuction(state, player.position)
   const space = candidate
-  return settle({
+  return settle(recordEvent({
     ...state,
     players: updatePlayer(state, player.id, { cash: player.cash - space.price }),
     owners: { ...state.owners, [player.position]: player.id },
-    message: `${player.name} bought ${space.name} for $${space.price}.`,
-  })
+    message: `${player.name} bought ${space.name} for ${space.price}.`,
+  }, { type: 'propertyPurchased', propertyIndex: player.position, price: space.price }, player.id))
 }
 
 export function pass(state: GameState): GameState {
   if (state.phase === 'gameOver' || state.phase !== 'decision') return state
   const player = state.players[state.current]
+  const declined = recordEvent(state, { type: 'purchaseDeclined', propertyIndex: player.position }, player.id)
   return startAuction({
-    ...state,
+    ...declined,
     message: `${player.name} passed on ${SPACES[player.position].name}; auction starts.`,
   }, player.position)
 }
@@ -1448,7 +1706,7 @@ export function endTurn(state: GameState): GameState {
     current = (current + 1) % state.players.length
   } while (state.players[current].bankrupt)
   const next = state.players[current]
-  return {
+  return recordEvent({
     ...state,
     current,
     phase: next.inJail ? 'jail' : 'roll',
@@ -1458,5 +1716,5 @@ export function endTurn(state: GameState): GameState {
     message: next.inJail
       ? `${next.name} is in Jail: pay ${JAIL_BAIL} bail or try to roll doubles.`
       : `${next.name} to roll.`,
-  }
+  }, { type: 'turnEnded', nextPlayerId: next.id, phase: next.inJail ? 'jail' : 'roll' }, state.players[state.current].id)
 }

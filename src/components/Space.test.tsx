@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SPACES } from '../board/spaces'
 import { createGame } from '../game/rules'
 import type { GameState, PropertyDevelopment } from '../game/state'
+import type { Language } from '../i18n/types'
 import Space, { handleDialogKeyDown, PropertyDialog, restoreDialogTriggerFocus } from './Space'
 
 vi.mock('react', async (importOriginal) => {
@@ -38,7 +39,7 @@ function state(overrides: Partial<GameState> = {}): GameState {
   return { ...createGame(['Alice', 'Bob']), ...overrides }
 }
 
-function renderSpace(game: GameState, index = propertyIndex) {
+function renderSpace(game: GameState, index = propertyIndex, language: Language = 'en') {
   return renderToStaticMarkup(
     <Space
       space={SPACES[index]}
@@ -46,6 +47,7 @@ function renderSpace(game: GameState, index = propertyIndex) {
       side="bottom"
       style={{}}
       game={game}
+      language={language}
     />,
   )
 }
@@ -63,7 +65,7 @@ describe('Board property indicators and details', () => {
     expect(markup).toContain('--owner-color:#e53935')
     expect(markup).toContain('space__ownership')
     expect(markup).toContain('Owner: Alice')
-    expect(markup).toContain('owned by Alice')
+    expect(markup).toContain('Owned by Alice')
   })
 
   it.each([
@@ -100,7 +102,7 @@ describe('Board property indicators and details', () => {
       owners: { [propertyIndex]: 0 },
       buildings: { [propertyIndex]: 2 },
     })
-    const markup = renderSpace(game)
+    const markup = renderSpace(game, propertyIndex, 'pl')
 
     expect(markup).toContain('role="dialog"')
     expect(markup).toContain('aria-modal="true"')
@@ -124,7 +126,7 @@ describe('Board property indicators and details', () => {
 
   it('shows railroad rent tiers and mortgage value', () => {
     vi.mocked(useState).mockReturnValue([true, vi.fn()])
-    const markup = renderSpace(state({ owners: { [railroadIndex]: 0 } }), railroadIndex)
+    const markup = renderSpace(state({ owners: { [railroadIndex]: 0 } }), railroadIndex, 'pl')
 
     expect(markup).toContain('Reading Railroad')
     expect(markup).toContain('Liczba dworców')
@@ -159,32 +161,32 @@ describe('Board property indicators and details', () => {
       owners: { [utilityIndex]: 0 },
       dice: [3, 4],
     })
-    expect(renderSpace(owned, utilityIndex)).toContain('Aktualny czynsz')
-    expect(renderSpace(owned, utilityIndex)).toContain('$28')
+    expect(renderSpace(owned, utilityIndex, 'pl')).toContain('Aktualny czynsz')
+    expect(renderSpace(owned, utilityIndex, 'pl')).toContain('$28')
 
     const twoUtilities = state({
       owners: { [utilityIndex]: 0, [SPACES.findIndex((space) => space.name === 'Water Works')]: 0 },
       dice: [3, 4],
     })
-    expect(renderSpace(twoUtilities, utilityIndex)).toContain('$70')
+    expect(renderSpace(twoUtilities, utilityIndex, 'pl')).toContain('$70')
 
     const mortgaged = state({ owners: { [utilityIndex]: 0 }, mortgaged: [utilityIndex], dice: [3, 4] })
-    expect(renderSpace(mortgaged, utilityIndex)).toContain('$0 (hipoteka)')
+    expect(renderSpace(mortgaged, utilityIndex, 'pl')).toContain('$0 (Obciążona hipoteką)')
   })
 
   it('explains unavailable rent for an unowned utility and labels its dialog trigger', () => {
     vi.mocked(useState).mockReturnValue([true, vi.fn()])
-    const markup = renderSpace(state(), utilityIndex)
+    const markup = renderSpace(state(), utilityIndex, 'pl')
     expect(markup).toContain('Brak (pole dostępne)')
-    expect(markup).toContain('$0 (brak właściciela)')
+    expect(markup).toContain('$0 (Brak (pole dostępne))')
     expect(markup).toContain('aria-haspopup="dialog"')
     expect(markup).toContain('Pokaż szczegóły: Electric Company')
   })
 
   it('renders the dialog close control with an accessible name', () => {
     vi.mocked(useState).mockReturnValue([true, vi.fn()])
-    const markup = renderSpace(state(), propertyIndex)
-    expect(markup).toContain('aria-label="Zamknij szczegóły"')
+    const markup = renderSpace(state(), propertyIndex, 'pl')
+    expect(markup).toContain('aria-label="Zamknij szczegóły nieruchomości"')
   })
 })
 

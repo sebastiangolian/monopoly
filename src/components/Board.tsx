@@ -1,11 +1,15 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SPACES } from '../board/spaces'
+import type { GameEvent } from '../game/events'
 import type { GameState } from '../game/state'
+import type { Language } from '../i18n/types'
+import { getUi } from '../i18n/ui'
 import Space, { type BoardSide } from './Space'
 
 type BoardProps = {
   children?: ReactNode
   game: GameState
+  language?: Language
 }
 
 const SIZE = 11
@@ -27,10 +31,61 @@ function place(index: number): { row: number; col: number; side: BoardSide } {
   return { row: index - 30 + 1, col: SIZE, side: 'right' }
 }
 
-export default function Board({ children, game }: BoardProps) {
+export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' }>, reducedMotion = false): number[] {
+  if (reducedMotion) return []
+  return Array.from({ length: Math.max(0, event.steps) }, (_, index) => (event.from + index + 1) % SPACES.length)
+}
+
+export default function Board({ children, game, language = 'en' }: BoardProps) {
+  const t = getUi(language)
   const activePlayer = game.players[game.current]
+  const [tokenPositions, setTokenPositions] = useState<Record<number, number>>(
+    () => Object.fromEntries(game.players.map((player) => [player.id, player.position])),
+  )
+  const [movingPlayerId, setMovingPlayerId] = useState<number | null>(null)
+  const processedEventId = useRef(game.events?.[game.events.length - 1]?.id ?? 0)
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+
+  useEffect(() => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+    const events = game.events ?? []
+    const latestEventId = events[events.length - 1]?.id ?? processedEventId.current
+    const movement = [...events].reverse().find(
+      (event): event is Extract<GameEvent, { type: 'playerMoved' }> =>
+        event.id > processedEventId.current && event.type === 'playerMoved',
+    )
+    processedEventId.current = latestEventId
+
+    if (!movement || movement.actorId === null) {
+      setTokenPositions(Object.fromEntries(game.players.map((player) => [player.id, player.position])))
+      setMovingPlayerId(null)
+      return
+    }
+
+    const player = game.players.find((candidate) => candidate.id === movement.actorId)
+    if (!player) return
+    const reducedMotion = typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const path = getMovementPath(movement, reducedMotion)
+    setTokenPositions((current) => ({ ...current, [player.id]: movement.from }))
+    setMovingPlayerId(player.id)
+    path.forEach((position, index) => {
+      timers.current.push(setTimeout(() => {
+        setTokenPositions((current) => ({ ...current, [player.id]: position }))
+        if (index === path.length - 1) setMovingPlayerId(null)
+      }, (index + 1) * 170))
+    })
+    if (path.length === 0) {
+      setTokenPositions((current) => ({ ...current, [player.id]: movement.to }))
+      setMovingPlayerId(null)
+    }
+  }, [game.events])
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
   return (
-    <div className="board" role="list" aria-label="Monopoly board">
+    <div className="board" role="group" aria-label={t.boardLabel}>
       {SPACES.map((space, index) => {
         const { row, col, side } = place(index)
         return (
@@ -41,12 +96,14 @@ export default function Board({ children, game }: BoardProps) {
             side={side}
             style={{ gridRow: row, gridColumn: col }}
             game={game}
-            tokens={game.players.filter((p) => !p.bankrupt && p.position === index)}
+            language={language}
+            tokens={game.players.filter((p) => !p.bankrupt && (tokenPositions[p.id] ?? p.position) === index)}
             activePlayerId={activePlayer?.id}
+            movingPlayerId={movingPlayerId}
           />
         )
       })}
-      <div className="board__center">{children}</div>
+      <div className="board__center" role="group" aria-label={t.boardStatus}>{children}</div>
     </div>
   )
 }

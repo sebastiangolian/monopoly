@@ -1,0 +1,41 @@
+import type { DeckName, Phase, TradeAssets } from './state'
+
+/** Stable, serializable description of one domain transition in a game. */
+export type GameEventBase = {
+  /** Monotonically increasing within one game; also provides deterministic ordering. */
+  id: number
+  /** One-based turn number at the time the event was produced. */
+  turn: number
+  /** Player responsible for the action, or null for game-level transitions. */
+  actorId: number | null
+}
+
+export type GameEvent =
+  | (GameEventBase & { type: 'gameStarted'; playerIds: readonly number[] })
+  | (GameEventBase & { type: 'diceRolled'; dice: readonly [number, number]; total: number; doubles: boolean; context: 'turn' | 'jail' })
+  | (GameEventBase & { type: 'playerMoved'; from: number; to: number; steps: number; viaCard: boolean; passedGo: boolean; salary: number })
+  | (GameEventBase & { type: 'propertyPurchased'; propertyIndex: number; price: number })
+  | (GameEventBase & { type: 'purchaseDeclined'; propertyIndex: number })
+  | (GameEventBase & { type: 'rentPaid'; propertyIndex: number; debtorId: number; creditorId: number; amount: number; paid: number; unpaid: number })
+  | (GameEventBase & { type: 'cashCollected'; reason: 'card' | 'other'; amount: number })
+  | (GameEventBase & { type: 'payment'; reason: 'tax' | 'card' | 'bail' | 'repair' | 'other'; debtorId: number; creditorId: number | null; amount: number; paid: number; unpaid: number })
+  | (GameEventBase & { type: 'taxPaid'; propertyIndex: number; tax: 'income' | 'luxury'; amount: number; paid: number; unpaid: number })
+  | (GameEventBase & { type: 'cardDrawn'; deck: DeckName; cardId: number })
+  | (GameEventBase & { type: 'jail'; action: 'sent' | 'attemptFailed' | 'releasedByDoubles' | 'releasedByCard' | 'releasedByBail'; reason: 'goToJail' | 'threeDoubles' | 'card' | 'bail' | 'doubles'; attempt?: number; dice?: readonly [number, number]; amount?: number })
+  | (GameEventBase & { type: 'auction'; action: 'started' | 'bid' | 'passed' | 'won' | 'endedWithoutSale'; propertyIndex: number; bidderId?: number; amount?: number })
+  | (GameEventBase & { type: 'trade'; action: 'proposed' | 'accepted' | 'rejected'; proposerId: number; recipientId: number; offer?: TradeAssets; request?: TradeAssets })
+  | (GameEventBase & { type: 'debt'; action: 'incurred' | 'settled' | 'bankrupt'; debtorId: number; creditorId: number | null; amount: number; paid?: number })
+  | (GameEventBase & { type: 'bankruptcy'; debtorId: number; creditorId: number | null; cashTransferred: number; propertyIndices: readonly number[]; jailFreeCardsReturned: readonly DeckName[] })
+  | (GameEventBase & { type: 'propertyFinancing'; action: 'mortgaged' | 'unmortgaged'; propertyIndex: number; amount: number })
+  | (GameEventBase & { type: 'buildingChanged'; action: 'builtHouse' | 'builtHotel' | 'soldBuilding'; propertyIndex: number; previousLevel: number | 'hotel' | null; nextLevel: number | 'hotel' | null; amount: number })
+  | (GameEventBase & { type: 'turnEnded'; nextPlayerId: number; phase: Phase })
+  | (GameEventBase & { type: 'gameWon'; winnerId: number })
+
+/**
+ * Optional on GameState so saves created before Stage 19 (Stage 18, save
+ * envelope version 1) remain valid. New games initialize this to an empty list.
+ */
+export type GameEventHistory = readonly GameEvent[]
+
+/** Event payload union without generated ordering metadata. */
+export type GameEventPayload = GameEvent extends infer Event ? Event extends GameEvent ? Omit<Event, keyof GameEventBase> : never : never
