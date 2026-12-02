@@ -7,6 +7,7 @@ import type { Debt, GameState, TradeAssets, DeckName } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
+import { formatNumber } from '../i18n/format'
 
 type GamePanelProps = {
   game: GameState
@@ -247,9 +248,9 @@ export default function GamePanel({
                     <td>{index + 1}</td>
                     <th scope="row">{standing.playerName}</th>
                     <td>{standing.bankrupt ? 'Bankrupt' : 'Winner'}</td>
-                    <td>${standing.cash.toLocaleString()}</td>
-                    <td>${standing.propertyValue.toLocaleString()}</td>
-                    <td><strong>${standing.netWorth.toLocaleString()}</strong></td>
+                    <td>${formatNumber(standing.cash, language)}</td>
+                    <td>${formatNumber(standing.propertyValue, language)}</td>
+                    <td><strong>${formatNumber(standing.netWorth, language)}</strong></td>
                   </tr>
                 ))}
               </tbody>
@@ -316,11 +317,11 @@ export default function GamePanel({
               : ui.panel.noMortgage}
           </p>
           <dl className="panel__auction-summary">
-            <div><dt>{ui.panel.currentOffer}</dt><dd>${auction.currentBid.toLocaleString()}</dd></div>
+            <div><dt>{ui.panel.currentOffer}</dt><dd>${formatNumber(auction.currentBid, language)}</dd></div>
             <div><dt>{ui.panel.leadingBidder}</dt><dd>{auctionLeader ? auctionLeader.name : ui.panel.noBids}</dd></div>
             <div><dt>{ui.panel.currentParticipant}</dt><dd>{auctionBidder?.name ?? ui.panel.auctionComplete}</dd></div>
             <div><dt>{ui.panel.nextParticipant}</dt><dd>{nextAuctionParticipant?.name ?? '—'}</dd></div>
-            <div><dt>{ui.panel.availableCash}</dt><dd>{auctionBidder ? '$' + auctionBidder.cash.toLocaleString() : '—'}</dd></div>
+            <div><dt>{ui.panel.availableCash}</dt><dd>{auctionBidder ? '$' + formatNumber(auctionBidder.cash, language) : '—'}</dd></div>
           </dl>
           {auctionBidder ? (
             <>
@@ -354,7 +355,7 @@ export default function GamePanel({
                 const participantPlayer = game.players.find((player) => player.id === participant.playerId)
                 if (!participantPlayer) return null
                 return <li key={participant.playerId}>
-                  <span>{participantPlayer.name} — ${participantPlayer.cash.toLocaleString()}</span>
+                  <span>{participantPlayer.name} — ${formatNumber(participantPlayer.cash, language)}</span>
                   <strong>{participant.status === 'dropped' ? ui.panel.withdrawn : participant.playerId === auction.highestBidderId ? ui.panel.leading : ui.panel.inAuction}</strong>
                 </li>
               })}
@@ -422,7 +423,7 @@ export default function GamePanel({
         const recipient = game.players.find((candidate) => candidate.id === trade.recipientId)
         const describeAssets = (assets: TradeAssets) => (
           <ul>
-            <li>{dictionary.common.cash}: ${assets.cash.toLocaleString()}</li>
+            <li>{dictionary.common.cash}: ${formatNumber(assets.cash, language)}</li>
             <li>{ui.panel.properties}: {assets.properties.length ? assets.properties.map((index) => SPACES[index]?.name ?? 'Unknown property').join(', ') : 'None'}</li>
             <li>{ui.panel.jailFreeCards}: {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</li>
           </ul>
@@ -698,15 +699,15 @@ export default function GamePanel({
     </div>
   )
 }
- + auctionMortgageInterest.toLocaleString() })}</>
+ + formatNumber(auctionMortgageInterest, language) })}</>
               : ui.panel.noMortgage}
           </p>
           <dl className="panel__auction-summary">
-            <div><dt>{ui.panel.currentOffer}</dt><dd>${auction.currentBid.toLocaleString()}</dd></div>
+            <div><dt>{ui.panel.currentOffer}</dt><dd>${formatNumber(auction.currentBid, language)}</dd></div>
             <div><dt>{ui.panel.leadingBidder}</dt><dd>{auctionLeader ? auctionLeader.name : ui.panel.noBids}</dd></div>
             <div><dt>{ui.panel.currentParticipant}</dt><dd>{auctionBidder?.name ?? ui.panel.auctionComplete}</dd></div>
             <div><dt>{ui.panel.nextParticipant}</dt><dd>{nextAuctionParticipant?.name ?? '—'}</dd></div>
-            <div><dt>{ui.panel.availableCash}</dt><dd>{auctionBidder ? '$' + auctionBidder.cash.toLocaleString() : '—'}</dd></div>
+            <div><dt>{ui.panel.availableCash}</dt><dd>{auctionBidder ? '$' + formatNumber(auctionBidder.cash, language) : '—'}</dd></div>
           </dl>
           {auctionBidder ? (
             <>
@@ -740,7 +741,7 @@ export default function GamePanel({
                 const participantPlayer = game.players.find((player) => player.id === participant.playerId)
                 if (!participantPlayer) return null
                 return <li key={participant.playerId}>
-                  <span>{participantPlayer.name} — ${participantPlayer.cash.toLocaleString()}</span>
+                  <span>{participantPlayer.name} — ${formatNumber(participantPlayer.cash, language)}</span>
                   <strong>{participant.status === 'dropped' ? ui.panel.withdrawn : participant.playerId === auction.highestBidderId ? ui.panel.leading : ui.panel.inAuction}</strong>
                 </li>
               })}
@@ -808,7 +809,7 @@ export default function GamePanel({
         const recipient = game.players.find((candidate) => candidate.id === trade.recipientId)
         const describeAssets = (assets: TradeAssets) => (
           <ul>
-            <li>{dictionary.common.cash}: ${assets.cash.toLocaleString()}</li>
+            <li>{dictionary.common.cash}: ${formatNumber(assets.cash, language)}</li>
             <li>{ui.panel.properties}: {assets.properties.length ? assets.properties.map((index) => SPACES[index]?.name ?? 'Unknown property').join(', ') : 'None'}</li>
             <li>{ui.panel.jailFreeCards}: {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</li>
           </ul>
@@ -1107,7 +1108,7 @@ export default function GamePanel({
                 const participantPlayer = game.players.find((player) => player.id === participant.playerId)
                 if (!participantPlayer) return null
                 return <li key={participant.playerId}>
-                  <span>{participantPlayer.name} — ${participantPlayer.cash.toLocaleString()}</span>
+                  <span>{participantPlayer.name} — ${formatNumber(participantPlayer.cash, language)}</span>
                   <strong>{participant.status === 'dropped' ? ui.panel.withdrawn : participant.playerId === auction.highestBidderId ? ui.panel.leading : ui.panel.inAuction}</strong>
                 </li>
               })}
@@ -1175,7 +1176,7 @@ export default function GamePanel({
         const recipient = game.players.find((candidate) => candidate.id === trade.recipientId)
         const describeAssets = (assets: TradeAssets) => (
           <ul>
-            <li>{dictionary.common.cash}: ${assets.cash.toLocaleString()}</li>
+            <li>{dictionary.common.cash}: ${formatNumber(assets.cash, language)}</li>
             <li>{ui.panel.properties}: {assets.properties.length ? assets.properties.map((index) => SPACES[index]?.name ?? 'Unknown property').join(', ') : 'None'}</li>
             <li>{ui.panel.jailFreeCards}: {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</li>
           </ul>
@@ -1451,15 +1452,15 @@ export default function GamePanel({
     </div>
   )
 }
- + auctionMortgageInterest.toLocaleString() })}</>
+ + formatNumber(auctionMortgageInterest, language) })}</>
               : ui.panel.noMortgage}
           </p>
           <dl className="panel__auction-summary">
-            <div><dt>{ui.panel.currentOffer}</dt><dd>${auction.currentBid.toLocaleString()}</dd></div>
+            <div><dt>{ui.panel.currentOffer}</dt><dd>${formatNumber(auction.currentBid, language)}</dd></div>
             <div><dt>{ui.panel.leadingBidder}</dt><dd>{auctionLeader ? auctionLeader.name : ui.panel.noBids}</dd></div>
             <div><dt>{ui.panel.currentParticipant}</dt><dd>{auctionBidder?.name ?? ui.panel.auctionComplete}</dd></div>
             <div><dt>{ui.panel.nextParticipant}</dt><dd>{nextAuctionParticipant?.name ?? '—'}</dd></div>
-            <div><dt>{ui.panel.availableCash}</dt><dd>{auctionBidder ? '$' + auctionBidder.cash.toLocaleString() : '—'}</dd></div>
+            <div><dt>{ui.panel.availableCash}</dt><dd>{auctionBidder ? '$' + formatNumber(auctionBidder.cash, language) : '—'}</dd></div>
           </dl>
           {auctionBidder ? (
             <>
@@ -1493,7 +1494,7 @@ export default function GamePanel({
                 const participantPlayer = game.players.find((player) => player.id === participant.playerId)
                 if (!participantPlayer) return null
                 return <li key={participant.playerId}>
-                  <span>{participantPlayer.name} — ${participantPlayer.cash.toLocaleString()}</span>
+                  <span>{participantPlayer.name} — ${formatNumber(participantPlayer.cash, language)}</span>
                   <strong>{participant.status === 'dropped' ? ui.panel.withdrawn : participant.playerId === auction.highestBidderId ? ui.panel.leading : ui.panel.inAuction}</strong>
                 </li>
               })}
@@ -1561,7 +1562,7 @@ export default function GamePanel({
         const recipient = game.players.find((candidate) => candidate.id === trade.recipientId)
         const describeAssets = (assets: TradeAssets) => (
           <ul>
-            <li>{dictionary.common.cash}: ${assets.cash.toLocaleString()}</li>
+            <li>{dictionary.common.cash}: ${formatNumber(assets.cash, language)}</li>
             <li>{ui.panel.properties}: {assets.properties.length ? assets.properties.map((index) => SPACES[index]?.name ?? 'Unknown property').join(', ') : 'None'}</li>
             <li>{ui.panel.jailFreeCards}: {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</li>
           </ul>
@@ -1860,7 +1861,7 @@ export default function GamePanel({
                 const participantPlayer = game.players.find((player) => player.id === participant.playerId)
                 if (!participantPlayer) return null
                 return <li key={participant.playerId}>
-                  <span>{participantPlayer.name} — ${participantPlayer.cash.toLocaleString()}</span>
+                  <span>{participantPlayer.name} — ${formatNumber(participantPlayer.cash, language)}</span>
                   <strong>{participant.status === 'dropped' ? ui.panel.withdrawn : participant.playerId === auction.highestBidderId ? ui.panel.leading : ui.panel.inAuction}</strong>
                 </li>
               })}
@@ -1928,7 +1929,7 @@ export default function GamePanel({
         const recipient = game.players.find((candidate) => candidate.id === trade.recipientId)
         const describeAssets = (assets: TradeAssets) => (
           <ul>
-            <li>{dictionary.common.cash}: ${assets.cash.toLocaleString()}</li>
+            <li>{dictionary.common.cash}: ${formatNumber(assets.cash, language)}</li>
             <li>{ui.panel.properties}: {assets.properties.length ? assets.properties.map((index) => SPACES[index]?.name ?? 'Unknown property').join(', ') : 'None'}</li>
             <li>{ui.panel.jailFreeCards}: {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</li>
           </ul>
@@ -2204,15 +2205,15 @@ export default function GamePanel({
     </div>
   )
 }
- + auctionMortgageInterest.toLocaleString() })}</>
+ + formatNumber(auctionMortgageInterest, language) })}</>
               : ui.panel.noMortgage}
           </p>
           <dl className="panel__auction-summary">
-            <div><dt>{ui.panel.currentOffer}</dt><dd>${auction.currentBid.toLocaleString()}</dd></div>
+            <div><dt>{ui.panel.currentOffer}</dt><dd>${formatNumber(auction.currentBid, language)}</dd></div>
             <div><dt>{ui.panel.leadingBidder}</dt><dd>{auctionLeader ? auctionLeader.name : ui.panel.noBids}</dd></div>
             <div><dt>{ui.panel.currentParticipant}</dt><dd>{auctionBidder?.name ?? ui.panel.auctionComplete}</dd></div>
             <div><dt>{ui.panel.nextParticipant}</dt><dd>{nextAuctionParticipant?.name ?? '—'}</dd></div>
-            <div><dt>{ui.panel.availableCash}</dt><dd>{auctionBidder ? '$' + auctionBidder.cash.toLocaleString() : '—'}</dd></div>
+            <div><dt>{ui.panel.availableCash}</dt><dd>{auctionBidder ? '$' + formatNumber(auctionBidder.cash, language) : '—'}</dd></div>
           </dl>
           {auctionBidder ? (
             <>
@@ -2246,7 +2247,7 @@ export default function GamePanel({
                 const participantPlayer = game.players.find((player) => player.id === participant.playerId)
                 if (!participantPlayer) return null
                 return <li key={participant.playerId}>
-                  <span>{participantPlayer.name} — ${participantPlayer.cash.toLocaleString()}</span>
+                  <span>{participantPlayer.name} — ${formatNumber(participantPlayer.cash, language)}</span>
                   <strong>{participant.status === 'dropped' ? ui.panel.withdrawn : participant.playerId === auction.highestBidderId ? ui.panel.leading : ui.panel.inAuction}</strong>
                 </li>
               })}
@@ -2314,7 +2315,7 @@ export default function GamePanel({
         const recipient = game.players.find((candidate) => candidate.id === trade.recipientId)
         const describeAssets = (assets: TradeAssets) => (
           <ul>
-            <li>{dictionary.common.cash}: ${assets.cash.toLocaleString()}</li>
+            <li>{dictionary.common.cash}: ${formatNumber(assets.cash, language)}</li>
             <li>{ui.panel.properties}: {assets.properties.length ? assets.properties.map((index) => SPACES[index]?.name ?? 'Unknown property').join(', ') : 'None'}</li>
             <li>{ui.panel.jailFreeCards}: {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? 'Chance' : 'Community Chest').join(', ') : 'None'}</li>
           </ul>
