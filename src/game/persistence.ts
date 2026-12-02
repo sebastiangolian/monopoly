@@ -472,7 +472,8 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
     if (parsed.version !== GAME_SAVE_VERSION) return { status: 'unsupported-version' }
     if (!isRecord(parsed.game)) return { status: 'invalid' }
     const savedGame = parsed.game as unknown as GameState
-    const migratedEvents = (Array.isArray(savedGame.events) ? savedGame.events : []).map((event) => {
+    if (savedGame.events !== undefined && !Array.isArray(savedGame.events)) return { status: 'invalid' }
+    const migratedEvents = (savedGame.events ?? []).map((event) => {
       if (!isRecord(event) || event.type !== 'cardDrawn' || typeof event.cardText !== 'string') return event
       const deck = event.deck
       if (!isDeckName(deck)) return event
