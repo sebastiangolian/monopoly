@@ -13,7 +13,7 @@ function leafEntries(value: unknown, prefix = ""): Array<[string, string]> {
 }
 
 function placeholders(value: string): string[] {
-  return [...value.matchAll(/\\{([a-zA-Z][a-zA-Z0-9_]*)\\}/g)]
+  return [...value.matchAll(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g)]
     .map((match) => match[1])
     .sort();
 }
