@@ -1199,9 +1199,7 @@ label:has(> input[type='radio']),
   min-height: 2.75rem;
 }
 
-.panel :focus-visible,
-.setup :focus-visible,
-.space-dialog :focus-visible {
+:where(button, input, select, textarea, summary, a, [tabindex]):focus-visible {
   outline: 3px solid #fbbf24;
   outline-offset: 3px;
 }
