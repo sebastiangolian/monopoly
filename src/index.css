@@ -1315,3 +1315,9 @@ label:has(> input[type='radio']),
   outline-offset: 2px;
   box-shadow: 0 0 0 5px #171717;
 }
+
+.panel :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #171717;
+}
