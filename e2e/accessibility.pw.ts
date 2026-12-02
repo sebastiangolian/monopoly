@@ -24,6 +24,7 @@ test('setup and active game have no axe-core accessibility violations', async ({
   expect(setupAudit.violations, JSON.stringify(setupAudit.violations, null, 2)).toEqual([])
 
   await game.startGame({ players: ['Alice', 'Bob'] })
+  await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
   const gameAudit = await page.evaluate(() => window.axe.run(document))
   expect(gameAudit.violations, JSON.stringify(gameAudit.violations, null, 2)).toEqual([])
 })
