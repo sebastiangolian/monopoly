@@ -7,6 +7,7 @@ export type E2EConfig = {
     chance?: number[]
     communityChest?: number[]
   }
+  ownedProperties?: number[]
 }
 
 type Fixtures = {
