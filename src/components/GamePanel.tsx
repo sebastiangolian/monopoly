@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import GameLog from './GameLog'
+import { CARDS } from '../game/cards'
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
@@ -285,7 +286,7 @@ export default function GamePanel({
           <strong className="card-draw__deck">
             {game.lastCard.deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}
           </strong>
-          <p className="card-draw__text">{latestCardEvent?.type === 'cardDrawn' ? ui.cards[latestCardEvent.deck][latestCardEvent.cardId] : game.lastCard.text}</p>
+          <p className="card-draw__text">{latestCardEvent?.type === 'cardDrawn' ? ui.cards[latestCardEvent.deck][latestCardEvent.cardId] : ui.cards[game.lastCard.deck][CARDS[game.lastCard.deck].findIndex((card) => card.text === game.lastCard.text)] ?? game.lastCard.text}</p>
           <p className="card-draw__outcome">{game.lastCard.outcome}</p>
         </div>
       )}
