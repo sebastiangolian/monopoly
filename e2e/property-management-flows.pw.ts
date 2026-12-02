@@ -65,6 +65,6 @@ test.describe('property auctions', () => {
     await expect(auction).toHaveCount(0)
     await expect(selectors.players(page)).toContainText('Alice — $1,400')
     await expect(selectors.players(page)).toContainText('Baltic Avenue')
-    await expect(selectors.players(page)).toContainText('Bob — $1500')
+    await expect(selectors.players(page)).toContainText('Bob — $1,500')
   })
 })
