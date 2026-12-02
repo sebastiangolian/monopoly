@@ -57,7 +57,7 @@ export default function App() {
         return ''
     }
   })()
-  const [setup, setSetup] = useState({ names: [] as string[], count: 2 })
+  const [setup, setSetup] = useState({ names: [] as string[], count: 2, editionId: 'usa' })
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -90,9 +90,9 @@ export default function App() {
           ) : (
             <>
               {saveMessage && <p role="status" className="setup__message">{saveMessage}</p>}
-              <Setup language={language} initialNames={setup.names} initialCount={setup.count} onStart={(names) => {
-                setSetup({ names, count: names.length })
-                setGame(createAppGame(names))
+              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} onStart={(names, editionId) => {
+                setSetup({ names, count: names.length, editionId })
+                setGame(createAppGame(names, editionId))
               }} />
             </>
           )}
@@ -122,7 +122,7 @@ export default function App() {
             }}
             onRestart={() => {
               removeGameSave()
-              setSetup({ names: [], count: 2 })
+              setSetup({ names: [], count: 2, editionId: 'usa' })
               setGame(null)
             }}
             canBuy={canBuy(game)}
