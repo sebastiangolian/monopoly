@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feat/stage-22-e2e]
+    branches: [main, feat/stage-22-e2e, feature/issue-91-automatic-pwa-updates]
   workflow_dispatch:
 
 permissions:
