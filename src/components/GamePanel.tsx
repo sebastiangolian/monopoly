@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import GameLog, { describeGameEvent } from './GameLog'
-import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
+import { mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
+import { getEdition } from '../editions'
+import { formatCurrency, formatCardCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { CARDS } from '../game/cards'
 import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
@@ -182,7 +184,7 @@ export default function GamePanel({
     : []
   const finalStandings = game.phase === 'gameOver' ? calculateFinalStandings(game) : []
   const transferredMortgages = game.bankruptcySummary?.creditorName
-    ? game.bankruptcySummary.properties.map((name) => SPACES.findIndex((candidate) => candidate.name === name))
+    ? game.bankruptcySummary.properties.map((name) => edition.spaces.findIndex((candidate) => candidate.name === name))
         .filter((index) => index >= 0 && game.mortgaged.includes(index) && game.owners[index] !== undefined)
     : []
   const transferInterest = transferredMortgages.reduce((total, index) => {
@@ -552,7 +554,7 @@ export default function GamePanel({
                 const development = game.buildings[index] ?? 0
                 const developmentLevel = typeof development === 'number' ? development : 4
                 const groupProperties = space.type === 'property'
-                  ? SPACES.map((candidate, candidateIndex) => ({ candidate, candidateIndex }))
+                  ? board.map((candidate, candidateIndex) => ({ candidate, candidateIndex }))
                       .filter(({ candidate }) => candidate.type === 'property' && candidate.group === space.group)
                   : []
                 const groupLevels = groupProperties.map(({ candidateIndex }) => {
