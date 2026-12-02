@@ -4,6 +4,7 @@ import { scheduleSafeReload } from '../pwa/update'
 import PwaUpdateNotice from './PwaUpdateNotice'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
+import { getDictionary } from '../i18n/index'
 
 const UPDATED_SESSION_KEY = 'monopoly:pwa-updated'
 
@@ -14,12 +15,14 @@ type Props = {
 
 export default function PwaUpdatePrompt({ game, language }: Props) {
   const gameRef = useRef(game)
+  const languageRef = useRef(language)
   const cancelPendingReload = useRef<(() => void) | null>(null)
   const [updateAvailable, setUpdateAvailable] = useState(false)
   const [updatedVersion, setUpdatedVersion] = useState<string | undefined>()
   const [error, setError] = useState('')
 
   gameRef.current = game
+  languageRef.current = language
 
   const requestSafeReload = () => {
     cancelPendingReload.current?.()
@@ -33,7 +36,7 @@ export default function PwaUpdatePrompt({ game, language }: Props) {
         }
         window.location.reload()
       },
-      () => setError('The current game could not be saved. The update was not applied.'),
+      () => setError(getDictionary(languageRef.current).pwa.saveFailed),
     )
   }
 
