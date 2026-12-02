@@ -29,6 +29,9 @@ function validateEdition(edition: Edition) {
     return members
   })
   const propertyIds = edition.spaces.filter(({ space }) => space.type === 'property').map(({ id }) => id)
+  const purchasableIds = edition.spaces.filter(({ space }) =>
+    space.type === 'property' || space.type === 'railroad' || space.type === 'utility',
+  ).map(({ id }) => id)
   expect(propertyIds).toHaveLength(22)
   expect(groupedIds).toHaveLength(22)
   expect(new Set(groupedIds).size).toBe(22)
@@ -61,11 +64,11 @@ function validateEdition(edition: Edition) {
     expect(edition.pricing.railroadRents).toHaveLength(4)
     expect(edition.pricing.utilityMultipliers).toHaveLength(2)
     expect(Object.keys(edition.pricing.houseCosts).sort()).toEqual([...groups].sort())
-    Object.values(edition.pricing.railroadRents).forEach((rent) => expect(rent).toBeGreaterThan(0))
-    Object.values(edition.pricing.utilityMultipliers).forEach((multiplier) => expect(multiplier).toBeGreaterThan(0))
-    Object.values(edition.pricing.houseCosts).forEach((cost) => expect(cost).toBeGreaterThan(0))
-    Object.keys(edition.pricing.prices ?? {}).forEach((id) => expect(idSet.has(id)).toBe(true))
-    Object.keys(edition.pricing.mortgageValues ?? {}).forEach((id) => expect(idSet.has(id)).toBe(true))
+    Object.values(edition.pricing.railroadRents).forEach((rent) => expect(Number.isSafeInteger(rent) && rent > 0).toBe(true))
+    Object.values(edition.pricing.utilityMultipliers).forEach((multiplier) => expect(Number.isFinite(multiplier) && multiplier > 0).toBe(true))
+    Object.values(edition.pricing.houseCosts).forEach((cost) => expect(Number.isSafeInteger(cost) && cost > 0).toBe(true))
+    Object.keys(edition.pricing.prices ?? {}).forEach((id) => expect(purchasableIds).toContain(id))
+    Object.keys(edition.pricing.mortgageValues ?? {}).forEach((id) => expect(purchasableIds).toContain(id))
   }
 
   for (const deckName of ['chance', 'communityChest'] as const) {
