@@ -37,6 +37,10 @@ describe('PWA update registration', () => {
       update: vi.fn(async () => {}),
     } as unknown as ServiceWorkerRegistration
     vi.stubGlobal('navigator', { onLine: true, serviceWorker: {} })
+    // Vitest runs in Node: provide the minimal document/window the registration listens to.
+    vi.stubGlobal('document', Object.assign(new EventTarget(), { visibilityState: 'visible' }))
+    // Resolve setInterval at call time so it uses the fake timers installed above.
+    vi.stubGlobal('window', { setInterval: (...args: Parameters<typeof setInterval>) => setInterval(...args) })
   })
 
   afterEach(() => {

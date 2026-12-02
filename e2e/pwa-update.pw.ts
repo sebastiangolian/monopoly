@@ -1,9 +1,9 @@
 import { createServer, type Server } from 'node:http'
-import { afterEach, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 let server: Server | undefined
 
-afterEach(async () => {
+test.afterEach(async () => {
   if (!server) return
   await new Promise<void>((resolve, reject) => {
     server?.close((error) => error ? reject(error) : resolve())

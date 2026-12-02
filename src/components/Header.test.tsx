@@ -7,9 +7,9 @@ describe('header version', () => {
     const markup = renderToStaticMarkup(<Header title="Monopoly" language="en" />)
 
     expect(markup).toContain('Monopoly')
-    expect(markup).toMatch(/v\\d+\\.\\d+\\.\\d+/)
+    expect(markup).toMatch(/v\d+\.\d+\.\d+/)
     expect(markup).toContain('title="Commit: ')
-    expect(markup).toMatch(/aria-label="Version \\d+\\.\\d+\\.\\d+, commit /)
+    expect(markup).toMatch(/aria-label="Version \d+\.\d+\.\d+, commit /)
   })
 })
 
