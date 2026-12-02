@@ -214,6 +214,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
     }
   }, [dialogOpen])
   const { icon, note } = details(space, index, language, game)
+  const abbreviation = getEdition(game.editionId).spaces[index]?.abbreviation ?? space.name
   const group = space.type === 'property' ? space.group : undefined
   const ownerId = game.owners[index]
   const owner = game.players.find((player) => player.id === ownerId)
@@ -244,7 +245,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       {mortgaged && <span className="space__mortgage" title={t.mortgaged} aria-label={t.mortgaged}>M</span>}
       {purchasable ? (
         <button ref={triggerRef} className="space__details-trigger" type="button" onClick={() => setDialogOpen(true)} aria-haspopup="dialog" aria-label={interpolate(t.showDetails, { name: space.name })}>
-          <span className="space__name">{space.name}</span>
+          <span className="space__name"><span className="space__name-full">{space.name}</span><span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span></span>
           {icon && <span className="space__icon" aria-hidden="true">{icon}</span>}
           {note && <span className="space__note">{note}</span>}
         </button>
