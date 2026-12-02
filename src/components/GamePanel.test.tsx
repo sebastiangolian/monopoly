@@ -237,6 +237,38 @@ describe('mobile tab interaction and accessibility regressions', () => {
   })
 })
 
+
+describe('mobile gameplay action regression', () => {
+  it('keeps the active turn action wired when switching to the Players tab', () => {
+    const onRoll = vi.fn()
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    let stateIndex = 0
+    vi.mocked(useState).mockImplementation(((initial: unknown) => {
+      const index = stateIndex++
+      return [initial, vi.fn()]
+    }) as unknown as typeof useState)
+    try {
+      const tree = GamePanel({
+        game: createGame(['Ann', 'Bob']), spaceName: 'GO', canBuy: false,
+        canPayBail: false, canPayDebt: false, canUseJailCard: false,
+        onRoll, onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
+        onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
+        onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
+        onSellBuilding: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
+      })
+      const roll = findElement(tree, (element) =>
+        element.type === 'button' && element.props.children === 'Roll dice',
+      )
+      expect(roll).toBeDefined()
+      roll?.props.onClick()
+      expect(onRoll).toHaveBeenCalledOnce()
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+})
+
 describe('responsive gameplay layout regressions', () => {
   const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
 
@@ -1439,6 +1471,8 @@ describe('mobile gameplay sheets', () => {
     const auctionMarkup = renderPanel(auction, false)
     expect(auctionMarkup).toContain('data-game-sheet="auction"')
     expect(auctionMarkup).toContain('role="dialog" aria-modal="true"')
+    expect(auctionMarkup).toContain('tabindex="-1" data-game-sheet="auction"')
+    expect(auctionMarkup).toContain('data-dialog-initial-focus')
     expect(auctionMarkup).toContain('Raise offer')
 
     const debt: GameState = {
@@ -1449,6 +1483,8 @@ describe('mobile gameplay sheets', () => {
     const debtMarkup = renderPanel(debt, false)
     expect(debtMarkup).toContain('data-game-sheet="debt"')
     expect(debtMarkup).toContain('role="dialog" aria-modal="true"')
+    expect(debtMarkup).toContain('tabindex="-1" data-game-sheet="debt"')
+    expect(debtMarkup).toContain('data-dialog-initial-focus')
     expect(debtMarkup).toContain('Settle debt — $100')
     expect(debtMarkup).toContain('Declare bankruptcy')
   })
@@ -1475,6 +1511,8 @@ describe('mobile gameplay sheets', () => {
     const markup = renderPanel(game, false)
     expect(markup).toContain('data-game-sheet="trade-confirmation"')
     expect(markup).toContain('role="dialog" aria-modal="true"')
+    expect(markup).toContain('tabindex="-1" data-game-sheet="trade-confirmation"')
+    expect(markup).toContain('data-dialog-initial-focus')
     expect(markup).toContain('data-trade-private="true"')
     expect(markup).toContain('Bob — Continue')
     expect(markup).not.toContain('Cash: $125')
