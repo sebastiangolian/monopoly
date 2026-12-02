@@ -89,7 +89,7 @@ function describe(event: GameEvent, game: GameState, language: Language): string
       return render('debtBankrupt', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.amount) })
     case 'bankruptcy': return render('bankruptcy', { player: name(event.debtorId), destination: event.creditorId === null ? getDictionary(language).common.bank : name(event.creditorId), cash: amount(event.cashTransferred), properties: event.propertyIndices.map(property).join(', ') || getDictionary(language).common.none, cards: event.jailFreeCardsReturned.join(', ') || getDictionary(language).common.none })
     case 'propertyFinancing': return render('propertyFinancing', { player: actor, action: labels[event.action], property: property(event.propertyIndex), amount: amount(event.amount) })
-    case 'buildingChanged': return render('buildingChanged', { player: actor, action: event.action, property: property(event.propertyIndex), amount: amount(event.amount) })
+    case 'buildingChanged': return render('buildingChanged', { player: actor, action: labels[event.action], property: property(event.propertyIndex), amount: amount(event.amount) })
     case 'turnEnded': return render('turnEnded', { player: name(event.nextPlayerId) })
     case 'gameWon': return render('gameWon', { player: name(event.winnerId) })
   }
