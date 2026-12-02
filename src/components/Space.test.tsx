@@ -97,6 +97,36 @@ describe('Board property indicators and details', () => {
     expect(markup).toContain('Owner: Bob')
   })
 
+
+  it('keeps ownership, development and mortgage markers in a dedicated area and highlights the active player space', () => {
+    vi.mocked(useState).mockReturnValue([false, vi.fn()])
+    const game = state({
+      owners: { [propertyIndex]: 0 },
+      buildings: { [propertyIndex]: 2 },
+      mortgaged: [propertyIndex],
+    })
+    const markup = renderToStaticMarkup(
+      <Space
+        space={SPACES[propertyIndex]}
+        index={propertyIndex}
+        side="bottom"
+        style={{}}
+        game={game}
+        tokens={[game.players[0]]}
+        activePlayerId={game.players[0].id}
+      />,
+    )
+    expect(markup).toContain('space--active-player')
+    expect(markup).toContain('space__indicators')
+    expect(markup).toContain('space__ownership')
+    expect(markup).toContain('space__buildings')
+    expect(markup).toContain('space__mortgage')
+    expect(markup).toContain('space__tokens')
+    expect(markup).toContain('token is-active')
+    expect(markup.indexOf('space__indicators')).toBeLessThan(markup.indexOf('space__content'))
+    expect(markup.indexOf('space__content')).toBeLessThan(markup.indexOf('space__tokens'))
+  })
+
   it('shows purchase, owner, mortgage, construction and rent details for a street', () => {
     vi.mocked(useState).mockReturnValue([true, vi.fn()])
     const game = state({
