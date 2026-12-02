@@ -34,9 +34,11 @@ import { readGameSave, removeGameSave, saveGame } from './game/persistence'
 import type { GameState } from './game/state'
 import { createAppGame, rollAppDice } from './game/e2eControls'
 import type { Language } from './i18n/types'
+import { getUi } from './i18n/ui'
 
 export default function App() {
   const [language, setLanguage] = useState<Language>('en')
+  const ui = getUi(language)
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
   const [savedGame, setSavedGame] = useState<GameState | null>(() =>
@@ -45,11 +47,11 @@ export default function App() {
   const [saveMessage] = useState(() => {
     switch (startupSave.status) {
       case 'invalid':
-        return 'The saved game is damaged. Start a new game to continue.'
+        return ui.saveDamaged
       case 'unsupported-version':
-        return 'This saved game was created by an incompatible version. Start a new game to continue.'
+        return ui.saveIncompatible
       case 'unavailable':
-        return 'Saved games are unavailable in this browser. You can still start a new game.'
+        return ui.saveUnavailable
       default:
         return ''
     }
@@ -68,16 +70,16 @@ export default function App() {
         <main className="app__main">
           {savedGame ? (
             <section className="setup" aria-labelledby="saved-game-title">
-              <h2 id="saved-game-title">Saved game found</h2>
-              <p>Would you like to continue your previous game or start a new one?</p>
+              <h2 id="saved-game-title">{ui.savedGameFound}</h2>
+              <p>{ui.savedGameQuestion}</p>
               <button type="button" onClick={() => {
                 setGame(savedGame)
                 setSavedGame(null)
-              }}>Resume game</button>
+              }}>{ui.resumeGame}</button>
               <button type="button" onClick={() => {
                 removeGameSave()
                 setSavedGame(null)
-              }}>New game</button>
+              }}{ui.startGame}</button>
             </section>
           ) : (
             <>
