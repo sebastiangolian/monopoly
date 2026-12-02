@@ -290,7 +290,6 @@ export default function GamePanel({
             {game.lastCard.deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}
           </strong>
           <p className="card-draw__text">{latestCardEvent?.type === 'cardDrawn' ? ui.cards[latestCardEvent.deck][latestCardEvent.cardId] : savedCardId >= 0 ? ui.cards[game.lastCard.deck][savedCardId] : game.lastCard.text}</p>
-          <p className="card-draw__outcome">{game.lastCard.outcome}</p>
         </div>
       )}
       {game.phase === 'jail' && (
