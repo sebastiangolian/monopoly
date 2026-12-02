@@ -11,12 +11,13 @@ export function getBumpType(pullRequestTitle) {
   }
 
   const title = pullRequestTitle.trim()
-  const match = title.match(/^([a-z]+)(?:\([^)]+\))?(!)?:\s+.+$/i)
+  const header = title.split(/\r?\n/, 1)[0]
+  const match = header.match(/^([a-z]+)(?:\([^)]+\))?(!)?:\s+.+$/i)
   if (!match) {
     throw new Error('Invalid Conventional Commit title: "' + pullRequestTitle + '"')
   }
 
-  if (match[2] || /(?:^|\n)BREAKING CHANGE(?:\s*):/i.test(title)) return 'major'
+  if (match[2] || /(?:^|\n)BREAKING CHANGE:\s*\S/i.test(title)) return 'major'
   return match[1].toLowerCase() === 'feat' ? 'minor' : 'patch'
 }
 
