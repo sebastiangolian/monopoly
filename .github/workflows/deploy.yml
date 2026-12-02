@@ -24,6 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged && 'main' || github.ref }}
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -32,25 +33,42 @@ jobs:
 
       - run: npm ci
 
-      - name: Bump version for merged pull request
+      - name: Check whether this pull request was already versioned
         if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true
+        id: version-check
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if git log origin/main --format=%s | grep -Fqx "chore: bump app version for PR #${PR_NUMBER}"; then
+            echo "already_bumped=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already_bumped=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Bump version for merged pull request
+        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && steps.version-check.outputs.already_bumped != 'true'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: node scripts/bump-version.js "$PR_TITLE"
 
-      - run: npm test
-      - run: npm run build
+      - name: Run unit tests
+        run: npm test
 
       - name: Commit version bump to main
-        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true
+        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && steps.version-check.outputs.already_bumped != 'true'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           if ! git diff --quiet -- package.json package-lock.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package.json package-lock.json
-            git commit -m "chore: bump app version"
+            git commit -m "chore: bump app version for PR #${PR_NUMBER}"
             git push origin HEAD:main
           fi
+
+      - name: Build production app with the checked-out commit SHA
+        run: GITHUB_SHA="$(git rev-parse HEAD)" npm run build
 
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' || github.event.pull_request.merged == true
