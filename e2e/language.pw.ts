@@ -1,44 +1,53 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const languages = {
+  en: {
+    setup: 'New game', start: 'Start game', roll: 'Roll dice', buy: 'Buy',
+    endTurn: 'End turn', card: 'Advance to GO. Collect $200.',
+    board: 'Monopoly board with 40 spaces arranged clockwise',
+    player1Label: 'Player 1 name', player2Label: 'Player 2 name',
+    player1: 'Alice', player2: 'Bob', purchaseLog: 'bought', cardLog: 'drew',
+    languageLabel: 'Language',
+  },
   pl: {
-    setup: 'Nowa gra',
-    start: 'Rozpocznij grę',
-    roll: 'Rzuć kośćmi',
-    buy: 'Kup nieruchomość',
-    endTurn: 'Zakończ turę',
-    property: 'Baltic Avenue',
-    card: 'Przejdź na START. Pobierz $200.',
+    setup: 'Nowa gra', start: 'Rozpocznij grę', roll: 'Rzuć kośćmi', buy: 'Kup nieruchomość',
+    endTurn: 'Zakończ turę', card: 'Przejdź na START. Pobierz $200.',
     board: 'Plansza Monopoly z 40 polami ułożonymi zgodnie z ruchem wskazówek zegara',
-    player1Label: 'Imię gracza 1', player2Label: 'Imię gracza 2', player1: 'Alicja', player2: 'Bartek',
+    player1Label: 'Imię gracza 1', player2Label: 'Imię gracza 2',
+    player1: 'Alicja', player2: 'Bartek', purchaseLog: 'kupuje', cardLog: 'dobiera kartę',
+    languageLabel: 'Język',
   },
   es: {
-    setup: 'Nueva partida',
-    start: 'Iniciar partida',
-    roll: 'Tirar los dados',
-    buy: 'Comprar propiedad',
-    endTurn: 'Terminar turno',
-    property: 'Baltic Avenue',
-    card: 'Avanza hasta la SALIDA. Cobra $200.',
+    setup: 'Nueva partida', start: 'Iniciar partida', roll: 'Tirar los dados', buy: 'Comprar propiedad',
+    endTurn: 'Terminar turno', card: 'Avanza hasta la SALIDA. Cobra $200.',
     board: 'Tablero de Monopoly con 40 casillas en sentido horario',
-    player1Label: 'Nombre del jugador 1', player2Label: 'Nombre del jugador 2', player1: 'Alicia', player2: 'Beatriz',
+    player1Label: 'Nombre del jugador 1', player2Label: 'Nombre del jugador 2',
+    player1: 'Alicia', player2: 'Beatriz', purchaseLog: 'compra', cardLog: 'roba',
+    languageLabel: 'Idioma',
   },
 } as const
 
+type Language = keyof typeof languages
+
 async function prepareGame(page: Page) {
   await page.addInitScript(() => {
-    ;(window as Window & { __MONOPOLY_E2E__?: unknown }).__MONOPOLY_E2E__ = {
-      dice: [1, 2, 1, 1],
-      cardOrder: {
-        chance: Array.from({ length: 16 }, (_, index) => index),
-        communityChest: Array.from({ length: 16 }, (_, index) => index),
+    Object.defineProperty(window, '__MONOPOLY_E2E__', {
+      configurable: false,
+      enumerable: false,
+      writable: false,
+      value: {
+        dice: [1, 2, 1, 1],
+        cardOrder: {
+          chance: Array.from({ length: 16 }, (_, index) => index),
+          communityChest: Array.from({ length: 16 }, (_, index) => index),
+        },
       },
-    }
+    })
   })
 }
 
-for (const language of ['pl', 'es'] as const) {
-  test(`complete ${language.toUpperCase()} gameplay survives language switching and reload`, async ({ page }) => {
+for (const language of ['en', 'pl', 'es'] as const) {
+  test(`complete ${language.toUpperCase()} gameplay, translated log and saved state`, async ({ page }) => {
     const copy = languages[language]
     await prepareGame(page)
     await page.setViewportSize({ width: 1280, height: 900 })
@@ -49,45 +58,48 @@ for (const language of ['pl', 'es'] as const) {
     await page.getByLabel('Language').selectOption(language)
     await expect(page.locator('html')).toHaveAttribute('lang', language)
     await expect(page.getByRole('heading', { name: copy.setup })).toBeVisible()
-
     await page.getByRole('textbox', { name: copy.player1Label }).fill(copy.player1)
     await page.getByRole('textbox', { name: copy.player2Label }).fill(copy.player2)
     await page.getByRole('button', { name: copy.start }).click()
     await expect(page.getByRole('group', { name: copy.board })).toBeVisible()
 
     await page.getByRole('button', { name: copy.roll }).click()
-    await expect(page.getByText(copy.property, { exact: false })).toBeVisible()
     await page.getByRole('button', { name: new RegExp(copy.buy) }).click()
     await expect(page.locator('.panel__players')).toContainText(copy.player1)
-    await expect(page.locator('.panel__properties')).toContainText(copy.property)
+    await expect(page.locator('.panel__properties')).toContainText('Baltic Avenue')
+    await expect(page.locator('.game-log__entries')).toContainText(copy.purchaseLog)
 
-    // Switching locale must re-render presentation without changing the saved game.
-    const cashBeforeSwitch = await page.locator('.panel__players').innerText()
-    await page.getByLabel(language === 'pl' ? 'Idioma' : 'Język').selectOption(language === 'pl' ? 'es' : 'pl')
-    await expect(page.locator('html')).toHaveAttribute('lang', language === 'pl' ? 'es' : 'pl')
+    // A locale change must not alter the player roster, purchased property or balances.
+    const playersBeforeSwitch = await page.locator('.panel__players').innerText()
+    const nextLanguage: Language = language === 'en' ? 'pl' : language === 'pl' ? 'es' : 'pl'
+    await page.getByLabel(copy.languageLabel).selectOption(nextLanguage)
+    await expect(page.locator('html')).toHaveAttribute('lang', nextLanguage)
     await expect(page.locator('.panel__players')).toContainText(copy.player1)
     await expect(page.locator('.panel__players')).toContainText(copy.player2)
-    await expect(page.locator('.panel__properties')).toContainText(copy.property)
-    expect(await page.locator('.panel__players').innerText()).toContain(copy.player1)
-    expect(cashBeforeSwitch).toContain(copy.player1)
+    await expect(page.locator('.panel__properties')).toContainText('Baltic Avenue')
+    expect(await page.locator('.panel__players').innerText()).toBe(playersBeforeSwitch)
 
-    // Return to the requested language, finish the turn and draw the first Community Chest card.
-    await page.getByLabel(language === 'pl' ? 'Idioma' : 'Język').selectOption(language)
+    await page.getByLabel(languages[nextLanguage].languageLabel).selectOption(language)
+    await expect(page.locator('html')).toHaveAttribute('lang', language)
     await page.getByRole('button', { name: copy.endTurn }).click()
     await page.getByRole('button', { name: copy.roll }).click()
-    await expect(page.getByText(copy.card, { exact: false })).toBeVisible()
+    await expect(page.locator('.card-draw__text')).toHaveText(copy.card)
+    await expect(page.locator('.game-log__entries')).toContainText(copy.cardLog)
+    await expect(page.locator('.game-log__entries')).toContainText(copy.card)
 
     await page.reload()
-    await expect(page.getByRole('button', { name: language === 'pl' ? 'Wznów grę' : 'Reanudar partida' })).toBeVisible()
-    await page.getByRole('button', { name: language === 'pl' ? 'Wznów grę' : 'Reanudar partida' }).click()
+    await expect(page.getByRole('button', { name: language === 'pl' ? 'Wznów grę' : language === 'es' ? 'Reanudar partida' : 'Resume game' })).toBeVisible()
+    await page.getByRole('button', { name: language === 'pl' ? 'Wznów grę' : language === 'es' ? 'Reanudar partida' : 'Resume game' }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', language)
-    await expect(page.getByText(copy.card, { exact: false })).toBeVisible()
+    await expect(page.locator('.panel__properties')).toContainText('Baltic Avenue')
+    await expect(page.locator('.card-draw__text')).toHaveText(copy.card)
+    await expect(page.locator('.game-log__entries')).toContainText(copy.card)
   })
 }
 
-test('Polish and Spanish layouts remain usable at mobile, tablet and desktop widths', async ({ page }) => {
+test('English, Polish and Spanish game layouts fit mobile, tablet and desktop viewports', async ({ page }) => {
   await prepareGame(page)
-  for (const language of ['pl', 'es'] as const) {
+  for (const language of ['en', 'pl', 'es'] as const) {
     const copy = languages[language]
     await page.goto('/')
     await page.evaluate(() => window.localStorage.clear())
@@ -105,7 +117,7 @@ test('Polish and Spanish layouts remain usable at mobile, tablet and desktop wid
     ]) {
       await page.setViewportSize(viewport)
       await expect(page.getByRole('group', { name: copy.board })).toBeVisible()
-      await expect(page.getByLabel(language === 'pl' ? 'Język' : 'Idioma')).toBeVisible()
+      await expect(page.getByLabel(copy.languageLabel)).toBeVisible()
       const dimensions = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
         document: document.documentElement.scrollWidth,
