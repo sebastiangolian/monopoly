@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EDITIONS, europeEdition, getEdition, polandEdition, usaEdition } from './index'
 import { createEdition } from './shared'
+import { createGame } from '../game/rules'
 import type { Edition } from './types'
 
 const groups = ['brown', 'lightBlue', 'pink', 'orange', 'red', 'yellow', 'green', 'darkBlue'] as const
@@ -95,6 +96,14 @@ describe('edition registry', () => {
     }, { 1: 'Test City' })
     validateEdition(fourth)
     expect(fourth.spaces[1].space.name).toBe('Test City')
+    const registry = EDITIONS as Record<string, Edition>
+    registry[fourth.id] = fourth
+    try {
+      expect(getEdition(fourth.id)).toBe(fourth)
+      expect(createGame(['Ann', 'Bob'], { editionId: fourth.id }).editionId).toBe(fourth.id)
+    } finally {
+      delete registry[fourth.id]
+    }
     expect(getEdition('usa')).toBe(usaEdition)
   })
 
