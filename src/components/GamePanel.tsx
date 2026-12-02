@@ -201,10 +201,10 @@ export default function GamePanel({
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
         <strong>{game.players[game.current].name}</strong>'s turn
         {game.dice && (
-          <span className="panel__dice" role="img" aria-label={`Dice rolled: ${game.dice[0]} and ${game.dice[1]}, total ${game.dice[0] + game.dice[1]}${game.dice[0] === game.dice[1] ? ", doubles" : ""}`}>
+          <span className="panel__dice" role="img" aria-label={interpolate(dictionary.accessibility.dice, { first: game.dice[0], second: game.dice[1], total: game.dice[0] + game.dice[1], suffix: game.dice[0] === game.dice[1] ? ', ' + dictionary.game.doubles : '' })}>
             <span className="panel__die" aria-hidden="true">{game.dice[0]}</span>
             <span className="panel__die" aria-hidden="true">{game.dice[1]}</span>
-            <span className="panel__dice-total">= {game.dice[0] + game.dice[1]}{game.dice[0] === game.dice[1] ? ' (doubles)' : ''}</span>
+            <span className="panel__dice-total">= {game.dice[0] + game.dice[1]}{game.dice[0] === game.dice[1] ? ' (' + dictionary.game.doubles + ')' : ''}</span>
           </span>
         )}
       </p>
