@@ -3,7 +3,9 @@ import { mortgageValue } from '../board/spaces'
 import type { BoardSpace } from '../board/types'
 import type { GameState, Player, PropertyDevelopment } from '../game/state'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from '../game/rents'
-import { calculateRent } from '../game/rules'\nimport type { Language } from '../i18n/types'\nimport { getUi, interpolate } from '../i18n/ui'
+import { calculateRent } from '../game/rules'
+import type { Language } from '../i18n/types'
+import { getUi, interpolate } from '../i18n/ui'
 
 export type BoardSide = 'bottom' | 'left' | 'top' | 'right' | 'corner'
 
@@ -72,7 +74,8 @@ export function handleDialogKeyDown(
   }
 }
 
-function RentTable({ space, language = 'en' }: { space: PurchasableSpace; language?: Language }) {\n  const t = getUi(language)
+function RentTable({ space, language = 'en' }: { space: PurchasableSpace; language?: Language }) {
+  const t = getUi(language)
   if (space.type === 'property') {
     const rents = PROPERTY_RENT[space.name]
     return rents ? (
@@ -166,7 +169,8 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
   )
 }
 
-export default function Space({ space, index, side, style, game, tokens = [], activePlayerId, movingPlayerId, language = 'en' }: SpaceProps) {\n  const t = getUi(language)
+export default function Space({ space, index, side, style, game, tokens = [], activePlayerId, movingPlayerId, language = 'en' }: SpaceProps) {
+  const t = getUi(language)
   const [dialogOpen, setDialogOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLElement>(null)
