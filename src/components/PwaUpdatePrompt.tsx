@@ -7,6 +7,23 @@ type Props = {
   game: GameState | null
 }
 
+type NoticeProps = {
+  error: string
+  onApply: () => void
+}
+
+export function PwaUpdateNotice({ error, onApply }: NoticeProps) {
+  return (
+    <aside className="pwa-update" aria-label="Application update">
+      <p role="status" aria-live="polite" aria-atomic="true">
+        A new version of Monopoly is available. Your game will not be interrupted.
+      </p>
+      {error && <p role="alert">{error}</p>}
+      <button type="button" onClick={onApply}>Reload to update</button>
+    </aside>
+  )
+}
+
 export default function PwaUpdatePrompt({ game }: Props) {
   const updateSW = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null)
   const [updateAvailable, setUpdateAvailable] = useState(false)
@@ -35,13 +52,5 @@ export default function PwaUpdatePrompt({ game }: Props) {
 
   if (!updateAvailable) return null
 
-  return (
-    <aside className="pwa-update" aria-label="Application update">
-      <p role="status" aria-live="polite" aria-atomic="true">
-        A new version of Monopoly is available. Your game will not be interrupted.
-      </p>
-      {error && <p role="alert">{error}</p>}
-      <button type="button" onClick={applyUpdate}>Reload to update</button>
-    </aside>
-  )
+  return <PwaUpdateNotice error={error} onApply={applyUpdate} />
 }
