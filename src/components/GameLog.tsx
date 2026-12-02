@@ -23,6 +23,25 @@ function describe(event: GameEvent, game: GameState, language: Language): string
   const actor = name(event.actorId)
   const property = (index: number) => SPACES[index]?.name ?? getDictionary(language).common.unknownProperty
   const amount = (value: number) => money(value, locale)
+  const labels: Record<string, string> = language === 'pl' ? {
+    tax: 'podatek', card: 'instrukcja karty', bail: 'kaucja', repair: 'naprawy budynków', other: 'płatność',
+    income: 'dochodowy', luxury: 'luksusowy', goToJail: 'pole Idź do więzienia',
+    threeDoubles: 'trzy kolejne dublety', doubles: 'dublet', accepted: 'zaakceptował', rejected: 'odrzucił',
+    mortgaged: 'zastawia', unmortgaged: 'wykupuje z hipoteki', builtHouse: 'buduje dom na',
+    builtHotel: 'buduje hotel na', soldBuilding: 'sprzedaje budynek na',
+  } : language === 'es' ? {
+    tax: 'impuesto', card: 'instrucción de carta', bail: 'fianza', repair: 'reparaciones', other: 'pago',
+    income: 'sobre la renta', luxury: 'de lujo', goToJail: 'casilla Ir a la cárcel',
+    threeDoubles: 'tres dobles consecutivos', doubles: 'dobles', accepted: 'aceptó', rejected: 'rechazó',
+    mortgaged: 'hipotecó', unmortgaged: 'deshipotecó', builtHouse: 'construyó una casa en',
+    builtHotel: 'construyó un hotel en', soldBuilding: 'vendió un edificio en',
+  } : {
+    tax: 'tax', card: 'card instruction', bail: 'Jail bail', repair: 'building repairs', other: 'payment',
+    income: 'income', luxury: 'luxury', goToJail: 'Go To Jail',
+    threeDoubles: 'three consecutive doubles', doubles: 'doubles', accepted: 'accepted', rejected: 'rejected',
+    mortgaged: 'mortgaged', unmortgaged: 'unmortgaged', builtHouse: 'built a house on',
+    builtHotel: 'built a hotel on', soldBuilding: 'sold a building on',
+  }
   const assets = (value: TradeAssets) => [
     ...(value.cash > 0 ? [amount(value.cash)] : []),
     ...value.properties.map(property),
@@ -46,11 +65,11 @@ function describe(event: GameEvent, game: GameState, language: Language): string
     case 'purchaseDeclined': return render('purchaseDeclined', { player: actor, property: property(event.propertyIndex) })
     case 'rentPaid': return render('rentPaid', { debtor: name(event.debtorId), creditor: name(event.creditorId), property: property(event.propertyIndex), amount: amount(event.paid), unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
     case 'cashCollected': return render('cashCollected', { player: actor, amount: amount(event.amount), reason: event.reason === 'card' ? ' (' + getDictionary(language).cards.chance + ')' : '' })
-    case 'payment': return render('payment', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.paid), reason: event.reason, unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
-    case 'taxPaid': return render('taxPaid', { player: actor, amount: amount(event.paid), tax: event.tax, unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
+    case 'payment': return render('payment', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.paid), reason: labels[event.reason], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
+    case 'taxPaid': return render('taxPaid', { player: actor, amount: amount(event.paid), tax: labels[event.tax], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
     case 'cardDrawn': return render('cardDrawn', { player: actor, deck: event.deck === 'chance' ? getDictionary(language).cards.chance : getDictionary(language).cards.communityChest, card: CARDS[event.deck][event.cardId]?.text ?? '', outcome: '' })
     case 'jail':
-      if (event.action === 'sent') return render('jailSent', { player: actor, reason: event.reason })
+      if (event.action === 'sent') return render('jailSent', { player: actor, reason: labels[event.reason] })
       if (event.action === 'attemptFailed') return render('jailAttemptFailed', { player: actor, attempt: event.attempt ?? '' })
       if (event.action === 'releasedByDoubles') return render('jailReleasedDoubles', { player: actor })
       if (event.action === 'releasedByCard') return render('jailReleasedCard', { player: actor })
@@ -63,13 +82,13 @@ function describe(event: GameEvent, game: GameState, language: Language): string
       return render('auctionNoSale', { property: property(event.propertyIndex) })
     case 'trade':
       if (event.action === 'proposed') return render('tradeProposed', { proposer: name(event.proposerId), recipient: name(event.recipientId), offer: assets(event.offer ?? { cash: 0, properties: [], jailFreeCards: [] }), request: assets(event.request ?? { cash: 0, properties: [], jailFreeCards: [] }) })
-      return render('tradeResponded', { proposer: name(event.proposerId), recipient: name(event.recipientId), action: event.action === 'accepted' ? 'accepted' : 'rejected' })
+      return render('tradeResponded', { proposer: name(event.proposerId), recipient: name(event.recipientId), action: labels[event.action] })
     case 'debt':
       if (event.action === 'incurred') return render('debtIncurred', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.amount) })
       if (event.action === 'settled') return render('debtSettled', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.paid ?? event.amount) })
       return render('debtBankrupt', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.amount) })
     case 'bankruptcy': return render('bankruptcy', { player: name(event.debtorId), destination: event.creditorId === null ? getDictionary(language).common.bank : name(event.creditorId), cash: amount(event.cashTransferred), properties: event.propertyIndices.map(property).join(', ') || getDictionary(language).common.none, cards: event.jailFreeCardsReturned.join(', ') || getDictionary(language).common.none })
-    case 'propertyFinancing': return render('propertyFinancing', { player: actor, action: event.action, property: property(event.propertyIndex), amount: amount(event.amount) })
+    case 'propertyFinancing': return render('propertyFinancing', { player: actor, action: labels[event.action], property: property(event.propertyIndex), amount: amount(event.amount) })
     case 'buildingChanged': return render('buildingChanged', { player: actor, action: event.action, property: property(event.propertyIndex), amount: amount(event.amount) })
     case 'turnEnded': return render('turnEnded', { player: name(event.nextPlayerId) })
     case 'gameWon': return render('gameWon', { player: name(event.winnerId) })
