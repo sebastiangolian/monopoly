@@ -1777,3 +1777,122 @@ label:has(> input[type='radio']),
     font-size: 0.78rem;
   }
 }
+
+
+/* Stage 29: reserve real space for the mobile action bar and contain every
+   control within the visual viewport, including devices with a bottom inset. */
+@media (max-width: 599px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+
+  .app {
+    min-height: 100svh;
+    min-height: 100dvh;
+    padding-bottom: 0;
+  }
+
+  .app__main {
+    width: 100%;
+    min-width: 0;
+    padding-inline: max(0.25rem, env(safe-area-inset-left, 0px))
+      max(0.25rem, env(safe-area-inset-right, 0px));
+    overflow-x: clip;
+  }
+
+  .game-layout {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 0.5rem;
+    padding-bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .game-layout .board {
+    width: min(100%, calc(100dvh - 5.5rem));
+    max-width: 100%;
+  }
+
+  .game-layout__panel,
+  .game-layout__panel > .panel {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .mobile-action-bar {
+    inset-inline: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100vw;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+    padding: 0.45rem max(0.5rem, env(safe-area-inset-left, 0px))
+      calc(0.45rem + env(safe-area-inset-bottom, 0px))
+      max(0.5rem, env(safe-area-inset-right, 0px));
+  }
+
+  .mobile-action-bar__status {
+    justify-content: center;
+    max-width: 100%;
+    min-height: 1.25rem;
+  }
+
+  .mobile-action-bar__status strong {
+    min-width: 0;
+    max-width: 55%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-action-bar__actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    justify-content: stretch;
+    width: 100%;
+    max-width: 100%;
+    gap: 0.35rem;
+  }
+
+  .mobile-action-bar__actions > button,
+  .mobile-action-bar__actions > input {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 2.65rem;
+    padding-inline: 0.35rem;
+    overflow-wrap: anywhere;
+    font-size: clamp(0.68rem, 2.8vw, 0.8rem);
+  }
+
+  .mobile-action-bar__actions > input {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 380px) {
+  .game-layout {
+    padding-bottom: calc(7.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-action-bar {
+    gap: 0.3rem;
+    padding-top: 0.35rem;
+  }
+
+  .mobile-action-bar__actions {
+    gap: 0.25rem;
+  }
+
+  .mobile-action-bar__actions > button,
+  .mobile-action-bar__actions > input {
+    min-height: 2.5rem;
+    font-size: 0.68rem;
+  }
+}
