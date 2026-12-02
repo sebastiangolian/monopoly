@@ -50,7 +50,7 @@ describe('localized board accessibility labels', () => {
   it.each([
     ['en', 'Monopoly board with 40 spaces arranged clockwise', 'Game status and controls'],
     ['pl', 'Plansza Monopoly z 40 polami ułożonymi zgodnie z ruchem wskazówek zegara', 'Stan gry i sterowanie'],
-    ['es', 'Tablero de Monopoly con 40 casillas en sentido horario', 'Estado del juego y controles'],
+    ['es', 'Tablero de Monopoly con 40 casillas en sentido horario', 'Estado y controles de la partida'],
   ] as const)('renders accessible board labels in %s', (language, boardLabel, statusLabel) => {
     const markup = renderToStaticMarkup(
       <Board game={createGame(['Ann', 'Bob'])} language={language} />,
