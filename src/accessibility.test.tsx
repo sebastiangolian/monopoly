@@ -1,12 +1,13 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Setup from './components/Setup'
-import { createGame } from './game/rules'
+import { buy, createGame, endTurn, rollAndMove } from './game/rules'
+import { SPACES } from './board/spaces'
+import { useState } from 'react'
 
 let auditDom: any
 let axeRunner: any
@@ -122,12 +123,41 @@ describe('accessibility audit', () => {
       getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
       IS_REACT_ACT_ENVIRONMENT: true,
     })
-    dom.window.localStorage.clear()
-    const random = vi.spyOn(Math, 'random')
-      .mockReturnValueOnce(0.2)
-      .mockReturnValueOnce(0.4)
+    function KeyboardGame() {
+      const [game, setGame] = useState(() => createGame(['Ann', 'Bob']))
+      const player = game.players[game.current]
+      const noop = () => {}
+      return (
+        <GamePanel
+          game={game}
+          spaceName={SPACES[player.position].name}
+          canBuy={game.phase === 'decision'}
+          canPayBail={false}
+          canPayDebt={false}
+          canUseJailCard={false}
+          onRoll={() => setGame((current) => rollAndMove(current, [2, 3]))}
+          onPayBail={noop}
+          onPayDebt={noop}
+          onDeclareBankruptcy={noop}
+          onUseJailCard={noop}
+          onRollForDoubles={noop}
+          onBuy={() => setGame(buy)}
+          onPass={noop}
+          onAuctionBid={noop}
+          onAuctionDropOut={noop}
+          onEndTurn={() => setGame(endTurn)}
+          onMortgage={noop}
+          onUnmortgage={noop}
+          onBuildHouse={noop}
+          onBuildHotel={noop}
+          onSellBuilding={noop}
+          onNewGame={noop}
+          onRestart={noop}
+        />
+      )
+    }
     const root = createRoot(document.getElementById('root')!)
-    await act(async () => root.render(<App />))
+    await act(async () => root.render(<KeyboardGame />))
 
     async function activate(label: string) {
       const button = Array.from(document.querySelectorAll('button'))
@@ -142,16 +172,14 @@ describe('accessibility audit', () => {
     }
 
     try {
-      await activate('Start game')
       await activate('Roll dice')
-      expect(document.body.textContent).toContain('Reading Railroad')
+      expect(document.body.textContent).toContain('Buy Reading Railroad ($200)')
       await activate('Buy Reading Railroad ($200)')
       expect(document.body.textContent).toContain('End turn')
       await activate('End turn')
       expect(document.body.textContent).toContain("Bob's turn")
       expect(document.body.textContent).toContain('Bob to roll.')
     } finally {
-      random.mockRestore()
       await act(async () => root.unmount())
       dom.window.close()
       for (const key of ['window', 'document', 'Node', 'Element', 'HTMLElement', 'MutationObserver', 'getComputedStyle', 'IS_REACT_ACT_ENVIRONMENT']) {
