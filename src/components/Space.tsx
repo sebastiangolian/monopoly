@@ -6,6 +6,7 @@ import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS 
 import { calculateRent } from '../game/rules'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
+import { getDictionary } from '../i18n'
 
 export type BoardSide = 'bottom' | 'left' | 'top' | 'right' | 'corner'
 
@@ -128,9 +129,9 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
   const currentRent = calculateRent(index, game.owners, diceTotal ?? 0, game.mortgaged, game.buildings)
   const mortgage = mortgageValue(space)
   const currentRentLabel = ownerId === undefined
-    ? '$0 (' + t.noOwner + ')'
+    ? getDictionary(language).property.noOwnerRent
     : mortgaged
-      ? '$0 (' + t.mortgaged + ')'
+      ? getDictionary(language).property.mortgageRent
       : space.type === 'utility' && diceTotal === null
         ? t.rentDependsDice
         : `$${currentRent}`
