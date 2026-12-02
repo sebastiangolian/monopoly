@@ -32,10 +32,10 @@ import {
 } from './game/rules'
 import { readGameSave, removeGameSave, saveGame } from './game/persistence'
 import type { GameState } from './game/state'
-import { createAppGame, rollAppDice } from './game/e2eControls'
+import { createAppGame, rollAppDice } from './game/e2eControls'\nimport type { Language } from './i18n/types'
 
 export default function App() {
-  const [startupSave] = useState(() => readGameSave())
+  const [language] = useState<Language>('en')\n  const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
   const [savedGame, setSavedGame] = useState<GameState | null>(() =>
     startupSave.status === 'loaded' ? startupSave.game : null,
@@ -61,7 +61,7 @@ export default function App() {
   if (!game) {
     return (
       <div className="app">
-        <Header title="Monopoly" />
+        <Header title="Monopoly" language={language} />
         <PwaUpdatePrompt game={game} />
         <main className="app__main">
           {savedGame ? (
@@ -80,7 +80,7 @@ export default function App() {
           ) : (
             <>
               {saveMessage && <p role="status" className="setup__message">{saveMessage}</p>}
-              <Setup initialNames={setup.names} initialCount={setup.count} onStart={(names) => {
+              <Setup language={language} initialNames={setup.names} initialCount={setup.count} onStart={(names) => {
                 setSetup({ names, count: names.length })
                 setGame(createAppGame(names))
               }} />
@@ -100,7 +100,7 @@ export default function App() {
       <Header title="Monopoly" />
       <PwaUpdatePrompt game={game} />
       <main className="app__main">
-        <Board game={game}>
+        <Board game={game} language={language}>
           <GamePanel
             game={game}
             spaceName={space.name}
