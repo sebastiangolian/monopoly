@@ -23,6 +23,12 @@ const en = {
     gameBoard: "Monopoly board with 40 spaces arranged clockwise", gameStatus: "Game status and controls",
   },
   log: {
+    paymentTax: "tax", paymentCard: "card instruction", paymentBail: "Jail bail", paymentRepair: "building repairs", paymentOther: "payment",
+    taxIncome: "income", taxLuxury: "luxury", jailReasonGoToJail: "Go To Jail", jailReasonThreeDoubles: "three consecutive doubles",
+    jailReasonCard: "card effect", jailReasonBail: "bail", jailReasonDoubles: "doubles", tradeAccepted: "accepted", tradeRejected: "rejected",
+    propertyMortgaged: "mortgaged", propertyUnmortgaged: "unmortgaged", buildingBuiltHouse: "built a house on",
+    buildingBuiltHotel: "built a hotel on", buildingSold: "sold a building on",
+    bankruptcyToBank: "assets returned to the Bank", bankruptcyToPlayer: "assets transferred to {player}",
     title: "Game log", empty: "No recorded actions yet.", event: "event", events: "events",
     chronological: "Game events in chronological order", gameStarted: "Game started with {players}.",
     diceRolled: "{player} rolled {dice} = {total}{suffix}.",
