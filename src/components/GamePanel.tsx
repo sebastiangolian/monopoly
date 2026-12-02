@@ -331,7 +331,7 @@ export default function GamePanel({
             </ol>
           </div>
           <div className="panel__debt-actions" aria-label="Debt resolution actions">
-            <button onClick={onPayDebt} disabled={!canPayDebt} title={canPayDebt ? undefined : 'The debtor does not have enough cash to settle this debt'}>
+            <button type="button" onClick={onPayDebt} disabled={!canPayDebt} title={canPayDebt ? undefined : 'The debtor does not have enough cash to settle this debt'}>
               Settle debt — ${game.debt.amount}
             </button>
             {!canPayDebt && (
@@ -343,11 +343,11 @@ export default function GamePanel({
                       : `Declare bankruptcy to ${playerName(game.debt.creditorId)}? Your remaining cash, properties and Get Out of Jail Free cards will be transferred to them, and you will leave the game.`}
                     {' '}This cannot be undone.
                   </p>
-                  <button onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>Confirm bankruptcy</button>
-                  <button onClick={() => setConfirmBankruptcy(false)}>Cancel</button>
+                  <button type="button" onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>Confirm bankruptcy</button>
+                  <button type="button" onClick={() => setConfirmBankruptcy(false)}>Cancel</button>
                 </div>
               ) : (
-                <button onClick={() => setConfirmBankruptcy(true)}>Declare bankruptcy…</button>
+                <button type="button" onClick={() => setConfirmBankruptcy(true)}>Declare bankruptcy…</button>
               )
             )}
           </div>
@@ -449,25 +449,25 @@ export default function GamePanel({
       )}
       <div className="panel__actions">        {game.phase === 'jail' && (
           <>
-            <button onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : 'Not enough cash'}>
+            <button type="button" onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : 'Not enough cash'}>
               Pay ${JAIL_BAIL} bail
             </button>
-            {canUseJailCard && <button onClick={onUseJailCard}>Use Get Out of Jail Free card</button>}
-            <button onClick={onRollForDoubles}>Roll for doubles</button>
+            {canUseJailCard && <button type="button" onClick={onUseJailCard}>Use Get Out of Jail Free card</button>}
+            <button type="button" onClick={onRollForDoubles}>Roll for doubles</button>
           </>
         )}
         {game.phase === 'roll' && (
-          <button onClick={onRoll}>{game.doublesCount > 0 ? 'Roll again' : 'Roll dice'}</button>
+          <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? 'Roll again' : 'Roll dice'}</button>
         )}
         {game.phase === 'decision' && (
           <>
-            <button onClick={onBuy} disabled={!canBuy} title={canBuy ? undefined : 'Not enough cash'}>
+            <button type="button" onClick={onBuy} disabled={!canBuy} title={canBuy ? undefined : 'Not enough cash'}>
               Buy {spaceName} (${price})
             </button>
-            <button onClick={onPass}>Pass</button>
+            <button type="button" onClick={onPass}>Pass</button>
           </>
         )}
-        {game.phase === 'endTurn' && <button onClick={onEndTurn}>End turn</button>}
+        {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>End turn</button>}
       </div>
       {propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
         <section className="panel__properties" aria-labelledby="manage-properties-heading">
