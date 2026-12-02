@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { formatNumber } from './format'
 import { getInitialLanguage, LANGUAGE_STORAGE_KEY, persistLanguagePreference, readLanguagePreference } from './preferences'
 
@@ -11,6 +11,12 @@ function storage(initial: string | null = null) {
 }
 
 describe('language preferences', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('uses navigator.language when there is no saved preference', () => {
+    vi.stubGlobal('navigator', { language: 'es-MX' })
+    expect(getInitialLanguage(undefined, storage())).toBe('es')
+  })
   it('uses a saved supported language before the browser locale', () => {
     expect(getInitialLanguage('es-MX', storage('pl'))).toBe('pl')
   })
