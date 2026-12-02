@@ -29,7 +29,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await tabToButton('Start game')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Monopoly' })).toBeVisible()
-  await expect(page.getByText("Ann's turn")).toBeVisible()
+  await expect(page.getByLabel('Current turn: Ann')).toBeVisible()
 
   await tabToButton('Roll dice')
   await page.keyboard.press('Enter')
@@ -57,7 +57,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
 
   await tabToButton('End turn')
   await page.keyboard.press('Enter')
-  await expect(page.getByText("Bob's turn")).toBeVisible()
+  await expect(page.getByLabel('Current turn: Bob')).toBeVisible()
   await expect(page.getByText('Bob to roll.')).toBeVisible()
   await expect(page.getByRole('status')).toContainText('Turn ended. Bob is next.')
 
