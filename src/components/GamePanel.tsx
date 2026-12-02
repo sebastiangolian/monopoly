@@ -272,7 +272,7 @@ export default function GamePanel({
               <p><strong>{dictionary.dialogs.buildingProceeds}:</strong> ${formatNumber(game.bankruptcySummary.buildingProceeds, language)}</p>
               <p><strong>{dictionary.dialogs.propertiesTransferred} ({game.bankruptcySummary.properties.length}):</strong> {game.bankruptcySummary.properties.length ? game.bankruptcySummary.properties.join(', ')  : dictionary.common.none}</p>
               {transferredMortgages.length > 0 && (
-                <p role="note">{interpolate(dictionary.dialogs.mortgageInterest, { amount: `${formatNumber(transferInterest, language)}` })}</p>
+                <p role="note">{interpolate(dictionary.dialogs.mortgageInterest, { amount: String.fromCharCode(36) + formatNumber(transferInterest, language) })}</p>
               )}
               <p><strong>{dictionary.dialogs.cardsTransferred} ({game.bankruptcySummary.jailFreeCards.length}):</strong> {game.bankruptcySummary.jailFreeCards.length ? game.bankruptcySummary.jailFreeCards.map((deck) => deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest).join(', ')  : dictionary.common.none}</p>
             </>
@@ -372,7 +372,7 @@ export default function GamePanel({
               <strong>{playerName(game.debt.debtorId)}</strong> {ui.panel.resolvePayment}
             </p>
           </div>
-          <p><strong>{ui.panel.interruptedTurn}</strong> {playerName(game.players[game.current].id)} — {ui.panel.resumesAfterQueue}</p>
+          <p><strong>{ui.panel.interruptedTurn}</strong> {playerName(game.players[game.current].id)} {ui.panel.resumesAfterQueue}</p>
           <p><strong>{ui.panel.debtor}</strong> {playerName(game.debt.debtorId)}</p>
           <p><strong>{dictionary.dialogs.creditor}:</strong> {playerName(game.debt.creditorId)}</p>
           <p className="panel__debt-amount"><strong>{ui.panel.outstandingAmount}</strong> ${formatNumber(game.debt.amount, language)}</p>
@@ -473,7 +473,7 @@ export default function GamePanel({
             </select>
             <div className="panel__trade-sides">
               <fieldset><legend>{ui.panel.youGive}</legend>
-                <label htmlFor="trade-offer-cash">{interpolate(ui.panel.cashAvailable, { amount: String.fromCharCode(36) + formatNumber(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.cash ?? 0, language) })}</label>
+                <label htmlFor="trade-offer-cash">{interpolate(ui.panel.cashAvailable, { amount: formatNumber(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.cash ?? 0, language) })}</label>
                 <input id="trade-offer-cash" type="number" min="0" step="1" inputMode="numeric" required value={tradeOfferCash} onChange={(event) => setTradeOfferCash(event.target.value)} />
                 <span>{ui.panel.properties}</span>
                 {ownedBy(game.owners, game.phase === 'debt' ? game.debt?.debtorId ?? -1 : game.players[game.current].id).map((index) => (
@@ -639,7 +639,7 @@ export default function GamePanel({
                         <span>{ui.panel.hotelUpgradeCost} ${formatNumber(houseCost, language)}</span>
                         <button type="button" onClick={() => onBuildHouse(index)} disabled={!canBuildHouse}
                           title={canBuildHouse ? undefined : buildDisabledReason}>
-                          {interpolate(ui.panel.buildHouseWithCost, { amount: String.fromCharCode(36) + formatNumber(houseCost, language) })}
+                          {interpolate(ui.panel.buildHouseWithCost, { amount: formatNumber(houseCost, language) })}
                         </button>
                         <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
@@ -648,7 +648,7 @@ export default function GamePanel({
                         {game.phase === 'debt' && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
                             title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
-                            {interpolate(ui.panel.sellBuildingWithCost, { amount: String.fromCharCode(36) + formatNumber(Math.floor(houseCost / 2), language) })}
+                            {interpolate(ui.panel.sellBuildingWithCost, { amount: formatNumber(Math.floor(houseCost / 2), language) })}
                           </button>
                         )}
                       </>
@@ -656,7 +656,7 @@ export default function GamePanel({
                     {mortgaged ? (
                       <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
                         title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
-                        {interpolate(ui.panel.unmortgageAction, { amount: String.fromCharCode(36) + formatNumber(releaseCost, language) })}
+                        {interpolate(ui.panel.unmortgageAction, { amount: formatNumber(releaseCost, language) })}
                       </button>
                     ) : (
                       <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
