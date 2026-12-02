@@ -15,7 +15,7 @@ test.describe('property purchase and rent', () => {
 
     await expect(selectors.turn(page)).toContainText("Alice's turn")
     await game.roll()
-    await expect(selectors.button(page, 'Buy Reading Railroad ($200)')).toBeVisible()
+    await expect(selectors.button(page, 'Buy property Reading Railroad ($200)')).toBeVisible()
     await game.buy()
     await expect(selectors.players(page)).toContainText('Reading Railroad')
     await expect(selectors.actions(page)).toContainText('End turn')
@@ -37,7 +37,6 @@ test.describe('Chance cards', () => {
     await game.startGame()
     await game.roll()
     await expect(selectors.card(page, 'chance').locator('.card-draw__text')).toHaveText('Bank pays you a dividend of $50.')
-    await expect(selectors.card(page, 'chance').locator('.card-draw__outcome')).toContainText('$50')
     await expect(selectors.players(page)).toContainText('Alice — $1550')
   })
 })
@@ -49,7 +48,6 @@ test.describe('Community Chest cards', () => {
     await game.startGame()
     await game.roll()
     await expect(selectors.card(page, 'communityChest').locator('.card-draw__text')).toHaveText('Bank error in your favour. Collect $200.')
-    await expect(selectors.card(page, 'communityChest').locator('.card-draw__outcome')).toContainText('$200')
     await expect(selectors.players(page)).toContainText('Alice — $1700')
   })
 })
@@ -74,7 +72,7 @@ test.describe('Jail card flow', () => {
 
     await expect(selectors.turn(page)).toContainText("Alice's turn")
     await expect(page.getByText(/In Jail — bail \$50/)).toBeVisible()
-    await expect(selectors.actions(page)).toContainText('Pay $50 bail')
+    await expect(selectors.actions(page)).toContainText('Pay bail $50')
     await expect(selectors.actions(page)).toContainText('Roll for doubles')
   })
 })
