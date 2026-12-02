@@ -501,7 +501,7 @@ export default function GamePanel({
         <button ref={tradeCreateTriggerRef} type="button" className="panel__trade-launch" onClick={() => setTradeSheetOpen(true)}>{dictionary.dialogs.proposeTrade}</button>
       )}
       {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && (
-        <section ref={tradeCreateDialogRef} className="panel__trade mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-create-heading" tabIndex={-1} data-game-sheet="trade-create" data-sheet-open={tradeSheetOpen}>
+        <section ref={tradeCreateDialogRef} className="panel__trade mobile-game-sheet" role={tradeSheetOpen ? "dialog" : "region"} aria-modal={tradeSheetOpen ? true : undefined} aria-labelledby="trade-create-heading" tabIndex={-1} data-game-sheet="trade-create" data-sheet-open={tradeSheetOpen}>
           <h2 id="trade-create-heading">{dictionary.dialogs.proposeTrade}</h2>
           <button type="button" className="mobile-game-sheet__close" onClick={() => setTradeSheetOpen(false)}>{dictionary.common.close}</button>
           <p>{ui.panel.tradeDescription}</p>
