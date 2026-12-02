@@ -1580,6 +1580,12 @@ label:has(> input[type='radio']),
 }
 
 
+/* The panel overlays the light board centre on wider screens, so use the
+   board's dark text colour rather than inheriting the app's white text. */
+.game-layout__panel {
+  color: #111;
+}
+
 /* Stage 29: mobile actions stay reachable while the board and panel scroll. */
 .mobile-action-bar {
   display: none;
