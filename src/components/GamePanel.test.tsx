@@ -11,7 +11,7 @@ import type { GameState } from '../game/state'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
-  return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn() }
+  return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn(), useRef: vi.fn(() => ({ current: null })) }
 })
 
 function findElement(
@@ -103,9 +103,9 @@ describe('Game log', () => {
       ],
     }
     const markup = renderPanel(game, false)
-    expect(markup).toContain('aria-label="Dice: 4 and 4"')
-    expect(markup).toContain('aria-label="First die: 4"')
-    expect(markup).toContain('aria-label="Second die: 4"')
+    expect(markup).toContain('aria-label="Dice rolled: 4 and 4, total 8, doubles"')
+    expect(markup).toContain('aria-hidden="true">4')
+    expect(markup).toContain('aria-hidden="true">4')
     expect(markup).toContain('= 8 (doubles)')
     expect(markup).toContain('Ann rolled 4 + 4 = 8 (doubles) while in Jail.')
   })
@@ -1055,8 +1055,8 @@ describe('Visible dice results', () => {
   it('shows both individual dice and their total after a normal roll', () => {
     const game = { ...createGame(['Ann', 'Bob']), dice: [2, 5] as const }
     const markup = renderPanel(game, false)
-    expect(markup).toContain('First die: 2')
-    expect(markup).toContain('Second die: 5')
+    expect(markup).toContain('aria-label="Dice rolled: 2 and 5, total 7"')
+    expect(markup).toContain('aria-hidden="true">5')
     expect(markup).toContain('= 7')
   })
 
@@ -1067,8 +1067,8 @@ describe('Visible dice results', () => {
       dice: [1, 4] as const,
     }
     const markup = renderPanel(game, false)
-    expect(markup).toContain('First die: 1')
-    expect(markup).toContain('Second die: 4')
+    expect(markup).toContain('aria-label="Dice rolled: 1 and 4, total 5"')
+    expect(markup).toContain('aria-hidden="true">4')
     expect(markup).toContain('= 5')
   })
 })
