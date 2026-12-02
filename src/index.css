@@ -2240,6 +2240,20 @@ label:has(> input[type='radio']),
   }
 }
 
+.panel__debt-manage {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .panel__debt-manage {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    margin: 0.5rem 0;
+  }
+}
+
 @media (max-width: 599px) {
   .panel > .mobile-game-sheet[data-sheet-open='false'] {
     display: none !important;
