@@ -35,7 +35,7 @@ export function createEdition(
   const colourGroups = Object.fromEntries(groupNames.map((group) => [
     group,
     spaces.flatMap(({ id: spaceId, space }) => space.type === 'property' && space.group === group ? [spaceId] : []),
-  ])) as Record<PropertyGroup, readonly SpaceId[]>
+  ])) as unknown as Record<PropertyGroup, readonly SpaceId[]>
   const corners = Object.fromEntries(
     (['go', 'jail', 'freeParking', 'goToJail'] as const).map((kind: CornerKind) => [
       kind,
