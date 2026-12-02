@@ -681,7 +681,7 @@ function drawCard(state: GameState, deckName: DeckName, landed: string): GameSta
       [deckName]: { draw: rest, discard: keep ? discard : [...discard, id] },
     },
   }
-  const drawn = recordEvent(withDeck, { type: 'cardDrawn', deck: deckName, cardText: card.text, outcome: card.effect.type }, state.players[state.current].id)
+  const drawn = recordEvent(withDeck, { type: 'cardDrawn', deck: deckName, cardId: id }, state.players[state.current].id)
   return applyCard(drawn, deckName, card, `${landed} Drew ${DECK_LABELS[deckName]}: "${card.text}"`)
 }
 
