@@ -47,14 +47,16 @@ export function createAppGame(names: readonly string[]): GameState {
   })
 }
 
-/** Consume two queued test dice, falling back to normal randomness when exhausted. */
+/** Consume two queued test dice; an invalid or exhausted configured queue fails loudly. */
 export function rollAppDice(): [number, number] {
   const dice = getControls()?.dice
   const nextDie = () => {
-    const value = dice?.[diceIndex++]
-    return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 6
-      ? value
-      : 1 + Math.floor(Math.random() * 6)
+    if (!dice) return 1 + Math.floor(Math.random() * 6)
+    const value = dice[diceIndex++]
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 6) {
+      throw new Error('The E2E dice sequence is exhausted or contains an invalid value.')
+    }
+    return value
   }
   return [nextDie(), nextDie()]
 }
