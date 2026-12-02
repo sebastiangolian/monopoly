@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+// @ts-ignore -- Vite config runs in Node; Node types are intentionally not part of the app project.\nimport { execFileSync } from 'node:child_process'\n\ndeclare const process: { env: Record<string, string | undefined> }\nimport packageJson from './package.json'
 
 // GitHub Pages serves the app from /monopoly/
 export const appBase = '/monopoly/'
@@ -33,7 +34,15 @@ export const pwaOptions = {
   },
 }
 
+const commitSha =
+  process.env.GITHUB_SHA?.slice(0, 7) ||
+  execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { encoding: 'utf8' }).trim()
+
 export default defineConfig({
   base: appBase,
+  define: {
+    __APP_VERSION__: JSON.stringify(packageJson.version),
+    __APP_COMMIT_SHA__: JSON.stringify(commitSha),
+  },
   plugins: [react(), VitePWA(pwaOptions)],
 })
