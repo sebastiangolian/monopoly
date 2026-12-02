@@ -47,7 +47,7 @@ function mockStateHooks() {
 }
 
 describe('App saved-game startup', () => {
-  afterEach(() => vi.restoreAllMocks())
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.mocked(React.useEffect).mockReset() })
   it('offers resume and new game, and restores the complete saved state', () => {
     const game = createGame(['Ann', 'Bob'])
     vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'loaded', game })
@@ -59,8 +59,8 @@ describe('App saved-game startup', () => {
     expect(markup).toContain('Resume game')
     expect(markup).toContain('New game')
     findElement(tree, (element) => element.type === 'button' && element.props.children === 'Resume game')?.props.onClick()
-    expect(setters[1]).toHaveBeenCalledWith(game)
-    expect(setters[2]).toHaveBeenCalledWith(null)
+    expect(setters[2]).toHaveBeenCalledWith(game)
+    expect(setters[3]).toHaveBeenCalledWith(null)
   })
 
   it('clears the previous save when New game is selected', () => {
@@ -80,7 +80,7 @@ describe('App saved-game startup', () => {
     const setters = mockStateHooks()
     const tree = App()
     findElement(tree, (element) => typeof element.props.onStart === 'function')?.props.onStart(['Ann', 'Bob'])
-    expect(setters[1]).toHaveBeenCalledWith(expect.objectContaining({
+    expect(setters[2]).toHaveBeenCalledWith(expect.objectContaining({
       players: expect.arrayContaining([expect.objectContaining({ name: 'Ann' })]),
     }))
   })
@@ -95,5 +95,33 @@ describe('App saved-game startup', () => {
     const markup = renderToStaticMarkup(App())
     expect(markup).toContain('Start game')
     expect(markup).toContain(message)
+  })
+})
+
+describe('App language integration', () => {
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.mocked(React.useEffect).mockReset() })
+
+  it('passes language changes from the header into the running application state', () => {
+    vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'missing' })
+    const setters = mockStateHooks()
+    const tree = App()
+    const header = findElement(tree, (element) => typeof element.props.onLanguageChange === 'function')
+    expect(header).toBeDefined()
+    header?.props.onLanguageChange('es')
+    expect(setters[0]).toHaveBeenCalledWith('es')
+  })
+
+  it('updates the document language and persists the selected language', () => {
+    vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'missing' })
+    mockStateHooks()
+    const setItem = vi.fn()
+    vi.stubGlobal('document', { documentElement: { lang: 'en' } })
+    vi.stubGlobal('window', { localStorage: { setItem } })
+    vi.mocked(React.useEffect).mockImplementation(((effect: () => void) => effect()) as never)
+
+    App()
+
+    expect(document.documentElement.lang).toBe('en')
+    expect(setItem).toHaveBeenCalledWith('monopoly-language', 'en')
   })
 })
