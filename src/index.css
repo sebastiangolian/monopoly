@@ -1578,3 +1578,102 @@ label:has(> input[type='radio']),
   opacity: 0.85;
   cursor: help;
 }
+
+
+/* Stage 29: mobile actions stay reachable while the board and panel scroll. */
+.mobile-action-bar {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .mobile-action-bar {
+    position: fixed;
+    z-index: 1000;
+    inset-inline: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.65rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
+    background: var(--surface, #fff);
+    border-top: 1px solid var(--border, #c8c8c8);
+    box-shadow: 0 -4px 16px rgb(0 0 0 / 14%);
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .mobile-action-bar__status {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    font-size: 0.78rem;
+    overflow: hidden;
+  }
+
+  .mobile-action-bar__status strong {
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-action-bar__status .panel__dice {
+    display: flex;
+    gap: 0.15rem;
+  }
+
+  .mobile-action-bar__status .panel__die {
+    min-width: 1.35rem;
+    padding: 0.15rem;
+    font-size: 0.75rem;
+  }
+
+  .mobile-action-bar__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .mobile-action-bar__actions button {
+    min-width: 0;
+    min-height: 2.65rem;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.78rem;
+    white-space: normal;
+  }
+
+  .mobile-action-bar__actions input {
+    width: 4.5rem;
+    min-width: 0;
+    min-height: 2.65rem;
+    box-sizing: border-box;
+  }
+
+  .panel > .panel__actions {
+    display: none;
+  }
+
+  .game-layout {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 380px) {
+  .mobile-action-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
+  .mobile-action-bar__status {
+    justify-content: center;
+  }
+
+  .mobile-action-bar__actions {
+    justify-content: stretch;
+  }
+
+  .mobile-action-bar__actions > button {
+    flex: 1 1 0;
+  }
+}
