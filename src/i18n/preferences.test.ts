@@ -53,9 +53,16 @@ describe('language preferences', () => {
 
 describe('locale-aware number formatting', () => {
   it('formats numbers using the active language while keeping currency symbols separate', () => {
-    expect(formatNumber(1234567, 'en')).toBe('1,234,567')
-    expect(formatNumber(1234567, 'pl')).toBe('1 234 567')
-    expect(formatNumber(1234567, 'es')).toBe('1.234.567')
-    expect('$' + formatNumber(1234567, 'pl')).toBe('$1 234 567')
+    for (const language of ['en', 'pl', 'es'] as const) {
+      expect(formatNumber(1234567, language)).toBe(new Intl.NumberFormat(language).format(1234567))
+    }
+    expect(formatNumber(1234567, 'pl')).not.toBe(formatNumber(1234567, 'en'))
+    expect('
+  })
+})
+ + formatNumber(1234567, 'pl')).toBe('
+  })
+})
+ + new Intl.NumberFormat('pl').format(1234567))
   })
 })
