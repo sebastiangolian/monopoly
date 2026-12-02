@@ -197,7 +197,7 @@ export default function GamePanel({
           </span>
         )}
       </p>
-      <p className="panel__message" role="status" aria-live="polite" aria-atomic="true">{game.message}</p>
+      <p className="panel__message" aria-live="off">{game.message}</p>
       <GameLog game={game} />
       {game.phase !== 'gameOver' && (
         <div className="panel__restart">
@@ -214,7 +214,7 @@ export default function GamePanel({
         </div>
       )}
       {game.phase === 'gameOver' && (
-        <section className="panel__game-over" role="status" aria-labelledby="winner-heading">
+        <section className="panel__game-over" aria-labelledby="winner-heading">
           <h2 id="winner-heading">Game over</h2>
           <p className="panel__winner"><strong>{playerName(game.winnerId)} wins!</strong></p>
           <h3>Final standings</h3>
@@ -249,7 +249,7 @@ export default function GamePanel({
         </section>
       )}
       {game.bankruptcySummary && (
-        <section className="panel__debt panel__bankruptcy" role="status" aria-labelledby="bankruptcy-summary-heading">
+        <section className="panel__debt panel__bankruptcy" aria-labelledby="bankruptcy-summary-heading">
           <h2 id="bankruptcy-summary-heading">Bankruptcy: {game.bankruptcySummary.debtorName}</h2>
           <p><strong>Creditor:</strong> {game.bankruptcySummary.creditorName ?? 'Bank'}</p>
           {game.bankruptcySummary.creditorName ? (
@@ -271,7 +271,7 @@ export default function GamePanel({
         </section>
       )}
       {game.lastCard && (
-        <div className={`card-draw card-draw--${game.lastCard.deck}`} role="status">
+        <div className={`card-draw card-draw--${game.lastCard.deck}`}>
           <strong className="card-draw__deck">
             {game.lastCard.deck === 'chance' ? 'Chance' : 'Community Chest'}
           </strong>
@@ -280,7 +280,7 @@ export default function GamePanel({
         </div>
       )}
       {game.phase === 'jail' && (
-        <p className="panel__jail" role="status">
+        <p className="panel__jail">
           🔒 In Jail — bail ${JAIL_BAIL}; {jailAttemptsLeft(game.players[game.current])} of {MAX_JAIL_ATTEMPTS} doubles
           attempts remaining. Failing the last attempt costs ${JAIL_BAIL} and you move by that roll.
         </p>
@@ -289,7 +289,7 @@ export default function GamePanel({
         <section className="panel__auction" aria-labelledby="auction-heading" data-auction-kind={isBankAuction ? 'bankruptcy' : 'declined-property'}>
           <h2 id="auction-heading">{isBankAuction ? 'Bankruptcy property auction' : 'Property auction'}</h2>
           {isBankAuction && (
-            <p className="panel__auction-queue" role="status">
+            <p className="panel__auction-queue">
               Bank auction {game.bankAuctionQueue?.propertyIndices.length === 0
                 ? '— final property in this queue'
                 : '— more properties will be auctioned after this one'}
@@ -300,7 +300,7 @@ export default function GamePanel({
           <p className="panel__auction-property"><strong>{auctionProperty.name}</strong>
             {'price' in auctionProperty && <span> Listed price: ${auctionProperty.price}</span>}
           </p>
-          <p className="panel__auction-mortgage" aria-live="polite">
+          <p className="panel__auction-mortgage">
             {auctionPropertyMortgaged
               ? <>Mortgage retained on transfer. Winner must immediately pay ${auctionMortgageInterest.toLocaleString()} interest to the bank.</>
               : 'No mortgage on this property.'}
@@ -335,7 +335,7 @@ export default function GamePanel({
               <p className="panel__auction-hint">Pass the device to {auctionBidder.name} before choosing an action.</p>
             </>
           ) : (
-            <p role="status">The auction has no remaining bidder actions.</p>
+            <p>The auction has no remaining bidder actions.</p>
           )}
           <details className="panel__auction-participants">
             <summary>Participants and status</summary>
@@ -355,7 +355,7 @@ export default function GamePanel({
       {game.phase === 'debt' && game.debt && (
         <section className="panel__debt" role="alert" aria-labelledby="debt-heading">
           <h2 id="debt-heading">Payment required</h2>
-          <div className="panel__next-action" aria-live="polite">
+          <div className="panel__next-action">
             <p><strong>Next player required to act:</strong></p>
             <p>
               <span className="token" style={{ background: game.players.find((player) => player.id === game.debt?.debtorId)?.color }} aria-hidden="true" />{' '}
