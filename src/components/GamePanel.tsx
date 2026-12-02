@@ -10,6 +10,7 @@ import { getUi } from '../i18n/ui'
 
 type GamePanelProps = {
   game: GameState
+  language?: Language
   spaceName: string
   isBankAuction?: boolean
   canBuy: boolean
@@ -41,6 +42,7 @@ type GamePanelProps = {
 
 export default function GamePanel({
   game,
+  language = 'en',
   spaceName,
   isBankAuction = false,
   canBuy,
@@ -69,6 +71,9 @@ export default function GamePanel({
   onNewGame,
   onRestart,
 }: GamePanelProps) {
+  const ui = getUi(language)
+  const dictionary = getDictionary(language)
+  const latestCardEvent = [...(game.events ?? [])].reverse().find((event) => event.type === 'cardDrawn')
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
   const restartTriggerRef = useRef<HTMLButtonElement>(null)
