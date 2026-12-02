@@ -36,7 +36,9 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await tabToButton('Roll dice')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('button', { name: 'Buy Reading Railroad ($200)' })).toBeVisible()
-  await expect(page.getByRole('status')).toContainText('Ann rolled 2 + 3 = 5.')
+  // The live region announces only the latest event (the move); the roll is in the visible game log.
+  await expect(page.getByRole('list', { name: 'Game events in chronological order' })).toContainText('Ann rolled 2 + 3 = 5.')
+  await expect(page.getByRole('status')).toContainText('Ann moved from GO to Reading Railroad (5 spaces).')
 
   const propertyTrigger = page.getByRole('button', { name: 'Pokaż szczegóły: Reading Railroad' })
   await tabToButton('Pokaż szczegóły: Reading Railroad')
@@ -46,8 +48,9 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await expect(propertyDialog).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'Zamknij szczegóły' })).toBeFocused()
+  // Shift+Tab wraps within the dialog; its only control keeps the focus.
   await page.keyboard.press('Shift+Tab')
-  await expect(propertyDialog).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Zamknij szczegóły' })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(propertyDialog).toBeHidden()
   await expect(propertyTrigger).toBeFocused()
