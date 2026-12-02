@@ -10,7 +10,7 @@
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
-    "strict": true
+    "strict": true,\n    "resolveJsonModule": true
   },
   "include": ["vite.config.ts"]
 }
