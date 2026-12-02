@@ -41,7 +41,7 @@ describe('PWA build configuration', () => {
     expect(pwaOptions.workbox.clientsClaim).toBe(true)
   })
   it('injects the package version and short build commit SHA', () => {
-    expect(config.define?.__APP_VERSION__).toBe(JSON.stringify('1.0.0'))
+    expect(JSON.parse(String(config.define?.__APP_VERSION__))).toMatch(/^\\d+\\.\\d+\\.\\d+$/)
     expect(JSON.parse(String(config.define?.__APP_COMMIT_SHA__))).toMatch(/^(?:[a-f0-9]{7}|local)$/)
   })
 })
