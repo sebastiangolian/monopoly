@@ -27,7 +27,7 @@ test.describe('Stage 31 mobile game flows', () => {
     await game.roll()
     await game.pass()
 
-    const auction = selectors.auction(page)
+    const auction = page.locator('[data-game-sheet="auction"]')
     await expect(auction).toBeVisible()
     await expect(auction).toHaveAttribute('aria-modal', 'true')
     await auction.getByLabel(/Your offer/).fill('100')
