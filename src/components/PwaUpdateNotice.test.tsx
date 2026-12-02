@@ -5,16 +5,16 @@ import PwaUpdateNotice from './PwaUpdateNotice'
 
 describe('PwaUpdateNotice', () => {
   it.each([
-    ['en', 'A new version is ready.', 'Refresh now'],
-    ['pl', 'Nowa wersja jest gotowa.', 'Odśwież teraz'],
-    ['es', 'Hay una nueva versión lista.', 'Actualizar ahora'],
-  ] as const)('announces an available update in %s', (language, message, action) => {
+    ['en', 'Application update', 'A new version is ready.', 'Refresh now'],
+    ['pl', 'Aktualizacja aplikacji', 'Nowa wersja jest gotowa.', 'Odśwież teraz'],
+    ['es', 'Actualización de la aplicación', 'Hay una nueva versión lista.', 'Actualizar ahora'],
+  ] as const)('announces an available update in %s', (language, label, message, action) => {
     const onApply = vi.fn()
     const html = renderToStaticMarkup(
       <PwaUpdateNotice error="" language={language} onApply={onApply} /> as ReactElement,
     )
 
-    expect(html).toContain('aria-label="Application update"')
+    expect(html).toContain(`aria-label="${label}"`)
     expect(html).toContain('role="status"')
     expect(html).toContain('aria-live="polite"')
     expect(html).toContain(message)
