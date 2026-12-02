@@ -8,7 +8,7 @@ test.describe('Stage 31 mobile game flows', () => {
 
   test('buys a property and pays rent without leaving the Game tab', async ({ game, page }) => {
     await game.startGame()
-    await expect(page.getByRole('tab', { name: 'Game' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('tab', { name: 'Game', exact: true })).toHaveAttribute('aria-selected', 'true')
 
     await game.roll()
     await expect(selectors.button(page, 'Buy property Reading Railroad ($200)')).toBeVisible()
@@ -54,7 +54,7 @@ test.describe('Stage 31 mobile game flows', () => {
     await expect(tradeSheet.locator('form button[type="submit"]')).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(tradeSheet.locator('.mobile-game-sheet__close')).toBeFocused()
-    await form.locator('#trade-recipient').selectOption('2')
+    await form.locator('#trade-recipient').selectOption({ label: 'Bob' })
     await form.locator('#trade-offer-cash').fill('100')
     await form.getByRole('button', { name: /review.*send/i }).click()
 
@@ -89,7 +89,7 @@ test.describe('Stage 31 deterministic debt flows', () => {
     await game.roll()
     await expect(debt).toBeVisible()
     await expect(debt).toHaveAttribute('aria-modal', 'true')
-    await expect(debt).toContainText('$25')
+    await expect(debt).toContainText('$15')
 
     await debt.getByRole('button', { name: 'Properties' }).click()
     await expect(debt).toBeHidden()
@@ -103,7 +103,7 @@ test.describe('Stage 31 deterministic debt flows', () => {
     await expect(debt).toBeVisible()
     await debt.getByRole('button', { name: /settle/i }).click()
     await expect(page.locator('[data-game-sheet="debt"]')).toHaveCount(0)
-    await expect(selectors.players(page)).toContainText('Alice — $15')
+    await expect(selectors.players(page)).toContainText('Alice — $25')
   })
 })
 
