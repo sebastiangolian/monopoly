@@ -17,8 +17,8 @@ export function formatCurrency(amount: number, edition: Edition, language: Langu
 }
 
 export function formatCardCurrency(text: string, edition: Edition, language: Language = 'en'): string {
-  return text.replace(/(?:\\$|€|zł)\\s*(\\d[\\d,.]*)/g, (match, raw: string) => {
-    const amount = Number.parseInt(raw.replace(/\\D/g, ''), 10)
+  return text.replace(/(?:\$|€|zł)\s*(\d[\d,.]*)/g, (match, raw: string) => {
+    const amount = Number.parseInt(raw.replace(/\D/g, ''), 10)
     return Number.isFinite(amount) ? formatCurrency(amount, edition, language) : match
   })
 }
