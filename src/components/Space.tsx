@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import type { BoardSpace } from '../board/types'
@@ -292,7 +293,10 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
           ))}
         </span>
       )}
-      {dialogOpen && purchasable && <PropertyDialog space={space} index={index} game={game} onClose={() => setDialogOpen(false)} dialogRef={dialogRef} language={language} />}
+      {dialogOpen && purchasable && createPortal(
+        <PropertyDialog space={space} index={index} game={game} onClose={() => setDialogOpen(false)} dialogRef={dialogRef} language={language} />,
+        document.body,
+      )}
     </div>
   )
 }
