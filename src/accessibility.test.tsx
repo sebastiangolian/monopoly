@@ -2,7 +2,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Setup from './components/Setup'
@@ -102,6 +102,63 @@ describe('accessibility audit', () => {
     expect(await audit(markup)).toEqual([])
   })
 
+
+  it('plays a complete Monopoly turn using keyboard activation only', async () => {
+    // JSDOM does not implement the browser's native Enter-to-click default action,
+    // so the test dispatches Enter and then the resulting native button click.
+    // @ts-ignore optional CI-only audit dependency
+    const { JSDOM } = await import(/* @vite-ignore */ 'jsdom')
+    const dom = new JSDOM('<!doctype html><html lang="en"><head><title>Monopoly</title></head><body><div id="root"></div></body></html>', {
+      pretendToBeVisual: true,
+      url: 'https://monopoly.test/',
+    })
+    Object.assign(globalThis, {
+      window: dom.window,
+      document: dom.window.document,
+      Node: dom.window.Node,
+      Element: dom.window.Element,
+      HTMLElement: dom.window.HTMLElement,
+      MutationObserver: dom.window.MutationObserver,
+      getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
+      IS_REACT_ACT_ENVIRONMENT: true,
+    })
+    dom.window.localStorage.clear()
+    const random = vi.spyOn(Math, 'random')
+      .mockReturnValueOnce(0.2)
+      .mockReturnValueOnce(0.4)
+    const root = createRoot(document.getElementById('root')!)
+    await act(async () => root.render(<App />))
+
+    async function activate(label: string) {
+      const button = Array.from(document.querySelectorAll('button'))
+        .find((candidate) => candidate.textContent?.trim() === label)
+      expect(button, `Expected keyboard action: ${label}`).toBeDefined()
+      button!.focus()
+      expect(document.activeElement).toBe(button)
+      await act(async () => {
+        button!.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        button!.click()
+      })
+    }
+
+    try {
+      await activate('Start game')
+      await activate('Roll dice')
+      expect(document.body.textContent).toContain('Reading Railroad')
+      await activate('Buy Reading Railroad ($200)')
+      expect(document.body.textContent).toContain('End turn')
+      await activate('End turn')
+      expect(document.body.textContent).toContain("Bob's turn")
+      expect(document.body.textContent).toContain('Bob to roll.')
+    } finally {
+      random.mockRestore()
+      await act(async () => root.unmount())
+      dom.window.close()
+      for (const key of ['window', 'document', 'Node', 'Element', 'HTMLElement', 'MutationObserver', 'getComputedStyle', 'IS_REACT_ACT_ENVIRONMENT']) {
+        Reflect.deleteProperty(globalThis, key)
+      }
+    }
+  })
 
   const keyboardAudit = it.skipIf(!import.meta.env.VITE_AXE_AUDIT)
   keyboardAudit('traps focus in the restart dialog and restores it after Escape', async () => {
