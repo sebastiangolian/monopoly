@@ -2259,3 +2259,11 @@ label:has(> input[type='radio']),
     margin: 0.25rem 0 0.75rem;
   }
 }
+
+@media (max-width: 599px) {
+  .panel[data-mobile-tab-active='players'] > .mobile-game-sheet:not([data-sheet-open='false']),
+  .panel[data-mobile-tab-active='properties'] > .mobile-game-sheet:not([data-sheet-open='false']),
+  .panel[data-mobile-tab-active='log'] > .mobile-game-sheet:not([data-sheet-open='false']) {
+    display: block !important;
+  }
+}
