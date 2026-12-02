@@ -161,7 +161,7 @@ export default function GamePanel({
     if (!dialog) return
     const activeDialog = dialog
     const previousBodyOverflow = document.body.style.overflow
-    const lockPageScroll = window.matchMedia('(max-width: 599px)').matches
+    const lockPageScroll = (window.matchMedia?.('(max-width: 599px)').matches ?? false)
     if (lockPageScroll) document.body.style.overflow = 'hidden'
     const trigger = confirmRestart ? restartOpenerRef.current
       : confirmBankruptcy ? bankruptcyOpenerRef.current
@@ -781,7 +781,8 @@ export default function GamePanel({
           )}
         </section>
       )}
-      <ul className="panel__players" data-mobile-tab="players" id="mobile-players-panel" role="tabpanel" aria-labelledby="mobile-tab-players" tabIndex={0} aria-label={dictionary.common.players}>
+      <div data-mobile-tab="players" id="mobile-players-panel" role="tabpanel" aria-labelledby="mobile-tab-players" tabIndex={0} aria-label={dictionary.common.players}>
+        <ul className="panel__players" role="list">
         {game.players.map((p, playerIndex) => {
           const owned = ownedBy(game.owners, p.id)
           const owed = paymentQueue
@@ -796,14 +797,18 @@ export default function GamePanel({
                   {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
-              {p.jailFreeCards.length > 0 && (
+              {!(game.phase === 'trade' && game.trade && !tradeRevealed) && p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
               {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: money(owed, language) })}</span>}
               {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
-              <div className="panel__owned">
-                {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => board[i].name).join(', ')}
-              </div>
+              {game.phase === 'trade' && game.trade && !tradeRevealed ? (
+                <div className="panel__owned">{ui.panel.reviewTrade}</div>
+              ) : (
+                <div className="panel__owned">
+                  {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => board[i].name).join(', ')}
+                </div>
+              )}
             </li>
           )
         })}
