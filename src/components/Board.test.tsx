@@ -65,10 +65,14 @@ describe('localized board accessibility labels', () => {
 describe('compact board status', () => {
   it('renders the active player and a dedicated latest-message status area', () => {
     const game = createGame(['Ann', 'Bob'])
+    game.dice = [2, 5]
+    game.events = [{ id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] }]
     const markup = renderToStaticMarkup(<Board game={game} language="en" />)
 
     expect(markup).toContain('class="board__mobile-status"')
     expect(markup).toContain('class="board__mobile-player">Ann</strong>')
+    expect(markup).toContain('aria-label="Dice: 2 and 5"')
+    expect(markup).toContain('Game started with Ann, Bob.')
     expect(markup).toContain('class="board__mobile-message"')
   })
 })
