@@ -612,7 +612,7 @@ export default function GamePanel({
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
             {!canPayDebt && <button type="button" onClick={() => setConfirmBankruptcy(true)}>{ui.panel.declareBankruptcy}</button>}
           </>}
-          {game.phase === 'trade' && <>
+          {game.phase === 'trade' && tradeRevealed && <>
             <button type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
             <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()}>{dictionary.dialogs.rejectTrade}</button>
           </>}
