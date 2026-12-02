@@ -200,7 +200,7 @@ export default function GamePanel({
     <div className="panel" ref={panelRef} tabIndex={-1}>
       <p className="panel__turn" aria-label={interpolate(dictionary.accessibility.currentTurn, { player: game.players[game.current].name })}>
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
-        <strong>{game.players[game.current].name}</strong>'s turn
+        {interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}
         {game.dice && (
           <span className="panel__dice" role="img" aria-label={interpolate(dictionary.accessibility.dice, { first: game.dice[0], second: game.dice[1], total: game.dice[0] + game.dice[1], suffix: game.dice[0] === game.dice[1] ? ', ' + dictionary.game.doubles : '' })}>
             <span className="panel__die" aria-hidden="true">{game.dice[0]}</span>
@@ -385,7 +385,7 @@ export default function GamePanel({
                   <span className="panel__queue-position">{index === 0 ? ui.panel.next : `#${index + 1}`}</span>
                   <span>
                     <strong>{playerName(payment.debtorId)}</strong> pays {playerName(payment.creditorId)} — ${payment.amount}
-                    {index === 0 && <span className="panel__queue-current"> ({ui.panel.debtor})</span>}
+                    {index === 0 && <span className="panel__queue-current"> ({ui.panel.currentObligation})</span>}
                   </span>
                 </li>
               ))}
