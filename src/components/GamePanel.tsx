@@ -159,7 +159,8 @@ export default function GamePanel({
     if (!dialog) return
     const activeDialog = dialog
     const previousBodyOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const lockPageScroll = window.matchMedia('(max-width: 599px)').matches
+    if (lockPageScroll) document.body.style.overflow = 'hidden'
     const trigger = confirmRestart ? restartOpenerRef.current
       : confirmBankruptcy ? bankruptcyOpenerRef.current
         : tradeSheetOpen ? tradeCreateTriggerRef.current : null
@@ -197,7 +198,7 @@ export default function GamePanel({
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = previousBodyOverflow
+      if (lockPageScroll) document.body.style.overflow = previousBodyOverflow
       if (trigger?.isConnected) trigger.focus()
       else if (panelRef.current?.isConnected) panelRef.current.focus()
     }
