@@ -186,7 +186,7 @@ describe('Board property indicators and details', () => {
   it('renders the dialog close control with an accessible name', () => {
     vi.mocked(useState).mockReturnValue([true, vi.fn()])
     const markup = renderSpace(state(), propertyIndex, 'pl')
-    expect(markup).toContain('aria-label="Zamknij szczegóły"')
+    expect(markup).toContain('aria-label="Zamknij szczegóły nieruchomości"')
   })
 })
 
