@@ -23,24 +23,15 @@ function describe(event: GameEvent, game: GameState, language: Language): string
   const actor = name(event.actorId)
   const property = (index: number) => SPACES[index]?.name ?? getDictionary(language).common.unknownProperty
   const amount = (value: number) => money(value, locale)
-  const labels: Record<string, string> = language === 'pl' ? {
-    tax: 'podatek', paymentCard: 'instrukcja karty', bail: 'kaucja', repair: 'naprawy budynków', other: 'płatność',
-    income: 'dochodowy', luxury: 'luksusowy', goToJail: 'pole Idź do więzienia',
-    threeDoubles: 'trzy kolejne dublety', doubles: 'dublet', card: 'efekt karty', cardSource: ' z karty', accepted: 'zaakceptował', rejected: 'odrzucił',
-    mortgaged: 'zastawia', unmortgaged: 'wykupuje z hipoteki', builtHouse: 'buduje dom na',
-    builtHotel: 'buduje hotel na', soldBuilding: 'sprzedaje budynek na',
-  } : language === 'es' ? {
-    tax: 'impuesto', paymentCard: 'instrucción de carta', bail: 'fianza', repair: 'reparaciones', other: 'pago',
-    income: 'sobre la renta', luxury: 'de lujo', goToJail: 'casilla Ir a la cárcel',
-    threeDoubles: 'tres dobles consecutivos', doubles: 'dobles', card: 'efecto de carta', cardSource: ' de una carta', accepted: 'aceptó', rejected: 'rechazó',
-    mortgaged: 'hipotecó', unmortgaged: 'deshipotecó', builtHouse: 'construyó una casa en',
-    builtHotel: 'construyó un hotel en', soldBuilding: 'vendió un edificio en',
-  } : {
-    tax: 'tax', paymentCard: 'card instruction', bail: 'Jail bail', repair: 'building repairs', other: 'payment',
-    income: 'income', luxury: 'luxury', goToJail: 'Go To Jail',
-    threeDoubles: 'three consecutive doubles', doubles: 'doubles', card: 'card effect', cardSource: ' from a card', accepted: 'accepted', rejected: 'rejected',
-    mortgaged: 'mortgaged', unmortgaged: 'unmortgaged', builtHouse: 'built a house on',
-    builtHotel: 'built a hotel on', soldBuilding: 'sold a building on',
+  const labels: Record<string, string> = {
+    tax: t.paymentTax, card: t.jailReasonCard, paymentCard: t.paymentCard,
+    bail: t.paymentBail, repair: t.paymentRepair, other: t.paymentOther,
+    income: t.taxIncome, luxury: t.taxLuxury, goToJail: t.jailReasonGoToJail,
+    threeDoubles: t.jailReasonThreeDoubles, doubles: t.jailReasonDoubles,
+    accepted: t.tradeAccepted, rejected: t.tradeRejected,
+    mortgaged: t.propertyMortgaged, unmortgaged: t.propertyUnmortgaged,
+    builtHouse: t.buildingBuiltHouse, builtHotel: t.buildingBuiltHotel, soldBuilding: t.buildingSold,
+    cardSource: t.cardSource,
   }
   const assets = (value: TradeAssets) => [
     ...(value.cash > 0 ? [amount(value.cash)] : []),
@@ -89,9 +80,7 @@ function describe(event: GameEvent, game: GameState, language: Language): string
       return render('debtBankrupt', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.amount) })
     case 'bankruptcy': return render('bankruptcy', {
       player: name(event.debtorId),
-      destination: event.creditorId === null
-        ? (language === 'pl' ? 'majątek wraca do banku' : language === 'es' ? 'los bienes vuelven al banco' : 'assets returned to the Bank')
-        : (language === 'pl' ? 'majątek przekazany graczowi ' : language === 'es' ? 'bienes transferidos a ' : 'assets transferred to ') + name(event.creditorId),
+      destination: event.creditorId === null ? t.bankruptcyToBank : interpolate(t.bankruptcyToPlayer, { player: name(event.creditorId) }),
       cash: amount(event.cashTransferred),
       properties: event.propertyIndices.map(property).join(', ') || getDictionary(language).common.none,
       cards: event.jailFreeCardsReturned.map((deck) => deck === 'chance' ? getDictionary(language).cards.chance : getDictionary(language).cards.communityChest).join(', ') || getDictionary(language).common.none,
