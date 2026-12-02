@@ -33,7 +33,7 @@ const en = {
     cashCollected: "{player} collected {amount}{reason}.",
     payment: "{debtor} paid {amount} to {creditor} ({reason}){unpaid}.",
     taxPaid: "{player} paid {amount} in {tax} tax{unpaid}.",
-    cardDrawn: "{player} drew {deck}: “{card}” — {outcome}",
+    cardDrawn: "{player} drew {deck}: “{card}”", cardSource: " from a card",
     jailSent: "{player} was sent to Jail ({reason}).",
     jailAttemptFailed: "{player} failed Jail doubles attempt {attempt}.",
     jailReleasedDoubles: "{player} rolled doubles and left Jail.",
