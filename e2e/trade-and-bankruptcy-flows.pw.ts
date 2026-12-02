@@ -21,8 +21,12 @@ test.describe('player trades', () => {
 
     await expect(selectors.players(page)).toContainText('Alice — $1540')
     await expect(selectors.players(page)).toContainText('Bob — $1400')
-    await expect(selectors.players(page).filter({ hasText: 'Alice' })).not.toContainText('Baltic Avenue')
-    await expect(selectors.players(page).filter({ hasText: 'Bob' })).toContainText('Baltic Avenue')
+    // Check each player's own row: filtering the whole list by a name still matched the other rows.
+    const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
+    const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })
+    await expect(alice).toContainText('No properties')
+    await expect(alice).not.toContainText('Baltic Avenue')
+    await expect(bob).toContainText('Baltic Avenue')
   })
 })
 
