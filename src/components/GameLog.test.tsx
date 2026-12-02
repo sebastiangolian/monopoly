@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createGame } from '../game/rules'
 import { readGameSave, saveGame } from '../game/persistence'
 import type { GameState } from '../game/state'
+import { getUi } from '../i18n/ui'
 import GameLog from './GameLog'
 
 function memoryStorage() {
@@ -18,7 +19,14 @@ describe('localized saved game history', () => {
     ['pl', 'Rozpoczęto grę'],
     ['es', 'Partida iniciada'],
   ] as const)('renders existing structured events in %s after reloading the save', (language, translatedText) => {
-    const game: GameState = createGame(['Ann', 'Bob'])
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      events: [
+        ...(base.events ?? []),
+        { id: 2, turn: 1, actorId: 0, type: 'cardDrawn', deck: 'chance', cardId: 0 },
+      ],
+    }
     const storage = memoryStorage()
 
     expect(saveGame(game, storage)).toBe(true)
@@ -30,5 +38,6 @@ describe('localized saved game history', () => {
     expect(markup).toContain(translatedText)
     expect(markup).toContain('Ann')
     expect(markup).toContain('Bob')
+    expect(markup).toContain(getUi(language).cards.chance[0])
   })
 })
