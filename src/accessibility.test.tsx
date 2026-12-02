@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { JSDOM } from 'jsdom'
-import axe from 'axe-core'
-import App from './App'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Setup from './components/Setup'
@@ -10,8 +8,21 @@ import { createGame } from './game/rules'
 
 async function audit(markup: string) {
   const dom = new JSDOM(markup, { pretendToBeVisual: true })
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    Node: dom.window.Node,
+    Element: dom.window.Element,
+    HTMLElement: dom.window.HTMLElement,
+    MutationObserver: dom.window.MutationObserver,
+    getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
+  })
+  const { default: axe } = await import('axe-core')
   const result = await axe.run(dom.window.document)
   dom.window.close()
+  for (const key of ['window', 'document', 'Node', 'Element', 'HTMLElement', 'MutationObserver', 'getComputedStyle']) {
+    Reflect.deleteProperty(globalThis, key)
+  }
   return result.violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')
 }
 
