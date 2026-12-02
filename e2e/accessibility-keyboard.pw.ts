@@ -38,7 +38,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await expect(page.getByRole('button', { name: 'Buy property Reading Railroad ($200)' })).toBeVisible()
   // The live region announces only the latest event (the move); the roll is in the visible game log.
   await expect(page.getByRole('list', { name: 'Game events in chronological order' })).toContainText('Ann rolled 2 + 3 = 5.')
-  await expect(page.getByRole('status')).toContainText('Ann moved from GO to Reading Railroad (5 spaces).')
+  await expect(page.getByRole('status')).toContainText('Ann moved from GO to Reading Railroad (5).')
 
   const propertyTrigger = page.getByRole('button', { name: 'Pokaż szczegóły: Reading Railroad' })
   await tabToButton('Pokaż szczegóły: Reading Railroad')
