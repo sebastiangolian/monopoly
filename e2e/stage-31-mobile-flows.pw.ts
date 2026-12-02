@@ -4,7 +4,7 @@ import { selectors } from './selectors'
 const phone = { width: 390, height: 844 }
 
 test.describe('Stage 31 mobile game flows', () => {
-  test.use({ viewport: phone })
+  test.use({ viewport: phone, e2eConfig: { dice: [2, 3, 2, 3] } })
 
   test('buys a property and pays rent without leaving the Game tab', async ({ game, page }) => {
     await game.startGame()
@@ -37,7 +37,7 @@ test.describe('Stage 31 mobile game flows', () => {
 
     await expect(auction).toHaveCount(0)
     await expect(selectors.players(page)).toContainText('Alice — $1,400')
-    await expect(selectors.players(page)).toContainText('Baltic Avenue')
+    await expect(selectors.players(page)).toContainText('Reading Railroad')
   })
 
   test('proposes and accepts a trade after the full-screen hand-over', async ({ game, page }) => {
@@ -46,7 +46,7 @@ test.describe('Stage 31 mobile game flows', () => {
 
     const form = page.locator('.panel__trade').filter({ has: page.locator('form') })
     await expect(form).toBeVisible()
-    await form.locator('select').first().selectOption('2')
+    await form.locator('#trade-recipient').selectOption('2')
     await form.locator('#trade-offer-cash').fill('100')
     await form.getByRole('button', { name: /review.*send/i }).click()
 
@@ -64,10 +64,9 @@ test.describe('Stage 31 mobile game flows', () => {
   })
 
   test('keeps debt settlement actions visible in the full-height debt sheet', async ({ game, page }) => {
-    // The E2E fixture currently seeds dice, cards and ownership, but not player cash
-    // or development. Keep this workflow explicit until a legal deterministic setup
-    // can create an outstanding debt without mutating application internals.
-    test.skip(true, 'Needs a deterministic debt-state fixture (starting cash/development).')
+    // The current fixture seeds dice, cards and ownership, but not player cash
+    // or development. Do not mutate React state from the browser to fake debt.
+    test.skip(true, 'Needs a deterministic legal debt-state fixture (starting cash/development).')
     await game.startGame()
     const debt = page.locator('[data-game-sheet="debt"]')
     await expect(debt).toBeVisible()
