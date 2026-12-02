@@ -18,4 +18,9 @@ export const europeEdition = createEdition(
     0: 'START', 10: 'Jail / Visiting', 20: 'Free Parking', 30: 'Go To Jail',
     4: 'Income Tax', 38: 'Luxury Tax',
   },
+  undefined,
+  {
+    5: 'N. Station', 10: 'Jail / Visit', 12: 'Power Co.', 28: 'Water Co.',
+    30: 'Go to Jail', 38: 'Luxury Tax',
+  },
 )

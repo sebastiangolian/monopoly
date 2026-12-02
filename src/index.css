@@ -117,14 +117,21 @@ body {
   border: 1px solid var(--board-border);
   background: var(--board-paper);
   text-align: center;
-  font-size: clamp(5px, 1.35cqw, 11px);
+  font-size: 11px;
   line-height: 1.1;
 }
 
 .space__name {
+  display: block;
+  width: 100%;
+  font-size: max(11px, 1em);
   font-weight: 600;
   overflow-wrap: anywhere;
   hyphens: auto;
+}
+
+.space__name-abbreviation {
+  display: none;
 }
 
 .space__icon {
@@ -240,8 +247,14 @@ body {
   --group-color: #1d4ed8;
 }
 
-/* On narrow screens drop secondary details so names stay readable. */
+/* Compact edition labels preserve legibility on phone-sized boards. */
 @container (max-width: 520px) {
+  .space__name-full { display: none; }
+  .space__name-abbreviation { display: inline; }
+}
+
+/* Keep prices wherever the individual space still has room for them. */
+@container (max-width: 420px) {
   .space__note {
     display: none;
   }
@@ -458,27 +471,39 @@ body {
 }
 
 /* Property economy indicators remain anchored consistently on every board edge. */
-.space__ownership {
+.space__indicators {
   position: absolute;
-  z-index: 2;
-  top: 0.25cqw;
-  left: 0.25cqw;
-  width: 0.8cqw;
-  height: 0.8cqw;
-  min-width: 4px;
-  min-height: 4px;
+  z-index: 3;
+  top: 1px;
+  left: 2px;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-height: max(10px, 14%);
+  pointer-events: none;
+}
+.space__ownership {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: max(9px, 1.15cqw);
+  height: max(9px, 1.15cqw);
   border-radius: 50%;
   border: 1px solid #fff;
   background: var(--owner-color);
+  color: #fff;
   box-shadow: 0 0 0 1px #222;
+  font-size: 7px;
+  font-weight: 800;
 }
 .space__buildings {
-  position: absolute;
-  z-index: 2;
-  top: 0.15cqw;
-  right: 0.2cqw;
   display: flex;
-  gap: 0.08cqw;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
   color: #087a35;
   font-size: clamp(5px, 1.05cqw, 9px);
   line-height: 1;
@@ -492,19 +517,16 @@ body {
   letter-spacing: 0;
 }
 .space__mortgage {
-  position: absolute;
-  z-index: 3;
-  right: 0.15cqw;
-  bottom: 0.15cqw;
   display: grid;
   place-items: center;
-  width: 1.25em;
-  height: 1.25em;
+  flex: 0 0 auto;
+  width: max(10px, 1.25em);
+  height: max(10px, 1.25em);
   border: 1px solid #7f1d1d;
   border-radius: 3px;
   background: #fee2e2;
   color: #991b1b;
-  font-size: 0.9em;
+  font-size: 0.75em;
   font-weight: 900;
   line-height: 1;
 }
@@ -516,23 +538,53 @@ body {
 .space--owned:not(.space--property) {
   box-shadow: inset 0 0 0 2px var(--owner-color);
 }
-@container (max-width: 520px) {
-  .space__ownership {
-    top: 1px;
-    left: 1px;
-  }
-  .space__buildings {
-    top: 1px;
-    right: 1px;
-  }
-  .space__mortgage {
-    right: 1px;
-    bottom: 1px;
-  }
+.space--active-player {
+  outline: 3px solid #1d4ed8;
+  outline-offset: -4px;
+  background-image: linear-gradient(rgba(29, 78, 216, 0.13), rgba(29, 78, 216, 0.13));
 }
-
-
-/* Property details dialog */
+.space__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  padding: 14% 0 19%;
+}
+.space__tokens {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  display: flex;
+  min-height: max(12px, 16%);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 1px 2px;
+  background: rgba(255, 255, 255, 0.45);
+}
+.token {
+  display: inline-grid;
+  place-items: center;
+  width: max(10px, 2.2cqw);
+  height: max(10px, 2.2cqw);
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #000;
+  color: #111;
+  font-size: 7px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+.token.is-active {
+  box-shadow: 0 0 0 2px #000, 0 0 6px 2px #fff;
+}
 .space__details-trigger {
   position: relative;
   z-index: 1;
@@ -639,6 +691,52 @@ body {
   margin: 0.75rem 0 0;
   font-size: 0.85rem;
   color: #555;
+}
+
+.space-dialog__grabber {
+  display: none;
+}
+@media (max-width: 520px) {
+  .space-dialog__backdrop {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .space-dialog {
+    width: 100%;
+    max-width: none;
+    max-height: min(85dvh, 42rem);
+    padding: 1.1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid #d1d5db;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.3);
+    overscroll-behavior: contain;
+    animation: space-sheet-enter 180ms ease-out;
+  }
+  .space-dialog__grabber {
+    display: block;
+    width: 2.5rem;
+    height: 4px;
+    margin: -0.35rem auto 1rem;
+    border-radius: 999px;
+    background: #9ca3af;
+  }
+  .space-dialog__close {
+    top: 0.65rem;
+    right: 0.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+@keyframes space-sheet-enter {
+  from { transform: translateY(24px); opacity: 0.8; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .space-dialog { animation: none; }
 }
 
 .space-dialog:focus { outline: none; }
@@ -1900,5 +1998,64 @@ label:has(> input[type='radio']),
   .mobile-action-bar__actions > input {
     min-height: 2.5rem;
     font-size: 0.68rem;
+  }
+}
+
+/* Stage 30: board-only zoom and panning; page scrolling remains available outside this surface. */
+.board-viewport {
+  width: min(100%, calc(100dvh - 6rem), 900px);
+  margin: 0 auto;
+}
+.board-viewport__controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding: 0.25rem 0;
+}
+.board-viewport__controls button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #6b7280;
+  border-radius: 6px;
+  background: #fff;
+  color: #171717;
+  font: inherit;
+  font-weight: 650;
+}
+.board-viewport__controls button:disabled {
+  opacity: 0.45;
+}
+.board-viewport__controls button:focus-visible,
+.board-viewport__stage:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+.board-viewport__zoom {
+  min-width: 3.5rem;
+  text-align: right;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.board-viewport__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: contain;
+  border-radius: 2px;
+}
+.board-viewport__stage .board {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .board-viewport__stage .board {
+    transition: transform 90ms ease-out;
   }
 }

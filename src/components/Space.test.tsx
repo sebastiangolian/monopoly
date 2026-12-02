@@ -7,7 +7,7 @@ import { createGame } from '../game/rules'
 import { getEdition } from '../editions'
 import type { GameState, PropertyDevelopment } from '../game/state'
 import type { Language } from '../i18n/types'
-import Space, { handleDialogKeyDown, PropertyDialog, restoreDialogTriggerFocus } from './Space'
+import Space, { handleDialogKeyDown, PropertyDialog, restoreDialogTriggerFocus, shouldDismissDialogOnSwipe } from './Space'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
@@ -97,6 +97,36 @@ describe('Board property indicators and details', () => {
     expect(markup).toContain('Owner: Bob')
   })
 
+
+  it('keeps ownership, development and mortgage markers in a dedicated area and highlights the active player space', () => {
+    vi.mocked(useState).mockReturnValue([false, vi.fn()])
+    const game = state({
+      owners: { [propertyIndex]: 0 },
+      buildings: { [propertyIndex]: 2 },
+      mortgaged: [propertyIndex],
+    })
+    const markup = renderToStaticMarkup(
+      <Space
+        space={SPACES[propertyIndex]}
+        index={propertyIndex}
+        side="bottom"
+        style={{}}
+        game={game}
+        tokens={[game.players[0]]}
+        activePlayerId={game.players[0].id}
+      />,
+    )
+    expect(markup).toContain('space--active-player')
+    expect(markup).toContain('space__indicators')
+    expect(markup).toContain('space__ownership')
+    expect(markup).toContain('space__buildings')
+    expect(markup).toContain('space__mortgage')
+    expect(markup).toContain('space__tokens')
+    expect(markup).toContain('token is-active')
+    expect(markup.indexOf('space__indicators')).toBeLessThan(markup.indexOf('space__content'))
+    expect(markup.indexOf('space__content')).toBeLessThan(markup.indexOf('space__tokens'))
+  })
+
   it('shows purchase, owner, mortgage, construction and rent details for a street', () => {
     vi.mocked(useState).mockReturnValue([true, vi.fn()])
     const game = state({
@@ -123,6 +153,23 @@ describe('Board property indicators and details', () => {
     expect(markup).toContain('$320')
     expect(markup).toContain('$450')
     expect(markup).toContain('aria-describedby="space-dialog-description-3"')
+  })
+
+  it('renders edition-provided compact labels while preserving full accessible names', () => {
+    vi.mocked(useState).mockReturnValue([false, vi.fn()])
+    const poland = getEdition('poland')
+    const polishMarkup = renderToStaticMarkup(
+      <Space space={poland.spaces[32].space} index={32} side="bottom" style={{}} game={state({ editionId: 'poland' })} />,
+    )
+    expect(polishMarkup).toContain('Gorzów Wielkopolski')
+    expect(polishMarkup).toContain('Gorzów Wlkp.')
+
+    const usa = getEdition('usa')
+    const usaMarkup = renderToStaticMarkup(
+      <Space space={usa.spaces[5].space} index={5} side="bottom" style={{}} game={state()} />,
+    )
+    expect(usaMarkup).toContain('Reading Railroad')
+    expect(usaMarkup).toContain('Reading RR')
   })
 
   it('formats board prices using the selected edition currency', () => {
@@ -345,3 +392,30 @@ describe('Property dialog pointer interactions', () => {
     expect(onClose).toHaveBeenCalledTimes(2)
   })
 })
+
+
+describe('Property dialog mobile sheet gestures', () => {
+  it('dismisses on a deliberate downward swipe at the top of the sheet', () => {
+    expect(shouldDismissDialogOnSwipe(100, 40, 210, 45, 0)).toBe(true)
+  })
+
+  it('does not dismiss on a short or predominantly horizontal gesture', () => {
+    expect(shouldDismissDialogOnSwipe(100, 40, 160, 45, 0)).toBe(false)
+    expect(shouldDismissDialogOnSwipe(100, 40, 220, 150, 0)).toBe(false)
+  })
+
+  it('does not dismiss while the dialog content is scrolled', () => {
+    expect(shouldDismissDialogOnSwipe(100, 40, 220, 45, 12)).toBe(false)
+  })
+
+  it('renders the mobile sheet grabber without replacing the existing dialog content', () => {
+    vi.mocked(useState).mockReturnValue([true, vi.fn()])
+    const markup = renderSpace(state())
+    expect(markup).toContain('space-dialog__grabber')
+    expect(markup).toContain('space-dialog__facts')
+    expect(markup).toContain('space-dialog__rent-table')
+    expect(markup).toContain('space-dialog__close')
+    expect(markup).toContain('aria-modal="true"')
+  })
+})
+

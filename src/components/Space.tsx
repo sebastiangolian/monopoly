@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import type { BoardSpace } from '../board/types'
@@ -49,6 +50,12 @@ function buildingLabel(development: PropertyDevelopment, language: Language): st
 
 function isPurchasable(space: BoardSpace): space is PurchasableSpace {
   return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
+}
+
+export function shouldDismissDialogOnSwipe(startY: number, startX: number, endY: number, endX: number, scrollTop: number): boolean {
+  const deltaY = endY - startY
+  const deltaX = Math.abs(endX - startX)
+  return scrollTop <= 0 && deltaY > 80 && deltaY > deltaX * 1.25
 }
 
 export function restoreDialogTriggerFocus(trigger: Pick<HTMLElement, 'focus'> | null): void {
@@ -128,6 +135,8 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
   language?: Language
 }) {
   const t = getUi(language)
+  const touchStartY = useRef<number | null>(null)
+  const touchStartX = useRef<number | null>(null)
   const edition = getEdition(game.editionId)
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const ownerId = game.owners[index]
@@ -163,7 +172,21 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
         tabIndex={-1}
         ref={dialogRef}
         onClick={(event) => event.stopPropagation()}
+        onTouchStart={(event) => {
+          touchStartY.current = event.touches[0]?.clientY ?? null
+          touchStartX.current = event.touches[0]?.clientX ?? null
+        }}
+        onTouchEnd={(event) => {
+          const startY = touchStartY.current
+          const startX = touchStartX.current
+          const end = event.changedTouches[0]
+          touchStartY.current = null
+          touchStartX.current = null
+          if (startY === null || startX === null || !end) return
+          if (shouldDismissDialogOnSwipe(startY, startX, end.clientY, end.clientX, event.currentTarget.scrollTop)) onClose()
+        }}
       >
+        <span className="space-dialog__grabber" aria-hidden="true" />
         <button className="space-dialog__close" type="button" onClick={onClose} aria-label={t.closeDetails}>×</button>
         <h2 id={`space-dialog-title-${index}`}>{space.name}</h2>
         <p id={`space-dialog-description-${index}`} className="space-dialog__sr-only">{t.propertyDescription}</p>
@@ -196,7 +219,6 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
   const [dialogOpen, setDialogOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLElement>(null)
-
   useEffect(() => {
     if (!dialogOpen) return
 
@@ -214,6 +236,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
     }
   }, [dialogOpen])
   const { icon, note } = details(space, index, language, game)
+  const abbreviation = getEdition(game.editionId).spaces[index]?.abbreviation ?? space.name
   const group = space.type === 'property' ? space.group : undefined
   const ownerId = game.owners[index]
   const owner = game.players.find((player) => player.id === ownerId)
@@ -224,6 +247,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
   if (group) classes.push(`space--group-${group}`)
   if (owner) classes.push('space--owned')
   if (mortgaged) classes.push('space--mortgaged')
+  if (activePlayerId !== undefined && tokens.some((player) => player.id === activePlayerId)) classes.push('space--active-player')
 
   return (
     <div
@@ -233,30 +257,30 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       aria-label={interpolate(t.spaceLabel, { number: index + 1, name: space.name, owner: owner ? ', ' + interpolate(t.ownedBy, { owner: owner.name }) : '', building: development ? ', ' + buildingLabel(development, language) : '', mortgage: mortgaged ? ', ' + t.mortgaged : '' })}
     >
       {group && <span className="space__band" aria-hidden="true" />}
-      {purchasable && owner && (
-        <span className="space__ownership" title={interpolate(t.ownedBy, { owner: owner.name })} aria-label={interpolate(t.ownerLabel, { owner: owner.name })}>{owner.name.slice(0, 1).toUpperCase()}</span>
-      )}
-      {development && (
-        <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development, language)} title={buildingLabel(development, language)}>
-          {development === 'hotel' ? '★' : '■'.repeat(development)}
+      {(owner || development || mortgaged) && (
+        <span className="space__indicators">
+          {owner && <span className="space__ownership" title={interpolate(t.ownedBy, { owner: owner.name })} aria-label={interpolate(t.ownerLabel, { owner: owner.name })}>{owner.name.slice(0, 1).toUpperCase()}</span>}
+          {development && <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development, language)} title={buildingLabel(development, language)}>{development === 'hotel' ? '★' : '■'.repeat(development)}</span>}
+          {mortgaged && <span className="space__mortgage" title={t.mortgaged} aria-label={t.mortgaged}>M</span>}
         </span>
       )}
-      {mortgaged && <span className="space__mortgage" title={t.mortgaged} aria-label={t.mortgaged}>M</span>}
       {purchasable ? (
         <button ref={triggerRef} className="space__details-trigger" type="button" onClick={() => setDialogOpen(true)} aria-haspopup="dialog" aria-label={interpolate(t.showDetails, { name: space.name })}>
-          <span className="space__name">{space.name}</span>
-          {icon && <span className="space__icon" aria-hidden="true">{icon}</span>}
-          {note && <span className="space__note">{note}</span>}
+          <span className="space__content">
+            <span className="space__name"><span className="space__name-full">{space.name}</span><span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span></span>
+            {icon && <span className="space__icon" aria-hidden="true">{icon}</span>}
+            {note && <span className="space__note">{note}</span>}
+          </span>
         </button>
       ) : (
-        <>
-          <span className="space__name">{space.name}</span>
+        <span className="space__content">
+          <span className="space__name"><span className="space__name-full">{space.name}</span><span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span></span>
           {icon && <span className="space__icon" aria-hidden="true">{icon}</span>}
           {note && <span className="space__note">{note}</span>}
-        </>
+        </span>
       )}
       {tokens.length > 0 && (
-        <span className="space__tokens">
+        <span className="space__tokens" aria-label={tokens.map((player) => player.name).join(', ')}>
           {tokens.map((p) => (
             <span
               key={p.id}
@@ -269,7 +293,12 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
           ))}
         </span>
       )}
-      {dialogOpen && purchasable && <PropertyDialog space={space} index={index} game={game} onClose={() => setDialogOpen(false)} dialogRef={dialogRef} language={language} />}
+      {dialogOpen && purchasable && (typeof document === 'undefined'
+        ? <PropertyDialog space={space} index={index} game={game} onClose={() => setDialogOpen(false)} dialogRef={dialogRef} language={language} />
+        : createPortal(
+          <PropertyDialog space={space} index={index} game={game} onClose={() => setDialogOpen(false)} dialogRef={dialogRef} language={language} />,
+          document.body,
+        ))}
     </div>
   )
 }

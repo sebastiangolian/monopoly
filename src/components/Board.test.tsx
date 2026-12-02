@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { getEdition } from '../editions'
 import { createGame } from '../game/rules'
 import Board from './Board'
-import { getMovementPath } from './Board'
+import { clampZoom, getMovementPath, getZoomKeyboardAction, getZoomOffset, getZoomScaleFromGesture } from './Board'
 import type { GameEvent } from '../game/events'
 
 describe('board token movement path', () => {
@@ -83,7 +83,7 @@ describe('board edition', () => {
     const markup = renderToStaticMarkup(<Board game={game} />)
 
     for (const { space } of getEdition(editionId).spaces) {
-      expect(markup).toContain(`<span class="space__name">${escapeHtml(space.name)}</span>`)
+      expect(markup).toContain(`<span class="space__name-full">${escapeHtml(space.name)}</span>`)
     }
   })
 
@@ -98,3 +98,82 @@ describe('board edition', () => {
 function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;')
 }
+
+describe('board zoom calculations', () => {
+  it.each([
+    [0.2, 1],
+    [1, 1],
+    [1.25, 1.25],
+    [3, 3],
+    [4, 3],
+  ])('clamps zoom scale %s to %s', (scale, expected) => {
+    expect(clampZoom(scale)).toBe(expected)
+  })
+
+  it('scales from the initial pinch distance and clamps the result', () => {
+    expect(getZoomScaleFromGesture(1, 100, 150)).toBe(1.5)
+    expect(getZoomScaleFromGesture(2, 100, 200)).toBe(3)
+    expect(getZoomScaleFromGesture(2, 100, 10)).toBe(1)
+    expect(getZoomScaleFromGesture(2, 0, 100)).toBe(3)
+  })
+
+  it('keeps the pinch origin anchored while the board scales', () => {
+    expect(getZoomOffset(0, 50, 50, 2, 1)).toBe(-50)
+    expect(getZoomOffset(10, 50, 70, 2, 1)).toBe(-10)
+  })
+})
+
+describe('board zoom controls and accessible rendering', () => {
+  it('renders labelled zoom controls, fit action and a live zoom percentage', () => {
+    const markup = renderToStaticMarkup(<Board game={createGame(['Ann', 'Bob'])} language="en" />)
+    expect(markup).toContain('aria-label="Use plus and minus to zoom')
+    expect(markup).toContain('aria-label="Zoom in"')
+    expect(markup).toContain('aria-label="Zoom out"')
+    expect(markup).toContain('Fit board')
+    expect(markup).toContain('aria-live="polite"')
+    expect(markup).toContain('100%')
+    expect(markup).toContain('tabindex="0"')
+  })
+
+  it('localizes zoom controls in Polish', () => {
+    const markup = renderToStaticMarkup(<Board game={createGame(['Ann', 'Bob'])} language="pl" />)
+    expect(markup).toContain('Powiększ planszę')
+    expect(markup).toContain('Pomniejsz planszę')
+    expect(markup).toContain('Dopasuj planszę')
+  })
+})
+
+describe('board prices and player rendering', () => {
+  it('renders player tokens and marks the active player position', () => {
+    const game = createGame(['Ann', 'Bob'])
+    game.players[0].position = 3
+    game.players[1].position = 3
+    const markup = renderToStaticMarkup(<Board game={game} />)
+    expect(markup).toContain('space--active-player')
+    expect(markup).toContain('space__tokens')
+    expect(markup).toContain('token is-active')
+    expect(markup).toContain('Ann')
+    expect(markup).toContain('Bob')
+  })
+
+  it.each(['usa', 'europe', 'poland'] as const)('renders edition prices on the %s board', (editionId) => {
+    const markup = renderToStaticMarkup(<Board game={createGame(['Ann', 'Bob'], { editionId })} />)
+    expect(markup).toContain('space__note')
+    expect(markup).toContain('space__name-full')
+  })
+})
+
+describe('board keyboard zoom controls', () => {
+  it.each([
+    ['+', 'in'], ['=', 'in'], ['-', 'out'], ['_', 'out'], ['0', 'fit'],
+  ] as const)('maps %s to %s', (key, action) => {
+    expect(getZoomKeyboardAction(key)).toBe(action)
+  })
+
+  it('ignores unrelated keys, modifier shortcuts and focused buttons', () => {
+    expect(getZoomKeyboardAction('a')).toBeNull()
+    expect(getZoomKeyboardAction('+', { ctrlKey: true })).toBeNull()
+    expect(getZoomKeyboardAction('0', { metaKey: true })).toBeNull()
+    expect(getZoomKeyboardAction('-', {}, true)).toBeNull()
+  })
+})
