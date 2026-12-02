@@ -36,7 +36,7 @@ describe('PWA update registration', () => {
       installing: null,
       update: vi.fn(async () => {}),
     } as unknown as ServiceWorkerRegistration
-    vi.stubGlobal('navigator', { onLine: true })
+    vi.stubGlobal('navigator', { onLine: true, serviceWorker: {} })
   })
 
   afterEach(() => {
