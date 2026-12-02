@@ -2245,3 +2245,17 @@ label:has(> input[type='radio']),
     display: none !important;
   }
 }
+
+.mobile-game-sheet__close {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .mobile-game-sheet__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    margin: 0.25rem 0 0.75rem;
+  }
+}
