@@ -15,7 +15,7 @@ export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835'] as con
 /** Board index of the Jail / Just Visiting corner. */
 export const JAIL_POSITION = DEFAULT_EDITION.spaces.findIndex((s) => s.space.type === 'corner' && s.space.kind === 'jail')
 const JAIL_AFTER_DOUBLES = 3
-export const getEditionForState(state).economy.jailBail = 50
+export const JAIL_BAIL = 50
 export const MAX_JAIL_ATTEMPTS = 3
 
 type Purchasable = Extract<BoardSpace, { type: 'property' | 'railroad' | 'utility' }>
@@ -521,7 +521,7 @@ function getPrice(state: GameState, index: number): number {
   return isPurchasable(space) ? space.price : 0
 }
 
-function getHouseCost(state: GameState, group: Purchasable extends never ? never : import('../board/types').PropertyGroup): number {
+function getHouseCost(state: GameState, group: import('../board/types').PropertyGroup): number {
   const pricing = getEditionForState(state).pricing
   return pricing.mode === 'custom' ? pricing.houseCosts[group] : DEFAULT_EDITION.pricing.mode === 'custom' ? DEFAULT_EDITION.pricing.houseCosts[group] : 0
 }
@@ -545,10 +545,7 @@ function roundMortgage(value: number, rounding: Edition['mortgage']['rounding'])
 }
 function mortgageValueFor(state: GameState, space: Purchasable): number {
   const edition = getEditionForState(state)
-  const index = getSpaces(state).indexOf(space)
-  const id = edition.spaces[index]?.id
-  const override = edition.pricing.mode === 'custom' ? edition.pricing.mortgageValues?.[id] : undefined
-  return override ?? roundMortgage(space.price * edition.mortgage.valueRatio, 'floor')
+  return roundMortgage(space.price * edition.mortgage.valueRatio, 'floor')
 }
 function mortgageInterestFor(state: GameState, space: Purchasable): number {
   const edition = getEditionForState(state)
