@@ -506,10 +506,10 @@ function getEditionForState(state: Pick<GameState, 'editionId'>): Edition {
 
 function getSpaces(state: Pick<GameState, 'editionId'>): BoardSpace[] {
   const edition = getEditionForState(state)
-  return edition.spaces.map(({ id, space }) => {
+  return edition.spaces.map(({ id, space }, index) => {
     const price = edition.pricing.mode === 'custom' ? edition.pricing.prices?.[id] : undefined
     if (space.type === 'tax') {
-      return { ...space, amount: space.amount === DEFAULT_EDITION.economy.incomeTax ? edition.economy.incomeTax : edition.economy.luxuryTax }
+      return { ...space, amount: index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax }
     }
     if (isPurchasable(space) && price !== undefined) return { ...space, price }
     return space
@@ -683,7 +683,7 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
     case 'card':
       return drawCard(state, space.deck, landed)
     case 'tax': {
-      const taxAmount = space.amount === DEFAULT_EDITION.economy.incomeTax ? getEditionForState(state).economy.incomeTax : getEditionForState(state).economy.luxuryTax
+      const taxAmount = position === 4 ? getEditionForState(state).economy.incomeTax : getEditionForState(state).economy.luxuryTax
       const paid = chargePayment(state, player.id, null, taxAmount, 'tax')
       return settle({ ...paid, message: `${landed} ${paid.message}` })
     }
@@ -979,7 +979,7 @@ export function chargePayment(
   const paymentEvent = label === 'rent'
     ? recordEvent(updated, { type: 'rentPaid', propertyIndex: debtor.position, debtorId, creditorId: creditorId!, amount, paid, unpaid }, debtorId)
     : label === 'tax'
-      ? recordEvent(updated, { type: 'taxPaid', propertyIndex: debtor.position, tax: getSpaces(state)[debtor.position].amount === getEditionForState(state).economy.incomeTax ? 'income' : 'luxury', amount, paid, unpaid }, debtorId)
+      ? recordEvent(updated, { type: 'taxPaid', propertyIndex: debtor.position, tax: debtor.position === 4 ? 'income' : 'luxury', amount, paid, unpaid }, debtorId)
       : recordEvent(updated, { type: 'payment', reason: label === 'bail' ? 'bail' : label.includes('repair') ? 'repair' : label.includes('card') ? 'card' : 'other', debtorId, creditorId, amount, paid, unpaid }, debtorId)
   return unpaid > 0 ? recordEvent(paymentEvent, { type: 'debt', action: 'incurred', debtorId, creditorId, amount: unpaid }, debtorId) : paymentEvent
 }
