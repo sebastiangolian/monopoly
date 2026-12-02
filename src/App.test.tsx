@@ -130,7 +130,7 @@ describe('App language integration', () => {
       events: [
         { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
       ],
-    } as ReturnType<typeof createGame>
+    } as unknown as ReturnType<typeof createGame>
     vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'loaded', game })
     const setters = mockStateHooks()
     const tree = App()
