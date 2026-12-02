@@ -26,7 +26,7 @@ async function audit(markup: string) {
   return result.violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')
 }
 
-function renderGameScreen(game = createGame(['Ann', 'Bob']))
+function renderGameScreen(game = createGame(['Ann', 'Bob'])) {
   return renderToStaticMarkup(
     <main>
       <Board game={game}>
