@@ -225,6 +225,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
   if (group) classes.push(`space--group-${group}`)
   if (owner) classes.push('space--owned')
   if (mortgaged) classes.push('space--mortgaged')
+  if (activePlayerId !== undefined && tokens.some((player) => player.id === activePlayerId)) classes.push('space--active-player')
 
   return (
     <div
@@ -234,30 +235,30 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       aria-label={interpolate(t.spaceLabel, { number: index + 1, name: space.name, owner: owner ? ', ' + interpolate(t.ownedBy, { owner: owner.name }) : '', building: development ? ', ' + buildingLabel(development, language) : '', mortgage: mortgaged ? ', ' + t.mortgaged : '' })}
     >
       {group && <span className="space__band" aria-hidden="true" />}
-      {purchasable && owner && (
-        <span className="space__ownership" title={interpolate(t.ownedBy, { owner: owner.name })} aria-label={interpolate(t.ownerLabel, { owner: owner.name })}>{owner.name.slice(0, 1).toUpperCase()}</span>
-      )}
-      {development && (
-        <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development, language)} title={buildingLabel(development, language)}>
-          {development === 'hotel' ? '★' : '■'.repeat(development)}
+      {(owner || development || mortgaged) && (
+        <span className="space__indicators">
+          {owner && <span className="space__ownership" title={interpolate(t.ownedBy, { owner: owner.name })} aria-label={interpolate(t.ownerLabel, { owner: owner.name })}>{owner.name.slice(0, 1).toUpperCase()}</span>}
+          {development && <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development, language)} title={buildingLabel(development, language)}>{development === 'hotel' ? '★' : '■'.repeat(development)}</span>}
+          {mortgaged && <span className="space__mortgage" title={t.mortgaged} aria-label={t.mortgaged}>M</span>}
         </span>
       )}
-      {mortgaged && <span className="space__mortgage" title={t.mortgaged} aria-label={t.mortgaged}>M</span>}
       {purchasable ? (
         <button ref={triggerRef} className="space__details-trigger" type="button" onClick={() => setDialogOpen(true)} aria-haspopup="dialog" aria-label={interpolate(t.showDetails, { name: space.name })}>
-          <span className="space__name"><span className="space__name-full">{space.name}</span><span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span></span>
-          {icon && <span className="space__icon" aria-hidden="true">{icon}</span>}
-          {note && <span className="space__note">{note}</span>}
+          <span className="space__content">
+            <span className="space__name"><span className="space__name-full">{space.name}</span><span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span></span>
+            {icon && <span className="space__icon" aria-hidden="true">{icon}</span>}
+            {note && <span className="space__note">{note}</span>}
+          </span>
         </button>
       ) : (
-        <>
+        <span className="space__content">
           <span className="space__name"><span className="space__name-full">{space.name}</span><span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span></span>
           {icon && <span className="space__icon" aria-hidden="true">{icon}</span>}
           {note && <span className="space__note">{note}</span>}
-        </>
+        </span>
       )}
       {tokens.length > 0 && (
-        <span className="space__tokens">
+        <span className="space__tokens" aria-label={tokens.map((player) => player.name).join(', ')}>
           {tokens.map((p) => (
             <span
               key={p.id}
