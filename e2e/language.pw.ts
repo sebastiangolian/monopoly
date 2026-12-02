@@ -70,7 +70,7 @@ for (const language of ['en', 'pl', 'es'] as const) {
     await expect(page.locator('.game-log__entries')).toContainText(copy.purchaseLog)
 
     // A locale change must not alter the player roster, purchased property or balances.
-    const readBalances = () => page.locator('.panel__players > li').evaluateAll(rows => rows.map(row => row.textContent?.match(/— \\$([\\d.,\\u00a0\\u202f]+)/)?.[1].replace(/\\D/g, '') ?? ''))
+    const readBalances = () => page.locator('.panel__players > li').evaluateAll(rows => rows.map(row => row.textContent?.match(/— \$([\d.,\u00a0\u202f]+)/)?.[1].replace(/\D/g, '') ?? ''))
     const balancesBeforeSwitch = await readBalances()
     const nextLanguage: Language = language === 'en' ? 'pl' : language === 'pl' ? 'es' : 'pl'
     await page.getByLabel(copy.languageLabel).selectOption(nextLanguage)
