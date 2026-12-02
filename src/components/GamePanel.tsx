@@ -98,11 +98,16 @@ export default function GamePanel({
     : HOUSE_COST_BY_GROUP[group]
   const ui = getUi(language)
   const dictionary = getDictionary(language)
-  const latestEvent = game.events?.[game.events.length - 1]
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
   const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
   const [revealedTrade, setRevealedTrade] = useState<GameState['trade']>(null)
+  const privateTradePending = game.phase === 'trade' && Boolean(game.trade) && !revealedTrade
+  const visibleEvents = privateTradePending
+    ? game.events?.filter((event) => !(event.type === 'trade' && event.action === 'proposed' &&
+      event.proposerId === game.trade?.proposerId && event.recipientId === game.trade?.recipientId))
+    : game.events
+  const latestEvent = visibleEvents?.[visibleEvents.length - 1]
   const [confirmRestart, setConfirmRestart] = useState(false)
   const restartTriggerRef = useRef<HTMLButtonElement>(null)
   const restartOpenerRef = useRef<HTMLElement | null>(null)
@@ -269,7 +274,7 @@ export default function GamePanel({
       </p>
       <p className="panel__message">{latestEvent ? describeGameEvent(latestEvent, game, language) : dictionary.log.empty}</p>
       <section className="mobile-panel-tab-content" data-mobile-tab="log" id="mobile-log-panel" role="tabpanel" aria-labelledby="mobile-tab-log" tabIndex={0}>
-        <GameLog game={game} language={language} />
+        <GameLog game={visibleEvents === game.events ? game : { ...game, events: visibleEvents }} language={language} />
       </section>
       {game.phase !== 'gameOver' && (
         <div className="panel__restart">
