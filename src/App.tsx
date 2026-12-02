@@ -3,6 +3,7 @@ import { SPACES } from './board/spaces'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Header from './components/Header'
+import PwaUpdatePrompt from './components/PwaUpdatePrompt'
 import Setup from './components/Setup'
 import {
   buy,
@@ -61,6 +62,7 @@ export default function App() {
     return (
       <div className="app">
         <Header title="Monopoly" />
+        <PwaUpdatePrompt game={game} />
         <main className="app__main">
           {savedGame ? (
             <section className="setup" aria-labelledby="saved-game-title">
@@ -96,6 +98,7 @@ export default function App() {
   return (
     <div className="app">
       <Header title="Monopoly" />
+      <PwaUpdatePrompt game={game} />
       <main className="app__main">
         <Board game={game}>
           <GamePanel
