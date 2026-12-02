@@ -5,8 +5,8 @@ import type { Edition, EditionCard } from '../editions/types'
 import type { GameEvent, GameEventPayload } from './events'
 import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player, type TradeAssets, type TradeResumePhase } from './state'
 
-export const STARTING_CASH = 1500
-export const GO_SALARY = 200
+export const STARTING_CASH = DEFAULT_EDITION.economy.startingCash
+export const GO_SALARY = DEFAULT_EDITION.economy.goSalary
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 4
 export const MAX_HOUSES = 32
@@ -15,7 +15,7 @@ export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835'] as con
 /** Board index of the Jail / Just Visiting corner. */
 export const JAIL_POSITION = DEFAULT_EDITION.spaces.findIndex((s) => s.space.type === 'corner' && s.space.kind === 'jail')
 const JAIL_AFTER_DOUBLES = 3
-export const JAIL_BAIL = 50
+export const JAIL_BAIL = DEFAULT_EDITION.economy.jailBail
 export const MAX_JAIL_ATTEMPTS = 3
 
 type Purchasable = Extract<BoardSpace, { type: 'property' | 'railroad' | 'utility' }>
