@@ -2,12 +2,10 @@ import { test, expect } from './fixtures'
 import { selectors } from './selectors'
 
 test.describe('player trades', () => {
-  test.use({ e2eConfig: { dice: [1, 2] } })
+  test.use({ e2eConfig: { ownedProperties: [3] } })
 
   test('exchanges a property for cash and updates both players atomically', async ({ game, page }) => {
     await game.startGame()
-    await game.roll()
-    await game.buy()
 
     await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
     await selectors.textbox(page, 'Cash requested').fill('100')
@@ -70,8 +68,6 @@ test.describe('bankruptcy and winner', () => {
     await expect(selectors.players(page)).toContainText('Alice — $0')
     await expect(selectors.players(page)).toContainText('Bob — $2540')
 
-    // The final deterministic double moves Alice from Oriental Avenue to
-    // Bob's Vermont Avenue. With no cash, she enters the blocking debt phase.
     await game.roll()
     await expect(page.getByRole('alert', { name: 'Payment required' })).toContainText('Outstanding amount: $6')
     await expect(page.getByText('Creditor: Bob')).toBeVisible()
