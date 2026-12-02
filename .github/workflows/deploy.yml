@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -16,14 +16,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    if: github.event_name != 'pull_request' || github.event.action != 'closed' || github.event.pull_request.merged == true
+  validate:
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
-      - name: Check out merged main (or the pull request for validation)
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build production app
+        run: npm run build
+
+  release:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    steps:
+      - name: Check out main
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged && 'main' || github.ref }}
+          ref: main
           fetch-depth: 0
 
       - uses: actions/setup-node@v4
@@ -34,7 +52,7 @@ jobs:
       - run: npm ci
 
       - name: Check whether this pull request was already versioned
-        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true
+        if: github.event_name == 'pull_request'
         id: version-check
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -46,7 +64,7 @@ jobs:
           fi
 
       - name: Bump version for merged pull request
-        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && steps.version-check.outputs.already_bumped != 'true'
+        if: github.event_name == 'pull_request' && steps.version-check.outputs.already_bumped != 'true'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: node scripts/bump-version.js "$PR_TITLE"
@@ -55,7 +73,7 @@ jobs:
         run: npm test
 
       - name: Commit version bump to main
-        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && steps.version-check.outputs.already_bumped != 'true'
+        if: github.event_name == 'pull_request' && steps.version-check.outputs.already_bumped != 'true'
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
@@ -71,14 +89,16 @@ jobs:
         run: GITHUB_SHA="$(git rev-parse HEAD)" npm run build
 
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request' || github.event.pull_request.merged == true
         with:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request' || (github.event.action == 'closed' && github.event.pull_request.merged == true)
-    needs: build
+    needs: release
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
