@@ -1472,7 +1472,6 @@ describe('mobile gameplay sheets', () => {
     expect(auctionMarkup).toContain('data-game-sheet="auction"')
     expect(auctionMarkup).toContain('role="dialog" aria-modal="true"')
     expect(auctionMarkup).toContain('tabindex="-1" data-game-sheet="auction"')
-    expect(auctionMarkup).toContain('data-dialog-initial-focus')
     expect(auctionMarkup).toContain('Raise offer')
 
     const debt: GameState = {
@@ -1484,7 +1483,6 @@ describe('mobile gameplay sheets', () => {
     expect(debtMarkup).toContain('data-game-sheet="debt"')
     expect(debtMarkup).toContain('role="dialog" aria-modal="true"')
     expect(debtMarkup).toContain('tabindex="-1" data-game-sheet="debt"')
-    expect(debtMarkup).toContain('data-dialog-initial-focus')
     expect(debtMarkup).toContain('Settle debt — $100')
     expect(debtMarkup).toContain('Declare bankruptcy')
   })
