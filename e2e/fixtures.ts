@@ -8,6 +8,8 @@ export type E2EConfig = {
     communityChest?: number[]
   }
   ownedProperties?: number[]
+  propertyOwners?: Record<number, number>
+  playerCash?: number[]
 }
 
 type Fixtures = {
