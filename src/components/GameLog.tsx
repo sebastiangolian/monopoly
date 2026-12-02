@@ -15,7 +15,7 @@ function interpolate(template: string, values: Record<string, string | number>):
 }
 
 function describe(event: GameEvent, game: GameState, language: Language): string {
-  const t = getDictionary(language).log
+  const t = getDictionary(language)\n  const ui = getUi(language).log
   const locale = language === 'pl' ? 'pl-PL' : language === 'es' ? 'es-ES' : 'en-US'
   const name = (id: number | null) => id === null
     ? getDictionary(language).common.bank
@@ -58,7 +58,7 @@ function describe(event: GameEvent, game: GameState, language: Language): string
     case 'cashCollected': return render('cashCollected', { player: actor, amount: amount(event.amount), reason: event.reason === 'card' ? labels.cardSource : '' })
     case 'payment': return render('payment', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.paid), reason: event.reason === 'card' ? labels.paymentCard : labels[event.reason], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
     case 'taxPaid': return render('taxPaid', { player: actor, amount: amount(event.paid), tax: labels[event.tax], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
-    case 'cardDrawn': return render('cardDrawn', { player: actor, deck: event.deck === 'chance' ? getDictionary(language).cards.chance : getDictionary(language).cards.communityChest, card: CARDS[event.deck][event.cardId]?.text ?? '' })
+    case 'cardDrawn': return render('cardDrawn', { player: actor, deck: event.deck === 'chance' ? getDictionary(language).cards.chance : getDictionary(language).cards.communityChest, card: ui.cards[event.deck][event.cardId] ?? '' })
     case 'jail':
       if (event.action === 'sent') return render('jailSent', { player: actor, reason: labels[event.reason] })
       if (event.action === 'attemptFailed') return render('jailAttemptFailed', { player: actor, attempt: event.attempt ?? '' })
