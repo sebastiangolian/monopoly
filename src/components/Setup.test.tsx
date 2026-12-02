@@ -10,7 +10,7 @@ describe('Setup defaults', () => {
     )
 
     expect(markup).toContain('<option value="2" selected="">2</option>')
-    expect(markup).toContain('value="Alice"')
+    expect(markup).toContain('name="board-edition"')\n    expect(markup).toContain('USA')\n    expect(markup).toContain('Europe')\n    expect(markup).toContain('Polska')\n    expect(markup).toContain('The original classic Monopoly board.')\n    expect(markup).toContain('A tour of iconic European cities.')\n    expect(markup).toContain('Klasyczna plansza z polskimi miastami.')\n    expect(markup).toContain('value="usa" checked=""')\n    expect(markup).toContain('value="Alice"')
     expect(markup).toContain('value="Bob"')
     expect(markup).not.toContain('value="Cara"')
     expect(markup).not.toContain('value="Dan"')
