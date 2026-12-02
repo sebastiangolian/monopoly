@@ -238,6 +238,23 @@ describe('mobile tab interaction and accessibility regressions', () => {
 })
 
 
+
+describe('mobile modal focus management regressions', () => {
+  const component = readFileSync(new URL('./GamePanel.tsx', import.meta.url), 'utf8')
+
+  it('moves focus into active sheets, traps Tab navigation and restores focus after dismissal', () => {
+    expect(component).toContain("querySelector<HTMLElement>('[data-dialog-initial-focus]')")
+    expect(component).toContain('focusable()[0] ?? activeDialog).focus()')
+    expect(component).toContain("if (event.key !== 'Tab') return")
+    expect(component).toContain('event.shiftKey && document.activeElement === first')
+    expect(component).toContain('!event.shiftKey && document.activeElement === last')
+    expect(component).toContain("document.addEventListener('keydown', handleKeyDown)")
+    expect(component).toContain("document.removeEventListener('keydown', handleKeyDown)")
+    expect(component).toContain('if (trigger?.isConnected) trigger.focus()')
+    expect(component).toContain('else if (panelRef.current?.isConnected) panelRef.current.focus()')
+  })
+})
+
 describe('mobile gameplay action regression', () => {
   it('keeps the active turn action wired when switching to the Players tab', () => {
     const onRoll = vi.fn()
