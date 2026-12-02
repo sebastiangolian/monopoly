@@ -13,7 +13,8 @@ describe('PWA update registration', () => {
     expect(registerPwaUpdate(onNeedRefresh)).toBe(updateSW)
     expect(registerSW).toHaveBeenCalledWith({ immediate: true, onNeedRefresh })
     const options = vi.mocked(registerSW).mock.calls.at(-1)?.[0]
-    options?.onNeedRefresh()
+    expect(options?.onNeedRefresh).toBeTypeOf('function')
+    options?.onNeedRefresh?.()
     expect(onNeedRefresh).toHaveBeenCalledOnce()
   })
 })
