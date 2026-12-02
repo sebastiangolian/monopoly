@@ -26,16 +26,18 @@ type SpaceProps = {
 
 const CORNER_ICONS = { go: '➡️', jail: '🔒', freeParking: '🅿️', goToJail: '👮' } as const
 
-function details(space: BoardSpace, language: Language, game: GameState): { icon?: string; note?: string } {
+function details(space: BoardSpace, index: number, language: Language, game: GameState): { icon?: string; note?: string } {
   const edition = getEdition(game.editionId)
   const money = (amount: number) => formatCurrency(amount, edition, language)
+  const id = edition.spaces[index]?.id
+  const price = edition.pricing.mode === 'custom' && id && edition.pricing.prices?.[id] !== undefined ? edition.pricing.prices[id] : 'price' in space ? space.price : 0
   const t = getUi(language)
   switch (space.type) {
     case 'corner': return { icon: CORNER_ICONS[space.kind] }
-    case 'property': return { note: money(space.price) }
-    case 'railroad': return { icon: '🚂', note: money(space.price) }
-    case 'utility': return { icon: space.icon, note: money(space.price) }
-    case 'tax': return { icon: '💰', note: `${t.pay} ${money(space.amount)}` }
+    case 'property': return { note: money(price) }
+    case 'railroad': return { icon: '🚂', note: money(price) }
+    case 'utility': return { icon: space.icon, note: money(price) }
+    case 'tax': return { icon: '💰', note: `${t.pay} ${money(index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax)}` }
     case 'card': return { icon: space.deck === 'chance' ? '❓' : '📦' }
   }
 }
@@ -133,7 +135,15 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
   const mortgaged = game.mortgaged.includes(index)
   const diceTotal = game.dice ? game.dice[0] + game.dice[1] : null
   const currentRent = calculateRent(index, game.owners, diceTotal ?? 0, game.mortgaged, game.buildings, getEdition(game.editionId))
-  const mortgage = Math.round(space.price * edition.mortgage.valueRatio)
+  const spaceId = edition.spaces[index]?.id
+  const price = edition.pricing.mode === 'custom' && spaceId && edition.pricing.prices?.[spaceId] !== undefined
+    ? edition.pricing.prices[spaceId]
+    : space.price
+  const mortgageOverride = edition.pricing.mode === 'custom' && spaceId ? edition.pricing.mortgageValues?.[spaceId] : undefined
+  const mortgageAmount = price * edition.mortgage.valueRatio
+  const mortgage = mortgageOverride ?? (edition.mortgage.rounding === 'floor'
+    ? Math.floor(mortgageAmount)
+    : edition.mortgage.rounding === 'ceil' ? Math.ceil(mortgageAmount) : Math.round(mortgageAmount))
   const currentRentLabel = ownerId === undefined
     ? money(0) + ' (' + t.noOwner + ')'
     : mortgaged
@@ -158,7 +168,7 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
         <h2 id={`space-dialog-title-${index}`}>{space.name}</h2>
         <p id={`space-dialog-description-${index}`} className="space-dialog__sr-only">{t.propertyDescription}</p>
         <dl className="space-dialog__facts">
-          <div><dt>{t.purchasePrice}</dt><dd>{money(space.price)}</dd></div>
+          <div><dt>{t.purchasePrice}</dt><dd>{money(price)}</dd></div>
           <div><dt>{t.owner}</dt><dd>{owner ? owner.name : t.noOwner}</dd></div>
           <div><dt>{t.mortgageValue}</dt><dd>{money(mortgage)}</dd></div>
           <div><dt>{t.status}</dt><dd>{mortgaged ? t.mortgaged : t.notMortgaged}</dd></div>
@@ -203,7 +213,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       restoreDialogTriggerFocus(triggerRef.current)
     }
   }, [dialogOpen])
-  const { icon, note } = details(space, language, game)
+  const { icon, note } = details(space, index, language, game)
   const group = space.type === 'property' ? space.group : undefined
   const ownerId = game.owners[index]
   const owner = game.players.find((player) => player.id === ownerId)
