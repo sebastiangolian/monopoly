@@ -15,8 +15,16 @@ describe('edition currency formatting', () => {
     expect(formatCurrency(1500, polandEdition, 'pl')).toBe('1 500 zł')
   })
 
-  it('formats currency amounts embedded in card descriptions', () => {
+  it('formats currency amounts embedded in card descriptions for every edition', () => {
+    expect(formatCardCurrency('Collect $200 and pay $50.', usaEdition, 'en')).toBe('Collect $200 and pay $50.')
+    expect(formatCardCurrency('Collect $200 and pay $50.', europeEdition, 'en')).toBe('Collect 200 € and pay 50 €.')
     expect(formatCardCurrency('Collect $200 and pay $50.', polandEdition, 'en')).toBe('Collect 200 zł and pay 50 zł.')
     expect(formatCardCurrency('Otrzymujesz 1000 zł.', polandEdition, 'pl')).toBe('Otrzymujesz 1 000 zł.')
+  })
+
+  it('keeps edition separators and symbol placement independent of interface language', () => {
+    expect(formatCurrency(1234567, europeEdition, 'es')).toBe('1.234.567 €')
+    expect(formatCurrency(1234567, polandEdition, 'en')).toBe('1 234 567 zł')
+    expect(formatCurrency(1234567, usaEdition, 'pl')).toBe('$1,234,567')
   })
 })
