@@ -35,7 +35,7 @@ export class GameDriver {
   }
 
   async buy() {
-    await selectors.button(this.page, /^Buy .+ \(\$\d+\)$/).click()
+    await this.page.getByRole('button', { name: /^Buy(?: property)?(?: .+)?(?: \\(\\$\\d+\\))?$/ }).filter({ visible: true }).click()
   }
 
   async pass() {
