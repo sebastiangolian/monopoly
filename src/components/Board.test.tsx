@@ -62,6 +62,17 @@ describe('localized board accessibility labels', () => {
   })
 })
 
+describe('compact board status', () => {
+  it('renders the active player and a dedicated latest-message status area', () => {
+    const game = createGame(['Ann', 'Bob'])
+    const markup = renderToStaticMarkup(<Board game={game} language="en" />)
+
+    expect(markup).toContain('class="board__mobile-status"')
+    expect(markup).toContain('class="board__mobile-player">Ann</strong>')
+    expect(markup).toContain('class="board__mobile-message"')
+  })
+})
+
 describe('board edition', () => {
   it.each(['usa', 'europe', 'poland'] as const)('renders every space name of the %s edition', (editionId) => {
     const game = createGame(['Ann', 'Bob'], { editionId })
