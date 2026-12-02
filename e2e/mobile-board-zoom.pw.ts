@@ -68,9 +68,11 @@ for (const viewport of phoneViewports) {
       expect(widths.document).toBeLessThanOrEqual(widths.viewport)
       await page.getByRole('button', { name: 'Fit board' }).click()
       await expect(page.locator('.board-viewport__zoom')).toHaveText('100%')
+      // Do not let the previous drag be mistaken for the first tap of a double-tap.
+      await page.waitForTimeout(350)
       await page.dispatchEvent('.board-viewport__stage', 'pointerdown', { pointerId: 21, pointerType: 'touch', clientX: x - 40, clientY: y, isPrimary: true })
       await page.dispatchEvent('.board-viewport__stage', 'pointerdown', { pointerId: 22, pointerType: 'touch', clientX: x + 40, clientY: y, isPrimary: false })
-      await page.dispatchEvent('.board-viewport__stage', 'pointermove', { pointerId: 22, pointerType: 'touch', clientX: x + 60, clientY: y, isPrimary: false })
+      await page.dispatchEvent('.board-viewport__stage', 'pointermove', { pointerId: 22, pointerType: 'touch', clientX: x + 80, clientY: y, isPrimary: false })
       await expect(page.locator('.board-viewport__zoom')).toHaveText('150%')
       await page.dispatchEvent('.board-viewport__stage', 'pointerup', { pointerId: 21, pointerType: 'touch', clientX: x - 40, clientY: y, isPrimary: true })
       await page.dispatchEvent('.board-viewport__stage', 'pointerup', { pointerId: 22, pointerType: 'touch', clientX: x + 60, clientY: y, isPrimary: false })
@@ -115,9 +117,9 @@ for (const viewport of phoneViewports) {
 }
 
 test('tablet and desktop board geometry stays within the established centered panel', async ({ game, page }) => {
+  await game.startGame()
   for (const viewport of [{ width: 768, height: 1024 }, { width: 1280, height: 900 }]) {
     await page.setViewportSize(viewport)
-    await game.startGame()
     await expect(page.locator('.mobile-action-bar')).toBeHidden()
     const geometry = await page.locator('.game-layout__panel').evaluate((panel) => {
       const board = document.querySelector('.board')!.getBoundingClientRect()
@@ -133,7 +135,6 @@ test('tablet and desktop board geometry stays within the established centered pa
     expect(geometry.panel.right).toBeLessThan(geometry.board.right)
     expect(geometry.panel.top).toBeGreaterThan(geometry.board.top)
     expect(geometry.panel.bottom).toBeLessThan(geometry.board.bottom)
-    await page.reload()
   }
 })
 
