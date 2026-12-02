@@ -1337,22 +1337,26 @@ describe('mobile gameplay sheets', () => {
     expect(markup).toContain('Review and send offer')
   })
 
-  it('marks a pending trade handover as a modal sheet with explicit accept and reject actions', () => {
+  it('shows a private handover gate before exposing trade details or actions', () => {
     const game = {
       ...createGame(['Ann', 'Bob']),
       phase: 'trade' as const,
       trade: {
         proposerId: 0, recipientId: 1,
-        offer: { cash: 0, properties: [], jailFreeCards: [] },
-        request: { cash: 0, properties: [], jailFreeCards: [] },
+        offer: { cash: 125, properties: [], jailFreeCards: [] },
+        request: { cash: 75, properties: [], jailFreeCards: [] },
         resumePhase: 'roll' as const,
       },
     }
     const markup = renderPanel(game, false)
     expect(markup).toContain('data-game-sheet="trade-confirmation"')
     expect(markup).toContain('role="dialog" aria-modal="true"')
-    expect(markup).toContain('Accept trade')
-    expect(markup).toContain('Reject trade')
+    expect(markup).toContain('data-trade-private="true"')
+    expect(markup).toContain('Bob — Continue')
+    expect(markup).not.toContain('Cash: $125')
+    expect(markup).not.toContain('Cash: $75')
+    expect(markup).not.toContain('Accept trade')
+    expect(markup).not.toContain('Reject trade')
   })
 })
 
@@ -1380,18 +1384,60 @@ describe('player trade interface', () => {
     }
   }
 
-  it('renders both sides of a pending offer on the handover screen', () => {
+  it('keeps offer values, properties and cards out of the DOM until the recipient takes control', () => {
     const markup = renderPanel(pendingTrade(), false)
     expect(markup).toContain('Trade offer — pass the device')
     expect(markup).toContain('Give the device to <strong>Bob</strong>')
-    expect(markup).toContain('Ann gives')
-    expect(markup).toContain('Bob gives')
-    expect(markup).toContain('Cash: $125')
-    expect(markup).toContain('Baltic Avenue')
-    expect(markup).toContain('Chance')
-    expect(markup).toContain('Cash: $75')
-    expect(markup).toContain('Boardwalk')
-    expect(markup).toContain('Community Chest')
+    expect(markup).toContain('data-trade-private="true"')
+    expect(markup).not.toContain('Ann gives')
+    expect(markup).not.toContain('Bob gives')
+    expect(markup).not.toContain('Cash: $125')
+    expect(markup).not.toContain('Baltic Avenue')
+    expect(markup).not.toContain('Chance')
+    expect(markup).not.toContain('Cash: $75')
+    expect(markup).not.toContain('Boardwalk')
+    expect(markup).not.toContain('Community Chest')
+  })
+
+  it('reveals both sides only after the recipient explicitly takes control', () => {
+    const game = pendingTrade()
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    const values: unknown[] = []
+    let index = 0
+    vi.mocked(useState).mockImplementation(((initial: unknown) => {
+      const current = index++
+      values[current] ??= initial
+      return [values[current], (next: unknown) => { values[current] = typeof next === 'function' ? (next as (value: unknown) => unknown)(values[current]) : next }]
+    }) as unknown as typeof useState)
+    try {
+      const props = {
+        game, spaceName: 'GO', canBuy: false, canPayBail: false, canPayDebt: false, canUseJailCard: false,
+        onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
+        onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
+        onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
+        onSellBuilding: vi.fn(), onAcceptTrade: vi.fn(), onRejectTrade: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
+      }
+      index = 0
+      const firstTree = GamePanel(props)
+      const takeControl = findElement(firstTree, (element) => element.type === 'button' && element.props.children === 'Bob — Continue')
+      expect(takeControl).toBeDefined()
+      takeControl?.props.onClick()
+      index = 0
+      const revealedTree = GamePanel(props)
+      const revealedMarkup = renderToStaticMarkup(revealedTree)
+      expect(revealedMarkup).toContain('Ann gives')
+      expect(revealedMarkup).toContain('Bob gives')
+      expect(revealedMarkup).toContain('Cash: $125')
+      expect(revealedMarkup).toContain('Baltic Avenue')
+      expect(revealedMarkup).toContain('Chance')
+      expect(revealedMarkup).toContain('Cash: $75')
+      expect(revealedMarkup).toContain('Boardwalk')
+      expect(revealedMarkup).toContain('Community Chest')
+      expect(findElement(revealedTree, (element) => element.type === 'button' && element.props.children === 'Accept trade')).toBeDefined()
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
   })
 
   it('provides labelled accept and decline actions for keyboard and assistive technology', () => {
@@ -1480,7 +1526,7 @@ describe('mobile action bar phase coverage', () => {
     ['endTurn', 'End turn'],
     ['auction', 'Raise offer'],
     ['debt', 'Settle debt'],
-    ['trade', 'Accept trade'],
+    ['trade', 'Trade offer — pass the device'],
     ['gameOver', 'New game'],
   ] as const)('renders the primary mobile action for the %s phase', (phase, expectedAction) => {
     const base = createGame(['Ann', 'Bob'])
