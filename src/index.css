@@ -1316,3 +1316,105 @@ label:has(> input[type='radio']),
   outline-offset: 2px;
   box-shadow: 0 0 0 5px #171717;
 }
+
+
+/* Stage 23: announce available PWA updates without interrupting an active game. */
+.pwa-update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem 1rem;
+  padding: 0.75rem 1rem;
+  border-block: 2px solid #0b6e4f;
+  background: #ecfdf5;
+  color: #14532d;
+}
+.pwa-update p {
+  margin: 0;
+}
+.pwa-update [role='alert'] {
+  flex-basis: 100%;
+  color: #991b1b;
+}
+.pwa-update button {
+  min-height: 2.75rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #0b6e4f;
+  border-radius: 6px;
+  background: #0b6e4f;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.pwa-update button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
+
+/* Stage 23: clear, keyboard-operable recovery after an unexpected UI error. */
+.app-error {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 1.25rem;
+  background: #f3f4f6;
+  color: #171717;
+}
+.app-error__content {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 38rem);
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 2px solid #991b1b;
+  border-radius: 12px;
+  background: #fff;
+}
+.app-error__content h1,
+.app-error__content p {
+  margin: 0;
+}
+.app-error__content h1 {
+  font-size: 1.5rem;
+}
+.app-error__content details {
+  overflow-wrap: anywhere;
+}
+.app-error__content pre {
+  max-width: 100%;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.app-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.app-error__actions button {
+  min-height: 2.75rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #0b6e4f;
+  border-radius: 6px;
+  background: #0b6e4f;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.app-error__actions button + button {
+  border-color: #4b5563;
+  background: #fff;
+  color: #171717;
+}
+.app-error :focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .app-error__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
