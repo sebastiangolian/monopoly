@@ -13,7 +13,8 @@ test.describe('player trades', () => {
     await selectors.button(page, 'Review and send offer').click()
 
     const offer = selectors.dialog(page, 'Trade offer — pass the device')
-    await expect(offer).toContainText('Alice gives')
+    await offer.getByRole('button', { name: /Bob.*Continue/i }).click()
+    await expect(offer).toContainText('Alice gives'
     await expect(offer).toContainText('Baltic Avenue')
     await expect(offer).toContainText('Bob gives')
     await expect(offer).toContainText('Cash: $100')
@@ -63,7 +64,8 @@ test.describe('bankruptcy and winner', () => {
     await selectors.button(page, 'Review and send offer').click()
 
     const offer = selectors.dialog(page, 'Trade offer — pass the device')
-    await expect(offer).toContainText('Alice gives')
+    await offer.getByRole('button', { name: /Bob.*Continue/i }).click()
+    await expect(offer).toContainText('Alice gives'
     await expect(offer).toContainText('Cash: $1,340')
     await expect(offer).toContainText('Bob gives')
     await expect(offer).toContainText('Reading Railroad')
