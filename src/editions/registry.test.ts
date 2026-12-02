@@ -38,7 +38,19 @@ function validateEdition(edition: Edition) {
   expect(edition.spaces.filter(({ space }) => space.type === 'utility')).toHaveLength(2)
   expect(Object.values(edition.corners)).toHaveLength(4)
   expect(new Set(Object.values(edition.corners)).size).toBe(4)
-  Object.values(edition.corners).forEach((id) => expect(idSet.has(id)).toBe(true))
+  for (const [kind, id] of Object.entries(edition.corners)) {
+    expect(idSet.has(id)).toBe(true)
+    expect(edition.spaces.find(({ id: candidate }) => candidate === id)?.space).toMatchObject({ type: 'corner', kind })
+  }
+  expect(edition.economy.startingCash).toBeGreaterThan(0)
+  expect(edition.economy.goSalary).toBeGreaterThan(0)
+  expect(edition.economy.jailBail).toBeGreaterThan(0)
+  expect(edition.economy.incomeTax).toBeGreaterThan(0)
+  expect(edition.economy.luxuryTax).toBeGreaterThan(0)
+  expect(edition.economy.repairs.house).toBeGreaterThan(0)
+  expect(edition.economy.repairs.hotel).toBeGreaterThan(0)
+  expect(edition.mortgage.valueRatio).toBeGreaterThan(0)
+  expect(edition.mortgage.interestRate).toBeGreaterThanOrEqual(0)
 
   if (edition.pricing.mode === 'custom') {
     expect(Object.keys(edition.pricing.propertyRents).sort()).toEqual([...propertyIds].sort())
@@ -64,6 +76,12 @@ function validateEdition(edition: Edition) {
       expect(card.id).toBeTruthy()
       expect(card.text).toBeTruthy()
       if (card.effect.type === 'moveTo') expect(idSet.has(card.effect.spaceId)).toBe(true)
+      if ('amount' in card.effect) expect(card.effect.amount).toBeGreaterThanOrEqual(0)
+      if (card.effect.type === 'repair') {
+        expect(card.effect.houseCost).toBeGreaterThanOrEqual(0)
+        expect(card.effect.hotelCost).toBeGreaterThanOrEqual(0)
+      }
+      if (card.effect.type === 'nearest') expect(['railroad', 'utility']).toContain(card.effect.kind)
     })
   }
 }
