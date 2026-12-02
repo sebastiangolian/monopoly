@@ -97,9 +97,10 @@ test.describe('Stage 31 deterministic debt flows', () => {
     await expect(properties).toBeVisible()
     const baltic = properties.getByRole('listitem').filter({ hasText: 'Baltic Avenue' })
     await baltic.getByRole('button', { name: 'Mortgage' }).click()
+    await page.getByRole('tab', { name: 'Players', exact: true }).click()
     await expect(selectors.players(page)).toContainText('Alice — $40')
 
-    await page.getByRole('tab', { name: 'Game' }).click()
+    await page.getByRole('tab', { name: 'Game', exact: true }).click()
     await expect(debt).toBeVisible()
     await debt.getByRole('button', { name: /settle/i }).click()
     await expect(page.locator('[data-game-sheet="debt"]')).toHaveCount(0)
