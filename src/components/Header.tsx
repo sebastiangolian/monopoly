@@ -1,1 +1,25 @@
-import type { Language } from '../i18n/types'\nimport { getDictionary } from '../i18n/index'\n\ntype HeaderProps = {\n  title: string\n  language?: Language\n  onLanguageChange?: (language: Language) => void\n}\n\nexport default function Header({ title, language = 'en', onLanguageChange }: HeaderProps) {\n  const t = getDictionary(language)\n  return (\n    <header className="header">\n      <h1>{title}</h1>\n      <label className="header__language">\n        <span>{t.header.language}</span>\n        <select aria-label={t.header.language} value={language} onChange={(event) => onLanguageChange?.(event.target.value as Language)}>\n          <option value="en">{t.header.english}</option>\n          <option value="pl">{t.header.polish}</option>\n          <option value="es">{t.header.spanish}</option>\n        </select>\n      </label>\n    </header>\n  )\n}\n
+import type { Language } from '../i18n/types'
+import { getDictionary } from '../i18n/index'
+
+type HeaderProps = {
+  title: string
+  language?: Language
+  onLanguageChange?: (language: Language) => void
+}
+
+export default function Header({ title, language = 'en', onLanguageChange }: HeaderProps) {
+  const t = getDictionary(language)
+  return (
+    <header className="header">
+      <h1>{title}</h1>
+      <label className="header__language">
+        <span>{t.header.language}</span>
+        <select aria-label={t.header.language} value={language} onChange={(event) => onLanguageChange?.(event.target.value as Language)}>
+          <option value="en">{t.header.english}</option>
+          <option value="pl">{t.header.polish}</option>
+          <option value="es">{t.header.spanish}</option>
+        </select>
+      </label>
+    </header>
+  )
+}
