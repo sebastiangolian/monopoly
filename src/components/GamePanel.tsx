@@ -123,7 +123,7 @@ export default function GamePanel({
     }
     const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
     const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector))
-    ;(focusable()[0] ?? dialog).focus()
+    ;(dialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? dialog).focus()
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         if (confirmRestart || confirmBankruptcy || onRejectTrade) {
@@ -206,7 +206,7 @@ export default function GamePanel({
               <h2 id="restart-heading">Restart game?</h2>
               <p id="restart-description">The current game will be discarded and cannot be recovered. You will return to a fresh setup screen.</p>
               <button type="button" onClick={onRestart}>Confirm restart</button>
-              <button type="button" onClick={() => setConfirmRestart(false)}>Cancel</button>
+              <button type="button" onClick={() => setConfirmRestart(false)} data-dialog-initial-focus>Cancel</button>
             </section>
           ) : (
             <button ref={restartTriggerRef} type="button" onClick={() => setConfirmRestart(true)}>Restart</button>
@@ -395,7 +395,7 @@ export default function GamePanel({
                     {' '}This cannot be undone.
                   </p>
                   <button type="button" onClick={() => { onDeclareBankruptcy(); setConfirmBankruptcy(false) }}>Confirm bankruptcy</button>
-                  <button type="button" onClick={() => setConfirmBankruptcy(false)}>Cancel</button>
+                  <button type="button" onClick={() => setConfirmBankruptcy(false)} data-dialog-initial-focus>Cancel</button>
                 </div>
               ) : (
                 <button ref={bankruptcyTriggerRef} type="button" onClick={() => setConfirmBankruptcy(true)}>Declare bankruptcy…</button>
@@ -426,7 +426,7 @@ export default function GamePanel({
             </div>
             <div className="panel__trade-actions">
               <button type="button" onClick={() => onAcceptTrade?.()}>Accept trade</button>
-              <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()}>Decline trade</button>
+              <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()} data-dialog-initial-focus>Decline trade</button>
             </div>
           </section>
         )
