@@ -291,6 +291,10 @@ describe('responsive gameplay layout regressions', () => {
     expect(css).toMatch(/\.mobile-panel-tabs\s*\{[\s\S]*?display: grid/)
     expect(css).toMatch(/\.mobile-action-bar\s*\{[\s\S]*?display: none/)
     expect(css).toMatch(/@media \(max-width: 599px\)\s*\{[\s\S]*?\.mobile-action-bar\s*\{[\s\S]*?position: fixed/)
+    expect(css).toContain(".panel[data-mobile-tab-active='game'] > [data-mobile-tab='players']")
+    expect(css).toContain(".panel[data-mobile-tab-active='players'] > :not(.mobile-panel-tabs):not([data-mobile-tab='players']):not(.mobile-action-bar)")
+    expect(css).toContain(".panel[data-mobile-tab-active='properties'] > :not(.mobile-panel-tabs):not([data-mobile-tab='properties']):not(.mobile-action-bar)")
+    expect(css).toContain(".panel[data-mobile-tab-active='log'] > :not(.mobile-panel-tabs):not([data-mobile-tab='log']):not(.mobile-action-bar)")
   })
 
   it('places board left and panel right in landscape and constrains document scrolling', () => {
