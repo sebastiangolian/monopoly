@@ -117,14 +117,21 @@ body {
   border: 1px solid var(--board-border);
   background: var(--board-paper);
   text-align: center;
-  font-size: clamp(5px, 1.35cqw, 11px);
+  font-size: 11px;
   line-height: 1.1;
 }
 
 .space__name {
+  display: block;
+  width: 100%;
+  font-size: max(11px, 1em);
   font-weight: 600;
   overflow-wrap: anywhere;
   hyphens: auto;
+}
+
+.space__name-abbreviation {
+  display: none;
 }
 
 .space__icon {
@@ -240,8 +247,14 @@ body {
   --group-color: #1d4ed8;
 }
 
-/* On narrow screens drop secondary details so names stay readable. */
+/* Compact edition labels preserve legibility on phone-sized boards. */
 @container (max-width: 520px) {
+  .space__name-full { display: none; }
+  .space__name-abbreviation { display: inline; }
+}
+
+/* Keep prices wherever the individual space still has room for them. */
+@container (max-width: 420px) {
   .space__note {
     display: none;
   }
