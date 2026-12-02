@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { registerSW } from 'virtual:pwa-register'
-import { saveGame } from '../game/persistence'
+import { applyPwaUpdate } from '../pwa/update'
 import type { GameState } from '../game/state'
 
 type Props = {
@@ -23,14 +23,12 @@ export default function PwaUpdatePrompt({ game }: Props) {
 
   const applyUpdate = async () => {
     setError('')
-    if (game && !saveGame(game)) {
+    const result = await applyPwaUpdate(game, async (reloadPage) => {
+      await updateSW.current?.(reloadPage)
+    })
+    if (result === 'save-failed') {
       setError('The current game could not be saved. The update was not applied.')
-      return
-    }
-
-    try {
-      await updateSW.current?.(true)
-    } catch {
+    } else if (result === 'update-failed') {
       setError('The update could not be applied. Your saved game is still available.')
     }
   }
