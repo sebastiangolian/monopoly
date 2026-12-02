@@ -15,10 +15,11 @@ export function createEdition(
   currency: Edition['currency'],
   names: Readonly<Record<number, string>> = {},
   cardTexts?: Readonly<Record<'chance' | 'communityChest', readonly string[]>>,
+  abbreviations: Readonly<Record<number, string>> = {},
 ): Edition {
   const spaces: EditionSpace[] = SPACES.map((source, index) => {
     const renamed = names[index] ? { ...source, name: names[index] } as BoardSpace : { ...source } as BoardSpace
-    return { id: SPACE_IDS[index], space: renamed }
+    return { id: SPACE_IDS[index], space: renamed, ...(abbreviations[index] ? { abbreviation: abbreviations[index] } : {}) }
   })
     const cards = (deck: 'chance' | 'communityChest'): readonly EditionCard[] =>
     CARDS[deck].map((card, index) => {
