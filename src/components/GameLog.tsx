@@ -87,7 +87,15 @@ function describe(event: GameEvent, game: GameState, language: Language): string
       if (event.action === 'incurred') return render('debtIncurred', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.amount) })
       if (event.action === 'settled') return render('debtSettled', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.paid ?? event.amount) })
       return render('debtBankrupt', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.amount) })
-    case 'bankruptcy': return render('bankruptcy', { player: name(event.debtorId), destination: event.creditorId === null ? getDictionary(language).common.bank : name(event.creditorId), cash: amount(event.cashTransferred), properties: event.propertyIndices.map(property).join(', ') || getDictionary(language).common.none, cards: event.jailFreeCardsReturned.join(', ') || getDictionary(language).common.none })
+    case 'bankruptcy': return render('bankruptcy', {
+      player: name(event.debtorId),
+      destination: event.creditorId === null
+        ? (language === 'pl' ? 'majątek wraca do banku' : language === 'es' ? 'los bienes vuelven al banco' : 'assets returned to the Bank')
+        : (language === 'pl' ? 'majątek przekazany graczowi ' : language === 'es' ? 'bienes transferidos a ' : 'assets transferred to ') + name(event.creditorId),
+      cash: amount(event.cashTransferred),
+      properties: event.propertyIndices.map(property).join(', ') || getDictionary(language).common.none,
+      cards: event.jailFreeCardsReturned.map((deck) => deck === 'chance' ? getDictionary(language).cards.chance : getDictionary(language).cards.communityChest).join(', ') || getDictionary(language).common.none,
+    })
     case 'propertyFinancing': return render('propertyFinancing', { player: actor, action: labels[event.action], property: property(event.propertyIndex), amount: amount(event.amount) })
     case 'buildingChanged': return render('buildingChanged', { player: actor, action: labels[event.action], property: property(event.propertyIndex), amount: amount(event.amount) })
     case 'turnEnded': return render('turnEnded', { player: name(event.nextPlayerId) })
