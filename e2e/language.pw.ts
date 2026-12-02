@@ -91,7 +91,7 @@ for (const language of ['en', 'pl', 'es'] as const) {
     await expect(page.getByRole('button', { name: language === 'pl' ? 'Wznów grę' : language === 'es' ? 'Reanudar partida' : 'Resume game' })).toBeVisible()
     await page.getByRole('button', { name: language === 'pl' ? 'Wznów grę' : language === 'es' ? 'Reanudar partida' : 'Resume game' }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', language)
-    await expect(page.locator('.panel__properties')).toContainText('Baltic Avenue')
+    await expect(page.locator('.panel__players > li').filter({ hasText: copy.player1 })).toContainText('Baltic Avenue')
     await expect(page.locator('.card-draw__text')).toHaveText(copy.card)
     await expect(page.locator('.game-log__entries')).toContainText(copy.card)
   })
