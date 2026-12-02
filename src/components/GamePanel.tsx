@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import GameLog, { describeGameEvent } from './GameLog'
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
+import { CARDS } from '../game/cards'
 import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
 import type { Debt, GameState, TradeAssets, DeckName } from '../game/state'
 import type { Language } from '../i18n/types'
@@ -76,6 +77,7 @@ export default function GamePanel({
   const dictionary = getDictionary(language)
   const latestEvent = game.events?.[game.events.length - 1]
   const latestCardEvent = [...(game.events ?? [])].reverse().find((event) => event.type === 'cardDrawn')
+  const savedCardId = game.lastCard ? CARDS[game.lastCard.deck].findIndex((card) => card.text === game.lastCard?.text) : -1
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
   const restartTriggerRef = useRef<HTMLButtonElement>(null)
@@ -287,7 +289,7 @@ export default function GamePanel({
           <strong className="card-draw__deck">
             {game.lastCard.deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}
           </strong>
-          <p className="card-draw__text">{latestCardEvent?.type === 'cardDrawn' ? ui.cards[latestCardEvent.deck][latestCardEvent.cardId] : game.lastCard.text}</p>
+          <p className="card-draw__text">{latestCardEvent?.type === 'cardDrawn' ? ui.cards[latestCardEvent.deck][latestCardEvent.cardId] : savedCardId >= 0 ? ui.cards[game.lastCard.deck][savedCardId] : game.lastCard.text}</p>
           <p className="card-draw__outcome">{game.lastCard.outcome}</p>
         </div>
       )}
