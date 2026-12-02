@@ -35,7 +35,7 @@ const es = {
     cashCollected: "{player} recibe {amount}{reason}.",
     payment: "{debtor} paga {amount} a {creditor} ({reason}){unpaid}.",
     taxPaid: "{player} paga {amount} de impuestos {tax}{unpaid}.",
-    cardDrawn: "{player} roba {deck}: «{card}» — {outcome}",
+    cardDrawn: "{player} roba {deck}: «{card}»", cardSource: " de una carta",
     jailSent: "{player} va a la cárcel ({reason}).",
     jailAttemptFailed: "{player} no consigue dobles en el intento {attempt} de salir de la cárcel.",
     jailReleasedDoubles: "{player} saca dobles y sale de la cárcel.",
