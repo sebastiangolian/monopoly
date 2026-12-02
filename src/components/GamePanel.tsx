@@ -73,7 +73,7 @@ export default function GamePanel({
   const restartDialogRef = useRef<HTMLElement>(null)
   const bankruptcyTriggerRef = useRef<HTMLButtonElement>(null)
   const bankruptcyOpenerRef = useRef<HTMLElement | null>(null)
-  const bankruptcyDialogRef = useRef<HTMLElement>(null)
+  const bankruptcyDialogRef = useRef<HTMLDivElement>(null)
   const tradeDialogRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [auctionBid, setAuctionBid] = useState('')
@@ -116,6 +116,7 @@ export default function GamePanel({
       : confirmBankruptcy ? bankruptcyDialogRef.current
         : game.phase === 'trade' && game.trade ? tradeDialogRef.current : null
     if (!dialog) return
+    const activeDialog = dialog
     const trigger = confirmRestart ? restartOpenerRef.current
       : confirmBankruptcy ? bankruptcyOpenerRef.current : null
     const dismiss = () => {
@@ -124,8 +125,8 @@ export default function GamePanel({
       else onRejectTrade?.()
     }
     const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
-    const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector))
-    ;(dialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? dialog).focus()
+    const focusable = () => Array.from(activeDialog.querySelectorAll<HTMLElement>(focusableSelector))
+    ;(activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog).focus()
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         if (confirmRestart || confirmBankruptcy || onRejectTrade) {
@@ -136,10 +137,10 @@ export default function GamePanel({
       }
       if (event.key !== 'Tab') return
       const items = focusable()
-      if (!items.length) { event.preventDefault(); dialog.focus(); return }
+      if (!items.length) { event.preventDefault(); activeDialog.focus(); return }
       const first = items[0]
       const last = items[items.length - 1]
-      if (document.activeElement === dialog) {
+      if (document.activeElement === activeDialog) {
         event.preventDefault()
         ;(event.shiftKey ? last : first).focus()
       } else if (event.shiftKey && document.activeElement === first) {
