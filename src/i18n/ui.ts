@@ -2,6 +2,7 @@ import type { Language } from './types'
 
 export const ui = {
   en: {
+    saveDamaged: 'The saved game is damaged. Start a new game to continue.', saveIncompatible: 'This saved game was created by an incompatible version. Start a new game to continue.', saveUnavailable: 'Saved games are unavailable in this browser. You can still start a new game.', savedGameFound: 'Saved game found', savedGameQuestion: 'Would you like to continue your previous game or start a new one?', resumeGame: 'Resume game',
     setupTitle: 'New game', players: 'Players', playerName: 'Player {number} name', startGame: 'Start game',
     boardLabel: 'Monopoly board with 40 spaces arranged clockwise', boardStatus: 'Game status and controls',
     propertyDetails: 'Property details', closeDetails: 'Close property details', propertyDescription: 'Details about this property, its rent, owner and mortgage.',
@@ -39,6 +40,7 @@ export const ui = {
     },
   },
   pl: {
+    saveDamaged: 'Zapisana gra jest uszkodzona. Rozpocznij nową grę, aby kontynuować.', saveIncompatible: 'Zapisana gra pochodzi z niezgodnej wersji. Rozpocznij nową grę, aby kontynuować.', saveUnavailable: 'Zapisy gier są niedostępne w tej przeglądarce. Nadal możesz rozpocząć nową grę.', savedGameFound: 'Znaleziono zapisaną grę', savedGameQuestion: 'Czy chcesz kontynuować poprzednią grę, czy rozpocząć nową?', resumeGame: 'Wznów grę',
     setupTitle: 'Nowa gra', players: 'Liczba graczy', playerName: 'Imię gracza {number}', startGame: 'Rozpocznij grę',
     boardLabel: 'Plansza Monopoly z 40 polami ułożonymi zgodnie z ruchem wskazówek zegara', boardStatus: 'Stan gry i sterowanie',
     propertyDetails: 'Szczegóły nieruchomości', closeDetails: 'Zamknij szczegóły nieruchomości', propertyDescription: 'Informacje o nieruchomości, czynszu, właścicielu i hipotece.',
@@ -79,6 +81,7 @@ export const ui = {
     },
   },
   es: {
+    saveDamaged: 'La partida guardada está dañada. Inicia una nueva partida para continuar.', saveIncompatible: 'Esta partida se creó con una versión incompatible. Inicia una nueva partida para continuar.', saveUnavailable: 'Las partidas guardadas no están disponibles en este navegador. Aun así, puedes iniciar una nueva partida.', savedGameFound: 'Partida guardada encontrada', savedGameQuestion: '¿Quieres continuar la partida anterior o iniciar una nueva?', resumeGame: 'Reanudar partida',
     setupTitle: 'Nueva partida', players: 'Número de jugadores', playerName: 'Nombre del jugador {number}', startGame: 'Iniciar partida',
     boardLabel: 'Tablero de Monopoly con 40 casillas en sentido horario', boardStatus: 'Estado y controles de la partida',
     propertyDetails: 'Detalles de la propiedad', closeDetails: 'Cerrar detalles de la propiedad', propertyDescription: 'Detalles de la propiedad, su alquiler, propietario e hipoteca.',
@@ -125,6 +128,7 @@ export const ui = {
   railroadHint: string; monopolyHint: string; houseCost: string; pay: string; ownerLabel: string; ownedBy: string;
   spaceLabel: string; buildingHouse: string; hotel: string; house: string; houses: string; inJail: string;
   playerToken: string; showDetails: string; propertyRentLevels: readonly string[];
+  saveDamaged: string; saveIncompatible: string; saveUnavailable: string; savedGameFound: string; savedGameQuestion: string; resumeGame: string;
   panel: Record<string, string>;
   cards: { chance: readonly string[]; communityChest: readonly string[] };
 }>
