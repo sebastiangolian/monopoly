@@ -19,7 +19,7 @@ test.describe('player trades', () => {
     await expect(offer).toContainText('Cash: $100')
     await offer.getByRole('button', { name: 'Accept trade' }).click()
 
-    await expect(selectors.players(page)).toContainText('Alice — $1540')
+    await expect(selectors.players(page)).toContainText('Alice — $1,540')
     await expect(selectors.players(page)).toContainText('Bob — $1400')
     // Check each player's own row: filtering the whole list by a name still matched the other rows.
     const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
@@ -70,7 +70,7 @@ test.describe('bankruptcy and winner', () => {
     await offer.getByRole('button', { name: 'Accept trade' }).click()
 
     await expect(selectors.players(page)).toContainText('Alice — $0')
-    await expect(selectors.players(page)).toContainText('Bob — $2540')
+    await expect(selectors.players(page)).toContainText('Bob — $2,540')
 
     await game.roll()
     await expect(page.getByRole('alert', { name: 'Payment required' })).toContainText('Outstanding amount: $6')
@@ -86,7 +86,7 @@ test.describe('bankruptcy and winner', () => {
     await expect(page.getByRole('heading', { name: 'Bankruptcy: Alice' })).toBeVisible()
     await expect(page.getByText('Creditor: Bob')).toBeVisible()
     await expect(selectors.players(page)).toContainText('Alice — $0 (Bankrupt)')
-    await expect(selectors.players(page)).toContainText('Bob — $2540')
+    await expect(selectors.players(page)).toContainText('Bob — $2,540')
     await expect(selectors.players(page).filter({ hasText: 'Bob' })).toContainText('Baltic Avenue')
     await expect(selectors.players(page).filter({ hasText: 'Bob' })).toContainText('Oriental Avenue')
     await expect(selectors.players(page).filter({ hasText: 'Bob' })).toContainText('Reading Railroad')
