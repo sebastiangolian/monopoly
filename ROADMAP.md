@@ -67,7 +67,7 @@ Stages are small and ordered by dependency: each one builds on the previous one.
 | 22 | [End-to-end tests for full-game flows](https://github.com/sebastiangolian/monopoly/issues/37) | D | Done |
 | 23 | [PWA, offline play and error handling](https://github.com/sebastiangolian/monopoly/issues/38) | D | Done (manual checks pending) |
 | 24 | [Release 1.0](https://github.com/sebastiangolian/monopoly/issues/39) | D | Preparation merged; automated deployment passed; manual release gates outstanding |
-| 25 | [Language support – English, Polish and Spanish](https://github.com/sebastiangolian/monopoly/issues/66) | E | Planned |
+| 25 | [Language support – English, Polish and Spanish](https://github.com/sebastiangolian/monopoly/issues/66) | E | Implementation present; final verification blocked by untranslated UI literals and pending CI |
 
 ### Milestone A – Playable from start to winner (Stages 1–6)
 
@@ -116,7 +116,7 @@ The full property economy.
 
 ### Milestone E – After 1.0 (Stage 25)
 
-25. **Language support.** English, Polish and Spanish for the UI, card texts and game log, with a language switch; the board keeps its classic property names.
+25. **Language support – final verification in progress (#66).** The implementation branch contains typed English, Polish and Spanish dictionaries, language preference detection/storage, locale number formatting, language-aware React components, persistence integration, unit/component tests and a Playwright language-flow suite. The final source audit found remaining user-visible English literals in `GamePanel.tsx` (including property-management labels, build/mortgage status and player-state text), so the acceptance criterion that every visible string comes from the dictionaries is not yet met. The Playwright suite exists in `e2e/language.pw.ts`, but `package.json` does not declare `@playwright/test` or expose a Playwright script; browser execution therefore needs to be confirmed through the repository's CI workflow. **Verification status:** this environment cannot execute the repository's npm commands or browser suite; no passing result is claimed here. **Scope:** classic board/property names remain intentionally untranslated, as required by issue #66. Do not mark this stage complete or close #66 until the remaining literals are translated and CI confirms `npm test`, `npm run build` and the Playwright suite.
 
 ## Definition of done (version 1.0)
 
@@ -150,7 +150,7 @@ The full property economy.
 - House rules such as a Free Parking jackpot, and other editions or localized boards.
 - Accounts, cloud saves and multiple save slots.
 - Advanced animations and sound.
-- Translations: the UI is English-only until Stage 25 (#66), planned after 1.0.
+- Stage 25 (#66) adds English, Polish and Spanish UI support; see the stage verification note for the remaining completion gates.
 
 ## Delivery principles
 
