@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import GameLog from './GameLog'
+import GameLog, { describeGameEvent } from './GameLog'
 import { SPACES, mortgageInterest, mortgageValue, unmortgageCost } from '../board/spaces'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { JAIL_BAIL, MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
@@ -74,7 +74,7 @@ export default function GamePanel({
 }: GamePanelProps) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
-  const latestCardEvent = [...(game.events ?? [])].reverse().find((event) => event.type === 'cardDrawn')
+  const latestEvent = game.events?.[game.events.length - 1]
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
   const restartTriggerRef = useRef<HTMLButtonElement>(null)
@@ -209,7 +209,7 @@ export default function GamePanel({
           </span>
         )}
       </p>
-      <p className="panel__message">{game.message}</p>
+      <p className="panel__message">{latestEvent ? describeGameEvent(latestEvent, game, language) : dictionary.log.empty}</p>
       <GameLog game={game} language={language} />
       {game.phase !== 'gameOver' && (
         <div className="panel__restart">
