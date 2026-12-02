@@ -116,6 +116,7 @@ export default function GamePanel({
   const bankruptcyOpenerRef = useRef<HTMLElement | null>(null)
   const bankruptcyDialogRef = useRef<HTMLDivElement>(null)
   const tradeDialogRef = useRef<HTMLElement>(null)
+  const tradeAcceptRef = useRef<HTMLButtonElement>(null)
   const tradeCreateDialogRef = useRef<HTMLElement>(null)
   const tradeCreateTriggerRef = useRef<HTMLButtonElement>(null)
   const auctionDialogRef = useRef<HTMLElement>(null)
@@ -210,6 +211,9 @@ export default function GamePanel({
       else if (panelRef.current?.isConnected) panelRef.current.focus()
     }
   }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, mobileTab, onRejectTrade])
+  useEffect(() => {
+    if (game.phase === 'trade' && tradeRevealed) tradeAcceptRef.current?.focus()
+  }, [game.phase, game.trade, tradeRevealed])
   useEffect(() => {
     setAuctionBid(String((auction?.currentBid ?? 0) + 1))
   }, [auction?.currentBid, auction?.currentBidderId])
@@ -511,7 +515,7 @@ export default function GamePanel({
               <section><h3>{recipient?.name ?? ui.panel.recipientLabel} {ui.panel.gives}</h3>{describeAssets(trade.request)}</section>
             </div>
             <div className="panel__trade-actions">
-              <button type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
+              <button ref={tradeAcceptRef} type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
               <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()} data-dialog-initial-focus>{dictionary.dialogs.rejectTrade}</button>
             </div>
               </>
