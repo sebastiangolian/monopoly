@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createGame } from '../game/rules'
-import { readGameSave, type GameState } from '../game/persistence'
+import { readGameSave } from '../game/persistence'
 import { applyPwaUpdate } from './update'
 
 function memoryStorage() {
