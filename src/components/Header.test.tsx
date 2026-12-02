@@ -1,0 +1,21 @@
+import { describe, expect, it, vi } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import Header from './Header'
+
+describe('language selector', () => {
+  it('exposes an accessible selector with all supported languages', () => {
+    const markup = renderToStaticMarkup(<Header title="Monopoly" language="pl" onLanguageChange={vi.fn()} />)
+    expect(markup).toContain('aria-label="Język"')
+    expect(markup).toContain('<option value="en">Angielski</option>')
+    expect(markup).toContain('<option value="pl" selected="">Polski</option>')
+    expect(markup).toContain('<option value="es">Hiszpański</option>')
+  })
+
+  it('reports the selected language to the application', () => {
+    const onLanguageChange = vi.fn()
+    const element = Header({ title: 'Monopoly', language: 'en', onLanguageChange })
+    const select = element.props.children[1].props.children[1]
+    select.props.onChange({ target: { value: 'es' } })
+    expect(onLanguageChange).toHaveBeenCalledWith('es')
+  })
+})
