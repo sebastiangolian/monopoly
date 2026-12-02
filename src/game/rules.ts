@@ -1,5 +1,6 @@
 import type { BoardSpace } from '../board/types'
 import { shuffledWithSeed } from './cards'
+import { CLASSIC_RAILROAD_RENTS, CLASSIC_UTILITY_MULTIPLIERS, HOUSE_COST_BY_GROUP, PROPERTY_RENT } from './rents'
 import { DEFAULT_EDITION, DEFAULT_EDITION_ID, getEdition } from '../editions'
 import type { Edition, EditionCard } from '../editions/types'
 import type { GameEvent, GameEventPayload } from './events'
@@ -485,9 +486,7 @@ export function calculateRent(
       const defaultSpaceId = DEFAULT_EDITION.spaces[index]?.id
       const rents = edition.pricing.mode === 'custom'
         ? spaceId ? edition.pricing.propertyRents[spaceId] : undefined
-        : DEFAULT_EDITION.pricing.mode === 'custom' && defaultSpaceId
-          ? DEFAULT_EDITION.pricing.propertyRents[defaultSpaceId]
-          : undefined
+        : defaultSpaceId ? PROPERTY_RENT[index] : undefined
       const rent = rents?.[level] ?? 0
       if (development !== undefined) return rent
       const group = board.filter((candidate) => candidate.type === 'property' && candidate.group === space.group)
@@ -529,26 +528,23 @@ function getPrice(state: GameState, index: number): number {
 
 function getHouseCost(state: GameState, group: import('../board/types').PropertyGroup): number {
   const pricing = getEditionForState(state).pricing
-  return pricing.mode === 'custom' ? pricing.houseCosts[group] : DEFAULT_EDITION.pricing.mode === 'custom' ? DEFAULT_EDITION.pricing.houseCosts[group] : 0
+  return pricing.mode === 'custom' ? pricing.houseCosts[group] : HOUSE_COST_BY_GROUP[group]
 }
 
 function getPropertyRents(state: GameState, index: number) {
   const edition = getEditionForState(state)
   const spaceId = edition.spaces[index]?.id
-  const defaultSpaceId = DEFAULT_EDITION.spaces[index]?.id
   return edition.pricing.mode === 'custom'
     ? spaceId ? edition.pricing.propertyRents[spaceId] : undefined
-    : DEFAULT_EDITION.pricing.mode === 'custom' && defaultSpaceId
-      ? DEFAULT_EDITION.pricing.propertyRents[defaultSpaceId]
-      : undefined
+    : PROPERTY_RENT[index]
 }
 
 function getRailroadRentsForEdition(edition: Edition): readonly number[] {
-  return edition.pricing.mode === 'custom' ? edition.pricing.railroadRents : [25, 50, 100, 200]
+  return edition.pricing.mode === 'custom' ? edition.pricing.railroadRents : CLASSIC_RAILROAD_RENTS
 }
 function getRailroadRents(state: GameState): readonly number[] { return getRailroadRentsForEdition(getEditionForState(state)) }
 function getUtilityMultipliersForEdition(edition: Edition): readonly number[] {
-  return edition.pricing.mode === 'custom' ? edition.pricing.utilityMultipliers : [4, 10]
+  return edition.pricing.mode === 'custom' ? edition.pricing.utilityMultipliers : CLASSIC_UTILITY_MULTIPLIERS
 }
 function getUtilityMultipliers(state: GameState): readonly number[] { return getUtilityMultipliersForEdition(getEditionForState(state)) }
 
