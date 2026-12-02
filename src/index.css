@@ -1465,3 +1465,43 @@ label:has(> input[type='radio']),
     width: 100%;
   }
 }
+
+.setup__editions {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+.setup__editions legend {
+  padding: 0 0.25rem;
+  font-weight: 700;
+}
+.setup__edition {
+  align-items: flex-start !important;
+  padding: 0.4rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.setup__edition:has(input:checked) {
+  background: rgba(255, 255, 255, 0.12);
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.setup__edition input {
+  margin-top: 0.2rem;
+}
+.setup__edition > span {
+  display: grid;
+  gap: 0.15rem;
+}
+.setup__edition-description {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+.setup__edition input:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 3px;
+}
