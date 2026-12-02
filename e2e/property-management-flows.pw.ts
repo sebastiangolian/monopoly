@@ -2,14 +2,10 @@ import { test, expect } from './fixtures'
 import { selectors } from './selectors'
 
 test.describe('building houses', () => {
-  test.use({ e2eConfig: { dice: [1, 1, 1, 1] } })
+  test.use({ e2eConfig: { ownedProperties: [1, 3] } })
 
   test('builds evenly across a complete colour group and updates cash and development', async ({ game, page }) => {
     await game.startGame()
-    await game.roll()
-    await game.buy()
-    await game.roll()
-    await game.buy()
 
     const mediterranean = selectors.property(page, 'Mediterranean Avenue')
     const baltic = selectors.property(page, 'Baltic Avenue')
@@ -64,7 +60,6 @@ test.describe('property auctions', () => {
     await expect(auction).toContainText('Current offer')
     await expect(auction).toContainText('$100')
     await expect(auction).toContainText('Bob')
-
     await auction.getByRole('button', { name: 'Drop out' }).click()
 
     await expect(auction).toHaveCount(0)
