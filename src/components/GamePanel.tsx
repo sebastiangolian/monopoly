@@ -335,7 +335,7 @@ export default function GamePanel({
                   onAuctionBid(auctionBidder.id, amount)
                 }
               }}>
-                <label htmlFor="auction-bid">{interpolate(ui.panel.offerRange, { minimum: `{money(auction.currentBid + 1, language)}`, maximum: `{money(auctionBidder.cash, language)}` })}</label>
+                <label htmlFor="auction-bid">{interpolate(ui.panel.offerRange, { minimum: money(auction.currentBid + 1), maximum: money(auctionBidder.cash) })}</label>
                 <input id="auction-bid" name="bid" type="number" inputMode="numeric" min={auction.currentBid + 1}
                   max={auctionBidder.cash} step="1" required value={auctionBid}
                   onChange={(event) => setAuctionBid(event.target.value)} />
