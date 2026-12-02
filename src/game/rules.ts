@@ -194,8 +194,8 @@ export function mortgageProperty(state: GameState, index: number): GameState {
     ...state,
     players: updatePlayer(state, ownerId, { cash: owner.cash + mortgageValueFor(state, space, index) }),
     mortgaged: [...state.mortgaged, index],
-    message: `${owner.name} mortgaged ${space.name} and received ${mortgageValueFor(state, space)}.`,
-  }, { type: 'propertyFinancing', action: 'mortgaged', propertyIndex: index, amount: mortgageValueFor(state, space) }, ownerId)
+    message: `${owner.name} mortgaged ${space.name} and received ${mortgageValueFor(state, space, index)}.`,
+  }, { type: 'propertyFinancing', action: 'mortgaged', propertyIndex: index, amount: mortgageValueFor(state, space, index) }, ownerId)
 }
 
 /**
@@ -553,8 +553,8 @@ function mortgageInterestFor(state: GameState, space: Purchasable, index: number
   const edition = getEditionForState(state)
   return roundMortgage(mortgageValueFor(state, space, index) * edition.mortgage.interestRate, edition.mortgage.rounding)
 }
-function unmortgageCostFor(state: GameState, space: Purchasable): number {
-  return mortgageValueFor(state, space) + mortgageInterestFor(state, space, index)
+function unmortgageCostFor(state: GameState, space: Purchasable, index: number): number {
+  return mortgageValueFor(state, space, index) + mortgageInterestFor(state, space, index)
 }
 
 /** Append a serializable domain event without changing transition semantics. */
@@ -1461,7 +1461,7 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
       debtorId: trade.proposerId,
       creditorId: null,
       amount: trade.request.properties.reduce((total, index) =>
-        state.mortgaged.includes(index) ? total + mortgageInterestFor(state, getSpaces(state)[index] as Purchasable) : total, 0),
+        state.mortgaged.includes(index) ? total + mortgageInterestFor(state, getSpaces(state)[index] as Purchasable, index) : total, 0),
     },
   ].filter((payment) => payment.amount > 0)
 
