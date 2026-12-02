@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 /** Accessible, user-facing selectors shared by the end-to-end scenarios. */
 export const selectors = {
   button: (page: Page, name: string | RegExp) => page.getByRole('button', { name }),
-  textbox: (page: Page, name: string) => page.getByRole('textbox', { name }),
+  textbox: (page: Page, name: string) => page.getByLabel(name),
   select: (page: Page, name: string) => page.getByLabel(name),
   turn: (page: Page) => page.locator('.panel__turn'),
   status: (page: Page) => page.getByRole('status'),
