@@ -25,19 +25,21 @@ type SpaceProps = {
 
 const CORNER_ICONS = { go: '➡️', jail: '🔒', freeParking: '🅿️', goToJail: '👮' } as const
 
-function details(space: BoardSpace): { icon?: string; note?: string } {
+function details(space: BoardSpace, language: Language): { icon?: string; note?: string } {
+  const t = getUi(language)
   switch (space.type) {
     case 'corner': return { icon: CORNER_ICONS[space.kind] }
     case 'property': return { note: `$${space.price}` }
     case 'railroad': return { icon: '🚂', note: `$${space.price}` }
     case 'utility': return { icon: space.icon, note: `$${space.price}` }
-    case 'tax': return { icon: '💰', note: `Pay $${space.amount}` }
+    case 'tax': return { icon: '💰', note: `${t.pay} ${space.amount}` }
     case 'card': return { icon: space.deck === 'chance' ? '❓' : '📦' }
   }
 }
 
-function buildingLabel(development: PropertyDevelopment): string {
-  return development === 'hotel' ? 'Hotel' : `${development} ${development === 1 ? 'house' : 'houses'}`
+function buildingLabel(development: PropertyDevelopment, language: Language): string {
+  const t = getUi(language)
+  return development === 'hotel' ? t.hotel : `${development} ${development === 1 ? t.house : t.houses}`
 }
 
 function isPurchasable(space: BoardSpace): space is PurchasableSpace {
@@ -194,7 +196,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       restoreDialogTriggerFocus(triggerRef.current)
     }
   }, [dialogOpen])
-  const { icon, note } = details(space)
+  const { icon, note } = details(space, language)
   const group = space.type === 'property' ? space.group : undefined
   const ownerId = game.owners[index]
   const owner = game.players.find((player) => player.id === ownerId)
@@ -211,7 +213,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       className={classes.join(' ')}
       style={{ ...style, ...(owner ? { '--owner-color': owner.color } as CSSProperties : {}) }}
       role="group"
-      aria-label={interpolate(t.spaceLabel, { number: index + 1, name: space.name, owner: owner ? ', ' + interpolate(t.ownedBy, { owner: owner.name }) : '', building: development ? ', ' + buildingLabel(development) : '', mortgage: mortgaged ? ', ' + t.mortgaged : '' })}
+      aria-label={interpolate(t.spaceLabel, { number: index + 1, name: space.name, owner: owner ? ', ' + interpolate(t.ownedBy, { owner: owner.name }) : '', building: development ? ', ' + buildingLabel(development, language) : '', mortgage: mortgaged ? ', ' + t.mortgaged : '' })}
     >
       {group && <span className="space__band" aria-hidden="true" />}
       {purchasable && owner && (
