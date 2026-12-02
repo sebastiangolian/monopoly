@@ -22,6 +22,6 @@ export function formatCardCurrency(text: string, edition: Edition, language: Lan
     return Number.isFinite(amount) ? formatCurrency(amount, edition, language) : match
   }
   return text
-    .replace(/(?:\p{Sc}|zł)\s*(\d[\d,.]*)/gu, format)
-    .replace(/(\d[\d,.]*)\s*(?:\p{Sc}|zł)/gu, (match, raw: string) => format(match, raw))
+    .replace(/(?:\p{Sc}|zł)\s*(\d(?:[\d,.]*\d)?)/gu, format)
+    .replace(/(\d(?:[\d,.]*\d)?)\s*(?:\p{Sc}|zł)/gu, (match, raw: string) => format(match, raw))
 }
