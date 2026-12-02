@@ -2134,3 +2134,108 @@ label:has(> input[type='radio']),
     max-height: min(55dvh, 30rem);
   }
 }
+
+
+/* Stage 31: transactional game flows use full-height, scroll-contained phone sheets. */
+.mobile-game-sheet {
+  display: block;
+}
+
+.panel__trade-launch {
+  min-height: 2.75rem;
+  margin: 0.5rem 0;
+}
+
+@media (max-width: 599px) {
+  .panel > .mobile-game-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: block !important;
+    width: auto;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1rem calc(env(safe-area-inset-bottom, 0px) + 1rem);
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #171717;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 58%);
+    scroll-padding-block: 1rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mobile-game-sheet h2 {
+    margin-top: 0;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid #d1d5db;
+  }
+
+  .mobile-game-sheet button,
+  .mobile-game-sheet input,
+  .mobile-game-sheet select {
+    min-height: 2.75rem;
+  }
+
+  .mobile-game-sheet button:focus-visible,
+  .mobile-game-sheet input:focus-visible,
+  .mobile-game-sheet select:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+
+  .mobile-game-sheet .panel__auction-form button,
+  .mobile-game-sheet .panel__debt-actions > button:first-child,
+  .mobile-game-sheet .panel__trade-actions button,
+  .mobile-game-sheet form > button[type='submit'] {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    width: 100%;
+    min-height: 3rem;
+    margin-top: 0.75rem;
+    box-shadow: 0 -0.5rem 1rem rgb(255 255 255 / 92%);
+  }
+
+  .mobile-game-sheet .panel__trade-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mobile-game-sheet .panel__trade-actions {
+    position: sticky;
+    bottom: calc(env(safe-area-inset-bottom, 0px) * -1);
+    display: grid;
+    gap: 0.5rem;
+    margin: 1rem -1rem calc(env(safe-area-inset-bottom, 0px) * -1);
+    padding: 0.75rem 1rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+    background: #fff;
+    border-top: 1px solid #d1d5db;
+  }
+
+  .mobile-game-sheet .panel__debt-actions {
+    position: sticky;
+    bottom: 0;
+    padding: 0.75rem 0;
+    background: #fff;
+    border-top: 1px solid #d1d5db;
+  }
+
+  .mobile-game-sheet [role='alertdialog'] {
+    position: fixed;
+    inset: 50% 1rem auto;
+    z-index: 1002;
+    transform: translateY(-50%);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: 1rem;
+    border: 1px solid #6b7280;
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 58%);
+  }
+}
