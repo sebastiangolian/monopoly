@@ -658,14 +658,14 @@ export default function GamePanel({
         </section>
       )}
       <ul className="panel__players" aria-label="Players, cash, status and owned properties">
-        {game.players.map((p) => {
+        {game.players.map((p, playerIndex) => {
           const owned = ownedBy(game.owners, p.id)
           const owed = paymentQueue
             .filter((payment) => payment.debtorId === p.id)
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name} player marker`} />{' '}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={`${p.name}, player ${playerIndex + 1}`}>{playerIndex + 1}</span>{' '}
               <strong>{p.name}</strong> — ${p.cash}{p.bankrupt && <span className="panel__debt"> (Bankrupt)</span>}
               {p.inJail && (
                 <span className="panel__jail">
