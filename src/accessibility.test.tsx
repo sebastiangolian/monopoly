@@ -1,5 +1,6 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
+import App from './App'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import Board from './components/Board'
@@ -7,8 +8,8 @@ import GamePanel from './components/GamePanel'
 import Setup from './components/Setup'
 import { createGame } from './game/rules'
 
-let auditDom: import('jsdom').JSDOM | undefined
-let axeRunner: typeof import('axe-core').default | undefined
+let auditDom: any
+let axeRunner: any
 
 async function audit(markup: string) {
   // @ts-ignore optional CI-only audit dependency
