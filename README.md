@@ -71,6 +71,18 @@ npm run build    # type-check and build for production (output in dist/)
 npm run preview  # preview the production build locally
 ```
 
+## Versioning
+
+The `version` field in `package.json` is the single source of truth for the application version. Do not edit the version in `package.json` or `package-lock.json` by hand. The Vite build injects this version into the app; the shared header displays it, and each saved game records the application version that wrote the save.
+
+Versions are bumped automatically after a pull request targeting `main` is merged. The `Bump application version` GitHub Actions workflow reads the pull request title and body and updates both package manifests in a dedicated commit on `main`. It applies Conventional Commits rules:
+
+- `feat:` (including scoped forms such as `feat(ui):`) bumps the minor version.
+- `feat!:` (including scoped forms such as `feat(api)!:`) or a `BREAKING CHANGE:` / `BREAKING-CHANGE:` footer in the pull request body bumps the major version.
+- All other commit types, including `fix:`, `docs:`, `chore:`, `test:` and `refactor:`, bump the patch version.
+
+The pull request title is therefore expected to follow Conventional Commits; put breaking-change details in its description when applicable. The bump runs only for merged pull requests, not closed unmerged pull requests. This repository uses feature branches and parallel pull requests, so versioning is deliberately performed once on `main` after merge rather than by a per-commit `post-commit` hook. This avoids repeated version changes within a PR and conflicts between concurrent branches. The workflow retries if `main` advances while it is publishing the version commit.
+
 ## Deployment
 
 Every push to `main` triggers `.github/workflows/deploy.yml`, which builds the app and publishes it to GitHub Pages.
