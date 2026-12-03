@@ -47,7 +47,7 @@ export function chooseDebtLiquidationAction(state: GameState, playerId: number):
         const group = groupIndexes(space.group)
         const ownedCount = group.filter((member) => state.owners[member] === playerId).length
         // Retain a complete colour set ahead of isolated streets.
-        if (group.length > 0 && ownedCount === group.length) strategicPremium += price * 0.8
+        if (group.length > 0 && ownedCount === group.length) strategicPremium += price * 2.5
       } else if (space.type === 'railroad') {
         const count = edition.spaces.filter((candidate, candidateIndex) =>
           candidate.space.type === 'railroad' && state.owners[candidateIndex] === playerId,
