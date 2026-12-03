@@ -85,6 +85,8 @@ export type StrategySummary = {
   gamesWithHotels: number
   totalHousesBuilt: number
   totalHotelsBuilt: number
+  housesOnBoard: number
+  hotelsOnBoard: number
   totalBuildingInvestment: number
   totalMortgagesRecovered: number
   totalUnmortgageInvestment: number
@@ -182,6 +184,8 @@ function summarize(results: SimulationResult[]): StrategySummary {
     gamesWithHotels: results.filter(({ investments }) => investments.hotelsBuilt > 0).length,
     totalHousesBuilt: results.reduce((total, { investments }) => total + investments.housesBuilt, 0),
     totalHotelsBuilt: results.reduce((total, { investments }) => total + investments.hotelsBuilt, 0),
+    housesOnBoard: results.reduce((total, { investments }) => total + investments.housesOnBoard, 0),
+    hotelsOnBoard: results.reduce((total, { investments }) => total + investments.hotelsOnBoard, 0),
     totalBuildingInvestment: results.reduce((total, { investments }) => total + investments.buildingInvestment, 0),
     totalMortgagesRecovered: results.reduce((total, { investments }) => total + investments.mortgagesRecovered, 0),
     totalUnmortgageInvestment: results.reduce((total, { investments }) => total + investments.unmortgageInvestment, 0),
