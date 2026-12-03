@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getEdition } from '../../editions'
-import { createGame } from '../rules'
+import { createGame, proposeTrade, rejectTrade } from '../rules'
 import { validateTrade } from '../rules'
 import { getTradeOfferKey, type GameState } from '../state'
 import { MAX_COMPUTER_TRADE_PROPOSALS_PER_TURN, chooseComputerTradeProposal } from './trade-proposal'
@@ -77,6 +77,22 @@ describe('computer trade proposal strategy', () => {
         rejectedOffers: [getTradeOfferKey(0, candidate.recipientId, candidate.offer, candidate.request)],
       },
     }
+    expect(chooseComputerTradeProposal(rejected, 0)).toBeNull()
+  })
+
+  it('counts bot proposals and remembers a rejected offer through the domain flow', () => {
+    const state = proposalState()
+    const candidate = chooseComputerTradeProposal(state, 0)
+    expect(candidate).not.toBeNull()
+    if (!candidate) return
+    const pending = proposeTrade(state, 0, candidate.recipientId, candidate.offer, candidate.request)
+    expect(pending.computerTradeTracking?.proposalsThisTurn).toBe(1)
+    const rejected = rejectTrade(pending, candidate.recipientId)
+    expect(rejected.phase).toBe('decision')
+    expect(rejected.computerTradeTracking?.proposalsThisTurn).toBe(1)
+    expect(rejected.computerTradeTracking?.rejectedOffers).toContain(
+      getTradeOfferKey(0, candidate.recipientId, candidate.offer, candidate.request),
+    )
     expect(chooseComputerTradeProposal(rejected, 0)).toBeNull()
   })
 
