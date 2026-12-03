@@ -4,7 +4,7 @@ import { CLASSIC_RAILROAD_RENTS, CLASSIC_UTILITY_MULTIPLIERS, HOUSE_COST_BY_GROU
 import { DEFAULT_EDITION, DEFAULT_EDITION_ID, getEdition } from '../editions'
 import type { Edition, EditionCard } from '../editions/types'
 import type { GameEvent, GameEventPayload } from './events'
-import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player, type TradeAssets, type TradeResumePhase } from './state'
+import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player, type TradeAssets, type TradeResumePhase, getTradeOfferKey } from './state'
 
 export const STARTING_CASH = DEFAULT_EDITION.economy.startingCash
 export const GO_SALARY = DEFAULT_EDITION.economy.goSalary
@@ -1375,6 +1375,19 @@ export function proposeTrade(
 ): GameState {
   if (!validateTrade(state, proposerId, recipientId, offer, request)) return state
   const resumePhase = state.phase as TradeResumePhase
+  const proposer = state.players.find((player) => player.id === proposerId)!
+  const previousTracking = state.computerTradeTracking
+  const computerTradeTracking = proposer.controller === 'computer'
+    ? {
+        turnPlayerId: proposerId,
+        proposalsThisTurn: previousTracking?.turnPlayerId === proposerId
+          ? previousTracking.proposalsThisTurn + 1
+          : 1,
+        rejectedOffers: previousTracking?.turnPlayerId === proposerId
+          ? previousTracking.rejectedOffers
+          : [],
+      }
+    : previousTracking
   return recordEvent({
     ...state,
     phase: 'trade',
