@@ -11,9 +11,9 @@ async function startHumanComputerGame(page: Page) {
 }
 
 const locale = {
-  en: { heading: 'Trade offer — pass the device', continue: /Bob.*Continue/, accept: 'Accept trade', reject: 'Reject trade', botGives: 'Bob gives', humanGives: 'Alice gives', cash: 'Cash: $66', reason: 'The offer is clearly beneficial.' },
-  pl: { heading: 'Oferta wymiany — przekaż urządzenie', continue: /Bob.*Dalej/, accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę', botGives: 'Bob przekazuje', humanGives: 'Alice przekazuje', cash: 'Gotówka: $66', reason: 'Oferta jest wyraźnie korzystna.' },
-  es: { heading: 'Oferta de intercambio — pasa el dispositivo', continue: /Bob.*Continuar/, accept: 'Aceptar intercambio', reject: 'Rechazar intercambio', botGives: 'Bob entrega', humanGives: 'Alice entrega', cash: 'Efectivo: $66', reason: 'La oferta es claramente beneficiosa.' },
+  en: { heading: 'Trade offer — pass the device', continue: /Bob.*Continue/, accept: 'Accept trade', reject: 'Reject trade', botGives: 'Bob gives', humanGives: 'Alice gives', cash: 'Cash: $66' },
+  pl: { heading: 'Oferta wymiany — przekaż urządzenie', continue: /Bob.*Dalej/, accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę', botGives: 'Bob przekazuje', humanGives: 'Alice przekazuje', cash: 'Gotówka: $66' },
+  es: { heading: 'Oferta de intercambio — pasa el dispositivo', continue: /Bob.*Continuar/, accept: 'Aceptar intercambio', reject: 'Rechazar intercambio', botGives: 'Bob entrega', humanGives: 'Alice entrega', cash: 'Efectivo: $66' },
 } as const
 
 test.describe('human offers a trade to a computer player', () => {
@@ -36,6 +36,7 @@ test.describe('human offers a trade to a computer player', () => {
     await expect(alice).not.toContainText('Reading Railroad')
     await expect(bob).toContainText('Reading Railroad')
     await expect(selectors.events(page)).toContainText(/accepted|accepts/i)
+    await expect(selectors.events(page)).toContainText('The offer is clearly beneficial.')
   })
 
   test('computer rejects an unfavourable offer without transferring assets or cash', async ({ page }) => {
@@ -54,6 +55,7 @@ test.describe('human offers a trade to a computer player', () => {
     await expect(alice).not.toContainText('Reading Railroad')
     await expect(bob).toContainText('Reading Railroad')
     await expect(selectors.events(page)).toContainText(/rejected|rejects/i)
+    await expect(selectors.events(page)).toContainText('The value offered does not justify the assets given.')
   })
 })
 
@@ -92,13 +94,13 @@ test.describe('computer proposes a trade to a human player', () => {
       await page.locator('#mobile-tab-players').click()
       await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\$1[\s,.\u00a0\u202f]?366/)
       await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText(/\$1[\s,.\u00a0\u202f]?334/)
+      await expect(selectors.turn(page)).toContainText('Alice')
       const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
       const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })
       await expect(alice).not.toContainText('Mediterranean Avenue')
       await expect(bob).toContainText('Mediterranean Avenue')
       await page.locator('#mobile-tab-log').click()
       await expect(selectors.events(page)).toContainText('Mediterranean Avenue')
-      await expect(selectors.events(page)).toContainText(copy.reason)
 
       // The completed trade is part of the ordinary autosave snapshot.
       await page.reload()
