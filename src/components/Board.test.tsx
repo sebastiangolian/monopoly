@@ -184,8 +184,8 @@ describe('computer token presentation', () => {
     ['pl', 'Komputer'],
     ['es', 'Ordenador'],
   ] as const)('labels computer tokens accessibly and visibly in %s', (language, label) => {
-    const game = createGame(['Human', 'Bot'])
-    game.players[1] = { ...game.players[1], controller: 'computer' }
+    const baseGame = createGame(['Human', 'Bot'])
+    const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
     const markup = renderToStaticMarkup(<Board game={game} language={language} />)
     expect(markup).toContain(label)
     expect(markup).toContain('Bot')
