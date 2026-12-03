@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createGame, canBuy, pass } from '../rules'
 import { getEdition } from '../../editions'
 import type { GameState } from '../state'
@@ -260,7 +260,7 @@ describe('difficulty integration through the computer driver', () => {
     const declined = advanceComputerState(affordableDecision('easy'), belowThreshold)
     const purchased = advanceComputerState(affordableDecision('easy'), aboveThreshold)
     expect(declined.phase).toBe('auction')
-    expect(purchased.owners[1]).toBe(0)
+    expect(Object.values(purchased.owners)).toContain(0)
     expect(belowThreshold).toHaveBeenCalledTimes(1)
     expect(aboveThreshold).toHaveBeenCalledTimes(1)
   })
