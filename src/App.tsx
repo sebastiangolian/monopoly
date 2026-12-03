@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getEdition } from './editions'
-import { chooseComputerAction } from './game/ai'
+import { advanceComputerState, getComputerActorId } from './game/ai/driver'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Header from './components/Header'
@@ -80,11 +80,7 @@ export default function App() {
   useEffect(() => {
     if (!game || game.phase === 'gameOver' || game.phase === 'trade') return
 
-    const actorId = game.phase === 'debt'
-      ? game.debt?.debtorId
-      : game.phase === 'auction'
-        ? game.auction?.currentBidderId
-        : game.players[game.current]?.id
+    const actorId = getComputerActorId(game)
     if (actorId === undefined) return
     const actor = game.players.find((candidate) => candidate.id === actorId)
     if (!actor || actor.bankrupt || actor.controller !== 'computer') return
@@ -93,43 +89,13 @@ export default function App() {
       if (processedComputerStates.current.has(game)) return
       processedComputerStates.current.add(game)
 
-      let next = game
-      if (game.phase === 'debt') {
-        const debtor = game.players.find((candidate) => candidate.id === game.debt?.debtorId)
-        if (!debtor || debtor.bankrupt || debtor.controller !== 'computer') return
-        // Stage 35 deliberately does not liquidate assets: pay immediately
-        // when cash covers the queued obligation, otherwise leave the game
-        // through the existing bankruptcy transition.
-        next = canPayDebt(game) ? payDebt(game) : declareBankruptcy(game)
-      } else if (game.phase === 'auction') {
-        const bidderId = game.auction?.currentBidderId
-        const bidder = game.players.find((candidate) => candidate.id === bidderId)
-        if (bidderId === undefined || !bidder || bidder.bankrupt || bidder.controller !== 'computer') return
-        next = dropOutOfAuction(game, bidderId)
-      } else {
-        const activePlayer = game.players[game.current]
-        if (!activePlayer || activePlayer.id !== actorId || activePlayer.bankrupt || activePlayer.controller !== 'computer') return
-
-        const action = chooseComputerAction(game, actorId, Math.random)
-        switch (action.type) {
-          case 'roll': next = rollAndMove(game, action.dice); break
-          case 'rollForDoubles': next = rollForDoubles(game, action.dice); break
-          case 'useJailCard': next = useJailCard(game); break
-          case 'payBail': next = payBail(game); break
-          case 'buy': next = buy(game); break
-          case 'pass': next = pass(game); break
-          case 'endTurn': next = endTurn(game); break
-        }
-      }
-
+      const next = advanceComputerState(game, Math.random)
       // Commit only if this exact snapshot is still current and the game has
       // not ended while the delayed action was waiting. Ignore no-op results.
       setGame((current) => current === game && current.phase !== 'gameOver' && next !== game
         ? next
         : current)
     }, 350)
-
-    return () => window.clearTimeout(timeout)
   }, [game])
 
   // Starting or resuming a game removes the setup form; discard any scroll
