@@ -2,7 +2,7 @@ import { test, expect } from './fixtures'
 import { selectors } from './selectors'
 
 test.describe('computer player turn automation', () => {
-  test.use({ e2eConfig: { dice: [1, 2] } })
+  test.use({ e2eConfig: { dice: [2, 3] } })
 
   test('runs a computer turn and returns control to the human without computer input', async ({ page }) => {
     await page.goto('/')
@@ -15,9 +15,9 @@ test.describe('computer player turn automation', () => {
     await page.waitForTimeout(400)
     await expect(selectors.actions(page)).toContainText(/Roll dice|Roll again/)
     await page.getByRole('button', { name: /^Roll dice|^Roll again/ }).click()
-    await expect(selectors.button(page, 'Buy property Baltic Avenue ($60)')).toBeVisible()
-    await selectors.button(page, 'Buy property Baltic Avenue ($60)').click()
-    await expect(selectors.players(page)).toContainText('Baltic Avenue')
+    await expect(selectors.button(page, 'Buy property Reading Railroad ($200)')).toBeVisible()
+    await selectors.button(page, 'Buy property Reading Railroad ($200)').click()
+    await expect(selectors.players(page)).toContainText('Reading Railroad')
     await selectors.button(page, 'End turn').click()
 
     // Bob's roll, purchase/pass decision, and end turn are all automatic.
