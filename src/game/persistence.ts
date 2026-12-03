@@ -70,7 +70,7 @@ function isPlayer(value: unknown, index: number): value is Player {
   const jailPosition = SPACES.findIndex((space) => space.type === 'corner' && space.kind === 'jail')
   return value.id === index &&
     (value.controller === 'human' || value.controller === 'computer') &&
-    (value.difficulty === null || ['easy', 'normal', 'medium', 'hard'].includes(value.difficulty as string)) &&
+    (value.controller === 'human' ? value.difficulty === null : ['easy', 'normal', 'hard'].includes(value.difficulty as string)) &&
     typeof value.name === 'string' &&
     value.name.trim().length > 0 &&
     isInteger(value.cash) &&
@@ -512,7 +512,11 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
       return {
         ...player,
         controller: parsed.version === 1 ? player.controller ?? 'human' : player.controller,
-        difficulty: parsed.version === 1 ? player.difficulty ?? null : player.difficulty,
+        difficulty: (parsed.version === 1 ? player.controller ?? 'human' : player.controller) === 'human'
+          ? null
+          : player.difficulty === 'easy' || player.difficulty === 'hard' || player.difficulty === 'normal'
+            ? player.difficulty
+            : 'normal',
       }
     })
     const migratedGame = {
