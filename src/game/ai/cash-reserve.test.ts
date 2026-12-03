@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getEdition } from '../../editions'
 import { createGame } from '../rules'
 import type { GameState } from '../state'
-import { calculateCashReserve, getCashReserve } from './cash-reserve'
+import { calculateCashReserve, getCashReserve, getInvestmentCashReserve } from './cash-reserve'
 
 function dangerousRentState(): GameState {
   const state = createGame(['CPU', 'Human'])
@@ -63,6 +63,7 @@ describe('dynamic computer cash reserve', () => {
     const reserve = calculateCashReserve(developed, 0)
     expect(reserve.repairRisk).toBeGreaterThan(0)
     expect(reserve.total).toBeGreaterThan(reserve.base + reserve.rentRisk)
+    expect(getInvestmentCashReserve(developed, 0)).toBeGreaterThan(getCashReserve(developed, 0))
   })
 
   it('adds current and queued obligations owed by the computer player', () => {
