@@ -82,8 +82,9 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
     )) continue
 
     const levels = indexes.map((index) => state.buildings[index] ?? 0)
-    if (levels.some((level) => typeof level !== 'number' || level < 0 || level >= 4)) continue
-    const minimumLevel = Math.min(...levels)
+    const numericLevels = levels.filter((level): level is 1 | 2 | 3 | 4 => typeof level === 'number')
+    if (numericLevels.length !== indexes.length || numericLevels.some((level) => level < 0 || level >= 4)) continue
+    const minimumLevel = Math.min(...numericLevels)
 
     for (const propertyIndex of indexes) {
       const currentLevel = state.buildings[propertyIndex] ?? 0
