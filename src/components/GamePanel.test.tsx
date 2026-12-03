@@ -1588,8 +1588,9 @@ describe('player trade interface', () => {
     expect(markup).toContain('Bob gives')
     expect(markup).toContain('Cash: $125')
     expect(markup).toContain('Cash: $75')
-    expect(markup).toContain('Accept trade')
-    expect(markup).toContain('Reject trade')
+    expect(markup).toContain('The computer is evaluating the offer')
+    expect(markup).not.toContain('Accept trade')
+    expect(markup).not.toContain('Reject trade')
   })
 
   it('renders both sides only after the recipient handover state is revealed', () => {
