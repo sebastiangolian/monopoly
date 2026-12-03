@@ -132,6 +132,9 @@ test.describe('computer proposes a trade to a human player', () => {
     await expect(offer).toContainText('Mediterranean Avenue')
     await offer.getByRole('button', { name: locale.en.reject }).click()
 
+    await page.locator('#mobile-tab-players').click()
+    await expect(page.locator('#mobile-tab-players')).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('#mobile-players-panel')).toBeVisible()
     const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
     const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })
     await expect(alice).toContainText('Mediterranean Avenue')
