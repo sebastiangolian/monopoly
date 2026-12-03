@@ -121,7 +121,8 @@ export default function App() {
 
       // The state identity check prevents a late callback overwriting a newer
       // human action or another computer transition.
-      setGame((current) => current === game ? next : current))
+      setGame((current) => current === game ? next : current)
+    }, 350)
 
     return () => window.clearTimeout(timeout)
   }, [game])
