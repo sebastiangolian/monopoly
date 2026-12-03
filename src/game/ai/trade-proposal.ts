@@ -2,6 +2,7 @@ import { getEdition } from '../../editions'
 import { validateTrade } from '../rules'
 import { getTradeOfferKey, type GameState, type TradeAssets } from '../state'
 import { getInvestmentCashReserve } from './cash-reserve'
+import { getDifficultyPreset } from './difficulty'
 
 export const MAX_COMPUTER_TRADE_PROPOSALS_PER_TURN = 2
 
@@ -53,6 +54,7 @@ export function chooseComputerTradeProposal(
     ? new Set(tracking.rejectedOffers)
     : new Set<string>()
 
+  const preset = getDifficultyPreset(state, proposerId)
   const reserve = getInvestmentCashReserve(state, proposerId)
   const affordableCash = proposer.cash - reserve
   if (!Number.isSafeInteger(affordableCash) || affordableCash <= 0) return null
@@ -80,7 +82,7 @@ export function chooseComputerTradeProposal(
     if (!Number.isSafeInteger(price) || price <= 0) continue
     // Pay a modest premium for completing a monopoly, but never spend the
     // reserve needed for rent, repairs and outstanding obligations.
-    const cashOffer = Math.min(affordableCash, Math.ceil(price * 1.1))
+    const cashOffer = Math.min(affordableCash, Math.ceil(price * (1 + 0.1 * preset.tradeProposalFairness)))
     if (cashOffer <= 0) continue
 
     const offer: TradeAssets = { cash: cashOffer, properties: [], jailFreeCards: [] }
