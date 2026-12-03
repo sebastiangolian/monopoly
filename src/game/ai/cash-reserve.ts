@@ -1,5 +1,5 @@
 import { getEdition } from '../../editions'
-import { calculateRent } from '../rules'
+import { calculateRepairCost, calculateRent } from '../rules'
 import type { GameState } from '../state'
 
 export type CashReserve = {
@@ -7,6 +7,8 @@ export type CashReserve = {
   base: number
   /** Conservative exposure to rent this player may owe on their next roll. */
   rentRisk: number
+  /** Worst repair-card exposure from the player's current buildings. */
+  repairRisk: number
   /** Current and queued payments owed by this player. */
   obligations: number
   /** Final amount that investment decisions must leave untouched. */
@@ -41,7 +43,7 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
   const edition = getEdition(state.editionId)
   const player = state.players.find((candidate) => candidate.id === playerId)
   if (!player || player.bankrupt) {
-    return { base: 0, rentRisk: 0, obligations: 0, total: 0, ownedProperties: 0 }
+    return { base: 0, rentRisk: 0, repairRisk: 0, obligations: 0, total: 0, ownedProperties: 0 }
   }
 
   const purchasable = edition.spaces.filter(({ space }) =>
@@ -77,6 +79,15 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
 
   const rentRisk = Math.ceil(Math.max(expectedRent * 2, worstReachableRent * 1.25))
 
+  const repairRisk = [...edition.decks.chance, ...edition.decks.communityChest].reduce(
+    (maximum, card) => card.effect.type === 'repair'
+      ? Math.max(maximum, calculateRepairCost(
+        state, playerId, card.effect.houseCost, card.effect.hotelCost,
+      ))
+      : maximum,
+    0,
+  )
+
   const currentDebt = state.debt?.debtorId === playerId ? state.debt.amount : 0
   const queuedDebt = state.pendingPayments
     .filter((payment) => payment.debtorId === playerId)
@@ -86,8 +97,9 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
   return {
     base,
     rentRisk,
+    repairRisk,
     obligations,
-    total: base + rentRisk + obligations,
+    total: base + rentRisk + repairRisk + obligations,
     ownedProperties,
   }
 }
