@@ -257,12 +257,12 @@ describe('difficulty integration through the computer driver', () => {
   it('applies exactly one Easy mistake roll to the complete decision step', () => {
     const belowThreshold = vi.fn(() => 0.149)
     const aboveThreshold = vi.fn(() => 0.15)
-    expect(advanceComputerState(affordableDecision('easy'), belowThreshold).phase).toBe('roll')
-    expect(advanceComputerState(affordableDecision('easy'), aboveThreshold).phase).toBe('roll')
+    const declined = advanceComputerState(affordableDecision('easy'), belowThreshold)
+    const purchased = advanceComputerState(affordableDecision('easy'), aboveThreshold)
+    expect(declined.phase).toBe('auction')
+    expect(purchased.owners[1]).toBe(0)
     expect(belowThreshold).toHaveBeenCalledTimes(1)
     expect(aboveThreshold).toHaveBeenCalledTimes(1)
-    expect(advanceComputerState(affordableDecision('easy'), () => 0.149).players[0].cash).toBe(1500)
-    expect(advanceComputerState(affordableDecision('easy'), () => 0.15).players[0].cash).toBe(1500)
   })
 
   it.each(['normal', 'hard'] as const)('does not request suboptimal randomness from %s during a decision', (difficulty) => {
