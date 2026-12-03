@@ -78,7 +78,7 @@ export default function App() {
   // remain responsive between domain transitions. Blocking phases resolve
   // their own actor rather than assuming game.current is always responsible.
   useEffect(() => {
-    if (!game || game.phase === 'gameOver' || game.phase === 'trade') return
+    if (!game || game.phase === 'gameOver') return
 
     const actorId = getComputerActorId(game)
     if (actorId === undefined) return
