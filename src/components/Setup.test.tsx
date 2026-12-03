@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import Setup from './Setup'
+import Setup, { hasHumanPlayer } from './Setup'
 
 describe('Setup board edition selection', () => {
   it('shows all registered editions and defaults to USA', () => {
@@ -35,7 +35,7 @@ describe('Setup board edition selection', () => {
 
   it.each([['en', 'Board edition'], ['pl', 'Edycja planszy'], ['es', 'Edición del tablero']] as const)(
     'localizes the edition selector in %s', (language, label) => {
-      const markup = renderToStaticMarkup(<Setup language={language} onStart={vi.fn()} />)
+      const markup = renderToStaticMarkup(<Setup language={language} initialCount={2} initialControllers={['human', 'computer']} onStart={vi.fn()} />)
       expect(markup).toContain(`<legend>${label}</legend>`)
     },
   )
@@ -74,7 +74,7 @@ describe('Setup player controllers', () => {
     expect(markup).toContain('value="human"')
     expect(markup).toContain('value="computer"')
     expect(markup).toContain('type="radio"')
-    expect(generatedName).toContain('2')
+    expect(markup).toContain(`value=\"${generatedName}\"`)
   })
 
   it('supports four independent player controller selectors', () => {
@@ -82,5 +82,18 @@ describe('Setup player controllers', () => {
     for (let index = 0; index < 4; index++) {
       expect(markup).toContain(`name="player-controller-${index}"`)
     }
+  })
+})
+
+describe('Setup human-player validation', () => {
+  it('accepts one human with one, two or three computer opponents', () => {
+    expect(hasHumanPlayer(['human', 'computer'])).toBe(true)
+    expect(hasHumanPlayer(['human', 'computer', 'computer'])).toBe(true)
+    expect(hasHumanPlayer(['human', 'computer', 'computer', 'computer'])).toBe(true)
+  })
+
+  it('rejects a setup containing only computer players', () => {
+    expect(hasHumanPlayer(['computer', 'computer'])).toBe(false)
+    expect(hasHumanPlayer(['computer', 'computer', 'computer', 'computer'])).toBe(false)
   })
 })
