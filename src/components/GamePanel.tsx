@@ -102,8 +102,8 @@ export default function GamePanel({
   const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
   const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
   const [revealedTrade, setRevealedTrade] = useState<GameState['trade']>(null)
-  const tradeRecipient = game.trade ? game.players.find((player) => player.id === game.trade?.recipientId) : undefined
-  const computerTradeRecipient = tradeRecipient?.controller === 'computer'
+  const tradeRecipientPlayer = game.trade ? game.players.find((player) => player.id === game.trade?.recipientId) : undefined
+  const computerTradeRecipient = tradeRecipientPlayer?.controller === 'computer'
   const privateTradePending = game.phase === 'trade' && Boolean(game.trade) && !revealedTrade && !computerTradeRecipient
   const visibleEvents = privateTradePending
     ? game.events?.filter((event) => !(event.type === 'trade' && event.action === 'proposed' &&
