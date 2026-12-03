@@ -177,3 +177,31 @@ describe('board keyboard zoom controls', () => {
     expect(getZoomKeyboardAction('-', {}, true)).toBeNull()
   })
 })
+
+describe('computer token presentation', () => {
+  it.each([
+    ['en', 'Computer'],
+    ['pl', 'Komputer'],
+    ['es', 'Ordenador'],
+  ] as const)('labels computer tokens accessibly and visibly in %s', (language, label) => {
+    const baseGame = createGame(['Human', 'Bot'])
+    const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
+    const markup = renderToStaticMarkup(<Board game={game} language={language} />)
+    expect(markup).toContain(label)
+    expect(markup).toContain('Bot')
+    expect(markup).toContain('aria-label=')
+    expect(markup).toContain('🤖')
+    expect(markup).toContain('class="space__token-controller"')
+    expect(markup).toContain(label)
+  })
+
+  it.each(['usa', 'europe', 'poland'] as const)('keeps the computer token indicator on the %s edition', (editionId) => {
+    for (const [language, label] of [['en', 'Computer'], ['pl', 'Komputer'], ['es', 'Ordenador']] as const) {
+      const baseGame = createGame(['Human', 'Bot'], { editionId })
+      const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
+      const markup = renderToStaticMarkup(<Board game={game} language={language} />)
+      expect(markup).toContain(`Bot 🤖`)
+      expect(markup).toContain(label)
+    }
+  })
+})

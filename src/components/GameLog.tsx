@@ -18,7 +18,10 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
   const money = (value: number) => formatCurrency(value, edition, language)
   const name = (id: number | null) => id === null
     ? getDictionary(language).common.bank
-    : game.players.find((player) => player.id === id)?.name ?? getDictionary(language).common.player + ' ' + (id + 1)
+    : (() => {
+      const player = game.players.find((candidate) => candidate.id === id)
+      return player ? player.name + (player.controller === 'computer' ? ` 🤖 (${ui.computerPlayer})` : '') : getDictionary(language).common.player + ' ' + (id + 1)
+    })()
   const actor = name(event.actorId)
   const property = (index: number) => edition.spaces[index]?.space.name ?? getDictionary(language).common.unknownProperty
   const amount = (value: number) => money(value)

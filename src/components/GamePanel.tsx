@@ -102,7 +102,9 @@ export default function GamePanel({
   const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
   const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
   const [revealedTrade, setRevealedTrade] = useState<GameState['trade']>(null)
-  const privateTradePending = game.phase === 'trade' && Boolean(game.trade) && !revealedTrade
+  const tradeRecipientPlayer = game.trade ? game.players.find((player) => player.id === game.trade?.recipientId) : undefined
+  const computerTradeRecipient = tradeRecipientPlayer?.controller === 'computer'
+  const privateTradePending = game.phase === 'trade' && Boolean(game.trade) && !revealedTrade && !computerTradeRecipient
   const visibleEvents = privateTradePending
     ? game.events?.filter((event) => !(event.type === 'trade' && event.action === 'proposed' &&
       event.proposerId === game.trade?.proposerId && event.recipientId === game.trade?.recipientId))
@@ -130,7 +132,7 @@ export default function GamePanel({
   const [tradeRequestProperties, setTradeRequestProperties] = useState<number[]>([])
   const [tradeOfferCards, setTradeOfferCards] = useState<DeckName[]>([])
   const [tradeRequestCards, setTradeRequestCards] = useState<DeckName[]>([])
-  const tradeRevealed = Boolean(game.trade && revealedTrade === game.trade)
+  const tradeRevealed = Boolean(game.trade && (revealedTrade === game.trade || computerTradeRecipient))
   const auction = game.phase === 'auction' ? game.auction : null
   const auctionProperty = auction ? board[auction.propertyIndex] : null
   const auctionBidder = auction?.currentBidderId === null || !auction
@@ -799,8 +801,8 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 })}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong> — {money(p.cash, language)}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 }) + (p.controller === 'computer' ? `, ${ui.computerPlayer}` : '')}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong>{p.controller === 'computer' && <span className="panel__computer-label"> <span aria-hidden="true">🤖</span> ({ui.computerPlayer})</span>} — {money(p.cash, language)}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
                   {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}

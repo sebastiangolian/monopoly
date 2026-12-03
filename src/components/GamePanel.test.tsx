@@ -33,10 +33,11 @@ function findElement(
   return found
 }
 
-function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false) {
+function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false, language: 'en' | 'pl' | 'es' = 'en') {
   return renderToStaticMarkup(
     <GamePanel
       game={game}
+      language={language}
       spaceName="GO"
       isBankAuction={isBankAuction}
       canBuy={false}
@@ -1577,6 +1578,20 @@ describe('player trade interface', () => {
     expect(markup).not.toContain('Community Chest')
   })
 
+  it('skips the private handover gate when the receiving player is computer-controlled', () => {
+    const baseGame = pendingTrade()
+    const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
+    const markup = renderPanel(game, false)
+    expect(markup).not.toContain('data-trade-private="true"')
+    expect(markup).not.toContain('Give the device to')
+    expect(markup).toContain('Ann gives')
+    expect(markup).toContain('Bob gives')
+    expect(markup).toContain('Cash: $125')
+    expect(markup).toContain('Cash: $75')
+    expect(markup).toContain('Accept trade')
+    expect(markup).toContain('Reject trade')
+  })
+
   it('renders both sides only after the recipient handover state is revealed', () => {
     const game = pendingTrade()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
@@ -1722,6 +1737,33 @@ describe('mobile action bar phase coverage', () => {
       expect(actionBar).not.toContain('Reject trade')
     } else {
       expect(actionBar).toContain(expectedAction)
+    }
+  })
+})
+
+describe('computer player presentation', () => {
+  it.each([
+    ['en', 'Computer'],
+    ['pl', 'Komputer'],
+    ['es', 'Ordenador'],
+  ] as const)('labels computer players in the Players panel in %s', (language, label) => {
+    const baseGame = createGame(['Human', 'Bot'])
+    const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
+    const markup = renderPanel(game, false, false, language)
+    expect(markup).toContain(label)
+    expect(markup).toContain('🤖')
+    expect(markup).toContain('aria-label=')
+    expect(markup).toContain('Bot')
+  })
+
+  it.each(['usa', 'europe', 'poland'] as const)('shows computer status in the Players panel on the %s edition', (editionId) => {
+    for (const [language, label] of [['en', 'Computer'], ['pl', 'Komputer'], ['es', 'Ordenador']] as const) {
+      const baseGame = createGame(['Human', 'Bot'], { editionId })
+      const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
+      const markup = renderPanel(game, false, false, language)
+      expect(markup).toContain('🤖')
+      expect(markup).toContain(label)
+      expect(markup).toContain('Bot')
     }
   })
 })

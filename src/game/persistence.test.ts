@@ -24,6 +24,88 @@ function memoryStorage(initial?: string) {
 describe('game persistence', () => {
   afterEach(() => vi.unstubAllGlobals())
 
+
+  it.each(['usa', 'europe', 'poland'] as const)('migrates version 1 %s saves by defaulting every player to human', (editionId) => {
+    const game = createGame(['Ann', 'Bob', 'Cara'], { editionId })
+    const legacyPlayers = game.players.map(({ controller: _controller, difficulty: _difficulty, ...player }) => player)
+    const legacyGame = { ...game, players: legacyPlayers }
+    const storage = memoryStorage(JSON.stringify({ version: 1, game: legacyGame }))
+    const loaded = readGameSave(storage)
+
+    expect(loaded.status).toBe('loaded')
+    if (loaded.status === 'loaded') {
+      expect(loaded.game.players.map(({ controller, difficulty }) => ({ controller, difficulty }))).toEqual([
+        { controller: 'human', difficulty: null },
+        { controller: 'human', difficulty: null },
+        { controller: 'human', difficulty: null },
+      ])
+      expect(loaded.game.editionId).toBe(editionId)
+      expect(loaded.game.players.map(({ name, cash, position }) => ({ name, cash, position }))).toEqual(
+        game.players.map(({ name, cash, position }) => ({ name, cash, position })),
+      )
+    }
+  })
+
+  it('persists and resumes computer controllers and their difficulty', () => {
+    const game = createGame(['Ann', 'Computer'])
+    const computerGame: GameState = {
+      ...game,
+      players: game.players.map((player) => player.id === 1
+        ? { ...player, controller: 'computer', difficulty: 'hard' }
+        : player),
+    }
+    const storage = memoryStorage()
+
+    expect(saveGame(computerGame, storage)).toBe(true)
+    const serialized = JSON.parse(storage.value()!)
+    expect(serialized.version).toBe(2)
+    expect(serialized.game.players[1]).toMatchObject({ controller: 'computer', difficulty: 'hard' })
+    expect(readGameSave(storage)).toEqual({ status: 'loaded', game: computerGame })
+  })
+
+  it.each([
+    { controller: 'robot', difficulty: null },
+    { controller: 'computer', difficulty: 'expert' },
+    { controller: 'human', difficulty: 3 },
+  ])('rejects invalid controller metadata: %j', ({ controller, difficulty }) => {
+    const game = {
+      ...createGame(['Ann', 'Bob']),
+      players: createGame(['Ann', 'Bob']).players.map((player, index) => index === 1
+        ? { ...player, controller, difficulty }
+        : player),
+    }
+    expect(saveGame(game as unknown as GameState, memoryStorage())).toBe(false)
+    expect(readGameSave(memoryStorage(JSON.stringify({
+      version: GAME_SAVE_VERSION,
+      game,
+    })))).toEqual({ status: 'invalid' })
+  })
+
+  it.each(['usa', 'europe', 'poland'] as const)('round-trips mixed player controllers for the %s edition', (editionId) => {
+    const base = createGame(['Human A', 'Bot A', 'Human B', 'Bot B'], { editionId })
+    const game: GameState = {
+      ...base,
+      players: base.players.map((player, index) => ({
+        ...player,
+        controller: index % 2 === 0 ? 'human' : 'computer',
+        difficulty: index % 2 === 0 ? null : 'medium',
+      })),
+    }
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(true)
+    const loaded = readGameSave(storage)
+    expect(loaded).toEqual({ status: 'loaded', game })
+    if (loaded.status === 'loaded') {
+      expect(loaded.game.editionId).toBe(editionId)
+      expect(loaded.game.players.map(({ controller, difficulty }) => ({ controller, difficulty }))).toEqual([
+        { controller: 'human', difficulty: null },
+        { controller: 'computer', difficulty: 'medium' },
+        { controller: 'human', difficulty: null },
+        { controller: 'computer', difficulty: 'medium' },
+      ])
+    }
+  })
+
   it('writes a versioned save and restores the complete game state', () => {
     const game = createGame(['Ann', 'Bob'])
     const storage = memoryStorage()

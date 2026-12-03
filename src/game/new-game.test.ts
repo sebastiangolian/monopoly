@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createGame } from './rules'
+import { createAppGame } from './e2eControls'
 
 describe('new game state', () => {
   it('creates a clean game without carrying over previous gameplay data', () => {
@@ -22,12 +23,12 @@ describe('new game state', () => {
     expect(finished.bankruptcyOrder).toEqual([2, 1])
     const next = createGame(['Alice', 'Bob', 'Cara'])
 
-    expect(next.players.map(({ id, name, cash, position, bankrupt, inJail, jailAttempts, jailFreeCards }) => ({
-      id, name, cash, position, bankrupt, inJail, jailAttempts, jailFreeCards,
+    expect(next.players.map(({ id, name, controller, difficulty, cash, position, bankrupt, inJail, jailAttempts, jailFreeCards }) => ({
+      id, name, controller, difficulty, cash, position, bankrupt, inJail, jailAttempts, jailFreeCards,
     }))).toEqual([
-      { id: 0, name: 'Alice', cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
-      { id: 1, name: 'Bob', cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
-      { id: 2, name: 'Cara', cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
+      { id: 0, name: 'Alice', controller: 'human', difficulty: null, cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
+      { id: 1, name: 'Bob', controller: 'human', difficulty: null, cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
+      { id: 2, name: 'Cara', controller: 'human', difficulty: null, cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
     ])
     expect(next.phase).toBe('roll')
     expect(next.winnerId).toBeNull()
@@ -41,5 +42,35 @@ describe('new game state', () => {
     expect(next.dice).toBeNull()
     expect(next.doublesCount).toBe(0)
     expect(next.bankruptcySummary).toBeNull()
+  })
+})
+
+describe('new game player controllers', () => {
+  it.each(['usa', 'europe', 'poland'] as const)('creates a mixed human/computer game on the %s edition', (editionId) => {
+    const game = createAppGame(
+      ['Human', 'Computer A', 'Human 2', 'Computer B'],
+      editionId,
+      ['human', 'computer', 'human', 'computer'],
+    )
+    expect(game.editionId).toBe(editionId)
+    expect(game.players.map(({ name, controller, difficulty }) => ({ name, controller, difficulty }))).toEqual([
+      { name: 'Human', controller: 'human', difficulty: null },
+      { name: 'Computer A', controller: 'computer', difficulty: null },
+      { name: 'Human 2', controller: 'human', difficulty: null },
+      { name: 'Computer B', controller: 'computer', difficulty: null },
+    ])
+  })
+
+  it('applies each selected seat controller while preserving the default difficulty', () => {
+    const game = createAppGame(
+      ['Human', 'Computer 1', 'Computer 2'],
+      'usa',
+      ['human', 'computer', 'computer'],
+    )
+    expect(game.players.map(({ controller, difficulty }) => ({ controller, difficulty }))).toEqual([
+      { controller: 'human', difficulty: null },
+      { controller: 'computer', difficulty: null },
+      { controller: 'computer', difficulty: null },
+    ])
   })
 })

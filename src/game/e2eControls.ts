@@ -1,6 +1,6 @@
 import { getEdition, DEFAULT_EDITION_ID } from '../editions'
 import { createGame } from './rules'
-import type { DeckName, GameState } from './state'
+import type { DeckName, GameState, PlayerController } from './state'
 
 /**
  * Browser controls are compiled into the dedicated `e2e` Vite mode only.
@@ -39,9 +39,12 @@ function isPermutation(order: readonly number[] | undefined, length: number): or
 }
 
 /** Start a game, optionally applying deterministic E2E-only deck and ownership fixtures. */
-export function createAppGame(names: readonly string[], editionId = DEFAULT_EDITION_ID): GameState {
+export function createAppGame(names: readonly string[], editionId = DEFAULT_EDITION_ID, controllers?: readonly PlayerController[]): GameState {
   diceIndex = 0
-  if (!E2E_MODE) return createGame(names, { editionId })
+  if (!E2E_MODE) {
+    const game = createGame(names, { editionId })
+    return controllers ? { ...game, players: game.players.map((player, index) => ({ ...player, controller: controllers[index] ?? 'human' })) } : game
+  }
 
   let deckIndex = 0
   const edition = getEdition(editionId)
@@ -54,30 +57,31 @@ export function createAppGame(names: readonly string[], editionId = DEFAULT_EDIT
     },
   })
   const controls = getControls()
+  const configuredGame = controllers ? { ...game, players: game.players.map((player, index) => ({ ...player, controller: controllers[index] ?? 'human' })) } : game
   const ownedProperties = [...new Set(controls?.ownedProperties ?? [])]
     .filter((index) => Number.isInteger(index) && index >= 0 && index < edition.spaces.length &&
       ['property', 'railroad', 'utility'].includes(edition.spaces[index].space.type))
-  const owners: Record<number, number> = { ...game.owners }
+  const owners: Record<number, number> = { ...configuredGame.owners }
   let purchaseCost = 0
   for (const index of ownedProperties) {
-    owners[index] = game.players[0].id
+    owners[index] = configuredGame.players[0].id
     const space = edition.spaces[index].space
     if ('price' in space) purchaseCost += space.price
   }
   for (const [rawIndex, playerId] of Object.entries(controls?.propertyOwners ?? {})) {
     const index = Number(rawIndex)
     if (Number.isInteger(index) && index >= 0 && index < edition.spaces.length &&
-      game.players.some((player) => player.id === playerId) &&
+      configuredGame.players.some((player) => player.id === playerId) &&
       ['property', 'railroad', 'utility'].includes(edition.spaces[index].space.type)) {
       owners[index] = playerId
     }
   }
-  const hasCashFixture = controls?.playerCash?.length === game.players.length &&
+  const hasCashFixture = controls?.playerCash?.length === configuredGame.players.length &&
     controls.playerCash.every((cash) => Number.isSafeInteger(cash) && cash >= 0)
   return {
-    ...game,
+    ...configuredGame,
     owners,
-    players: game.players.map((player, index) => ({
+    players: configuredGame.players.map((player, index) => ({
       ...player,
       cash: hasCashFixture
         ? controls!.playerCash![index]

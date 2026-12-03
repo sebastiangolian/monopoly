@@ -41,6 +41,8 @@ export function createGame(
   }
   const players = names.map((name, id) => ({
     id,
+    controller: 'human' as const,
+    difficulty: null,
     name: name.trim() || `Player ${id + 1}`,
     cash: edition.economy.startingCash,
     position: 0,

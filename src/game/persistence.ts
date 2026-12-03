@@ -15,7 +15,7 @@ import type {
 } from './state'
 
 export const GAME_SAVE_KEY = 'monopoly.game.save'
-export const GAME_SAVE_VERSION = 1
+export const GAME_SAVE_VERSION = 2
 
 type SaveEnvelope = {
   version: number
@@ -68,6 +68,8 @@ function isPlayer(value: unknown, index: number): value is Player {
   if (!isRecord(value)) return false
   const jailPosition = SPACES.findIndex((space) => space.type === 'corner' && space.kind === 'jail')
   return value.id === index &&
+    (value.controller === 'human' || value.controller === 'computer') &&
+    (value.difficulty === null || ['easy', 'medium', 'hard'].includes(value.difficulty as string)) &&
     typeof value.name === 'string' &&
     value.name.trim().length > 0 &&
     isInteger(value.cash) &&
@@ -475,7 +477,7 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
     }
 
     if (!isRecord(parsed) || !isInteger(parsed.version, 1)) return { status: 'invalid' }
-    if (parsed.version !== GAME_SAVE_VERSION) return { status: 'unsupported-version' }
+    if (parsed.version !== 1 && parsed.version !== GAME_SAVE_VERSION) return { status: 'unsupported-version' }
     if (!isRecord(parsed.game)) return { status: 'invalid' }
     if (parsed.appVersion !== undefined && (typeof parsed.appVersion !== 'string' || parsed.appVersion.length === 0)) {
       return { status: 'invalid' }
@@ -493,7 +495,21 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
       delete migratedEvent.outcome
       return { ...migratedEvent, cardId }
     })
-    const migratedGame = { ...savedGame, editionId: savedGame.editionId ?? DEFAULT_EDITION_ID, events: migratedEvents }
+    if (!Array.isArray(savedGame.players)) return { status: 'invalid' }
+    const migratedPlayers = savedGame.players.map((player) => {
+      if (!isRecord(player)) return player
+      return {
+        ...player,
+        controller: parsed.version === 1 ? player.controller ?? 'human' : player.controller,
+        difficulty: parsed.version === 1 ? player.difficulty ?? null : player.difficulty,
+      }
+    })
+    const migratedGame = {
+      ...savedGame,
+      editionId: savedGame.editionId ?? DEFAULT_EDITION_ID,
+      players: migratedPlayers,
+      events: migratedEvents,
+    }
     if (!validateGameState(migratedGame)) return { status: 'invalid' }
     return { status: 'loaded', game: { ...migratedGame, events: migratedEvents as GameEventHistory } }
   } catch {
