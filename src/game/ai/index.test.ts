@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createGame, canBuy, pass } from '../rules'
+import { getEdition } from '../../editions'
 import type { GameState } from '../state'
 import { chooseComputerAction } from './index'
 import { advanceComputerState, getComputerActorId } from './driver'
