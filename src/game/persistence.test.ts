@@ -75,10 +75,20 @@ describe('game persistence', () => {
         : player),
     }
     expect(saveGame(game as unknown as GameState, memoryStorage())).toBe(false)
-    expect(readGameSave(memoryStorage(JSON.stringify({
+    const loaded = readGameSave(memoryStorage(JSON.stringify({
       version: GAME_SAVE_VERSION,
       game,
-    })))).toEqual({ status: 'invalid' })
+    })))
+    if (controller === 'robot') {
+      expect(loaded).toEqual({ status: 'invalid' })
+    } else {
+      expect(loaded.status).toBe('loaded')
+      if (loaded.status === 'loaded') {
+        expect(loaded.game.players[1].difficulty).toBe(
+          controller === 'computer' ? 'normal' : null,
+        )
+      }
+    }
   })
 
   it('migrates legacy medium computer difficulty to normal when resuming', () => {
