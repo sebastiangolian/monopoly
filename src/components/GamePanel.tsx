@@ -102,7 +102,9 @@ export default function GamePanel({
   const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
   const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
   const [revealedTrade, setRevealedTrade] = useState<GameState['trade']>(null)
-  const privateTradePending = game.phase === 'trade' && Boolean(game.trade) && !revealedTrade
+  const tradeRecipient = game.trade ? game.players.find((player) => player.id === game.trade?.recipientId) : undefined
+  const computerTradeRecipient = tradeRecipient?.controller === 'computer'
+  const privateTradePending = game.phase === 'trade' && Boolean(game.trade) && !revealedTrade && !computerTradeRecipient
   const visibleEvents = privateTradePending
     ? game.events?.filter((event) => !(event.type === 'trade' && event.action === 'proposed' &&
       event.proposerId === game.trade?.proposerId && event.recipientId === game.trade?.recipientId))
@@ -130,7 +132,7 @@ export default function GamePanel({
   const [tradeRequestProperties, setTradeRequestProperties] = useState<number[]>([])
   const [tradeOfferCards, setTradeOfferCards] = useState<DeckName[]>([])
   const [tradeRequestCards, setTradeRequestCards] = useState<DeckName[]>([])
-  const tradeRevealed = Boolean(game.trade && revealedTrade === game.trade)
+  const tradeRevealed = Boolean(game.trade && (revealedTrade === game.trade || computerTradeRecipient))
   const auction = game.phase === 'auction' ? game.auction : null
   const auctionProperty = auction ? board[auction.propertyIndex] : null
   const auctionBidder = auction?.currentBidderId === null || !auction
