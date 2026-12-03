@@ -28,6 +28,7 @@ import { chooseHouseToBuild, chooseHotelToBuild } from './building-strategy'
 import { choosePropertyToUnmortgage } from './unmortgage-strategy'
 import { chooseComputerAction, type RandomSource } from './index'
 import type { GameState } from '../state'
+import { getDifficultyPreset, shouldMakeSuboptimalMove } from './difficulty'
 
 /** Resolve the stable player id responsible for the current blocking phase. */
 export function getComputerActorId(state: GameState): number | undefined {
@@ -52,11 +53,13 @@ export function advanceComputerState(
     const { proposerId, recipientId, offer, request } = state.trade
     const recipient = state.players.find((player) => player.id === recipientId)
     if (!recipient || recipient.bankrupt || recipient.controller !== 'computer') return state
+    const preset = getDifficultyPreset(state, recipientId)
+    if (shouldMakeSuboptimalMove(preset, random)) return rejectTrade(state, recipientId, 'unfavourable')
     const evaluation = evaluateTradeForRecipient(state, proposerId, recipientId, offer, request)
     const createsOpponentMonopoly = evaluation.opponentMonopolyGain > evaluation.ownMonopolyGain
     const monopolyRisk = createsOpponentMonopoly &&
-      evaluation.score < Math.max(50, evaluation.opponentMonopolyGain * 0.35)
-    const acceptanceThreshold = Math.max(25, Math.round(evaluation.givenValue * 0.08))
+      evaluation.score < Math.max(50, evaluation.opponentMonopolyGain * 0.35 * preset.tradeMonopolyPenalty)
+    const acceptanceThreshold = Math.max(25, Math.round(evaluation.givenValue * 0.08 * preset.tradeAcceptanceThreshold))
     if (monopolyRisk) return rejectTrade(state, recipientId, 'monopolyRisk')
     if (evaluation.score >= acceptanceThreshold) return acceptTrade(state, recipientId, 'favourable')
     return rejectTrade(state, recipientId, 'unfavourable')
@@ -87,7 +90,9 @@ export function advanceComputerState(
       : placeAuctionBid(state, actorId, decision.bid)
   }
 
-  if (state.phase === 'decision') {
+  const deliberatelySuboptimal = shouldMakeSuboptimalMove(getDifficultyPreset(state, actorId), random)
+
+  if (state.phase === 'decision' && !deliberatelySuboptimal) {
     const proposal = chooseComputerTradeProposal(state, actorId)
     if (proposal) {
       const next = proposeTrade(
@@ -101,19 +106,19 @@ export function advanceComputerState(
   // accepted only when the authoritative rule function advances the state;
   // stale or invalid strategy output falls through instead of stalling the
   // outer automation loop on an unchanged state.
-  const unmortgage = manageInvestments ? choosePropertyToUnmortgage(state, actorId) : null
+  const unmortgage = manageInvestments && !deliberatelySuboptimal ? choosePropertyToUnmortgage(state, actorId) : null
   if (unmortgage) {
     const next = unmortgageProperty(state, unmortgage.propertyIndex)
     if (next !== state) return next
   }
 
-  const hotel = manageInvestments ? chooseHotelToBuild(state, actorId) : null
+  const hotel = manageInvestments && !deliberatelySuboptimal ? chooseHotelToBuild(state, actorId) : null
   if (hotel) {
     const next = buildHotel(state, hotel.propertyIndex)
     if (next !== state) return next
   }
 
-  const building = manageInvestments ? chooseHouseToBuild(state, actorId) : null
+  const building = manageInvestments && !deliberatelySuboptimal ? chooseHouseToBuild(state, actorId) : null
   if (building) {
     const next = buildHouse(state, building.propertyIndex)
     if (next !== state) return next
