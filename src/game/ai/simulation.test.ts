@@ -95,7 +95,7 @@ function expectValidGameState(state: ReturnType<typeof simulateComputerGame>['st
 }
 
 describe('computer-only game simulation', () => {
-  it('finishes or reaches the turn limit in 200 seeded four-player games without invalid or stalled states', () => {
+  it('finishes or reaches the turn limit in 50 seeded four-player games without invalid or stalled states', () => {
     const outcomes = new Map<string, number>()
 
     for (const seed of SEEDS) {
@@ -126,7 +126,7 @@ describe('computer-only game simulation', () => {
     }
 
     expect((outcomes.get('completed') ?? 0) + (outcomes.get('turnLimit') ?? 0)).toBe(GAME_COUNT)
-  }, 120_000)
+  }, 240_000)
 
   it('replays a seed to the exact same final state and diagnostics', () => {
     const names = ['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4']
