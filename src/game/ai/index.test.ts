@@ -240,6 +240,29 @@ describe('difficulty-specific purchase decisions', () => {
 })
 
 describe('difficulty integration through the computer driver', () => {
+  it('prioritizes an affordable Hard property purchase before optional building', () => {
+    const base = createGame(['CPU', 'Opponent'])
+    const edition = getEdition(base.editionId)
+    const groupIndexes = edition.colourGroups.brown.map((id) =>
+      edition.spaces.findIndex((entry) => entry.id === id),
+    )
+    const target = edition.spaces.findIndex((entry, index) =>
+      entry.space.type === 'property' && !groupIndexes.includes(index),
+    )
+    const state: GameState = {
+      ...base,
+      phase: 'decision',
+      owners: Object.fromEntries(groupIndexes.map((index) => [index, 0])),
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, controller: 'computer' as const, difficulty: 'hard' as const, cash: 800, position: target }
+        : { ...player, position: (groupIndexes[0] - 7 + edition.spaces.length) % edition.spaces.length }),
+    }
+
+    const next = advanceComputerState(state, () => 0)
+    expect(next.owners[target]).toBe(0)
+    expect(next.buildings).toEqual({})
+  })
+
   function affordableDecision(difficulty: 'easy' | 'normal' | 'hard'): GameState {
     const base = createGame(['CPU', 'Human'])
     const target = getEdition(base.editionId).spaces.findIndex(({ space }) =>
