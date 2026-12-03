@@ -358,3 +358,43 @@ results and device/browser versions. The automatic-update scenario additionally
 requires two deployed builds at the same origin and scope. Until that evidence
 is recorded, the physical-device acceptance criterion remains unmet and Stage
 33 must not be marked complete.
+
+
+## Execution record — production PWA update verification (2026-12-03)
+
+**Result: BLOCKED — production release A-to-B update NOT VERIFIED.**
+
+The available GitHub Actions evidence for PR #117 (source commit
+`e8204148a0a3c9fc1c0583ab09997532e2230ac9`) confirms that the deployment
+workflow's build job completed successfully, including `npm test` and
+`npm run build`. However, this run was triggered by `pull_request`: the
+`upload-pages-artifact` step was skipped and the GitHub Pages `deploy` job
+was also skipped by the workflow's explicit `if: github.event_name !=
+'pull_request'` condition. Therefore this PR did not publish a new production
+release and cannot serve as release B for an installed release A.
+
+The automated `e2e/pwa-update.pw.ts` test is a synthetic local HTTP server
+that changes a controlled Service Worker from build A to build B. It checks
+same-URL worker activation, obsolete precache removal and localStorage
+preservation, but it does not deploy either build to GitHub Pages and is not
+evidence of the production Workbox update flow.
+
+| Required observation | Actual result |
+|---|---|
+| Installed production release A and its version/commit | NOT RECORDED — no physical installed-app session |
+| Publish production release B at the same origin and `/monopoly/` scope | NOT DONE — PR workflow does not deploy |
+| Detect and activate B in the installed app | NOT RUN |
+| Preserve an in-progress game across the production update | NOT RUN |
+| Confirm B remains active after force-close/relaunch | NOT RUN |
+| Physical screenshots, logs or tester evidence | None supplied |
+| CI build prerequisite | PASS — `npm test` and `npm run build` completed in the PR build job |
+| GitHub Pages deployment from this PR | SKIPPED — expected for `pull_request` event |
+
+**Blocker / next action:** after PR #117 is merged through the repository's
+normal checks, deploy a subsequent production version at the same origin and
+scope. Use a physical installed app that still has the preceding release,
+record both version identifiers, then perform the update, save/resume and
+relaunch checks in the Android and iOS sections above. Do not clear site data
+or reinstall between releases. Until those observations are captured, the
+production automatic-update criterion remains unmet; the synthetic Playwright
+test must not be reported as a production PASS.
