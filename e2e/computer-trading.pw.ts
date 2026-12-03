@@ -18,14 +18,15 @@ const locale = {
 } as const
 
 test.describe('human offers a trade to a computer player', () => {
-  test.use({ e2eConfig: { propertyOwners: { 5: 2 } } })
+  // createGame assigns zero-based player IDs: Alice=0, Bob=1.
+  test.use({ e2eConfig: { propertyOwners: { 5: 1 } } })
 
   test('computer accepts a clearly favourable cash-for-property offer and transfers both assets', async ({ page }) => {
     await startHumanComputerGame(page)
 
     await selectors.button(page, 'Propose trade').click()
     await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
-    await page.getByLabel(/Cash \(available:/).fill('500')
+    await page.getByLabel(/Cash \\(available:/).fill('500')
     await page.getByLabel('Reading Railroad', { exact: true }).check()
     await selectors.button(page, 'Review and send offer').click()
 
@@ -45,7 +46,7 @@ test.describe('human offers a trade to a computer player', () => {
 
     await selectors.button(page, 'Propose trade').click()
     await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
-    await page.getByLabel(/Cash \(available:/).fill('20')
+    await page.getByLabel(/Cash \\(available:/).fill('20')
     await page.getByLabel('Reading Railroad', { exact: true }).check()
     await selectors.button(page, 'Review and send offer').click()
 
@@ -64,7 +65,8 @@ test.describe('computer proposes a trade to a human player', () => {
   test.use({
     e2eConfig: {
       dice: [2, 3, 2, 4],
-      propertyOwners: { 1: 1, 3: 2 },
+      // Brown group: Alice (id 0) owns Mediterranean; Bob (id 1) owns Baltic.
+      propertyOwners: { 1: 0, 3: 1 },
     },
   })
 
@@ -93,8 +95,8 @@ test.describe('computer proposes a trade to a human player', () => {
       await offer.getByRole('button', { name: copy.accept }).click()
 
       await page.locator('#mobile-tab-players').click()
-      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\$1[\s,.\u00a0\u202f]?366/)
-      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText(/\$1[\s,.\u00a0\u202f]?334/)
+      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\\$1[\\s,.\\u00a0\\u202f]?366/)
+      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText(/\\$1[\\s,.\\u00a0\\u202f]?334/)
       await expect(selectors.turn(page)).toContainText('Alice')
       const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
       const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })
@@ -109,8 +111,8 @@ test.describe('computer proposes a trade to a human player', () => {
       await expect(resume).toBeVisible()
       await resume.click()
       await page.locator('#mobile-tab-players').click()
-      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\$1[\s,.\u00a0\u202f]?366/)
-      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText(/\$1[\s,.\u00a0\u202f]?334/)
+      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\\$1[\\s,.\\u00a0\\u202f]?366/)
+      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText(/\\$1[\\s,.\\u00a0\\u202f]?334/)
       await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText('Mediterranean Avenue')
     })
   }
