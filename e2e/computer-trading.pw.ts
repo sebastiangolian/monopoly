@@ -11,9 +11,9 @@ async function startHumanComputerGame(page: Page) {
 }
 
 const locale = {
-  en: { heading: 'Trade offer — pass the device', continue: /Bob.*Continue/, accept: 'Accept trade', reject: 'Reject trade', botGives: 'Bob gives', humanGives: 'Alice gives', cash: 'Cash: $66' },
-  pl: { heading: 'Oferta wymiany — przekaż urządzenie', continue: /Bob.*Dalej/, accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę', botGives: 'Bob przekazuje', humanGives: 'Alice przekazuje', cash: 'Gotówka: $66' },
-  es: { heading: 'Oferta de intercambio — pasa el dispositivo', continue: /Bob.*Continuar/, accept: 'Aceptar intercambio', reject: 'Rechazar intercambio', botGives: 'Bob entrega', humanGives: 'Alice entrega', cash: 'Efectivo: $66' },
+  en: { heading: 'Trade offer — pass the device', continue: /Bob.*Continue/, accept: 'Accept trade', reject: 'Reject trade', botGives: 'Bob gives', humanGives: 'Alice gives', cash: 'Cash: $66', reason: 'The offer is clearly beneficial.' },
+  pl: { heading: 'Oferta wymiany — przekaż urządzenie', continue: /Bob.*Dalej/, accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę', botGives: 'Bob przekazuje', humanGives: 'Alice przekazuje', cash: 'Gotówka: $66', reason: 'Oferta jest wyraźnie korzystna.' },
+  es: { heading: 'Oferta de intercambio — pasa el dispositivo', continue: /Bob.*Continuar/, accept: 'Aceptar intercambio', reject: 'Rechazar intercambio', botGives: 'Bob entrega', humanGives: 'Alice entrega', cash: 'Efectivo: $66', reason: 'La oferta es claramente beneficiosa.' },
 } as const
 
 test.describe('human offers a trade to a computer player', () => {
@@ -95,6 +95,7 @@ test.describe('computer proposes a trade to a human player', () => {
       await expect(alice).not.toContainText('Mediterranean Avenue')
       await expect(bob).toContainText('Mediterranean Avenue')
       await expect(selectors.events(page)).toContainText('Mediterranean Avenue')
+      await expect(selectors.events(page)).toContainText(copy.reason)
 
       // The completed trade is part of the ordinary autosave snapshot.
       await page.reload()
