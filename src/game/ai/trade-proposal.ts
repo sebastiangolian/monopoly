@@ -1,9 +1,9 @@
 import { getEdition } from '../../editions'
 import { validateTrade } from '../rules'
-import type { GameState, TradeAssets } from '../state'
+import { getTradeOfferKey, type GameState, type TradeAssets } from '../state'
 import { getInvestmentCashReserve } from './cash-reserve'
 
-export type ComputerTradeProposal = {
+export const MAX_COMPUTER_TRADE_PROPOSALS_PER_TURN = 2\n\nexport type ComputerTradeProposal = {
   recipientId: number
   offer: TradeAssets
   request: TradeAssets
@@ -42,6 +42,15 @@ export function chooseComputerTradeProposal(
     state.phase !== 'decision' || state.trade || state.debt || state.auction
   ) return null
 
+  const tracking = state.computerTradeTracking
+  const proposalsThisTurn = tracking?.turnPlayerId === proposerId
+    ? tracking.proposalsThisTurn
+    : 0
+  if (proposalsThisTurn >= MAX_COMPUTER_TRADE_PROPOSALS_PER_TURN) return null
+  const rejectedOffers = tracking?.turnPlayerId === proposerId
+    ? new Set(tracking.rejectedOffers)
+    : new Set<string>()
+
   const reserve = getInvestmentCashReserve(state, proposerId)
   const affordableCash = proposer.cash - reserve
   if (!Number.isSafeInteger(affordableCash) || affordableCash <= 0) return null
@@ -75,6 +84,7 @@ export function chooseComputerTradeProposal(
     const offer: TradeAssets = { cash: cashOffer, properties: [], jailFreeCards: [] }
     const request: TradeAssets = { cash: 0, properties: [missingIndex], jailFreeCards: [] }
     if (!validateTrade(state, proposerId, recipientId, offer, request)) continue
+    if (rejectedOffers.has(getTradeOfferKey(proposerId, recipientId, offer, request))) continue
 
     // The recipient receives cash without surrendering liquidity; the bot's
     // post-trade balance must remain above its calculated safety reserve.
