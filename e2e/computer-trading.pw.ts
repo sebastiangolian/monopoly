@@ -4,17 +4,18 @@ import type { Page } from '@playwright/test'
 
 async function startHumanComputerGame(page: Page) {
   await page.goto('/')
-  await selectors.textbox(page, 'Player 1 name').fill('Alice')
   await page.locator('input[name="player-controller-0"][value="human"]').check()
-  await selectors.textbox(page, 'Player 2 name').fill('Bob')
   await page.locator('input[name="player-controller-1"][value="computer"]').check()
+  // Changing a controller resets that slot to its default name, so set names afterwards.
+  await selectors.textbox(page, 'Player 1 name').fill('Alice')
+  await selectors.textbox(page, 'Player 2 name').fill('Bob')
   await selectors.button(page, 'Start game').click()
 }
 
 const locale = {
-  en: { heading: 'Trade offer — pass the device', continue: /Bob.*Continue/, accept: 'Accept trade', reject: 'Reject trade', botGives: 'Bob gives', humanGives: 'Alice gives', cash: 'Cash: $66' },
-  pl: { heading: 'Oferta wymiany — przekaż urządzenie', continue: /Bob.*Dalej/, accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę', botGives: 'Bob przekazuje', humanGives: 'Alice przekazuje', cash: 'Gotówka: $66' },
-  es: { heading: 'Oferta de intercambio — pasa el dispositivo', continue: /Bob.*Continuar/, accept: 'Aceptar intercambio', reject: 'Rechazar intercambio', botGives: 'Bob entrega', humanGives: 'Alice entrega', cash: 'Efectivo: $66' },
+  en: { heading: 'Trade offer — pass the device', continue: /Alice.*Continue/, accept: 'Accept trade', reject: 'Reject trade', botGives: 'Bob gives', humanGives: 'Alice gives', cash: 'Cash: $66' },
+  pl: { heading: 'Oferta wymiany — przekaż urządzenie', continue: /Alice.*Dalej/, accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę', botGives: 'Bob przekazuje', humanGives: 'Alice przekazuje', cash: 'Gotówka: $66' },
+  es: { heading: 'Oferta de intercambio — pasa el dispositivo', continue: /Alice.*Continuar/, accept: 'Aceptar intercambio', reject: 'Rechazar intercambio', botGives: 'Bob entrega', humanGives: 'Alice entrega', cash: 'Efectivo: $66' },
 } as const
 
 test.describe('human offers a trade to a computer player', () => {
