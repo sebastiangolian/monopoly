@@ -81,9 +81,11 @@ describe('Setup player controllers', () => {
     const markup = renderToStaticMarkup(
       <Setup initialEditionId={editionId} initialCount={4} initialControllers={['human', 'computer', 'human', 'computer']} onStart={vi.fn()} />,
     )
-    expect(markup).toContain(`value="${editionId}" checked=""`)
+    const selectedEdition = markup.match(/<input[^>]*name="board-edition"[^>]*>/g)?.find((input) => input.includes(`value="${editionId}"`))
+    expect(selectedEdition).toContain('checked=""')
     for (const [index, controller] of ['human', 'computer', 'human', 'computer'].entries()) {
-      expect(markup).toContain(`name="player-controller-${index}" value="${controller}" checked=""`)
+      const selectedController = markup.match(/<input[^>]*type="radio"[^>]*>/g)?.find((input) => input.includes(`name="player-controller-${index}"`) && input.includes(`value="${controller}"`))
+      expect(selectedController).toContain('checked=""')
     }
     expect(markup).toContain('value="Computer 2"')
     expect(markup).toContain('value="Computer 4"')
