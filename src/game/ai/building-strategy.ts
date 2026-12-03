@@ -2,6 +2,7 @@ import { getEdition } from '../../editions'
 import { availableHotelSupply, availableHouseSupply, calculateRent } from '../rules'
 import type { GameState } from '../state'
 import { getInvestmentCashReserve } from './cash-reserve'
+import { getDifficultyPreset } from './difficulty'
 
 const DICE_OUTCOMES: readonly { total: number; ways: number }[] = [
   { total: 2, ways: 1 }, { total: 3, ways: 2 }, { total: 4, ways: 3 },
@@ -77,7 +78,7 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
     groups.set(space.group, indexes)
   })
 
-  const reserve = getInvestmentCashReserve(state, playerId)
+  const reserve = getInvestmentCashReserve(state, playerId)\n  const buildingAppetite = getDifficultyPreset(state, playerId).buildingAppetite
   const candidates: BuildingCandidate[] = []
 
   for (const [groupName, indexes] of groups) {
@@ -114,7 +115,7 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
       // The third house often causes the largest rent jump; modestly prefer it
       // when its expected return is otherwise comparable.
       const levelMultiplier = currentLevel === 3 ? 1.4 : currentLevel === 2 ? 1.2 : currentLevel === 1 ? 1.05 : 1
-      const score = rentIncrease * levelMultiplier / cost
+      const score = rentIncrease * levelMultiplier * buildingAppetite / cost
       if (rentIncrease <= 0) continue
 
       candidates.push({ propertyIndex, cost, expectedRentIncrease: rentIncrease, score, currentLevel })
@@ -209,7 +210,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
         propertyIndex,
         cost,
         expectedRentIncrease: expectedIncrease,
-        score: expectedIncrease / cost,
+        score: expectedIncrease * buildingAppetite / cost,
         currentLevel: 4,
       })
     }
