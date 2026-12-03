@@ -208,6 +208,8 @@ export type GameState = {
   bankAuctionQueue: BankAuctionQueue | null
   /** Pending player-to-player offer; null outside the trade phase. */
   trade: TradeState | null
+  /** Persisted per-turn bot proposal limits and rejected-offer memory. Optional for older saves. */
+  computerTradeTracking?: ComputerTradeTracking
   players: readonly Player[]
   /** Array index of the player whose turn was interrupted by a payment queue. */
   current: number
