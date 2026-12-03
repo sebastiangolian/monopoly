@@ -114,11 +114,12 @@ test.describe('computer proposes a trade to a human player', () => {
       const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
       await expect(alice).not.toContainText('Mediterranean Avenue')
       await expect(bob).toContainText('Mediterranean Avenue')
-      await page.locator('#mobile-tab-log').click()
-      await expect(selectors.events(page)).toContainText('Mediterranean Avenue')
-      // Capture the final displayed balance only after the bot's post-trade actions settle.
+      // Capture the final displayed balance while the players panel is mounted.
+      // Switching to the log tab unmounts the mobile players panel.
       const bobBalance = (await bob.textContent())?.match(/\$[\d,.\u00a0\u202f]+/)?.[0]
       expect(bobBalance).toBeTruthy()
+      await page.locator('#mobile-tab-log').click()
+      await expect(selectors.events(page)).toContainText('Mediterranean Avenue')
 
       // The completed trade is part of the ordinary autosave snapshot.
       await page.reload()
