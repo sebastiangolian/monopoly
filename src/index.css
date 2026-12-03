@@ -2530,3 +2530,13 @@ label:has(> input[type='radio']),
     width: auto;
   }
 }
+
+
+.pwa-ios-install ol {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+}
+
+.pwa-ios-install li {
+  margin: 0.25rem 0;
+}
