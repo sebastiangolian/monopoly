@@ -1593,6 +1593,22 @@ describe('player trade interface', () => {
     expect(markup).not.toContain('Reject trade')
   })
 
+  it('keeps bot-originated offers private until the human recipient takes the device', () => {
+    const baseGame = pendingTrade()
+    const game = {
+      ...baseGame,
+      players: baseGame.players.map((player) => player.id === 0
+        ? { ...player, controller: 'computer' as const }
+        : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('Trade offer — pass the device')
+    expect(markup).toContain('Give the device to <strong>Bob</strong>')
+    expect(markup).toContain('data-trade-private="true"')
+    expect(markup).not.toContain('Cash: $125')
+    expect(markup).not.toContain('Accept trade')
+  })
+
   it('renders both sides only after the recipient handover state is revealed', () => {
     const game = pendingTrade()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
