@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest'
+import { getEdition } from '../../editions'
+import { availableHouseSupply, buildHouse, MAX_HOUSES } from '../rules'
+import type { GameState } from '../state'
+import { getCashReserve } from './cash-reserve'
+import { chooseHouseToBuild } from './building-strategy'
+
+function completeGroupState(development = 0): GameState {
+  const state = createState()
+  const edition = getEdition(state.editionId)
+  const group = Object.values(edition.colourGroups).find((indexes) => indexes.length >= 2)
+  if (!group) throw new Error('Expected at least one colour group.')
+  const propertyIndexes = group.map((id) => edition.spaces.findIndex((entry) => entry.id === id))
+  const opponentPosition = (propertyIndexes[0] - 7 + edition.spaces.length) % edition.spaces.length
+
+  return {
+    ...state,
+    owners: Object.fromEntries(propertyIndexes.map((index) => [index, 0])),
+    buildings: Object.fromEntries(propertyIndexes.map((index) => [index, development])),
+    players: state.players.map((player) => player.id === 0
+      ? { ...player, controller: 'computer' as const, cash: 1500 }
+      : { ...player, position: opponentPosition }),
+  }
+}
+
+function createState(): GameState {
+  const edition = getEdition('usa')
+  return {
+    ...createGame(['CPU', 'Human']),
+    editionId: edition.id,
+  }
+}
+
+describe('computer building strategy', () => {
+  it('selects a house investment on a complete, unmortgaged group', () => {
+    const state = completeGroupState()
+    const candidate = chooseHouseToBuild(state, 0)
+    expect(candidate).not.toBeNull()
+    expect(candidate?.expectedRentIncrease).toBeGreaterThan(0)
+    expect(state.owners[candidate!.propertyIndex]).toBe(0)
+  })
+
+  it('builds evenly by choosing only a least-developed street', () => {
+    const state = completeGroupState(0)
+    const edition = getEdition(state.editionId)
+    const group = Object.values(edition.colourGroups).find((indexes) => indexes.length >= 2)!
+    const indexes = group.map((id) => edition.spaces.findIndex((entry) => entry.id === id))
+    const uneven: GameState = {
+      ...state,
+      buildings: { [indexes[0]]: 1 },
+    }
+    const candidate = chooseHouseToBuild(uneven, 0)
+    expect(candidate).not.toBeNull()
+    expect(candidate?.propertyIndex).toBe(indexes[1])
+  })
+
+  it('preserves the dynamic cash reserve after selecting a build', () => {
+    const state = completeGroupState()
+    const candidate = chooseHouseToBuild(state, 0)
+    expect(candidate).not.toBeNull()
+    const player = state.players.find((entry) => entry.id === 0)!
+    expect(player.cash - candidate!.cost).toBeGreaterThanOrEqual(getCashReserve(state, 0))
+    const next = buildHouse(state, candidate!.propertyIndex)
+    expect(next).not.toBe(state)
+    expect(next.players.find((entry) => entry.id === 0)!.cash)
+      .toBeGreaterThanOrEqual(getCashReserve(state, 0))
+  })
+
+  it('does not build on an incomplete or mortgaged group', () => {
+    const state = completeGroupState()
+    const edition = getEdition(state.editionId)
+    const group = Object.values(edition.colourGroups).find((indexes) => indexes.length >= 2)!
+    const indexes = group.map((id) => edition.spaces.findIndex((entry) => entry.id === id))
+    expect(chooseHouseToBuild({ ...state, owners: { [indexes[0]]: 0 } }, 0)).toBeNull()
+    expect(chooseHouseToBuild({ ...state, mortgaged: [indexes[0]] }, 0)).toBeNull()
+  })
+
+  it('respects the bank supply of 32 houses', () => {
+    const state = completeGroupState()
+    const edition = getEdition(state.editionId)
+    const otherProperty = edition.spaces.findIndex((entry, index) =>
+      entry.space.type === 'property' && state.owners[index] === undefined,
+    )
+    const exhausted: GameState = {
+      ...state,
+      buildings: { ...state.buildings, [otherProperty]: 4 },
+    }
+    // A standard board has 32 physical house pieces; when all are in use
+    // the strategy must not propose another house.
+    const allHousesUsed: GameState = {
+      ...exhausted,
+      buildings: Object.fromEntries(
+        Object.keys(exhausted.buildings).map((index) => [index, 4]),
+      ),
+    }
+    expect(availableHouseSupply(allHousesUsed)).toBe(0)
+    expect(chooseHouseToBuild(allHousesUsed, 0)).toBeNull()
+    expect(MAX_HOUSES).toBe(32)
+  })
+
+  it('does not act for a human player or outside the active turn', () => {
+    const state = completeGroupState()
+    expect(chooseHouseToBuild({
+      ...state,
+      players: state.players.map((player) => ({ ...player, controller: 'human' as const })),
+    }, 0)).toBeNull()
+    expect(chooseHouseToBuild({ ...state, current: 1 }, 0)).toBeNull()
+  })
+})
