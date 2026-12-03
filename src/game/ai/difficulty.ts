@@ -7,6 +7,7 @@ export type DifficultyPreset = {
   tradeAcceptanceThreshold: number
   tradeMonopolyPenalty: number
   tradeProposalFairness: number
+  debtBuildingPreservation: number
   suboptimalMoveChance: number
 }
 
@@ -19,6 +20,7 @@ export const COMPUTER_DIFFICULTY_PRESETS: Readonly<Record<'easy' | 'normal' | 'h
     tradeAcceptanceThreshold: 0.5,
     tradeMonopolyPenalty: 0.65,
     tradeProposalFairness: 0.8,
+    debtBuildingPreservation: 0,
     suboptimalMoveChance: 0.15,
   },
   normal: {
@@ -28,6 +30,7 @@ export const COMPUTER_DIFFICULTY_PRESETS: Readonly<Record<'easy' | 'normal' | 'h
     tradeAcceptanceThreshold: 1,
     tradeMonopolyPenalty: 1,
     tradeProposalFairness: 1,
+    debtBuildingPreservation: 0,
     suboptimalMoveChance: 0,
   },
   hard: {
@@ -37,6 +40,7 @@ export const COMPUTER_DIFFICULTY_PRESETS: Readonly<Record<'easy' | 'normal' | 'h
     tradeAcceptanceThreshold: 1.5,
     tradeMonopolyPenalty: 1.5,
     tradeProposalFairness: 1.2,
+    debtBuildingPreservation: 1,
     suboptimalMoveChance: 0,
   },
 }
