@@ -102,7 +102,7 @@ describe('computer building strategy', () => {
     const invalidStates: GameState[] = [
       { ...state, owners: { [indexes[0]]: 0 } },
       { ...state, mortgaged: [indexes[0]] },
-      { ...state, buildings: { [indexes[0]]: 2, [indexes[1]]: 0 } },
+      { ...state, buildings: { [indexes[0]]: 4, [indexes[1]]: 4 } },
       { ...state, players: state.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player) },
     ]
     for (const invalid of invalidStates) {
