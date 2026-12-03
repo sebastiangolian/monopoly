@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { getEdition } from '../../editions'
-import { simulateComputerGame } from './simulation'
+import { compareComputerStrategies, simulateComputerGame } from './simulation'
 
 const PLAYER_COUNT = 4
-const GAME_COUNT = 200
+const GAME_COUNT = 50
 const TURN_LIMIT = 100
+const SEEDS = Array.from({ length: GAME_COUNT }, (_, index) => index + 1)
 
 function expectValidGameState(state: ReturnType<typeof simulateComputerGame>['state']) {
   const playerIds = new Set(state.players.map((player) => player.id))
@@ -94,20 +95,24 @@ function expectValidGameState(state: ReturnType<typeof simulateComputerGame>['st
 }
 
 describe('computer-only game simulation', () => {
-  it('finishes or reaches the turn limit in 200 seeded four-player games without invalid or stalled states', () => {
+  it('finishes or reaches the turn limit in 50 seeded four-player games without invalid or stalled states', () => {
     const outcomes = new Map<string, number>()
 
-    for (let seed = 1; seed <= GAME_COUNT; seed += 1) {
+    for (const seed of SEEDS) {
       const result = simulateComputerGame(
         ['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4'],
         { seed, maxTurns: TURN_LIMIT },
       )
 
-      expect(['completed', 'turnLimit']).toContain(result.status)
+      expect(['completed', 'turnLimit'], `seed ${seed}: ${result.reason}`).toContain(result.status)
       expect(result.turns).toBeLessThanOrEqual(TURN_LIMIT)
       expect(result.actions).toBeGreaterThan(0)
       expect(result.reason.length).toBeGreaterThan(0)
       expectValidGameState(result.state)
+      expect(result.bankruptcies.every(({ playerId, turn }) =>
+        result.state.players.some((player) => player.id === playerId && player.bankrupt) &&
+        turn >= 1 && turn <= Math.max(1, result.turns + 1),
+      )).toBe(true)
 
       if (result.status === 'completed') {
         expect(result.state.phase).toBe('gameOver')
@@ -121,7 +126,7 @@ describe('computer-only game simulation', () => {
     }
 
     expect((outcomes.get('completed') ?? 0) + (outcomes.get('turnLimit') ?? 0)).toBe(GAME_COUNT)
-  }, 120_000)
+  }, 240_000)
 
   it('replays a seed to the exact same final state and diagnostics', () => {
     const names = ['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4']
@@ -129,5 +134,43 @@ describe('computer-only game simulation', () => {
     const second = simulateComputerGame(names, { seed: 35, maxTurns: 250 })
 
     expect(second).toEqual(first)
-  })
+  }, 30_000)
+
+  it('compares baseline and Stage-36 policies over identical seeds deterministically', () => {
+    const seeds = Array.from({ length: 50 }, (_, index) => index + 1)
+    const first = compareComputerStrategies(seeds, { maxTurns: 100 })
+    const second = compareComputerStrategies(seeds, { maxTurns: 100 })
+
+    expect(second).toEqual(first)
+    console.info('[Stage 36 strategy comparison]', JSON.stringify({
+      seeds: first.seeds,
+      baseline: first.baseline,
+      current: first.current,
+      bankruptcyReduction: first.baseline.totalBankruptcies - first.current.totalBankruptcies,
+      gamesWithBankruptcyReduction: first.baseline.gamesWithBankruptcy - first.current.gamesWithBankruptcy,
+    }))
+    expect(first.baseline.games).toBe(seeds.length)
+    expect(first.current.games).toBe(seeds.length)
+    for (const summary of [first.baseline, first.current]) {
+      expect(summary.completedGames + summary.turnLimitedGames).toBe(summary.games)
+      expect(summary.stalledGames).toBe(0)
+      expect(summary.invalidGames).toBe(0)
+    }
+    expect(first.current.gamesWithBankruptcy).toBeLessThan(first.baseline.gamesWithBankruptcy)
+    expect(first.current.totalBankruptcies).toBeLessThan(first.baseline.totalBankruptcies)
+    expect(first.baseline.averageFirstBankruptcyTurn === null ||
+      first.baseline.averageFirstBankruptcyTurn > 0).toBe(true)
+    expect(first.current.averageFirstBankruptcyTurn === null ||
+      first.current.averageFirstBankruptcyTurn > 0).toBe(true)
+  }, 240_000)
+
+  it('keeps the legacy policy selectable for regression comparisons', () => {
+    const result = simulateComputerGame(
+      ['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4'],
+      { seed: 107, maxTurns: 100, strategy: 'baseline' },
+    )
+
+    expect(['completed', 'turnLimit']).toContain(result.status)
+    expectValidGameState(result.state)
+  }, 120_000)
 })

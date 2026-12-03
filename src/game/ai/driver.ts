@@ -7,10 +7,15 @@ import {
   pass,
   payBail,
   payDebt,
+  placeAuctionBid,
   rollAndMove,
   rollForDoubles,
+  sellBuilding,
+  mortgageProperty,
   useJailCard,
 } from '../rules'
+import { chooseAuctionBid } from './auction-strategy'
+import { chooseDebtLiquidationAction } from './debt-strategy'
 import { chooseComputerAction, type RandomSource } from './index'
 import type { GameState } from '../state'
 
@@ -22,7 +27,11 @@ export function getComputerActorId(state: GameState): number | undefined {
   return state.players[state.current]?.id
 }
 
-/** Apply exactly one baseline action for the computer that currently owns the decision. */
+/**
+ * Apply one decision step for the computer that currently owns the decision.
+ * Debt liquidation is followed by immediate settlement when the proceeds cover
+ * the active obligation; auction transitions still perform one bid or dropout.
+ */
 export function advanceComputerState(
   state: GameState,
   random: RandomSource = Math.random,
@@ -33,9 +42,24 @@ export function advanceComputerState(
   if (!actor || actor.bankrupt || actor.controller !== 'computer') return state
 
   if (state.phase === 'debt') {
-    return canPayDebt(state) ? payDebt(state) : declareBankruptcy(state)
+    if (canPayDebt(state)) return payDebt(state)
+    const liquidation = chooseDebtLiquidationAction(state, actorId)
+    if (liquidation.type === 'sellBuilding') {
+      const liquidated = sellBuilding(state, liquidation.propertyIndex)
+      return liquidated !== state && canPayDebt(liquidated) ? payDebt(liquidated) : liquidated
+    }
+    if (liquidation.type === 'mortgageProperty') {
+      const liquidated = mortgageProperty(state, liquidation.propertyIndex)
+      return liquidated !== state && canPayDebt(liquidated) ? payDebt(liquidated) : liquidated
+    }
+    return declareBankruptcy(state)
   }
-  if (state.phase === 'auction') return dropOutOfAuction(state, actorId)
+  if (state.phase === 'auction') {
+    const decision = chooseAuctionBid(state, actorId)
+    return decision.bid === null
+      ? dropOutOfAuction(state, actorId)
+      : placeAuctionBid(state, actorId, decision.bid)
+  }
 
   const action = chooseComputerAction(state, actorId, random)
   switch (action.type) {
