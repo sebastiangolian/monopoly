@@ -148,6 +148,29 @@ describe('computer-only game simulation', () => {
       current: first.current,
       bankruptcyReduction: first.baseline.totalBankruptcies - first.current.totalBankruptcies,
       gamesWithBankruptcyReduction: first.baseline.gamesWithBankruptcy - first.current.gamesWithBankruptcy,
+      investments: {
+        baseline: {
+          housesBuilt: first.baseline.totalHousesBuilt,
+          hotelsBuilt: first.baseline.totalHotelsBuilt,
+          buildingInvestment: first.baseline.totalBuildingInvestment,
+          mortgagesRecovered: first.baseline.totalMortgagesRecovered,
+          unmortgageInvestment: first.baseline.totalUnmortgageInvestment,
+          reserveChecks: first.baseline.reserveChecks,
+          reserveViolations: first.baseline.reserveViolations,
+        },
+        current: {
+          gamesWithHouses: first.current.gamesWithHouses,
+          gamesWithHotels: first.current.gamesWithHotels,
+          housesBuilt: first.current.totalHousesBuilt,
+          hotelsBuilt: first.current.totalHotelsBuilt,
+          buildingInvestment: first.current.totalBuildingInvestment,
+          mortgagesRecovered: first.current.totalMortgagesRecovered,
+          unmortgageInvestment: first.current.totalUnmortgageInvestment,
+          reserveChecks: first.current.reserveChecks,
+          reserveViolations: first.current.reserveViolations,
+          minimumReserveSurplus: first.current.minimumReserveSurplus,
+        },
+      },
     }))
     expect(first.baseline.games).toBe(seeds.length)
     expect(first.current.games).toBe(seeds.length)
@@ -155,6 +178,12 @@ describe('computer-only game simulation', () => {
       expect(summary.completedGames + summary.turnLimitedGames).toBe(summary.games)
       expect(summary.stalledGames).toBe(0)
       expect(summary.invalidGames).toBe(0)
+      expect(summary.reserveViolations).toBe(0)
+      expect(summary.totalHousesBuilt).toBeGreaterThanOrEqual(0)
+      expect(summary.totalHotelsBuilt).toBeGreaterThanOrEqual(0)
+      expect(summary.totalBuildingInvestment).toBeGreaterThanOrEqual(0)
+      expect(summary.totalMortgagesRecovered).toBeGreaterThanOrEqual(0)
+      expect(summary.totalUnmortgageInvestment).toBeGreaterThanOrEqual(0)
     }
     expect(first.current.gamesWithBankruptcy).toBeLessThan(first.baseline.gamesWithBankruptcy)
     expect(first.current.totalBankruptcies).toBeLessThan(first.baseline.totalBankruptcies)
