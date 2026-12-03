@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { getEdition } from '../../editions'
-import { simulateComputerGame } from './simulation'
+import { compareComputerStrategies, simulateComputerGame } from './simulation'
 
 const PLAYER_COUNT = 4
 const GAME_COUNT = 200
 const TURN_LIMIT = 100
+const SEEDS = Array.from({ length: GAME_COUNT }, (_, index) => index + 1)
 
 function expectValidGameState(state: ReturnType<typeof simulateComputerGame>['state']) {
   const playerIds = new Set(state.players.map((player) => player.id))
@@ -97,7 +98,7 @@ describe('computer-only game simulation', () => {
   it('finishes or reaches the turn limit in 200 seeded four-player games without invalid or stalled states', () => {
     const outcomes = new Map<string, number>()
 
-    for (let seed = 1; seed <= GAME_COUNT; seed += 1) {
+    for (const seed of SEEDS) {
       const result = simulateComputerGame(
         ['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4'],
         { seed, maxTurns: TURN_LIMIT },
@@ -108,6 +109,10 @@ describe('computer-only game simulation', () => {
       expect(result.actions).toBeGreaterThan(0)
       expect(result.reason.length).toBeGreaterThan(0)
       expectValidGameState(result.state)
+      expect(result.bankruptcies.every(({ playerId, turn }) =>
+        result.state.players.some((player) => player.id === playerId && player.bankrupt) &&
+        turn >= 1 && turn <= Math.max(1, result.turns + 1),
+      )).toBe(true)
 
       if (result.status === 'completed') {
         expect(result.state.phase).toBe('gameOver')
@@ -130,4 +135,30 @@ describe('computer-only game simulation', () => {
 
     expect(second).toEqual(first)
   })
+
+  it('compares baseline and Stage-36 policies over identical seeds deterministically', () => {
+    const seeds = [3, 7, 11, 19, 35, 71, 107, 211]
+    const first = compareComputerStrategies(seeds, { maxTurns: 100 })
+    const second = compareComputerStrategies(seeds, { maxTurns: 100 })
+
+    expect(second).toEqual(first)
+    expect(first.baseline.games).toBe(seeds.length)
+    expect(first.current.games).toBe(seeds.length)
+    expect(first.baseline.totalBankruptcies).toBeGreaterThanOrEqual(0)
+    expect(first.current.totalBankruptcies).toBeGreaterThanOrEqual(0)
+    expect(first.baseline.averageFirstBankruptcyTurn === null ||
+      first.baseline.averageFirstBankruptcyTurn > 0).toBe(true)
+    expect(first.current.averageFirstBankruptcyTurn === null ||
+      first.current.averageFirstBankruptcyTurn > 0).toBe(true)
+  }, 120_000)
+
+  it('keeps the legacy policy selectable for regression comparisons', () => {
+    const result = simulateComputerGame(
+      ['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4'],
+      { seed: 107, maxTurns: 100, strategy: 'baseline' },
+    )
+
+    expect(['completed', 'turnLimit']).toContain(result.status)
+    expectValidGameState(result.state)
+  }, 120_000)
 })
