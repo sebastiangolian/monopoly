@@ -157,7 +157,7 @@ export function simulateComputerGame(
   options: SimulationOptions = {},
 ): SimulationResult {
   const maxTurns = options.maxTurns ?? 500
-  const maxActionsPerTurn = options.maxActionsPerTurn ?? 100
+  const maxActionsPerTurn = options.maxActionsPerTurn ?? 1000
   const strategy = options.strategy ?? 'current'
   if (!Number.isInteger(maxTurns) || maxTurns < 1 ||
       !Number.isInteger(maxActionsPerTurn) || maxActionsPerTurn < 1) {
