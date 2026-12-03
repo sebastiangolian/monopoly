@@ -40,6 +40,7 @@ export function getComputerActorId(state: GameState): number | undefined {
 export function advanceComputerState(
   state: GameState,
   random: RandomSource = Math.random,
+  manageInvestments = true,
 ): GameState {
   const actorId = getComputerActorId(state)
   if (actorId === undefined) return state
@@ -70,19 +71,19 @@ export function advanceComputerState(
   // accepted only when the authoritative rule function advances the state;
   // stale or invalid strategy output falls through instead of stalling the
   // outer automation loop on an unchanged state.
-  const unmortgage = choosePropertyToUnmortgage(state, actorId)
+  const unmortgage = manageInvestments ? choosePropertyToUnmortgage(state, actorId) : null
   if (unmortgage) {
     const next = unmortgageProperty(state, unmortgage.propertyIndex)
     if (next !== state) return next
   }
 
-  const hotel = chooseHotelToBuild(state, actorId)
+  const hotel = manageInvestments ? chooseHotelToBuild(state, actorId) : null
   if (hotel) {
     const next = buildHotel(state, hotel.propertyIndex)
     if (next !== state) return next
   }
 
-  const building = chooseHouseToBuild(state, actorId)
+  const building = manageInvestments ? chooseHouseToBuild(state, actorId) : null
   if (building) {
     const next = buildHouse(state, building.propertyIndex)
     if (next !== state) return next
