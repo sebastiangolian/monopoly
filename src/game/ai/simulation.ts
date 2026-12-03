@@ -15,6 +15,7 @@ import {
   useJailCard,
 } from '../rules'
 import { advanceComputerState } from './driver'
+import { getCashReserve } from './cash-reserve'
 import { chooseComputerAction, type RandomSource } from './index'
 import type { GameState } from '../state'
 
@@ -35,6 +36,24 @@ export type SimulationOptions = {
 
 export type BankruptcyEvent = { playerId: number; turn: number }
 
+export type SimulationInvestmentMetrics = {
+  /** Total houses and hotels added by computer players during the simulation. */
+  housesBuilt: number
+  hotelsBuilt: number
+  /** Building inventory still present on the board when the simulation stops. */
+  housesOnBoard: number
+  hotelsOnBoard: number
+  /** Cash spent on new houses and hotel upgrades. */
+  buildingInvestment: number
+  /** Mortgages removed by computer players and the cash spent to release them. */
+  mortgagesRecovered: number
+  unmortgageInvestment: number
+  /** Reserve checks are sampled only after an investment, not during ordinary rent payments. */
+  reserveChecks: number
+  reserveViolations: number
+  minimumReserveSurplus: number | null
+}
+
 export type SimulationResult = {
   status: SimulationStatus
   state: GameState
@@ -43,6 +62,7 @@ export type SimulationResult = {
   reason: string
   standings: ReturnType<typeof calculateFinalStandings>
   bankruptcies: BankruptcyEvent[]
+  investments: SimulationInvestmentMetrics
 }
 
 export type StrategyComparison = {
@@ -174,6 +194,18 @@ export function simulateComputerGame(
   let actions = 0
   let actionsInTurn = 0
   let previousCurrent = state.current
+  const investments: SimulationInvestmentMetrics = {
+    housesBuilt: 0,
+    hotelsBuilt: 0,
+    housesOnBoard: 0,
+    hotelsOnBoard: 0,
+    buildingInvestment: 0,
+    mortgagesRecovered: 0,
+    unmortgageInvestment: 0,
+    reserveChecks: 0,
+    reserveViolations: 0,
+    minimumReserveSurplus: null,
+  }
   const bankruptcies: BankruptcyEvent[] = []
   const recordedBankruptcies = new Set<number>()
 
@@ -185,6 +217,11 @@ export function simulateComputerGame(
     reason,
     standings: calculateFinalStandings(state),
     bankruptcies,
+    investments: {
+      ...investments,
+      housesOnBoard: Object.values(state.buildings).filter((level) => typeof level === 'number').reduce((total, level) => total + level, 0),
+      hotelsOnBoard: Object.values(state.buildings).filter((level) => level === 'hotel').length,
+    },
   })
 
   while (state.phase !== 'gameOver') {
@@ -209,6 +246,51 @@ export function simulateComputerGame(
     state = strategy === 'baseline' || state.phase === 'trade'
       ? applyBaselineAction(state, actorId, random)
       : advanceComputerState(state, random)
+
+    if (strategy === 'current') {
+      const previousBuildings = before.length ? JSON.parse(before).buildings as GameState['buildings'] : {}
+      const previousMortgages = new Set(JSON.parse(before).mortgaged as number[])
+      let invested = false
+      for (const [rawIndex, nextLevel] of Object.entries(state.buildings)) {
+        const index = Number(rawIndex)
+        const previousLevel = previousBuildings[index] ?? 0
+        if (nextLevel === 'hotel' && previousLevel !== 'hotel') {
+          investments.hotelsBuilt += 1
+          investments.buildingInvestment += Math.max(0,
+            (previousPhase === 'debt' ? 0 : (state.players.find(({ id }) => id === actorId)?.cash ?? 0) -
+              (JSON.parse(before).players.find((player: GameState['players'][number]) => player.id === actorId)?.cash ?? 0)) * -1,
+          )
+          invested = true
+        } else if (typeof nextLevel === 'number' && typeof previousLevel === 'number' && nextLevel > previousLevel) {
+          investments.housesBuilt += nextLevel - previousLevel
+          investments.buildingInvestment += Math.max(0,
+            (JSON.parse(before).players.find((player: GameState['players'][number]) => player.id === actorId)?.cash ?? 0) -
+              (state.players.find(({ id }) => id === actorId)?.cash ?? 0),
+          )
+          invested = true
+        }
+      }
+      const recovered = state.mortgaged.filter((index) => !previousMortgages.has(index))
+      if (recovered.length > 0) {
+        investments.mortgagesRecovered += recovered.length
+        investments.unmortgageInvestment += Math.max(0,
+          (JSON.parse(before).players.find((player: GameState['players'][number]) => player.id === actorId)?.cash ?? 0) -
+            (state.players.find(({ id }) => id === actorId)?.cash ?? 0),
+        )
+        invested = true
+      }
+      if (invested) {
+        const investor = state.players.find(({ id }) => id === actorId)
+        if (investor && !investor.bankrupt) {
+          const surplus = investor.cash - getCashReserve(state, actorId)
+          investments.reserveChecks += 1
+          investments.minimumReserveSurplus = investments.minimumReserveSurplus === null
+            ? surplus
+            : Math.min(investments.minimumReserveSurplus, surplus)
+          if (surplus < 0) investments.reserveViolations += 1
+        }
+      }
+    }
     actions += 1
     actionsInTurn += 1
 
