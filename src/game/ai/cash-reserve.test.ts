@@ -23,7 +23,7 @@ function dangerousRentState(): GameState {
 
 describe('dynamic computer cash reserve', () => {
   it('keeps at least the legacy starting-cash reserve in an ordinary early game', () => {
-    const state = createGame(['CPU', 'Human'])
+    const state = createGame(['CPU', 'Human', 'Third'])
     const reserve = calculateCashReserve(state, 0)
     expect(reserve.base).toBe(225)
     expect(reserve.rentRisk).toBe(0)
