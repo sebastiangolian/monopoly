@@ -5,6 +5,7 @@ import {
   canUseJailCard,
 } from '../rules'
 import type { GameState } from '../state'
+import { getCashReserve } from './cash-reserve'
 
 /** One domain action selected for the computer-controlled player who must act now. */
 export type ComputerAction =
@@ -33,10 +34,6 @@ function rollDice(random: RandomSource): readonly [number, number] {
     throw new RangeError('The computer random source must return values in [0, 1).')
   }
   return [Math.floor(first * 6) + 1, Math.floor(second * 6) + 1]
-}
-
-function cashReserve(state: GameState): number {
-  return getEdition(state.editionId).economy.startingCash * 0.15
 }
 
 /** Late game means two survivors or at least 60% of purchasable spaces owned. */
@@ -88,7 +85,7 @@ export function chooseComputerAction(
       return { type: 'roll', dice: rollDice(random) }
     case 'jail': {
       const bail = getEdition(state.editionId).economy.jailBail
-      const reserve = cashReserve(state)
+      const reserve = getCashReserve(state, playerId)
 
       // In the late game, staying in Jail can be safer than moving through
       // heavily owned spaces, so preserve both cash and any held release card.
