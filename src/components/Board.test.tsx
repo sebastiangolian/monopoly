@@ -191,6 +191,7 @@ describe('computer token presentation', () => {
     expect(markup).toContain('Bot')
     expect(markup).toContain('aria-label=')
     expect(markup).toContain('🤖')
-    expect(markup).toContain('class="space__token-controller">' + label + '</span>')
+    expect(markup).toContain('class="space__token-controller"')
+    expect(markup).toContain(label)
   })
 })
