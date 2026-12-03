@@ -23,7 +23,7 @@ export type GameEvent =
   | (GameEventBase & { type: 'cardDrawn'; deck: DeckName; cardId: number })
   | (GameEventBase & { type: 'jail'; action: 'sent' | 'attemptFailed' | 'releasedByDoubles' | 'releasedByCard' | 'releasedByBail'; reason: 'goToJail' | 'threeDoubles' | 'card' | 'bail' | 'doubles'; attempt?: number; dice?: readonly [number, number]; amount?: number })
   | (GameEventBase & { type: 'auction'; action: 'started' | 'bid' | 'passed' | 'won' | 'endedWithoutSale'; propertyIndex: number; bidderId?: number; amount?: number })
-  | (GameEventBase & { type: 'trade'; action: 'proposed' | 'accepted' | 'rejected'; proposerId: number; recipientId: number; offer?: TradeAssets; request?: TradeAssets })
+  | (GameEventBase & { type: 'trade'; action: 'proposed' | 'accepted' | 'rejected'; proposerId: number; recipientId: number; offer?: TradeAssets; request?: TradeAssets; reason?: 'favourable' | 'unfavourable' | 'monopolyRisk' })
   | (GameEventBase & { type: 'debt'; action: 'incurred' | 'settled' | 'bankrupt'; debtorId: number; creditorId: number | null; amount: number; paid?: number })
   | (GameEventBase & { type: 'bankruptcy'; debtorId: number; creditorId: number | null; cashTransferred: number; propertyIndices: readonly number[]; jailFreeCardsReturned: readonly DeckName[] })
   | (GameEventBase & { type: 'propertyFinancing'; action: 'mortgaged' | 'unmortgaged'; propertyIndex: number; amount: number })
