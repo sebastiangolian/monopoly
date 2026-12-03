@@ -7,9 +7,7 @@ import { evaluateTradeForRecipient, valueTradeProperty } from './trade-strategy'
 const empty: TradeAssets = { cash: 0, properties: [], jailFreeCards: [] }
 
 function tradeFixture(): GameState {
-  return createGame(['Human', 'Computer']).constructor === Object
-    ? createGame(['Human', 'Computer'])
-    : createGame(['Human', 'Computer'])
+  return createGame(['Human', 'Computer'])
 }
 
 function propertyIndex(state: GameState, name: string): number {
