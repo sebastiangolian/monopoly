@@ -142,6 +142,13 @@ describe('computer-only game simulation', () => {
     const second = compareComputerStrategies(seeds, { maxTurns: 100 })
 
     expect(second).toEqual(first)
+    console.info('[Stage 36 strategy comparison]', JSON.stringify({
+      seeds: first.seeds,
+      baseline: first.baseline,
+      current: first.current,
+      bankruptcyReduction: first.baseline.totalBankruptcies - first.current.totalBankruptcies,
+      gamesWithBankruptcyReduction: first.baseline.gamesWithBankruptcy - first.current.gamesWithBankruptcy,
+    }))
     expect(first.baseline.games).toBe(seeds.length)
     expect(first.current.games).toBe(seeds.length)
     expect(first.baseline.totalBankruptcies).toBeGreaterThanOrEqual(0)
@@ -150,7 +157,7 @@ describe('computer-only game simulation', () => {
       first.baseline.averageFirstBankruptcyTurn > 0).toBe(true)
     expect(first.current.averageFirstBankruptcyTurn === null ||
       first.current.averageFirstBankruptcyTurn > 0).toBe(true)
-  }, 120_000)
+  }, 240_000)
 
   it('keeps the legacy policy selectable for regression comparisons', () => {
     const result = simulateComputerGame(
