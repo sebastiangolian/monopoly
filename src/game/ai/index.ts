@@ -113,8 +113,10 @@ export function chooseComputerAction(
     case 'decision': {
       const reserve = getCashReserve(state, playerId)
       const canPurchase = canBuy(state) && player.cash - purchasePrice(state) >= reserve
-      return canPurchase && (forceSuboptimalPurchase || !shouldMakeSuboptimalMove(getDifficultyPreset(state, playerId), random))
-        ? (forceSuboptimalPurchase ? { type: 'pass' } : { type: 'buy' })
+      return canPurchase && !(difficultyRollAlreadyMade
+        ? forceSuboptimalPurchase
+        : shouldMakeSuboptimalMove(getDifficultyPreset(state, playerId), random))
+        ? { type: 'buy' }
         : { type: 'pass' }
     }
     case 'endTurn':
