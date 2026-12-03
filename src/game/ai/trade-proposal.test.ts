@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getEdition } from '../../editions'
-import { createGame, proposeTrade, rejectTrade } from '../rules'
-import { validateTrade } from '../rules'
+import { createGame, proposeTrade, rejectTrade, validateTrade } from '../rules'
 import { getTradeOfferKey, type GameState } from '../state'
 import { MAX_COMPUTER_TRADE_PROPOSALS_PER_TURN, chooseComputerTradeProposal } from './trade-proposal'
 
