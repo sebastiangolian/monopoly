@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getEdition } from './editions'
 import { chooseComputerAction } from './game/ai'
 import Board from './components/Board'
@@ -71,9 +71,12 @@ export default function App() {
     if (game) saveGame(game)
   }, [game])
 
+  // Prevent a state snapshot from triggering the same computer transition twice.
+  const processedComputerState = useRef<GameState | null>(null)
+
   // Computer turns are scheduled asynchronously so the board and controls
-  // remain responsive between domain transitions. The actor is resolved from
-  // the blocking phase first (debt/auction), not assumed to be game.current.
+  // remain responsive between domain transitions. Blocking phases resolve
+  // their own actor rather than assuming game.current is always responsible.
   useEffect(() => {
     if (!game || game.phase === 'gameOver' || game.phase === 'trade') return
 
@@ -87,20 +90,29 @@ export default function App() {
     if (!actor || actor.bankrupt || actor.controller !== 'computer') return
 
     const timeout = window.setTimeout(() => {
+      if (processedComputerState.current === game) return
+      processedComputerState.current = game
+
       setGame((current) => {
-        if (!current || current.phase === 'gameOver' || current.phase === 'trade') return current
-        const currentActorId = current.phase === 'debt'
-          ? current.debt?.debtorId
-          : current.phase === 'auction'
-            ? current.auction?.currentBidderId
-            : current.players[current.current]?.id
-        if (currentActorId !== actorId) return current
+        // Ignore a callback whose snapshot was superseded before it fired.
+        if (current !== game || current.phase === 'gameOver' || current.phase === 'trade') return current
 
         if (current.phase === 'debt') {
+          const debtor = current.players.find((candidate) => candidate.id === current.debt?.debtorId)
+          if (!debtor || debtor.bankrupt || debtor.controller !== 'computer') return current
           return canPayDebt(current) ? payDebt(current) : declareBankruptcy(current)
         }
+
         if (current.phase === 'auction') {
-          return dropOutOfAuction(current, actorId)
+          const bidderId = current.auction?.currentBidderId
+          const bidder = current.players.find((candidate) => candidate.id === bidderId)
+          if (bidderId === undefined || !bidder || bidder.bankrupt || bidder.controller !== 'computer') return current
+          return dropOutOfAuction(current, bidderId)
+        }
+
+        const activePlayer = current.players[current.current]
+        if (!activePlayer || activePlayer.id !== actorId || activePlayer.bankrupt || activePlayer.controller !== 'computer') {
+          return current
         }
 
         const action = chooseComputerAction(current, actorId, Math.random)
