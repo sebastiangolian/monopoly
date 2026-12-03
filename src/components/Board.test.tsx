@@ -194,4 +194,14 @@ describe('computer token presentation', () => {
     expect(markup).toContain('class="space__token-controller"')
     expect(markup).toContain(label)
   })
+
+  it.each(['usa', 'europe', 'poland'] as const)('keeps the computer token indicator on the %s edition', (editionId) => {
+    for (const [language, label] of [['en', 'Computer'], ['pl', 'Komputer'], ['es', 'Ordenador']] as const) {
+      const game = createGame(['Human', 'Bot'], { editionId })
+      game.players[1] = { ...game.players[1], controller: 'computer' }
+      const markup = renderToStaticMarkup(<Board game={game} language={language} />)
+      expect(markup).toContain(`Bot 🤖`)
+      expect(markup).toContain(label)
+    }
+  })
 })
