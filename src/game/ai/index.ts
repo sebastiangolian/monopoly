@@ -72,6 +72,7 @@ export function chooseComputerAction(
   state: GameState,
   playerId: number,
   random: RandomSource,
+  difficultyRollAlreadyMade = false,
   forceSuboptimalPurchase = false,
 ): ComputerAction {
   const player = state.players.find((candidate) => candidate.id === playerId)
