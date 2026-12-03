@@ -20,19 +20,37 @@ export const pwaOptions = {
     cleanupOutdatedCaches: true,
   },
   manifest: {
+    id: appBase,
     name: 'Monopoly',
     short_name: 'Monopoly',
-    description: 'Monopoly progressive web app',
+    description: 'Play the classic property trading board game with friends on one device.',
     theme_color: '#0b6e4f',
     background_color: '#0b6e4f',
     display: 'standalone' as const,
     orientation: 'any' as const,
+    categories: ['games'],
     start_url: appBase,
     scope: appBase,
     icons: [
       { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
       { src: 'icon-maskable.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
+    ],
+    shortcuts: [
+      {
+        name: 'New game',
+        short_name: 'New game',
+        description: 'Start a new Monopoly game.',
+        url: `${appBase}?action=new-game`,
+        icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' }],
+      },
+      {
+        name: 'Resume game',
+        short_name: 'Resume',
+        description: 'Continue your saved Monopoly game.',
+        url: `${appBase}?action=resume-game`,
+        icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' }],
+      },
     ],
   },
 }
