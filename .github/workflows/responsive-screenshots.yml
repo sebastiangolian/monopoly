@@ -1,9 +1,6 @@
 name: Responsive screenshots
 
 on:
-  push:
-    branches:
-      - feature/stage-20-responsive-layout
   pull_request:
     branches:
       - main
@@ -11,6 +8,12 @@ on:
 
 permissions:
   contents: read
+
+# Only the newest commit of a pull request counts: older runs stop when another commit
+# arrives (pull requests from ChatGPT get one commit per file). Runs on main are never cancelled.
+concurrency:
+  group: responsive-screenshots-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   screenshots:

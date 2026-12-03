@@ -3,7 +3,13 @@ name: Accessibility and quality checks
 on:
   pull_request:
   push:
-    branches: [main, feat/stage-21-accessibility]
+    branches: [main]
+
+# Only the newest commit of a pull request counts: older runs stop when another commit
+# arrives (pull requests from ChatGPT get one commit per file). Runs on main are never cancelled.
+concurrency:
+  group: accessibility-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
