@@ -58,6 +58,7 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
   const boardSize = edition.spaces.length
   let expectedRent = 0
   let worstReachableRent = 0
+  let worstBoardRent = 0
 
   // The reserve protects the computer's own next move: rent it may owe to
   // opponents. Rent paid by opponents to this player is income, not exposure.
@@ -77,7 +78,27 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
     worstReachableRent = Math.max(worstReachableRent, rent)
   }
 
-  const rentRisk = Math.ceil(Math.max(expectedRent * 2, worstReachableRent * 1.25))
+  // Keep enough liquidity for a high-rent landing later in the round too:
+  // opponents act between this decision and the computer's next turn, so the
+  // current-position-only dice window can materially understate exposure.
+  for (let landingIndex = 0; landingIndex < boardSize; landingIndex += 1) {
+    if (state.owners[landingIndex] === undefined || state.owners[landingIndex] === playerId) continue
+    const rent = calculateRent(
+      landingIndex,
+      state.owners,
+      7,
+      state.mortgaged,
+      state.buildings,
+      edition,
+    )
+    worstBoardRent = Math.max(worstBoardRent, rent)
+  }
+
+  const rentRisk = Math.ceil(Math.max(
+    expectedRent * 2,
+    worstReachableRent * 1.25,
+    worstBoardRent * 1.25,
+  ))
 
   const repairRisk = [...edition.decks.chance, ...edition.decks.communityChest].reduce(
     (maximum, card) => card.effect.type === 'repair'
