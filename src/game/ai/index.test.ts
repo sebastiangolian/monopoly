@@ -225,11 +225,11 @@ describe('difficulty-specific purchase decisions', () => {
   }
 
   it('allows Easy to pass on a clearly affordable purchase when its mistake roll succeeds', () => {
-    expect(chooseComputerAction(purchaseState('easy'), 0, () => 0.899)).toEqual({ type: 'pass' })
+    expect(chooseComputerAction(purchaseState('easy'), 0, () => 0.649)).toEqual({ type: 'pass' })
   })
 
-  it('allows Easy to buy when its mistake roll is outside the 90 percent range', () => {
-    expect(chooseComputerAction(purchaseState('easy'), 0, () => 0.9)).toEqual({ type: 'buy' })
+  it('allows Easy to buy when its mistake roll is outside the 65 percent range', () => {
+    expect(chooseComputerAction(purchaseState('easy'), 0, () => 0.65)).toEqual({ type: 'buy' })
   })
 
   it.each(['normal', 'hard'] as const)('always follows the baseline purchase decision for %s without a mistake roll', (difficulty) => {
