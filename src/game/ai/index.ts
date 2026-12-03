@@ -121,7 +121,6 @@ export function chooseComputerAction(
     case 'debt':
     case 'auction':
     case 'trade':
-    case 'gameOver':
       throw new Error(`Computer action for phase "${state.phase}" is not handled by the baseline turn chooser.`)
   }
 }
