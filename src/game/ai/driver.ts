@@ -14,11 +14,13 @@ import {
   rollForDoubles,
   sellBuilding,
   mortgageProperty,
+  unmortgageProperty,
   useJailCard,
 } from '../rules'
 import { chooseAuctionBid } from './auction-strategy'
 import { chooseDebtLiquidationAction } from './debt-strategy'
 import { chooseHouseToBuild, chooseHotelToBuild } from './building-strategy'
+import { choosePropertyToUnmortgage } from './unmortgage-strategy'
 import { chooseComputerAction, type RandomSource } from './index'
 import type { GameState } from '../state'
 
@@ -63,6 +65,9 @@ export function advanceComputerState(
       ? dropOutOfAuction(state, actorId)
       : placeAuctionBid(state, actorId, decision.bid)
   }
+
+  const unmortgage = choosePropertyToUnmortgage(state, actorId)
+  if (unmortgage) return unmortgageProperty(state, unmortgage.propertyIndex)
 
   const hotel = chooseHotelToBuild(state, actorId)
   if (hotel) return buildHotel(state, hotel.propertyIndex)
