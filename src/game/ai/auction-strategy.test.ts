@@ -48,6 +48,37 @@ describe('computer auction strategy', () => {
     expect(chooseAuctionBid(state, 0).bid).toBe(21)
   })
 
+  it('outbids a human to complete its own colour group within the valuation ceiling', () => {
+    const base = computerGame()
+    const state = auctionState({
+      ...base,
+      owners: { 3: 0 },
+    }, {
+      currentBid: 40,
+      highestBidderId: 1,
+      currentBidderId: 0,
+    })
+    const decision = chooseAuctionBid(state, 0)
+    expect(decision.valuationLimit).toBeGreaterThan(41)
+    expect(decision.bid).toBe(41)
+  })
+
+  it('uses the exact cash remaining after reserve as its bidding ceiling', () => {
+    const base = computerGame()
+    const state = auctionState({
+      ...base,
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 310 } : player),
+    }, {
+      currentBid: 9,
+      highestBidderId: 1,
+      currentBidderId: 0,
+    })
+    const decision = chooseAuctionBid(state, 0)
+    expect(decision.reserve).toBe(300)
+    expect(decision.maximumBid).toBe(10)
+    expect(decision.bid).toBe(10)
+  })
+
   it('drops out when the next offer exceeds strategic value', () => {
     const state = auctionState(computerGame(), {
       currentBid: 62,

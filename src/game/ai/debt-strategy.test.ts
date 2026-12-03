@@ -30,6 +30,23 @@ describe('computer debt liquidation strategy', () => {
     expect(next.mortgaged).toEqual([])
   })
 
+  it('sells only a legal building level and preserves even development after each step', () => {
+    const game = createGame(['CPU', 'Human'])
+    const edition = getEdition(game.editionId)
+    const indexes = edition.colourGroups.brown.map((id) => edition.spaces.findIndex((entry) => entry.id === id))
+    const state = computerDebt({
+      ...game,
+      owners: Object.fromEntries(indexes.map((index) => [index, 0])),
+      buildings: { [indexes[0]]: 2, [indexes[1]]: 1 },
+    })
+    const first = advanceComputerState(state)
+    expect(first.buildings).toEqual({ [indexes[0]]: 1, [indexes[1]]: 1 })
+    expect(first.mortgaged).toEqual([])
+    const second = advanceComputerState(first)
+    expect(second.buildings[indexes[0]]).toBeUndefined()
+    expect(second.buildings[indexes[1]]).toBe(1)
+  })
+
   it('uses the domain rule to sell buildings evenly', () => {
     const game = createGame(['CPU', 'Human'])
     const indexes = getEdition(game.editionId).colourGroups.brown.map((id) => getEdition(game.editionId).spaces.findIndex((entry) => entry.id === id))
@@ -73,6 +90,23 @@ describe('computer debt liquidation strategy', () => {
     expect(result.debt).toBeNull()
     expect(result.players[0].cash).toBe(0)
     expect(result.buildings[indexes[0]]).toBeUndefined()
+  })
+
+  it('mortgages an available asset and pays rather than declaring avoidable bankruptcy', () => {
+    const game = createGame(['CPU', 'Human'])
+    const edition = getEdition(game.editionId)
+    const railroad = edition.spaces.findIndex((entry) => entry.space.type === 'railroad')
+    const mortgageValue = edition.spaces[railroad].space.type === 'railroad'
+      ? edition.spaces[railroad].space.price / 2
+      : 0
+    const state = computerDebt({
+      ...game,
+      owners: { [railroad]: 0 },
+    }, mortgageValue, 0)
+    const result = advanceComputerState(state)
+    expect(result.debt).toBeNull()
+    expect(result.players[0].bankrupt).toBe(false)
+    expect(result.mortgaged).toContain(railroad)
   })
 
   it('processes the next queued obligation after settling the current one', () => {
