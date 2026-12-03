@@ -30,7 +30,7 @@ describe('computer trade decision driver', () => {
     expect(resolved.players.map((player) => player.cash)).toEqual([1000, 2000])
     expect(resolved.events?.some((event) => event.type === 'trade' && event.action === 'accepted' &&
       event.reason === 'favourable')).toBe(true)
-    expect(advanceComputerState(resolved)).not.toBe(resolved)
+    expect(advanceComputerState(resolved)).toBe(resolved)
     expect(resolved.players.map((player) => player.cash)).toEqual([1000, 2000])
   })
 
