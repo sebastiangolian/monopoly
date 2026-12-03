@@ -1737,7 +1737,6 @@ describe('computer player presentation', () => {
     game.players[1] = { ...game.players[1], controller: 'computer' }
     const markup = renderPanel(game, false, false, language)
     expect(markup).toContain(label)
-    expect(markup).toContain(label)
     expect(markup).toContain('🤖')
     expect(markup).toContain('aria-label=')
     expect(markup).toContain('Bot')
