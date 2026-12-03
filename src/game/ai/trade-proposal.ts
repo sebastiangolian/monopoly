@@ -69,7 +69,7 @@ export function chooseComputerTradeProposal(
     const recipientId = state.owners[missingIndex]
     if (recipientId === undefined || recipientId === proposerId) continue
     const recipient = state.players.find((player) => player.id === recipientId)
-    if (!recipient || recipient.bankrupt) continue
+    if (!recipient || recipient.bankrupt || recipient.controller !== 'human') continue
 
     // A group containing buildings cannot be traded under the domain rules.
     if (indexes.some((index) => Object.hasOwn(state.buildings, index))) continue
