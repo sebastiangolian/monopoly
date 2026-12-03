@@ -271,6 +271,7 @@ export function simulateComputerGame(
     }
 
     const previousState = state
+    const previousPhase = state.phase
     const before = JSON.stringify(state)
     state = strategy === 'baseline' || state.phase === 'trade'
       ? applyBaselineAction(state, actorId, random)
