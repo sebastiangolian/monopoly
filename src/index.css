@@ -1,7 +1,14 @@
 :root {
+  color-scheme: light;
   --color-primary: #0b6e4f;
   --color-text: #f5f5f5;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--color-primary);
+}
+
+html {
+  min-height: 100%;
+  background: var(--color-primary);
 }
 
 * {
@@ -9,6 +16,7 @@
 }
 
 body {
+  min-height: 100%;
   margin: 0;
   background: var(--color-primary);
   color: var(--color-text);
@@ -1898,7 +1906,8 @@ label:has(> input[type='radio']),
   .app {
     min-height: 100svh;
     min-height: 100dvh;
-    padding-bottom: 0;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
+      env(safe-area-inset-left, 0px);
   }
 
   .app__main {
