@@ -1359,7 +1359,7 @@ export function validateTrade(
     recipient.id !== proposerId &&
     (proposer.controller !== 'computer' || (
       (state.computerTradeTracking?.turnPlayerId !== proposerId ||
-        state.computerTradeTracking.proposalsThisTurn < 2) &&
+        (state.computerTradeTracking?.proposalsThisTurn ?? 0) < 2) &&
       !(state.computerTradeTracking?.turnPlayerId === proposerId &&
         state.computerTradeTracking.rejectedOffers.includes(
           getTradeOfferKey(proposerId, recipientId, offer, request),
