@@ -62,14 +62,13 @@ describe('computer debt liquidation strategy', () => {
     const game = createGame(['CPU', 'Human'])
     const edition = getEdition(game.editionId)
     const indexes = edition.colourGroups.brown.map((id) => edition.spaces.findIndex((entry) => entry.id === id))
-    const proceeds = edition.spaces[indexes[0]].space.type === 'property'
-      ? edition.spaces[indexes[0]].space.houseCost / 2
-      : 0
-    const state = computerDebt({
+    const base = computerDebt({
       ...game,
       owners: Object.fromEntries(indexes.map((index) => [index, 0])),
-      buildings: { [indexes[0]]: 1, [indexes[1]]: 0 },
-    }, proceeds, 0)
+      buildings: { [indexes[0]]: 1 },
+    }, 1, 0)
+    const proceeds = sellBuilding(base, indexes[0]).players[0].cash
+    const state = { ...base, debt: { debtorId: 0, creditorId: null, amount: proceeds } }
     const result = advanceComputerState(state)
     expect(result.debt).toBeNull()
     expect(result.players[0].cash).toBe(0)
@@ -100,15 +99,17 @@ describe('computer debt liquidation strategy', () => {
         ...game,
         owners: { [railroads[0]]: 0, [railroads[1]]: 0 },
       }, 20, 20),
-      pendingPayments: [{ debtorId: 0, creditorId: null, amount: 30 }],
+      pendingPayments: [{ debtorId: 0, creditorId: null, amount: 150 }],
     }
     const first = advanceComputerState(state)
-    expect(first.debt?.amount).toBe(30)
+    expect(first.debt?.amount).toBe(150)
     const second = advanceComputerState(first)
-    expect(second.debt).toBeNull()
-    expect(second.players[0].bankrupt).toBe(false)
-    expect(second.mortgaged).toContain(railroads[0])
-    expect(second.mortgaged).toContain(railroads[1])
+    expect(second.debt?.amount).toBe(50)
+    const third = advanceComputerState(second)
+    expect(third.debt).toBeNull()
+    expect(third.players[0].bankrupt).toBe(false)
+    expect(third.mortgaged).toContain(railroads[0])
+    expect(third.mortgaged).toContain(railroads[1])
   })
 
   it('resolves mortgage-transfer interest from a bank auction before starting the next bank auction', () => {
