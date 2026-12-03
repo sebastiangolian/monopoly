@@ -1578,6 +1578,20 @@ describe('player trade interface', () => {
     expect(markup).not.toContain('Community Chest')
   })
 
+  it('skips the private handover gate when the receiving player is computer-controlled', () => {
+    const game = pendingTrade()
+    game.players[1] = { ...game.players[1], controller: 'computer' }
+    const markup = renderPanel(game, false)
+    expect(markup).not.toContain('data-trade-private="true"')
+    expect(markup).not.toContain('Give the device to')
+    expect(markup).toContain('Ann gives')
+    expect(markup).toContain('Bob gives')
+    expect(markup).toContain('Cash: $125')
+    expect(markup).toContain('Cash: $75')
+    expect(markup).toContain('Accept trade')
+    expect(markup).toContain('Reject trade')
+  })
+
   it('renders both sides only after the recipient handover state is revealed', () => {
     const game = pendingTrade()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
