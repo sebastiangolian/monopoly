@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getEdition } from '../../editions'
-import { availableHouseSupply, buildHouse, MAX_HOUSES } from '../rules'
+import { availableHouseSupply, buildHouse, createGame, MAX_HOUSES } from '../rules'
 import type { GameState } from '../state'
 import { getCashReserve } from './cash-reserve'
 import { chooseHouseToBuild } from './building-strategy'
@@ -81,17 +81,20 @@ describe('computer building strategy', () => {
     const otherProperty = edition.spaces.findIndex((entry, index) =>
       entry.space.type === 'property' && state.owners[index] === undefined,
     )
-    const exhausted: GameState = {
-      ...state,
-      buildings: { ...state.buildings, [otherProperty]: 4 },
-    }
-    // A standard board has 32 physical house pieces; when all are in use
-    // the strategy must not propose another house.
+    const otherIndexes = getEdition(state.editionId).spaces
+      .map((entry, index) => ({ entry, index }))
+      .filter(({ entry, index }) => entry.space.type === 'property' &&
+        state.owners[index] !== 0 && index !== otherProperty)
+      .slice(0, 8)
+      .map(({ index }) => index)
+    // Eight other streets with four houses each exhaust the 32-piece bank
+    // while leaving this player's target group available for development.
     const allHousesUsed: GameState = {
-      ...exhausted,
-      buildings: Object.fromEntries(
-        Object.keys(exhausted.buildings).map((index) => [index, 4]),
-      ),
+      ...state,
+      buildings: {
+        ...state.buildings,
+        ...Object.fromEntries(otherIndexes.map((index) => [index, 4])),
+      },
     }
     expect(availableHouseSupply(allHousesUsed)).toBe(0)
     expect(chooseHouseToBuild(allHousesUsed, 0)).toBeNull()
