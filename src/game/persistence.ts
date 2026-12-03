@@ -516,7 +516,9 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
           ? null
           : player.difficulty === 'easy' || player.difficulty === 'hard' || player.difficulty === 'normal'
             ? player.difficulty
-            : 'normal',
+            : player.difficulty === 'medium' || player.difficulty === null || player.difficulty === undefined
+              ? 'normal'
+              : player.difficulty,
       }
     })
     const migratedGame = {
