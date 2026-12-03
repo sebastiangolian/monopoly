@@ -8,7 +8,7 @@ import {
   shouldMakeSuboptimalMove,
 } from './difficulty'
 
-function computerState(difficulty: 'easy' | 'medium' | 'hard'): GameState {
+function computerState(difficulty: 'easy' | 'normal' | 'medium' | 'hard'): GameState {
   const state = createGame(['CPU', 'Human'])
   return {
     ...state,
@@ -30,6 +30,7 @@ describe('computer difficulty presets', () => {
 
   it('uses the selected player's preset and maps legacy medium to normal', () => {
     expect(getDifficultyPreset(computerState('easy'), 0)).toEqual(COMPUTER_DIFFICULTY_PRESETS.easy)
+    expect(getDifficultyPreset(computerState('normal'), 0)).toEqual(COMPUTER_DIFFICULTY_PRESETS.normal)
     expect(getDifficultyPreset(computerState('medium'), 0)).toEqual(COMPUTER_DIFFICULTY_PRESETS.normal)
     expect(normalizeDifficulty('medium')).toBe('normal')
     expect(normalizeDifficulty(null)).toBe('normal')
