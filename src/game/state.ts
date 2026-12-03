@@ -119,6 +119,30 @@ export type TradeAssets = {
 export type TradeResumePhase = Exclude<Phase, 'auction' | 'trade'>
 
 /** A pending, serializable offer between two active players. */
+export type ComputerTradeTracking = {
+  /** Stable player id whose current turn owns these counters. */
+  turnPlayerId: number
+  /** Offers initiated by this bot during this turn. */
+  proposalsThisTurn: number
+  /** Canonical offer keys rejected during this turn. */
+  rejectedOffers: readonly string[]
+}
+
+/** Canonical, order-independent identity for an offer, safe to persist in a save. */
+export function getTradeOfferKey(
+  proposerId: number,
+  recipientId: number,
+  offer: TradeAssets,
+  request: TradeAssets,
+): string {
+  const normalize = (assets: TradeAssets) => ({
+    cash: assets.cash,
+    properties: [...assets.properties].sort((a, b) => a - b),
+    jailFreeCards: [...assets.jailFreeCards].sort(),
+  })
+  return JSON.stringify({ proposerId, recipientId, offer: normalize(offer), request: normalize(request) })
+}
+
 export type TradeState = {
   proposerId: number
   recipientId: number
