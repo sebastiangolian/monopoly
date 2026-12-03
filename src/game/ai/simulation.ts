@@ -20,7 +20,7 @@ import { chooseComputerAction, type RandomSource } from './index'
 import type { GameState } from '../state'
 
 export type SimulationStatus = 'completed' | 'turnLimit' | 'stalled' | 'invalid'
-export type ComputerStrategy = 'baseline' | 'current'
+export type ComputerStrategy = 'baseline' | 'stage36' | 'current'
 
 export type SimulationOptions = {
   /** Maximum number of completed player turns before stopping. */
@@ -68,6 +68,7 @@ export type SimulationResult = {
 export type StrategyComparison = {
   seeds: number[]
   baseline: StrategySummary
+  stage36: StrategySummary
   current: StrategySummary
 }
 
@@ -272,7 +273,7 @@ export function simulateComputerGame(
     const previousPhase = state.phase
     state = strategy === 'baseline' || state.phase === 'trade'
       ? applyBaselineAction(state, actorId, random)
-      : advanceComputerState(state, random)
+      : advanceComputerState(state, random, strategy === 'current')
 
     if (strategy === 'current') {
       const previousBuildings = before.length ? JSON.parse(before).buildings as GameState['buildings'] : {}
@@ -349,16 +350,19 @@ export function compareComputerStrategies(
 ): StrategyComparison {
   const names = ['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4']
   const baseline: SimulationResult[] = []
+  const stage36: SimulationResult[] = []
   const current: SimulationResult[] = []
 
   for (const seed of seeds) {
     baseline.push(simulateComputerGame(names, { ...options, seed, strategy: 'baseline' }))
+    stage36.push(simulateComputerGame(names, { ...options, seed, strategy: 'stage36' }))
     current.push(simulateComputerGame(names, { ...options, seed, strategy: 'current' }))
   }
 
   return {
     seeds: [...seeds],
     baseline: summarize(baseline),
+    stage36: summarize(stage36),
     current: summarize(current),
   }
 }
