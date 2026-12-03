@@ -500,7 +500,7 @@ export default function GamePanel({
         )
         return (
           <section ref={tradeDialogRef} className="panel__trade panel__trade-handover mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" aria-describedby="trade-handover-instructions" tabIndex={-1} data-game-sheet="trade-confirmation">
-            <h2 id="trade-handover-heading">{ui.panel.tradeOfferPass}</h2>
+            <h2 id="trade-handover-heading">{computerTradeRecipient ? (language === 'pl' ? 'Oferta wymiany' : language === 'es' ? 'Oferta de intercambio' : 'Trade offer') : ui.panel.tradeOfferPass}</h2>
             {!tradeRevealed ? (
               <div className="panel__trade-handover-gate" data-trade-private="true">
                 <p id="trade-handover-instructions" className="panel__trade-hint">{ui.panel.giveDeviceTo} <strong>{recipient?.name ?? ui.panel.recipient}</strong>.</p>
