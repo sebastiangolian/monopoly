@@ -2583,7 +2583,7 @@ label:has(> input[type='radio']),
 }
 
 .pwa-wake-lock__hint {
-  opacity: 0.8;
+  color: #f5f5f5;
   text-align: center;
 }
 
