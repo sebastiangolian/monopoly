@@ -6,18 +6,18 @@ import type { BeforeInstallPromptEvent } from '../pwa/install'
 
 type Props = { language: Language }
 
-function isIosBrowser(): boolean {
-  const userAgent = navigator.userAgent
-  const isAppleMobile = /iPhone|iPad|iPod/i.test(userAgent)
-    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  return isAppleMobile && !isInstalledDisplayMode()
-}
-
 function isInstalledDisplayMode(): boolean {
   const displayMode = typeof window.matchMedia === 'function'
     && window.matchMedia('(display-mode: standalone)').matches
   const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone
   return isStandaloneMode(displayMode, iosStandalone)
+}
+
+function isIosBrowser(): boolean {
+  const userAgent = navigator.userAgent
+  const isAppleMobile = /iPhone|iPad|iPod/i.test(userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  return isAppleMobile && !isInstalledDisplayMode()
 }
 
 export default function PwaInstallPrompt({ language }: Props) {
@@ -32,6 +32,7 @@ export default function PwaInstallPrompt({ language }: Props) {
       if (isInstalledDisplayMode()) {
         setInstalled(true)
         setInstallPrompt(null)
+        setIosBrowser(false)
       }
     }
     const handleBeforeInstallPrompt = (event: Event) => {
@@ -42,6 +43,7 @@ export default function PwaInstallPrompt({ language }: Props) {
     const handleAppInstalled = () => {
       setInstalled(true)
       setInstallPrompt(null)
+      setIosBrowser(false)
     }
 
     updateDisplayMode()
@@ -80,30 +82,31 @@ export default function PwaInstallPrompt({ language }: Props) {
 
   return (
     <>
-    {iosBrowser && (
-      <aside className="pwa-install pwa-ios-install" aria-labelledby="pwa-ios-title">
-        <div>
-          <strong id="pwa-ios-title">{labels.iosInstallTitle}</strong>
-          <p>{labels.iosInstallDescription}</p>
-          <ol>
-            <li>{labels.iosInstallStep1}</li>
-            <li>{labels.iosInstallStep2}</li>
-            <li>{labels.iosInstallStep3}</li>
-          </ol>
-          <p>{labels.iosInstallHint}</p>
-        </div>
-      </aside>
-    )}
-    {installPrompt && (
-      <div>
-        <strong>{labels.installApp}</strong>
-        <p>{labels.installDescription}</p>
-      </div>
-      <button type="button" onClick={install} disabled={installing}>
-        {labels.installApp}
-      </button>
-    </aside>
-    )}
+      {iosBrowser && (
+        <aside className="pwa-install pwa-ios-install" aria-labelledby="pwa-ios-title">
+          <div>
+            <strong id="pwa-ios-title">{labels.iosInstallTitle}</strong>
+            <p>{labels.iosInstallDescription}</p>
+            <ol>
+              <li>{labels.iosInstallStep1}</li>
+              <li>{labels.iosInstallStep2}</li>
+              <li>{labels.iosInstallStep3}</li>
+            </ol>
+            <p>{labels.iosInstallHint}</p>
+          </div>
+        </aside>
+      )}
+      {installPrompt && (
+        <aside className="pwa-install" aria-label={labels.installApp}>
+          <div>
+            <strong>{labels.installApp}</strong>
+            <p>{labels.installDescription}</p>
+          </div>
+          <button type="button" onClick={install} disabled={installing}>
+            {labels.installApp}
+          </button>
+        </aside>
+      )}
     </>
   )
 }
