@@ -89,7 +89,10 @@ describe('difficulty decision probability', () => {
       if (key === 'cashReserveMultiplier' || key === 'purchaseReserveMultiplier') {
         expect(easy[key]).toBeGreaterThan(normal[key])
         expect(normal[key]).toBeGreaterThanOrEqual(hard[key])
-      } else if (key === 'tradeAcceptanceThreshold' || key === 'tradeProposalFairness') {
+      } else if (key === 'tradeAcceptanceThreshold') {
+        expect(easy[key]).toBeLessThanOrEqual(normal[key])
+        expect(normal[key]).toBeLessThan(hard[key])
+      } else if (key === 'tradeProposalFairness') {
         expect(easy[key]).toBeLessThanOrEqual(normal[key])
         expect(normal[key]).toBeGreaterThan(hard[key])
       } else {
