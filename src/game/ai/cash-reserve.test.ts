@@ -27,6 +27,7 @@ describe('dynamic computer cash reserve', () => {
     const reserve = calculateCashReserve(state, 0)
     expect(reserve.base).toBe(525)
     expect(reserve.rentRisk).toBe(0)
+    expect(reserve.repairRisk).toBe(0)
     expect(reserve.obligations).toBe(0)
     expect(reserve.total).toBe(525)
     expect(getCashReserve(state, 0)).toBe(reserve.total)
@@ -51,6 +52,19 @@ describe('dynamic computer cash reserve', () => {
     expect(reserve.ownedProperties).toBe(1)
   })
 
+  it('reserves cash for the largest repair-card charge on owned buildings', () => {
+    const state = dangerousRentState()
+    const target = Number(Object.keys(state.owners)[0])
+    const developed: GameState = {
+      ...state,
+      owners: { [target]: 0 },
+      buildings: { [target]: 4 },
+    }
+    const reserve = calculateCashReserve(developed, 0)
+    expect(reserve.repairRisk).toBeGreaterThan(0)
+    expect(reserve.total).toBeGreaterThan(reserve.base + reserve.rentRisk)
+  })
+
   it('adds current and queued obligations owed by the computer player', () => {
     const state = createGame(['CPU', 'Human'])
     const indebted: GameState = {
@@ -65,7 +79,7 @@ describe('dynamic computer cash reserve', () => {
     }
     const reserve = calculateCashReserve(indebted, 0)
     expect(reserve.obligations).toBe(80)
-    expect(reserve.total).toBe(reserve.base + reserve.rentRisk + 80)
+    expect(reserve.total).toBe(reserve.base + reserve.rentRisk + reserve.repairRisk + 80)
   })
 
   it('raises the base buffer in a late game with two active players', () => {
@@ -84,6 +98,7 @@ describe('dynamic computer cash reserve', () => {
     expect(calculateCashReserve(state, 99)).toEqual({
       base: 0,
       rentRisk: 0,
+      repairRisk: 0,
       obligations: 0,
       total: 0,
       ownedProperties: 0,
