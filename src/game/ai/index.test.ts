@@ -148,6 +148,7 @@ describe('computer turn driver', () => {
     const bidderId = auctionState.auction.currentBidderId
     const computerAuction = {
       ...auctionState,
+      current: (auctionState.current + 1) % auctionState.players.length,
       players: auctionState.players.map((player) => player.id === bidderId
         ? { ...player, controller: 'computer' as const }
         : player),
