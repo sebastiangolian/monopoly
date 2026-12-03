@@ -22,6 +22,10 @@ test.describe('PWA install experience', () => {
       expect.objectContaining({ sizes: '192x192', type: 'image/png' }),
       expect.objectContaining({ sizes: '512x512', type: 'image/png' }),
     ]))
+    expect(manifest.screenshots).toEqual(expect.arrayContaining([
+      expect.objectContaining({ form_factor: 'narrow', type: 'image/png' }),
+      expect.objectContaining({ form_factor: 'wide', type: 'image/png' }),
+    ]))
     expect(manifest.shortcuts).toEqual(expect.arrayContaining([
       expect.objectContaining({ name: 'New game', url: '/monopoly/?action=new-game' }),
       expect.objectContaining({ name: 'Resume game', url: '/monopoly/?action=resume-game' }),
