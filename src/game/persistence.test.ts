@@ -81,6 +81,51 @@ describe('game persistence', () => {
     })))).toEqual({ status: 'invalid' })
   })
 
+  it('migrates legacy medium computer difficulty to normal when resuming', () => {
+    const base = createGame(['Human', 'Computer'])
+    const legacyGame = {
+      ...base,
+      players: base.players.map((player, index) => index === 1
+        ? { ...player, controller: 'computer', difficulty: 'medium' }
+        : player),
+    }
+    const storage = memoryStorage(JSON.stringify({
+      version: GAME_SAVE_VERSION,
+      appVersion: __APP_VERSION__,
+      game: legacyGame,
+    }))
+
+    const loaded = readGameSave(storage)
+    expect(loaded.status).toBe('loaded')
+    if (loaded.status === 'loaded') {
+      expect(loaded.game.players.map(({ controller, difficulty }) => ({ controller, difficulty }))).toEqual([
+        { controller: 'human', difficulty: null },
+        { controller: 'computer', difficulty: 'normal' },
+      ])
+    }
+  })
+
+  it('defaults legacy computer seats without a difficulty to normal and clears human difficulty', () => {
+    const base = createGame(['Human', 'Computer'])
+    const legacyGame = {
+      ...base,
+      players: base.players.map((player, index) => index === 0
+        ? { ...player, difficulty: 'hard' }
+        : { ...player, controller: 'computer', difficulty: null }),
+    }
+    const loaded = readGameSave(memoryStorage(JSON.stringify({
+      version: GAME_SAVE_VERSION,
+      game: legacyGame,
+    })))
+    expect(loaded.status).toBe('loaded')
+    if (loaded.status === 'loaded') {
+      expect(loaded.game.players.map(({ controller, difficulty }) => ({ controller, difficulty }))).toEqual([
+        { controller: 'human', difficulty: null },
+        { controller: 'computer', difficulty: 'normal' },
+      ])
+    }
+  })
+
   it.each(['usa', 'europe', 'poland'] as const)('round-trips mixed player controllers for the %s edition', (editionId) => {
     const base = createGame(['Human A', 'Bot A', 'Human B', 'Bot B'], { editionId })
     const game: GameState = {
@@ -99,9 +144,9 @@ describe('game persistence', () => {
       expect(loaded.game.editionId).toBe(editionId)
       expect(loaded.game.players.map(({ controller, difficulty }) => ({ controller, difficulty }))).toEqual([
         { controller: 'human', difficulty: null },
-        { controller: 'computer', difficulty: 'medium' },
+        { controller: 'computer', difficulty: 'normal' },
         { controller: 'human', difficulty: null },
-        { controller: 'computer', difficulty: 'medium' },
+        { controller: 'computer', difficulty: 'normal' },
       ])
     }
   })
