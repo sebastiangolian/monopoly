@@ -163,6 +163,8 @@ describe('computer-only game simulation', () => {
           gamesWithHotels: first.current.gamesWithHotels,
           housesBuilt: first.current.totalHousesBuilt,
           hotelsBuilt: first.current.totalHotelsBuilt,
+          housesOnBoard: first.current.housesOnBoard,
+          hotelsOnBoard: first.current.hotelsOnBoard,
           buildingInvestment: first.current.totalBuildingInvestment,
           mortgagesRecovered: first.current.totalMortgagesRecovered,
           unmortgageInvestment: first.current.totalUnmortgageInvestment,
