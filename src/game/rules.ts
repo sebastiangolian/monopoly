@@ -1527,10 +1527,27 @@ export function rejectTrade(state: GameState, recipientId: number, reason?: 'unf
   const proposer = state.players.find((player) => player.id === trade.proposerId)
   const recipient = state.players.find((player) => player.id === trade.recipientId)
   if (!proposer || !recipient) return state
+  const rejectedOffers = proposer.controller === 'computer'
+    ? [
+        ...(state.computerTradeTracking?.turnPlayerId === proposer.id
+          ? state.computerTradeTracking.rejectedOffers
+          : []),
+        getTradeOfferKey(trade.proposerId, trade.recipientId, trade.offer, trade.request),
+      ]
+    : state.computerTradeTracking?.rejectedOffers ?? []
   return recordEvent({
     ...state,
     phase: trade.resumePhase,
     trade: null,
+    computerTradeTracking: proposer.controller === 'computer'
+      ? {
+          turnPlayerId: proposer.id,
+          proposalsThisTurn: state.computerTradeTracking?.turnPlayerId === proposer.id
+            ? state.computerTradeTracking.proposalsThisTurn
+            : 1,
+          rejectedOffers: [...new Set(rejectedOffers)],
+        }
+      : state.computerTradeTracking,
     message: `${recipient.name} rejected ${proposer.name}'s trade.`,
   }, { type: 'trade', action: 'rejected', proposerId: trade.proposerId, recipientId: trade.recipientId, reason }, recipientId)
 }
@@ -1789,6 +1806,7 @@ export function endTurn(state: GameState): GameState {
   return recordEvent({
     ...state,
     current,
+    computerTradeTracking: { turnPlayerId: next.id, proposalsThisTurn: 0, rejectedOffers: [] },
     phase: next.inJail ? 'jail' : 'roll',
     dice: null,
     lastCard: null,
