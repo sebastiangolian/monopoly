@@ -20,7 +20,7 @@ const locale = {
 
 test.describe('human offers a trade to a computer player', () => {
   // createGame assigns zero-based player IDs: Alice=0, Bob=1.
-  test.use({ e2eConfig: { propertyOwners: { 5: 1 } } })
+  test.use({ e2eConfig: { propertyOwners: { 5: 0 } } })
 
   test('computer accepts a clearly favourable cash-for-property offer and transfers both assets', async ({ page }) => {
     await startHumanComputerGame(page)
