@@ -4,6 +4,8 @@ import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Header from './components/Header'
 import PwaUpdatePrompt from './components/PwaUpdatePrompt'
+import PwaInstallPrompt from './components/PwaInstallPrompt'
+import PwaWakeLockControl from './components/PwaWakeLockControl'
 import Setup from './components/Setup'
 import {
   buy,
@@ -78,6 +80,7 @@ export default function App() {
     return (
       <div className="app">
         <Header title="Monopoly" language={language} onLanguageChange={setLanguage} />
+        <PwaInstallPrompt language={language} />
         <PwaUpdatePrompt game={game} language={language} />
         <main className="app__main">
           {savedGame ? (
@@ -115,8 +118,10 @@ export default function App() {
   return (
     <div className="app">
       <Header title="Monopoly" language={language} onLanguageChange={setLanguage} />
+      <PwaInstallPrompt language={language} />
       <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
+        <PwaWakeLockControl language={language} />
         <div className="game-layout">
           <Board game={game} language={language} />
           <div className="game-layout__panel">

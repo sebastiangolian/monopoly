@@ -9,11 +9,15 @@ describe('PWA build configuration', () => {
     expect(pwaOptions.manifest.scope).toBe('/monopoly/')
   })
 
-  it('defines the app identity, standalone display and matching theme colors', () => {
+  it('defines a stable app identity, standalone display, orientation and matching theme colors', () => {
     expect(pwaOptions.manifest).toMatchObject({
+      id: '/monopoly/',
       name: 'Monopoly',
       short_name: 'Monopoly',
+      description: expect.any(String),
       display: 'standalone',
+      orientation: 'any',
+      categories: ['games'],
       theme_color: '#0b6e4f',
       background_color: '#0b6e4f',
     })
@@ -27,10 +31,25 @@ describe('PWA build configuration', () => {
       'icon-512.png',
     ]))
     expect(pwaOptions.manifest.icons).toEqual(expect.arrayContaining([
-      expect.objectContaining({ src: 'icon-192.png', sizes: '192x192' }),
-      expect.objectContaining({ src: 'icon-512.png', sizes: '512x512' }),
+      expect.objectContaining({ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }),
+      expect.objectContaining({ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }),
       expect.objectContaining({ src: 'icon-maskable.svg', purpose: 'maskable' }),
     ]))
+  })
+
+  it('defines New game and Resume game shortcuts within the GitHub Pages scope', () => {
+    expect(pwaOptions.manifest.shortcuts).toEqual([
+      expect.objectContaining({
+        name: 'New game',
+        url: '/monopoly/?action=new-game',
+        icons: [expect.objectContaining({ src: 'icon.svg' })],
+      }),
+      expect.objectContaining({
+        name: 'Resume game',
+        url: '/monopoly/?action=resume-game',
+        icons: [expect.objectContaining({ src: 'icon.svg' })],
+      }),
+    ])
   })
 
   it('activates service-worker updates automatically and precaches production assets', () => {
@@ -40,6 +59,7 @@ describe('PWA build configuration', () => {
     expect(pwaOptions.workbox.cleanupOutdatedCaches).toBe(true)
     expect(pwaOptions.workbox.clientsClaim).toBe(true)
   })
+
   it('injects the package version and short build commit SHA', () => {
     expect(JSON.parse(String(config.define?.__APP_VERSION__))).toMatch(/^\d+\.\d+\.\d+$/)
     expect(JSON.parse(String(config.define?.__APP_COMMIT_SHA__))).toMatch(/^(?:[a-f0-9]{7}|local)$/)
