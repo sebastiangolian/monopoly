@@ -102,3 +102,16 @@ describe('structured game event localization', () => {
   })
 
 })
+
+describe('computer game log labels', () => {
+  it.each([
+    ['en', 'Computer'],
+    ['pl', 'Komputer'],
+    ['es', 'Ordenador'],
+  ] as const)('marks computer-controlled players in event descriptions in %s', (language, label) => {
+    const game = createGame(['Human', 'Bot'])
+    game.players[1] = { ...game.players[1], controller: 'computer' }
+    const event = { id: 2, turn: 1, actorId: 1, type: 'diceRolled', dice: [2, 3], total: 5, doubles: false, context: 'turn' } as const
+    expect(describeGameEvent(event, game, language)).toContain(`Bot (${label})`)
+  })
+})
