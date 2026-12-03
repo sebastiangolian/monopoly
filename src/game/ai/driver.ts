@@ -106,23 +106,25 @@ export function advanceComputerState(
     }
   }
 
+  const prioritizePurchase = hasPurchaseOpportunity && actor.difficulty === 'hard'
+
   // Each invocation performs at most one domain transition. A candidate is
   // accepted only when the authoritative rule function advances the state;
   // stale or invalid strategy output falls through instead of stalling the
   // outer automation loop on an unchanged state.
-  const unmortgage = manageInvestments && !deliberatelySuboptimal ? choosePropertyToUnmortgage(state, actorId) : null
+  const unmortgage = manageInvestments && !deliberatelySuboptimal && !prioritizePurchase ? choosePropertyToUnmortgage(state, actorId) : null
   if (unmortgage) {
     const next = unmortgageProperty(state, unmortgage.propertyIndex)
     if (next !== state) return next
   }
 
-  const hotel = manageInvestments && !deliberatelySuboptimal ? chooseHotelToBuild(state, actorId) : null
+  const hotel = manageInvestments && !deliberatelySuboptimal && !prioritizePurchase ? chooseHotelToBuild(state, actorId) : null
   if (hotel) {
     const next = buildHotel(state, hotel.propertyIndex)
     if (next !== state) return next
   }
 
-  const building = manageInvestments && !deliberatelySuboptimal ? chooseHouseToBuild(state, actorId) : null
+  const building = manageInvestments && !deliberatelySuboptimal && !prioritizePurchase ? chooseHouseToBuild(state, actorId) : null
   if (building) {
     const next = buildHouse(state, building.propertyIndex)
     if (next !== state) return next
