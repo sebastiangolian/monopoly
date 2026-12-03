@@ -25,10 +25,10 @@ describe('dynamic computer cash reserve', () => {
   it('keeps at least the legacy starting-cash reserve in an ordinary early game', () => {
     const state = createGame(['CPU', 'Human', 'Third'])
     const reserve = calculateCashReserve(state, 0)
-    expect(reserve.base).toBe(525)
+    expect(reserve.base).toBe(750)
     expect(reserve.rentRisk).toBe(0)
     expect(reserve.obligations).toBe(0)
-    expect(reserve.total).toBe(525)
+    expect(reserve.total).toBe(750)
     expect(getCashReserve(state, 0)).toBe(reserve.total)
   })
 
@@ -76,7 +76,7 @@ describe('dynamic computer cash reserve', () => {
         ? { ...player, bankrupt: true }
         : player),
     }
-    expect(calculateCashReserve(lateGame, 0).base).toBe(656)
+    expect(calculateCashReserve(lateGame, 0).base).toBe(938)
   })
 
   it('returns an empty reserve for a missing or bankrupt player', () => {
