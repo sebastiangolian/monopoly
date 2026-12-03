@@ -15,6 +15,7 @@ type WakeLockNavigator = Navigator & {
 }
 
 function readPreference(): boolean {
+  if (typeof window === 'undefined') return false
   try {
     return window.localStorage.getItem(PREFERENCE_KEY) === 'true'
   } catch {
