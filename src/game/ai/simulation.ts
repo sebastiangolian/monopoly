@@ -270,45 +270,41 @@ export function simulateComputerGame(
       return result('stalled', `Phase ${state.phase} has no resolvable computer actor.`)
     }
 
+    const previousState = state
     const before = JSON.stringify(state)
-    const previousPhase = state.phase
     state = strategy === 'baseline' || state.phase === 'trade'
       ? applyBaselineAction(state, actorId, random)
       : advanceComputerState(state, random, strategy === 'current')
 
     if (strategy === 'current') {
-      const previousBuildings = before.length ? JSON.parse(before).buildings as GameState['buildings'] : {}
-      const previousMortgages = new Set(JSON.parse(before).mortgaged as number[])
+      const previousBuildings = previousState.buildings
+      const previousMortgages = new Set(previousState.mortgaged)
+      const previousCash = previousState.players.find(({ id }) => id === actorId)?.cash ?? 0
+      const currentCash = state.players.find(({ id }) => id === actorId)?.cash ?? 0
       let invested = false
+
       for (const [rawIndex, nextLevel] of Object.entries(state.buildings)) {
-        const index = Number(rawIndex)
-        const previousLevel = previousBuildings[index] ?? 0
+        const previousLevel = previousBuildings[Number(rawIndex)] ?? 0
         if (nextLevel === 'hotel' && previousLevel !== 'hotel') {
           investments.hotelsBuilt += 1
-          investments.buildingInvestment += Math.max(0,
-            (previousPhase === 'debt' ? 0 : (state.players.find(({ id }) => id === actorId)?.cash ?? 0) -
-              (JSON.parse(before).players.find((player: GameState['players'][number]) => player.id === actorId)?.cash ?? 0)) * -1,
-          )
           invested = true
-        } else if (typeof nextLevel === 'number' && typeof previousLevel === 'number' && nextLevel > previousLevel) {
+        } else if (typeof nextLevel === 'number' &&
+            typeof previousLevel === 'number' && nextLevel > previousLevel) {
           investments.housesBuilt += nextLevel - previousLevel
-          investments.buildingInvestment += Math.max(0,
-            (JSON.parse(before).players.find((player: GameState['players'][number]) => player.id === actorId)?.cash ?? 0) -
-              (state.players.find(({ id }) => id === actorId)?.cash ?? 0),
-          )
           invested = true
         }
       }
+
       const recovered = state.mortgaged.filter((index) => !previousMortgages.has(index))
       if (recovered.length > 0) {
         investments.mortgagesRecovered += recovered.length
-        investments.unmortgageInvestment += Math.max(0,
-          (JSON.parse(before).players.find((player: GameState['players'][number]) => player.id === actorId)?.cash ?? 0) -
-            (state.players.find(({ id }) => id === actorId)?.cash ?? 0),
-        )
+        investments.unmortgageInvestment += Math.max(0, previousCash - currentCash)
         invested = true
       }
+
       if (invested) {
+        investments.buildingInvestment += Math.max(0, previousCash - currentCash) -
+          (recovered.length > 0 ? Math.max(0, previousCash - currentCash) : 0)
         const investor = state.players.find(({ id }) => id === actorId)
         if (investor && !investor.bankrupt) {
           const surplus = investor.cash - getCashReserve(state, actorId)
