@@ -103,6 +103,20 @@ describe('Setup player controllers', () => {
     expect(markup).not.toContain('aria-label="Computer 1 difficulty"')
   })
 
+  it.each([
+    ['en', 'Difficulty', 'Easy', 'Normal', 'Hard'],
+    ['pl', 'Poziom trudności', 'Łatwy', 'Normalny', 'Trudny'],
+    ['es', 'Dificultad', 'Fácil', 'Normal', 'Difícil'],
+  ] as const)('localizes difficulty controls in %s', (language, label, easy, normal, hard) => {
+    const markup = renderToStaticMarkup(
+      <Setup language={language} initialCount={2} initialControllers={['human', 'computer']} onStart={vi.fn()} />,
+    )
+    expect(markup).toContain(label)
+    expect(markup).toContain('>' + easy + '</option>')
+    expect(markup).toContain('>' + normal + '</option>')
+    expect(markup).toContain('>' + hard + '</option>')
+  })
+
   it('restores independent difficulty choices for computer seats', () => {
     const markup = renderToStaticMarkup(
       <Setup
