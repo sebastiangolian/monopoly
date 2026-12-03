@@ -40,14 +40,16 @@ Additional Stage 37 totals: building investment **15,500**; unmortgage investmen
 
 ## Current PR-head verification
 
-Current PR head at the time of this report: `c80b5b7f770ea71e8466087595a5296156ea87ae`.
+Current PR head: `36e0f1d61b9d62adf6073ff00d50e7ccc14835ff` (3 Dec 2026). The latest workflow runs for the PR head's merge commit `a0ff4ecd9689587b51d8e1f25d9589f82a2869a5` report:
 
-Fresh GitHub Actions runs for this head failed during `npm test` before a new comparison could execute:
+- `npm test`: **FAIL**, 14 failed, 939 passed, 5 skipped across 43 test files.
+- Hotel strategy: four hotel-upgrade tests receive `null` candidates; the hotel-driver test consequently does not build a hotel.
+- Auction strategy: implementation uses a 15-unit minimum increment, while tests expect 20/40/60/29; four auction-driver assertions still expect 1-unit bids.
+- Deterministic simulation: Stage 37 has more bankruptcy-affected games than Stage 36, violating the current non-regression assertion.
+- `npm run build`, full-game Playwright and responsive screenshot capture were skipped because the preceding test step failed. The responsive artifact was therefore not produced.
+- Lighthouse mobile/PWA audit and PWA install screenshot workflows passed; these do not satisfy the failed test/build/Playwright acceptance criteria.
 
-1. Parser error at `src/game/ai/building-strategy.ts:180`: a `const` declaration appears in a single-statement branch without a block.
-2. Two cash-reserve tests have outdated exact expectations: expected `225`, actual `375`; expected `281`, actual `469`.
-
-The Deploy, Accessibility/quality and Full-game E2E workflows consequently failed at the unit-test step; their build/browser steps were skipped. Responsive screenshot and PWA/Lighthouse workflows were still in progress when inspected. The historical 20-seed totals above must not be attributed to this current head.
+The run IDs are `47111506704` (Full-game E2E), `47111506587` (Deploy/build), `47111506823` (Responsive screenshots), and `47111506782` (Accessibility/quality). The merge commit is a workflow checkout artifact; the PR branch head remains `36e0f1d61b9d62adf6073ff00d50e7ccc14835ff`.
 
 ## Acceptance decision
 
