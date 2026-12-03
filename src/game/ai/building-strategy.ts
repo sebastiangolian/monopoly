@@ -33,7 +33,7 @@ function houseCost(state: GameState, group: string): number {
 
 function expectedRentIncrease(state: GameState, playerId: number, propertyIndex: number): number {
   const edition = getEdition(state.editionId)
-  const spaces = getEdition(state.editionId).spaces.map(({ space }) => space)
+  const spaces = edition.spaces.map(({ space }) => space)
   const opponents = state.players.filter((player) => !player.bankrupt && player.id !== playerId)
   const nextBuildings = { ...state.buildings, [propertyIndex]: (state.buildings[propertyIndex] ?? 0) + 1 as 1 | 2 | 3 | 4 }
   let increase = 0
