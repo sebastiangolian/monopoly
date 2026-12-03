@@ -1579,8 +1579,8 @@ describe('player trade interface', () => {
   })
 
   it('skips the private handover gate when the receiving player is computer-controlled', () => {
-    const game = pendingTrade()
-    game.players[1] = { ...game.players[1], controller: 'computer' }
+    const baseGame = pendingTrade()
+    const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
     const markup = renderPanel(game, false)
     expect(markup).not.toContain('data-trade-private="true"')
     expect(markup).not.toContain('Give the device to')
