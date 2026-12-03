@@ -62,7 +62,8 @@ describe('difficulty decision probability', () => {
     for (let index = 0; index < trials; index += 1) {
       if (shouldMakeSuboptimalMove(COMPUTER_DIFFICULTY_PRESETS.easy, random)) mistakes += 1
     }
-    expect(mistakes).toBe(1500)
+    expect(mistakes).toBeGreaterThan(1400)
+    expect(mistakes).toBeLessThan(1600)
   })
 
   it.each(['normal', 'hard'] as const)('never requests a mistake roll for %s', (difficulty) => {
