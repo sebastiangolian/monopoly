@@ -69,6 +69,7 @@ export function createGame(
     auction: null,
     bankAuctionQueue: null,
     trade: null,
+    computerTradeTracking: { turnPlayerId: players[0].id, proposalsThisTurn: 0, rejectedOffers: [] },
     current: 0,
     phase: 'roll',
     owners: {},
