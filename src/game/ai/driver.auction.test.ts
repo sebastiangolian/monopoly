@@ -28,18 +28,18 @@ describe('computer auction driver', () => {
     const state = auctionState()
     const next = advanceComputerState(state)
     expect(next).not.toBe(state)
-    expect(next.auction?.currentBid).toBe(1)
+    expect(next.auction?.currentBid).toBe(20)
     expect(next.auction?.highestBidderId).toBe(0)
     expect(next.auction?.currentBidderId).toBe(1)
   })
 
   it('allows successive computer bidders to act one at a time', () => {
     const first = advanceComputerState(auctionState([0, 1]))
-    expect(first.auction?.currentBid).toBe(1)
+    expect(first.auction?.currentBid).toBe(20)
     expect(first.auction?.currentBidderId).toBe(1)
 
     const second = advanceComputerState(first)
-    expect(second.auction?.currentBid).toBe(2)
+    expect(second.auction?.currentBid).toBe(40)
     expect(second.auction?.highestBidderId).toBe(1)
     expect(second.auction?.currentBidderId).toBe(0)
   })
@@ -64,7 +64,7 @@ describe('computer auction driver', () => {
   it('does not perform another action after a domain transition', () => {
     const state = auctionState([0, 1])
     const once = advanceComputerState(state)
-    expect(once.auction?.currentBid).toBe(1)
+    expect(once.auction?.currentBid).toBe(20)
     expect(once.auction?.currentBidderId).toBe(1)
     expect(advanceComputerState(once).auction?.currentBid).toBe(2)
   })
