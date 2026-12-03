@@ -80,7 +80,10 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
       return render('auctionNoSale', { property: property(event.propertyIndex) })
     case 'trade':
       if (event.action === 'proposed') return render('tradeProposed', { proposer: name(event.proposerId), recipient: name(event.recipientId), offer: assets(event.offer ?? { cash: 0, properties: [], jailFreeCards: [] }), request: assets(event.request ?? { cash: 0, properties: [], jailFreeCards: [] }) })
-      return render('tradeResponded', { proposer: name(event.proposerId), recipient: name(event.recipientId), action: labels[event.action] })
+      return render('tradeResponded', {
+        proposer: name(event.proposerId), recipient: name(event.recipientId), action: labels[event.action],
+        reason: event.reason ? t[`tradeReason${event.reason === 'monopolyRisk' ? 'MonopolyRisk' : event.reason === 'favourable' ? 'Favourable' : 'Unfavourable'}`] : '',
+      })
     case 'debt':
       if (event.action === 'incurred') return render('debtIncurred', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.amount) })
       if (event.action === 'settled') return render('debtSettled', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.paid ?? event.amount) })
