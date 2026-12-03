@@ -49,3 +49,44 @@ describe('computer difficulty presets', () => {
     expect(() => shouldMakeSuboptimalMove(COMPUTER_DIFFICULTY_PRESETS.easy, () => 1)).toThrow(RangeError)
   })
 })
+
+describe('difficulty decision probability', () => {
+  it('uses the exact 15 percent Easy threshold over a deterministic sample', () => {
+    let seed = 0x12345678
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+      return seed / 0x100000000
+    }
+    const trials = 10_000
+    let mistakes = 0
+    for (let index = 0; index < trials; index += 1) {
+      if (shouldMakeSuboptimalMove(COMPUTER_DIFFICULTY_PRESETS.easy, random)) mistakes += 1
+    }
+    expect(mistakes).toBe(1500)
+  })
+
+  it.each(['normal', 'hard'] as const)('never requests a mistake roll for %s', (difficulty) => {
+    expect(shouldMakeSuboptimalMove(COMPUTER_DIFFICULTY_PRESETS[difficulty], () => {
+      throw new Error(`${difficulty} must not use the suboptimal-move random roll.`)
+    })).toBe(false)
+  })
+
+  it('provides explicit, ordered values for every strategy dimension', () => {
+    const { easy, normal, hard } = COMPUTER_DIFFICULTY_PRESETS
+    for (const key of [
+      'cashReserveMultiplier',
+      'auctionValuationMultiplier',
+      'buildingAppetite',
+      'tradeAcceptanceThreshold',
+      'tradeMonopolyPenalty',
+      'tradeProposalFairness',
+      'debtBuildingPreservation',
+    ] as const) {
+      expect(easy[key]).toBeLessThanOrEqual(normal[key])
+      expect(normal[key]).toBeLessThanOrEqual(hard[key])
+    }
+    expect(easy.suboptimalMoveChance).toBe(0.15)
+    expect(normal.suboptimalMoveChance).toBe(0)
+    expect(hard.suboptimalMoveChance).toBe(0)
+  })
+})
