@@ -7,6 +7,10 @@ import type { PlayerController } from '../game/state'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import type { Edition } from '../editions/types'
 
+export function hasHumanPlayer(controllers: readonly PlayerController[]): boolean {
+  return controllers.includes('human')
+}
+
 type SetupProps = {
   language?: Language
   initialNames?: string[]
@@ -32,7 +36,7 @@ export default function Setup({
   )
   const [validationError, setValidationError] = useState(false)
   const [names, setNames] = useState<string[]>(() =>
-    Array.from({ length: MAX_PLAYERS }, (_, i) => initialNames?.[i] ?? interpolate(t.playerName, { number: i + 1 })),
+    Array.from({ length: MAX_PLAYERS }, (_, i) => initialNames?.[i] ?? interpolate(initialControllers?.[i] === 'computer' ? t.computerName : t.playerName, { number: i + 1 })),
   )
 
   useEffect(() => {
@@ -50,7 +54,7 @@ export default function Setup({
       aria-labelledby="setup-heading"
       onSubmit={(e) => {
         e.preventDefault()
-        if (!controllers.slice(0, count).includes('human')) {
+        if (!hasHumanPlayer(controllers.slice(0, count))) {
           setValidationError(true)
           return
         }
