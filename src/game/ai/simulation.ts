@@ -55,6 +55,8 @@ export type StrategySummary = {
   games: number
   completedGames: number
   turnLimitedGames: number
+  stalledGames: number
+  invalidGames: number
   gamesWithBankruptcy: number
   totalBankruptcies: number
   averageFirstBankruptcyTurn: number | null
@@ -138,6 +140,8 @@ function summarize(results: SimulationResult[]): StrategySummary {
     games: results.length,
     completedGames: results.filter(({ status }) => status === 'completed').length,
     turnLimitedGames: results.filter(({ status }) => status === 'turnLimit').length,
+    stalledGames: results.filter(({ status }) => status === 'stalled').length,
+    invalidGames: results.filter(({ status }) => status === 'invalid').length,
     gamesWithBankruptcy: firstBankruptcyTurns.length,
     totalBankruptcies: results.reduce((total, result) => total + result.bankruptcies.length, 0),
     averageFirstBankruptcyTurn: firstBankruptcyTurns.length === 0
