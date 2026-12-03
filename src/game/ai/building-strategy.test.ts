@@ -229,7 +229,7 @@ describe('computer hotel upgrade strategy', () => {
 
 describe('difficulty-adjusted building appetite', () => {
   it('scales investment preference by the active computer seat difficulty', () => {
-    const base = completeGroupState()
+    const base = completeGroupState(0, 6000)
     const candidateFor = (difficulty: 'easy' | 'normal' | 'hard') => {
       const state = {
         ...base,
