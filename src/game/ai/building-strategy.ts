@@ -146,6 +146,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
   ) return null
 
   const edition = getEdition(state.editionId)
+  const buildingAppetite = getDifficultyPreset(state, playerId).buildingAppetite
   const spaces = edition.spaces.map(({ space }) => space)
   const groups = new Map<string, number[]>()
   spaces.forEach((space, index) => {
