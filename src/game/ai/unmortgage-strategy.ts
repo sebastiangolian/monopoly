@@ -105,10 +105,11 @@ export function choosePropertyToUnmortgage(
     const expectedRentIncrease = expectedRentAfterUnmortgage(state, playerId, propertyIndex)
     let groupRecoveryBonus = 0
     if (entry.space.type === 'property') {
+      const groupName = entry.space.group
       const groupIndexes = edition.spaces
         .map((candidate, index) => ({ candidate, index }))
         .filter(({ candidate }) =>
-          candidate.space.type === 'property' && candidate.space.group === entry.space.group,
+          candidate.space.type === 'property' && candidate.space.group === groupName,
         )
         .map(({ index }) => index)
       const completeOwnership = groupIndexes.length > 0 &&
