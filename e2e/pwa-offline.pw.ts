@@ -8,6 +8,7 @@ test('the saved game resumes and remains playable after an offline reload on mob
     if (!('serviceWorker' in navigator)) throw new Error('Service workers are unavailable')
     await navigator.serviceWorker.ready
   })
+  await page.reload()
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
 
   await game.startGame({ players: ['Alice', 'Bob'] })
