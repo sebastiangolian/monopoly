@@ -78,7 +78,7 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
   })
 
   const reserve = getCashReserve(state, playerId)
-  const investmentBuffer = Math.ceil(reserve * 0.3)
+  const investmentBuffer = reserve
   const candidates: BuildingCandidate[] = []
 
   for (const [groupName, indexes] of groups) {
