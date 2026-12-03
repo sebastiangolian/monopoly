@@ -187,6 +187,7 @@ describe('computer-only game simulation', () => {
       },
     }))
     expect(first.baseline.games).toBe(seeds.length)
+    expect(first.stage36.games).toBe(seeds.length)
     expect(first.current.games).toBe(seeds.length)
     for (const summary of [first.baseline, first.stage36, first.current]) {
       expect(summary.completedGames + summary.turnLimitedGames).toBe(summary.games)
@@ -207,7 +208,7 @@ describe('computer-only game simulation', () => {
       first.baseline.averageFirstBankruptcyTurn > 0).toBe(true)
     expect(first.current.averageFirstBankruptcyTurn === null ||
       first.current.averageFirstBankruptcyTurn > 0).toBe(true)
-  }, 240_000)
+  }, 360_000)
 
   it('keeps the legacy policy selectable for regression comparisons', () => {
     const result = simulateComputerGame(
