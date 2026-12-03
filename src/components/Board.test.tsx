@@ -188,7 +188,9 @@ describe('computer token presentation', () => {
     game.players[1] = { ...game.players[1], controller: 'computer' }
     const markup = renderToStaticMarkup(<Board game={game} language={language} />)
     expect(markup).toContain(label)
-    expect(markup).toContain('Bot, player 2, ' + label)
+    expect(markup).toContain('Bot')
+    expect(markup).toContain('aria-label=')
+    expect(markup).toContain('🤖')
     expect(markup).toContain('class="space__token-controller">' + label + '</span>')
   })
 })
