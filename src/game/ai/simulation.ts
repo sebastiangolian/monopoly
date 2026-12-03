@@ -272,40 +272,34 @@ export function simulateComputerGame(
 
     const previousState = state
     const previousPhase = state.phase
+    const previousEventCount = previousState.events?.length ?? 0
     const before = JSON.stringify(state)
     state = strategy === 'baseline' || state.phase === 'trade'
       ? applyBaselineAction(state, actorId, random)
       : advanceComputerState(state, random, strategy === 'current')
 
     if (strategy === 'current') {
-      const previousBuildings = previousState.buildings
-      const previousMortgages = new Set(previousState.mortgaged)
-      const previousCash = previousState.players.find(({ id }) => id === actorId)?.cash ?? 0
-      const currentCash = state.players.find(({ id }) => id === actorId)?.cash ?? 0
+      const newEvents = state.events?.slice(previousEventCount) ?? []
       let invested = false
 
-      for (const [rawIndex, nextLevel] of Object.entries(state.buildings)) {
-        const previousLevel = previousBuildings[Number(rawIndex)] ?? 0
-        if (nextLevel === 'hotel' && previousLevel !== 'hotel') {
-          investments.hotelsBuilt += 1
+      for (const event of newEvents) {
+        if (event.actorId !== actorId) continue
+        if (event.type === 'buildingChanged' && event.action === 'builtHouse') {
+          investments.housesBuilt += 1
+          investments.buildingInvestment += event.amount
           invested = true
-        } else if (typeof nextLevel === 'number' &&
-            typeof previousLevel === 'number' && nextLevel > previousLevel) {
-          investments.housesBuilt += nextLevel - previousLevel
+        } else if (event.type === 'buildingChanged' && event.action === 'builtHotel') {
+          investments.hotelsBuilt += 1
+          investments.buildingInvestment += event.amount
+          invested = true
+        } else if (event.type === 'propertyFinancing' && event.action === 'unmortgaged') {
+          investments.mortgagesRecovered += 1
+          investments.unmortgageInvestment += event.amount
           invested = true
         }
       }
 
-      const recovered = state.mortgaged.filter((index) => !previousMortgages.has(index))
-      if (recovered.length > 0) {
-        investments.mortgagesRecovered += recovered.length
-        investments.unmortgageInvestment += Math.max(0, previousCash - currentCash)
-        invested = true
-      }
-
       if (invested) {
-        investments.buildingInvestment += Math.max(0, previousCash - currentCash) -
-          (recovered.length > 0 ? Math.max(0, previousCash - currentCash) : 0)
         const investor = state.players.find(({ id }) => id === actorId)
         if (investor && !investor.bankrupt) {
           const surplus = investor.cash - getCashReserve(state, actorId)
