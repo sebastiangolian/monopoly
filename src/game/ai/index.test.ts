@@ -232,6 +232,25 @@ describe('difficulty-specific purchase decisions', () => {
     expect(chooseComputerAction(purchaseState('easy'), 0, () => 0.65)).toEqual({ type: 'buy' })
   })
 
+  it('lets Hard buy a property while preserving its reduced purchase reserve', () => {
+    const base = purchaseState('normal')
+    const property = getEdition(base.editionId).spaces[base.players[0].position]
+    if (!property || !('price' in property.space)) throw new Error('Expected a purchasable space.')
+    const cash = property.space.price + 450
+    const normal = {
+      ...base,
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash } : player),
+    }
+    const hard = {
+      ...normal,
+      players: normal.players.map((player) => player.id === 0
+        ? { ...player, difficulty: 'hard' as const }
+        : player),
+    }
+    expect(chooseComputerAction(normal, 0, () => 0)).toEqual({ type: 'pass' })
+    expect(chooseComputerAction(hard, 0, () => 0)).toEqual({ type: 'buy' })
+  })
+
   it.each(['normal', 'hard'] as const)('always follows the baseline purchase decision for %s without a mistake roll', (difficulty) => {
     expect(chooseComputerAction(purchaseState(difficulty), 0, () => {
       throw new Error(`${difficulty} must not consume a suboptimal-move roll.`)
