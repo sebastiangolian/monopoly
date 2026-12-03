@@ -272,7 +272,7 @@ describe('seeded computer difficulty balance benchmark', () => {
 
     // 50 seeds × 3 pairings × 2 seat orders = 300 games. Each pair gets
     // identical seeds and initial game states, with player IDs swapped.
-    for ( (const [firstDifficulty, secondDifficulty] of pairings) {
+    for (const [firstDifficulty, secondDifficulty] of pairings) {
       for (let seed = 1; seed <= 50; seed += 1) {
         for (const swapped of [false, true]) {
           const names = ['CPU 1', 'CPU 2'];
@@ -296,7 +296,9 @@ describe('seeded computer difficulty balance benchmark', () => {
           if (result.status === 'completed') {
             completedGames += 1;
             const winner = result.state.players.find(({ id }) => id === result.state.winnerId);
-            if (winner?.difficulty) wins[winner.difficulty] += 1;
+            if (winner?.difficulty === 'easy' || winner?.difficulty === 'normal' || winner?.difficulty === 'hard') {
+              wins[winner.difficulty] += 1;
+            }
           } else if (result.status === 'turnLimit') {
             turnLimitedGames += 1;
           } else {
