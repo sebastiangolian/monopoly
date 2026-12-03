@@ -69,9 +69,27 @@ describe('computer auction driver', () => {
     expect(advanceComputerState(once).auction?.currentBid).toBe(2)
   })
 
-  it('does not act for a human bidder', () => {
+  it('does not act for a human bidder in a mixed game', () => {
     const state = auctionState([])
     expect(getComputerActorId(state)).toBe(0)
     expect(advanceComputerState(state)).toBe(state)
+  })
+
+  it('leaves a human debtor in control in a mixed game', () => {
+    const base = createGame(['Human', 'CPU'])
+    const state: GameState = {
+      ...base,
+      phase: 'debt',
+      players: base.players.map((player) => ({
+        ...player,
+        controller: player.id === 0 ? 'human' as const : 'computer' as const,
+      })),
+      debt: { debtorId: 0, creditorId: null, amount: 100 },
+    }
+
+    expect(getComputerActorId(state)).toBe(0)
+    expect(advanceComputerState(state)).toBe(state)
+    expect(state.players[0].bankrupt).toBe(false)
+    expect(state.debt?.amount).toBe(100)
   })
 })
