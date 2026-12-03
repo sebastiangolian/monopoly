@@ -121,7 +121,7 @@ describe('computer-only game simulation', () => {
         initialState: startingState,
       })
 
-      expect(['completed', 'turnLimit']).toContain(result.status)
+      expect(['completed', 'turnLimit'], `seed ${seed}: ${result.reason}`).toContain(result.status)
       expect(result.investments.housesBuilt).toBeGreaterThanOrEqual(8)
       expect(result.investments.hotelsBuilt).toBeGreaterThan(0)
       expect(result.investments.reserveViolations).toBe(0)
