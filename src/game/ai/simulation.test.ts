@@ -19,8 +19,12 @@ function expectValidGameState(state: ReturnType<typeof simulateComputerGame>['st
     expect(Number.isSafeInteger(player.cash)).toBe(true)
     expect(player.cash).toBeGreaterThanOrEqual(0)
     expect(Number.isInteger(player.position)).toBe(true)
-    expect(player.position).toBeGreaterThanOrEqual(0)
-    expect(player.position).toBeLessThan(boardSize)
+    if (player.bankrupt) {
+      expect(player.position).toBe(-1)
+    } else {
+      expect(player.position).toBeGreaterThanOrEqual(0)
+      expect(player.position).toBeLessThan(boardSize)
+    }
     expect(['human', 'computer']).toContain(player.controller)
   }
 
