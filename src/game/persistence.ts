@@ -7,6 +7,7 @@ import type {
   BankAuctionQueue,
   Deck,
   DeckName,
+  ComputerTradeTracking,
   GameState,
   Phase,
   Player,
@@ -133,6 +134,15 @@ function isAuction(value: unknown, players: readonly Player[]): value is Auction
   return value.currentBid === 0
     ? value.highestBidderId === null
     : value.currentBid > 0 && value.highestBidderId !== null
+}
+
+function isComputerTradeTracking(value: unknown, players: readonly Player[]): value is ComputerTradeTracking {
+  return isRecord(value) &&
+    isId(value.turnPlayerId, players) &&
+    isInteger(value.proposalsThisTurn, 0, 2) &&
+    Array.isArray(value.rejectedOffers) &&
+    value.rejectedOffers.every((key) => typeof key === 'string' && key.length > 0) &&
+    new Set(value.rejectedOffers).size === value.rejectedOffers.length
 }
 
 function isTrade(value: unknown, players: readonly Player[]): value is TradeState {
@@ -320,7 +330,7 @@ function isGameState(value: unknown): value is GameState {
     )) ||
     !isInteger(value.doublesCount, 0, 2) ||
     typeof value.message !== 'string' ||
-    (value.events !== undefined && !isGameEventHistory(value.events, players))
+    (value.events !== undefined && !isGameEventHistory(value.events, players)) ||\n    (value.computerTradeTracking !== undefined && !isComputerTradeTracking(value.computerTradeTracking, players))
   ) return false
 
   const state = value as unknown as GameState
