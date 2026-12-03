@@ -51,7 +51,7 @@ try {
   if (!controlled) failures.push('page controlled by Service Worker after reload')
 
   if (failures.length) {
-    throw new Error(`PWA installability checks failed:\\n- ${failures.join('\\n- ')}`)
+    throw new Error(`PWA installability checks failed:\n- ${failures.join('\n- ')}`)
   }
 
   console.log('PWA installability checks passed: manifest, standalone display, 192/512 PNG icons, secure-context active Service Worker and controlled reload.')
