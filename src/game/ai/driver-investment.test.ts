@@ -32,6 +32,23 @@ describe('computer investment driver', () => {
     expect(Object.values(second.buildings).reduce((sum, level) => sum + (typeof level === 'number' ? level : 5), 0)).toBe(2)
   })
 
+  it('develops a newly completed group over several automated decisions', () => {
+    let state = investmentState()
+    const edition = getEdition(state.editionId)
+    const group = Object.values(edition.colourGroups).find((indexes) => indexes.length >= 2)!
+    const indexes = group.map((id) => edition.spaces.findIndex((entry) => entry.id === id))
+
+    for (let step = 0; step < 6; step += 1) {
+      const next = advanceComputerState(state, () => 0)
+      if (next === state) break
+      state = next
+    }
+
+    const levels = indexes.map((index) => state.buildings[index] ?? 0)
+    expect(levels.every((level) => typeof level === 'number' && level >= 1)).toBe(true)
+    expect(Math.max(...levels as number[]) - Math.min(...levels as number[])).toBeLessThanOrEqual(1)
+  })
+
   it('restores a mortgage before spending money on building', () => {
     const state = investmentState()
     const edition = getEdition(state.editionId)
