@@ -34,8 +34,11 @@ function mortgagePrincipal(state: GameState, propertyIndex: number): number {
   const override = edition.pricing.mode === 'custom'
     ? edition.pricing.mortgageValues?.[entry.id]
     : undefined
+  const price = edition.pricing.mode === 'custom'
+    ? edition.pricing.prices?.[entry.id] ?? entry.space.price
+    : entry.space.price
   return override ?? roundMortgage(
-    entry.space.price * edition.mortgage.valueRatio,
+    price * edition.mortgage.valueRatio,
     edition.mortgage.rounding,
   )
 }
