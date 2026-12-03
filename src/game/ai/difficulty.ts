@@ -2,6 +2,7 @@ import type { ComputerDifficulty, GameState } from '../state'
 
 export type DifficultyPreset = {
   cashReserveMultiplier: number
+  purchaseReserveMultiplier: number
   auctionValuationMultiplier: number
   buildingAppetite: number
   tradeAcceptanceThreshold: number
@@ -15,6 +16,7 @@ export type DifficultyPreset = {
 export const COMPUTER_DIFFICULTY_PRESETS: Readonly<Record<'easy' | 'normal' | 'hard', DifficultyPreset>> = {
   easy: {
     cashReserveMultiplier: 1.2,
+    purchaseReserveMultiplier: 1.2,
     auctionValuationMultiplier: 0.5,
     buildingAppetite: 0.5,
     tradeAcceptanceThreshold: 0.5,
@@ -25,6 +27,7 @@ export const COMPUTER_DIFFICULTY_PRESETS: Readonly<Record<'easy' | 'normal' | 'h
   },
   normal: {
     cashReserveMultiplier: 1,
+    purchaseReserveMultiplier: 1,
     auctionValuationMultiplier: 1,
     buildingAppetite: 1,
     tradeAcceptanceThreshold: 1,
@@ -35,8 +38,9 @@ export const COMPUTER_DIFFICULTY_PRESETS: Readonly<Record<'easy' | 'normal' | 'h
   },
   hard: {
     cashReserveMultiplier: 1,
+    purchaseReserveMultiplier: 0.8,
     auctionValuationMultiplier: 1.1,
-    buildingAppetite: 1.5,
+    buildingAppetite: 1,
     tradeAcceptanceThreshold: 1.5,
     tradeMonopolyPenalty: 1.5,
     tradeProposalFairness: 1.2,
