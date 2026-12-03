@@ -330,7 +330,8 @@ function isGameState(value: unknown): value is GameState {
     )) ||
     !isInteger(value.doublesCount, 0, 2) ||
     typeof value.message !== 'string' ||
-    (value.events !== undefined && !isGameEventHistory(value.events, players)) ||\n    (value.computerTradeTracking !== undefined && !isComputerTradeTracking(value.computerTradeTracking, players))
+    (value.events !== undefined && !isGameEventHistory(value.events, players)) ||
+    (value.computerTradeTracking !== undefined && !isComputerTradeTracking(value.computerTradeTracking, players))
   ) return false
 
   const state = value as unknown as GameState
