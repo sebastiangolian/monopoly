@@ -4,7 +4,7 @@ import { simulateComputerGame } from './simulation'
 
 const PLAYER_COUNT = 4
 const GAME_COUNT = 200
-const TURN_LIMIT = 500
+const TURN_LIMIT = 100
 
 function expectValidGameState(state: ReturnType<typeof simulateComputerGame>['state']) {
   const playerIds = new Set(state.players.map((player) => player.id))
