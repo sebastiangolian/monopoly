@@ -1409,7 +1409,7 @@ function removeTradeCards(cards: readonly DeckName[], removed: readonly DeckName
 }
 
 /** Accept a pending offer; all assets are revalidated and exchanged atomically. */
-export function acceptTrade(state: GameState, recipientId: number): GameState {
+export function acceptTrade(state: GameState, recipientId: number, reason?: 'favourable'): GameState {
   const trade = state.trade
   if (
     state.phase !== 'trade' ||
@@ -1476,7 +1476,7 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
       : [],
     message: `${recipient.name} accepted ${proposer.name}'s trade.`,
   }
-  settled = recordEvent(settled, { type: 'trade', action: 'accepted', proposerId: trade.proposerId, recipientId: trade.recipientId, offer: trade.offer, request: trade.request }, recipientId)
+  settled = recordEvent(settled, { type: 'trade', action: 'accepted', proposerId: trade.proposerId, recipientId: trade.recipientId, offer: trade.offer, request: trade.request, reason }, recipientId)
   if (trade.resumePhase === 'debt') {
     return canPayDebt(settled) ? payDebt(settled) : settled
   }
@@ -1500,7 +1500,7 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
 }
 
 /** Reject a pending offer without changing either participant's assets. */
-export function rejectTrade(state: GameState, recipientId: number): GameState {
+export function rejectTrade(state: GameState, recipientId: number, reason?: 'unfavourable' | 'monopolyRisk'): GameState {
   const trade = state.trade
   if (state.phase !== 'trade' || !trade || trade.recipientId !== recipientId) return state
   const proposer = state.players.find((player) => player.id === trade.proposerId)
@@ -1511,7 +1511,7 @@ export function rejectTrade(state: GameState, recipientId: number): GameState {
     phase: trade.resumePhase,
     trade: null,
     message: `${recipient.name} rejected ${proposer.name}'s trade.`,
-  }, { type: 'trade', action: 'rejected', proposerId: trade.proposerId, recipientId: trade.recipientId }, recipientId)
+  }, { type: 'trade', action: 'rejected', proposerId: trade.proposerId, recipientId: trade.recipientId, reason }, recipientId)
 }
 
 /** Charges rent through the shared payment flow. */
