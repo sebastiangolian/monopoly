@@ -57,8 +57,8 @@ describe('computer auction driver', () => {
       },
     }
     const result = advanceComputerState(next)
-    expect(result.auction?.participants.find((entry) => entry.playerId === 0)?.status).toBe('dropped')
-    expect(result.auction?.currentBid).toBe(1000)
+    expect(result.auction).toBeNull()
+    expect(result.owners[1]).toBe(1)
   })
 
   it('does not perform another action after a domain transition', () => {
