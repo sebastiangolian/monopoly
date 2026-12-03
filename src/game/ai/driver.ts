@@ -12,6 +12,7 @@ import {
   payDebt,
   placeAuctionBid,
   rejectTrade,
+  proposeTrade,
   rollAndMove,
   rollForDoubles,
   sellBuilding,
@@ -21,6 +22,7 @@ import {
 } from '../rules'
 import { chooseAuctionBid } from './auction-strategy'
 import { evaluateTradeForRecipient } from './trade-strategy'
+import { chooseComputerTradeProposal } from './trade-proposal'
 import { chooseDebtLiquidationAction } from './debt-strategy'
 import { chooseHouseToBuild, chooseHotelToBuild } from './building-strategy'
 import { choosePropertyToUnmortgage } from './unmortgage-strategy'
@@ -83,6 +85,16 @@ export function advanceComputerState(
     return decision.bid === null
       ? dropOutOfAuction(state, actorId)
       : placeAuctionBid(state, actorId, decision.bid)
+  }
+
+  if (state.phase === 'decision') {
+    const proposal = chooseComputerTradeProposal(state, actorId)
+    if (proposal) {
+      const next = proposeTrade(
+        state, actorId, proposal.recipientId, proposal.offer, proposal.request,
+      )
+      if (next !== state) return next
+    }
   }
 
   // Each invocation performs at most one domain transition. A candidate is
