@@ -111,7 +111,7 @@ export function chooseComputerAction(
       return { type: 'rollForDoubles', dice: rollDice(random) }
     }
     case 'decision': {
-      const reserve = getCashReserve(state, playerId)
+      const reserve = getCashReserve(state, playerId) * getDifficultyPreset(state, playerId).purchaseReserveMultiplier
       const canPurchase = canBuy(state) && player.cash - purchasePrice(state) >= reserve
       return canPurchase && !(difficultyRollAlreadyMade
         ? forceSuboptimalPurchase
