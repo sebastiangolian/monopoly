@@ -123,7 +123,7 @@ export function createComputerGame(
     players: state.players.map((player) => ({
       ...player,
       controller: 'computer' as const,
-      difficulty: 'medium' as const,
+      difficulty: 'normal' as const,
     })),
   }
 }
