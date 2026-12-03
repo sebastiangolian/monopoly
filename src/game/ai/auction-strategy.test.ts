@@ -30,10 +30,10 @@ function computerGame(): GameState {
 }
 
 describe('computer auction strategy', () => {
-  it('starts with the minimum offer and preserves its cash reserve', () => {
+  it('starts with a bounded opening increment and preserves its cash reserve', () => {
     const state = auctionState(computerGame())
     const decision = chooseAuctionBid(state, 0)
-    expect(decision.bid).toBe(1)
+    expect(decision.bid).toBe(20)
     expect(decision.reason).toBe('bid')
     expect(decision.maximumBid).toBeLessThanOrEqual(state.players[0].cash - decision.reserve)
     expect(decision.reserve).toBe(computerCashReserve(state))
@@ -45,7 +45,7 @@ describe('computer auction strategy', () => {
       highestBidderId: 1,
       currentBidderId: 0,
     })
-    expect(chooseAuctionBid(state, 0).bid).toBe(21)
+    expect(chooseAuctionBid(state, 0).bid).toBe(40)
   })
 
   it('outbids a human to complete its own colour group within the valuation ceiling', () => {
@@ -60,7 +60,7 @@ describe('computer auction strategy', () => {
     })
     const decision = chooseAuctionBid(state, 0)
     expect(decision.valuationLimit).toBeGreaterThan(41)
-    expect(decision.bid).toBe(41)
+    expect(decision.bid).toBe(60)
   })
 
   it('uses the exact cash remaining after reserve as its bidding ceiling', () => {
@@ -76,7 +76,7 @@ describe('computer auction strategy', () => {
     const decision = chooseAuctionBid(state, 0)
     expect(decision.reserve).toBe(225)
     expect(decision.maximumBid).toBe(10)
-    expect(decision.bid).toBe(10)
+    expect(decision.bid).toBe(29)
   })
 
   it('drops out when the next offer exceeds strategic value', () => {
@@ -103,7 +103,7 @@ describe('computer auction strategy', () => {
     const decision = chooseAuctionBid(state, 0)
     expect(decision.bid).toBeNull()
     expect(decision.reason).toBe('insufficient-cash')
-    expect(decision.maximumBid).toBeLessThan(11)
+    expect(decision.maximumBid).toBeLessThan(30)
   })
 
   it('does not bid when it is not the computer player’s turn', () => {
