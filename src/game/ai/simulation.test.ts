@@ -151,8 +151,13 @@ describe('computer-only game simulation', () => {
     }))
     expect(first.baseline.games).toBe(seeds.length)
     expect(first.current.games).toBe(seeds.length)
-    expect(first.baseline.totalBankruptcies).toBeGreaterThanOrEqual(0)
-    expect(first.current.totalBankruptcies).toBeGreaterThanOrEqual(0)
+    for (const summary of [first.baseline, first.current]) {
+      expect(summary.completedGames + summary.turnLimitedGames).toBe(summary.games)
+      expect(summary.stalledGames).toBe(0)
+      expect(summary.invalidGames).toBe(0)
+    }
+    expect(first.current.gamesWithBankruptcy).toBeLessThan(first.baseline.gamesWithBankruptcy)
+    expect(first.current.totalBankruptcies).toBeLessThan(first.baseline.totalBankruptcies)
     expect(first.baseline.averageFirstBankruptcyTurn === null ||
       first.baseline.averageFirstBankruptcyTurn > 0).toBe(true)
     expect(first.current.averageFirstBankruptcyTurn === null ||
