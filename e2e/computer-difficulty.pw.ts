@@ -34,8 +34,11 @@ for (const viewport of [
       await expect(players).toContainText('Computer 2')
       await expect(players).toContainText('Computer 3')
 
+      // The language select is labelled in the language shown before the switch.
+      let languageLabel = 'Language'
       for (const locale of locales) {
-        await page.getByLabel(locale.code === 'en' ? 'Language' : locale.code === 'pl' ? 'Język' : 'Idioma').selectOption(locale.code)
+        await page.getByLabel(languageLabel, { exact: true }).selectOption(locale.code)
+        languageLabel = locale.language
         await expect(players).toContainText(`${locale.computer} · ${locale.easy}`)
         await expect(players).toContainText(`${locale.computer} · ${locale.hard}`)
       }
@@ -48,6 +51,9 @@ for (const viewport of [
       if (await playersTab.isVisible()) await playersTab.click()
       await expect(selectors.players(page)).toContainText(`${locales[2].computer} · ${locales[2].easy}`)
       await expect(selectors.players(page)).toContainText(`${locales[2].computer} · ${locales[2].hard}`)
+      // On a phone the turn is on the Game tab, hidden while the Players tab is open.
+      const gameTab = page.locator('#mobile-tab-game')
+      if (await gameTab.isVisible()) await gameTab.click()
       await expect(selectors.turn(page)).toBeVisible()
     })
   })
