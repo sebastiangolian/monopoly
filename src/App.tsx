@@ -96,6 +96,7 @@ export default function App() {
         ? next
         : current)
     }, 350)
+    return () => window.clearTimeout(timeout)
   }, [game])
 
   // Starting or resuming a game removes the setup form; discard any scroll
