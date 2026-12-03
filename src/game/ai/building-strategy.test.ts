@@ -63,7 +63,7 @@ describe('computer building strategy', () => {
     const next = buildHouse(state, candidate!.propertyIndex)
     expect(next).not.toBe(state)
     expect(next.players.find((entry) => entry.id === 0)!.cash)
-      .toBeGreaterThanOrEqual(getCashReserve(state, 0))
+      .toBeGreaterThanOrEqual(getCashReserve(next, 0))
   })
 
   it('does not build on an incomplete or mortgaged group', () => {
