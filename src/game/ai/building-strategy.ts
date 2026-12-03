@@ -78,8 +78,8 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
     groups.set(space.group, indexes)
   })
 
-  const reserve = getInvestmentCashReserve(state, playerId)
   const buildingAppetite = getDifficultyPreset(state, playerId).buildingAppetite
+  const reserve = Math.ceil(getInvestmentCashReserve(state, playerId) / buildingAppetite)
   const candidates: BuildingCandidate[] = []
 
   for (const [groupName, indexes] of groups) {
@@ -110,7 +110,7 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
           ? { ...candidate, cash: candidate.cash - cost }
           : candidate),
       }
-      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId)) continue
+      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId) / getDifficultyPreset(state, playerId).buildingAppetite / buildingAppetite) continue
 
       const rentIncrease = expectedRentIncrease(state, playerId, propertyIndex)
       // The third house often causes the largest rent jump; modestly prefer it
@@ -165,7 +165,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
     if (levels.some((level) => level !== 4 && level !== 'hotel')) continue
 
     const cost = houseCost(state, groupName)
-    if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < getInvestmentCashReserve(state, playerId)) continue
+    if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < getInvestmentCashReserve(state, playerId) / getDifficultyPreset(state, playerId).buildingAppetite) continue
 
     for (const propertyIndex of indexes) {
       if (state.buildings[propertyIndex] !== 4) continue
