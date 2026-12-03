@@ -155,7 +155,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
   })
 
   const candidates: BuildingCandidate[] = []
-  const investmentBuffer = Math.ceil(getInvestmentCashReserve(state, playerId) * 0.5)
+  const investmentBuffer = Math.ceil(getInvestmentCashReserve(state, playerId))
   for (const [groupName, indexes] of groups) {
     if (indexes.some((index) =>
       state.owners[index] !== playerId || state.mortgaged.includes(index),
