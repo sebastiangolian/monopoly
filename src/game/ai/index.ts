@@ -36,6 +36,21 @@ function rollDice(random: RandomSource): readonly [number, number] {
   return [Math.floor(first * 6) + 1, Math.floor(second * 6) + 1]
 }
 
+function cashReserve(state: GameState): number {
+  return getEdition(state.editionId).economy.startingCash * 0.15
+}
+
+function isLateGame(state: GameState): boolean {
+  const activePlayers = state.players.filter((player) => !player.bankrupt).length
+  const purchasableSpaces = getEdition(state.editionId).spaces.filter(({ space }) =>
+    space.type === 'property' || space.type === 'railroad' || space.type === 'utility',
+  )
+  const ownedCount = purchasableSpaces.filter((_, index) =>
+    Object.hasOwn(state.owners, purchasableSpaces[index] ? getEdition(state.editionId).spaces.indexOf(purchasableSpaces[index]) : -1),
+  ).length
+  return activePlayers <= 2 || (purchasableSpaces.length > 0 && ownedCount / purchasableSpaces.length >= 0.6)
+}
+
 function purchasePrice(state: GameState): number {
   const edition = getEdition(state.editionId)
   const entry = edition.spaces[state.players[state.current].position]
@@ -82,7 +97,7 @@ export function chooseComputerAction(
       }
       return { type: 'rollForDoubles', dice: rollDice(random) }
     case 'decision': {
-      const reserve = getEdition(state.editionId).economy.startingCash * 0.15
+      const reserve = cashReserve(state)
       return canBuy(state) && player.cash - purchasePrice(state) >= reserve
         ? { type: 'buy' }
         : { type: 'pass' }
