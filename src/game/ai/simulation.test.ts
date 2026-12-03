@@ -267,6 +267,11 @@ describe('seeded computer difficulty balance benchmark', () => {
     ] as const;
     const wins = Object.fromEntries(difficulties.map((difficulty) => [difficulty, 0])) as Record<typeof difficulties[number], number>;
     const games = Object.fromEntries(difficulties.map((difficulty) => [difficulty, 0])) as Record<typeof difficulties[number], number>;
+    const completedByDifficulty = Object.fromEntries(difficulties.map((difficulty) => [difficulty, 0])) as Record<typeof difficulties[number], number>;
+    const bankruptciesByDifficulty = Object.fromEntries(difficulties.map((difficulty) => [difficulty, 0])) as Record<typeof difficulties[number], number>;
+    const finalCashByDifficulty = Object.fromEntries(difficulties.map((difficulty) => [difficulty, 0])) as Record<typeof difficulties[number], number>;
+    const propertiesByDifficulty = Object.fromEntries(difficulties.map((difficulty) => [difficulty, 0])) as Record<typeof difficulties[number], number>;
+    const buildingsByDifficulty = Object.fromEntries(difficulties.map((difficulty) => [difficulty, 0])) as Record<typeof difficulties[number], number>;
     let completedGames = 0;
     let turnLimitedGames = 0;
 
@@ -295,6 +300,17 @@ describe('seeded computer difficulty balance benchmark', () => {
 
           if (result.status === 'completed') {
             completedGames += 1;
+            for (const player of result.state.players) {
+              const difficulty = player.difficulty;
+              if (difficulty !== 'easy' && difficulty !== 'normal' && difficulty !== 'hard') continue;
+              completedByDifficulty[difficulty] += 1;
+              bankruptciesByDifficulty[difficulty] += Number(player.bankrupt);
+              finalCashByDifficulty[difficulty] += player.cash;
+              propertiesByDifficulty[difficulty] += Object.values(result.state.owners)
+                .filter((ownerId) => ownerId === player.id).length;
+              buildingsByDifficulty[difficulty] += Object.entries(result.state.buildings)
+                .filter(([index]) => result.state.owners[Number(index)] === player.id).length;
+            }
             const winner = result.state.players.find(({ id }) => id === result.state.winnerId);
             if (winner?.difficulty === 'easy' || winner?.difficulty === 'normal' || winner?.difficulty === 'hard') {
               wins[winner.difficulty] += 1;
@@ -316,9 +332,19 @@ describe('seeded computer difficulty balance benchmark', () => {
       wins,
       winRates: Object.fromEntries(difficulties.map((difficulty) => [
         difficulty,
-        Number((wins[difficulty] / games[difficulty] * 100).toFixed(1)),
+        Number((wins[difficulty] / completedByDifficulty[difficulty] * 100).toFixed(1)),
       ])),
       games,
+      completedByDifficulty,
+      diagnostics: Object.fromEntries(difficulties.map((difficulty) => [
+        difficulty,
+        {
+          bankruptcies: bankruptciesByDifficulty[difficulty],
+          averageFinalCash: Number((finalCashByDifficulty[difficulty] / completedByDifficulty[difficulty]).toFixed(1)),
+          averageProperties: Number((propertiesByDifficulty[difficulty] / completedByDifficulty[difficulty]).toFixed(1)),
+          averageBuildings: Number((buildingsByDifficulty[difficulty] / completedByDifficulty[difficulty]).toFixed(1)),
+        },
+      ])),
     };
     console.info('[Stage 39 difficulty benchmark]', JSON.stringify(report));
     expect(report.totalGames).toBe(300);
