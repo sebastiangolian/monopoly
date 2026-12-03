@@ -59,7 +59,7 @@ test.describe('human offers a trade to a computer player', () => {
 test.describe('computer proposes a trade to a human player', () => {
   test.use({
     e2eConfig: {
-      dice: [2, 3, 3, 3],
+      dice: [2, 3, 2, 4],
       propertyOwners: { 1: 0, 3: 1 },
     },
   })
