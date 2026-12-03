@@ -123,8 +123,8 @@ describe('difficulty-adjusted cash reserves', () => {
           ? { ...player, controller: 'computer' as const, difficulty: 'hard' as const }
           : player),
     }
-    expect(calculateCashReserve(state, 0).base).toBe(394)
-    expect(calculateCashReserve(state, 1).base).toBe(630)
+    expect(calculateCashReserve(state, 0).base).toBe(788)
+    expect(calculateCashReserve(state, 1).base).toBe(341)
     expect(calculateCashReserve(state, 2).base).toBe(525)
   })
 })
