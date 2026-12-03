@@ -238,3 +238,36 @@ describe('difficulty-specific purchase decisions', () => {
     })).toEqual({ type: 'buy' })
   })
 })
+
+describe('difficulty integration through the computer driver', () => {
+  function affordableDecision(difficulty: 'easy' | 'normal' | 'hard'): GameState {
+    const base = createGame(['CPU', 'Human'])
+    const target = getEdition(base.editionId).spaces.findIndex(({ space }) =>
+      space.type === 'property' && space.price <= 200,
+    )
+    return {
+      ...base,
+      phase: 'decision',
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, controller: 'computer' as const, difficulty, position: target }
+        : player),
+    }
+  }
+
+  it('applies exactly one Easy mistake roll to the complete decision step', () => {
+    const belowThreshold = vi.fn(() => 0.149)
+    const aboveThreshold = vi.fn(() => 0.15)
+    expect(advanceComputerState(affordableDecision('easy'), belowThreshold).phase).toBe('roll')
+    expect(advanceComputerState(affordableDecision('easy'), aboveThreshold).phase).toBe('roll')
+    expect(belowThreshold).toHaveBeenCalledTimes(1)
+    expect(aboveThreshold).toHaveBeenCalledTimes(1)
+    expect(advanceComputerState(affordableDecision('easy'), () => 0.149).players[0].cash).toBe(1500)
+    expect(advanceComputerState(affordableDecision('easy'), () => 0.15).players[0].cash).toBe(1500)
+  })
+
+  it.each(['normal', 'hard'] as const)('does not request suboptimal randomness from %s during a decision', (difficulty) => {
+    expect(() => advanceComputerState(affordableDecision(difficulty), () => {
+      throw new Error(`${difficulty} must not roll for a suboptimal decision.`)
+    })).not.toThrow()
+  })
+})
