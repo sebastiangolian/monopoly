@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { getEdition } from '../../editions'
-import { availableHouseSupply, buildHouse, createGame, MAX_HOUSES } from '../rules'
+import { availableHotelSupply, availableHouseSupply, buildHouse, buildHotel, createGame, MAX_HOTELS, MAX_HOUSES } from '../rules'
 import type { GameState } from '../state'
 import { getCashReserve } from './cash-reserve'
-import { chooseHouseToBuild } from './building-strategy'
+import { chooseHouseToBuild, chooseHotelToBuild } from './building-strategy'
 
 function completeGroupState(development = 0): GameState {
   const state = createState()
@@ -108,5 +108,61 @@ describe('computer building strategy', () => {
       players: state.players.map((player) => ({ ...player, controller: 'human' as const })),
     }, 0)).toBeNull()
     expect(chooseHouseToBuild({ ...state, current: 1 }, 0)).toBeNull()
+  })
+})
+
+
+describe('computer hotel upgrade strategy', () => {
+  it('selects a profitable hotel upgrade on a fully developed group', () => {
+    const state = completeGroupState(4)
+    const candidate = chooseHotelToBuild(state, 0)
+    expect(candidate).not.toBeNull()
+    expect(candidate?.expectedRentIncrease).toBeGreaterThan(0)
+    expect(state.buildings[candidate!.propertyIndex]).toBe(4)
+  })
+
+  it('preserves the dynamic cash reserve after paying for a hotel', () => {
+    const state = completeGroupState(4)
+    const candidate = chooseHotelToBuild(state, 0)
+    expect(candidate).not.toBeNull()
+    const next = buildHotel(state, candidate!.propertyIndex)
+    expect(next).not.toBe(state)
+    expect(next.buildings[candidate!.propertyIndex]).toBe('hotel')
+    expect(next.players.find((player) => player.id === 0)!.cash)
+      .toBeGreaterThanOrEqual(getCashReserve(next, 0))
+  })
+
+  it('returns four houses to the bank when a hotel is built', () => {
+    const state = completeGroupState(4)
+    const before = availableHouseSupply(state)
+    const candidate = chooseHotelToBuild(state, 0)
+    expect(candidate).not.toBeNull()
+    const next = buildHotel(state, candidate!.propertyIndex)
+    expect(availableHouseSupply(next)).toBe(before + 4)
+    expect(availableHotelSupply(next)).toBe(availableHotelSupply(state) - 1)
+  })
+
+  it('does not propose an upgrade when the bank has no hotels', () => {
+    const state = completeGroupState(4)
+    const fullHotelBank: GameState = {
+      ...state,
+      buildings: Object.fromEntries(
+        Array.from({ length: MAX_HOTELS }, (_, index) => [100 + index, 'hotel']),
+      ),
+    }
+    expect(availableHotelSupply(fullHotelBank)).toBe(0)
+    expect(chooseHotelToBuild(fullHotelBank, 0)).toBeNull()
+  })
+
+  it('does not upgrade incomplete or mortgaged colour groups', () => {
+    const state = completeGroupState(4)
+    const edition = getEdition(state.editionId)
+    const group = Object.values(edition.colourGroups).find((indexes) => indexes.length >= 2)!
+    const indexes = group.map((id) => edition.spaces.findIndex((entry) => entry.id === id))
+    expect(chooseHotelToBuild({
+      ...state,
+      buildings: { [indexes[0]]: 4 },
+    }, 0)).toBeNull()
+    expect(chooseHotelToBuild({ ...state, mortgaged: [indexes[0]] }, 0)).toBeNull()
   })
 })
