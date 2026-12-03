@@ -52,7 +52,8 @@ export function chooseAuctionBid(state: GameState, playerId: number): AuctionBid
     participant?.status !== 'active'
   ) return empty('not-current-bidder')
 
-  const preset = getDifficultyPreset(state, playerId)\n  const valuationLimit = Math.floor(valueProperty(state, playerId, auction.propertyIndex).total * preset.auctionValuationMultiplier)
+  const preset = getDifficultyPreset(state, playerId)
+  const valuationLimit = Math.floor(valueProperty(state, playerId, auction.propertyIndex).total * preset.auctionValuationMultiplier)
   const maximumBid = Math.max(0, Math.min(
     valuationLimit,
     Math.floor(player.cash - reserve),
