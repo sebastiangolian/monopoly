@@ -91,6 +91,34 @@ describe('Setup player controllers', () => {
     expect(markup).toContain('value="Computer 4"')
   })
 
+  it('shows a per-seat difficulty selector only for computer players and defaults to Normal', () => {
+    const markup = renderToStaticMarkup(
+      <Setup initialCount={3} initialControllers={['human', 'computer', 'computer']} onStart={vi.fn()} />,
+    )
+    expect(markup).not.toContain('Computer 1 difficulty')
+    expect(markup).toContain('Computer 2 difficulty')
+    expect(markup).toContain('Computer 3 difficulty')
+    expect(markup.match(/aria-label="Computer [23] difficulty"/g)).toHaveLength(2)
+    expect(markup).toContain('<option value="normal" selected="">Normal</option>')
+    expect(markup).not.toContain('aria-label="Computer 1 difficulty"')
+  })
+
+  it('restores independent difficulty choices for computer seats', () => {
+    const markup = renderToStaticMarkup(
+      <Setup
+        initialCount={4}
+        initialControllers={['human', 'computer', 'computer', 'human']}
+        initialDifficulties={[null, 'easy', 'hard', null]}
+        onStart={vi.fn()}
+      />,
+    )
+    expect(markup).toContain('<option value="easy" selected="">Easy</option>')
+    expect(markup).toContain('<option value="hard" selected="">Hard</option>')
+    expect(markup.match(/<select aria-label="Computer [23] difficulty"/g)).toHaveLength(2)
+    expect(markup).not.toContain('aria-label="Computer 1 difficulty"')
+    expect(markup).not.toContain('aria-label="Computer 4 difficulty"')
+  })
+
   it('supports four independent player controller selectors', () => {
     const markup = renderToStaticMarkup(<Setup initialCount={4} onStart={vi.fn()} />)
     for (let index = 0; index < 4; index++) {
