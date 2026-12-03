@@ -76,7 +76,7 @@ describe('computer auction strategy', () => {
     const decision = chooseAuctionBid(state, 0)
     expect(decision.reserve).toBe(225)
     expect(decision.maximumBid).toBe(20)
-    expect(decision.bid).toBe(29)
+    expect(decision.bid).toBe(20)
   })
 
   it('drops out when the next offer exceeds strategic value', () => {
