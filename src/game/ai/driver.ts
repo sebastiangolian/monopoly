@@ -48,13 +48,14 @@ export function advanceComputerState(
   state: GameState,
   random: RandomSource = Math.random,
   manageInvestments = true,
+  difficultyRandom: RandomSource = random,
 ): GameState {
   if (state.phase === 'trade' && state.trade) {
     const { proposerId, recipientId, offer, request } = state.trade
     const recipient = state.players.find((player) => player.id === recipientId)
     if (!recipient || recipient.bankrupt || recipient.controller !== 'computer') return state
     const preset = getDifficultyPreset(state, recipientId)
-    if (shouldMakeSuboptimalMove(preset, random)) return rejectTrade(state, recipientId, 'unfavourable')
+    if (shouldMakeSuboptimalMove(preset, difficultyRandom)) return rejectTrade(state, recipientId, 'unfavourable')
     const evaluation = evaluateTradeForRecipient(state, proposerId, recipientId, offer, request)
     const createsOpponentMonopoly = evaluation.opponentMonopolyGain > evaluation.ownMonopolyGain
     const monopolyRisk = createsOpponentMonopoly &&
@@ -91,7 +92,7 @@ export function advanceComputerState(
   }
 
   const deliberatelySuboptimal = state.phase === 'decision' &&
-    shouldMakeSuboptimalMove(getDifficultyPreset(state, actorId), random)
+    shouldMakeSuboptimalMove(getDifficultyPreset(state, actorId), difficultyRandom)
 
   if (state.phase === 'decision' && !deliberatelySuboptimal) {
     const proposal = chooseComputerTradeProposal(state, actorId)
