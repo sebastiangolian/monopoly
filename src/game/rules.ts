@@ -1400,6 +1400,7 @@ export function proposeTrade(
   return recordEvent({
     ...state,
     phase: 'trade',
+    computerTradeTracking,
     trade: {
       proposerId,
       recipientId,
