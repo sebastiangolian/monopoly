@@ -22,7 +22,8 @@ test.describe('human offers a trade to a computer player', () => {
   // createGame assigns zero-based player IDs: Alice=0, Bob=1.
   test.use({ e2eConfig: { propertyOwners: { 5: 0 } } })
 
-  test('computer accepts a clearly favourable cash-for-property offer and transfers both assets', async ({ page }) => {
+  test('computer accepts a clearly favourable cash-for-property offer and transfers both assets', async ({ game }) => {
+    const page = game.page
     await startHumanComputerGame(page)
 
     await selectors.button(page, 'Propose trade').click()
@@ -42,7 +43,8 @@ test.describe('human offers a trade to a computer player', () => {
     await expect(selectors.events(page)).toContainText('The offer is clearly beneficial.')
   })
 
-  test('computer rejects an unfavourable offer without transferring assets or cash', async ({ page }) => {
+  test('computer rejects an unfavourable offer without transferring assets or cash', async ({ game }) => {
+    const page = game.page
     await startHumanComputerGame(page)
 
     await selectors.button(page, 'Propose trade').click()
