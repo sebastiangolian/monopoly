@@ -312,3 +312,49 @@ tester to reproduce it.
   browser data cleanup on a physical device.
 - A manual check is complete only when performed on the named physical device
   and recorded above. Never infer PASS from an automated test.
+
+
+## Execution record — 2026-12-03
+
+**Overall status: BLOCKED / physical-device checks NOT RUN.**
+
+The available execution environment provides repository and CI access but does
+not provide a connected physical Android phone or iPhone, nor remote control of
+either device. No tester-supplied device session, screenshots, recordings or
+test observations were provided. Consequently, no physical-device scenario
+was executed and no PASS or FAIL result can be substantiated.
+
+| Field | Android | iPhone |
+|---|---|---|
+| Device / model | NOT PROVIDED — physical device unavailable | NOT PROVIDED — physical device unavailable |
+| OS version | NOT VERIFIED | NOT VERIFIED |
+| Browser and version | Chrome — NOT VERIFIED on device | Safari — NOT VERIFIED on device |
+| App URL / deployment | Production deployment — not opened on device | Production deployment — not opened on device |
+| App version / commit | NOT VERIFIED on device | NOT VERIFIED on device |
+| Test date (local) | 2026-12-03 (recording of blocked status; not a test date) | 2026-12-03 (recording of blocked status; not a test date) |
+| Tester | Not assigned / no device session | Not assigned / no device session |
+| Result | BLOCKED — NOT RUN | BLOCKED — NOT RUN |
+| Evidence / issue links | None; no physical evidence supplied | None; no physical evidence supplied |
+
+### Scenario results
+
+Every item below remains **NOT RUN** on both devices. These statuses are
+intentionally not inferred from Playwright, Lighthouse, source inspection or
+emulated browser runs.
+
+| Scenario | Android / Chrome | iPhone / Safari |
+|---|---|---|
+| Install and launch from home screen / launcher | NOT RUN | NOT RUN |
+| Complete a full two-player turn | NOT RUN | NOT RUN |
+| Offline operation and reload | NOT RUN | NOT RUN |
+| Force-close, relaunch and resume saved game | NOT RUN | NOT RUN |
+| Production automatic update from release A to B | NOT RUN | NOT RUN |
+| Switch language and board edition; verify persistence | NOT RUN | NOT RUN |
+
+**Blocker and next action:** a tester must perform the checklists above using
+one physical Android phone with Chrome and one physical iPhone with Safari,
+against the deployed release, then replace the NOT RUN entries with observed
+results and device/browser versions. The automatic-update scenario additionally
+requires two deployed builds at the same origin and scope. Until that evidence
+is recorded, the physical-device acceptance criterion remains unmet and Stage
+33 must not be marked complete.
