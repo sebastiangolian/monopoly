@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createGame } from './rules'
+import { createAppGame } from './e2eControls'
 
 describe('new game state', () => {
   it('creates a clean game without carrying over previous gameplay data', () => {
@@ -41,5 +42,20 @@ describe('new game state', () => {
     expect(next.dice).toBeNull()
     expect(next.doublesCount).toBe(0)
     expect(next.bankruptcySummary).toBeNull()
+  })
+})
+
+describe('new game player controllers', () => {
+  it('applies each selected seat controller while preserving the default difficulty', () => {
+    const game = createAppGame(
+      ['Human', 'Computer 1', 'Computer 2'],
+      'usa',
+      ['human', 'computer', 'computer'],
+    )
+    expect(game.players.map(({ controller, difficulty }) => ({ controller, difficulty }))).toEqual([
+      { controller: 'human', difficulty: null },
+      { controller: 'computer', difficulty: null },
+      { controller: 'computer', difficulty: null },
+    ])
   })
 })
