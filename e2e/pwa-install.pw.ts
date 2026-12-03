@@ -82,7 +82,23 @@ test.describe('PWA install experience', () => {
     await expect(page.locator('.pwa-install')).toHaveCount(0)
   })
 
-  test('exposes the optional wake-lock preference during a game', async ({ page }) => {
+  test('requests Screen Wake Lock only after the player opts in during a game', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, '__wakeLockRequests', { value: 0, writable: true })
+      Object.defineProperty(navigator, 'wakeLock', {
+        configurable: true,
+        value: {
+          request: async () => {
+            ;(window as Window & { __wakeLockRequests: number }).__wakeLockRequests += 1
+            return {
+              released: false,
+              addEventListener: () => {},
+              release: async () => {},
+            }
+          },
+        },
+      })
+    })
     await page.goto('./')
     const setup = page.getByRole('button', { name: /start game/i })
     if (await setup.isVisible()) {
@@ -90,6 +106,10 @@ test.describe('PWA install experience', () => {
       await page.getByLabel(/player 2 name/i).fill('Bob')
       await setup.click()
     }
-    await expect(page.getByLabel(/keep screen awake during game/i)).toBeVisible()
+    const preference = page.getByLabel(/keep screen awake during game/i)
+    await expect(preference).toBeVisible()
+    await expect(preference).toBeEnabled()
+    await preference.check()
+    await expect.poll(() => page.evaluate(() => (window as Window & { __wakeLockRequests: number }).__wakeLockRequests)).toBeGreaterThan(0)
   })
 })
