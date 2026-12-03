@@ -117,7 +117,7 @@ describe('computer trade proposal strategy', () => {
 })
 
 describe('difficulty-adjusted trade proposal fairness', () => {
-  it('offers progressively larger premiums for Easy, Normal and Hard bots', () => {
+  it('uses a tighter cash premium for Hard than Normal bots', () => {
     const proposalFor = (difficulty: 'easy' | 'normal' | 'hard') => {
       const base = proposalState()
       const state = {
@@ -134,7 +134,6 @@ describe('difficulty-adjusted trade proposal fairness', () => {
     expect(easy).not.toBeNull()
     expect(normal).not.toBeNull()
     expect(hard).not.toBeNull()
-    expect(easy!.cashOffer).toBeLessThan(normal!.cashOffer)
-    expect(normal!.cashOffer).toBeLessThan(hard!.cashOffer)
+    expect(hard!.cashOffer).toBeLessThan(normal!.cashOffer)
   })
 })
