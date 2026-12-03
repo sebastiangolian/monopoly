@@ -14,7 +14,7 @@ for (const viewport of [
   test.describe(`computer difficulty setup and persistence on ${viewport.name}`, () => {
     test.use({ viewport, e2eConfig: { dice: [2, 3, 1, 2, 2, 3] } })
 
-    test('starts with independent Easy and Hard bots, localizes the Players panel, and restores both difficulties after reload', async ({ page }) => {
+    test('starts with independent Easy and Hard bots, localizes the Players panel, and restores both difficulties after reload', async ({ page, game }) => {
       await page.goto('/')
       await page.getByLabel('Players').selectOption('3')
       await page.locator('input[name="player-controller-1"][value="computer"]').check()
