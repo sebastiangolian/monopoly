@@ -10,9 +10,12 @@ import {
   placeAuctionBid,
   rollAndMove,
   rollForDoubles,
+  sellBuilding,
+  mortgageProperty,
   useJailCard,
 } from '../rules'
 import { chooseAuctionBid } from './auction-strategy'
+import { chooseDebtLiquidationAction } from './debt-strategy'
 import { chooseComputerAction, type RandomSource } from './index'
 import type { GameState } from '../state'
 
@@ -39,7 +42,11 @@ export function advanceComputerState(
   if (!actor || actor.bankrupt || actor.controller !== 'computer') return state
 
   if (state.phase === 'debt') {
-    return canPayDebt(state) ? payDebt(state) : declareBankruptcy(state)
+    if (canPayDebt(state)) return payDebt(state)
+    const liquidation = chooseDebtLiquidationAction(state, actorId)
+    if (liquidation.type === 'sellBuilding') return sellBuilding(state, liquidation.propertyIndex)
+    if (liquidation.type === 'mortgageProperty') return mortgageProperty(state, liquidation.propertyIndex)
+    return declareBankruptcy(state)
   }
   if (state.phase === 'auction') {
     const decision = chooseAuctionBid(state, actorId)
