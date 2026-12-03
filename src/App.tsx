@@ -93,40 +93,35 @@ export default function App() {
       if (processedComputerState.current === game) return
       processedComputerState.current = game
 
-      setGame((current) => {
-        // Ignore a callback whose snapshot was superseded before it fired.
-        if (current !== game || current.phase === 'gameOver' || current.phase === 'trade') return current
+      let next = game
+      if (game.phase === 'debt') {
+        const debtor = game.players.find((candidate) => candidate.id === game.debt?.debtorId)
+        if (!debtor || debtor.bankrupt || debtor.controller !== 'computer') return
+        next = canPayDebt(game) ? payDebt(game) : declareBankruptcy(game)
+      } else if (game.phase === 'auction') {
+        const bidderId = game.auction?.currentBidderId
+        const bidder = game.players.find((candidate) => candidate.id === bidderId)
+        if (bidderId === undefined || !bidder || bidder.bankrupt || bidder.controller !== 'computer') return
+        next = dropOutOfAuction(game, bidderId)
+      } else {
+        const activePlayer = game.players[game.current]
+        if (!activePlayer || activePlayer.id !== actorId || activePlayer.bankrupt || activePlayer.controller !== 'computer') return
 
-        if (current.phase === 'debt') {
-          const debtor = current.players.find((candidate) => candidate.id === current.debt?.debtorId)
-          if (!debtor || debtor.bankrupt || debtor.controller !== 'computer') return current
-          return canPayDebt(current) ? payDebt(current) : declareBankruptcy(current)
-        }
-
-        if (current.phase === 'auction') {
-          const bidderId = current.auction?.currentBidderId
-          const bidder = current.players.find((candidate) => candidate.id === bidderId)
-          if (bidderId === undefined || !bidder || bidder.bankrupt || bidder.controller !== 'computer') return current
-          return dropOutOfAuction(current, bidderId)
-        }
-
-        const activePlayer = current.players[current.current]
-        if (!activePlayer || activePlayer.id !== actorId || activePlayer.bankrupt || activePlayer.controller !== 'computer') {
-          return current
-        }
-
-        const action = chooseComputerAction(current, actorId, Math.random)
+        const action = chooseComputerAction(game, actorId, Math.random)
         switch (action.type) {
-          case 'roll': return rollAndMove(current, action.dice)
-          case 'rollForDoubles': return rollForDoubles(current, action.dice)
-          case 'useJailCard': return useJailCard(current)
-          case 'payBail': return payBail(current)
-          case 'buy': return buy(current)
-          case 'pass': return pass(current)
-          case 'endTurn': return endTurn(current)
+          case 'roll': next = rollAndMove(game, action.dice); break
+          case 'rollForDoubles': next = rollForDoubles(game, action.dice); break
+          case 'useJailCard': next = useJailCard(game); break
+          case 'payBail': next = payBail(game); break
+          case 'buy': next = buy(game); break
+          case 'pass': next = pass(game); break
+          case 'endTurn': next = endTurn(game); break
         }
-      })
-    }, 350)
+      }
+
+      // The state identity check prevents a late callback overwriting a newer
+      // human action or another computer transition.
+      setGame((current) => current === game ? next : current))
 
     return () => window.clearTimeout(timeout)
   }, [game])
