@@ -48,6 +48,9 @@ function expectedRentIncrease(state: GameState, playerId: number, propertyIndex:
       increase += (after - before) * outcome.ways / 36
     }
   }
+  const longRunBefore = calculateRent(propertyIndex, state.owners, 7, state.mortgaged, state.buildings, edition)
+  const longRunAfter = calculateRent(propertyIndex, state.owners, 7, state.mortgaged, nextBuildings, edition)
+  increase += (longRunAfter - longRunBefore) * opponents.length / spaces.length
   return increase
 }
 
@@ -189,6 +192,15 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
           expectedIncrease += (after - before) * outcome.ways / 36
         }
       }
+      const longRunBefore = calculateRent(
+        propertyIndex, state.owners, 7, state.mortgaged, state.buildings, edition,
+      )
+      const longRunAfter = calculateRent(
+        propertyIndex, state.owners, 7, state.mortgaged, nextBuildings, edition,
+      )
+      expectedIncrease += (longRunAfter - longRunBefore) *
+        state.players.filter((candidate) => !candidate.bankrupt && candidate.id !== playerId).length /
+        spaces.length
       if (expectedIncrease <= 0) continue
 
       // Hotels return four houses to the bank; score the rent gain per cash unit.
