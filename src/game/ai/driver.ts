@@ -1,6 +1,7 @@
 import {
   acceptTrade,
   buy,
+  canBuy,
   buildHouse,
   buildHotel,
   canPayDebt,
@@ -94,7 +95,8 @@ export function advanceComputerState(
   const deliberatelySuboptimal = state.phase === 'decision' &&
     shouldMakeSuboptimalMove(getDifficultyPreset(state, actorId), difficultyRandom)
 
-  if (state.phase === 'decision' && !deliberatelySuboptimal) {
+  const hasPurchaseOpportunity = state.phase === 'decision' && canBuy(state)
+  if (state.phase === 'decision' && !deliberatelySuboptimal && !hasPurchaseOpportunity) {
     const proposal = chooseComputerTradeProposal(state, actorId)
     if (proposal) {
       const next = proposeTrade(
