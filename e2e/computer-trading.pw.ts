@@ -1,0 +1,130 @@
+import { test, expect } from './fixtures'
+import { selectors } from './selectors'
+import type { Page } from '@playwright/test'
+
+async function startHumanComputerGame(page: Page) {
+  await page.goto('/')
+  await selectors.textbox(page, 'Player 1 name').fill('Alice')
+  await page.locator('input[name="player-controller-1"][value="computer"]').check()
+  await selectors.textbox(page, 'Player 2 name').fill('Bob')
+  await selectors.button(page, 'Start game').click()
+}
+
+const locale = {
+  en: { heading: 'Trade offer — pass the device', continue: /Bob.*Continue/, accept: 'Accept trade', reject: 'Reject trade' },
+  pl: { heading: 'Oferta wymiany — przekaż urządzenie', continue: /Bob.*Dalej/, accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę' },
+  es: { heading: 'Oferta de intercambio — pasa el dispositivo', continue: /Bob.*Continuar/, accept: 'Aceptar intercambio', reject: 'Rechazar intercambio' },
+} as const
+
+test.describe('human offers a trade to a computer player', () => {
+  test.use({ e2eConfig: { propertyOwners: { 5: 1 } } })
+
+  test('computer accepts a clearly favourable cash-for-property offer and transfers both assets', async ({ page }) => {
+    await startHumanComputerGame(page)
+
+    await selectors.button(page, 'Propose trade').click()
+    await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
+    await page.getByLabel(/Cash \(available:/).fill('500')
+    await page.getByLabel('Reading Railroad', { exact: true }).check()
+    await selectors.button(page, 'Review and send offer').click()
+
+    await expect(selectors.players(page)).toContainText('Alice — $1,000')
+    await expect(selectors.players(page)).toContainText('Bob — $2,000')
+    const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
+    const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })
+    await expect(alice).not.toContainText('Reading Railroad')
+    await expect(bob).toContainText('Reading Railroad')
+    await expect(selectors.events(page)).toContainText(/accepted|accepts/i)
+  })
+
+  test('computer rejects an unfavourable offer without transferring assets or cash', async ({ page }) => {
+    await startHumanComputerGame(page)
+
+    await selectors.button(page, 'Propose trade').click()
+    await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
+    await page.getByLabel(/Cash \(available:/).fill('20')
+    await page.getByLabel('Reading Railroad', { exact: true }).check()
+    await selectors.button(page, 'Review and send offer').click()
+
+    await expect(selectors.players(page)).toContainText('Alice — $1,500')
+    await expect(selectors.players(page)).toContainText('Bob — $1,500')
+    const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
+    const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })
+    await expect(alice).not.toContainText('Reading Railroad')
+    await expect(bob).toContainText('Reading Railroad')
+    await expect(selectors.events(page)).toContainText(/rejected|rejects/i)
+  })
+})
+
+test.describe('computer proposes a trade to a human player', () => {
+  test.use({
+    e2eConfig: {
+      dice: [2, 3, 3, 3],
+      propertyOwners: { 1: 0, 3: 1 },
+    },
+  })
+
+  for (const language of ['en', 'pl', 'es'] as const) {
+    test(`human accepts the computer's colour-group offer in ${language.toUpperCase()} on mobile`, async ({ game, page }) => {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await startHumanComputerGame(page)
+
+      // Alice buys Reading Railroad, then Bob's deterministic roll lands on
+      // Oriental Avenue. Before resolving that purchase, the bot offers cash
+      // for Alice's Mediterranean Avenue to complete the brown group.
+      await game.roll()
+      await game.buy()
+      await game.endTurn()
+      await page.locator('.header__language select').selectOption(language)
+
+      const copy = locale[language]
+      const offer = selectors.dialog(page, copy.heading)
+      await expect(offer).toBeVisible({ timeout: 15_000 })
+      await expect(offer).toHaveAttribute('data-game-sheet', 'trade-confirmation')
+      await offer.getByRole('button', { name: copy.continue }).click()
+      await expect(offer).toContainText('Bob gives')
+      await expect(offer).toContainText('Mediterranean Avenue')
+      await expect(offer).toContainText('Alice gives')
+      await expect(offer).toContainText('Cash: $66')
+      await offer.getByRole('button', { name: copy.accept }).click()
+
+      await expect(selectors.players(page)).toContainText('Alice — $1,366')
+      await expect(selectors.players(page)).toContainText('Bob — $1,334')
+      const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
+      const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })
+      await expect(alice).not.toContainText('Mediterranean Avenue')
+      await expect(bob).toContainText('Mediterranean Avenue')
+      await expect(selectors.events(page)).toContainText('Mediterranean Avenue')
+
+      // The completed trade is part of the ordinary autosave snapshot.
+      await page.reload()
+      const resume = page.getByRole('button', { name: /Resume game|Wznów grę|Reanudar partida/ })
+      await expect(resume).toBeVisible()
+      await resume.click()
+      await expect(selectors.players(page)).toContainText('Alice — $1,366')
+      await expect(selectors.players(page)).toContainText('Bob — $1,334')
+      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText('Mediterranean Avenue')
+    })
+  }
+
+  test('human can reject a computer proposal without changing ownership or balances', async ({ game, page }) => {
+    await startHumanComputerGame(page)
+    await game.roll()
+    await game.buy()
+    await game.endTurn()
+
+    const offer = selectors.dialog(page, locale.en.heading)
+    await expect(offer).toBeVisible({ timeout: 15_000 })
+    await offer.getByRole('button', { name: locale.en.continue }).click()
+    await expect(offer).toContainText('Mediterranean Avenue')
+    await offer.getByRole('button', { name: locale.en.reject }).click()
+
+    const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
+    const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })
+    await expect(alice).toContainText('Mediterranean Avenue')
+    await expect(bob).not.toContainText('Mediterranean Avenue')
+    await expect(selectors.players(page)).toContainText('Alice — $1,300')
+    await expect(selectors.players(page)).toContainText('Bob — $1,400')
+    await expect(selectors.events(page)).toContainText(/rejected|declined/i)
+  })
+})
