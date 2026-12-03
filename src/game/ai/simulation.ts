@@ -14,20 +14,26 @@ import {
   rollForDoubles,
   useJailCard,
 } from '../rules'
+import { advanceComputerState } from './driver'
 import { chooseComputerAction, type RandomSource } from './index'
 import type { GameState } from '../state'
 
 export type SimulationStatus = 'completed' | 'turnLimit' | 'stalled' | 'invalid'
+export type ComputerStrategy = 'baseline' | 'current'
 
 export type SimulationOptions = {
   /** Maximum number of completed player turns before stopping. */
   maxTurns?: number
-  /** Deterministic seed shared by deck shuffling and computer dice. */
+  /** Deterministic seed shared by deck shuffling and computer decisions. */
   seed?: number
   editionId?: string
   /** Maximum state transitions allowed without completing a player turn. */
   maxActionsPerTurn?: number
+  /** Baseline reproduces the pre-Stage-36 pass-auctions / declare-bankruptcy policy. */
+  strategy?: ComputerStrategy
 }
+
+export type BankruptcyEvent = { playerId: number; turn: number }
 
 export type SimulationResult = {
   status: SimulationStatus
@@ -36,6 +42,23 @@ export type SimulationResult = {
   actions: number
   reason: string
   standings: ReturnType<typeof calculateFinalStandings>
+  bankruptcies: BankruptcyEvent[]
+}
+
+export type StrategyComparison = {
+  seeds: number[]
+  baseline: StrategySummary
+  current: StrategySummary
+}
+
+export type StrategySummary = {
+  games: number
+  completedGames: number
+  turnLimitedGames: number
+  gamesWithBankruptcy: number
+  totalBankruptcies: number
+  averageFirstBankruptcyTurn: number | null
+  medianFirstBankruptcyTurn: number | null
 }
 
 function createRandom(seed: number): RandomSource {
@@ -68,7 +91,8 @@ export function createComputerGame(
   }
 }
 
-function applyComputerAction(state: GameState, playerId: number, random: RandomSource): GameState {
+/** Exact pre-Stage-36 policy, retained as a comparison baseline. */
+function applyBaselineAction(state: GameState, playerId: number, random: RandomSource): GameState {
   switch (state.phase) {
     case 'debt':
       return canPayDebt(state) ? payDebt(state) : declareBankruptcy(state)
@@ -98,10 +122,35 @@ function applyComputerAction(state: GameState, playerId: number, random: RandomS
   }
 }
 
+function summarize(results: SimulationResult[]): StrategySummary {
+  const firstBankruptcyTurns = results
+    .map(({ bankruptcies }) => bankruptcies[0]?.turn)
+    .filter((turn): turn is number => turn !== undefined)
+    .sort((a, b) => a - b)
+  const middle = Math.floor(firstBankruptcyTurns.length / 2)
+  const median = firstBankruptcyTurns.length === 0
+    ? null
+    : firstBankruptcyTurns.length % 2 === 0
+      ? (firstBankruptcyTurns[middle - 1] + firstBankruptcyTurns[middle]) / 2
+      : firstBankruptcyTurns[middle]
+
+  return {
+    games: results.length,
+    completedGames: results.filter(({ status }) => status === 'completed').length,
+    turnLimitedGames: results.filter(({ status }) => status === 'turnLimit').length,
+    gamesWithBankruptcy: firstBankruptcyTurns.length,
+    totalBankruptcies: results.reduce((total, result) => total + result.bankruptcies.length, 0),
+    averageFirstBankruptcyTurn: firstBankruptcyTurns.length === 0
+      ? null
+      : firstBankruptcyTurns.reduce((total, turn) => total + turn, 0) / firstBankruptcyTurns.length,
+    medianFirstBankruptcyTurn: median,
+  }
+}
+
 /**
- * Run a deterministic computer-only game without UI dependencies. Every
- * transition is delegated to the domain rules; unchanged states are reported
- * as stalls instead of being retried indefinitely.
+ * Run one deterministic computer-only game. The baseline option intentionally
+ * reproduces the old behaviour; current delegates blocking phases to the
+ * Stage-36 domain driver. Both variants start from the same seeded game.
  */
 export function simulateComputerGame(
   names: readonly string[],
@@ -109,6 +158,7 @@ export function simulateComputerGame(
 ): SimulationResult {
   const maxTurns = options.maxTurns ?? 500
   const maxActionsPerTurn = options.maxActionsPerTurn ?? 100
+  const strategy = options.strategy ?? 'current'
   if (!Number.isInteger(maxTurns) || maxTurns < 1 ||
       !Number.isInteger(maxActionsPerTurn) || maxActionsPerTurn < 1) {
     throw new RangeError('Simulation limits must be positive integers.')
@@ -120,6 +170,8 @@ export function simulateComputerGame(
   let actions = 0
   let actionsInTurn = 0
   let previousCurrent = state.current
+  const bankruptcies: BankruptcyEvent[] = []
+  const recordedBankruptcies = new Set<number>()
 
   const result = (status: SimulationStatus, reason: string): SimulationResult => ({
     status,
@@ -128,6 +180,7 @@ export function simulateComputerGame(
     actions,
     reason,
     standings: calculateFinalStandings(state),
+    bankruptcies,
   })
 
   while (state.phase !== 'gameOver') {
@@ -149,9 +202,18 @@ export function simulateComputerGame(
 
     const before = JSON.stringify(state)
     const previousPhase = state.phase
-    state = applyComputerAction(state, actorId, random)
+    state = strategy === 'baseline'
+      ? applyBaselineAction(state, actorId, random)
+      : advanceComputerState(state, random)
     actions += 1
     actionsInTurn += 1
+
+    for (const player of state.players) {
+      if (player.bankrupt && !recordedBankruptcies.has(player.id)) {
+        recordedBankruptcies.add(player.id)
+        bankruptcies.push({ playerId: player.id, turn: Math.max(1, turns + 1) })
+      }
+    }
 
     if (JSON.stringify(state) === before) {
       return result('stalled', `Domain action made no progress in phase ${previousPhase} for player ${actorId}.`)
@@ -165,4 +227,25 @@ export function simulateComputerGame(
   }
 
   return result('completed', `Game completed after ${turns} turns and ${actions} domain actions.`)
+}
+
+/** Compare both policies on precisely the same ordered seed set. */
+export function compareComputerStrategies(
+  seeds: readonly number[],
+  options: Omit<SimulationOptions, 'seed' | 'strategy'> = {},
+): StrategyComparison {
+  const names = ['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4']
+  const baseline: SimulationResult[] = []
+  const current: SimulationResult[] = []
+
+  for (const seed of seeds) {
+    baseline.push(simulateComputerGame(names, { ...options, seed, strategy: 'baseline' }))
+    current.push(simulateComputerGame(names, { ...options, seed, strategy: 'current' }))
+  }
+
+  return {
+    seeds: [...seeds],
+    baseline: summarize(baseline),
+    current: summarize(current),
+  }
 }
