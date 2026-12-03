@@ -77,6 +77,18 @@ describe('Setup player controllers', () => {
     expect(markup).toContain(`value=\"${generatedName}\"`)
   })
 
+  it.each(['usa', 'europe', 'poland'] as const)('keeps mixed seat controller selections independent on the %s edition', (editionId) => {
+    const markup = renderToStaticMarkup(
+      <Setup initialEditionId={editionId} initialCount={4} initialControllers={['human', 'computer', 'human', 'computer']} onStart={vi.fn()} />,
+    )
+    expect(markup).toContain(`value="${editionId}" checked=""`)
+    for (const [index, controller] of ['human', 'computer', 'human', 'computer'].entries()) {
+      expect(markup).toContain(`name="player-controller-${index}" value="${controller}" checked=""`)
+    }
+    expect(markup).toContain('value="Computer 2"')
+    expect(markup).toContain('value="Computer 4"')
+  })
+
   it('supports four independent player controller selectors', () => {
     const markup = renderToStaticMarkup(<Setup initialCount={4} onStart={vi.fn()} />)
     for (let index = 0; index < 4; index++) {
