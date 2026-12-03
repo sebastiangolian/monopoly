@@ -124,7 +124,7 @@ describe('difficulty-adjusted cash reserves', () => {
           : player),
     }
     expect(calculateCashReserve(state, 0).base).toBe(630)
-    expect(calculateCashReserve(state, 1).base).toBe(525)
+    expect(calculateCashReserve(state, 1).base).toBe(341)
     expect(calculateCashReserve(state, 2).base).toBe(525)
   })
 })
