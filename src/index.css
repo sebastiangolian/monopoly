@@ -2482,3 +2482,51 @@ label:has(> input[type='radio']),
     font-size: 0.72rem;
   }
 }
+
+
+/* Stage 32: show the native browser install action only when it is available. */
+.pwa-install {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(100% - 2rem, 56rem);
+  margin: 0.5rem auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid #a7c7b9;
+  border-radius: 0.65rem;
+  background: #ecfdf5;
+  color: #14532d;
+}
+
+.pwa-install p {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+}
+
+.pwa-install button {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: #0b6e4f;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+}
+
+.pwa-install button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .pwa-install {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-inline: 0.25rem;
+    width: auto;
+  }
+}
