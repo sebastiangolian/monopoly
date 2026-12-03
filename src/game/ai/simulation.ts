@@ -54,7 +54,10 @@ export function createComputerGame(
   names: readonly string[],
   options: Pick<SimulationOptions, 'seed' | 'editionId'> = {},
 ): GameState {
-  const state = createGame(names, {\n    ...(options.seed === undefined ? {} : { seed: options.seed }),\n    ...(options.editionId === undefined ? {} : { editionId: options.editionId }),\n  })
+  const state = createGame(names, {
+    ...(options.seed === undefined ? {} : { seed: options.seed }),
+    ...(options.editionId === undefined ? {} : { editionId: options.editionId }),
+  })
   return {
     ...state,
     players: state.players.map((player) => ({
