@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getEdition } from './editions'
+import { chooseComputerAction } from './game/ai'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Header from './components/Header'
@@ -68,6 +69,53 @@ export default function App() {
 
   useEffect(() => {
     if (game) saveGame(game)
+  }, [game])
+
+  // Computer turns are scheduled asynchronously so the board and controls
+  // remain responsive between domain transitions. The actor is resolved from
+  // the blocking phase first (debt/auction), not assumed to be game.current.
+  useEffect(() => {
+    if (!game || game.phase === 'gameOver' || game.phase === 'trade') return
+
+    const actorId = game.phase === 'debt'
+      ? game.debt?.debtorId
+      : game.phase === 'auction'
+        ? game.auction?.currentBidderId
+        : game.players[game.current]?.id
+    const actor = game.players.find((candidate) => candidate.id === actorId)
+    if (!actor || actor.bankrupt || actor.controller !== 'computer') return
+
+    const timeout = window.setTimeout(() => {
+      setGame((current) => {
+        if (!current || current.phase === 'gameOver' || current.phase === 'trade') return current
+        const currentActorId = current.phase === 'debt'
+          ? current.debt?.debtorId
+          : current.phase === 'auction'
+            ? current.auction?.currentBidderId
+            : current.players[current.current]?.id
+        if (currentActorId !== actorId) return current
+
+        if (current.phase === 'debt') {
+          return canPayDebt(current) ? payDebt(current) : declareBankruptcy(current)
+        }
+        if (current.phase === 'auction') {
+          return dropOutOfAuction(current, actorId)
+        }
+
+        const action = chooseComputerAction(current, actorId, Math.random)
+        switch (action.type) {
+          case 'roll': return rollAndMove(current, action.dice)
+          case 'rollForDoubles': return rollForDoubles(current, action.dice)
+          case 'useJailCard': return useJailCard(current)
+          case 'payBail': return payBail(current)
+          case 'buy': return buy(current)
+          case 'pass': return pass(current)
+          case 'endTurn': return endTurn(current)
+        }
+      })
+    }, 350)
+
+    return () => window.clearTimeout(timeout)
   }, [game])
 
   // Starting or resuming a game removes the setup form; discard any scroll
