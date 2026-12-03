@@ -82,6 +82,7 @@ export default function App() {
       : game.phase === 'auction'
         ? game.auction?.currentBidderId
         : game.players[game.current]?.id
+    if (actorId === undefined) return
     const actor = game.players.find((candidate) => candidate.id === actorId)
     if (!actor || actor.bankrupt || actor.controller !== 'computer') return
 
