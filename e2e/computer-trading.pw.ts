@@ -11,9 +11,9 @@ async function startHumanComputerGame(page: Page) {
 }
 
 const locale = {
-  en: { heading: 'Trade offer — pass the device', continue: /Bob.*Continue/, accept: 'Accept trade', reject: 'Reject trade' },
-  pl: { heading: 'Oferta wymiany — przekaż urządzenie', continue: /Bob.*Dalej/, accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę' },
-  es: { heading: 'Oferta de intercambio — pasa el dispositivo', continue: /Bob.*Continuar/, accept: 'Aceptar intercambio', reject: 'Rechazar intercambio' },
+  en: { heading: 'Trade offer — pass the device', continue: /Bob.*Continue/, accept: 'Accept trade', reject: 'Reject trade', botGives: 'Bob gives', humanGives: 'Alice gives', cash: 'Cash: $66' },
+  pl: { heading: 'Oferta wymiany — przekaż urządzenie', continue: /Bob.*Dalej/, accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę', botGives: 'Bob przekazuje', humanGives: 'Alice przekazuje', cash: 'Gotówka: $66' },
+  es: { heading: 'Oferta de intercambio — pasa el dispositivo', continue: /Bob.*Continuar/, accept: 'Aceptar intercambio', reject: 'Rechazar intercambio', botGives: 'Bob entrega', humanGives: 'Alice entrega', cash: 'Efectivo: $66' },
 } as const
 
 test.describe('human offers a trade to a computer player', () => {
@@ -82,14 +82,14 @@ test.describe('computer proposes a trade to a human player', () => {
       await expect(offer).toBeVisible({ timeout: 15_000 })
       await expect(offer).toHaveAttribute('data-game-sheet', 'trade-confirmation')
       await offer.getByRole('button', { name: copy.continue }).click()
-      await expect(offer).toContainText('Bob gives')
+      await expect(offer).toContainText(copy.botGives)
       await expect(offer).toContainText('Mediterranean Avenue')
-      await expect(offer).toContainText('Alice gives')
-      await expect(offer).toContainText('Cash: $66')
+      await expect(offer).toContainText(copy.humanGives)
+      await expect(offer).toContainText(copy.cash)
       await offer.getByRole('button', { name: copy.accept }).click()
 
-      await expect(selectors.players(page)).toContainText('Alice — $1,366')
-      await expect(selectors.players(page)).toContainText('Bob — $1,334')
+      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\\$1[\\s,.\\u00a0\\u202f]?366/)
+      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText(/\\$1[\\s,.\\u00a0\\u202f]?334/)
       const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
       const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })
       await expect(alice).not.toContainText('Mediterranean Avenue')
@@ -101,8 +101,8 @@ test.describe('computer proposes a trade to a human player', () => {
       const resume = page.getByRole('button', { name: /Resume game|Wznów grę|Reanudar partida/ })
       await expect(resume).toBeVisible()
       await resume.click()
-      await expect(selectors.players(page)).toContainText('Alice — $1,366')
-      await expect(selectors.players(page)).toContainText('Bob — $1,334')
+      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\\$1[\\s,.\\u00a0\\u202f]?366/)
+      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText(/\\$1[\\s,.\\u00a0\\u202f]?334/)
       await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText('Mediterranean Avenue')
     })
   }
