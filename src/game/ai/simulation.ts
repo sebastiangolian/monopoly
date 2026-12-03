@@ -81,6 +81,16 @@ export type StrategySummary = {
   totalBankruptcies: number
   averageFirstBankruptcyTurn: number | null
   medianFirstBankruptcyTurn: number | null
+  gamesWithHouses: number
+  gamesWithHotels: number
+  totalHousesBuilt: number
+  totalHotelsBuilt: number
+  totalBuildingInvestment: number
+  totalMortgagesRecovered: number
+  totalUnmortgageInvestment: number
+  reserveChecks: number
+  reserveViolations: number
+  minimumReserveSurplus: number | null
 }
 
 function createRandom(seed: number): RandomSource {
@@ -168,6 +178,19 @@ function summarize(results: SimulationResult[]): StrategySummary {
       ? null
       : firstBankruptcyTurns.reduce((total, turn) => total + turn, 0) / firstBankruptcyTurns.length,
     medianFirstBankruptcyTurn: median,
+    gamesWithHouses: results.filter(({ investments }) => investments.housesBuilt > 0).length,
+    gamesWithHotels: results.filter(({ investments }) => investments.hotelsBuilt > 0).length,
+    totalHousesBuilt: results.reduce((total, { investments }) => total + investments.housesBuilt, 0),
+    totalHotelsBuilt: results.reduce((total, { investments }) => total + investments.hotelsBuilt, 0),
+    totalBuildingInvestment: results.reduce((total, { investments }) => total + investments.buildingInvestment, 0),
+    totalMortgagesRecovered: results.reduce((total, { investments }) => total + investments.mortgagesRecovered, 0),
+    totalUnmortgageInvestment: results.reduce((total, { investments }) => total + investments.unmortgageInvestment, 0),
+    reserveChecks: results.reduce((total, { investments }) => total + investments.reserveChecks, 0),
+    reserveViolations: results.reduce((total, { investments }) => total + investments.reserveViolations, 0),
+    minimumReserveSurplus: results.flatMap(({ investments }) =>
+      investments.minimumReserveSurplus === null ? [] : [investments.minimumReserveSurplus],
+    ).reduce<number | null>((minimum, surplus) =>
+      minimum === null ? surplus : Math.min(minimum, surplus), null),
   }
 }
 
