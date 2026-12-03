@@ -52,6 +52,7 @@ function expectedRentAfterUnmortgage(state: GameState, playerId: number, propert
   for (const opponent of opponents) {
     for (const outcome of DICE_OUTCOMES) {
       const landingIndex = (opponent.position + outcome.total) % edition.spaces.length
+      if (landingIndex !== propertyIndex) continue
       const before = calculateRent(
         landingIndex, state.owners, outcome.total, state.mortgaged, state.buildings, edition,
       )
