@@ -114,7 +114,6 @@ test.describe('computer proposes a trade to a human player', () => {
       expect(bobBalance).toBeTruthy()
       await expect(selectors.turn(page)).toContainText('Alice')
       const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
-      const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob' })
       await expect(alice).not.toContainText('Mediterranean Avenue')
       await expect(bob).toContainText('Mediterranean Avenue')
       await page.locator('#mobile-tab-log').click()
