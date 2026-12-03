@@ -34,10 +34,8 @@ const DICE_OUTCOMES: readonly { total: number; ways: number }[] = [
  *
  * The calculation is deterministic: it uses the current serialized board,
  * exact edition rent tables and the 2d6 probability distribution. For each
- * active opponent it evaluates every possible next landing, then combines
- * expected exposure with half of the single worst reachable rent. This avoids
- * both ignoring dangerous developed groups and reserving the full worst-case
- * rent on every opponent's turn.
+ * player's possible next landing, then combines expected exposure with the
+ * worst reachable rent. Opponent landings are income rather than a liability.
  */
 export function calculateCashReserve(state: GameState, playerId: number): CashReserve {
   const edition = getEdition(state.editionId)
@@ -59,26 +57,25 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
   let expectedRent = 0
   let worstReachableRent = 0
 
-  for (const opponent of state.players) {
-    if (opponent.bankrupt || opponent.id === playerId) continue
+  // The reserve protects the computer's own next move: rent it may owe to
+  // opponents. Rent paid by opponents to this player is income, not exposure.
+  for (const outcome of DICE_OUTCOMES) {
+    const landingIndex = (player.position + outcome.total) % boardSize
+    if (state.owners[landingIndex] === playerId) continue
 
-    for (const outcome of DICE_OUTCOMES) {
-      const landingIndex = (opponent.position + outcome.total) % boardSize
-      if (state.owners[landingIndex] === playerId) continue
-      const rent = calculateRent(
-        landingIndex,
-        state.owners,
-        outcome.total,
-        state.mortgaged,
-        state.buildings,
-        edition,
-      )
-      expectedRent += rent * outcome.ways / 36
-      worstReachableRent = Math.max(worstReachableRent, rent)
-    }
+    const rent = calculateRent(
+      landingIndex,
+      state.owners,
+      outcome.total,
+      state.mortgaged,
+      state.buildings,
+      edition,
+    )
+    expectedRent += rent * outcome.ways / 36
+    worstReachableRent = Math.max(worstReachableRent, rent)
   }
 
-  const rentRisk = Math.ceil(Math.max(expectedRent * 2, worstReachableRent * 0.5))
+  const rentRisk = Math.ceil(Math.max(expectedRent * 2, worstReachableRent))
 
   const currentDebt = state.debt?.debtorId === playerId ? state.debt.amount : 0
   const queuedDebt = state.pendingPayments
