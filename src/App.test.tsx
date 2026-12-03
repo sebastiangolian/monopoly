@@ -7,7 +7,7 @@ import { createGame } from './game/rules'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
-  return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn() }
+  return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn(), useRef: vi.fn((initial) => ({ current: initial })) }
 })
 
 vi.mock('./components/Setup', async () => {

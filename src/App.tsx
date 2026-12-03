@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getEdition } from './editions'
+import { advanceComputerState, getComputerActorId } from './game/ai/driver'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Header from './components/Header'
@@ -68,6 +69,34 @@ export default function App() {
 
   useEffect(() => {
     if (game) saveGame(game)
+  }, [game])
+
+  // A state snapshot may be processed only once, even if React replays effects.
+  const processedComputerStates = useRef(new WeakSet<GameState>())
+
+  // Computer turns are scheduled asynchronously so the board and controls
+  // remain responsive between domain transitions. Blocking phases resolve
+  // their own actor rather than assuming game.current is always responsible.
+  useEffect(() => {
+    if (!game || game.phase === 'gameOver' || game.phase === 'trade') return
+
+    const actorId = getComputerActorId(game)
+    if (actorId === undefined) return
+    const actor = game.players.find((candidate) => candidate.id === actorId)
+    if (!actor || actor.bankrupt || actor.controller !== 'computer') return
+
+    const timeout = window.setTimeout(() => {
+      if (processedComputerStates.current.has(game)) return
+      processedComputerStates.current.add(game)
+
+      const next = advanceComputerState(game, Math.random)
+      // Commit only if this exact snapshot is still current and the game has
+      // not ended while the delayed action was waiting. Ignore no-op results.
+      setGame((current) => current === game && current.phase !== 'gameOver' && next !== game
+        ? next
+        : current)
+    }, 350)
+    return () => window.clearTimeout(timeout)
   }, [game])
 
   // Starting or resuming a game removes the setup form; discard any scroll

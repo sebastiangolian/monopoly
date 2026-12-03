@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest'
+import { getEdition } from '../../editions'
+import { simulateComputerGame } from './simulation'
+
+const PLAYER_COUNT = 4
+const GAME_COUNT = 200
+const TURN_LIMIT = 100
+
+function expectValidGameState(state: ReturnType<typeof simulateComputerGame>['state']) {
+  const playerIds = new Set(state.players.map((player) => player.id))
+  const boardSize = getEdition(state.editionId).spaces.length
+
+  expect(state.players).toHaveLength(PLAYER_COUNT)
+  expect(state.current).toBeGreaterThanOrEqual(0)
+  expect(state.current).toBeLessThan(state.players.length)
+  expect(playerIds.size).toBe(state.players.length)
+
+  for (const player of state.players) {
+    expect(Number.isSafeInteger(player.cash)).toBe(true)
+    expect(player.cash).toBeGreaterThanOrEqual(0)
+    expect(Number.isInteger(player.position)).toBe(true)
+    if (player.bankrupt) {
+      expect(player.position).toBe(-1)
+    } else {
+      expect(player.position).toBeGreaterThanOrEqual(0)
+      expect(player.position).toBeLessThan(boardSize)
+    }
+    expect(['human', 'computer']).toContain(player.controller)
+  }
+
+  for (const [rawIndex, ownerId] of Object.entries(state.owners)) {
+    const index = Number(rawIndex)
+    expect(Number.isInteger(index)).toBe(true)
+    expect(index).toBeGreaterThanOrEqual(0)
+    expect(index).toBeLessThan(boardSize)
+    expect(playerIds.has(ownerId)).toBe(true)
+  }
+
+  for (const [rawIndex, level] of Object.entries(state.buildings)) {
+    const index = Number(rawIndex)
+    expect(index).toBeGreaterThanOrEqual(0)
+    expect(index).toBeLessThan(boardSize)
+    expect(state.owners[index]).toBeDefined()
+    expect([1, 2, 3, 4, 'hotel']).toContain(level)
+  }
+
+  for (const index of state.mortgaged) {
+    expect(state.owners[index]).toBeDefined()
+    expect(index).toBeGreaterThanOrEqual(0)
+    expect(index).toBeLessThan(boardSize)
+  }
+
+  if (state.debt) {
+    expect(playerIds.has(state.debt.debtorId)).toBe(true)
+    expect(state.players.find((player) => player.id === state.debt?.debtorId)?.bankrupt).toBe(false)
+    expect(Number.isSafeInteger(state.debt.amount)).toBe(true)
+    expect(state.debt.amount).toBeGreaterThan(0)
+    expect(state.phase).toBe('debt')
+  }
+
+  for (const payment of state.pendingPayments) {
+    expect(playerIds.has(payment.debtorId)).toBe(true)
+    expect(Number.isSafeInteger(payment.amount)).toBe(true)
+    expect(payment.amount).toBeGreaterThanOrEqual(0)
+    if (payment.creditorId !== null) expect(playerIds.has(payment.creditorId)).toBe(true)
+  }
+
+  if (state.auction) {
+    expect(state.phase).toBe('auction')
+    expect(state.auction.propertyIndex).toBeGreaterThanOrEqual(0)
+    expect(state.auction.propertyIndex).toBeLessThan(boardSize)
+    expect(state.auction.participants.length).toBeGreaterThan(0)
+    expect(state.auction.participants.every(({ playerId }) => playerIds.has(playerId))).toBe(true)
+    if (state.auction.currentBidderId !== null) {
+      expect(playerIds.has(state.auction.currentBidderId)).toBe(true)
+      expect(state.auction.participants.some(({ playerId, status }) =>
+        playerId === state.auction?.currentBidderId && status === 'active',
+      )).toBe(true)
+    }
+  }
+
+  if (state.phase === 'gameOver') {
+    expect(state.winnerId).not.toBeNull()
+    expect(playerIds.has(state.winnerId!)).toBe(true)
+    expect(state.players.find((player) => player.id === state.winnerId)?.bankrupt).toBe(false)
+    expect(state.debt).toBeNull()
+    expect(state.auction).toBeNull()
+    expect(state.trade).toBeNull()
+  } else {
+    expect(state.winnerId).toBeNull()
+  }
+
+  expect(state.players.filter((player) => !player.bankrupt).length).toBeGreaterThan(0)
+}
+
+describe('computer-only game simulation', () => {
+  it('finishes or reaches the turn limit in 200 seeded four-player games without invalid or stalled states', () => {
+    const outcomes = new Map<string, number>()
+
+    for (let seed = 1; seed <= GAME_COUNT; seed += 1) {
+      const result = simulateComputerGame(
+        ['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4'],
+        { seed, maxTurns: TURN_LIMIT },
+      )
+
+      expect(['completed', 'turnLimit']).toContain(result.status)
+      expect(result.turns).toBeLessThanOrEqual(TURN_LIMIT)
+      expect(result.actions).toBeGreaterThan(0)
+      expect(result.reason.length).toBeGreaterThan(0)
+      expectValidGameState(result.state)
+
+      if (result.status === 'completed') {
+        expect(result.state.phase).toBe('gameOver')
+        expect(result.state.winnerId).not.toBeNull()
+      } else {
+        expect(result.state.phase).not.toBe('gameOver')
+        expect(result.state.winnerId).toBeNull()
+      }
+
+      outcomes.set(result.status, (outcomes.get(result.status) ?? 0) + 1)
+    }
+
+    expect((outcomes.get('completed') ?? 0) + (outcomes.get('turnLimit') ?? 0)).toBe(GAME_COUNT)
+  }, 120_000)
+
+  it('replays a seed to the exact same final state and diagnostics', () => {
+    const names = ['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4']
+    const first = simulateComputerGame(names, { seed: 35, maxTurns: 250 })
+    const second = simulateComputerGame(names, { seed: 35, maxTurns: 250 })
+
+    expect(second).toEqual(first)
+  })
+})

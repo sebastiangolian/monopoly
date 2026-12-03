@@ -1,0 +1,126 @@
+import { getEdition } from '../../editions'
+import {
+  canBuy,
+  canPayBail,
+  canUseJailCard,
+} from '../rules'
+import type { GameState } from '../state'
+
+/** One domain action selected for the computer-controlled player who must act now. */
+export type ComputerAction =
+  | { type: 'roll'; dice: readonly [number, number] }
+  | { type: 'rollForDoubles'; dice: readonly [number, number] }
+  | { type: 'useJailCard' }
+  | { type: 'payBail' }
+  | { type: 'buy' }
+  | { type: 'pass' }
+  | { type: 'endTurn' }
+
+/** Injectable source of values in the half-open interval [0, 1). */
+export type RandomSource = () => number
+
+function rollDice(random: RandomSource): readonly [number, number] {
+  const first = random()
+  const second = random()
+  if (
+    !Number.isFinite(first) ||
+    !Number.isFinite(second) ||
+    first < 0 ||
+    first >= 1 ||
+    second < 0 ||
+    second >= 1
+  ) {
+    throw new RangeError('The computer random source must return values in [0, 1).')
+  }
+  return [Math.floor(first * 6) + 1, Math.floor(second * 6) + 1]
+}
+
+function cashReserve(state: GameState): number {
+  return getEdition(state.editionId).economy.startingCash * 0.15
+}
+
+/** Late game means two survivors or at least 60% of purchasable spaces owned. */
+function isLateGame(state: GameState): boolean {
+  const activePlayers = state.players.filter((player) => !player.bankrupt).length
+  const spaces = getEdition(state.editionId).spaces
+  const purchasableIndexes = spaces.flatMap(({ space }, index) =>
+    space.type === 'property' || space.type === 'railroad' || space.type === 'utility' ? [index] : [],
+  )
+  const ownedCount = purchasableIndexes.filter((index) => state.owners[index] !== undefined).length
+  return activePlayers <= 2 ||
+    (purchasableIndexes.length > 0 && ownedCount / purchasableIndexes.length >= 0.6)
+}
+
+function purchasePrice(state: GameState): number {
+  const edition = getEdition(state.editionId)
+  const entry = edition.spaces[state.players[state.current].position]
+  if (!entry || !('price' in entry.space)) {
+    throw new Error('A purchase decision requires a purchasable board space.')
+  }
+  return edition.pricing.mode === 'custom'
+    ? edition.pricing.prices?.[entry.id] ?? entry.space.price
+    : entry.space.price
+}
+
+/**
+ * Select exactly one legal baseline action for the computer player whose turn
+ * is currently active. Domain transitions remain in rules.ts; this function
+ * only chooses an action and supplies deterministic, injectable dice.
+ *
+ * Debt, auction and trade responses are driven by later stages and are
+ * intentionally not selected here.
+ */
+export function chooseComputerAction(
+  state: GameState,
+  playerId: number,
+  random: RandomSource,
+): ComputerAction {
+  const player = state.players.find((candidate) => candidate.id === playerId)
+  if (!player || player.bankrupt || player.controller !== 'computer') {
+    throw new Error(`Player ${playerId} is not an active computer player.`)
+  }
+  if (state.phase === 'gameOver' || state.players[state.current]?.id !== playerId) {
+    throw new Error(`Computer player ${playerId} is not the active turn actor.`)
+  }
+
+  switch (state.phase) {
+    case 'roll':
+      return { type: 'roll', dice: rollDice(random) }
+    case 'jail': {
+      const bail = getEdition(state.editionId).economy.jailBail
+      const reserve = cashReserve(state)
+
+      // In the late game, staying in Jail can be safer than moving through
+      // heavily owned spaces, so preserve both cash and any held release card.
+      if (isLateGame(state)) {
+        return { type: 'rollForDoubles', dice: rollDice(random) }
+      }
+
+      // Keep the card when bail is comfortably affordable; use it instead
+      // when paying bail would consume the reserve or bail cannot be paid.
+      if (canUseJailCard(state) && (!canPayBail(state) || player.cash - bail < reserve)) {
+        return { type: 'useJailCard' }
+      }
+      if (canPayBail(state) && player.cash - bail >= reserve) {
+        return { type: 'payBail' }
+      }
+      if (canUseJailCard(state)) return { type: 'useJailCard' }
+
+      // Otherwise try doubles. The domain rules enforce the three-attempt
+      // limit and automatically charge bail after the final failed attempt.
+      return { type: 'rollForDoubles', dice: rollDice(random) }
+    }
+    case 'decision': {
+      const reserve = cashReserve(state)
+      return canBuy(state) && player.cash - purchasePrice(state) >= reserve
+        ? { type: 'buy' }
+        : { type: 'pass' }
+    }
+    case 'endTurn':
+      return { type: 'endTurn' }
+    case 'debt':
+    case 'auction':
+    case 'trade':
+      throw new Error(`Computer action for phase "${state.phase}" is not handled by the baseline turn chooser.`)
+  }
+}

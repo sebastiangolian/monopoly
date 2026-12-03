@@ -1,0 +1,208 @@
+import { describe, expect, it } from 'vitest'
+import { createGame, canBuy, pass } from '../rules'
+import { getEdition } from '../../editions'
+import type { GameState } from '../state'
+import { chooseComputerAction } from './index'
+import { advanceComputerState, getComputerActorId } from './driver'
+
+const asComputer = (state: GameState, playerId = state.players[state.current].id): GameState => ({
+  ...state,
+  players: state.players.map((player) => player.id === playerId
+    ? { ...player, controller: 'computer' as const }
+    : player),
+})
+
+const decisionState = (cash = 1500): GameState => {
+  const game = asComputer(createGame(['CPU', 'Human']))
+  const position = getEdition(game.editionId).spaces.findIndex(({ space }) =>
+    space.type === 'property' && space.name === 'Mediterranean Avenue')
+  return {
+    ...game,
+    phase: 'decision',
+    players: game.players.map((player) => player.id === 0
+      ? { ...player, position, cash }
+      : player),
+  }
+}
+
+describe('computer action strategy', () => {
+  it('rolls two legal dice using the injected random source', () => {
+    const state = asComputer(createGame(['CPU', 'Human']))
+    expect(chooseComputerAction(state, 0, () => 0)).toEqual({ type: 'roll', dice: [1, 1] })
+    expect(chooseComputerAction(state, 0, () => 0.999999)).toEqual({ type: 'roll', dice: [6, 6] })
+  })
+
+  it('is deterministic for the same injected random sequence', () => {
+    const state = asComputer(createGame(['CPU', 'Human']))
+    const choose = () => {
+      const values = [0.2, 0.8]
+      return chooseComputerAction(state, 0, () => values.shift() ?? 0)
+    }
+    expect(choose()).toEqual(choose())
+  })
+
+  it('rejects invalid random values and non-acting or human players', () => {
+    const state = asComputer(createGame(['CPU', 'Human']))
+    expect(() => chooseComputerAction(state, 0, () => 1)).toThrow(RangeError)
+    expect(() => chooseComputerAction(state, 1, () => 0)).toThrow()
+    expect(() => chooseComputerAction(createGame(['Human', 'Other']), 0, () => 0)).toThrow()
+  })
+
+  it('buys a property while preserving the configured cash reserve', () => {
+    const state = decisionState(1500)
+    expect(canBuy(state)).toBe(true)
+    expect(chooseComputerAction(state, 0, () => 0)).toEqual({ type: 'buy' })
+  })
+
+  it('passes when the purchase would breach the cash reserve', () => {
+    const state = decisionState(200)
+    expect(chooseComputerAction(state, 0, () => 0)).toEqual({ type: 'pass' })
+  })
+
+  it('applies the selected purchase through the domain transition', () => {
+    const state = decisionState()
+    const position = state.players[0].position
+    const next = advanceComputerState(state, () => 0)
+    expect(next.owners[position]).toBe(0)
+    expect(next.players[0].cash).toBeLessThan(state.players[0].cash)
+  })
+
+  it('ends the turn in the endTurn phase', () => {
+    const state = { ...asComputer(createGame(['CPU', 'Human'])), phase: 'endTurn' as const }
+    expect(chooseComputerAction(state, 0, () => 0)).toEqual({ type: 'endTurn' })
+  })
+
+  it('uses a jail card when bail would consume the reserve', () => {
+    const game = asComputer(createGame(['CPU', 'Human', 'Third']))
+    const state: GameState = {
+      ...game,
+      phase: 'jail',
+      players: game.players.map((player) => player.id === 0
+        ? { ...player, inJail: true, jailFreeCards: ['chance'], cash: 50 }
+        : player),
+    }
+    expect(chooseComputerAction(state, 0, () => 0)).toEqual({ type: 'useJailCard' })
+  })
+
+  it('pays bail early when affordable without breaching the reserve', () => {
+    const game = asComputer(createGame(['CPU', 'Human', 'Third']))
+    const state: GameState = {
+      ...game,
+      phase: 'jail',
+      players: game.players.map((player) => player.id === 0
+        ? { ...player, inJail: true, jailFreeCards: ['chance'], cash: 1500 }
+        : player),
+    }
+    expect(chooseComputerAction(state, 0, () => 0)).toEqual({ type: 'payBail' })
+  })
+
+  it('uses doubles attempts in late game even when a release card is held', () => {
+    const game = asComputer(createGame(['CPU', 'Human', 'Third']))
+    const state: GameState = {
+      ...game,
+      phase: 'jail',
+      players: game.players.map((player) => player.id === 0
+        ? { ...player, inJail: true, jailFreeCards: ['chance'] }
+        : { ...player, bankrupt: true }),
+    }
+    expect(chooseComputerAction(state, 0, () => 0)).toEqual({ type: 'rollForDoubles', dice: [1, 1] })
+  })
+})
+
+describe('computer turn driver', () => {
+  it('resolves the actor from the debt queue rather than the current turn pointer', () => {
+    const base = asComputer(createGame(['Human', 'CPU']), 1)
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: null, amount: 25 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 100 } : player),
+    }
+    expect(getComputerActorId(state)).toBe(1)
+    expect(advanceComputerState(state)).not.toBe(state)
+    expect(advanceComputerState(state).debt).toBeNull()
+  })
+
+  it('declares bankruptcy when the computer cannot pay the queued debt', () => {
+    const base = asComputer(createGame(['Human', 'CPU']), 1)
+    const state: GameState = {
+      ...base,
+      current: 0,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: null, amount: 25 },
+      players: base.players.map((player) => player.id === 1 ? { ...player, cash: 0 } : player),
+    }
+    const next = advanceComputerState(state)
+    expect(next.players.find((player) => player.id === 1)?.bankrupt).toBe(true)
+  })
+
+  it('automatically drops a computer bidder out of an auction', () => {
+    const base = decisionState()
+    const auctionState = pass(base)
+    expect(auctionState.phase).toBe('auction')
+    expect(auctionState.auction?.currentBidderId).not.toBeNull()
+    if (auctionState.phase !== 'auction' || auctionState.auction?.currentBidderId == null) {
+      throw new Error('Expected pass() to start an auction with an active bidder.')
+    }
+    const bidderId = auctionState.auction.currentBidderId
+    const computerAuction = {
+      ...auctionState,
+      current: (auctionState.current + 1) % auctionState.players.length,
+      players: auctionState.players.map((player) => player.id === bidderId
+        ? { ...player, controller: 'computer' as const }
+        : player),
+    }
+    expect(getComputerActorId(computerAuction)).toBe(bidderId)
+    expect(advanceComputerState(computerAuction).auction?.participants.find((p) => p.playerId === bidderId)?.status).toBe('dropped')
+  })
+
+  it('does not advance a human actor or a finished game', () => {
+    const human = createGame(['Human', 'Other'])
+    expect(advanceComputerState(human)).toBe(human)
+    const finished = { ...asComputer(human), phase: 'gameOver' as const }
+    expect(getComputerActorId(finished)).toBeUndefined()
+    expect(advanceComputerState(finished)).toBe(finished)
+  })
+
+  it('leaves debt and auction decisions to human-controlled actors', () => {
+    const base = createGame(['Human', 'Computer'])
+    const debtState: GameState = {
+      ...base,
+      current: 1,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: null, amount: 10 },
+    }
+    expect(getComputerActorId(debtState)).toBe(0)
+    expect(advanceComputerState(debtState)).toBe(debtState)
+
+    const auctionState: GameState = {
+      ...base,
+      phase: 'auction',
+      auction: {
+        propertyIndex: 1,
+        participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
+        turnOrder: [0, 1],
+        currentBidderId: 0,
+        currentBid: 0,
+        highestBidderId: null,
+      },
+    }
+    expect(advanceComputerState(auctionState)).toBe(auctionState)
+  })
+
+  it('switches cleanly between computer and human turns', () => {
+    const base = createGame(['Human', 'CPU'])
+    const mixed = {
+      ...base,
+      players: base.players.map((player) => player.id === 1
+        ? { ...player, controller: 'computer' as const }
+        : player),
+    }
+    expect(getComputerActorId(mixed)).toBe(0)
+    expect(advanceComputerState(mixed)).toBe(mixed)
+    const computerTurn = { ...mixed, current: 1 }
+    expect(getComputerActorId(computerTurn)).toBe(1)
+    expect(advanceComputerState(computerTurn)).not.toBe(computerTurn)
+  })
+})
