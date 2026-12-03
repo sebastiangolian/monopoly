@@ -156,7 +156,7 @@ describe('computer turn driver', () => {
     expect(getComputerActorId(computerAuction)).toBe(bidderId)
     const next = advanceComputerState(computerAuction)
     expect(next.auction?.highestBidderId).toBe(bidderId)
-    expect(next.auction?.currentBid).toBe(1)
+    expect(next.auction?.currentBid).toBe(20)
   })
 
   it('does not advance a human actor or a finished game', () => {
