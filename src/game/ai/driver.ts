@@ -125,7 +125,7 @@ export function advanceComputerState(
     if (next !== state) return next
   }
 
-  const action = chooseComputerAction(state, actorId, random)
+  const action = chooseComputerAction(state, actorId, random, deliberatelySuboptimal)
   switch (action.type) {
     case 'roll': return rollAndMove(state, action.dice)
     case 'rollForDoubles': return rollForDoubles(state, action.dice)
