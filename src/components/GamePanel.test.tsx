@@ -1755,4 +1755,15 @@ describe('computer player presentation', () => {
     expect(markup).toContain('aria-label=')
     expect(markup).toContain('Bot')
   })
+
+  it.each(['usa', 'europe', 'poland'] as const)('shows computer status in the Players panel on the %s edition', (editionId) => {
+    for (const [language, label] of [['en', 'Computer'], ['pl', 'Komputer'], ['es', 'Ordenador']] as const) {
+      const game = createGame(['Human', 'Bot'], { editionId })
+      game.players[1] = { ...game.players[1], controller: 'computer' }
+      const markup = renderPanel(game, false, false, language)
+      expect(markup).toContain('🤖')
+      expect(markup).toContain(label)
+      expect(markup).toContain('Bot')
+    }
+  })
 })
