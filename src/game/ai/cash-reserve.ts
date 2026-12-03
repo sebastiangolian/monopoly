@@ -100,7 +100,7 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
     worstBoardRent * 1.25,
   ))
 
-  const repairRisk = [...edition.decks.chance, ...edition.decks.communityChest].reduce(
+  const maximumRepairCost = [...edition.decks.chance, ...edition.decks.communityChest].reduce(
     (maximum, card) => card.effect.type === 'repair'
       ? Math.max(maximum, calculateRepairCost(
         state, playerId, card.effect.houseCost, card.effect.hotelCost,
@@ -108,6 +108,8 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
       : maximum,
     0,
   )
+
+  const repairRisk = Math.ceil(maximumRepairCost * 0.5)
 
   const currentDebt = state.debt?.debtorId === playerId ? state.debt.amount : 0
   const queuedDebt = state.pendingPayments
@@ -127,5 +129,11 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
 
 /** Convenience accessor for callers that only need the amount to preserve. */
 export function getCashReserve(state: GameState, playerId: number): number {
+  const reserve = calculateCashReserve(state, playerId)
+  return reserve.base + reserve.rentRisk + reserve.obligations
+}
+
+/** Investment decisions also preserve a partial repair-card contingency. */
+export function getInvestmentCashReserve(state: GameState, playerId: number): number {
   return calculateCashReserve(state, playerId).total
 }
