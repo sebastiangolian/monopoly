@@ -3,7 +3,9 @@ import { validateTrade } from '../rules'
 import { getTradeOfferKey, type GameState, type TradeAssets } from '../state'
 import { getInvestmentCashReserve } from './cash-reserve'
 
-export const MAX_COMPUTER_TRADE_PROPOSALS_PER_TURN = 2\n\nexport type ComputerTradeProposal = {
+export const MAX_COMPUTER_TRADE_PROPOSALS_PER_TURN = 2
+
+export type ComputerTradeProposal = {
   recipientId: number
   offer: TradeAssets
   request: TradeAssets
