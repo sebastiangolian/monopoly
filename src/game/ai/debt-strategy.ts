@@ -26,7 +26,7 @@ export function chooseDebtLiquidationAction(state: GameState, playerId: number):
       const level = (value: number | 'hotel' | undefined) => value === 'hotel' ? 5 : value ?? 0
       return level(state.buildings[b]) - level(state.buildings[a]) || a - b
     })
-  const sellBuildingFirst = difficulty.tradeAcceptanceThreshold <= 1
+  const sellBuildingFirst = difficulty.debtBuildingPreservation < 0.5
   if (sellBuildingFirst) {
     for (const propertyIndex of buildingIndexes) {
       if (sellBuilding(state, propertyIndex) !== state) return { type: 'sellBuilding', propertyIndex }
