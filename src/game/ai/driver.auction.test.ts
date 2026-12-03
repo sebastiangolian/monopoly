@@ -66,7 +66,7 @@ describe('computer auction driver', () => {
     const once = advanceComputerState(state)
     expect(once.auction?.currentBid).toBe(20)
     expect(once.auction?.currentBidderId).toBe(1)
-    expect(advanceComputerState(once).auction?.currentBid).toBe(2)
+    expect(advanceComputerState(once).auction?.currentBid).toBe(40)
   })
 
   it('does not act for a human bidder in a mixed game', () => {
