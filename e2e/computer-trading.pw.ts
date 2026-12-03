@@ -110,14 +110,15 @@ test.describe('computer proposes a trade to a human player', () => {
       // the group, so assert its balance is displayed and preserve it on resume.
       await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\$1[\s,.\u00a0\u202f]?366/)
       const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob' })
-      const bobBalance = (await bob.textContent())?.match(/\$[\d,.\u00a0\u202f]+/)?.[0]
-      expect(bobBalance).toBeTruthy()
       await expect(selectors.turn(page)).toContainText('Alice')
       const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
       await expect(alice).not.toContainText('Mediterranean Avenue')
       await expect(bob).toContainText('Mediterranean Avenue')
       await page.locator('#mobile-tab-log').click()
       await expect(selectors.events(page)).toContainText('Mediterranean Avenue')
+      // Capture the final displayed balance only after the bot's post-trade actions settle.
+      const bobBalance = (await bob.textContent())?.match(/\$[\d,.\u00a0\u202f]+/)?.[0]
+      expect(bobBalance).toBeTruthy()
 
       // The completed trade is part of the ordinary autosave snapshot.
       await page.reload()
