@@ -49,7 +49,7 @@ export function chooseComputerTradeProposal(
   const edition = getEdition(state.editionId)
   const candidates: ComputerTradeProposal[] = []
 
-  for (const [groupName, ids] of Object.entries(edition.colourGroups)) {
+  for (const groupName of Object.keys(edition.colourGroups)) {
     const indexes = groupIndexes(state, groupName)
     if (indexes.length < 2) continue
     const owned = indexes.filter((index) => state.owners[index] === proposerId)
@@ -79,7 +79,7 @@ export function chooseComputerTradeProposal(
     // The recipient receives cash without surrendering liquidity; the bot's
     // post-trade balance must remain above its calculated safety reserve.
     if (proposer.cash - cashOffer < reserve) continue
-    if (recipient.cash + cashOffer < recipient.cash) continue
+    if (!Number.isSafeInteger(recipient.cash + cashOffer)) continue
 
     candidates.push({ recipientId, offer, request, propertyIndex: missingIndex, cashOffer })
   }
