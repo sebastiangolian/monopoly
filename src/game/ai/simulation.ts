@@ -15,11 +15,12 @@ import {
   useJailCard,
 } from '../rules'
 import { advanceComputerState } from './driver'
+import { getCashReserve } from './cash-reserve'
 import { chooseComputerAction, type RandomSource } from './index'
 import type { GameState } from '../state'
 
 export type SimulationStatus = 'completed' | 'turnLimit' | 'stalled' | 'invalid'
-export type ComputerStrategy = 'baseline' | 'current'
+export type ComputerStrategy = 'baseline' | 'stage36' | 'current'
 
 export type SimulationOptions = {
   /** Maximum number of completed player turns before stopping. */
@@ -31,9 +32,29 @@ export type SimulationOptions = {
   maxActionsPerTurn?: number
   /** Baseline reproduces the pre-Stage-36 pass-auctions / declare-bankruptcy policy. */
   strategy?: ComputerStrategy
+  /** Optional seeded state for focused strategy simulations. */
+  initialState?: GameState
 }
 
 export type BankruptcyEvent = { playerId: number; turn: number }
+
+export type SimulationInvestmentMetrics = {
+  /** Total houses and hotels added by computer players during the simulation. */
+  housesBuilt: number
+  hotelsBuilt: number
+  /** Building inventory still present on the board when the simulation stops. */
+  housesOnBoard: number
+  hotelsOnBoard: number
+  /** Cash spent on new houses and hotel upgrades. */
+  buildingInvestment: number
+  /** Mortgages removed by computer players and the cash spent to release them. */
+  mortgagesRecovered: number
+  unmortgageInvestment: number
+  /** Reserve checks are sampled only after an investment, not during ordinary rent payments. */
+  reserveChecks: number
+  reserveViolations: number
+  minimumReserveSurplus: number | null
+}
 
 export type SimulationResult = {
   status: SimulationStatus
@@ -43,11 +64,13 @@ export type SimulationResult = {
   reason: string
   standings: ReturnType<typeof calculateFinalStandings>
   bankruptcies: BankruptcyEvent[]
+  investments: SimulationInvestmentMetrics
 }
 
 export type StrategyComparison = {
   seeds: number[]
   baseline: StrategySummary
+  stage36: StrategySummary
   current: StrategySummary
 }
 
@@ -61,6 +84,18 @@ export type StrategySummary = {
   totalBankruptcies: number
   averageFirstBankruptcyTurn: number | null
   medianFirstBankruptcyTurn: number | null
+  gamesWithHouses: number
+  gamesWithHotels: number
+  totalHousesBuilt: number
+  totalHotelsBuilt: number
+  housesOnBoard: number
+  hotelsOnBoard: number
+  totalBuildingInvestment: number
+  totalMortgagesRecovered: number
+  totalUnmortgageInvestment: number
+  reserveChecks: number
+  reserveViolations: number
+  minimumReserveSurplus: number | null
 }
 
 function createRandom(seed: number): RandomSource {
@@ -148,13 +183,29 @@ function summarize(results: SimulationResult[]): StrategySummary {
       ? null
       : firstBankruptcyTurns.reduce((total, turn) => total + turn, 0) / firstBankruptcyTurns.length,
     medianFirstBankruptcyTurn: median,
+    gamesWithHouses: results.filter(({ investments }) => investments.housesBuilt > 0).length,
+    gamesWithHotels: results.filter(({ investments }) => investments.hotelsBuilt > 0).length,
+    totalHousesBuilt: results.reduce((total, { investments }) => total + investments.housesBuilt, 0),
+    totalHotelsBuilt: results.reduce((total, { investments }) => total + investments.hotelsBuilt, 0),
+    housesOnBoard: results.reduce((total, { investments }) => total + investments.housesOnBoard, 0),
+    hotelsOnBoard: results.reduce((total, { investments }) => total + investments.hotelsOnBoard, 0),
+    totalBuildingInvestment: results.reduce((total, { investments }) => total + investments.buildingInvestment, 0),
+    totalMortgagesRecovered: results.reduce((total, { investments }) => total + investments.mortgagesRecovered, 0),
+    totalUnmortgageInvestment: results.reduce((total, { investments }) => total + investments.unmortgageInvestment, 0),
+    reserveChecks: results.reduce((total, { investments }) => total + investments.reserveChecks, 0),
+    reserveViolations: results.reduce((total, { investments }) => total + investments.reserveViolations, 0),
+    minimumReserveSurplus: results.flatMap(({ investments }) =>
+      investments.minimumReserveSurplus === null ? [] : [investments.minimumReserveSurplus],
+    ).reduce<number | null>((minimum, surplus) =>
+      minimum === null ? surplus : Math.min(minimum, surplus), null),
   }
 }
 
 /**
  * Run one deterministic computer-only game. The baseline option intentionally
  * reproduces the old behaviour; current delegates blocking phases to the
- * Stage-36 domain driver. Both variants start from the same seeded game.
+ * Stage-36 domain driver. The stage36 strategy disables only optional Stage-37
+ * investments; current enables them. All variants start from the same seed.
  */
 export function simulateComputerGame(
   names: readonly string[],
@@ -168,12 +219,24 @@ export function simulateComputerGame(
     throw new RangeError('Simulation limits must be positive integers.')
   }
 
-  let state = createComputerGame(names, options)
+  let state = options.initialState ?? createComputerGame(names, options)
   const random = createRandom(options.seed ?? 0x6d2b79f5)
   let turns = 0
   let actions = 0
   let actionsInTurn = 0
   let previousCurrent = state.current
+  const investments: SimulationInvestmentMetrics = {
+    housesBuilt: 0,
+    hotelsBuilt: 0,
+    housesOnBoard: 0,
+    hotelsOnBoard: 0,
+    buildingInvestment: 0,
+    mortgagesRecovered: 0,
+    unmortgageInvestment: 0,
+    reserveChecks: 0,
+    reserveViolations: 0,
+    minimumReserveSurplus: null,
+  }
   const bankruptcies: BankruptcyEvent[] = []
   const recordedBankruptcies = new Set<number>()
 
@@ -185,6 +248,11 @@ export function simulateComputerGame(
     reason,
     standings: calculateFinalStandings(state),
     bankruptcies,
+    investments: {
+      ...investments,
+      housesOnBoard: Object.values(state.buildings).filter((level) => typeof level === 'number').reduce((total, level) => total + level, 0),
+      hotelsOnBoard: Object.values(state.buildings).filter((level) => level === 'hotel').length,
+    },
   })
 
   while (state.phase !== 'gameOver') {
@@ -204,11 +272,46 @@ export function simulateComputerGame(
       return result('stalled', `Phase ${state.phase} has no resolvable computer actor.`)
     }
 
-    const before = JSON.stringify(state)
+    const previousState = state
     const previousPhase = state.phase
+    const previousEventCount = previousState.events?.length ?? 0
     state = strategy === 'baseline' || state.phase === 'trade'
       ? applyBaselineAction(state, actorId, random)
-      : advanceComputerState(state, random)
+      : advanceComputerState(state, random, strategy === 'current')
+
+    if (strategy === 'current') {
+      const newEvents = state.events?.slice(previousEventCount) ?? []
+      let invested = false
+
+      for (const event of newEvents) {
+        if (event.actorId !== actorId) continue
+        if (event.type === 'buildingChanged' && event.action === 'builtHouse') {
+          investments.housesBuilt += 1
+          investments.buildingInvestment += event.amount
+          invested = true
+        } else if (event.type === 'buildingChanged' && event.action === 'builtHotel') {
+          investments.hotelsBuilt += 1
+          investments.buildingInvestment += event.amount
+          invested = true
+        } else if (event.type === 'propertyFinancing' && event.action === 'unmortgaged') {
+          investments.mortgagesRecovered += 1
+          investments.unmortgageInvestment += event.amount
+          invested = true
+        }
+      }
+
+      if (invested) {
+        const investor = state.players.find(({ id }) => id === actorId)
+        if (investor && !investor.bankrupt) {
+          const surplus = investor.cash - getCashReserve(state, actorId)
+          investments.reserveChecks += 1
+          investments.minimumReserveSurplus = investments.minimumReserveSurplus === null
+            ? surplus
+            : Math.min(investments.minimumReserveSurplus, surplus)
+          if (surplus < 0) investments.reserveViolations += 1
+        }
+      }
+    }
     actions += 1
     actionsInTurn += 1
 
@@ -219,7 +322,7 @@ export function simulateComputerGame(
       }
     }
 
-    if (JSON.stringify(state) === before) {
+    if (state === previousState) {
       return result('stalled', `Domain action made no progress in phase ${previousPhase} for player ${actorId}.`)
     }
 
@@ -240,16 +343,19 @@ export function compareComputerStrategies(
 ): StrategyComparison {
   const names = ['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4']
   const baseline: SimulationResult[] = []
+  const stage36: SimulationResult[] = []
   const current: SimulationResult[] = []
 
   for (const seed of seeds) {
     baseline.push(simulateComputerGame(names, { ...options, seed, strategy: 'baseline' }))
+    stage36.push(simulateComputerGame(names, { ...options, seed, strategy: 'stage36' }))
     current.push(simulateComputerGame(names, { ...options, seed, strategy: 'current' }))
   }
 
   return {
     seeds: [...seeds],
     baseline: summarize(baseline),
+    stage36: summarize(stage36),
     current: summarize(current),
   }
 }

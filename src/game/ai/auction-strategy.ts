@@ -56,7 +56,8 @@ export function chooseAuctionBid(state: GameState, playerId: number): AuctionBid
     valuationLimit,
     Math.floor(player.cash - reserve),
   ))
-  const nextBid = Math.max(1, auction.currentBid + 1)
+  const minimumIncrement = Math.max(1, Math.ceil(getEdition(state.editionId).economy.startingCash * 0.01 / 10) * 10)
+  const nextBid = Math.max(minimumIncrement, auction.currentBid + minimumIncrement)
 
   if (maximumBid < nextBid) {
     return empty(

@@ -1,5 +1,7 @@
 import {
   buy,
+  buildHouse,
+  buildHotel,
   canPayDebt,
   declareBankruptcy,
   dropOutOfAuction,
@@ -12,10 +14,13 @@ import {
   rollForDoubles,
   sellBuilding,
   mortgageProperty,
+  unmortgageProperty,
   useJailCard,
 } from '../rules'
 import { chooseAuctionBid } from './auction-strategy'
 import { chooseDebtLiquidationAction } from './debt-strategy'
+import { chooseHouseToBuild, chooseHotelToBuild } from './building-strategy'
+import { choosePropertyToUnmortgage } from './unmortgage-strategy'
 import { chooseComputerAction, type RandomSource } from './index'
 import type { GameState } from '../state'
 
@@ -35,6 +40,7 @@ export function getComputerActorId(state: GameState): number | undefined {
 export function advanceComputerState(
   state: GameState,
   random: RandomSource = Math.random,
+  manageInvestments = true,
 ): GameState {
   const actorId = getComputerActorId(state)
   if (actorId === undefined) return state
@@ -59,6 +65,28 @@ export function advanceComputerState(
     return decision.bid === null
       ? dropOutOfAuction(state, actorId)
       : placeAuctionBid(state, actorId, decision.bid)
+  }
+
+  // Each invocation performs at most one domain transition. A candidate is
+  // accepted only when the authoritative rule function advances the state;
+  // stale or invalid strategy output falls through instead of stalling the
+  // outer automation loop on an unchanged state.
+  const unmortgage = manageInvestments ? choosePropertyToUnmortgage(state, actorId) : null
+  if (unmortgage) {
+    const next = unmortgageProperty(state, unmortgage.propertyIndex)
+    if (next !== state) return next
+  }
+
+  const hotel = manageInvestments ? chooseHotelToBuild(state, actorId) : null
+  if (hotel) {
+    const next = buildHotel(state, hotel.propertyIndex)
+    if (next !== state) return next
+  }
+
+  const building = manageInvestments ? chooseHouseToBuild(state, actorId) : null
+  if (building) {
+    const next = buildHouse(state, building.propertyIndex)
+    if (next !== state) return next
   }
 
   const action = chooseComputerAction(state, actorId, random)
