@@ -110,7 +110,7 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
           ? { ...candidate, cash: candidate.cash - cost }
           : candidate),
       }
-      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId) / getDifficultyPreset(state, playerId).buildingAppetite / buildingAppetite) continue
+      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId) / buildingAppetite) continue
 
       const rentIncrease = expectedRentIncrease(state, playerId, propertyIndex)
       // The third house often causes the largest rent jump; modestly prefer it
@@ -176,7 +176,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
           ? { ...candidate, cash: candidate.cash - cost }
           : candidate),
       }
-      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId)) continue
+      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId) / getDifficultyPreset(state, playerId).buildingAppetite) continue
 
       const nextBuildings = { ...state.buildings, [propertyIndex]: 'hotel' as const }
       let expectedIncrease = 0
