@@ -96,7 +96,8 @@ export function advanceComputerState(
     shouldMakeSuboptimalMove(getDifficultyPreset(state, actorId), difficultyRandom)
 
   const hasPurchaseOpportunity = state.phase === 'decision' && canBuy(state)
-  if (state.phase === 'decision' && !deliberatelySuboptimal && !hasPurchaseOpportunity) {
+  const prioritizePurchase = hasPurchaseOpportunity && actor.difficulty === 'hard'
+  if (state.phase === 'decision' && !deliberatelySuboptimal && !prioritizePurchase) {
     const proposal = chooseComputerTradeProposal(state, actorId)
     if (proposal) {
       const next = proposeTrade(
@@ -105,8 +106,6 @@ export function advanceComputerState(
       if (next !== state) return next
     }
   }
-
-  const prioritizePurchase = hasPurchaseOpportunity && actor.difficulty === 'hard'
 
   // Each invocation performs at most one domain transition. A candidate is
   // accepted only when the authoritative rule function advances the state;
