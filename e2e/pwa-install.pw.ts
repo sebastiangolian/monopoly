@@ -29,18 +29,16 @@ test.describe('PWA install experience', () => {
   })
 
   test('offers the Chromium install action only after beforeinstallprompt', async ({ page }) => {
-    await page.addInitScript(() => {
+    await page.goto('./')
+    await page.evaluate(() => {
       const installEvent = new Event('beforeinstallprompt', { cancelable: true }) as Event & {
         prompt: () => Promise<void>
         userChoice: Promise<{ outcome: 'accepted'; platform: string }>
       }
       installEvent.prompt = async () => {}
       installEvent.userChoice = Promise.resolve({ outcome: 'accepted', platform: 'web' })
-      window.addEventListener('DOMContentLoaded', () => {
-        window.dispatchEvent(installEvent)
-      })
+      window.dispatchEvent(installEvent)
     })
-    await page.goto('./')
     const install = page.getByRole('button', { name: /install app/i })
     await expect(install).toBeVisible()
     await install.click()
