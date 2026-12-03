@@ -22,6 +22,9 @@ describe('computer difficulty presets', () => {
   it('defines progressively stronger deterministic strategy parameters', () => {
     expect(COMPUTER_DIFFICULTY_PRESETS.easy.cashReserveMultiplier).toBeGreaterThan(1)
     expect(COMPUTER_DIFFICULTY_PRESETS.normal.cashReserveMultiplier).toBe(1)
+    expect(COMPUTER_DIFFICULTY_PRESETS.easy.purchaseReserveMultiplier).toBeGreaterThan(1)
+    expect(COMPUTER_DIFFICULTY_PRESETS.normal.purchaseReserveMultiplier).toBe(1)
+    expect(COMPUTER_DIFFICULTY_PRESETS.hard.purchaseReserveMultiplier).toBeLessThan(1)
     expect(COMPUTER_DIFFICULTY_PRESETS.hard.cashReserveMultiplier).toBe(1)
     expect(COMPUTER_DIFFICULTY_PRESETS.easy.suboptimalMoveChance).toBe(0.65)
     expect(COMPUTER_DIFFICULTY_PRESETS.normal.suboptimalMoveChance).toBe(0)
@@ -76,14 +79,14 @@ describe('difficulty decision probability', () => {
     const { easy, normal, hard } = COMPUTER_DIFFICULTY_PRESETS
     for (const key of [
       'cashReserveMultiplier',
-      'auctionValuationMultiplier',
+      'purchaseReserveMultiplier',      'auctionValuationMultiplier',
       'buildingAppetite',
       'tradeAcceptanceThreshold',
       'tradeMonopolyPenalty',
       'tradeProposalFairness',
       'debtBuildingPreservation',
     ] as const) {
-      if (key === 'cashReserveMultiplier') {
+      if (key === 'cashReserveMultiplier' || key === 'purchaseReserveMultiplier') {
         expect(easy[key]).toBeGreaterThan(normal[key])
         expect(normal[key]).toBeGreaterThanOrEqual(hard[key])
       } else {
