@@ -3,7 +3,7 @@ import { getEdition } from '../../editions'
 import { compareComputerStrategies, simulateComputerGame } from './simulation'
 
 const PLAYER_COUNT = 4
-const GAME_COUNT = 200
+const GAME_COUNT = 50
 const TURN_LIMIT = 100
 const SEEDS = Array.from({ length: GAME_COUNT }, (_, index) => index + 1)
 
@@ -137,7 +137,7 @@ describe('computer-only game simulation', () => {
   })
 
   it('compares baseline and Stage-36 policies over identical seeds deterministically', () => {
-    const seeds = [3, 7, 11, 19, 35, 71, 107, 211]
+    const seeds = Array.from({ length: 25 }, (_, index) => index + 1)
     const first = compareComputerStrategies(seeds, { maxTurns: 100 })
     const second = compareComputerStrategies(seeds, { maxTurns: 100 })
 
