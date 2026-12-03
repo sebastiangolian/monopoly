@@ -175,7 +175,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
           ? { ...candidate, cash: candidate.cash - cost }
           : candidate),
       }
-      if (player.cash - cost < getCashReserve(projectedState, playerId) + investmentBuffer)
+      if (player.cash - cost < getCashReserve(projectedState, playerId) + investmentBuffer) continue
 
       const nextBuildings = { ...state.buildings, [propertyIndex]: 'hotel' as const }
       let expectedIncrease = 0
