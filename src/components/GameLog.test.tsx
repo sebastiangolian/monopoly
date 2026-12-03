@@ -114,4 +114,13 @@ describe('computer game log labels', () => {
     const event = { id: 2, turn: 1, actorId: 1, type: 'diceRolled', dice: [2, 3], total: 5, doubles: false, context: 'turn' } as const
     expect(describeGameEvent(event, game, language)).toContain(`Bot 🤖 (${label})`)
   })
+
+  it.each(['usa', 'europe', 'poland'] as const)('preserves computer identity in %s edition event history', (editionId) => {
+    for (const [language, label] of [['en', 'Computer'], ['pl', 'Komputer'], ['es', 'Ordenador']] as const) {
+      const game = createGame(['Human', 'Bot'], { editionId })
+      game.players[1] = { ...game.players[1], controller: 'computer' }
+      const event = { id: 2, turn: 1, actorId: 1, type: 'diceRolled', dice: [2, 3], total: 5, doubles: false, context: 'turn' } as const
+      expect(describeGameEvent(event, game, language)).toContain(`Bot 🤖 (${label})`)
+    }
+  })
 })
