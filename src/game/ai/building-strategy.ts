@@ -42,6 +42,7 @@ function expectedRentIncrease(state: GameState, playerId: number, propertyIndex:
   for (const opponent of opponents) {
     for (const outcome of DICE_OUTCOMES) {
       const landingIndex = (opponent.position + outcome.total) % spaces.length
+      if (landingIndex !== propertyIndex) continue
       const before = calculateRent(landingIndex, state.owners, outcome.total, state.mortgaged, state.buildings, edition)
       const after = calculateRent(landingIndex, state.owners, outcome.total, state.mortgaged, nextBuildings, edition)
       increase += (after - before) * outcome.ways / 36
@@ -178,6 +179,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
       )) {
         for (const outcome of DICE_OUTCOMES) {
           const landingIndex = (opponent.position + outcome.total) % spaces.length
+          if (landingIndex !== propertyIndex) continue
           const before = calculateRent(
             landingIndex, state.owners, outcome.total, state.mortgaged, state.buildings, edition,
           )
