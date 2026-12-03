@@ -202,7 +202,8 @@ function summarize(results: SimulationResult[]): StrategySummary {
 /**
  * Run one deterministic computer-only game. The baseline option intentionally
  * reproduces the old behaviour; current delegates blocking phases to the
- * Stage-36 domain driver. Both variants start from the same seeded game.
+ * Stage-36 domain driver. The stage36 strategy disables only optional Stage-37
+ * investments; current enables them. All variants start from the same seed.
  */
 export function simulateComputerGame(
   names: readonly string[],
