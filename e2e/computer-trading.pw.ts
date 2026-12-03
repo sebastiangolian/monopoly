@@ -100,9 +100,9 @@ test.describe('computer proposes a trade to a human player', () => {
       await page.locator('#mobile-tab-players').click()
       await expect(page.locator('#mobile-tab-players')).toHaveAttribute('aria-selected', 'true')
       await expect(page.locator('#mobile-players-panel')).toBeVisible()
-      // The bot resumes its landing decision after the trade and buys Oriental Avenue ($100).
+      // The bot spends $66 on the trade and then buys Oriental Avenue for $100.
       await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\$1[\s,.\u00a0\u202f]?366/)
-      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText(/\$1[\s,.\u00a0\u202f]?234/)
+      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText(/\$1[\s,.\u00a0\u202f]?334/)
       await expect(selectors.turn(page)).toContainText('Alice')
       const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
       const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })
@@ -118,7 +118,7 @@ test.describe('computer proposes a trade to a human player', () => {
       await resume.click()
       await page.locator('#mobile-tab-players').click()
       await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\$1[\s,.\u00a0\u202f]?366/)
-      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText(/\$1[\s,.\u00a0\u202f]?234/)
+      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText(/\$1[\s,.\u00a0\u202f]?334/)
       await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText('Mediterranean Avenue')
     })
   }
