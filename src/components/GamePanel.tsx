@@ -177,7 +177,7 @@ export default function GamePanel({
     const dismiss = () => {
       if (confirmRestart) setConfirmRestart(false)
       else if (confirmBankruptcy) setConfirmBankruptcy(false)
-      else if (game.phase === 'trade' && game.trade) onRejectTrade?.()
+      else if (game.phase === 'trade' && game.trade && !computerTradeRecipient) onRejectTrade?.()
       else if (tradeSheetOpen) setTradeSheetOpen(false)
     }
     const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
@@ -185,7 +185,7 @@ export default function GamePanel({
     ;(activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog).focus()
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        if (confirmRestart || confirmBankruptcy || (game.phase === 'trade' && game.trade && tradeRevealed && onRejectTrade) || tradeSheetOpen) {
+        if (confirmRestart || confirmBankruptcy || (game.phase === 'trade' && game.trade && tradeRevealed && !computerTradeRecipient && onRejectTrade) || tradeSheetOpen) {
           event.preventDefault()
           dismiss()
         }
@@ -212,10 +212,10 @@ export default function GamePanel({
       if (trigger?.isConnected) trigger.focus()
       else if (panelRef.current?.isConnected) panelRef.current.focus()
     }
-  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, mobileTab, onRejectTrade])
+  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, computerTradeRecipient, mobileTab, onRejectTrade])
   useEffect(() => {
-    if (game.phase === 'trade' && tradeRevealed) tradeAcceptRef.current?.focus()
-  }, [game.phase, game.trade, tradeRevealed])
+    if (game.phase === 'trade' && tradeRevealed && !computerTradeRecipient) tradeAcceptRef.current?.focus()
+  }, [game.phase, game.trade, tradeRevealed, computerTradeRecipient])
   useEffect(() => {
     setAuctionBid(String((auction?.currentBid ?? 0) + 1))
   }, [auction?.currentBid, auction?.currentBidderId])
@@ -237,6 +237,10 @@ export default function GamePanel({
       ? total + mortgageInterestFor(index)
       : total
   }, 0)
+  const tradeProposer = game.phase === 'debt'
+    ? game.players.find((player) => player.id === game.debt?.debtorId)
+    : game.players[game.current]
+  const canHumanProposeTrade = tradeProposer?.controller === 'human'
   const propertyManager = game.phase === 'debt'
     ? game.players.find((player) => player.id === game.debt?.debtorId)
     : game.players[game.current]
@@ -500,7 +504,7 @@ export default function GamePanel({
         )
         return (
           <section ref={tradeDialogRef} className="panel__trade panel__trade-handover mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" aria-describedby="trade-handover-instructions" tabIndex={-1} data-game-sheet="trade-confirmation">
-            <h2 id="trade-handover-heading">{ui.panel.tradeOfferPass}</h2>
+            <h2 id="trade-handover-heading">{computerTradeRecipient ? (language === 'pl' ? 'Oferta wymiany' : language === 'es' ? 'Oferta de intercambio' : 'Trade offer') : ui.panel.tradeOfferPass}</h2>
             {!tradeRevealed ? (
               <div className="panel__trade-handover-gate" data-trade-private="true">
                 <p id="trade-handover-instructions" className="panel__trade-hint">{ui.panel.giveDeviceTo} <strong>{recipient?.name ?? ui.panel.recipient}</strong>.</p>
@@ -516,19 +520,25 @@ export default function GamePanel({
               <section><h3>{proposer?.name ?? ui.panel.proposer} {ui.panel.gives}</h3>{describeAssets(trade.offer)}</section>
               <section><h3>{recipient?.name ?? ui.panel.recipientLabel} {ui.panel.gives}</h3>{describeAssets(trade.request)}</section>
             </div>
-            <div className="panel__trade-actions">
-              <button ref={tradeAcceptRef} type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
-              <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()} data-dialog-initial-focus>{dictionary.dialogs.rejectTrade}</button>
-            </div>
+            {computerTradeRecipient ? (
+              <p className="panel__trade-hint" role="status">
+                {language === 'pl' ? 'Komputer analizuje ofertę…' : language === 'es' ? 'El ordenador está evaluando la oferta…' : 'The computer is evaluating the offer…'}
+              </p>
+            ) : (
+              <div className="panel__trade-actions">
+                <button ref={tradeAcceptRef} type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
+                <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()} data-dialog-initial-focus>{dictionary.dialogs.rejectTrade}</button>
+              </div>
+            )}
               </>
             )}
           </section>
         )
       })()}
-      {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && (
+      {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
         <button ref={tradeCreateTriggerRef} type="button" className="panel__trade-launch" onClick={() => setTradeSheetOpen(true)}>{dictionary.dialogs.proposeTrade}</button>
       )}
-      {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && (
+      {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
         <section ref={tradeCreateDialogRef} className="panel__trade mobile-game-sheet" role={tradeSheetOpen ? "dialog" : "region"} aria-modal={tradeSheetOpen ? true : undefined} aria-labelledby="trade-create-heading" tabIndex={-1} data-game-sheet="trade-create" data-sheet-open={tradeSheetOpen}>
           <h2 id="trade-create-heading">{dictionary.dialogs.proposeTrade}</h2>
           <button type="button" className="mobile-game-sheet__close" onClick={() => setTradeSheetOpen(false)}>{dictionary.common.close}</button>
@@ -626,7 +636,7 @@ export default function GamePanel({
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
             {!canPayDebt && <button type="button" onClick={() => setConfirmBankruptcy(true)}>{ui.panel.declareBankruptcy}</button>}
           </>}
-          {game.phase === 'trade' && tradeRevealed && <>
+          {game.phase === 'trade' && tradeRevealed && !computerTradeRecipient && <>
             <button type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
             <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()}>{dictionary.dialogs.rejectTrade}</button>
           </>}

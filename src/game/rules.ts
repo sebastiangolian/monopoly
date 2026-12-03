@@ -4,7 +4,7 @@ import { CLASSIC_RAILROAD_RENTS, CLASSIC_UTILITY_MULTIPLIERS, HOUSE_COST_BY_GROU
 import { DEFAULT_EDITION, DEFAULT_EDITION_ID, getEdition } from '../editions'
 import type { Edition, EditionCard } from '../editions/types'
 import type { GameEvent, GameEventPayload } from './events'
-import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player, type TradeAssets, type TradeResumePhase } from './state'
+import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player, type TradeAssets, type TradeResumePhase, getTradeOfferKey } from './state'
 
 export const STARTING_CASH = DEFAULT_EDITION.economy.startingCash
 export const GO_SALARY = DEFAULT_EDITION.economy.goSalary
@@ -69,6 +69,7 @@ export function createGame(
     auction: null,
     bankAuctionQueue: null,
     trade: null,
+    computerTradeTracking: { turnPlayerId: players[0].id, proposalsThisTurn: 0, rejectedOffers: [] },
     current: 0,
     phase: 'roll',
     owners: {},
@@ -1356,6 +1357,14 @@ export function validateTrade(
     recipient &&
     !recipient.bankrupt &&
     recipient.id !== proposerId &&
+    (proposer.controller !== 'computer' || (
+      (state.computerTradeTracking?.turnPlayerId !== proposerId ||
+        (state.computerTradeTracking?.proposalsThisTurn ?? 0) < 2) &&
+      !(state.computerTradeTracking?.turnPlayerId === proposerId &&
+        state.computerTradeTracking.rejectedOffers.includes(
+          getTradeOfferKey(proposerId, recipientId, offer, request),
+        ))
+    )) &&
     state.players.some((player) => player.id === proposerId) &&
     (hasAssets(offer) || hasAssets(request)) &&
     hasTradeAssets(state, proposerId, offer) &&
@@ -1375,9 +1384,23 @@ export function proposeTrade(
 ): GameState {
   if (!validateTrade(state, proposerId, recipientId, offer, request)) return state
   const resumePhase = state.phase as TradeResumePhase
+  const proposer = state.players.find((player) => player.id === proposerId)!
+  const previousTracking = state.computerTradeTracking
+  const computerTradeTracking = proposer.controller === 'computer'
+    ? {
+        turnPlayerId: proposerId,
+        proposalsThisTurn: previousTracking?.turnPlayerId === proposerId
+          ? previousTracking.proposalsThisTurn + 1
+          : 1,
+        rejectedOffers: previousTracking?.turnPlayerId === proposerId
+          ? previousTracking.rejectedOffers
+          : [],
+      }
+    : previousTracking
   return recordEvent({
     ...state,
     phase: 'trade',
+    computerTradeTracking,
     trade: {
       proposerId,
       recipientId,
@@ -1409,7 +1432,7 @@ function removeTradeCards(cards: readonly DeckName[], removed: readonly DeckName
 }
 
 /** Accept a pending offer; all assets are revalidated and exchanged atomically. */
-export function acceptTrade(state: GameState, recipientId: number): GameState {
+export function acceptTrade(state: GameState, recipientId: number, reason?: 'favourable'): GameState {
   const trade = state.trade
   if (
     state.phase !== 'trade' ||
@@ -1476,7 +1499,7 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
       : [],
     message: `${recipient.name} accepted ${proposer.name}'s trade.`,
   }
-  settled = recordEvent(settled, { type: 'trade', action: 'accepted', proposerId: trade.proposerId, recipientId: trade.recipientId, offer: trade.offer, request: trade.request }, recipientId)
+  settled = recordEvent(settled, { type: 'trade', action: 'accepted', proposerId: trade.proposerId, recipientId: trade.recipientId, offer: trade.offer, request: trade.request, reason }, recipientId)
   if (trade.resumePhase === 'debt') {
     return canPayDebt(settled) ? payDebt(settled) : settled
   }
@@ -1500,18 +1523,35 @@ export function acceptTrade(state: GameState, recipientId: number): GameState {
 }
 
 /** Reject a pending offer without changing either participant's assets. */
-export function rejectTrade(state: GameState, recipientId: number): GameState {
+export function rejectTrade(state: GameState, recipientId: number, reason?: 'unfavourable' | 'monopolyRisk'): GameState {
   const trade = state.trade
   if (state.phase !== 'trade' || !trade || trade.recipientId !== recipientId) return state
   const proposer = state.players.find((player) => player.id === trade.proposerId)
   const recipient = state.players.find((player) => player.id === trade.recipientId)
   if (!proposer || !recipient) return state
+  const rejectedOffers = proposer.controller === 'computer'
+    ? [
+        ...(state.computerTradeTracking?.turnPlayerId === proposer.id
+          ? state.computerTradeTracking.rejectedOffers
+          : []),
+        getTradeOfferKey(trade.proposerId, trade.recipientId, trade.offer, trade.request),
+      ]
+    : state.computerTradeTracking?.rejectedOffers ?? []
   return recordEvent({
     ...state,
     phase: trade.resumePhase,
     trade: null,
+    computerTradeTracking: proposer.controller === 'computer'
+      ? {
+          turnPlayerId: proposer.id,
+          proposalsThisTurn: state.computerTradeTracking?.turnPlayerId === proposer.id
+            ? state.computerTradeTracking.proposalsThisTurn
+            : 1,
+          rejectedOffers: [...new Set(rejectedOffers)],
+        }
+      : state.computerTradeTracking,
     message: `${recipient.name} rejected ${proposer.name}'s trade.`,
-  }, { type: 'trade', action: 'rejected', proposerId: trade.proposerId, recipientId: trade.recipientId }, recipientId)
+  }, { type: 'trade', action: 'rejected', proposerId: trade.proposerId, recipientId: trade.recipientId, reason }, recipientId)
 }
 
 /** Charges rent through the shared payment flow. */
@@ -1768,6 +1808,7 @@ export function endTurn(state: GameState): GameState {
   return recordEvent({
     ...state,
     current,
+    computerTradeTracking: { turnPlayerId: next.id, proposalsThisTurn: 0, rejectedOffers: [] },
     phase: next.inJail ? 'jail' : 'roll',
     dice: null,
     lastCard: null,

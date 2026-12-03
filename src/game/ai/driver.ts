@@ -1,4 +1,5 @@
 import {
+  acceptTrade,
   buy,
   buildHouse,
   buildHotel,
@@ -10,6 +11,8 @@ import {
   payBail,
   payDebt,
   placeAuctionBid,
+  rejectTrade,
+  proposeTrade,
   rollAndMove,
   rollForDoubles,
   sellBuilding,
@@ -18,6 +21,8 @@ import {
   useJailCard,
 } from '../rules'
 import { chooseAuctionBid } from './auction-strategy'
+import { evaluateTradeForRecipient } from './trade-strategy'
+import { chooseComputerTradeProposal } from './trade-proposal'
 import { chooseDebtLiquidationAction } from './debt-strategy'
 import { chooseHouseToBuild, chooseHotelToBuild } from './building-strategy'
 import { choosePropertyToUnmortgage } from './unmortgage-strategy'
@@ -26,7 +31,8 @@ import type { GameState } from '../state'
 
 /** Resolve the stable player id responsible for the current blocking phase. */
 export function getComputerActorId(state: GameState): number | undefined {
-  if (state.phase === 'gameOver' || state.phase === 'trade') return undefined
+  if (state.phase === 'gameOver') return undefined
+  if (state.phase === 'trade') return state.trade?.recipientId
   if (state.phase === 'debt') return state.debt?.debtorId
   if (state.phase === 'auction') return state.auction?.currentBidderId ?? undefined
   return state.players[state.current]?.id
@@ -42,6 +48,20 @@ export function advanceComputerState(
   random: RandomSource = Math.random,
   manageInvestments = true,
 ): GameState {
+  if (state.phase === 'trade' && state.trade) {
+    const { proposerId, recipientId, offer, request } = state.trade
+    const recipient = state.players.find((player) => player.id === recipientId)
+    if (!recipient || recipient.bankrupt || recipient.controller !== 'computer') return state
+    const evaluation = evaluateTradeForRecipient(state, proposerId, recipientId, offer, request)
+    const createsOpponentMonopoly = evaluation.opponentMonopolyGain > evaluation.ownMonopolyGain
+    const monopolyRisk = createsOpponentMonopoly &&
+      evaluation.score < Math.max(50, evaluation.opponentMonopolyGain * 0.35)
+    const acceptanceThreshold = Math.max(25, Math.round(evaluation.givenValue * 0.08))
+    if (monopolyRisk) return rejectTrade(state, recipientId, 'monopolyRisk')
+    if (evaluation.score >= acceptanceThreshold) return acceptTrade(state, recipientId, 'favourable')
+    return rejectTrade(state, recipientId, 'unfavourable')
+  }
+
   const actorId = getComputerActorId(state)
   if (actorId === undefined) return state
   const actor = state.players.find((player) => player.id === actorId)
@@ -65,6 +85,16 @@ export function advanceComputerState(
     return decision.bid === null
       ? dropOutOfAuction(state, actorId)
       : placeAuctionBid(state, actorId, decision.bid)
+  }
+
+  if (state.phase === 'decision') {
+    const proposal = chooseComputerTradeProposal(state, actorId)
+    if (proposal) {
+      const next = proposeTrade(
+        state, actorId, proposal.recipientId, proposal.offer, proposal.request,
+      )
+      if (next !== state) return next
+    }
   }
 
   // Each invocation performs at most one domain transition. A candidate is
