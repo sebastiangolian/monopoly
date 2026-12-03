@@ -3,7 +3,7 @@ import { calculateRent } from '../rules'
 import type { GameState } from '../state'
 
 export type CashReserve = {
-  /** The legacy 15% starting-cash floor, adjusted for the stage of the game. */
+  /** The 25% starting-cash floor, adjusted for the stage of the game. */
   base: number
   /** Conservative exposure to rent this player may owe on their next roll. */
   rentRisk: number
