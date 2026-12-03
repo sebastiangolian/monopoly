@@ -43,7 +43,7 @@ test.describe('mobile PWA game persistence', () => {
     })
   }
 
-  test('keeps the board usable without document overflow in portrait and landscape', async ({ game, page }) => {
+  test('keeps portrait gameplay scrollable and landscape gameplay within the viewport', async ({ game, page }) => {
     await game.startGame()
     for (const viewport of [
       { width: 390, height: 844 },
@@ -59,8 +59,16 @@ test.describe('mobile PWA game persistence', () => {
         scrollY: window.scrollY,
       }))
       expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.width)
-      expect(dimensions.scrollHeight).toBeLessThanOrEqual(dimensions.height)
       expect(dimensions.scrollY).toBe(0)
+
+      if (viewport.height > viewport.width) {
+        expect(dimensions.scrollHeight).toBeGreaterThanOrEqual(dimensions.height)
+        await page.locator('.game-layout__panel').scrollIntoViewIfNeeded()
+        await expect(page.locator('.game-layout__panel')).toBeInViewport()
+        await page.evaluate(() => window.scrollTo(0, 0))
+      } else {
+        expect(dimensions.scrollHeight).toBeLessThanOrEqual(dimensions.height)
+      }
     }
   })
 })
