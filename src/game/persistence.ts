@@ -493,7 +493,17 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
       delete migratedEvent.outcome
       return { ...migratedEvent, cardId }
     })
-    const migratedGame = { ...savedGame, editionId: savedGame.editionId ?? DEFAULT_EDITION_ID, events: migratedEvents }
+    const migratedPlayers = savedGame.players.map((player) => ({
+      ...player,
+      controller: player.controller ?? 'human',
+      difficulty: player.difficulty ?? null,
+    }))
+    const migratedGame = {
+      ...savedGame,
+      editionId: savedGame.editionId ?? DEFAULT_EDITION_ID,
+      players: migratedPlayers,
+      events: migratedEvents,
+    }
     if (!validateGameState(migratedGame)) return { status: 'invalid' }
     return { status: 'loaded', game: { ...migratedGame, events: migratedEvents as GameEventHistory } }
   } catch {
