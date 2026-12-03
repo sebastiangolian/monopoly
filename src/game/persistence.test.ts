@@ -468,3 +468,74 @@ describe('game persistence', () => {
     expect(storage.value()).toBeNull()
   })
 })
+
+describe('per-player difficulty save compatibility', () => {
+  it('round-trips different difficulties for multiple computer seats independently', () => {
+    const base = createGame(['Human', 'Easy bot', 'Normal bot', 'Hard bot'])
+    const game: GameState = {
+      ...base,
+      players: base.players.map((player, index) => ({
+        ...player,
+        controller: index === 0 ? 'human' as const : 'computer' as const,
+        difficulty: index === 1 ? 'easy' as const : index === 2 ? 'normal' as const : index === 3 ? 'hard' as const : null,
+      })),
+    }
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(true)
+    const resumed = readGameSave(storage)
+    expect(resumed).toEqual({ status: 'loaded', game })
+    if (resumed.status === 'loaded') {
+      expect(resumed.game.players.map(({ difficulty }) => difficulty)).toEqual([
+        null, 'easy', 'normal', 'hard',
+      ])
+    }
+  })
+
+  it.each([
+    { controller: 'computer', difficulty: null },
+    { controller: 'human', difficulty: 'easy' },
+    { controller: 'human', difficulty: 'normal' },
+    { controller: 'human', difficulty: 'hard' },
+    { controller: 'computer', difficulty: 'medium' },
+  ])('rejects non-canonical difficulty metadata in a current save: %j', ({ controller, difficulty }) => {
+    const base = createGame(['Human', 'Bot'])
+    const game = {
+      ...base,
+      players: base.players.map((player, index) => index === 1
+        ? { ...player, controller, difficulty }
+        : player),
+    }
+    expect(saveGame(game as unknown as GameState, memoryStorage())).toBe(false)
+    expect(readGameSave(memoryStorage(JSON.stringify({
+      version: GAME_SAVE_VERSION,
+      game,
+    })))).toEqual({ status: 'invalid' })
+  })
+
+  it('migrates medium independently on multiple legacy computer seats while retaining Easy and Hard', () => {
+    const base = createGame(['Human', 'Easy', 'Medium', 'Hard'])
+    const game = {
+      ...base,
+      players: base.players.map((player, index) => index === 0
+        ? { ...player }
+        : {
+          ...player,
+          controller: 'computer',
+          difficulty: (['easy', 'medium', 'hard'] as const)[index - 1],
+        }),
+    }
+    const resumed = readGameSave(memoryStorage(JSON.stringify({
+      version: GAME_SAVE_VERSION,
+      game,
+    })))
+    expect(resumed.status).toBe('loaded')
+    if (resumed.status === 'loaded') {
+      expect(resumed.game.players.map(({ controller, difficulty }) => ({ controller, difficulty }))).toEqual([
+        { controller: 'human', difficulty: null },
+        { controller: 'computer', difficulty: 'easy' },
+        { controller: 'computer', difficulty: 'normal' },
+        { controller: 'computer', difficulty: 'hard' },
+      ])
+    }
+  })
+})
