@@ -208,3 +208,33 @@ describe('computer turn driver', () => {
     expect(advanceComputerState(computerTurn)).not.toBe(computerTurn)
   })
 })
+
+describe('difficulty-specific purchase decisions', () => {
+  function purchaseState(difficulty: 'easy' | 'normal' | 'hard'): GameState {
+    const base = createGame(['CPU', 'Human'])
+    const target = getEdition(base.editionId).spaces.findIndex(({ space }) =>
+      space.type === 'property' && space.price <= 200,
+    )
+    return {
+      ...base,
+      phase: 'decision',
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, controller: 'computer' as const, difficulty, position: target }
+        : player),
+    }
+  }
+
+  it('allows Easy to pass on a clearly affordable purchase when its mistake roll succeeds', () => {
+    expect(chooseComputerAction(purchaseState('easy'), 0, () => 0.149)).toEqual({ type: 'pass' })
+  })
+
+  it('allows Easy to buy when its mistake roll is outside the 15 percent range', () => {
+    expect(chooseComputerAction(purchaseState('easy'), 0, () => 0.15)).toEqual({ type: 'buy' })
+  })
+
+  it.each(['normal', 'hard'] as const)('always follows the baseline purchase decision for %s without a mistake roll', (difficulty) => {
+    expect(chooseComputerAction(purchaseState(difficulty), 0, () => {
+      throw new Error(`${difficulty} must not consume a suboptimal-move roll.`)
+    })).toEqual({ type: 'buy' })
+  })
+})
