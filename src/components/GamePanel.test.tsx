@@ -1758,8 +1758,8 @@ describe('computer player presentation', () => {
 
   it.each(['usa', 'europe', 'poland'] as const)('shows computer status in the Players panel on the %s edition', (editionId) => {
     for (const [language, label] of [['en', 'Computer'], ['pl', 'Komputer'], ['es', 'Ordenador']] as const) {
-      const game = createGame(['Human', 'Bot'], { editionId })
-      game.players[1] = { ...game.players[1], controller: 'computer' }
+      const baseGame = createGame(['Human', 'Bot'], { editionId })
+      const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
       const markup = renderPanel(game, false, false, language)
       expect(markup).toContain('🤖')
       expect(markup).toContain(label)
