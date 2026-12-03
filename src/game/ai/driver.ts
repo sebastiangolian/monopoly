@@ -44,8 +44,14 @@ export function advanceComputerState(
   if (state.phase === 'debt') {
     if (canPayDebt(state)) return payDebt(state)
     const liquidation = chooseDebtLiquidationAction(state, actorId)
-    if (liquidation.type === 'sellBuilding') return sellBuilding(state, liquidation.propertyIndex)
-    if (liquidation.type === 'mortgageProperty') return mortgageProperty(state, liquidation.propertyIndex)
+    if (liquidation.type === 'sellBuilding') {
+      const liquidated = sellBuilding(state, liquidation.propertyIndex)
+      return liquidated !== state && canPayDebt(liquidated) ? payDebt(liquidated) : liquidated
+    }
+    if (liquidation.type === 'mortgageProperty') {
+      const liquidated = mortgageProperty(state, liquidation.propertyIndex)
+      return liquidated !== state && canPayDebt(liquidated) ? payDebt(liquidated) : liquidated
+    }
     return declareBankruptcy(state)
   }
   if (state.phase === 'auction') {
