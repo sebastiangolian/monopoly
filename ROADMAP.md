@@ -77,6 +77,7 @@ Stages are small and ordered by dependency: each one builds on the previous one.
 | 32 | [PWA install experience](https://github.com/sebastiangolian/monopoly/issues/102) | F | In progress (narrow/wide screenshots added; remaining verification pending) |
 | 33 | [Mobile and PWA verification on real devices](https://github.com/sebastiangolian/monopoly/issues/103) | F | Planned |
 | 34 | [Computer players: player type and game setup](https://github.com/sebastiangolian/monopoly/issues/105) | G | Done (CI passed; generated-artifact head approval pending) |
+| 36 | [Computer players in auctions and debt](https://github.com/sebastiangolian/monopoly/issues/107) | G | Implementation and regression coverage complete in [PR #120](https://github.com/sebastiangolian/monopoly/pull/120); current-head CI pending |
 
 ### Milestone A – Playable from start to winner (Stages 1–6)
 
