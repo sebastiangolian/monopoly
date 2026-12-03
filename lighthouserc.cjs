@@ -4,7 +4,6 @@ module.exports = {
       url: ['http://127.0.0.1:4173/monopoly/'],
       numberOfRuns: 3,
       settings: {
-        preset: 'perf',
         formFactor: 'mobile',
         throttlingMethod: 'simulate',
         screenEmulation: {
