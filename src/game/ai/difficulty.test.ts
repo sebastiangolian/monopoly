@@ -23,7 +23,7 @@ describe('computer difficulty presets', () => {
     expect(COMPUTER_DIFFICULTY_PRESETS.easy.cashReserveMultiplier).toBeLessThan(1)
     expect(COMPUTER_DIFFICULTY_PRESETS.normal.cashReserveMultiplier).toBe(1)
     expect(COMPUTER_DIFFICULTY_PRESETS.hard.cashReserveMultiplier).toBeGreaterThan(1)
-    expect(COMPUTER_DIFFICULTY_PRESETS.easy.suboptimalMoveChance).toBe(0.15)
+    expect(COMPUTER_DIFFICULTY_PRESETS.easy.suboptimalMoveChance).toBe(0.5)
     expect(COMPUTER_DIFFICULTY_PRESETS.normal.suboptimalMoveChance).toBe(0)
     expect(COMPUTER_DIFFICULTY_PRESETS.hard.suboptimalMoveChance).toBe(0)
   })
@@ -38,8 +38,8 @@ describe('computer difficulty presets', () => {
 
   it('makes Easy mistakes through an injected deterministic random source', () => {
     const easy = COMPUTER_DIFFICULTY_PRESETS.easy
-    expect(shouldMakeSuboptimalMove(easy, () => 0.149)).toBe(true)
-    expect(shouldMakeSuboptimalMove(easy, () => 0.15)).toBe(false)
+    expect(shouldMakeSuboptimalMove(easy, () => 0.499)).toBe(true)
+    expect(shouldMakeSuboptimalMove(easy, () => 0.5)).toBe(false)
     expect(shouldMakeSuboptimalMove(COMPUTER_DIFFICULTY_PRESETS.normal, () => {
       throw new Error('Normal must not consume randomness.')
     })).toBe(false)
@@ -51,7 +51,7 @@ describe('computer difficulty presets', () => {
 })
 
 describe('difficulty decision probability', () => {
-  it('uses the exact 15 percent Easy threshold over a deterministic sample', () => {
+  it('uses the exact 50 percent Easy threshold over a deterministic sample', () => {
     let seed = 0x12345678
     const random = () => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
@@ -62,8 +62,8 @@ describe('difficulty decision probability', () => {
     for (let index = 0; index < trials; index += 1) {
       if (shouldMakeSuboptimalMove(COMPUTER_DIFFICULTY_PRESETS.easy, random)) mistakes += 1
     }
-    expect(mistakes).toBeGreaterThan(1400)
-    expect(mistakes).toBeLessThan(1600)
+    expect(mistakes).toBeGreaterThan(4800)
+    expect(mistakes).toBeLessThan(5200)
   })
 
   it.each(['normal', 'hard'] as const)('never requests a mistake roll for %s', (difficulty) => {
