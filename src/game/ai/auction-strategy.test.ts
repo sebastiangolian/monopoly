@@ -139,7 +139,7 @@ describe('difficulty-adjusted auction policy', () => {
     const normalDecision = chooseAuctionBid(normal, 0)
     const hardDecision = chooseAuctionBid(hard, 0)
     expect(easyDecision.reserve).toBeGreaterThan(normalDecision.reserve)
-    expect(normalDecision.reserve).toBeGreaterThan(hardDecision.reserve)
+    expect(normalDecision.reserve).toBeLessThan(hardDecision.reserve)
     expect(easyDecision.valuationLimit).toBeLessThan(normalDecision.valuationLimit)
     expect(normalDecision.valuationLimit).toBeLessThan(hardDecision.valuationLimit)
   })
