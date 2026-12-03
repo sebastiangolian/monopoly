@@ -33,7 +33,7 @@ test('wake-lock hint meets WCAG AA text contrast in an active game', async ({ ga
   await game.startGame({ players: ['Alice', 'Bob'] })
 
   const contrast = await page.locator('.pwa-wake-lock__hint').evaluate((hint) => {
-    const parse = (value: string) => value.match(/[\\d.]+/g)!.slice(0, 3).map(Number)
+    const parse = (value: string) => value.match(/[\d.]+/g)!.slice(0, 3).map(Number)
     const luminance = (value: string) => {
       const [red, green, blue] = parse(value).map((channel) => {
         const normalized = channel / 255
