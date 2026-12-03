@@ -88,6 +88,7 @@ test.describe('computer proposes a trade to a human player', () => {
       await expect(offer).toContainText(copy.cash)
       await offer.getByRole('button', { name: copy.accept }).click()
 
+      await page.locator('#mobile-tab-players').click()
       await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\$1[\s,.\u00a0\u202f]?366/)
       await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })).toContainText(/\$1[\s,.\u00a0\u202f]?334/)
       const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
