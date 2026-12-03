@@ -5,8 +5,9 @@ import type { Page } from '@playwright/test'
 async function startHumanComputerGame(page: Page) {
   await page.goto('/')
   await selectors.textbox(page, 'Player 1 name').fill('Alice')
-  await page.locator('input[name="player-controller-1"][value="computer"]').check()
+  await page.locator('input[name="player-controller-0"][value="human"]').check()
   await selectors.textbox(page, 'Player 2 name').fill('Bob')
+  await page.locator('input[name="player-controller-1"][value="computer"]').check()
   await selectors.button(page, 'Start game').click()
 }
 
