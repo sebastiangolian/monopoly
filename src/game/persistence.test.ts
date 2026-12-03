@@ -133,7 +133,7 @@ describe('game persistence', () => {
       players: base.players.map((player, index) => ({
         ...player,
         controller: index % 2 === 0 ? 'human' : 'computer',
-        difficulty: index % 2 === 0 ? null : 'medium',
+        difficulty: index % 2 === 0 ? null : 'normal',
       })),
     }
     const storage = memoryStorage()
