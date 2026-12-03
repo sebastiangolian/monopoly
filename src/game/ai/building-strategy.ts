@@ -78,7 +78,7 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
   })
 
   const reserve = getCashReserve(state, playerId)
-  const investmentBuffer = Math.ceil(reserve * 0.1)
+  const investmentBuffer = Math.ceil(reserve * 0.3)
   const candidates: BuildingCandidate[] = []
 
   for (const [groupName, indexes] of groups) {
@@ -154,7 +154,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
   })
 
   const candidates: BuildingCandidate[] = []
-  const investmentBuffer = Math.ceil(getCashReserve(state, playerId) * 0.1)
+  const investmentBuffer = Math.ceil(getCashReserve(state, playerId) * 0.3)
   for (const [groupName, indexes] of groups) {
     if (indexes.some((index) =>
       state.owners[index] !== playerId || state.mortgaged.includes(index),
