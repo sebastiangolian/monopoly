@@ -15,7 +15,7 @@ function dangerousRentState(): GameState {
     ...state,
     owners: { [target]: 1 },
     buildings: { [target]: 4 },
-    players: state.players.map((player) => player.id === 1
+    players: state.players.map((player) => player.id === 0
       ? { ...player, position: (target - 7 + edition.spaces.length) % edition.spaces.length }
       : player),
   }
