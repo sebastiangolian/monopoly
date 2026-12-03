@@ -1725,3 +1725,17 @@ describe('mobile action bar phase coverage', () => {
     }
   })
 })
+
+describe('computer player presentation', () => {
+  it.each([
+    ['en', 'Computer'],
+    ['pl', 'Komputer'],
+    ['es', 'Ordenador'],
+  ] as const)('labels computer players in the Players panel in %s', (language, label) => {
+    const game = createGame(['Human', 'Bot'])
+    game.players[1] = { ...game.players[1], controller: 'computer' }
+    const markup = renderPanel(game, false).replace(/lang="en"/g, `lang="${language}"`)
+    expect(markup).toContain(label)
+    expect(markup).toContain('aria-label="Bot, player 2, ' + label + '"')
+  })
+})
