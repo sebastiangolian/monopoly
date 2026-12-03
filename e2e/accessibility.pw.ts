@@ -28,3 +28,30 @@ test('setup and active game have no axe-core accessibility violations', async ({
   const gameAudit = await page.evaluate(() => window.axe.run(document))
   expect(gameAudit.violations, JSON.stringify(gameAudit.violations, null, 2)).toEqual([])
 })
+
+test('wake-lock hint meets WCAG AA text contrast in an active game', async ({ game, page }) => {
+  await game.startGame({ players: ['Alice', 'Bob'] })
+
+  const contrast = await page.locator('.pwa-wake-lock__hint').evaluate((hint) => {
+    const parse = (value: string) => value.match(/[\\d.]+/g)!.slice(0, 3).map(Number)
+    const luminance = (value: string) => {
+      const [red, green, blue] = parse(value).map((channel) => {
+        const normalized = channel / 255
+        return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    }
+    const foreground = getComputedStyle(hint).color
+    const background = getComputedStyle(document.body).backgroundColor
+    const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a)
+    return {
+      ratio: (values[0] + 0.05) / (values[1] + 0.05),
+      opacity: getComputedStyle(hint).opacity,
+      foreground,
+      background,
+    }
+  })
+
+  expect(contrast.opacity).toBe('1')
+  expect(contrast.ratio, JSON.stringify(contrast)).toBeGreaterThanOrEqual(4.5)
+})
