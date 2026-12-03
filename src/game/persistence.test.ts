@@ -80,6 +80,31 @@ describe('game persistence', () => {
     })))).toEqual({ status: 'invalid' })
   })
 
+  it.each(['usa', 'europe', 'poland'] as const)('round-trips mixed player controllers for the %s edition', (editionId) => {
+    const base = createGame(['Human A', 'Bot A', 'Human B', 'Bot B'], { editionId })
+    const game: GameState = {
+      ...base,
+      players: base.players.map((player, index) => ({
+        ...player,
+        controller: index % 2 === 0 ? 'human' : 'computer',
+        difficulty: index % 2 === 0 ? null : 'medium',
+      })),
+    }
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(true)
+    const loaded = readGameSave(storage)
+    expect(loaded).toEqual({ status: 'loaded', game })
+    if (loaded.status === 'loaded') {
+      expect(loaded.game.editionId).toBe(editionId)
+      expect(loaded.game.players.map(({ controller, difficulty }) => ({ controller, difficulty }))).toEqual([
+        { controller: 'human', difficulty: null },
+        { controller: 'computer', difficulty: 'medium' },
+        { controller: 'human', difficulty: null },
+        { controller: 'computer', difficulty: 'medium' },
+      ])
+    }
+  })
+
   it('writes a versioned save and restores the complete game state', () => {
     const game = createGame(['Ann', 'Bob'])
     const storage = memoryStorage()
