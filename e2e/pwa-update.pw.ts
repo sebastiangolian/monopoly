@@ -99,6 +99,7 @@ test('switches from build A to build B at the same URL and removes obsolete prec
 
     await page.goto(url)
     await expect(page.locator('#build')).toHaveText('A')
+    await page.evaluate(() => localStorage.setItem('monopoly.game.save', 'preserve-across-worker-update'))
     await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
 
     const initialCaches = await page.evaluate(() => caches.keys())
@@ -117,6 +118,7 @@ test('switches from build A to build B at the same URL and removes obsolete prec
       return keys.filter((key) => key.startsWith('monopoly-precache-'))
     })).toEqual(['monopoly-precache-B'])
     await expect(page).toHaveURL(url)
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('monopoly.game.save'))).toBe('preserve-across-worker-update')
   } finally {
     await context.close()
   }
