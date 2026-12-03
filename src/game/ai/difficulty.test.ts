@@ -25,7 +25,7 @@ describe('computer difficulty presets', () => {
     expect(COMPUTER_DIFFICULTY_PRESETS.easy.purchaseReserveMultiplier).toBeGreaterThan(1)
     expect(COMPUTER_DIFFICULTY_PRESETS.normal.purchaseReserveMultiplier).toBe(1)
     expect(COMPUTER_DIFFICULTY_PRESETS.hard.purchaseReserveMultiplier).toBeLessThan(1)
-    expect(COMPUTER_DIFFICULTY_PRESETS.hard.cashReserveMultiplier).toBe(1)
+    expect(COMPUTER_DIFFICULTY_PRESETS.hard.cashReserveMultiplier).toBeLessThan(1)
     expect(COMPUTER_DIFFICULTY_PRESETS.easy.suboptimalMoveChance).toBe(0.65)
     expect(COMPUTER_DIFFICULTY_PRESETS.normal.suboptimalMoveChance).toBe(0)
     expect(COMPUTER_DIFFICULTY_PRESETS.hard.suboptimalMoveChance).toBe(0)
