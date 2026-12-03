@@ -90,7 +90,7 @@ export function choosePropertyToUnmortgage(
   const edition = getEdition(state.editionId)
   const candidates: UnmortgageCandidate[] = []
   const reserve = getCashReserve(state, playerId)
-  const investmentBuffer = Math.ceil(reserve * 0.1)
+  const investmentBuffer = Math.ceil(reserve * 0.3)
 
   for (const propertyIndex of state.mortgaged) {
     if (state.owners[propertyIndex] !== playerId) continue
