@@ -267,6 +267,27 @@ observed behaviour and treat it as a result to assess, not as an assumed pass.
 **Pass condition:** language preference persists across relaunch and the saved
 game restores its original board edition.
 
+## Automated regression coverage
+
+The Playwright suite complements, but does not replace, the physical-device
+checks above:
+
+- `e2e/pwa-install.pw.ts`: manifest, install prompt, iOS guidance and standalone
+  metadata.
+- `e2e/pwa-offline.pw.ts`: mobile offline reload, saved-game resume and a
+  state-changing move while offline.
+- `e2e/pwa-update.pw.ts`: synthetic release A-to-B Service Worker activation,
+  obsolete cache cleanup and local save preservation.
+- `e2e/pwa-mobile-regression.pw.ts`: USA/Europe/Poland edition persistence
+  across language changes and reload/resume, plus portrait/landscape viewport
+  overflow checks.
+- `e2e/save-and-resume.pw.ts` and `e2e/language.pw.ts`: game-state recovery
+  and translated gameplay in all supported languages.
+
+The Service Worker update scenario uses a controlled synthetic worker, and the
+iOS installation test uses browser emulation. Neither is evidence of physical
+Android Chrome or iPhone Safari behaviour.
+
 ## Defect and evidence log
 
 Add one entry per failure or blocked scenario. Include enough detail for another
