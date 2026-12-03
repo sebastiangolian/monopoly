@@ -35,7 +35,7 @@ import {
 } from './game/rules'
 import { readGameSave, removeGameSave, saveGame } from './game/persistence'
 import type { GameState, PlayerController } from './game/state'
-import { createAppGame, rollAppDice } from './game/e2eControls'
+import { createAppGame, rollAppDice, rollAppRandom } from './game/e2eControls'
 import type { Language } from './i18n/types'
 import { getUi } from './i18n/ui'
 import { getInitialLanguage, persistLanguagePreference } from './i18n/preferences'
@@ -89,7 +89,7 @@ export default function App() {
       if (processedComputerStates.current.has(game)) return
       processedComputerStates.current.add(game)
 
-      const next = advanceComputerState(game, Math.random)
+      const next = advanceComputerState(game, rollAppRandom)
       // Commit only if this exact snapshot is still current and the game has
       // not ended while the delayed action was waiting. Ignore no-op results.
       setGame((current) => current === game && current.phase !== 'gameOver' && next !== game
