@@ -202,8 +202,10 @@ describe('computer-only game simulation', () => {
     }
     expect(first.current.stalledGames).toBeLessThanOrEqual(first.stage36.stalledGames)
     expect(first.current.invalidGames).toBeLessThanOrEqual(first.stage36.invalidGames)
-    expect(first.current.gamesWithBankruptcy).toBeLessThan(first.baseline.gamesWithBankruptcy)
-    expect(first.current.totalBankruptcies).toBeLessThan(first.baseline.totalBankruptcies)
+    expect(first.stage36.gamesWithBankruptcy).toBeLessThan(first.baseline.gamesWithBankruptcy)
+    expect(first.stage36.totalBankruptcies).toBeLessThan(first.baseline.totalBankruptcies)
+    expect(first.current.gamesWithBankruptcy).toBeLessThanOrEqual(first.stage36.gamesWithBankruptcy)
+    expect(first.current.totalBankruptcies).toBeLessThanOrEqual(first.stage36.totalBankruptcies)
     expect(first.baseline.averageFirstBankruptcyTurn === null ||
       first.baseline.averageFirstBankruptcyTurn > 0).toBe(true)
     expect(first.current.averageFirstBankruptcyTurn === null ||
