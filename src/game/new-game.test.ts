@@ -22,12 +22,12 @@ describe('new game state', () => {
     expect(finished.bankruptcyOrder).toEqual([2, 1])
     const next = createGame(['Alice', 'Bob', 'Cara'])
 
-    expect(next.players.map(({ id, name, cash, position, bankrupt, inJail, jailAttempts, jailFreeCards }) => ({
-      id, name, cash, position, bankrupt, inJail, jailAttempts, jailFreeCards,
+    expect(next.players.map(({ id, name, controller, difficulty, cash, position, bankrupt, inJail, jailAttempts, jailFreeCards }) => ({
+      id, name, controller, difficulty, cash, position, bankrupt, inJail, jailAttempts, jailFreeCards,
     }))).toEqual([
-      { id: 0, name: 'Alice', cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
-      { id: 1, name: 'Bob', cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
-      { id: 2, name: 'Cara', cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
+      { id: 0, name: 'Alice', controller: 'human', difficulty: null, cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
+      { id: 1, name: 'Bob', controller: 'human', difficulty: null, cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
+      { id: 2, name: 'Cara', controller: 'human', difficulty: null, cash: 1500, position: 0, bankrupt: false, inJail: false, jailAttempts: 0, jailFreeCards: [] },
     ])
     expect(next.phase).toBe('roll')
     expect(next.winnerId).toBeNull()
