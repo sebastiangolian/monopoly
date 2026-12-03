@@ -54,6 +54,25 @@ describe('computer building strategy', () => {
     expect(candidate?.propertyIndex).toBe(indexes[1])
   })
 
+  it('identifies the third-house investment level for its strategic preference', () => {
+    const candidate = chooseHouseToBuild(completeGroupState(2), 0)
+    expect(candidate).not.toBeNull()
+    expect(candidate?.currentLevel).toBe(2)
+  })
+
+  it('declines building when the investment would consume the required reserve', () => {
+    const state = completeGroupState(0)
+    const player = state.players.find((entry) => entry.id === 0)!
+    const constrained: GameState = {
+      ...state,
+      players: state.players.map((entry) => entry.id === 0
+        ? { ...entry, cash: getCashReserve(state, 0) + 10 }
+        : entry),
+    }
+    expect(player.cash).toBeGreaterThan(0)
+    expect(chooseHouseToBuild(constrained, 0)).toBeNull()
+  })
+
   it('preserves the dynamic cash reserve after selecting a build', () => {
     const state = completeGroupState()
     const candidate = chooseHouseToBuild(state, 0)
