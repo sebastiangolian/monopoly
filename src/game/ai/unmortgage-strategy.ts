@@ -90,6 +90,7 @@ export function choosePropertyToUnmortgage(
   const edition = getEdition(state.editionId)
   const candidates: UnmortgageCandidate[] = []
   const reserve = getCashReserve(state, playerId)
+  const investmentBuffer = Math.ceil(reserve * 0.1)
 
   for (const propertyIndex of state.mortgaged) {
     if (state.owners[propertyIndex] !== playerId) continue
@@ -99,7 +100,7 @@ export function choosePropertyToUnmortgage(
     const principal = mortgagePrincipal(state, propertyIndex)
     const interest = roundMortgage(principal * edition.mortgage.interestRate, edition.mortgage.rounding)
     const cost = principal + interest
-    if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < reserve) continue
+    if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < reserve + investmentBuffer) continue
 
     const projectedState: GameState = {
       ...state,
@@ -108,7 +109,7 @@ export function choosePropertyToUnmortgage(
         ? { ...candidate, cash: candidate.cash - cost }
         : candidate),
     }
-    if (player.cash - cost < getCashReserve(projectedState, playerId)) continue
+    if (player.cash - cost < getCashReserve(projectedState, playerId) + investmentBuffer) continue
 
     const expectedRentIncrease = expectedRentAfterUnmortgage(state, playerId, propertyIndex)
     let groupRecoveryBonus = 0
