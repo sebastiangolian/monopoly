@@ -1,0 +1,89 @@
+name: Generate PWA install screenshots
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pwa-screenshots-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Start Vite development server
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 5173 --strictPort > /tmp/monopoly-vite.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail http://127.0.0.1:5173/monopoly/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/monopoly-vite.log
+          exit 1
+      - name: Capture actual narrow and wide app screenshots
+        env:
+          BASE_URL: http://127.0.0.1:5173/monopoly/
+        run: node scripts/pwa-screenshots.mjs
+      - name: Build and verify manifest screenshot assets
+        run: |
+          npm run build
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync, statSync } from 'node:fs'
+          const manifest = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8'))
+          const expected = [
+            { src: 'screenshots/monopoly-narrow.png', sizes: '390x844', form_factor: 'narrow' },
+            { src: 'screenshots/monopoly-wide.png', sizes: '1280x900', form_factor: 'wide' },
+          ]
+          for (const item of expected) {
+            if (!manifest.screenshots?.some((screenshot) =>
+              screenshot.src === item.src &&
+              screenshot.sizes === item.sizes &&
+              screenshot.form_factor === item.form_factor &&
+              screenshot.type === 'image/png'
+            )) throw new Error('Missing manifest screenshot metadata: ' + item.src)
+            const path = 'dist/' + item.src
+            if (!existsSync(path) || statSync(path).size === 0) {
+              throw new Error('Missing generated screenshot asset: ' + path)
+            }
+            const image = readFileSync(path)
+            if (image.toString('hex', 0, 8) !== '89504e470d0a1a0a') {
+              throw new Error('Screenshot is not a PNG: ' + path)
+            }
+            const dimensions = image.readUInt32BE(16) + 'x' + image.readUInt32BE(20)
+            if (dimensions !== item.sizes) {
+              throw new Error(path + ' has dimensions ' + dimensions + ', expected ' + item.sizes)
+            }
+          }
+          NODE
+      - name: Commit screenshots to the pull request branch
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/screenshots/monopoly-narrow.png public/screenshots/monopoly-wide.png
+          if git diff --cached --quiet; then
+            echo "PWA screenshots are already current."
+            exit 0
+          fi
+          git commit -m "chore: add generated PWA install screenshots"
+          git push origin "HEAD:refs/heads/${HEAD_REF}"
