@@ -42,7 +42,7 @@ for (const viewport of [
 
       // Autosave is exercised by reloading the real app, not by injecting state.
       await page.reload()
-      await expect(page.getByRole('heading', { name: /Saved game found|Zapisana gra|Partida guardada/i })).toBeVisible()
+      await expect(page.getByRole('heading', { name: /Saved game found|Zapisana gra|Partida guardada encontrada/i })).toBeVisible()
       await page.getByRole('button', { name: /Resume game|Wznów grę|Reanudar partida/i }).click()
 
       if (await playersTab.isVisible()) await playersTab.click()
