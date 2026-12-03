@@ -6,6 +6,7 @@ import {
 } from '../rules'
 import type { GameState } from '../state'
 import { getCashReserve } from './cash-reserve'
+import { getDifficultyPreset, shouldMakeSuboptimalMove } from './difficulty'
 
 /** One domain action selected for the computer-controlled player who must act now. */
 export type ComputerAction =
@@ -109,7 +110,8 @@ export function chooseComputerAction(
     }
     case 'decision': {
       const reserve = getCashReserve(state, playerId)
-      return canBuy(state) && player.cash - purchasePrice(state) >= reserve
+      const canPurchase = canBuy(state) && player.cash - purchasePrice(state) >= reserve
+      return canPurchase && !shouldMakeSuboptimalMove(getDifficultyPreset(state, playerId), random)
         ? { type: 'buy' }
         : { type: 'pass' }
     }
