@@ -71,3 +71,28 @@ test('standalone-ready landscape layout keeps the board and panel in the safe vi
   expect(metrics.scrollY).toBe(0)
   await expect(page.locator('.game-layout__panel')).toBeVisible()
 })
+
+test('short narrow phone keeps the board clear of the fixed action bar', async ({ game, page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await game.startGame()
+
+  const metrics = await page.evaluate(() => {
+    const viewport = document.querySelector('.game-layout > .board-viewport')!.getBoundingClientRect()
+    const board = document.querySelector('.game-layout .board')!.getBoundingClientRect()
+    const actionBar = document.querySelector('.mobile-action-bar')!.getBoundingClientRect()
+    return {
+      viewportWidth: document.documentElement.clientWidth,
+      viewportHeight: document.documentElement.clientHeight,
+      boardWidth: board.width,
+      boardBottom: board.bottom,
+      actionBarTop: actionBar.top,
+      actionBarBottom: actionBar.bottom,
+      documentWidth: document.documentElement.scrollWidth,
+    }
+  })
+
+  expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewportWidth)
+  expect(metrics.boardWidth).toBeLessThanOrEqual(320)
+  expect(metrics.boardBottom).toBeLessThanOrEqual(metrics.actionBarTop)
+  expect(metrics.actionBarBottom).toBeLessThanOrEqual(metrics.viewportHeight)
+})
