@@ -4,7 +4,8 @@ import { selectors } from './selectors'
 test.describe('computer player turn automation', () => {
   test.use({ e2eConfig: { dice: [2, 3] } })
 
-  test('runs a computer turn and returns control to the human without computer input', async ({ page }) => {
+  test('runs a computer turn and returns control to the human without computer input', async ({ game }) => {
+    const page = game.page
     await page.goto('/')
     await selectors.textbox(page, 'Player 1 name').fill('Alice')
     await selectors.textbox(page, 'Player 2 name').fill('Bob')
