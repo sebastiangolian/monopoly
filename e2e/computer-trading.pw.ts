@@ -53,7 +53,7 @@ test.describe('human offers a trade to a computer player', () => {
 
       await selectors.button(page, 'Propose trade').click()
       await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
-      await page.getByLabel(/Cash \\(available:/).fill('20')
+      await page.getByLabel(/Cash \(available:/).fill('20')
       await page.getByLabel('Reading Railroad', { exact: true }).check()
       await selectors.button(page, 'Review and send offer').click()
 
