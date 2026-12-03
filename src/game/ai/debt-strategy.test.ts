@@ -187,3 +187,29 @@ describe('computer debt liquidation strategy', () => {
     expect(next.players.find((player) => player.id === 0)?.bankrupt).toBe(true)
   })
 })
+
+describe('difficulty-specific debt liquidation', () => {
+  it('protects developed colour groups at Hard but sells buildings first at Easy', () => {
+    const game = createGame(['CPU', 'Human'])
+    const edition = getEdition(game.editionId)
+    const brown = edition.colourGroups.brown.map((id) => edition.spaces.findIndex((entry) => entry.id === id))
+    const railroad = edition.spaces.findIndex((entry) => entry.space.type === 'railroad')
+    const makeState = (difficulty: 'easy' | 'normal' | 'hard'): GameState => computerDebt({
+      ...game,
+      owners: Object.fromEntries([...brown, railroad].map((index) => [index, 0])),
+      buildings: { [brown[0]]: 1 },
+      players: game.players.map((player) => player.id === 0
+        ? { ...player, controller: 'computer' as const, difficulty, cash: 0 }
+        : player),
+    })
+    expect(chooseDebtLiquidationAction(makeState('easy'), 0)).toEqual({
+      type: 'sellBuilding', propertyIndex: brown[0],
+    })
+    expect(chooseDebtLiquidationAction(makeState('normal'), 0)).toEqual({
+      type: 'sellBuilding', propertyIndex: brown[0],
+    })
+    expect(chooseDebtLiquidationAction(makeState('hard'), 0)).toEqual({
+      type: 'mortgageProperty', propertyIndex: railroad,
+    })
+  })
+})
