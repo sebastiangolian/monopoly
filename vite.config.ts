@@ -37,8 +37,8 @@ export const pwaOptions = {
       { src: 'icon-maskable.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
     ],
     screenshots: [
-      { src: 'screenshots/monopoly-narrow.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow', label: 'Monopoly game on a phone' },
-      { src: 'screenshots/monopoly-wide.png', sizes: '1280x900', type: 'image/png', form_factor: 'wide', label: 'Monopoly game on a desktop screen' },
+      { src: 'screenshots/monopoly-narrow.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow' as const, label: 'Monopoly game on a phone' },
+      { src: 'screenshots/monopoly-wide.png', sizes: '1280x900', type: 'image/png', form_factor: 'wide' as const, label: 'Monopoly game on a desktop screen' },
     ],
     shortcuts: [
       {
