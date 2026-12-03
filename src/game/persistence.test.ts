@@ -79,16 +79,7 @@ describe('game persistence', () => {
       version: GAME_SAVE_VERSION,
       game,
     })))
-    if (controller === 'robot') {
-      expect(loaded).toEqual({ status: 'invalid' })
-    } else {
-      expect(loaded.status).toBe('loaded')
-      if (loaded.status === 'loaded') {
-        expect(loaded.game.players[1].difficulty).toBe(
-          controller === 'computer' ? 'normal' : null,
-        )
-      }
-    }
+    expect(loaded).toEqual({ status: 'invalid' })
   })
 
   it('migrates legacy medium computer difficulty to normal when resuming', () => {
