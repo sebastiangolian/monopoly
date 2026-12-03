@@ -13,7 +13,7 @@ function investmentState(development = 0, cash = 1500): GameState {
   return {
     ...state,
     owners: Object.fromEntries(indexes.map((index) => [index, 0])),
-    buildings: Object.fromEntries(indexes.map((index) => [index, development])),
+    buildings: Object.fromEntries(indexes.map((index) => [index, development])) as GameState['buildings'],
     players: state.players.map((player) => player.id === 0
       ? { ...player, controller: 'computer' as const, cash }
       : { ...player, position: opponentPosition }),
