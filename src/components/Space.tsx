@@ -289,7 +289,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
               title={p.inJail ? `${p.name} (${t.inJail})` : p.name}
               role="img"
               aria-label={interpolate(t.playerToken, { player: p.name, number: game.players.findIndex((player) => player.id === p.id) + 1 }) + (p.controller === 'computer' ? ', ' + t.computerPlayer : '') + (p.inJail ? ', ' + t.inJail : '')}
-             >{game.players.findIndex((player) => player.id === p.id) + 1}{p.controller === 'computer' && <span className="space__token-controller">{t.computerPlayer}</span>}</span>
+             >{game.players.findIndex((player) => player.id === p.id) + 1}{p.controller === 'computer' && <span className="space__token-controller"><span aria-hidden="true">🤖</span> {t.computerPlayer}</span>}</span>
           ))}
         </span>
       )}
