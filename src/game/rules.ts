@@ -1356,6 +1356,14 @@ export function validateTrade(
     recipient &&
     !recipient.bankrupt &&
     recipient.id !== proposerId &&
+    (proposer.controller !== 'computer' || (
+      (state.computerTradeTracking?.turnPlayerId !== proposerId ||
+        state.computerTradeTracking.proposalsThisTurn < 2) &&
+      !(state.computerTradeTracking?.turnPlayerId === proposerId &&
+        state.computerTradeTracking.rejectedOffers.includes(
+          getTradeOfferKey(proposerId, recipientId, offer, request),
+        ))
+    )) &&
     state.players.some((player) => player.id === proposerId) &&
     (hasAssets(offer) || hasAssets(request)) &&
     hasTradeAssets(state, proposerId, offer) &&
