@@ -16,7 +16,15 @@ export type CardDraw = {
   outcome: string
 }
 
+export type PlayerController = 'human' | 'computer'
+
+export type ComputerDifficulty = 'easy' | 'medium' | 'hard'
+
 export type Player = {
+  /** Who controls this seat; computer decision-making is implemented in a later stage. */
+  controller: PlayerController
+  /** Reserved for future computer strategies; null means no difficulty has been selected. */
+  difficulty: ComputerDifficulty | null
   id: number
   name: string
   cash: number
