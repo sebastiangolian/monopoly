@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test'
 async function startHumanComputerGame(page: Page) {
   await page.goto('/')
   await selectors.textbox(page, 'Player 1 name').fill('Alice')
-  await page.locator('input[name="player-controller-2"][value="computer"]').check()
+  await page.locator('input[name="player-controller-1"][value="computer"]').check()
   await selectors.textbox(page, 'Player 2 name').fill('Bob')
   await selectors.button(page, 'Start game').click()
 }
@@ -17,7 +17,7 @@ const locale = {
 } as const
 
 test.describe('human offers a trade to a computer player', () => {
-  test.use({ e2eConfig: { propertyOwners: { 5: 2 } } })
+  test.use({ e2eConfig: { propertyOwners: { 5: 1 } } })
 
   test('computer accepts a clearly favourable cash-for-property offer and transfers both assets', async ({ page }) => {
     await startHumanComputerGame(page)
@@ -63,7 +63,7 @@ test.describe('computer proposes a trade to a human player', () => {
   test.use({
     e2eConfig: {
       dice: [2, 3, 2, 4],
-      propertyOwners: { 1: 1, 3: 2 },
+      propertyOwners: { 1: 0, 3: 1 },
     },
   })
 
