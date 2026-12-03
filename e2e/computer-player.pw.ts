@@ -23,7 +23,7 @@ test.describe('computer player turn automation', () => {
 
     // Bob's roll, purchase/pass decision, and end turn are all automatic.
     await expect(selectors.turn(page)).toContainText("Alice's turn", { timeout: 15_000 })
-    await expect(selectors.events(page)).toContainText('Bob', { timeout: 5_000 })
+    await expect(selectors.events(page)).toContainText('Computer 2', { timeout: 5_000 })
     await expect(selectors.actions(page)).toContainText(/Roll dice|Roll again/)
     await expect(selectors.actions(page)).toBeVisible()
   })
