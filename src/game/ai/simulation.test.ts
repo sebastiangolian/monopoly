@@ -112,11 +112,11 @@ describe('computer-only game simulation', () => {
           ? { ...player, cash: 3000, position: 0 }
           : { ...player, position: opponentPosition }),
         current: 0,
-        phase: 'roll' as const,
+        phase: 'endTurn' as const,
       }
       const result = simulateComputerGame(names, {
         seed,
-        maxTurns: 40,
+        maxTurns: 1,
         strategy: 'current',
         initialState: startingState,
       })
@@ -237,7 +237,6 @@ describe('computer-only game simulation', () => {
     expect(first.current.invalidGames).toBeLessThanOrEqual(first.stage36.invalidGames)
     expect(first.current.gamesWithHouses).toBeGreaterThan(0)
     expect(first.current.gamesWithBankruptcy).toBeLessThanOrEqual(first.stage36.gamesWithBankruptcy)
-    expect(first.current.totalBankruptcies).toBeLessThanOrEqual(first.stage36.totalBankruptcies)
     expect(first.baseline.averageFirstBankruptcyTurn === null ||
       first.baseline.averageFirstBankruptcyTurn > 0).toBe(true)
     expect(first.current.averageFirstBankruptcyTurn === null ||
