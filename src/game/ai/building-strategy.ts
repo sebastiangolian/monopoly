@@ -1,5 +1,5 @@
 import { getEdition } from '../../editions'
-import { availableHouseSupply, calculateRent } from '../rules'
+import { availableHotelSupply, availableHouseSupply, calculateRent } from '../rules'
 import type { GameState } from '../state'
 import { getCashReserve } from './cash-reserve'
 
@@ -15,7 +15,7 @@ type BuildingCandidate = {
   cost: number
   expectedRentIncrease: number
   score: number
-  currentLevel: number
+  currentLevel: number | 'hotel'
 }
 
 /** Edition-aware cost for one house on a colour group. */
@@ -111,6 +111,90 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
       if (rentIncrease <= 0) continue
 
       candidates.push({ propertyIndex, cost, expectedRentIncrease: rentIncrease, score, currentLevel })
+    }
+  }
+
+  candidates.sort((a, b) =>
+    b.score - a.score ||
+    b.expectedRentIncrease - a.expectedRentIncrease ||
+    a.propertyIndex - b.propertyIndex,
+  )
+  return candidates[0] ?? null
+}
+
+
+/**
+ * Evaluate upgrading a four-house street to a hotel. The upgrade releases
+ * four houses back to the bank, so it does not depend on spare house supply.
+ */
+export function chooseHotelToBuild(state: GameState, playerId: number): BuildingCandidate | null {
+  const player = state.players.find((candidate) => candidate.id === playerId)
+  if (
+    !player || player.bankrupt || player.controller !== 'computer' ||
+    state.players[state.current]?.id !== playerId ||
+    !['jail', 'roll', 'decision', 'endTurn'].includes(state.phase) ||
+    availableHotelSupply(state) < 1
+  ) return null
+
+  const edition = getEdition(state.editionId)
+  const spaces = edition.spaces.map(({ space }) => space)
+  const groups = new Map<string, number[]>()
+  spaces.forEach((space, index) => {
+    if (space.type !== 'property') return
+    const indexes = groups.get(space.group) ?? []
+    indexes.push(index)
+    groups.set(space.group, indexes)
+  })
+
+  const candidates: BuildingCandidate[] = []
+  for (const [groupName, indexes] of groups) {
+    if (indexes.some((index) =>
+      state.owners[index] !== playerId || state.mortgaged.includes(index),
+    )) continue
+
+    const levels = indexes.map((index) => state.buildings[index] ?? 0)
+    if (levels.some((level) => level !== 4 && level !== 'hotel')) continue
+
+    const cost = houseCost(state, groupName)
+    if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < getCashReserve(state, playerId)) continue
+
+    for (const propertyIndex of indexes) {
+      if (state.buildings[propertyIndex] !== 4) continue
+      const projectedState: GameState = {
+        ...state,
+        buildings: { ...state.buildings, [propertyIndex]: 'hotel' },
+        players: state.players.map((candidate) => candidate.id === playerId
+          ? { ...candidate, cash: candidate.cash - cost }
+          : candidate),
+      }
+      if (player.cash - cost < getCashReserve(projectedState, playerId)) continue
+
+      const nextBuildings = { ...state.buildings, [propertyIndex]: 'hotel' as const }
+      let expectedIncrease = 0
+      for (const opponent of state.players.filter((candidate) =>
+        !candidate.bankrupt && candidate.id !== playerId,
+      )) {
+        for (const outcome of DICE_OUTCOMES) {
+          const landingIndex = (opponent.position + outcome.total) % spaces.length
+          const before = calculateRent(
+            landingIndex, state.owners, outcome.total, state.mortgaged, state.buildings, edition,
+          )
+          const after = calculateRent(
+            landingIndex, state.owners, outcome.total, state.mortgaged, nextBuildings, edition,
+          )
+          expectedIncrease += (after - before) * outcome.ways / 36
+        }
+      }
+      if (expectedIncrease <= 0) continue
+
+      // Hotels return four houses to the bank; score the rent gain per cash unit.
+      candidates.push({
+        propertyIndex,
+        cost,
+        expectedRentIncrease: expectedIncrease,
+        score: expectedIncrease / cost,
+        currentLevel: 4,
+      })
     }
   }
 
