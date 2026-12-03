@@ -177,7 +177,7 @@ export default function GamePanel({
     const dismiss = () => {
       if (confirmRestart) setConfirmRestart(false)
       else if (confirmBankruptcy) setConfirmBankruptcy(false)
-      else if (game.phase === 'trade' && game.trade) onRejectTrade?.()
+      else if (game.phase === 'trade' && game.trade && !computerTradeRecipient) onRejectTrade?.()
       else if (tradeSheetOpen) setTradeSheetOpen(false)
     }
     const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
@@ -185,7 +185,7 @@ export default function GamePanel({
     ;(activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog).focus()
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        if (confirmRestart || confirmBankruptcy || (game.phase === 'trade' && game.trade && tradeRevealed && onRejectTrade) || tradeSheetOpen) {
+        if (confirmRestart || confirmBankruptcy || (game.phase === 'trade' && game.trade && tradeRevealed && !computerTradeRecipient && onRejectTrade) || tradeSheetOpen) {
           event.preventDefault()
           dismiss()
         }
@@ -212,7 +212,7 @@ export default function GamePanel({
       if (trigger?.isConnected) trigger.focus()
       else if (panelRef.current?.isConnected) panelRef.current.focus()
     }
-  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, mobileTab, onRejectTrade])
+  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, computerTradeRecipient, mobileTab, onRejectTrade])
   useEffect(() => {
     if (game.phase === 'trade' && tradeRevealed && !computerTradeRecipient) tradeAcceptRef.current?.focus()
   }, [game.phase, game.trade, tradeRevealed, computerTradeRecipient])
