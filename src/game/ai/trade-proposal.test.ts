@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getEdition } from '../../editions'
+import { createGame } from '../rules'
 import { validateTrade } from '../rules'
 import { getTradeOfferKey, type GameState } from '../state'
 import { MAX_COMPUTER_TRADE_PROPOSALS_PER_TURN, chooseComputerTradeProposal } from './trade-proposal'
@@ -90,10 +91,9 @@ describe('computer trade proposal strategy', () => {
 
   it('does not propose a property from a colour group containing buildings', () => {
     const state = proposalState()
-    const propertyIndex = Number(Object.keys(state.owners).find((key) => Number(key) !==
-      getEdition(state.editionId).spaces.findIndex((entry) =>
-        entry.id === getEdition(state.editionId).colourGroups.brown.at(-1),
-      )))
+    const propertyIndex = getEdition(state.editionId).spaces.findIndex((entry) =>
+      entry.id === getEdition(state.editionId).colourGroups.brown[0],
+    )
     expect(chooseComputerTradeProposal({
       ...state,
       buildings: { [propertyIndex]: 1 },
