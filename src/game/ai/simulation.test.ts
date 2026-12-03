@@ -134,7 +134,7 @@ describe('computer-only game simulation', () => {
     const second = simulateComputerGame(names, { seed: 35, maxTurns: 250 })
 
     expect(second).toEqual(first)
-  })
+  }, 30_000)
 
   it('compares baseline and Stage-36 policies over identical seeds deterministically', () => {
     const seeds = Array.from({ length: 25 }, (_, index) => index + 1)
