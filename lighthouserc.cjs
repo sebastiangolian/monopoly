@@ -3,9 +3,6 @@ module.exports = {
     collect: {
       url: ['http://127.0.0.1:4173/monopoly/'],
       numberOfRuns: 3,
-      startServerCommand: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
-      startServerReadyPattern: 'Local:',
-      startServerReadyTimeout: 10000,
       settings: {
         preset: 'perf',
         formFactor: 'mobile',
