@@ -1,6 +1,7 @@
 import { getEdition } from '../../editions'
 import { calculateRepairCost, calculateRent } from '../rules'
 import type { GameState } from '../state'
+import { getDifficultyPreset } from './difficulty'
 
 export type CashReserve = {
   /** The 35% starting-cash floor, adjusted for the stage of the game. */
