@@ -32,6 +32,8 @@ export type SimulationOptions = {
   maxActionsPerTurn?: number
   /** Baseline reproduces the pre-Stage-36 pass-auctions / declare-bankruptcy policy. */
   strategy?: ComputerStrategy
+  /** Optional seeded state for focused strategy simulations. */
+  initialState?: GameState
 }
 
 export type BankruptcyEvent = { playerId: number; turn: number }
@@ -217,7 +219,7 @@ export function simulateComputerGame(
     throw new RangeError('Simulation limits must be positive integers.')
   }
 
-  let state = createComputerGame(names, options)
+  let state = options.initialState ?? createComputerGame(names, options)
   const random = createRandom(options.seed ?? 0x6d2b79f5)
   let turns = 0
   let actions = 0
