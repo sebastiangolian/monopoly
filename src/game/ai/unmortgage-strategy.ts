@@ -1,7 +1,7 @@
 import { getEdition } from '../../editions'
 import { calculateRent } from '../rules'
 import type { GameState } from '../state'
-import { getCashReserve } from './cash-reserve'
+import { getInvestmentCashReserve } from './cash-reserve'
 
 const DICE_OUTCOMES: readonly { total: number; ways: number }[] = [
   { total: 2, ways: 1 }, { total: 3, ways: 2 }, { total: 4, ways: 3 },
@@ -89,7 +89,7 @@ export function choosePropertyToUnmortgage(
 
   const edition = getEdition(state.editionId)
   const candidates: UnmortgageCandidate[] = []
-  const reserve = getCashReserve(state, playerId)
+  const reserve = getInvestmentCashReserve(state, playerId)
   const investmentBuffer = reserve
 
   for (const propertyIndex of state.mortgaged) {
@@ -109,7 +109,7 @@ export function choosePropertyToUnmortgage(
         ? { ...candidate, cash: candidate.cash - cost }
         : candidate),
     }
-    if (player.cash - cost < getCashReserve(projectedState, playerId) + investmentBuffer) continue
+    if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId) + investmentBuffer) continue
 
     const expectedRentIncrease = expectedRentAfterUnmortgage(state, playerId, propertyIndex)
     let groupRecoveryBonus = 0
