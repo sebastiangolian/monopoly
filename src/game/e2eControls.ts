@@ -90,16 +90,22 @@ export function createAppGame(names: readonly string[], editionId = DEFAULT_EDIT
   }
 }
 
-/** Consume two queued test dice; an invalid or exhausted configured queue fails loudly. */
-export function rollAppDice(): [number, number] {
+function nextAppDie(): number {
   const dice = getControls()?.dice
-  const nextDie = () => {
-    if (!dice) return 1 + Math.floor(Math.random() * 6)
-    const value = dice[diceIndex++]
-    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 6) {
-      throw new Error('The E2E dice sequence is exhausted or contains an invalid value.')
-    }
-    return value
+  if (!dice) return 1 + Math.floor(Math.random() * 6)
+  const value = dice[diceIndex++]
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 6) {
+    throw new Error('The E2E dice sequence is exhausted or contains an invalid value.')
   }
-  return [nextDie(), nextDie()]
+  return value
+}
+
+/** Consume two queued test dice for a human-controlled roll. */
+export function rollAppDice(): [number, number] {
+  return [nextAppDie(), nextAppDie()]
+}
+
+/** Adapt the same deterministic die queue to the AI's [0, 1) random source. */
+export function rollAppRandom(): number {
+  return (nextAppDie() - 0.5) / 6
 }
