@@ -1,6 +1,7 @@
 import {
   buy,
   buildHouse,
+  buildHotel,
   canPayDebt,
   declareBankruptcy,
   dropOutOfAuction,
@@ -17,7 +18,7 @@ import {
 } from '../rules'
 import { chooseAuctionBid } from './auction-strategy'
 import { chooseDebtLiquidationAction } from './debt-strategy'
-import { chooseHouseToBuild } from './building-strategy'
+import { chooseHouseToBuild, chooseHotelToBuild } from './building-strategy'
 import { chooseComputerAction, type RandomSource } from './index'
 import type { GameState } from '../state'
 
@@ -62,6 +63,9 @@ export function advanceComputerState(
       ? dropOutOfAuction(state, actorId)
       : placeAuctionBid(state, actorId, decision.bid)
   }
+
+  const hotel = chooseHotelToBuild(state, actorId)
+  if (hotel) return buildHotel(state, hotel.propertyIndex)
 
   const building = chooseHouseToBuild(state, actorId)
   if (building) return buildHouse(state, building.propertyIndex)
