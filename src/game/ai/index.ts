@@ -108,7 +108,7 @@ export function chooseComputerAction(
       return { type: 'rollForDoubles', dice: rollDice(random) }
     }
     case 'decision': {
-      const reserve = cashReserve(state)
+      const reserve = getCashReserve(state, playerId)
       return canBuy(state) && player.cash - purchasePrice(state) >= reserve
         ? { type: 'buy' }
         : { type: 'pass' }
