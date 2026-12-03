@@ -78,7 +78,6 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
   })
 
   const reserve = getInvestmentCashReserve(state, playerId)
-  const investmentBuffer = Math.ceil(reserve)
   const candidates: BuildingCandidate[] = []
 
   for (const [groupName, indexes] of groups) {
@@ -97,7 +96,7 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
       if (typeof currentLevel !== 'number' || currentLevel !== minimumLevel) continue
 
       const cost = houseCost(state, groupName)
-      if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < reserve + investmentBuffer) continue
+      if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < reserve) continue
 
       const projectedState: GameState = {
         ...state,
@@ -109,7 +108,7 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
           ? { ...candidate, cash: candidate.cash - cost }
           : candidate),
       }
-      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId) + investmentBuffer) continue
+      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId)) continue
 
       const rentIncrease = expectedRentIncrease(state, playerId, propertyIndex)
       // The third house often causes the largest rent jump; modestly prefer it
@@ -155,7 +154,6 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
   })
 
   const candidates: BuildingCandidate[] = []
-  const investmentBuffer = Math.ceil(getInvestmentCashReserve(state, playerId))
   for (const [groupName, indexes] of groups) {
     if (indexes.some((index) =>
       state.owners[index] !== playerId || state.mortgaged.includes(index),
@@ -165,7 +163,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
     if (levels.some((level) => level !== 4 && level !== 'hotel')) continue
 
     const cost = houseCost(state, groupName)
-    if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < getInvestmentCashReserve(state, playerId) + investmentBuffer) continue
+    if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < getInvestmentCashReserve(state, playerId)) continue
 
     for (const propertyIndex of indexes) {
       if (state.buildings[propertyIndex] !== 4) continue
@@ -176,7 +174,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
           ? { ...candidate, cash: candidate.cash - cost }
           : candidate),
       }
-      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId) + investmentBuffer) continue
+      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId)) continue
 
       const nextBuildings = { ...state.buildings, [propertyIndex]: 'hotel' as const }
       let expectedIncrease = 0
