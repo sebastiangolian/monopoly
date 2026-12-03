@@ -226,3 +226,26 @@ describe('computer hotel upgrade strategy', () => {
     expect(chooseHotelToBuild({ ...state, mortgaged: [indexes[0]] }, 0)).toBeNull()
   })
 })
+
+describe('difficulty-adjusted building appetite', () => {
+  it('scales investment preference by the active computer seat difficulty', () => {
+    const base = completeGroupState()
+    const candidateFor = (difficulty: 'easy' | 'normal' | 'hard') => {
+      const state = {
+        ...base,
+        players: base.players.map((player) => player.id === 0
+          ? { ...player, difficulty }
+          : player),
+      }
+      return chooseHouseToBuild(state, 0)
+    }
+    const easy = candidateFor('easy')
+    const normal = candidateFor('normal')
+    const hard = candidateFor('hard')
+    expect(easy).not.toBeNull()
+    expect(normal).not.toBeNull()
+    expect(hard).not.toBeNull()
+    expect(hard!.score).toBeGreaterThan(normal!.score)
+    expect(normal!.score).toBeGreaterThan(easy!.score)
+  })
+})
