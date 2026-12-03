@@ -14,14 +14,14 @@ export type DifficultyPreset = {
 /** Shared strategy parameters. Normal preserves the existing Stage 38 policy. */
 export const COMPUTER_DIFFICULTY_PRESETS: Readonly<Record<'easy' | 'normal' | 'hard', DifficultyPreset>> = {
   easy: {
-    cashReserveMultiplier: 1,
-    auctionValuationMultiplier: 0.65,
-    buildingAppetite: 0.5,
+    cashReserveMultiplier: 1.5,
+    auctionValuationMultiplier: 0.3,
+    buildingAppetite: 0.2,
     tradeAcceptanceThreshold: 0.5,
     tradeMonopolyPenalty: 0.65,
     tradeProposalFairness: 0.8,
     debtBuildingPreservation: 0,
-    suboptimalMoveChance: 0.5,
+    suboptimalMoveChance: 0.9,
   },
   normal: {
     cashReserveMultiplier: 1,
@@ -34,9 +34,9 @@ export const COMPUTER_DIFFICULTY_PRESETS: Readonly<Record<'easy' | 'normal' | 'h
     suboptimalMoveChance: 0,
   },
   hard: {
-    cashReserveMultiplier: 1,
-    auctionValuationMultiplier: 1.5,
-    buildingAppetite: 1.8,
+    cashReserveMultiplier: 0.65,
+    auctionValuationMultiplier: 2.5,
+    buildingAppetite: 2.5,
     tradeAcceptanceThreshold: 1.5,
     tradeMonopolyPenalty: 1.5,
     tradeProposalFairness: 1.2,
