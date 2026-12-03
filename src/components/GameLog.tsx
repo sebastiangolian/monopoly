@@ -20,7 +20,7 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
     ? getDictionary(language).common.bank
     : (() => {
       const player = game.players.find((candidate) => candidate.id === id)
-      return player ? player.name + (player.controller === 'computer' ? ` (${ui.computerPlayer})` : '') : getDictionary(language).common.player + ' ' + (id + 1)
+      return player ? player.name + (player.controller === 'computer' ? ` 🤖 (${ui.computerPlayer})` : '') : getDictionary(language).common.player + ' ' + (id + 1)
     })()
   const actor = name(event.actorId)
   const property = (index: number) => edition.spaces[index]?.space.name ?? getDictionary(language).common.unknownProperty
