@@ -89,6 +89,9 @@ describe('difficulty decision probability', () => {
       if (key === 'cashReserveMultiplier' || key === 'purchaseReserveMultiplier') {
         expect(easy[key]).toBeGreaterThan(normal[key])
         expect(normal[key]).toBeGreaterThanOrEqual(hard[key])
+      } else if (key === 'tradeAcceptanceThreshold' || key === 'tradeProposalFairness') {
+        expect(easy[key]).toBeLessThanOrEqual(normal[key])
+        expect(normal[key]).toBeGreaterThan(hard[key])
       } else {
         expect(easy[key]).toBeLessThanOrEqual(normal[key])
         expect(normal[key]).toBeLessThanOrEqual(hard[key])
