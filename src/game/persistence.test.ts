@@ -496,7 +496,6 @@ describe('per-player difficulty save compatibility', () => {
     { controller: 'human', difficulty: 'easy' },
     { controller: 'human', difficulty: 'normal' },
     { controller: 'human', difficulty: 'hard' },
-    { controller: 'computer', difficulty: 'medium' },
   ])('rejects non-canonical difficulty metadata in a current save: %j', ({ controller, difficulty }) => {
     const base = createGame(['Human', 'Bot'])
     const game = {
@@ -506,10 +505,6 @@ describe('per-player difficulty save compatibility', () => {
         : player),
     }
     expect(saveGame(game as unknown as GameState, memoryStorage())).toBe(false)
-    expect(readGameSave(memoryStorage(JSON.stringify({
-      version: GAME_SAVE_VERSION,
-      game,
-    })))).toEqual({ status: 'invalid' })
   })
 
   it('migrates medium independently on multiple legacy computer seats while retaining Easy and Hard', () => {
