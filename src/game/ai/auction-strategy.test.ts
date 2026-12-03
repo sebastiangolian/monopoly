@@ -67,7 +67,7 @@ describe('computer auction strategy', () => {
     const base = computerGame()
     const state = auctionState({
       ...base,
-      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 310 } : player),
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 235 } : player),
     }, {
       currentBid: 9,
       highestBidderId: 1,
@@ -81,7 +81,7 @@ describe('computer auction strategy', () => {
 
   it('drops out when the next offer exceeds strategic value', () => {
     const state = auctionState(computerGame(), {
-      currentBid: 62,
+      currentBid: 63,
       highestBidderId: 1,
       currentBidderId: 0,
     })
