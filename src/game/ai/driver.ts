@@ -90,7 +90,8 @@ export function advanceComputerState(
       : placeAuctionBid(state, actorId, decision.bid)
   }
 
-  const deliberatelySuboptimal = shouldMakeSuboptimalMove(getDifficultyPreset(state, actorId), random)
+  const deliberatelySuboptimal = state.phase === 'decision' &&
+    shouldMakeSuboptimalMove(getDifficultyPreset(state, actorId), random)
 
   if (state.phase === 'decision' && !deliberatelySuboptimal) {
     const proposal = chooseComputerTradeProposal(state, actorId)
