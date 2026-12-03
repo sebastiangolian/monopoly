@@ -66,14 +66,27 @@ export function advanceComputerState(
       : placeAuctionBid(state, actorId, decision.bid)
   }
 
+  // Each invocation performs at most one domain transition. A candidate is
+  // accepted only when the authoritative rule function advances the state;
+  // stale or invalid strategy output falls through instead of stalling the
+  // outer automation loop on an unchanged state.
   const unmortgage = choosePropertyToUnmortgage(state, actorId)
-  if (unmortgage) return unmortgageProperty(state, unmortgage.propertyIndex)
+  if (unmortgage) {
+    const next = unmortgageProperty(state, unmortgage.propertyIndex)
+    if (next !== state) return next
+  }
 
   const hotel = chooseHotelToBuild(state, actorId)
-  if (hotel) return buildHotel(state, hotel.propertyIndex)
+  if (hotel) {
+    const next = buildHotel(state, hotel.propertyIndex)
+    if (next !== state) return next
+  }
 
   const building = chooseHouseToBuild(state, actorId)
-  if (building) return buildHouse(state, building.propertyIndex)
+  if (building) {
+    const next = buildHouse(state, building.propertyIndex)
+    if (next !== state) return next
+  }
 
   const action = chooseComputerAction(state, actorId, random)
   switch (action.type) {
