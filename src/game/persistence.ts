@@ -70,7 +70,7 @@ function isPlayer(value: unknown, index: number): value is Player {
   const jailPosition = SPACES.findIndex((space) => space.type === 'corner' && space.kind === 'jail')
   return value.id === index &&
     (value.controller === 'human' || value.controller === 'computer') &&
-    (value.difficulty === null || ['easy', 'medium', 'hard'].includes(value.difficulty as string)) &&
+    (value.difficulty === null || ['easy', 'normal', 'medium', 'hard'].includes(value.difficulty as string)) &&
     typeof value.name === 'string' &&
     value.name.trim().length > 0 &&
     isInteger(value.cash) &&
