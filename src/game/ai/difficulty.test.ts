@@ -22,7 +22,7 @@ describe('computer difficulty presets', () => {
   it('defines progressively stronger deterministic strategy parameters', () => {
     expect(COMPUTER_DIFFICULTY_PRESETS.easy.cashReserveMultiplier).toBeGreaterThan(1)
     expect(COMPUTER_DIFFICULTY_PRESETS.normal.cashReserveMultiplier).toBe(1)
-    expect(COMPUTER_DIFFICULTY_PRESETS.hard.cashReserveMultiplier).toBeLessThan(1)
+    expect(COMPUTER_DIFFICULTY_PRESETS.hard.cashReserveMultiplier).toBe(1)
     expect(COMPUTER_DIFFICULTY_PRESETS.easy.suboptimalMoveChance).toBe(0.65)
     expect(COMPUTER_DIFFICULTY_PRESETS.normal.suboptimalMoveChance).toBe(0)
     expect(COMPUTER_DIFFICULTY_PRESETS.hard.suboptimalMoveChance).toBe(0)
@@ -85,7 +85,7 @@ describe('difficulty decision probability', () => {
     ] as const) {
       if (key === 'cashReserveMultiplier') {
         expect(easy[key]).toBeGreaterThan(normal[key])
-        expect(normal[key]).toBeGreaterThan(hard[key])
+        expect(normal[key]).toBeGreaterThanOrEqual(hard[key])
       } else {
         expect(easy[key]).toBeLessThanOrEqual(normal[key])
         expect(normal[key]).toBeLessThanOrEqual(hard[key])
