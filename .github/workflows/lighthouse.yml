@@ -1,0 +1,56 @@
+name: Lighthouse mobile and PWA audit
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: Mobile Lighthouse and PWA installability
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci
+      - name: Install browser audit tools
+        run: npm install --no-save --package-lock=false @lhci/cli@0.15.1 @playwright/test@1.58.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build production application
+        run: npm run build
+      - name: Start production preview
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/monopoly-preview.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail http://127.0.0.1:4173/monopoly/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/monopoly-preview.log
+          exit 1
+      - name: Verify PWA installability requirements
+        run: node scripts/check-pwa-installability.mjs
+      - name: Run Lighthouse CI mobile audit
+        run: npx lhci autorun --config=./lighthouserc.cjs
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-mobile-reports
+          path: |
+            artifacts/lighthouse/
+            .lighthouseci/
+          if-no-files-found: warn
+          retention-days: 30
