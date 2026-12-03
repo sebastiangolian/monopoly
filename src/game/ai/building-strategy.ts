@@ -63,7 +63,7 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
     availableHouseSupply(state) < 1
   ) return null
 
-  const spaces = getSpaces(state)
+  const spaces = getEdition(state.editionId).spaces.map(({ space }) => space)
   const groups = new Map<string, number[]>()
   spaces.forEach((space, index) => {
     if (space.type !== 'property') return
@@ -90,6 +90,18 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
 
       const cost = houseCost(state, groupName)
       if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < reserve) continue
+
+      const projectedState: GameState = {
+        ...state,
+        buildings: {
+          ...state.buildings,
+          [propertyIndex]: (currentLevel + 1) as 1 | 2 | 3 | 4,
+        },
+        players: state.players.map((candidate) => candidate.id === playerId
+          ? { ...candidate, cash: candidate.cash - cost }
+          : candidate),
+      }
+      if (player.cash - cost < getCashReserve(projectedState, playerId)) continue
 
       const rentIncrease = expectedRentIncrease(state, playerId, propertyIndex)
       // The third house often causes the largest rent jump; modestly prefer it
