@@ -78,7 +78,8 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
     groups.set(space.group, indexes)
   })
 
-  const reserve = getInvestmentCashReserve(state, playerId)\n  const buildingAppetite = getDifficultyPreset(state, playerId).buildingAppetite
+  const reserve = getInvestmentCashReserve(state, playerId)
+  const buildingAppetite = getDifficultyPreset(state, playerId).buildingAppetite
   const candidates: BuildingCandidate[] = []
 
   for (const [groupName, indexes] of groups) {
