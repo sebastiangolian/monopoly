@@ -75,6 +75,23 @@ describe('computer building strategy', () => {
     expect(chooseHouseToBuild({ ...state, mortgaged: [indexes[0]] }, 0)).toBeNull()
   })
 
+  it('never returns an investment rejected by the authoritative build rule', () => {
+    const state = completeGroupState()
+    const edition = getEdition(state.editionId)
+    const group = Object.values(edition.colourGroups).find((indexes) => indexes.length >= 2)!
+    const indexes = group.map((id) => edition.spaces.findIndex((entry) => entry.id === id))
+    const invalidStates: GameState[] = [
+      { ...state, owners: { [indexes[0]]: 0 } },
+      { ...state, mortgaged: [indexes[0]] },
+      { ...state, buildings: { [indexes[0]]: 2, [indexes[1]]: 0 } },
+      { ...state, players: state.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player) },
+    ]
+    for (const invalid of invalidStates) {
+      const candidate = chooseHouseToBuild(invalid, 0)
+      if (candidate) expect(buildHouse(invalid, candidate.propertyIndex)).toBe(invalid)
+    }
+  })
+
   it('respects the bank supply of 32 houses', () => {
     const state = completeGroupState()
     const edition = getEdition(state.editionId)
@@ -140,6 +157,30 @@ describe('computer hotel upgrade strategy', () => {
     const next = buildHotel(state, candidate!.propertyIndex)
     expect(availableHouseSupply(next)).toBe(before + 4)
     expect(availableHotelSupply(next)).toBe(availableHotelSupply(state) - 1)
+  })
+
+  it('can upgrade to a hotel when the bank has no houses available', () => {
+    const state = completeGroupState(4)
+    const edition = getEdition(state.editionId)
+    const otherIndexes = edition.spaces
+      .map((entry, index) => ({ entry, index }))
+      .filter(({ entry, index }) => entry.space.type === 'property' &&
+        state.owners[index] !== 0 && !Object.prototype.hasOwnProperty.call(state.buildings, index))
+      .slice(0, 8)
+      .map(({ index }) => index)
+    const noHouses: GameState = {
+      ...state,
+      buildings: {
+        ...state.buildings,
+        ...Object.fromEntries(otherIndexes.map((index) => [index, 4])),
+      },
+    }
+    expect(availableHouseSupply(noHouses)).toBe(0)
+    const candidate = chooseHotelToBuild(noHouses, 0)
+    expect(candidate).not.toBeNull()
+    const next = buildHotel(noHouses, candidate!.propertyIndex)
+    expect(next).not.toBe(noHouses)
+    expect(availableHouseSupply(next)).toBe(4)
   })
 
   it('does not propose an upgrade when the bank has no hotels', () => {
