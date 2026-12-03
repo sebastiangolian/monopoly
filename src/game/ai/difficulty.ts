@@ -34,9 +34,9 @@ export const COMPUTER_DIFFICULTY_PRESETS: Readonly<Record<'easy' | 'normal' | 'h
     suboptimalMoveChance: 0,
   },
   hard: {
-    cashReserveMultiplier: 0.9,
-    auctionValuationMultiplier: 1.2,
-    buildingAppetite: 1.1,
+    cashReserveMultiplier: 0.75,
+    auctionValuationMultiplier: 2.5,
+    buildingAppetite: 2.5,
     tradeAcceptanceThreshold: 1.5,
     tradeMonopolyPenalty: 1.5,
     tradeProposalFairness: 1.2,
