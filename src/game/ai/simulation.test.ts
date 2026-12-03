@@ -104,7 +104,7 @@ describe('computer-only game simulation', () => {
         { seed, maxTurns: TURN_LIMIT },
       )
 
-      expect(['completed', 'turnLimit']).toContain(result.status)
+      expect(['completed', 'turnLimit'], `seed ${seed}: ${result.reason}`).toContain(result.status)
       expect(result.turns).toBeLessThanOrEqual(TURN_LIMIT)
       expect(result.actions).toBeGreaterThan(0)
       expect(result.reason.length).toBeGreaterThan(0)
