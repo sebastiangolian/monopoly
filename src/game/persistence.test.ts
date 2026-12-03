@@ -25,8 +25,8 @@ describe('game persistence', () => {
   afterEach(() => vi.unstubAllGlobals())
 
 
-  it('migrates version 1 saves by defaulting every player to human', () => {
-    const game = createGame(['Ann', 'Bob', 'Cara'])
+  it.each(['usa', 'europe', 'poland'] as const)('migrates version 1 %s saves by defaulting every player to human', (editionId) => {
+    const game = createGame(['Ann', 'Bob', 'Cara'], { editionId })
     const legacyPlayers = game.players.map(({ controller: _controller, difficulty: _difficulty, ...player }) => player)
     const legacyGame = { ...game, players: legacyPlayers }
     const storage = memoryStorage(JSON.stringify({ version: 1, game: legacyGame }))
@@ -39,6 +39,7 @@ describe('game persistence', () => {
         { controller: 'human', difficulty: null },
         { controller: 'human', difficulty: null },
       ])
+      expect(loaded.game.editionId).toBe(editionId)
       expect(loaded.game.players.map(({ name, cash, position }) => ({ name, cash, position }))).toEqual(
         game.players.map(({ name, cash, position }) => ({ name, cash, position })),
       )
