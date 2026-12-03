@@ -71,8 +71,8 @@ export default function App() {
     if (game) saveGame(game)
   }, [game])
 
-  // Prevent a state snapshot from triggering the same computer transition twice.
-  const processedComputerState = useRef<GameState | null>(null)
+  // A state snapshot may be processed only once, even if React replays effects.
+  const processedComputerStates = useRef(new WeakSet<GameState>())
 
   // Computer turns are scheduled asynchronously so the board and controls
   // remain responsive between domain transitions. Blocking phases resolve
@@ -90,13 +90,16 @@ export default function App() {
     if (!actor || actor.bankrupt || actor.controller !== 'computer') return
 
     const timeout = window.setTimeout(() => {
-      if (processedComputerState.current === game) return
-      processedComputerState.current = game
+      if (processedComputerStates.current.has(game)) return
+      processedComputerStates.current.add(game)
 
       let next = game
       if (game.phase === 'debt') {
         const debtor = game.players.find((candidate) => candidate.id === game.debt?.debtorId)
         if (!debtor || debtor.bankrupt || debtor.controller !== 'computer') return
+        // Stage 35 deliberately does not liquidate assets: pay immediately
+        // when cash covers the queued obligation, otherwise leave the game
+        // through the existing bankruptcy transition.
         next = canPayDebt(game) ? payDebt(game) : declareBankruptcy(game)
       } else if (game.phase === 'auction') {
         const bidderId = game.auction?.currentBidderId
@@ -119,9 +122,11 @@ export default function App() {
         }
       }
 
-      // The state identity check prevents a late callback overwriting a newer
-      // human action or another computer transition.
-      setGame((current) => current === game ? next : current)
+      // Commit only if this exact snapshot is still current and the game has
+      // not ended while the delayed action was waiting. Ignore no-op results.
+      setGame((current) => current === game && current.phase !== 'gameOver' && next !== game
+        ? next
+        : current)
     }, 350)
 
     return () => window.clearTimeout(timeout)
