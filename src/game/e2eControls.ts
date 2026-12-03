@@ -1,6 +1,6 @@
 import { getEdition, DEFAULT_EDITION_ID } from '../editions'
 import { createGame } from './rules'
-import type { DeckName, GameState, PlayerController } from './state'
+import type { ComputerDifficulty, DeckName, GameState, PlayerController } from './state'
 
 /**
  * Browser controls are compiled into the dedicated `e2e` Vite mode only.
@@ -39,11 +39,11 @@ function isPermutation(order: readonly number[] | undefined, length: number): or
 }
 
 /** Start a game, optionally applying deterministic E2E-only deck and ownership fixtures. */
-export function createAppGame(names: readonly string[], editionId = DEFAULT_EDITION_ID, controllers?: readonly PlayerController[]): GameState {
+export function createAppGame(names: readonly string[], editionId = DEFAULT_EDITION_ID, controllers?: readonly PlayerController[], difficulties?: readonly (ComputerDifficulty | null)[]): GameState {
   diceIndex = 0
   if (!E2E_MODE) {
     const game = createGame(names, { editionId })
-    return controllers ? { ...game, players: game.players.map((player, index) => ({ ...player, controller: controllers[index] ?? 'human' })) } : game
+    return controllers ? { ...game, players: game.players.map((player, index) => ({ ...player, controller: controllers[index] ?? 'human', difficulty: controllers[index] === 'computer' ? difficulties?.[index] ?? 'normal' : null })) } : game
   }
 
   let deckIndex = 0
@@ -83,6 +83,7 @@ export function createAppGame(names: readonly string[], editionId = DEFAULT_EDIT
     owners,
     players: configuredGame.players.map((player, index) => ({
       ...player,
+      difficulty: controllers?.[index] === 'computer' ? difficulties?.[index] ?? 'normal' : null,
       cash: hasCashFixture
         ? controls!.playerCash![index]
         : player.cash - (index === 0 ? purchaseCost : 0),

@@ -18,12 +18,12 @@ export type CardDraw = {
 
 export type PlayerController = 'human' | 'computer'
 
-export type ComputerDifficulty = 'easy' | 'medium' | 'hard'
+export type ComputerDifficulty = 'easy' | 'normal' | 'medium' | 'hard'
 
 export type Player = {
   /** Who controls this seat; computer decision-making is implemented in a later stage. */
   controller: PlayerController
-  /** Reserved for future computer strategies; null means no difficulty has been selected. */
+  /** Computer strategy preset; medium is accepted only for legacy save compatibility. */
   difficulty: ComputerDifficulty | null
   id: number
   name: string

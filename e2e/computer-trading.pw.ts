@@ -33,7 +33,7 @@ test.describe('human offers a trade to a computer player', () => {
     await selectors.button(page, 'Review and send offer').click()
 
     await expect(selectors.players(page)).toContainText('Alice — $1,000')
-    await expect(selectors.players(page)).toContainText('Bob 🤖 (Computer) — $2,000')
+    await expect(selectors.players(page)).toContainText('Bob 🤖 (Computer · Normal) — $2,000')
     await expect(selectors.turn(page)).toContainText('Alice')
     const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
     const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob' })
@@ -58,7 +58,7 @@ test.describe('human offers a trade to a computer player', () => {
       await selectors.button(page, 'Review and send offer').click()
 
       await expect(selectors.players(page)).toContainText('Alice — $1,500')
-      await expect(selectors.players(page)).toContainText('Bob 🤖 (Computer) — $1,500')
+      await expect(selectors.players(page)).toContainText('Bob 🤖 (Computer · Normal) — $1,500')
       const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
       const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob' })
       await expect(alice).not.toContainText('Reading Railroad')
@@ -151,7 +151,7 @@ test.describe('computer proposes a trade to a human player', () => {
     await expect(alice).toContainText('Mediterranean Avenue')
     await expect(bob).not.toContainText('Mediterranean Avenue')
     await expect(selectors.players(page)).toContainText('Alice — $1,300')
-    await expect(selectors.players(page)).toContainText('Bob 🤖 (Computer) — $1,400')
+    await expect(selectors.players(page)).toContainText('Bob 🤖 (Computer · Normal) — $1,400')
     await expect(selectors.turn(page)).toContainText('Alice')
     await expect(selectors.events(page)).toContainText(/rejected|declined/i)
   })

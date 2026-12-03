@@ -111,3 +111,20 @@ describe('dynamic computer cash reserve', () => {
     expect(calculateCashReserve(state, 0)).toEqual(calculateCashReserve(state, 0))
   })
 })
+
+describe('difficulty-adjusted cash reserves', () => {
+  it('uses the active computer seat difficulty without changing another seat', () => {
+    const base = createGame(['Easy CPU', 'Hard CPU', 'Human'])
+    const state: GameState = {
+      ...base,
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, controller: 'computer' as const, difficulty: 'easy' as const }
+        : player.id === 1
+          ? { ...player, controller: 'computer' as const, difficulty: 'hard' as const }
+          : player),
+    }
+    expect(calculateCashReserve(state, 0).base).toBe(630)
+    expect(calculateCashReserve(state, 1).base).toBe(420)
+    expect(calculateCashReserve(state, 2).base).toBe(525)
+  })
+})

@@ -67,3 +67,26 @@ describe('computer trade valuation', () => {
     expect(evaluateTradeForRecipient(state, 0, 0, empty, empty).score).toBe(Number.NEGATIVE_INFINITY)
   })
 })
+
+describe('difficulty-adjusted trade valuation', () => {
+  it('penalizes granting an opponent a monopoly more strongly at Hard than Easy', () => {
+    const base = tradeFixture()
+    const [first, second] = getEdition(base.editionId).colourGroups.brown.map((id) =>
+      getEdition(base.editionId).spaces.findIndex((entry) => entry.id === id),
+    )
+    const withDifficulty = (difficulty: 'easy' | 'normal' | 'hard'): GameState => ({
+      ...base,
+      players: base.players.map((player) => player.id === 1
+        ? { ...player, controller: 'computer' as const, difficulty }
+        : player),
+      owners: { [first]: 1, [second]: 0 },
+    })
+    const offer = { ...empty, cash: 100 }
+    const request = { ...empty, properties: [first] }
+    const easy = evaluateTradeForRecipient(withDifficulty('easy'), 0, 1, offer, request)
+    const normal = evaluateTradeForRecipient(withDifficulty('normal'), 0, 1, offer, request)
+    const hard = evaluateTradeForRecipient(withDifficulty('hard'), 0, 1, offer, request)
+    expect(hard.score).toBeLessThan(normal.score)
+    expect(normal.score).toBeLessThan(easy.score)
+  })
+})

@@ -2,6 +2,7 @@ import { getEdition } from '../../editions'
 import { availableHotelSupply, availableHouseSupply, calculateRent } from '../rules'
 import type { GameState } from '../state'
 import { getInvestmentCashReserve } from './cash-reserve'
+import { getDifficultyPreset } from './difficulty'
 
 const DICE_OUTCOMES: readonly { total: number; ways: number }[] = [
   { total: 2, ways: 1 }, { total: 3, ways: 2 }, { total: 4, ways: 3 },
@@ -77,7 +78,8 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
     groups.set(space.group, indexes)
   })
 
-  const reserve = getInvestmentCashReserve(state, playerId)
+  const buildingAppetite = getDifficultyPreset(state, playerId).buildingAppetite
+  const reserve = Math.ceil(getInvestmentCashReserve(state, playerId) / buildingAppetite)
   const candidates: BuildingCandidate[] = []
 
   for (const [groupName, indexes] of groups) {
@@ -108,13 +110,13 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
           ? { ...candidate, cash: candidate.cash - cost }
           : candidate),
       }
-      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId)) continue
+      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId) / buildingAppetite) continue
 
       const rentIncrease = expectedRentIncrease(state, playerId, propertyIndex)
       // The third house often causes the largest rent jump; modestly prefer it
       // when its expected return is otherwise comparable.
       const levelMultiplier = currentLevel === 3 ? 1.4 : currentLevel === 2 ? 1.2 : currentLevel === 1 ? 1.05 : 1
-      const score = rentIncrease * levelMultiplier / cost
+      const score = rentIncrease * levelMultiplier * buildingAppetite / cost
       if (rentIncrease <= 0) continue
 
       candidates.push({ propertyIndex, cost, expectedRentIncrease: rentIncrease, score, currentLevel })
@@ -144,6 +146,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
   ) return null
 
   const edition = getEdition(state.editionId)
+  const buildingAppetite = getDifficultyPreset(state, playerId).buildingAppetite
   const spaces = edition.spaces.map(({ space }) => space)
   const groups = new Map<string, number[]>()
   spaces.forEach((space, index) => {
@@ -163,7 +166,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
     if (levels.some((level) => level !== 4 && level !== 'hotel')) continue
 
     const cost = houseCost(state, groupName)
-    if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < getInvestmentCashReserve(state, playerId)) continue
+    if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < getInvestmentCashReserve(state, playerId) / getDifficultyPreset(state, playerId).buildingAppetite) continue
 
     for (const propertyIndex of indexes) {
       if (state.buildings[propertyIndex] !== 4) continue
@@ -174,7 +177,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
           ? { ...candidate, cash: candidate.cash - cost }
           : candidate),
       }
-      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId)) continue
+      if (player.cash - cost < getInvestmentCashReserve(projectedState, playerId) / getDifficultyPreset(state, playerId).buildingAppetite) continue
 
       const nextBuildings = { ...state.buildings, [propertyIndex]: 'hotel' as const }
       let expectedIncrease = 0
@@ -209,7 +212,7 @@ export function chooseHotelToBuild(state: GameState, playerId: number): Building
         propertyIndex,
         cost,
         expectedRentIncrease: expectedIncrease,
-        score: expectedIncrease / cost,
+        score: expectedIncrease * buildingAppetite / cost,
         currentLevel: 4,
       })
     }

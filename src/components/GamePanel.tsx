@@ -811,8 +811,8 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 }) + (p.controller === 'computer' ? `, ${ui.computerPlayer}` : '')}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong>{p.controller === 'computer' && <span className="panel__computer-label"> <span aria-hidden="true">🤖</span> ({ui.computerPlayer})</span>} — {money(p.cash, language)}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 }) + (p.controller === 'computer' ? `, ${ui.computerPlayer}, ${p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal}` : '')}>{playerIndex + 1}</span>{' '}
+              <strong>{p.name}</strong>{p.controller === 'computer' && <span className="panel__computer-label"> <span aria-hidden="true">🤖</span> ({ui.computerPlayer} · {p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal})</span>} — {money(p.cash, language)}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__jail">
                   {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}

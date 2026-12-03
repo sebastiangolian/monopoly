@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createGame, canBuy, pass } from '../rules'
 import { getEdition } from '../../editions'
 import type { GameState } from '../state'
@@ -206,5 +206,140 @@ describe('computer turn driver', () => {
     const computerTurn = { ...mixed, current: 1 }
     expect(getComputerActorId(computerTurn)).toBe(1)
     expect(advanceComputerState(computerTurn)).not.toBe(computerTurn)
+  })
+})
+
+describe('difficulty-specific purchase decisions', () => {
+  function purchaseState(difficulty: 'easy' | 'normal' | 'hard'): GameState {
+    const base = createGame(['CPU', 'Human'])
+    const target = getEdition(base.editionId).spaces.findIndex(({ space }) =>
+      space.type === 'property' && space.price <= 200,
+    )
+    return {
+      ...base,
+      phase: 'decision',
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, controller: 'computer' as const, difficulty, position: target }
+        : player),
+    }
+  }
+
+  it('allows Easy to pass on a clearly affordable purchase when its mistake roll succeeds', () => {
+    expect(chooseComputerAction(purchaseState('easy'), 0, () => 0.649)).toEqual({ type: 'pass' })
+  })
+
+  it('allows Easy to buy when its mistake roll is outside the 65 percent range', () => {
+    expect(chooseComputerAction(purchaseState('easy'), 0, () => 0.65)).toEqual({ type: 'buy' })
+  })
+
+  it('lets Hard buy a property while preserving its reduced purchase reserve', () => {
+    const base = purchaseState('normal')
+    const property = getEdition(base.editionId).spaces[base.players[0].position]
+    if (!property || !('price' in property.space)) throw new Error('Expected a purchasable space.')
+    const cash = property.space.price + 450
+    const normal = {
+      ...base,
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash } : player),
+    }
+    const hard = {
+      ...normal,
+      players: normal.players.map((player) => player.id === 0
+        ? { ...player, difficulty: 'hard' as const }
+        : player),
+    }
+    expect(chooseComputerAction(normal, 0, () => 0)).toEqual({ type: 'pass' })
+    expect(chooseComputerAction(hard, 0, () => 0)).toEqual({ type: 'buy' })
+  })
+
+  it.each(['normal', 'hard'] as const)('always follows the baseline purchase decision for %s without a mistake roll', (difficulty) => {
+    expect(chooseComputerAction(purchaseState(difficulty), 0, () => {
+      throw new Error(`${difficulty} must not consume a suboptimal-move roll.`)
+    })).toEqual({ type: 'buy' })
+  })
+})
+
+describe('difficulty integration through the computer driver', () => {
+  it('prioritizes an affordable Hard property purchase before optional building', () => {
+    const base = createGame(['CPU', 'Opponent'])
+    const edition = getEdition(base.editionId)
+    const groupIndexes = edition.colourGroups.brown.map((id) =>
+      edition.spaces.findIndex((entry) => entry.id === id),
+    )
+    const target = edition.spaces.findIndex((entry, index) =>
+      entry.space.type === 'property' && !groupIndexes.includes(index),
+    )
+    const state: GameState = {
+      ...base,
+      phase: 'decision',
+      owners: Object.fromEntries(groupIndexes.map((index) => [index, 0])),
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, controller: 'computer' as const, difficulty: 'hard' as const, cash: 800, position: target }
+        : { ...player, position: (groupIndexes[0] - 7 + edition.spaces.length) % edition.spaces.length }),
+    }
+
+    const next = advanceComputerState(state, () => 0)
+    expect(next.owners[target]).toBe(0)
+    expect(next.buildings).toEqual({})
+  })
+
+  function affordableDecision(difficulty: 'easy' | 'normal' | 'hard'): GameState {
+    const base = createGame(['CPU', 'Human'])
+    const target = getEdition(base.editionId).spaces.findIndex(({ space }) =>
+      space.type === 'property' && space.price <= 200,
+    )
+    return {
+      ...base,
+      phase: 'decision',
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, controller: 'computer' as const, difficulty, position: target }
+        : player),
+    }
+  }
+
+  it('applies exactly one Easy mistake roll to the complete decision step', () => {
+    const belowThreshold = vi.fn(() => 0.149)
+    const aboveThreshold = vi.fn(() => 0.9)
+    const declined = advanceComputerState(affordableDecision('easy'), belowThreshold)
+    const purchased = advanceComputerState(affordableDecision('easy'), aboveThreshold)
+    expect(declined.phase).toBe('auction')
+    expect(Object.values(purchased.owners)).toContain(0)
+    expect(belowThreshold).toHaveBeenCalledTimes(1)
+    expect(aboveThreshold).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['normal', 'hard'] as const)('does not request suboptimal randomness from %s during a decision', (difficulty) => {
+    expect(() => advanceComputerState(affordableDecision(difficulty), () => {
+      throw new Error(`${difficulty} must not roll for a suboptimal decision.`)
+    })).not.toThrow()
+  })
+})
+
+describe('difficulty-specific trade acceptance', () => {
+  function pendingOffer(difficulty: 'easy' | 'normal' | 'hard'): GameState {
+    const base = createGame(['Human', 'CPU'])
+    return {
+      ...base,
+      phase: 'trade',
+      current: 0,
+      players: base.players.map((player) => player.id === 1
+        ? { ...player, controller: 'computer' as const, difficulty }
+        : player),
+      trade: {
+        proposerId: 0,
+        recipientId: 1,
+        offer: { cash: 1100, properties: [], jailFreeCards: [] },
+        request: { cash: 1000, properties: [], jailFreeCards: [] },
+        resumePhase: 'roll',
+      },
+    }
+  }
+
+  it('applies each seat threshold to the same marginally favourable offer', () => {
+    const easy = advanceComputerState(pendingOffer('easy'), () => 0.9)
+    const normal = advanceComputerState(pendingOffer('normal'))
+    const hard = advanceComputerState(pendingOffer('hard'))
+    expect(easy.events?.at(-1)).toMatchObject({ type: 'trade', action: 'accepted' })
+    expect(normal.events?.at(-1)).toMatchObject({ type: 'trade', action: 'accepted' })
+    expect(hard.events?.at(-1)).toMatchObject({ type: 'trade', action: 'rejected' })
   })
 })

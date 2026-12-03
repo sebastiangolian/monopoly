@@ -118,3 +118,29 @@ describe('computer auction strategy', () => {
     expect(decision.bid).toBeLessThanOrEqual(state.players[0].cash - decision.reserve)
   })
 })
+
+describe('difficulty-adjusted auction policy', () => {
+  it('uses the active seat difficulty for both reserve and valuation', () => {
+    const base = computerGame()
+    const easy = auctionState({
+      ...base,
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, difficulty: 'easy' as const }
+        : player),
+    })
+    const normal = auctionState(base)
+    const hard = auctionState({
+      ...base,
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, difficulty: 'hard' as const }
+        : player),
+    })
+    const easyDecision = chooseAuctionBid(easy, 0)
+    const normalDecision = chooseAuctionBid(normal, 0)
+    const hardDecision = chooseAuctionBid(hard, 0)
+    expect(easyDecision.reserve).toBeGreaterThan(normalDecision.reserve)
+    expect(normalDecision.reserve).toBeGreaterThan(hardDecision.reserve)
+    expect(easyDecision.valuationLimit).toBeLessThan(normalDecision.valuationLimit)
+    expect(normalDecision.valuationLimit).toBeLessThan(hardDecision.valuationLimit)
+  })
+})

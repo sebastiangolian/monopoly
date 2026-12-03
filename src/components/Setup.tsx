@@ -3,7 +3,7 @@ import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import { LANGUAGES } from '../i18n/types'
 import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS } from '../game/rules'
-import type { PlayerController } from '../game/state'
+import type { ComputerDifficulty, PlayerController } from '../game/state'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import type { Edition } from '../editions/types'
 
@@ -17,7 +17,8 @@ type SetupProps = {
   initialCount?: number
   initialEditionId?: string
   initialControllers?: PlayerController[]
-  onStart: (names: string[], controllers: PlayerController[], editionId: string) => void
+  initialDifficulties?: (ComputerDifficulty | null)[]
+  onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string) => void
 }
 
 export default function Setup({
@@ -25,6 +26,7 @@ export default function Setup({
   initialCount,
   initialEditionId = DEFAULT_EDITION_ID,
   initialControllers,
+  initialDifficulties,
   onStart,
   language = 'en',
 }: SetupProps) {
@@ -33,6 +35,9 @@ export default function Setup({
   const [editionId, setEditionId] = useState(initialEditionId)
   const [controllers, setControllers] = useState<PlayerController[]>(() =>
     Array.from({ length: MAX_PLAYERS }, (_, i) => initialControllers?.[i] ?? 'human'),
+  )
+  const [difficulties, setDifficulties] = useState<(ComputerDifficulty | null)[]>(() =>
+    Array.from({ length: MAX_PLAYERS }, (_, i) => initialDifficulties?.[i] ?? 'normal'),
   )
   const [validationError, setValidationError] = useState(false)
   const [names, setNames] = useState<string[]>(() =>
@@ -58,7 +63,7 @@ export default function Setup({
           setValidationError(true)
           return
         }
-        onStart(names.slice(0, count), controllers.slice(0, count), editionId)
+        onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId)
       }}
     >
       <h2 id="setup-heading">{t.setupTitle}</h2>
@@ -97,6 +102,16 @@ export default function Setup({
               setValidationError(false)
             }} /> {t.computerPlayer}
           </label>
+          {controllers[i] === 'computer' && (
+            <label>
+              {t.computerDifficulty}
+              <select aria-label={interpolate(t.computerDifficultyForPlayer, { number: i + 1 })} value={difficulties[i] ?? 'normal'} onChange={(e) => setDifficulties((current) => current.map((difficulty, index) => index === i ? e.target.value as ComputerDifficulty : difficulty))}>
+                <option value="easy">{t.difficultyEasy}</option>
+                <option value="normal">{t.difficultyNormal}</option>
+                <option value="hard">{t.difficultyHard}</option>
+              </select>
+            </label>
+          )}
           <label>
             <input type="text" value={name} aria-label={interpolate(t.playerName, { number: i + 1 })} maxLength={20}
               onChange={(e) => setNames((current) => current.map((currentName, index) => index === i ? e.target.value : currentName))} />

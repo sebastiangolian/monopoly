@@ -115,3 +115,25 @@ describe('computer trade proposal strategy', () => {
     }, 0)).toBeNull()
   })
 })
+
+describe('difficulty-adjusted trade proposal fairness', () => {
+  it('uses a tighter cash premium for Hard than Normal bots', () => {
+    const proposalFor = (difficulty: 'easy' | 'normal' | 'hard') => {
+      const base = proposalState()
+      const state = {
+        ...base,
+        players: base.players.map((player) => player.id === 0
+          ? { ...player, difficulty }
+          : player),
+      }
+      return chooseComputerTradeProposal(state, 0)
+    }
+    const easy = proposalFor('easy')
+    const normal = proposalFor('normal')
+    const hard = proposalFor('hard')
+    expect(easy).not.toBeNull()
+    expect(normal).not.toBeNull()
+    expect(hard).not.toBeNull()
+    expect(hard!.cashOffer).toBeLessThan(normal!.cashOffer)
+  })
+})

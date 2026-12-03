@@ -6,6 +6,7 @@ import {
 } from '../rules'
 import type { GameState } from '../state'
 import { getCashReserve } from './cash-reserve'
+import { getDifficultyPreset, shouldMakeSuboptimalMove } from './difficulty'
 
 /** One domain action selected for the computer-controlled player who must act now. */
 export type ComputerAction =
@@ -71,6 +72,8 @@ export function chooseComputerAction(
   state: GameState,
   playerId: number,
   random: RandomSource,
+  difficultyRollAlreadyMade = false,
+  forceSuboptimalPurchase = false,
 ): ComputerAction {
   const player = state.players.find((candidate) => candidate.id === playerId)
   if (!player || player.bankrupt || player.controller !== 'computer') {
@@ -108,8 +111,11 @@ export function chooseComputerAction(
       return { type: 'rollForDoubles', dice: rollDice(random) }
     }
     case 'decision': {
-      const reserve = getCashReserve(state, playerId)
-      return canBuy(state) && player.cash - purchasePrice(state) >= reserve
+      const reserve = getCashReserve(state, playerId) * getDifficultyPreset(state, playerId).purchaseReserveMultiplier
+      const canPurchase = canBuy(state) && player.cash - purchasePrice(state) >= reserve
+      return canPurchase && !(difficultyRollAlreadyMade
+        ? forceSuboptimalPurchase
+        : shouldMakeSuboptimalMove(getDifficultyPreset(state, playerId), random))
         ? { type: 'buy' }
         : { type: 'pass' }
     }

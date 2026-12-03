@@ -1760,17 +1760,35 @@ describe('mobile action bar phase coverage', () => {
 
 describe('computer player presentation', () => {
   it.each([
-    ['en', 'Computer'],
-    ['pl', 'Komputer'],
-    ['es', 'Ordenador'],
-  ] as const)('labels computer players in the Players panel in %s', (language, label) => {
+    ['en', 'Computer', 'Normal'],
+    ['pl', 'Komputer', 'Normalny'],
+    ['es', 'Ordenador', 'Normal'],
+  ] as const)('labels computer players and their difficulty in the Players panel in %s', (language, label, difficulty) => {
     const baseGame = createGame(['Human', 'Bot'])
-    const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
+    const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const, difficulty: 'normal' as const } : player) }
     const markup = renderPanel(game, false, false, language)
     expect(markup).toContain(label)
     expect(markup).toContain('🤖')
     expect(markup).toContain('aria-label=')
     expect(markup).toContain('Bot')
+    expect(markup).toContain(difficulty)
+  })
+
+  it.each([
+    ['en', 'Easy', 'Normal', 'Hard'],
+    ['pl', 'Łatwy', 'Normalny', 'Trudny'],
+    ['es', 'Fácil', 'Normal', 'Difícil'],
+  ] as const)('shows every computer difficulty in the Players panel in %s', (language, easy, normal, hard) => {
+    for (const [difficulty, label] of [['easy', easy], ['normal', normal], ['hard', hard]] as const) {
+      const baseGame = createGame(['Human', 'Bot'])
+      const game = {
+        ...baseGame,
+        players: baseGame.players.map((player) => player.id === 1
+          ? { ...player, controller: 'computer' as const, difficulty }
+          : player),
+      }
+      expect(renderPanel(game, false, false, language)).toContain(label)
+    }
   })
 
   it.each(['usa', 'europe', 'poland'] as const)('shows computer status in the Players panel on the %s edition', (editionId) => {

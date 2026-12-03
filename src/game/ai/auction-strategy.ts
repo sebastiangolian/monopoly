@@ -1,6 +1,7 @@
 import { getEdition } from '../../editions'
 import type { GameState } from '../state'
 import { valueProperty } from './property-valuation'
+import { getDifficultyPreset } from './difficulty'
 
 export type AuctionBidDecision = {
   /** Strategic ceiling before considering the player's available cash. */
@@ -14,8 +15,9 @@ export type AuctionBidDecision = {
 }
 
 /** Preserve a portion of starting cash for rent, taxes and other turn expenses. */
-export function computerCashReserve(state: GameState): number {
-  return Math.ceil(getEdition(state.editionId).economy.startingCash * 0.15)
+export function computerCashReserve(state: GameState, playerId?: number): number {
+  const base = getEdition(state.editionId).economy.startingCash * 0.15
+  return Math.ceil(base * (playerId === undefined ? 1 : getDifficultyPreset(state, playerId).cashReserveMultiplier))
 }
 
 /**
@@ -28,7 +30,7 @@ export function computerCashReserve(state: GameState): number {
 export function chooseAuctionBid(state: GameState, playerId: number): AuctionBidDecision {
   const auction = state.auction
   const player = state.players.find((candidate) => candidate.id === playerId)
-  const reserve = computerCashReserve(state)
+  const reserve = computerCashReserve(state, playerId)
   const empty = (reason: AuctionBidDecision['reason'], valuationLimit = 0, maximumBid = 0): AuctionBidDecision => ({
     valuationLimit,
     maximumBid,
@@ -51,7 +53,8 @@ export function chooseAuctionBid(state: GameState, playerId: number): AuctionBid
     participant?.status !== 'active'
   ) return empty('not-current-bidder')
 
-  const valuationLimit = valueProperty(state, playerId, auction.propertyIndex).total
+  const preset = getDifficultyPreset(state, playerId)
+  const valuationLimit = Math.floor(valueProperty(state, playerId, auction.propertyIndex).total * preset.auctionValuationMultiplier)
   const maximumBid = Math.max(0, Math.min(
     valuationLimit,
     Math.floor(player.cash - reserve),

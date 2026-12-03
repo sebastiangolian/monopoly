@@ -1,6 +1,7 @@
 import { getEdition } from '../../editions'
 import { mortgageProperty, sellBuilding } from '../rules'
 import type { GameState } from '../state'
+import { getDifficultyPreset } from './difficulty'
 
 export type DebtLiquidationAction =
   | { type: 'sellBuilding'; propertyIndex: number }
@@ -11,21 +12,25 @@ export type DebtLiquidationAction =
 export function chooseDebtLiquidationAction(state: GameState, playerId: number): DebtLiquidationAction {
   if (state.phase !== 'debt' || state.debt?.debtorId !== playerId) return { type: 'none' }
 
+  const difficulty = getDifficultyPreset(state, playerId)
   const ownedIndexes = Object.keys(state.owners)
     .map(Number)
     .filter((index) => state.owners[index] === playerId)
     .sort((a, b) => a - b)
 
-  // Sell the most-developed legal building first. sellBuilding enforces even
-  // development and hotel token availability, so invalid candidates are skipped.
+  // Easy liquidates buildings first; Normal preserves the established policy.
+  // Hard tries mortgages before sacrificing developed streets.
   const buildingIndexes = ownedIndexes
     .filter((index) => Object.hasOwn(state.buildings, index))
     .sort((a, b) => {
       const level = (value: number | 'hotel' | undefined) => value === 'hotel' ? 5 : value ?? 0
       return level(state.buildings[b]) - level(state.buildings[a]) || a - b
     })
-  for (const propertyIndex of buildingIndexes) {
-    if (sellBuilding(state, propertyIndex) !== state) return { type: 'sellBuilding', propertyIndex }
+  const sellBuildingFirst = difficulty.debtBuildingPreservation < 0.5
+  if (sellBuildingFirst) {
+    for (const propertyIndex of buildingIndexes) {
+      if (sellBuilding(state, propertyIndex) !== state) return { type: 'sellBuilding', propertyIndex }
+    }
   }
 
   const edition = getEdition(state.editionId)
@@ -67,6 +72,12 @@ export function chooseDebtLiquidationAction(state: GameState, playerId: number):
   for (const candidate of mortgageCandidates) {
     if (mortgageProperty(state, candidate.index) !== state) {
       return { type: 'mortgageProperty', propertyIndex: candidate.index }
+    }
+  }
+
+  if (!sellBuildingFirst) {
+    for (const propertyIndex of buildingIndexes) {
+      if (sellBuilding(state, propertyIndex) !== state) return { type: 'sellBuilding', propertyIndex }
     }
   }
 
