@@ -221,6 +221,12 @@ export function simulateComputerGame(
 
   let state = options.initialState ?? createComputerGame(names, options)
   const random = createRandom(options.seed ?? 0x6d2b79f5)
+  // Difficulty mistakes use per-seat streams so Easy's extra decision rolls
+  // never perturb the shared dice stream or change another player's luck.
+  const decisionRandoms = new Map(state.players.map((player) => [
+    player.id,
+    createRandom(((options.seed ?? 0x6d2b79f5) ^ Math.imul(player.id + 1, 0x9e3779b9)) >>> 0),
+  ]))
   let turns = 0
   let actions = 0
   let actionsInTurn = 0
@@ -277,7 +283,7 @@ export function simulateComputerGame(
     const previousEventCount = previousState.events?.length ?? 0
     state = strategy === 'baseline' || state.phase === 'trade'
       ? applyBaselineAction(state, actorId, random)
-      : advanceComputerState(state, random, strategy === 'current')
+      : advanceComputerState(state, random, strategy === 'current', decisionRandoms.get(actorId))
 
     if (strategy === 'current') {
       const newEvents = state.events?.slice(previousEventCount) ?? []
