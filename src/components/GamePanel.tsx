@@ -237,6 +237,10 @@ export default function GamePanel({
       ? total + mortgageInterestFor(index)
       : total
   }, 0)
+  const tradeProposer = game.phase === 'debt'
+    ? game.players.find((player) => player.id === game.debt?.debtorId)
+    : game.players[game.current]
+  const canHumanProposeTrade = tradeProposer?.controller === 'human'
   const propertyManager = game.phase === 'debt'
     ? game.players.find((player) => player.id === game.debt?.debtorId)
     : game.players[game.current]
@@ -531,7 +535,7 @@ export default function GamePanel({
           </section>
         )
       })()}
-      {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && (
+      {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
         <button ref={tradeCreateTriggerRef} type="button" className="panel__trade-launch" onClick={() => setTradeSheetOpen(true)}>{dictionary.dialogs.proposeTrade}</button>
       )}
       {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && (
