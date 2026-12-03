@@ -118,12 +118,17 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
     .reduce((total, payment) => total + payment.amount, 0)
   const obligations = currentDebt + queuedDebt
 
+  const reserveMultiplier = getDifficultyPreset(state, playerId).cashReserveMultiplier
+  const adjustedBase = Math.round(base * reserveMultiplier)
+  const adjustedRentRisk = Math.round(rentRisk * reserveMultiplier)
+  const adjustedRepairRisk = Math.round(repairRisk * reserveMultiplier)
+
   return {
-    base,
-    rentRisk,
-    repairRisk,
+    base: adjustedBase,
+    rentRisk: adjustedRentRisk,
+    repairRisk: adjustedRepairRisk,
     obligations,
-    total: base + rentRisk + repairRisk + obligations,
+    total: adjustedBase + adjustedRentRisk + adjustedRepairRisk + obligations,
     ownedProperties,
   }
 }
