@@ -255,3 +255,74 @@ describe('computer-only game simulation', () => {
     expectValidGameState(result.state)
   }, 120_000)
 })
+
+
+describe('seeded computer difficulty balance benchmark', () => {
+  it('compares Easy, Normal and Hard in 300 seat-balanced head-to-head games', () => {
+    const difficulties = ['easy', 'normal', 'hard'] as const;
+    const pairings = [
+      ['easy', 'normal'],
+      ['normal', 'hard'],
+      ['easy', 'hard'],
+    ] as const;
+    const wins = Object.fromEntries(difficulties.map((difficulty) => [difficulty, 0])) as Record<typeof difficulties[number], number>;
+    const games = Object.fromEntries(difficulties.map((difficulty) => [difficulty, 0])) as Record<typeof difficulties[number], number>;
+    let completedGames = 0;
+    let turnLimitedGames = 0;
+
+    // 50 seeds × 3 pairings × 2 seat orders = 300 games. Each pair gets
+    // identical seeds and initial game states, with player IDs swapped.
+    for ( (const [firstDifficulty, secondDifficulty] of pairings) {
+      for (let seed = 1; seed <= 50; seed += 1) {
+        for (const swapped of [false, true]) {
+          const names = ['CPU 1', 'CPU 2'];
+          const initial = createComputerGame(names, { seed });
+          const assigned = swapped
+            ? [secondDifficulty, firstDifficulty]
+            : [firstDifficulty, secondDifficulty];
+          const initialState = {
+            ...initial,
+            players: initial.players.map((player, index) => ({
+              ...player,
+              difficulty: assigned[index],
+            })),
+          };
+          const result = simulateComputerGame(names, {
+            seed,
+            maxTurns: 1500,
+            initialState,
+          });
+
+          if (result.status === 'completed') {
+            completedGames += 1;
+            const winner = result.state.players.find(({ id }) => id === result.state.winnerId);
+            if (winner?.difficulty) wins[winner.difficulty] += 1;
+          } else if (result.status === 'turnLimit') {
+            turnLimitedGames += 1;
+          } else {
+            throw new Error(`Difficulty benchmark seed ${seed} failed: ${result.reason}`);
+          }
+          for (const difficulty of assigned) games[difficulty] += 1;
+        }
+      }
+    }
+
+    const report = {
+      totalGames: completedGames + turnLimitedGames,
+      completedGames,
+      turnLimitedGames,
+      wins,
+      winRates: Object.fromEntries(difficulties.map((difficulty) => [
+        difficulty,
+        Number((wins[difficulty] / games[difficulty] * 100).toFixed(1)),
+      ])),
+      games,
+    };
+    console.info('[Stage 39 difficulty benchmark]', JSON.stringify(report));
+    expect(report.totalGames).toBe(300);
+    expect(completedGames).toBeGreaterThan(0);
+    expect(wins.hard).toBeGreaterThan(wins.easy);
+    expect(wins.normal).toBeGreaterThan(wins.easy);
+    expect(wins.hard).toBeGreaterThan(wins.normal);
+  }, 600_000);
+});
