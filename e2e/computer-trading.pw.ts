@@ -43,24 +43,29 @@ test.describe('human offers a trade to a computer player', () => {
     await expect(selectors.events(page)).toContainText('The offer is clearly beneficial.')
   })
 
-  test('computer rejects an unfavourable offer without transferring assets or cash', async ({ game }) => {
-    const page = game.page
-    await startHumanComputerGame(page)
+  test.describe('computer rejects an unfavourable offer', () => {
+    // Bob owns Reading Railroad, so Alice offers only $20 to acquire it.
+    test.use({ e2eConfig: { propertyOwners: { 5: 1 } } })
 
-    await selectors.button(page, 'Propose trade').click()
-    await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
-    await page.getByLabel(/Cash \(available:/).fill('20')
-    await page.getByLabel('Reading Railroad', { exact: true }).check()
-    await selectors.button(page, 'Review and send offer').click()
+    test('without transferring assets or cash', async ({ game }) => {
+      const page = game.page
+      await startHumanComputerGame(page)
 
-    await expect(selectors.players(page)).toContainText('Alice — $1,500')
-    await expect(selectors.players(page)).toContainText('Bob 🤖 (Computer) — $1,500')
-    const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
-    const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob 🤖 (Computer) —' })
-    await expect(alice).not.toContainText('Reading Railroad')
-    await expect(bob).toContainText('Reading Railroad')
-    await expect(selectors.events(page)).toContainText(/rejected|rejects/i)
-    await expect(selectors.events(page)).toContainText('The value offered does not justify the assets given.')
+      await selectors.button(page, 'Propose trade').click()
+      await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
+      await page.getByLabel(/Cash \\(available:/).fill('20')
+      await page.getByLabel('Reading Railroad', { exact: true }).check()
+      await selectors.button(page, 'Review and send offer').click()
+
+      await expect(selectors.players(page)).toContainText('Alice — $1,500')
+      await expect(selectors.players(page)).toContainText('Bob 🤖 (Computer) — $1,500')
+      const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
+      const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob 🤖 (Computer) —' })
+      await expect(alice).not.toContainText('Reading Railroad')
+      await expect(bob).toContainText('Reading Railroad')
+      await expect(selectors.events(page)).toContainText(/rejected|rejects/i)
+      await expect(selectors.events(page)).toContainText('The value offered does not justify the assets given.')
+    })
   })
 })
 
