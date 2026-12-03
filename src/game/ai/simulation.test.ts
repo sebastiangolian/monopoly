@@ -145,6 +145,7 @@ describe('computer-only game simulation', () => {
     console.info('[Stage 36 strategy comparison]', JSON.stringify({
       seeds: first.seeds,
       baseline: first.baseline,
+      stage36: first.stage36,
       current: first.current,
       bankruptcyReduction: first.baseline.totalBankruptcies - first.current.totalBankruptcies,
       gamesWithBankruptcyReduction: first.baseline.gamesWithBankruptcy - first.current.gamesWithBankruptcy,
@@ -157,6 +158,17 @@ describe('computer-only game simulation', () => {
           unmortgageInvestment: first.baseline.totalUnmortgageInvestment,
           reserveChecks: first.baseline.reserveChecks,
           reserveViolations: first.baseline.reserveViolations,
+        },
+        stage36: {
+          gamesWithHouses: first.stage36.gamesWithHouses,
+          gamesWithHotels: first.stage36.gamesWithHotels,
+          housesBuilt: first.stage36.totalHousesBuilt,
+          hotelsBuilt: first.stage36.totalHotelsBuilt,
+          buildingInvestment: first.stage36.totalBuildingInvestment,
+          mortgagesRecovered: first.stage36.totalMortgagesRecovered,
+          unmortgageInvestment: first.stage36.totalUnmortgageInvestment,
+          reserveChecks: first.stage36.reserveChecks,
+          reserveViolations: first.stage36.reserveViolations,
         },
         current: {
           gamesWithHouses: first.current.gamesWithHouses,
@@ -176,7 +188,7 @@ describe('computer-only game simulation', () => {
     }))
     expect(first.baseline.games).toBe(seeds.length)
     expect(first.current.games).toBe(seeds.length)
-    for (const summary of [first.baseline, first.current]) {
+    for (const summary of [first.baseline, first.stage36, first.current]) {
       expect(summary.completedGames + summary.turnLimitedGames).toBe(summary.games)
       expect(summary.stalledGames).toBe(0)
       expect(summary.invalidGames).toBe(0)
@@ -187,6 +199,8 @@ describe('computer-only game simulation', () => {
       expect(summary.totalMortgagesRecovered).toBeGreaterThanOrEqual(0)
       expect(summary.totalUnmortgageInvestment).toBeGreaterThanOrEqual(0)
     }
+    expect(first.current.stalledGames).toBeLessThanOrEqual(first.stage36.stalledGames)
+    expect(first.current.invalidGames).toBeLessThanOrEqual(first.stage36.invalidGames)
     expect(first.current.gamesWithBankruptcy).toBeLessThan(first.baseline.gamesWithBankruptcy)
     expect(first.current.totalBankruptcies).toBeLessThan(first.baseline.totalBankruptcies)
     expect(first.baseline.averageFirstBankruptcyTurn === null ||
