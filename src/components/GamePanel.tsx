@@ -214,8 +214,8 @@ export default function GamePanel({
     }
   }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, mobileTab, onRejectTrade])
   useEffect(() => {
-    if (game.phase === 'trade' && tradeRevealed) tradeAcceptRef.current?.focus()
-  }, [game.phase, game.trade, tradeRevealed])
+    if (game.phase === 'trade' && tradeRevealed && !computerTradeRecipient) tradeAcceptRef.current?.focus()
+  }, [game.phase, game.trade, tradeRevealed, computerTradeRecipient])
   useEffect(() => {
     setAuctionBid(String((auction?.currentBid ?? 0) + 1))
   }, [auction?.currentBid, auction?.currentBidderId])
@@ -516,10 +516,16 @@ export default function GamePanel({
               <section><h3>{proposer?.name ?? ui.panel.proposer} {ui.panel.gives}</h3>{describeAssets(trade.offer)}</section>
               <section><h3>{recipient?.name ?? ui.panel.recipientLabel} {ui.panel.gives}</h3>{describeAssets(trade.request)}</section>
             </div>
-            <div className="panel__trade-actions">
-              <button ref={tradeAcceptRef} type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
-              <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()} data-dialog-initial-focus>{dictionary.dialogs.rejectTrade}</button>
-            </div>
+            {computerTradeRecipient ? (
+              <p className="panel__trade-hint" role="status">
+                {language === 'pl' ? 'Komputer analizuje ofertę…' : language === 'es' ? 'El ordenador está evaluando la oferta…' : 'The computer is evaluating the offer…'}
+              </p>
+            ) : (
+              <div className="panel__trade-actions">
+                <button ref={tradeAcceptRef} type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
+                <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()} data-dialog-initial-focus>{dictionary.dialogs.rejectTrade}</button>
+              </div>
+            )}
               </>
             )}
           </section>
@@ -626,7 +632,7 @@ export default function GamePanel({
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
             {!canPayDebt && <button type="button" onClick={() => setConfirmBankruptcy(true)}>{ui.panel.declareBankruptcy}</button>}
           </>}
-          {game.phase === 'trade' && tradeRevealed && <>
+          {game.phase === 'trade' && tradeRevealed && !computerTradeRecipient && <>
             <button type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
             <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()}>{dictionary.dialogs.rejectTrade}</button>
           </>}
