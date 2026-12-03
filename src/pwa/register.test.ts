@@ -80,6 +80,19 @@ describe('PWA update registration', () => {
     expect(onNeedRefresh).toHaveBeenCalledOnce()
   })
 
+  it('skips update checks while offline or while a worker is installing', async () => {
+    vi.stubGlobal('navigator', { onLine: false, serviceWorker: {} })
+    registerPwaUpdate(vi.fn())
+    await Promise.resolve()
+    expect(mocks.registration.update).not.toHaveBeenCalled()
+
+    vi.stubGlobal('navigator', { onLine: true, serviceWorker: {} })
+    ;(mocks.registration as unknown as { installing: ServiceWorker | null }).installing = {} as ServiceWorker
+    document.dispatchEvent(new Event('visibilitychange'))
+    await Promise.resolve()
+    expect(mocks.registration.update).not.toHaveBeenCalled()
+  })
+
   it('does not interrupt the app when an update check fails', async () => {
     mocks.registration.update = vi.fn(async () => { throw new Error('offline') })
     registerPwaUpdate(vi.fn())
