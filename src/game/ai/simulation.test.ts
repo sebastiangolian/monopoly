@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getEdition } from '../../editions'
-import { compareComputerStrategies, simulateComputerGame } from './simulation'
+import { compareComputerStrategies, createComputerGame, simulateComputerGame } from './simulation'
 
 const PLAYER_COUNT = 4
 const GAME_COUNT = 20
@@ -95,6 +95,39 @@ function expectValidGameState(state: ReturnType<typeof simulateComputerGame>['st
 }
 
 describe('computer-only game simulation', () => {
+  it('develops a newly completed group through houses and hotels in seeded bot-game scenarios', () => {
+    const names = ['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4']
+    for (const seed of Array.from({ length: 10 }, (_, index) => index + 1)) {
+      const initial = createComputerGame(names, { seed })
+      const edition = getEdition(initial.editionId)
+      const group = Object.values(edition.colourGroups).find((indexes) => indexes.length === 2)
+      if (!group) throw new Error('Expected a two-street colour group.')
+      const indexes = group.map((id) => edition.spaces.findIndex((entry) => entry.id === id))
+      const opponentPosition = (indexes[0] - 7 + edition.spaces.length) % edition.spaces.length
+      const startingState = {
+        ...initial,
+        owners: Object.fromEntries(indexes.map((index) => [index, 0])),
+        buildings: {},
+        players: initial.players.map((player) => player.id === 0
+          ? { ...player, cash: 3000, position: 0 }
+          : { ...player, position: opponentPosition }),
+        current: 0,
+        phase: 'roll' as const,
+      }
+      const result = simulateComputerGame(names, {
+        seed,
+        maxTurns: 40,
+        strategy: 'current',
+        initialState: startingState,
+      })
+
+      expect(['completed', 'turnLimit']).toContain(result.status)
+      expect(result.investments.housesBuilt).toBeGreaterThanOrEqual(8)
+      expect(result.investments.hotelsBuilt).toBeGreaterThan(0)
+      expect(result.investments.reserveViolations).toBe(0)
+    }
+  }, 120_000)
+
   it('finishes or reaches the turn limit in 50 seeded four-player games without invalid or stalled states', () => {
     const outcomes = new Map<string, number>()
 
