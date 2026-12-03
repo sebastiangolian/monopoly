@@ -271,3 +271,33 @@ describe('difficulty integration through the computer driver', () => {
     })).not.toThrow()
   })
 })
+
+describe('difficulty-specific trade acceptance', () => {
+  function pendingOffer(difficulty: 'easy' | 'normal' | 'hard'): GameState {
+    const base = createGame(['Human', 'CPU'])
+    return {
+      ...base,
+      phase: 'trade',
+      current: 0,
+      players: base.players.map((player) => player.id === 1
+        ? { ...player, controller: 'computer' as const, difficulty }
+        : player),
+      trade: {
+        proposerId: 0,
+        recipientId: 1,
+        offer: { cash: 1100, properties: [], jailFreeCards: [] },
+        request: { cash: 1000, properties: [], jailFreeCards: [] },
+        resumePhase: 'roll',
+      },
+    }
+  }
+
+  it('applies each seat threshold to the same marginally favourable offer', () => {
+    const easy = advanceComputerState(pendingOffer('easy'), () => 0.9)
+    const normal = advanceComputerState(pendingOffer('normal'))
+    const hard = advanceComputerState(pendingOffer('hard'))
+    expect(easy.events?.at(-1)).toMatchObject({ type: 'trade', action: 'accepted' })
+    expect(normal.events?.at(-1)).toMatchObject({ type: 'trade', action: 'accepted' })
+    expect(hard.events?.at(-1)).toMatchObject({ type: 'trade', action: 'rejected' })
+  })
+})
