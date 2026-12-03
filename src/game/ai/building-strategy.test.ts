@@ -5,7 +5,7 @@ import type { GameState } from '../state'
 import { getCashReserve } from './cash-reserve'
 import { chooseHouseToBuild, chooseHotelToBuild } from './building-strategy'
 
-function completeGroupState(development = 0): GameState {
+function completeGroupState(development = 0, cash = 1500): GameState {
   const state = createState()
   const edition = getEdition(state.editionId)
   const group = Object.values(edition.colourGroups).find((indexes) => indexes.length >= 2)
@@ -18,7 +18,7 @@ function completeGroupState(development = 0): GameState {
     owners: Object.fromEntries(propertyIndexes.map((index) => [index, 0])),
     buildings: Object.fromEntries(propertyIndexes.map((index) => [index, development])) as GameState['buildings'],
     players: state.players.map((player) => player.id === 0
-      ? { ...player, controller: 'computer' as const, cash: 1500 }
+      ? { ...player, controller: 'computer' as const, cash }
       : { ...player, position: opponentPosition }),
   }
 }
@@ -55,7 +55,7 @@ describe('computer building strategy', () => {
   })
 
   it('identifies the third-house investment level for its strategic preference', () => {
-    const candidate = chooseHouseToBuild(completeGroupState(2), 0)
+    const candidate = chooseHouseToBuild(completeGroupState(2, 3000), 0)
     expect(candidate).not.toBeNull()
     expect(candidate?.currentLevel).toBe(2)
   })
