@@ -62,6 +62,13 @@ function expectedRentAfterUnmortgage(state: GameState, playerId: number, propert
       expected += (after - before) * outcome.ways / 36
     }
   }
+  const longRunBefore = calculateRent(
+    propertyIndex, state.owners, 7, state.mortgaged, state.buildings, edition,
+  )
+  const longRunAfter = calculateRent(
+    propertyIndex, state.owners, 7, mortgaged, state.buildings, edition,
+  )
+  expected += (longRunAfter - longRunBefore) * opponents.length / edition.spaces.length
   return expected
 }
 
