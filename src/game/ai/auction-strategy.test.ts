@@ -67,15 +67,15 @@ describe('computer auction strategy', () => {
     const base = computerGame()
     const state = auctionState({
       ...base,
-      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 235 } : player),
+      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 245 } : player),
     }, {
-      currentBid: 9,
+      currentBid: 0,
       highestBidderId: 1,
       currentBidderId: 0,
     })
     const decision = chooseAuctionBid(state, 0)
     expect(decision.reserve).toBe(225)
-    expect(decision.maximumBid).toBe(10)
+    expect(decision.maximumBid).toBe(20)
     expect(decision.bid).toBe(29)
   })
 
