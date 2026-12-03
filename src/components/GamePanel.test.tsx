@@ -1,4 +1,6 @@
 import * as React from 'react'
+import { readFileSync } from 'node:fs'
+import gamePanelSource from './GamePanel.tsx?raw'
 import { useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
@@ -11,7 +13,7 @@ import type { GameState } from '../game/state'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
-  return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn(), useRef: vi.fn(() => ({ current: null })) }
+  return { ...actual, useState: vi.fn((initial: unknown) => [initial, vi.fn()]), useEffect: vi.fn(), useRef: vi.fn(() => ({ current: null })) }
 })
 
 function findElement(
@@ -114,6 +116,199 @@ describe('Game log', () => {
     const game = { ...createGame(['Ann', 'Bob']) }
     delete (game as { events?: GameState['events'] }).events
     expect(renderPanel(game, false)).toContain('No recorded actions yet.')
+  })
+})
+
+describe('mobile game panel navigation', () => {
+  it('exposes Game, Players, Properties and Log tabs while keeping turn actions available', () => {
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+
+    expect(markup).toContain('role="tablist"')
+    expect(markup).toContain('id="mobile-tab-game"')
+    expect(markup).toContain('id="mobile-tab-players"')
+    expect(markup).toContain('id="mobile-tab-properties"')
+    expect(markup).toContain('id="mobile-tab-log"')
+    expect(markup).toContain('aria-selected="true"')
+    expect(markup).toContain('aria-controls="mobile-players-panel"')
+    expect(markup).toContain('aria-controls="mobile-properties-panel"')
+    expect(markup).toContain('aria-controls="mobile-log-panel"')
+    expect(markup).toContain('id="mobile-players-panel" role="tabpanel"')
+    expect(markup).toContain('id="mobile-properties-panel" role="tabpanel"')
+    expect(markup).toContain('id="mobile-log-panel" role="tabpanel"')
+    expect(markup).toContain('class="mobile-action-bar"')
+    expect(markup).toContain('Roll dice</button>')
+  })
+})
+
+
+describe('mobile tab interaction and accessibility regressions', () => {
+  it('updates the selected tab when a player chooses Players, Properties or Log', () => {
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    const setTab = vi.fn()
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [
+      initial === 'game' ? 'game' : initial,
+      setTab,
+    ]) as unknown as typeof useState)
+    try {
+      const tree = GamePanel({
+        game: createGame(['Ann', 'Bob']), spaceName: 'GO', canBuy: false,
+        canPayBail: false, canPayDebt: false, canUseJailCard: false,
+        onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
+        onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
+        onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
+        onSellBuilding: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
+      })
+      for (const [id, tab] of [
+        ['mobile-tab-players', 'players'],
+        ['mobile-tab-properties', 'properties'],
+        ['mobile-tab-log', 'log'],
+      ] as const) {
+        const button = findElement(tree, (element) => element.type === 'button' && element.props.id === id)
+        expect(button).toBeDefined()
+        button?.props.onClick()
+        expect(setTab).toHaveBeenLastCalledWith(tab)
+      }
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+
+  it('supports ArrowLeft, ArrowRight, Home and End with roving tab focus', () => {
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    const setTab = vi.fn()
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, setTab]) as unknown as typeof useState)
+    const tabIds = ['mobile-tab-game', 'mobile-tab-players', 'mobile-tab-properties', 'mobile-tab-log']
+    const focused: string[] = []
+    const tabs = tabIds.map((id) => ({ id, focus: () => focused.push(id) }))
+    const preventDefault = vi.fn()
+    try {
+      const tree = GamePanel({
+        game: createGame(['Ann', 'Bob']), spaceName: 'GO', canBuy: false,
+        canPayBail: false, canPayDebt: false, canUseJailCard: false,
+        onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
+        onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
+        onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
+        onSellBuilding: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
+      })
+      const nav = findElement(tree, (element) => element.type === 'nav' && element.props.role === 'tablist')
+      expect(nav).toBeDefined()
+      for (const [key, index, value] of [
+        ['ArrowRight', 1, 'players'],
+        ['ArrowLeft', 3, 'log'],
+        ['Home', 0, 'game'],
+        ['End', 3, 'log'],
+      ] as const) {
+        nav?.props.onKeyDown({
+          key, target: tabs[0],
+          currentTarget: { querySelectorAll: () => tabs },
+          preventDefault,
+        })
+        expect(setTab).toHaveBeenLastCalledWith(value)
+        expect(focused.at(-1)).toBe(tabIds[index])
+      }
+      expect(preventDefault).toHaveBeenCalledTimes(4)
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+
+  it('keeps tab panels explicitly labelled and exposes only one selected tab in the default state', () => {
+    const tree = GamePanel({
+      game: createGame(['Ann', 'Bob']), spaceName: 'GO', canBuy: false,
+      canPayBail: false, canPayDebt: false, canUseJailCard: false,
+      onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
+      onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
+      onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
+      onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
+      onSellBuilding: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
+    })
+    const tabs: React.ReactElement<any>[] = []
+    React.Children.forEach(findElement(tree, (element) => element.type === 'nav')?.props.children,
+      (child) => { if (React.isValidElement(child)) tabs.push(child as React.ReactElement<any>) })
+    expect(tabs.filter((tab) => tab.props['aria-selected'] === true)).toHaveLength(1)
+    expect(tabs.filter((tab) => tab.props.tabIndex === 0)).toHaveLength(1)
+    for (const id of ['mobile-players-panel', 'mobile-properties-panel', 'mobile-log-panel']) {
+      const panel = findElement(tree, (element) => element.props.id === id)
+      expect(panel?.props.role).toBe('tabpanel')
+      expect(panel?.props.tabIndex).toBe(0)
+      expect(panel?.props['aria-labelledby']).toBe(id.replace('-panel', '').replace('mobile-', 'mobile-tab-'))
+    }
+  })
+})
+
+
+
+describe('mobile modal focus management regressions', () => {
+  const component = gamePanelSource
+
+  it('moves focus into active sheets, traps Tab navigation and restores focus after dismissal', () => {
+    expect(component).toContain("querySelector<HTMLElement>('[data-dialog-initial-focus]')")
+    expect(component).toContain('focusable()[0] ?? activeDialog).focus()')
+    expect(component).toContain("if (event.key !== 'Tab') return")
+    expect(component).toContain('event.shiftKey && document.activeElement === first')
+    expect(component).toContain('!event.shiftKey && document.activeElement === last')
+    expect(component).toContain("document.addEventListener('keydown', handleKeyDown)")
+    expect(component).toContain("document.removeEventListener('keydown', handleKeyDown)")
+    expect(component).toContain('if (trigger?.isConnected) trigger.focus()')
+    expect(component).toContain('else if (panelRef.current?.isConnected) panelRef.current.focus()')
+  })
+})
+
+describe('mobile gameplay action regression', () => {
+  it('keeps the active turn action wired when switching to the Players tab', () => {
+    const onRoll = vi.fn()
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
+    try {
+      const tree = GamePanel({
+        game: createGame(['Ann', 'Bob']), spaceName: 'GO', canBuy: false,
+        canPayBail: false, canPayDebt: false, canUseJailCard: false,
+        onRoll, onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
+        onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
+        onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
+        onSellBuilding: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
+      })
+      const roll = findElement(tree, (element) =>
+        element.type === 'button' && element.props.children === 'Roll dice',
+      )
+      expect(roll).toBeDefined()
+      roll?.props.onClick()
+      expect(onRoll).toHaveBeenCalledOnce()
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
+  })
+})
+
+describe('responsive gameplay layout regressions', () => {
+  const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
+
+  it('preserves the portrait phone stack, four-tab navigation and fixed action bar', () => {
+    expect(css).toMatch(/@media \(max-width: 599px\)\s*\{[\s\S]*?\.game-layout\s*\{[\s\S]*?flex-direction: column/)
+    expect(css).toMatch(/\.mobile-panel-tabs\s*\{[\s\S]*?display: grid/)
+    expect(css).toMatch(/\.mobile-action-bar\s*\{[\s\S]*?display: none/)
+    expect(css).toMatch(/@media \(max-width: 599px\)\s*\{[\s\S]*?\.mobile-action-bar\s*\{[\s\S]*?position: fixed/)
+    expect(css).toContain(".panel[data-mobile-tab-active='game'] > [data-mobile-tab='players']")
+    expect(css).toContain(".panel[data-mobile-tab-active='players'] > :not(.mobile-panel-tabs):not([data-mobile-tab='players']):not(.mobile-action-bar)")
+    expect(css).toContain(".panel[data-mobile-tab-active='properties'] > :not(.mobile-panel-tabs):not([data-mobile-tab='properties']):not(.mobile-action-bar)")
+    expect(css).toContain(".panel[data-mobile-tab-active='log'] > :not(.mobile-panel-tabs):not([data-mobile-tab='log']):not(.mobile-action-bar)")
+  })
+
+  it('places board left and panel right in landscape and constrains document scrolling', () => {
+    expect(css).toContain('@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px)')
+    expect(css).toMatch(/\.game-layout\s*\{[\s\S]*?grid-template-columns: minmax\(0, min\(68dvh, 52vw\)\) minmax\(0, 1fr\)/)
+    expect(css).toMatch(/html,\s*body,\s*#root\s*\{[\s\S]*?height: 100%;[\s\S]*?overflow: hidden/)
+    expect(css).toMatch(/\.game-layout__panel\s*\{[\s\S]*?overflow-x: hidden;[\s\S]*?overflow-y: auto/)
+    expect(css).toMatch(/\.board-viewport__stage\s*\{[\s\S]*?min-height: 0/)
+  })
+
+  it('keeps a compact action bar on short landscape phones while avoiding document scroll', () => {
+    expect(css).toContain('@media (orientation: landscape) and (min-width: 480px) and (max-width: 599px) and (max-height: 450px)')
+    expect(css).toMatch(/\.mobile-action-bar\s*\{[\s\S]*?display: grid !important/)
+    expect(css).toMatch(/\.mobile-action-bar__actions\s*\{[\s\S]*?flex-wrap: wrap/)
   })
 })
 
@@ -1279,6 +1474,70 @@ describe('GamePanel property auction', () => {
 })
 
 
+describe('mobile gameplay sheets', () => {
+  it('exposes auction and debt as labelled modal workflows with their primary actions', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const auction: GameState = {
+      ...base,
+      phase: 'auction',
+      auction: {
+        propertyIndex: SPACES.findIndex((space) => space.name === 'Baltic Avenue'),
+        participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
+        turnOrder: [0, 1], currentBidderId: 0, currentBid: 0, highestBidderId: null,
+      },
+    }
+    const auctionMarkup = renderPanel(auction, false)
+    expect(auctionMarkup).toContain('data-game-sheet="auction"')
+    expect(auctionMarkup).toContain('role="dialog" aria-modal="true"')
+    expect(auctionMarkup).toContain('tabindex="-1" data-game-sheet="auction"')
+    expect(auctionMarkup).toContain('Raise offer')
+
+    const debt: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 100 },
+    }
+    const debtMarkup = renderPanel(debt, false)
+    expect(debtMarkup).toContain('data-game-sheet="debt"')
+    expect(debtMarkup).toContain('role="dialog" aria-modal="true"')
+    expect(debtMarkup).toContain('tabindex="-1" data-game-sheet="debt"')
+    expect(debtMarkup).toContain('Settle debt — $100')
+    expect(debtMarkup).toContain('Declare bankruptcy')
+  })
+
+  it('keeps the trade form available on desktop and provides an explicit mobile sheet trigger', () => {
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+    expect(markup).toContain('class="panel__trade-launch"')
+    expect(markup).toContain('data-game-sheet="trade-create"')
+    expect(markup).toContain('data-sheet-open="false"')
+    expect(markup).toContain('Review and send offer')
+  })
+
+  it('shows a private handover gate before exposing trade details or actions', () => {
+    const game = {
+      ...createGame(['Ann', 'Bob']),
+      phase: 'trade' as const,
+      trade: {
+        proposerId: 0, recipientId: 1,
+        offer: { cash: 125, properties: [], jailFreeCards: [] },
+        request: { cash: 75, properties: [], jailFreeCards: [] },
+        resumePhase: 'roll' as const,
+      },
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('data-game-sheet="trade-confirmation"')
+    expect(markup).toContain('role="dialog" aria-modal="true"')
+    expect(markup).toContain('tabindex="-1" data-game-sheet="trade-confirmation"')
+    expect(markup).toContain('data-dialog-initial-focus')
+    expect(markup).toContain('data-trade-private="true"')
+    expect(markup).toContain('Bob — Continue')
+    expect(markup).not.toContain('Cash: $125')
+    expect(markup).not.toContain('Cash: $75')
+    expect(markup).not.toContain('Accept trade')
+    expect(markup).not.toContain('Reject trade')
+  })
+})
+
 describe('player trade interface', () => {
   const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
   const boardwalk = SPACES.findIndex((space) => space.name === 'Boardwalk')
@@ -1303,18 +1562,50 @@ describe('player trade interface', () => {
     }
   }
 
-  it('renders both sides of a pending offer on the handover screen', () => {
+  it('keeps offer values, properties and cards out of the DOM until the recipient takes control', () => {
     const markup = renderPanel(pendingTrade(), false)
     expect(markup).toContain('Trade offer — pass the device')
     expect(markup).toContain('Give the device to <strong>Bob</strong>')
-    expect(markup).toContain('Ann gives')
-    expect(markup).toContain('Bob gives')
-    expect(markup).toContain('Cash: $125')
-    expect(markup).toContain('Baltic Avenue')
-    expect(markup).toContain('Chance')
-    expect(markup).toContain('Cash: $75')
-    expect(markup).toContain('Boardwalk')
-    expect(markup).toContain('Community Chest')
+    expect(markup).toContain('data-trade-private="true"')
+    expect(markup).not.toContain('Ann gives')
+    expect(markup).not.toContain('Bob gives')
+    expect(markup).not.toContain('Cash: $125')
+    expect(markup).not.toContain('Baltic Avenue')
+    expect(markup).not.toContain('Chance')
+    expect(markup).not.toContain('Cash: $75')
+    expect(markup).not.toContain('Boardwalk')
+    expect(markup).not.toContain('Community Chest')
+  })
+
+  it('renders both sides only after the recipient handover state is revealed', () => {
+    const game = pendingTrade()
+    const originalUseState = vi.mocked(useState).getMockImplementation()!
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [
+      initial === null ? game.trade : initial,
+      vi.fn(),
+    ]) as unknown as typeof useState)
+    try {
+      const props = {
+        game, spaceName: 'GO', canBuy: false, canPayBail: false, canPayDebt: false, canUseJailCard: false,
+        onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
+        onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
+        onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
+        onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
+        onSellBuilding: vi.fn(), onAcceptTrade: vi.fn(), onRejectTrade: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
+      }
+      const revealedMarkup = renderToStaticMarkup(React.createElement(GamePanel, props))
+      expect(revealedMarkup).toContain('Ann gives')
+      expect(revealedMarkup).toContain('Bob gives')
+      expect(revealedMarkup).toContain('Cash: $125')
+      expect(revealedMarkup).toContain('Baltic Avenue')
+      expect(revealedMarkup).toContain('Chance')
+      expect(revealedMarkup).toContain('Cash: $75')
+      expect(revealedMarkup).toContain('Boardwalk')
+      expect(revealedMarkup).toContain('Community Chest')
+      expect(revealedMarkup).toContain('Accept trade')
+    } finally {
+      vi.mocked(useState).mockImplementation(originalUseState)
+    }
   })
 
   it('provides labelled accept and decline actions for keyboard and assistive technology', () => {
@@ -1322,7 +1613,7 @@ describe('player trade interface', () => {
     const onAcceptTrade = vi.fn()
     const onRejectTrade = vi.fn()
     const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
+    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial === null ? game.trade : initial, vi.fn()]) as unknown as typeof useState)
     try {
       const tree = GamePanel({
       game, spaceName: 'GO', canBuy: false, canPayBail: false, canPayDebt: false, canUseJailCard: false,
@@ -1403,7 +1694,7 @@ describe('mobile action bar phase coverage', () => {
     ['endTurn', 'End turn'],
     ['auction', 'Raise offer'],
     ['debt', 'Settle debt'],
-    ['trade', 'Accept trade'],
+    ['trade', ''],
     ['gameOver', 'New game'],
   ] as const)('renders the primary mobile action for the %s phase', (phase, expectedAction) => {
     const base = createGame(['Ann', 'Bob'])
@@ -1426,6 +1717,11 @@ describe('mobile action bar phase coverage', () => {
     const markup = renderPanel(game, false)
     const actionBar = markup.slice(markup.indexOf('class="mobile-action-bar"'), markup.indexOf('<div class="panel__actions"'))
     expect(actionBar).toContain('role="region"')
-    expect(actionBar).toContain(expectedAction)
+    if (phase === 'trade') {
+      expect(actionBar).not.toContain('Accept trade')
+      expect(actionBar).not.toContain('Reject trade')
+    } else {
+      expect(actionBar).toContain(expectedAction)
+    }
   })
 })

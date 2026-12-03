@@ -10,9 +10,9 @@ export const selectors = {
   events: (page: Page) => page.getByRole('list', { name: 'Game events in chronological order' }),
   players: (page: Page) => page.locator('.panel__players'),
   actions: (page: Page) => page.getByRole('group', { name: 'Available actions' }),
-  properties: (page: Page) => page.getByRole('region', { name: /^Manage properties/ }),
-  property: (page: Page, name: string) => page.getByRole('region', { name: /^Manage properties/ }).getByRole('listitem').filter({ hasText: name }),
-  auction: (page: Page) => page.getByRole('region', { name: 'Property auction' }),
+  properties: (page: Page) => page.locator('.panel__properties'),
+  property: (page: Page, name: string) => page.locator('.panel__properties').getByRole('listitem').filter({ hasText: name }),
+  auction: (page: Page) => page.locator('[data-game-sheet="auction"]'),
   dialog: (page: Page, name: string) => page.getByRole('dialog', { name }),
   card: (page: Page, deck: 'chance' | 'communityChest') => page.locator(`.card-draw--${deck}`),
 } as const

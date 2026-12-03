@@ -10,6 +10,10 @@ type E2EControls = {
   dice?: number[]
   cardOrder?: Partial<Record<DeckName, number[]>>
   ownedProperties?: number[]
+  /** Test-only ownership map: board index -> player id. */
+  propertyOwners?: Record<number, number>
+  /** Exact starting balances for deterministic debt/bankruptcy scenarios. */
+  playerCash?: number[]
 }
 
 declare global {
@@ -49,24 +53,36 @@ export function createAppGame(names: readonly string[], editionId = DEFAULT_EDIT
       return isPermutation(order, items.length) ? order.map((index) => items[index]) : [...items]
     },
   })
-  const ownedProperties = [...new Set(getControls()?.ownedProperties ?? [])]
+  const controls = getControls()
+  const ownedProperties = [...new Set(controls?.ownedProperties ?? [])]
     .filter((index) => Number.isInteger(index) && index >= 0 && index < edition.spaces.length &&
       ['property', 'railroad', 'utility'].includes(edition.spaces[index].space.type))
-  if (ownedProperties.length === 0) return game
-
-  const owners = { ...game.owners }
+  const owners: Record<number, number> = { ...game.owners }
   let purchaseCost = 0
   for (const index of ownedProperties) {
     owners[index] = game.players[0].id
     const space = edition.spaces[index].space
     if ('price' in space) purchaseCost += space.price
   }
+  for (const [rawIndex, playerId] of Object.entries(controls?.propertyOwners ?? {})) {
+    const index = Number(rawIndex)
+    if (Number.isInteger(index) && index >= 0 && index < edition.spaces.length &&
+      game.players.some((player) => player.id === playerId) &&
+      ['property', 'railroad', 'utility'].includes(edition.spaces[index].space.type)) {
+      owners[index] = playerId
+    }
+  }
+  const hasCashFixture = controls?.playerCash?.length === game.players.length &&
+    controls.playerCash.every((cash) => Number.isSafeInteger(cash) && cash >= 0)
   return {
     ...game,
     owners,
-    players: game.players.map((player, index) => index === 0
-      ? { ...player, cash: player.cash - purchaseCost }
-      : player),
+    players: game.players.map((player, index) => ({
+      ...player,
+      cash: hasCashFixture
+        ? controls!.playerCash![index]
+        : player.cash - (index === 0 ? purchaseCost : 0),
+    })),
   }
 }
 

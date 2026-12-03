@@ -6,6 +6,8 @@ test.describe('building houses', () => {
 
   test('builds evenly across a complete colour group and updates cash and development', async ({ game, page }) => {
     await game.startGame()
+    const propertiesTab = page.getByRole('tab', { name: 'Properties', exact: true })
+    if (await propertiesTab.isVisible()) await propertiesTab.click()
 
     const mediterranean = selectors.property(page, 'Mediterranean Avenue')
     const baltic = selectors.property(page, 'Baltic Avenue')
@@ -31,6 +33,8 @@ test.describe('mortgaging properties', () => {
     await game.startGame()
     await game.roll()
     await game.buy()
+    const propertiesTab = page.getByRole('tab', { name: 'Properties', exact: true })
+    if (await propertiesTab.isVisible()) await propertiesTab.click()
 
     const baltic = selectors.property(page, 'Baltic Avenue')
     await expect(baltic).toContainText('Status: Not mortgaged')

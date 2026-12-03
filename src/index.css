@@ -2059,3 +2059,426 @@ label:has(> input[type='radio']),
     transition: transform 90ms ease-out;
   }
 }
+
+
+/* Stage 31: compact phone navigation for the shared game information panel. */
+.mobile-panel-tabs {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .mobile-panel-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    margin: -0.25rem -0.25rem 0.65rem;
+    padding: 0.35rem;
+    border-bottom: 1px solid #9ca3af;
+    background: #fff;
+  }
+
+  .mobile-panel-tabs button {
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.2rem;
+    border: 1px solid #9ca3af;
+    border-radius: 0.45rem;
+    background: #f3f4f6;
+    color: #171717;
+    font: inherit;
+    font-size: clamp(0.68rem, 2.8vw, 0.85rem);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-panel-tabs button[aria-selected='true'] {
+    border: 2px solid #0b6e4f;
+    background: #ecfdf5;
+    color: #14532d;
+  }
+
+  .mobile-panel-tabs button:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+
+  .panel[data-mobile-tab-active='game'] > [data-mobile-tab='players'],
+  .panel[data-mobile-tab-active='game'] > [data-mobile-tab='properties'],
+  .panel[data-mobile-tab-active='game'] > [data-mobile-tab='log'] {
+    display: none !important;
+  }
+
+  .panel[data-mobile-tab-active='players'] > :not(.mobile-panel-tabs):not([data-mobile-tab='players']):not(.mobile-action-bar),
+  .panel[data-mobile-tab-active='properties'] > :not(.mobile-panel-tabs):not([data-mobile-tab='properties']):not(.mobile-action-bar),
+  .panel[data-mobile-tab-active='log'] > :not(.mobile-panel-tabs):not([data-mobile-tab='log']):not(.mobile-action-bar) {
+    display: none !important;
+  }
+
+  .panel > [data-mobile-tab='players'],
+  .panel > [data-mobile-tab='properties'],
+  .panel > [data-mobile-tab='log'] {
+    min-width: 0;
+    margin-top: 0.25rem;
+  }
+
+  .panel[data-mobile-tab-active='players'] > [data-mobile-tab='players'],
+  .panel[data-mobile-tab-active='properties'] > [data-mobile-tab='properties'],
+  .panel[data-mobile-tab-active='log'] > [data-mobile-tab='log'] {
+    display: block;
+  }
+
+  .panel[data-mobile-tab-active='log'] .game-log__entries {
+    max-height: min(55dvh, 30rem);
+  }
+}
+
+
+/* Stage 31: transactional game flows use full-height, scroll-contained phone sheets. */
+.mobile-game-sheet {
+  display: block;
+}
+
+.panel__trade-launch {
+  min-height: 2.75rem;
+  margin: 0.5rem 0;
+}
+
+@media (max-width: 599px) {
+  .panel > .mobile-game-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: block !important;
+    width: auto;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1rem calc(env(safe-area-inset-bottom, 0px) + 1rem);
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #171717;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 58%);
+    scroll-padding-block: 1rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mobile-game-sheet h2 {
+    margin-top: 0;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid #d1d5db;
+  }
+
+  .mobile-game-sheet button,
+  .mobile-game-sheet input,
+  .mobile-game-sheet select {
+    min-height: 2.75rem;
+  }
+
+  .mobile-game-sheet button:focus-visible,
+  .mobile-game-sheet input:focus-visible,
+  .mobile-game-sheet select:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+
+  .mobile-game-sheet .panel__auction-form button,
+  .mobile-game-sheet .panel__debt-actions > button:first-child,
+  .mobile-game-sheet .panel__trade-actions button,
+  .mobile-game-sheet form > button[type='submit'] {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    width: 100%;
+    min-height: 3rem;
+    margin-top: 0.75rem;
+    box-shadow: 0 -0.5rem 1rem rgb(255 255 255 / 92%);
+  }
+
+  .mobile-game-sheet .panel__trade-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mobile-game-sheet .panel__trade-actions {
+    position: sticky;
+    bottom: calc(env(safe-area-inset-bottom, 0px) * -1);
+    display: grid;
+    gap: 0.5rem;
+    margin: 1rem -1rem calc(env(safe-area-inset-bottom, 0px) * -1);
+    padding: 0.75rem 1rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+    background: #fff;
+    border-top: 1px solid #d1d5db;
+  }
+
+  .mobile-game-sheet .panel__debt-actions {
+    position: sticky;
+    bottom: 0;
+    padding: 0.75rem 0;
+    background: #fff;
+    border-top: 1px solid #d1d5db;
+  }
+
+  .mobile-game-sheet [role='alertdialog'] {
+    position: fixed;
+    inset: 50% 1rem auto;
+    z-index: 1002;
+    transform: translateY(-50%);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: 1rem;
+    border: 1px solid #6b7280;
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 58%);
+  }
+}
+
+.panel__debt-manage {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .panel__debt-manage {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    margin: 0.5rem 0;
+  }
+}
+
+@media (max-width: 599px) {
+  .panel > .mobile-game-sheet[data-sheet-open='false'] {
+    display: none !important;
+  }
+}
+
+.mobile-game-sheet__close {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .mobile-game-sheet__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    margin: 0.25rem 0 0.75rem;
+  }
+}
+
+@media (max-width: 599px) {
+  .panel[data-mobile-tab-active='players'] > .mobile-game-sheet:not([data-sheet-open='false']),
+  .panel[data-mobile-tab-active='properties'] > .mobile-game-sheet:not([data-sheet-open='false']),
+  .panel[data-mobile-tab-active='log'] > .mobile-game-sheet:not([data-sheet-open='false']) {
+    display: block !important;
+  }
+}
+
+@media (max-width: 599px) {
+  .panel > .panel__trade-handover {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.25rem;
+  }
+
+  .panel__trade-handover-gate {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    width: min(100%, 28rem);
+    margin: auto;
+    text-align: center;
+  }
+
+  .panel__trade-handover-gate .panel__trade-hint {
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+
+  .panel__trade-reveal {
+    width: 100%;
+    min-height: 3.5rem;
+    font-size: 1.05rem;
+  }
+
+  .panel__trade-handover .panel__trade-actions {
+    margin-top: auto;
+  }
+}
+
+
+/* Stage 31: landscape gameplay keeps the board and active controls side by side. */
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+
+  .header {
+    flex: 0 0 auto;
+    padding: 0.2rem 0.75rem;
+  }
+
+  .header h1 {
+    font-size: clamp(1rem, 3.2vh, 1.65rem);
+    line-height: 1.15;
+  }
+
+  .app__main {
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    height: 0;
+    padding: 0.25rem 0.5rem;
+    overflow: hidden;
+  }
+
+  .game-layout {
+    display: grid;
+    grid-template-columns: minmax(0, min(68dvh, 52vw)) minmax(0, 1fr);
+    align-items: stretch;
+    column-gap: clamp(0.5rem, 2vw, 1.25rem);
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .game-layout > .board-viewport {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .board-viewport__controls {
+    flex: 0 0 auto;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0;
+  }
+
+  .board-viewport__controls button {
+    min-width: 2rem;
+    min-height: 2rem;
+    padding: 0.15rem 0.35rem;
+  }
+
+  .board-viewport__zoom {
+    min-width: 2.5rem;
+    font-size: 0.7rem;
+  }
+
+  .board-viewport__stage {
+    display: grid;
+    flex: 1 1 0;
+    place-items: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .board-viewport__stage .board {
+    width: min(100%, 68dvh, 52vw);
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 1;
+  }
+
+  .game-layout__panel {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    border-radius: 0.5rem;
+    background: rgb(255 255 255 / 96%);
+  }
+
+  .game-layout__panel > .panel {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    min-height: 100%;
+    padding: 0.65rem;
+    overflow: visible;
+  }
+
+  .mobile-action-bar {
+    display: none !important;
+  }
+}
+
+/* Small landscape phones retain the fixed turn controls without page scrolling. */
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 599px) and (max-height: 450px) {
+  .game-layout {
+    grid-template-columns: minmax(0, 42vw) minmax(0, 1fr);
+  }
+
+  .game-layout__panel {
+    padding-bottom: 5.5rem;
+  }
+
+  .mobile-action-bar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+    padding: 0.2rem max(0.4rem, env(safe-area-inset-left, 0px))
+      calc(0.2rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-action-bar__status {
+    display: none;
+  }
+
+  .mobile-action-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+
+  .mobile-action-bar__actions > button,
+  .mobile-action-bar__actions > input {
+    min-height: 2.25rem;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.72rem;
+  }
+}

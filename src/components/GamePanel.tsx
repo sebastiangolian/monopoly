@@ -98,8 +98,16 @@ export default function GamePanel({
     : HOUSE_COST_BY_GROUP[group]
   const ui = getUi(language)
   const dictionary = getDictionary(language)
-  const latestEvent = game.events?.[game.events.length - 1]
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
+  const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
+  const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
+  const [revealedTrade, setRevealedTrade] = useState<GameState['trade']>(null)
+  const privateTradePending = game.phase === 'trade' && Boolean(game.trade) && !revealedTrade
+  const visibleEvents = privateTradePending
+    ? game.events?.filter((event) => !(event.type === 'trade' && event.action === 'proposed' &&
+      event.proposerId === game.trade?.proposerId && event.recipientId === game.trade?.recipientId))
+    : game.events
+  const latestEvent = visibleEvents?.[visibleEvents.length - 1]
   const [confirmRestart, setConfirmRestart] = useState(false)
   const restartTriggerRef = useRef<HTMLButtonElement>(null)
   const restartOpenerRef = useRef<HTMLElement | null>(null)
@@ -108,6 +116,11 @@ export default function GamePanel({
   const bankruptcyOpenerRef = useRef<HTMLElement | null>(null)
   const bankruptcyDialogRef = useRef<HTMLDivElement>(null)
   const tradeDialogRef = useRef<HTMLElement>(null)
+  const tradeAcceptRef = useRef<HTMLButtonElement>(null)
+  const tradeCreateDialogRef = useRef<HTMLElement>(null)
+  const tradeCreateTriggerRef = useRef<HTMLButtonElement>(null)
+  const auctionDialogRef = useRef<HTMLElement>(null)
+  const debtDialogRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [auctionBid, setAuctionBid] = useState('')
   const [tradeRecipient, setTradeRecipient] = useState('')
@@ -117,6 +130,7 @@ export default function GamePanel({
   const [tradeRequestProperties, setTradeRequestProperties] = useState<number[]>([])
   const [tradeOfferCards, setTradeOfferCards] = useState<DeckName[]>([])
   const [tradeRequestCards, setTradeRequestCards] = useState<DeckName[]>([])
+  const tradeRevealed = Boolean(game.trade && revealedTrade === game.trade)
   const auction = game.phase === 'auction' ? game.auction : null
   const auctionProperty = auction ? board[auction.propertyIndex] : null
   const auctionBidder = auction?.currentBidderId === null || !auction
@@ -146,22 +160,30 @@ export default function GamePanel({
   useEffect(() => {
     const dialog = confirmRestart ? restartDialogRef.current
       : confirmBankruptcy ? bankruptcyDialogRef.current
-        : game.phase === 'trade' && game.trade ? tradeDialogRef.current : null
+        : game.phase === 'trade' && game.trade ? tradeDialogRef.current
+          : game.phase === 'auction' ? auctionDialogRef.current
+            : tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) ? tradeCreateDialogRef.current
+              : game.phase === 'debt' && mobileTab === 'game' ? debtDialogRef.current : null
     if (!dialog) return
     const activeDialog = dialog
+    const previousBodyOverflow = document.body.style.overflow
+    const lockPageScroll = (window.matchMedia?.('(max-width: 599px)').matches ?? false)
+    if (lockPageScroll) document.body.style.overflow = 'hidden'
     const trigger = confirmRestart ? restartOpenerRef.current
-      : confirmBankruptcy ? bankruptcyOpenerRef.current : null
+      : confirmBankruptcy ? bankruptcyOpenerRef.current
+        : tradeSheetOpen ? tradeCreateTriggerRef.current : null
     const dismiss = () => {
       if (confirmRestart) setConfirmRestart(false)
       else if (confirmBankruptcy) setConfirmBankruptcy(false)
-      else onRejectTrade?.()
+      else if (game.phase === 'trade' && game.trade) onRejectTrade?.()
+      else if (tradeSheetOpen) setTradeSheetOpen(false)
     }
     const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
     const focusable = () => Array.from(activeDialog.querySelectorAll<HTMLElement>(focusableSelector))
     ;(activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog).focus()
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        if (confirmRestart || confirmBankruptcy || onRejectTrade) {
+        if (confirmRestart || confirmBankruptcy || (game.phase === 'trade' && game.trade && tradeRevealed && onRejectTrade) || tradeSheetOpen) {
           event.preventDefault()
           dismiss()
         }
@@ -184,10 +206,14 @@ export default function GamePanel({
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
+      if (lockPageScroll) document.body.style.overflow = previousBodyOverflow
       if (trigger?.isConnected) trigger.focus()
       else if (panelRef.current?.isConnected) panelRef.current.focus()
     }
-  }, [confirmRestart, confirmBankruptcy, game.phase, game.trade, onRejectTrade])
+  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, mobileTab, onRejectTrade])
+  useEffect(() => {
+    if (game.phase === 'trade' && tradeRevealed) tradeAcceptRef.current?.focus()
+  }, [game.phase, game.trade, tradeRevealed])
   useEffect(() => {
     setAuctionBid(String((auction?.currentBid ?? 0) + 1))
   }, [auction?.currentBid, auction?.currentBidderId])
@@ -220,7 +246,25 @@ export default function GamePanel({
     : []
 
   return (
-    <div className="panel" ref={panelRef} tabIndex={-1}>
+    <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1}>
+      <nav className="mobile-panel-tabs" role="tablist" aria-label={language === 'pl' ? 'Nawigacja panelu gry' : language === 'es' ? 'Navegación del panel de juego' : 'Game panel navigation'} onKeyDown={(event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+        const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+        const current = tabs.indexOf(event.target as HTMLButtonElement)
+        if (current < 0) return
+        event.preventDefault()
+        const next = event.key === 'Home' ? 0
+          : event.key === 'End' ? tabs.length - 1
+            : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
+        const tab = tabs[next]
+        setMobileTab(tab.id.replace('mobile-tab-', '') as 'game' | 'players' | 'properties' | 'log')
+        tab.focus()
+      }}>
+        <button id="mobile-tab-game" type="button" role="tab" aria-selected={mobileTab === 'game'} aria-controls="game-panel-content" tabIndex={mobileTab === 'game' ? 0 : -1} onClick={() => setMobileTab('game')}>{language === 'pl' ? 'Gra' : language === 'es' ? 'Juego' : 'Game'}</button>
+        <button id="mobile-tab-players" type="button" role="tab" aria-selected={mobileTab === 'players'} aria-controls="mobile-players-panel" tabIndex={mobileTab === 'players' ? 0 : -1} onClick={() => setMobileTab('players')}>{dictionary.common.players}</button>
+        <button id="mobile-tab-properties" type="button" role="tab" aria-selected={mobileTab === 'properties'} aria-controls="mobile-properties-panel" tabIndex={mobileTab === 'properties' ? 0 : -1} onClick={() => setMobileTab('properties')}>{dictionary.common.properties}</button>
+        <button id="mobile-tab-log" type="button" role="tab" aria-selected={mobileTab === 'log'} aria-controls="mobile-log-panel" tabIndex={mobileTab === 'log' ? 0 : -1} onClick={() => setMobileTab('log')}>{dictionary.log.title}</button>
+      </nav>
       <p className="panel__turn" aria-label={interpolate(dictionary.accessibility.currentTurn, { player: game.players[game.current].name })}>
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
         <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>
@@ -233,7 +277,9 @@ export default function GamePanel({
         )}
       </p>
       <p className="panel__message">{latestEvent ? describeGameEvent(latestEvent, game, language) : dictionary.log.empty}</p>
-      <GameLog game={game} language={language} />
+      <section className="mobile-panel-tab-content" data-mobile-tab="log" id="mobile-log-panel" role="tabpanel" aria-labelledby="mobile-tab-log" tabIndex={0}>
+        <GameLog game={visibleEvents === game.events ? game : { ...game, events: visibleEvents }} language={language} />
+      </section>
       {game.phase !== 'gameOver' && (
         <div className="panel__restart">
           {confirmRestart && (
@@ -318,7 +364,7 @@ export default function GamePanel({
         </p>
       )}
       {game.phase === 'auction' && auction && auctionProperty && (
-        <section className="panel__auction" aria-labelledby="auction-heading" data-auction-kind={isBankAuction ? 'bankruptcy' : 'declined-property'}>
+        <section ref={auctionDialogRef} className="panel__auction mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="auction-heading" tabIndex={-1} data-game-sheet="auction" data-auction-kind={isBankAuction ? 'bankruptcy' : 'declined-property'}>
           <h2 id="auction-heading">{isBankAuction ? ui.panel.auctionTitleBankruptcy : ui.panel.auctionTitleProperty}</h2>
           {isBankAuction && (
             <p className="panel__auction-queue">
@@ -383,7 +429,7 @@ export default function GamePanel({
         </section>
       )}
       {game.phase === 'debt' && game.debt && (
-        <section className="panel__debt" role="alert" aria-labelledby="debt-heading">
+        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={mobileTab === 'game'}>
           <h2 id="debt-heading">{ui.panel.paymentRequired}</h2>
           <div className="panel__next-action">
             <p><strong>{ui.panel.nextPlayerAction}</strong></p>
@@ -396,6 +442,9 @@ export default function GamePanel({
           <p><strong>{ui.panel.debtor}</strong> {playerName(game.debt.debtorId)}</p>
           <p><strong>{dictionary.dialogs.creditor}:</strong> {playerName(game.debt.creditorId)}</p>
           <p className="panel__debt-amount"><strong>{ui.panel.outstandingAmount}</strong> {money(game.debt.amount, language)}</p>
+          <button type="button" className="panel__debt-manage" onClick={() => setMobileTab('properties')}>
+            {dictionary.common.properties}
+          </button>
           <div className="panel__payment-queue" aria-label={ui.panel.paymentQueue}>
             <h3>{interpolate(ui.panel.remainingPaymentQueue, { count: paymentQueue.length })}</h3>
             <ol>
@@ -448,23 +497,39 @@ export default function GamePanel({
           </ul>
         )
         return (
-          <section ref={tradeDialogRef} className="panel__trade panel__trade-handover" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" tabIndex={-1}>
+          <section ref={tradeDialogRef} className="panel__trade panel__trade-handover mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" aria-describedby="trade-handover-instructions" tabIndex={-1} data-game-sheet="trade-confirmation">
             <h2 id="trade-handover-heading">{ui.panel.tradeOfferPass}</h2>
-            <p className="panel__trade-hint">{ui.panel.giveDeviceTo} <strong>{recipient?.name ?? ui.panel.recipient}</strong>. {ui.panel.reviewTrade}</p>
+            {!tradeRevealed ? (
+              <div className="panel__trade-handover-gate" data-trade-private="true">
+                <p id="trade-handover-instructions" className="panel__trade-hint">{ui.panel.giveDeviceTo} <strong>{recipient?.name ?? ui.panel.recipient}</strong>.</p>
+                <p>{ui.panel.reviewTrade}</p>
+                <button type="button" className="panel__trade-reveal" onClick={() => setRevealedTrade(trade)} data-dialog-initial-focus>
+                  {recipient?.name ?? ui.panel.recipient} — {dictionary.common.continue}
+                </button>
+              </div>
+            ) : (
+              <>
+            <p id="trade-handover-instructions" className="panel__trade-hint">{ui.panel.reviewTrade}</p>
             <div className="panel__trade-sides">
               <section><h3>{proposer?.name ?? ui.panel.proposer} {ui.panel.gives}</h3>{describeAssets(trade.offer)}</section>
               <section><h3>{recipient?.name ?? ui.panel.recipientLabel} {ui.panel.gives}</h3>{describeAssets(trade.request)}</section>
             </div>
             <div className="panel__trade-actions">
-              <button type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
+              <button ref={tradeAcceptRef} type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
               <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()} data-dialog-initial-focus>{dictionary.dialogs.rejectTrade}</button>
             </div>
+              </>
+            )}
           </section>
         )
       })()}
       {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && (
-        <section className="panel__trade" aria-labelledby="trade-create-heading">
+        <button ref={tradeCreateTriggerRef} type="button" className="panel__trade-launch" onClick={() => setTradeSheetOpen(true)}>{dictionary.dialogs.proposeTrade}</button>
+      )}
+      {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && (
+        <section ref={tradeCreateDialogRef} className="panel__trade mobile-game-sheet" role={tradeSheetOpen ? "dialog" : "region"} aria-modal={tradeSheetOpen ? true : undefined} aria-labelledby="trade-create-heading" tabIndex={-1} data-game-sheet="trade-create" data-sheet-open={tradeSheetOpen}>
           <h2 id="trade-create-heading">{dictionary.dialogs.proposeTrade}</h2>
+          <button type="button" className="mobile-game-sheet__close" onClick={() => setTradeSheetOpen(false)}>{dictionary.common.close}</button>
           <p>{ui.panel.tradeDescription}</p>
           <form onSubmit={(event) => {
             event.preventDefault()
@@ -483,6 +548,7 @@ export default function GamePanel({
             setTradeOfferCash('0'); setTradeRequestCash('0')
             setTradeOfferProperties([]); setTradeRequestProperties([])
             setTradeOfferCards([]); setTradeRequestCards([])
+            setTradeSheetOpen(false)
           }}>
             <label htmlFor="trade-recipient">{ui.panel.tradeWith}</label>
             <select id="trade-recipient" required value={tradeRecipient} onChange={(event) => setTradeRecipient(event.target.value)}>
@@ -558,7 +624,7 @@ export default function GamePanel({
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
             {!canPayDebt && <button type="button" onClick={() => setConfirmBankruptcy(true)}>{ui.panel.declareBankruptcy}</button>}
           </>}
-          {game.phase === 'trade' && <>
+          {game.phase === 'trade' && tradeRevealed && <>
             <button type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
             <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()}>{dictionary.dialogs.rejectTrade}</button>
           </>}
@@ -588,7 +654,7 @@ export default function GamePanel({
         {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
       </div>
       {propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
-        <section className="panel__properties" aria-labelledby="manage-properties-heading">
+        <section className="panel__properties" data-mobile-tab="properties" id="mobile-properties-panel" role="tabpanel" aria-labelledby="mobile-tab-properties" tabIndex={0}>
           <h2 id="manage-properties-heading">{interpolate(ui.panel.manageProperties, { player: propertyManager.name })}</h2>
           <p>{interpolate(ui.panel.bankHouseSupply, { available: availableHouseSupply(game), total: MAX_HOUSES })}</p>
           <p>{interpolate(ui.panel.bankHotelSupply, { available: availableHotelSupply(game), total: MAX_HOTELS })}</p>
@@ -724,7 +790,8 @@ export default function GamePanel({
           )}
         </section>
       )}
-      <ul className="panel__players" aria-label={ui.panel.availableActions}>
+      <div data-mobile-tab="players" id="mobile-players-panel" role="tabpanel" aria-labelledby="mobile-tab-players" tabIndex={0} aria-label={dictionary.common.players}>
+        <ul className="panel__players" role="list">
         {game.players.map((p, playerIndex) => {
           const owned = ownedBy(game.owners, p.id)
           const owed = paymentQueue
@@ -739,18 +806,23 @@ export default function GamePanel({
                   {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
                 </span>
               )}
-              {p.jailFreeCards.length > 0 && (
+              {!(game.phase === 'trade' && game.trade && !tradeRevealed) && p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
               {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: money(owed, language) })}</span>}
               {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
-              <div className="panel__owned">
-                {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => board[i].name).join(', ')}
-              </div>
+              {game.phase === 'trade' && game.trade && !tradeRevealed ? (
+                <div className="panel__owned">{ui.panel.reviewTrade}</div>
+              ) : (
+                <div className="panel__owned">
+                  {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => board[i].name).join(', ')}
+                </div>
+              )}
             </li>
           )
         })}
-      </ul>
+        </ul>
+      </div>
     </div>
   )
 }

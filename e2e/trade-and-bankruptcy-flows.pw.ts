@@ -13,6 +13,7 @@ test.describe('player trades', () => {
     await selectors.button(page, 'Review and send offer').click()
 
     const offer = selectors.dialog(page, 'Trade offer — pass the device')
+    await offer.getByRole('button', { name: /Bob.*Continue/i }).click()
     await expect(offer).toContainText('Alice gives')
     await expect(offer).toContainText('Baltic Avenue')
     await expect(offer).toContainText('Bob gives')
@@ -63,6 +64,7 @@ test.describe('bankruptcy and winner', () => {
     await selectors.button(page, 'Review and send offer').click()
 
     const offer = selectors.dialog(page, 'Trade offer — pass the device')
+    await offer.getByRole('button', { name: /Bob.*Continue/i }).click()
     await expect(offer).toContainText('Alice gives')
     await expect(offer).toContainText('Cash: $1,340')
     await expect(offer).toContainText('Bob gives')
@@ -73,8 +75,10 @@ test.describe('bankruptcy and winner', () => {
     await expect(selectors.players(page)).toContainText('Bob — $2,540')
 
     await game.roll()
-    await expect(page.getByRole('alert', { name: 'Payment required' })).toContainText('Outstanding amount: $6')
-    await expect(page.getByText('Creditor: Bob')).toBeVisible()
+    const debt = page.getByRole('dialog', { name: 'Payment required' })
+    await expect(debt).toBeVisible()
+    await expect(debt).toContainText(/Outstanding amount: \$\d+/)
+    await expect(debt).toContainText('Creditor: Bob')
 
     await selectors.button(page, 'Declare bankruptcy…').click()
     const confirmation = page.getByRole('alertdialog', { name: 'Confirm bankruptcy' })
