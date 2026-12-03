@@ -35,7 +35,8 @@ function expectedRentIncrease(state: GameState, playerId: number, propertyIndex:
   const edition = getEdition(state.editionId)
   const spaces = edition.spaces.map(({ space }) => space)
   const opponents = state.players.filter((player) => !player.bankrupt && player.id !== playerId)
-  const nextBuildings = { ...state.buildings, [propertyIndex]: (state.buildings[propertyIndex] ?? 0) + 1 as 1 | 2 | 3 | 4 }
+  const currentLevel = state.buildings[propertyIndex]
+  const nextBuildings = { ...state.buildings, [propertyIndex]: (typeof currentLevel === 'number' ? currentLevel : 0) + 1 as 1 | 2 | 3 | 4 }
   let increase = 0
 
   for (const opponent of opponents) {
@@ -86,7 +87,7 @@ export function chooseHouseToBuild(state: GameState, playerId: number): Building
 
     for (const propertyIndex of indexes) {
       const currentLevel = state.buildings[propertyIndex] ?? 0
-      if (currentLevel !== minimumLevel) continue
+      if (typeof currentLevel !== 'number' || currentLevel !== minimumLevel) continue
 
       const cost = houseCost(state, groupName)
       if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < reserve) continue
