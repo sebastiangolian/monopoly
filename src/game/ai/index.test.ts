@@ -225,11 +225,11 @@ describe('difficulty-specific purchase decisions', () => {
   }
 
   it('allows Easy to pass on a clearly affordable purchase when its mistake roll succeeds', () => {
-    expect(chooseComputerAction(purchaseState('easy'), 0, () => 0.149)).toEqual({ type: 'pass' })
+    expect(chooseComputerAction(purchaseState('easy'), 0, () => 0.899)).toEqual({ type: 'pass' })
   })
 
-  it('allows Easy to buy when its mistake roll is outside the 15 percent range', () => {
-    expect(chooseComputerAction(purchaseState('easy'), 0, () => 0.15)).toEqual({ type: 'buy' })
+  it('allows Easy to buy when its mistake roll is outside the 90 percent range', () => {
+    expect(chooseComputerAction(purchaseState('easy'), 0, () => 0.9)).toEqual({ type: 'buy' })
   })
 
   it.each(['normal', 'hard'] as const)('always follows the baseline purchase decision for %s without a mistake roll', (difficulty) => {
@@ -256,7 +256,7 @@ describe('difficulty integration through the computer driver', () => {
 
   it('applies exactly one Easy mistake roll to the complete decision step', () => {
     const belowThreshold = vi.fn(() => 0.149)
-    const aboveThreshold = vi.fn(() => 0.15)
+    const aboveThreshold = vi.fn(() => 0.9)
     const declined = advanceComputerState(affordableDecision('easy'), belowThreshold)
     const purchased = advanceComputerState(affordableDecision('easy'), aboveThreshold)
     expect(declined.phase).toBe('auction')
