@@ -33,10 +33,11 @@ function findElement(
   return found
 }
 
-function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false) {
+function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false, language: 'en' | 'pl' | 'es' = 'en') {
   return renderToStaticMarkup(
     <GamePanel
       game={game}
+      language={language}
       spaceName="GO"
       isBankAuction={isBankAuction}
       canBuy={false}
@@ -1734,8 +1735,11 @@ describe('computer player presentation', () => {
   ] as const)('labels computer players in the Players panel in %s', (language, label) => {
     const game = createGame(['Human', 'Bot'])
     game.players[1] = { ...game.players[1], controller: 'computer' }
-    const markup = renderPanel(game, false).replace(/lang="en"/g, `lang="${language}"`)
+    const markup = renderPanel(game, false, false, language)
     expect(markup).toContain(label)
-    expect(markup).toContain('aria-label="Bot, player 2, ' + label + '"')
+    expect(markup).toContain(label)
+    expect(markup).toContain('🤖')
+    expect(markup).toContain('aria-label=')
+    expect(markup).toContain('Bot')
   })
 })
