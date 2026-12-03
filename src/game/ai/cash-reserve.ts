@@ -5,7 +5,7 @@ import type { GameState } from '../state'
 export type CashReserve = {
   /** The legacy 15% starting-cash floor, adjusted for the stage of the game. */
   base: number
-  /** Conservative exposure to rents opponents can reach on their next roll. */
+  /** Conservative exposure to rent this player may owe on their next roll. */
   rentRisk: number
   /** Current and queued payments owed by this player. */
   obligations: number
@@ -30,12 +30,12 @@ const DICE_OUTCOMES: readonly { total: number; ways: number }[] = [
 ]
 
 /**
- * Estimate the cash buffer needed to survive the next circuit of opponents.
+ * Estimate the cash buffer needed to cover the player's next possible move.
  *
- * The calculation is deterministic: it uses the current serialized board,
- * exact edition rent tables and the 2d6 probability distribution. For each
- * player's possible next landing, then combines expected exposure with the
- * worst reachable rent. Opponent landings are income rather than a liability.
+ * The calculation is deterministic: it uses the current board, exact edition
+ * rent tables and the 2d6 probability distribution. It combines expected
+ * exposure with the worst reachable rent; opponent landings are income rather
+ * than a liability.
  */
 export function calculateCashReserve(state: GameState, playerId: number): CashReserve {
   const edition = getEdition(state.editionId)
