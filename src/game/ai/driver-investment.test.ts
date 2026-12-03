@@ -53,10 +53,11 @@ describe('computer investment driver', () => {
 
   it('does not act for a human, inactive player, or completed game', () => {
     const state = investmentState()
-    expect(advanceComputerState({
+    const humanState: GameState = {
       ...state,
       players: state.players.map((player) => ({ ...player, controller: 'human' as const })),
-    })).toBe(state === undefined ? state : expect.anything())
+    }
+    expect(advanceComputerState(humanState)).toBe(humanState)
     const gameOver: GameState = { ...state, phase: 'gameOver' }
     expect(advanceComputerState(gameOver)).toBe(gameOver)
   })
