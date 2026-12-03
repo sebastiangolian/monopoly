@@ -1,6 +1,7 @@
 import { getEdition } from '../../editions'
 import type { GameState } from '../state'
 import { valueProperty } from './property-valuation'
+import { getDifficultyPreset } from './difficulty'
 
 export type AuctionBidDecision = {
   /** Strategic ceiling before considering the player's available cash. */
@@ -51,7 +52,7 @@ export function chooseAuctionBid(state: GameState, playerId: number): AuctionBid
     participant?.status !== 'active'
   ) return empty('not-current-bidder')
 
-  const valuationLimit = valueProperty(state, playerId, auction.propertyIndex).total
+  const preset = getDifficultyPreset(state, playerId)\n  const valuationLimit = Math.floor(valueProperty(state, playerId, auction.propertyIndex).total * preset.auctionValuationMultiplier)
   const maximumBid = Math.max(0, Math.min(
     valuationLimit,
     Math.floor(player.cash - reserve),
