@@ -1,5 +1,4 @@
 import {
-  acceptTrade,
   buy,
   canPayDebt,
   calculateFinalStandings,
@@ -55,7 +54,7 @@ export function createComputerGame(
   names: readonly string[],
   options: Pick<SimulationOptions, 'seed' | 'editionId'> = {},
 ): GameState {
-  const state = createGame(names, { seed: options.seed, editionId: options.editionId })
+  const state = createGame(names, {\n    ...(options.seed === undefined ? {} : { seed: options.seed }),\n    ...(options.editionId === undefined ? {} : { editionId: options.editionId }),\n  })
   return {
     ...state,
     players: state.players.map((player) => ({
