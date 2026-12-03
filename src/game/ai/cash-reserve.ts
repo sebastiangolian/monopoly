@@ -64,6 +64,7 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
 
     for (const outcome of DICE_OUTCOMES) {
       const landingIndex = (opponent.position + outcome.total) % boardSize
+      if (state.owners[landingIndex] === playerId) continue
       const rent = calculateRent(
         landingIndex,
         state.owners,
