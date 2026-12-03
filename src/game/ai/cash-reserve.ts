@@ -3,7 +3,7 @@ import { calculateRent } from '../rules'
 import type { GameState } from '../state'
 
 export type CashReserve = {
-  /** The 35% starting-cash floor, adjusted for the stage of the game. */
+  /** The 50% starting-cash floor, adjusted for the stage of the game. */
   base: number
   /** Conservative exposure to rent this player may owe on their next roll. */
   rentRisk: number
@@ -51,7 +51,7 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
   const ownedCount = Object.keys(state.owners).length
   const activePlayers = state.players.filter((candidate) => !candidate.bankrupt).length
   const lateGame = activePlayers <= 2 || (purchasable > 0 && ownedCount / purchasable >= 0.6)
-  const base = Math.round(edition.economy.startingCash * 0.35 * (lateGame ? 1.25 : 1))
+  const base = Math.round(edition.economy.startingCash * 0.5 * (lateGame ? 1.25 : 1))
 
   const boardSize = edition.spaces.length
   let expectedRent = 0
