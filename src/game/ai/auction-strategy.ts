@@ -15,8 +15,9 @@ export type AuctionBidDecision = {
 }
 
 /** Preserve a portion of starting cash for rent, taxes and other turn expenses. */
-export function computerCashReserve(state: GameState): number {
-  return Math.ceil(getEdition(state.editionId).economy.startingCash * 0.15)
+export function computerCashReserve(state: GameState, playerId?: number): number {
+  const base = getEdition(state.editionId).economy.startingCash * 0.15
+  return Math.ceil(base * (playerId === undefined ? 1 : getDifficultyPreset(state, playerId).cashReserveMultiplier))
 }
 
 /**
@@ -29,7 +30,7 @@ export function computerCashReserve(state: GameState): number {
 export function chooseAuctionBid(state: GameState, playerId: number): AuctionBidDecision {
   const auction = state.auction
   const player = state.players.find((candidate) => candidate.id === playerId)
-  const reserve = computerCashReserve(state)
+  const reserve = computerCashReserve(state, playerId)
   const empty = (reason: AuctionBidDecision['reason'], valuationLimit = 0, maximumBid = 0): AuctionBidDecision => ({
     valuationLimit,
     maximumBid,
