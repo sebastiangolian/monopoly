@@ -137,7 +137,7 @@ describe('computer-only game simulation', () => {
   }, 30_000)
 
   it('compares baseline and Stage-36 policies over identical seeds deterministically', () => {
-    const seeds = Array.from({ length: 25 }, (_, index) => index + 1)
+    const seeds = Array.from({ length: 50 }, (_, index) => index + 1)
     const first = compareComputerStrategies(seeds, { maxTurns: 100 })
     const second = compareComputerStrategies(seeds, { maxTurns: 100 })
 
