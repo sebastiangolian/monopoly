@@ -1,6 +1,7 @@
 import { getEdition } from '../../editions'
 import { CLASSIC_RAILROAD_RENTS, CLASSIC_UTILITY_MULTIPLIERS, PROPERTY_RENT } from '../rents'
 import type { DeckName, GameState, TradeAssets } from '../state'
+import { getDifficultyPreset } from './difficulty'
 
 /** A transparent breakdown of one participant's strategic value for a trade. */
 export type TradeEvaluation = {
@@ -203,6 +204,7 @@ export function evaluateTradeForRecipient(
     givenValue,
     ownMonopolyGain,
     opponentMonopolyGain,
-    score: receivedValue - givenValue + ownMonopolyGain - opponentMonopolyGain,
+    score: receivedValue - givenValue + ownMonopolyGain -
+      opponentMonopolyGain * getDifficultyPreset(state, recipientId).tradeMonopolyPenalty,
   }
 }
