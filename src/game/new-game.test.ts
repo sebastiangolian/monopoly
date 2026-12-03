@@ -55,9 +55,9 @@ describe('new game player controllers', () => {
     expect(game.editionId).toBe(editionId)
     expect(game.players.map(({ name, controller, difficulty }) => ({ name, controller, difficulty }))).toEqual([
       { name: 'Human', controller: 'human', difficulty: null },
-      { name: 'Computer A', controller: 'computer', difficulty: null },
+      { name: 'Computer A', controller: 'computer', difficulty: 'normal' },
       { name: 'Human 2', controller: 'human', difficulty: null },
-      { name: 'Computer B', controller: 'computer', difficulty: null },
+      { name: 'Computer B', controller: 'computer', difficulty: 'normal' },
     ])
   })
 
@@ -69,8 +69,8 @@ describe('new game player controllers', () => {
     )
     expect(game.players.map(({ controller, difficulty }) => ({ controller, difficulty }))).toEqual([
       { controller: 'human', difficulty: null },
-      { controller: 'computer', difficulty: null },
-      { controller: 'computer', difficulty: null },
+      { controller: 'computer', difficulty: 'normal' },
+      { controller: 'computer', difficulty: 'normal' },
     ])
   })
 })
