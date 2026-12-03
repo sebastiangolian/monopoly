@@ -40,7 +40,7 @@ export const COMPUTER_DIFFICULTY_PRESETS: Readonly<Record<'easy' | 'normal' | 'h
     tradeAcceptanceThreshold: 1.5,
     tradeMonopolyPenalty: 1.5,
     tradeProposalFairness: 1.2,
-    debtBuildingPreservation: 0,
+    debtBuildingPreservation: 1,
     suboptimalMoveChance: 0,
   },
 }
