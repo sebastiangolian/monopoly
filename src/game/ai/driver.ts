@@ -28,9 +28,9 @@ export function getComputerActorId(state: GameState): number | undefined {
 }
 
 /**
- * Apply exactly one domain action for the computer that currently owns the
- * decision. Auction transitions deliberately return after one bid/dropout:
- * the caller can invoke the driver again for the newly selected bidder.
+ * Apply one decision step for the computer that currently owns the decision.
+ * Debt liquidation is followed by immediate settlement when the proceeds cover
+ * the active obligation; auction transitions still perform one bid or dropout.
  */
 export function advanceComputerState(
   state: GameState,
