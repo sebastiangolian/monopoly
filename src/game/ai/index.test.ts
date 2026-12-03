@@ -164,6 +164,32 @@ describe('computer turn driver', () => {
     expect(advanceComputerState(finished)).toBe(finished)
   })
 
+  it('leaves debt and auction decisions to human-controlled actors', () => {
+    const base = createGame(['Human', 'Computer'])
+    const debtState: GameState = {
+      ...base,
+      current: 1,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: null, amount: 10 },
+    }
+    expect(getComputerActorId(debtState)).toBe(0)
+    expect(advanceComputerState(debtState)).toBe(debtState)
+
+    const auctionState: GameState = {
+      ...base,
+      phase: 'auction',
+      auction: {
+        propertyIndex: 1,
+        participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
+        turnOrder: [0, 1],
+        currentBidderId: 0,
+        currentBid: 0,
+        highestBidderId: null,
+      },
+    }
+    expect(advanceComputerState(auctionState)).toBe(auctionState)
+  })
+
   it('switches cleanly between computer and human turns', () => {
     const base = createGame(['Human', 'CPU'])
     const mixed = {
