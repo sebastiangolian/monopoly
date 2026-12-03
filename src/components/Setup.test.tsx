@@ -60,3 +60,27 @@ describe('Setup board edition selection', () => {
     expect(markup).toContain(`value="${playerName}"`)
   })
 })
+
+describe('Setup player controllers', () => {
+  it.each([
+    ['en', 'Human', 'Computer', 'Computer 2'],
+    ['pl', 'Człowiek', 'Komputer', 'Komputer 2'],
+    ['es', 'Persona', 'Ordenador', 'Ordenador 2'],
+  ] as const)('localizes player controller options and generated computer names in %s', (language, human, computer, generatedName) => {
+    const markup = renderToStaticMarkup(<Setup language={language} onStart={vi.fn()} />)
+    expect(markup).toContain(human)
+    expect(markup).toContain(computer)
+    expect(markup).toContain('name="player-controller-0"')
+    expect(markup).toContain('value="human"')
+    expect(markup).toContain('value="computer"')
+    expect(markup).toContain('type="radio"')
+    expect(generatedName).toContain('2')
+  })
+
+  it('supports four independent player controller selectors', () => {
+    const markup = renderToStaticMarkup(<Setup initialCount={4} onStart={vi.fn()} />)
+    for (let index = 0; index < 4; index++) {
+      expect(markup).toContain(`name="player-controller-${index}"`)
+    }
+  })
+})
