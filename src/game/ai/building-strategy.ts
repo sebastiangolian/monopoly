@@ -1,0 +1,111 @@
+import { getEdition } from '../../editions'
+import { availableHouseSupply, calculateRent, getSpaces } from '../rules'
+import type { GameState } from '../state'
+import { getCashReserve } from './cash-reserve'
+
+const DICE_OUTCOMES: readonly { total: number; ways: number }[] = [
+  { total: 2, ways: 1 }, { total: 3, ways: 2 }, { total: 4, ways: 3 },
+  { total: 5, ways: 4 }, { total: 6, ways: 5 }, { total: 7, ways: 6 },
+  { total: 8, ways: 5 }, { total: 9, ways: 4 }, { total: 10, ways: 3 },
+  { total: 11, ways: 2 }, { total: 12, ways: 1 },
+]
+
+type BuildingCandidate = {
+  propertyIndex: number
+  cost: number
+  expectedRentIncrease: number
+  score: number
+  currentLevel: number
+}
+
+/** Edition-aware cost for one house on a colour group. */
+function houseCost(state: GameState, group: string): number {
+  const edition = getEdition(state.editionId)
+  if (edition.pricing.mode === 'custom') {
+    return edition.pricing.houseCosts[group as keyof typeof edition.pricing.houseCosts]
+  }
+  const classicCosts: Record<string, number> = {
+    brown: 50, lightBlue: 50, pink: 100, orange: 100,
+    red: 150, yellow: 150, green: 200, darkBlue: 200,
+  }
+  return classicCosts[group] ?? 0
+}
+
+function expectedRentIncrease(state: GameState, playerId: number, propertyIndex: number): number {
+  const edition = getEdition(state.editionId)
+  const spaces = getSpaces(state)
+  const opponents = state.players.filter((player) => !player.bankrupt && player.id !== playerId)
+  const nextBuildings = { ...state.buildings, [propertyIndex]: (state.buildings[propertyIndex] ?? 0) + 1 as 1 | 2 | 3 | 4 }
+  let increase = 0
+
+  for (const opponent of opponents) {
+    for (const outcome of DICE_OUTCOMES) {
+      const landingIndex = (opponent.position + outcome.total) % spaces.length
+      const before = calculateRent(landingIndex, state.owners, outcome.total, state.mortgaged, state.buildings, edition)
+      const after = calculateRent(landingIndex, state.owners, outcome.total, state.mortgaged, nextBuildings, edition)
+      increase += (after - before) * outcome.ways / 36
+    }
+  }
+  return increase
+}
+
+/**
+ * Select the most profitable legal house investment while preserving the
+ * dynamic cash reserve. Only the least-developed streets in each complete,
+ * unmortgaged group are candidates, matching the domain's even-building rule.
+ */
+export function chooseHouseToBuild(state: GameState, playerId: number): BuildingCandidate | null {
+  const player = state.players.find((candidate) => candidate.id === playerId)
+  if (
+    !player || player.bankrupt || player.controller !== 'computer' ||
+    state.players[state.current]?.id !== playerId ||
+    !['jail', 'roll', 'decision', 'endTurn'].includes(state.phase) ||
+    availableHouseSupply(state) < 1
+  ) return null
+
+  const spaces = getSpaces(state)
+  const groups = new Map<string, number[]>()
+  spaces.forEach((space, index) => {
+    if (space.type !== 'property') return
+    const indexes = groups.get(space.group) ?? []
+    indexes.push(index)
+    groups.set(space.group, indexes)
+  })
+
+  const reserve = getCashReserve(state, playerId)
+  const candidates: BuildingCandidate[] = []
+
+  for (const [groupName, indexes] of groups) {
+    if (indexes.some((index) =>
+      state.owners[index] !== playerId || state.mortgaged.includes(index),
+    )) continue
+
+    const levels = indexes.map((index) => state.buildings[index] ?? 0)
+    if (levels.some((level) => typeof level !== 'number' || level < 0 || level >= 4)) continue
+    const minimumLevel = Math.min(...levels)
+
+    for (const propertyIndex of indexes) {
+      const currentLevel = state.buildings[propertyIndex] ?? 0
+      if (currentLevel !== minimumLevel) continue
+
+      const cost = houseCost(state, groupName)
+      if (!Number.isFinite(cost) || cost <= 0 || player.cash - cost < reserve) continue
+
+      const rentIncrease = expectedRentIncrease(state, playerId, propertyIndex)
+      // The third house often causes the largest rent jump; modestly prefer it
+      // when its expected return is otherwise comparable.
+      const levelMultiplier = currentLevel === 2 ? 1.2 : currentLevel === 1 ? 1.05 : 1
+      const score = rentIncrease * levelMultiplier / cost
+      if (rentIncrease <= 0) continue
+
+      candidates.push({ propertyIndex, cost, expectedRentIncrease: rentIncrease, score, currentLevel })
+    }
+  }
+
+  candidates.sort((a, b) =>
+    b.score - a.score ||
+    b.expectedRentIncrease - a.expectedRentIncrease ||
+    a.propertyIndex - b.propertyIndex,
+  )
+  return candidates[0] ?? null
+}
