@@ -8,7 +8,7 @@ test.describe('computer player turn automation', () => {
     await page.goto('/')
     await selectors.textbox(page, 'Player 1 name').fill('Alice')
     await selectors.textbox(page, 'Player 2 name').fill('Bob')
-    await page.locator('input[name="player-controller-2"][value="computer"]').check()
+    await page.locator('input[name="player-controller-1"][value="computer"]').check()
     await selectors.button(page, 'Start game').click()
 
     await expect(selectors.turn(page)).toContainText("Alice's turn")
