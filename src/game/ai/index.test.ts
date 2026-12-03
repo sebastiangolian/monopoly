@@ -137,7 +137,7 @@ describe('computer turn driver', () => {
     expect(next.players.find((player) => player.id === 1)?.bankrupt).toBe(true)
   })
 
-  it('automatically drops a computer bidder out of an auction', () => {
+  it('automatically bids for a computer bidder in an auction', () => {
     const base = decisionState()
     const auctionState = pass(base)
     expect(auctionState.phase).toBe('auction')
@@ -154,7 +154,9 @@ describe('computer turn driver', () => {
         : player),
     }
     expect(getComputerActorId(computerAuction)).toBe(bidderId)
-    expect(advanceComputerState(computerAuction).auction?.participants.find((p) => p.playerId === bidderId)?.status).toBe('dropped')
+    const next = advanceComputerState(computerAuction)
+    expect(next.auction?.highestBidderId).toBe(bidderId)
+    expect(next.auction?.currentBid).toBe(1)
   })
 
   it('does not advance a human actor or a finished game', () => {
