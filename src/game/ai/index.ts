@@ -3,7 +3,6 @@ import {
   canBuy,
   canPayBail,
   canUseJailCard,
-  jailAttemptsLeft,
 } from '../rules'
 import type { GameState } from '../state'
 
@@ -40,15 +39,16 @@ function cashReserve(state: GameState): number {
   return getEdition(state.editionId).economy.startingCash * 0.15
 }
 
+/** Late game means two survivors or at least 60% of purchasable spaces owned. */
 function isLateGame(state: GameState): boolean {
   const activePlayers = state.players.filter((player) => !player.bankrupt).length
-  const purchasableSpaces = getEdition(state.editionId).spaces.filter(({ space }) =>
-    space.type === 'property' || space.type === 'railroad' || space.type === 'utility',
+  const spaces = getEdition(state.editionId).spaces
+  const purchasableIndexes = spaces.flatMap(({ space }, index) =>
+    space.type === 'property' || space.type === 'railroad' || space.type === 'utility' ? [index] : [],
   )
-  const ownedCount = purchasableSpaces.filter((_, index) =>
-    Object.hasOwn(state.owners, purchasableSpaces[index] ? getEdition(state.editionId).spaces.indexOf(purchasableSpaces[index]) : -1),
-  ).length
-  return activePlayers <= 2 || (purchasableSpaces.length > 0 && ownedCount / purchasableSpaces.length >= 0.6)
+  const ownedCount = purchasableIndexes.filter((index) => state.owners[index] !== undefined).length
+  return activePlayers <= 2 ||
+    (purchasableIndexes.length > 0 && ownedCount / purchasableIndexes.length >= 0.6)
 }
 
 function purchasePrice(state: GameState): number {
@@ -86,16 +86,30 @@ export function chooseComputerAction(
   switch (state.phase) {
     case 'roll':
       return { type: 'roll', dice: rollDice(random) }
-    case 'jail':
-      if (canUseJailCard(state)) return { type: 'useJailCard' }
-      if (
-        canPayBail(state) &&
-        jailAttemptsLeft(player) === 3 &&
-        player.cash >= getEdition(state.editionId).economy.jailBail * 2
-      ) {
+    case 'jail': {
+      const bail = getEdition(state.editionId).economy.jailBail
+      const reserve = cashReserve(state)
+
+      // In the late game, staying in Jail can be safer than moving through
+      // heavily owned spaces, so preserve both cash and any held release card.
+      if (isLateGame(state)) {
+        return { type: 'rollForDoubles', dice: rollDice(random) }
+      }
+
+      // Keep the card when bail is comfortably affordable; use it instead
+      // when paying bail would consume the reserve or bail cannot be paid.
+      if (canUseJailCard(state) && (!canPayBail(state) || player.cash - bail < reserve)) {
+        return { type: 'useJailCard' }
+      }
+      if (canPayBail(state) && player.cash - bail >= reserve) {
         return { type: 'payBail' }
       }
+      if (canUseJailCard(state)) return { type: 'useJailCard' }
+
+      // Otherwise try doubles. The domain rules enforce the three-attempt
+      // limit and automatically charge bail after the final failed attempt.
       return { type: 'rollForDoubles', dice: rollDice(random) }
+    }
     case 'decision': {
       const reserve = cashReserve(state)
       return canBuy(state) && player.cash - purchasePrice(state) >= reserve
