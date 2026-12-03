@@ -51,7 +51,7 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
   const ownedCount = Object.keys(state.owners).length
   const activePlayers = state.players.filter((candidate) => !candidate.bankrupt).length
   const lateGame = activePlayers <= 2 || (purchasable > 0 && ownedCount / purchasable >= 0.6)
-  const base = Math.round(edition.economy.startingCash * 0.15 * (lateGame ? 1.25 : 1))
+  const base = Math.round(edition.economy.startingCash * 0.25 * (lateGame ? 1.25 : 1))
 
   const boardSize = edition.spaces.length
   let expectedRent = 0
@@ -75,7 +75,7 @@ export function calculateCashReserve(state: GameState, playerId: number): CashRe
     worstReachableRent = Math.max(worstReachableRent, rent)
   }
 
-  const rentRisk = Math.ceil(Math.max(expectedRent * 2, worstReachableRent))
+  const rentRisk = Math.ceil(Math.max(expectedRent * 2, worstReachableRent * 1.25))
 
   const currentDebt = state.debt?.debtorId === playerId ? state.debt.amount : 0
   const queuedDebt = state.pendingPayments
