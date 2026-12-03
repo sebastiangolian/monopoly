@@ -72,6 +72,7 @@ export function chooseComputerAction(
   state: GameState,
   playerId: number,
   random: RandomSource,
+  forceSuboptimalPurchase = false,
 ): ComputerAction {
   const player = state.players.find((candidate) => candidate.id === playerId)
   if (!player || player.bankrupt || player.controller !== 'computer') {
