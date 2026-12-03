@@ -77,7 +77,7 @@ test.describe('bankruptcy and winner', () => {
     await game.roll()
     const debt = page.getByRole('dialog', { name: 'Payment required' })
     await expect(debt).toBeVisible()
-    await expect(debt).toContainText(/Outstanding amount: \\$\\d+/)
+    await expect(debt).toContainText(/Outstanding amount: \$\d+/)
     await expect(debt).toContainText('Creditor: Bob')
 
     await selectors.button(page, 'Declare bankruptcy…').click()
