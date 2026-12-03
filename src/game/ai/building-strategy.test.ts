@@ -185,7 +185,7 @@ describe('computer hotel upgrade strategy', () => {
       .map((entry, index) => ({ entry, index }))
       .filter(({ entry, index }) => entry.space.type === 'property' &&
         state.owners[index] !== 0 && !Object.prototype.hasOwnProperty.call(state.buildings, index))
-      .slice(0, 8)
+      .slice(0, 6)
       .map(({ index }) => index)
     const noHouses: GameState = {
       ...state,
