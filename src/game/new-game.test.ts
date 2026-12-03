@@ -46,6 +46,21 @@ describe('new game state', () => {
 })
 
 describe('new game player controllers', () => {
+  it.each(['usa', 'europe', 'poland'] as const)('creates a mixed human/computer game on the %s edition', (editionId) => {
+    const game = createAppGame(
+      ['Human', 'Computer A', 'Human 2', 'Computer B'],
+      editionId,
+      ['human', 'computer', 'human', 'computer'],
+    )
+    expect(game.editionId).toBe(editionId)
+    expect(game.players.map(({ name, controller, difficulty }) => ({ name, controller, difficulty }))).toEqual([
+      { name: 'Human', controller: 'human', difficulty: null },
+      { name: 'Computer A', controller: 'computer', difficulty: null },
+      { name: 'Human 2', controller: 'human', difficulty: null },
+      { name: 'Computer B', controller: 'computer', difficulty: null },
+    ])
+  })
+
   it('applies each selected seat controller while preserving the default difficulty', () => {
     const game = createAppGame(
       ['Human', 'Computer 1', 'Computer 2'],
