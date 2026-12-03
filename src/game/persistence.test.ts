@@ -79,7 +79,12 @@ describe('game persistence', () => {
       version: GAME_SAVE_VERSION,
       game,
     })))
-    expect(loaded).toEqual({ status: 'invalid' })
+    if (controller === 'human') {
+      expect(loaded.status).toBe('loaded')
+      if (loaded.status === 'loaded') expect(loaded.game.players[1].difficulty).toBeNull()
+    } else {
+      expect(loaded).toEqual({ status: 'invalid' })
+    }
   })
 
   it('migrates legacy medium computer difficulty to normal when resuming', () => {
