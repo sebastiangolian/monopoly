@@ -7,7 +7,7 @@ import { createGame } from './game/rules'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
-  return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn(), useRef: vi.fn((initial) => ({ current: initial })) }
+  return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn(), useLayoutEffect: vi.fn(), useRef: vi.fn((initial) => ({ current: initial })) }
 })
 
 vi.mock('./components/Setup', async () => {
@@ -95,6 +95,36 @@ describe('App saved-game startup', () => {
     const markup = renderToStaticMarkup(App())
     expect(markup).toContain('Start game')
     expect(markup).toContain(message)
+  })
+})
+
+describe('App computer-turn autosave ordering', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    vi.mocked(React.useLayoutEffect).mockReset()
+  })
+
+  it('saves each committed game snapshot in a layout effect before the passive AI scheduler', () => {
+    const game = createGame(['Ann', 'Bot'])
+    const save = vi.spyOn(persistence, 'saveGame').mockReturnValue(true)
+    let index = 0
+    vi.mocked(React.useState).mockImplementation(((initial: unknown) => {
+      const current = index++
+      const value = current === 2 ? game : typeof initial === 'function' ? (initial as () => unknown)() : initial
+      return [value, vi.fn()]
+    }) as never)
+    const layoutEffects: (() => void)[] = []
+    vi.mocked(React.useLayoutEffect).mockImplementation(((effect: () => void) => {
+      layoutEffects.push(effect)
+    }) as never)
+
+    App()
+    expect(layoutEffects.length).toBeGreaterThan(0)
+    layoutEffects[0]()
+
+    expect(save).toHaveBeenCalledOnce()
+    expect(save).toHaveBeenCalledWith(game)
   })
 })
 
