@@ -379,7 +379,7 @@ export default function GamePanel({
           <p className="card-draw__text">{formatCardCurrency(ui.cards[game.lastCard.deck][CARDS[game.lastCard.deck].findIndex((card) => card.text === game.lastCard?.text)] ?? game.lastCard.text, edition, language)}</p>
         </div>
       )}
-      {game.phase === 'jail' && (
+      {game.phase === 'jail' && game.players[game.current]?.controller !== 'computer' && (
         <section ref={jailDialogRef} className="contextual-decision mobile-game-sheet panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" tabIndex={-1} data-game-sheet="jail">
           <h2 id="jail-decision-heading">{dictionary.game.jail}</h2>
           <p>🔒 {interpolate(ui.panel.jailStatus, { bail: money(edition.economy.jailBail), remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</p>
@@ -390,7 +390,7 @@ export default function GamePanel({
           </div>
         </section>
       )}
-      {game.phase === 'decision' && (
+      {game.phase === 'decision' && game.players[game.current]?.controller !== 'computer' && (
         <section ref={purchaseDialogRef} className="contextual-decision mobile-game-sheet panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" tabIndex={-1} data-game-sheet="purchase">
           <h2 id="purchase-decision-heading">{ui.panel.buyProperty}</h2>
           <p><strong>{spaceName}</strong></p>
@@ -663,7 +663,6 @@ export default function GamePanel({
             <button type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
             <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()}>{dictionary.dialogs.rejectTrade}</button>
           </>}
-          {game.phase === 'gameOver' && <button type="button" onClick={onNewGame}>{dictionary.game.newGame}</button>}
         </div>
       </div>
       <div className="panel__actions" role="group" aria-label={ui.panel.availableActions}>        {game.phase === 'roll' && (
