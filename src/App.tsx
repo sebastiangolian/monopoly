@@ -42,6 +42,7 @@ import type { Language } from './i18n/types'
 import { getUi } from './i18n/ui'
 import { getInitialLanguage, persistLanguagePreference } from './i18n/preferences'
 import { getInitialComputerTurnSpeed, persistComputerTurnSpeed, getComputerTurnDelay } from './game/ai/turn-preferences'
+import { skipComputerActionsUntilHuman } from './game/ai/skip-to-human'
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage)
@@ -194,6 +195,15 @@ export default function App() {
               onComputerTurnSpeedChange={setComputerTurnSpeed}
               computerActionsPaused={computerActionsPaused}
               onToggleComputerActionsPaused={() => setComputerActionsPaused((paused) => !paused)}
+              onSkipToHumanTurn={() => {
+                setComputerActionsPaused(false)
+                setGame((current) => current === game ? skipComputerActionsUntilHuman(current, rollAppRandom) : current)
+              }}
+              canSkipToHumanTurn={(() => {
+                const actorId = getComputerActorId(game)
+                const actor = game.players.find((candidate) => candidate.id === actorId)
+                return Boolean(actor && !actor.bankrupt && actor.controller === 'computer')
+              })()}
               spaceName={space.name}
               isBankAuction={game.bankAuctionQueue !== null}
               onNewGame={() => {
