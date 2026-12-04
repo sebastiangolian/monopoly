@@ -12,6 +12,7 @@ type BoardProps = {
   children?: ReactNode
   game: GameState
   language?: Language
+  onMovementChange?: (moving: boolean) => void
 }
 
 const SIZE = 11
@@ -87,7 +88,7 @@ export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' 
   return Array.from({ length: Math.max(0, event.steps) }, (_, index) => (event.from + index + 1) % SPACES.length)
 }
 
-export default function Board({ children, game, language = 'en' }: BoardProps) {
+export default function Board({ children, game, language = 'en', onMovementChange }: BoardProps) {
   const t = getUi(language)
   const activePlayer = game.players[game.current]
   const [tokenPositions, setTokenPositions] = useState<Record<number, number>>(
@@ -96,6 +97,10 @@ export default function Board({ children, game, language = 'en' }: BoardProps) {
   const [movingPlayerId, setMovingPlayerId] = useState<number | null>(null)
   const processedEventId = useRef(game.events?.[game.events.length - 1]?.id ?? 0)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const movementQueue = useRef<Extract<GameEvent, { type: 'playerMoved' }>[]>([])
+  const animationRunning = useRef(false)
+  const onMovementChangeRef = useRef(onMovementChange)
+  onMovementChangeRef.current = onMovementChange
   const pointers = useRef<Map<number, Point>>(new Map())
   const gesture = useRef<{ scale: number; x: number; y: number; distance: number; center: Point } | null>(null)
   const lastTap = useRef(0)
@@ -183,43 +188,76 @@ export default function Board({ children, game, language = 'en' }: BoardProps) {
   }
 
   useEffect(() => {
-    timers.current.forEach(clearTimeout)
-    timers.current = []
     const events = game.events ?? []
     const latestEventId = events[events.length - 1]?.id ?? processedEventId.current
-    const movement = [...events].reverse().find(
+    movementQueue.current.push(...events.filter(
       (event): event is Extract<GameEvent, { type: 'playerMoved' }> =>
         event.id > processedEventId.current && event.type === 'playerMoved',
-    )
+    ))
     processedEventId.current = latestEventId
 
-    if (!movement || movement.actorId === null) {
-      setTokenPositions(Object.fromEntries(game.players.map((player) => [player.id, player.position])))
-      setMovingPlayerId(null)
-      return
+    const playNextMovement = () => {
+      const movement = movementQueue.current.shift()
+      if (!movement) {
+        animationRunning.current = false
+        setMovingPlayerId(null)
+        onMovementChangeRef.current?.(false)
+        return
+      }
+
+      if (movement.actorId === null) {
+        playNextMovement()
+        return
+      }
+      const player = game.players.find((candidate) => candidate.id === movement.actorId)
+      if (!player) {
+        playNextMovement()
+        return
+      }
+
+      const reducedMotion = typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const path = getMovementPath(movement, reducedMotion)
+      if (path.length === 0) {
+        setTokenPositions((current) => ({ ...current, [player.id]: movement.to }))
+        playNextMovement()
+        return
+      }
+
+      if (!animationRunning.current) {
+        animationRunning.current = true
+        onMovementChangeRef.current?.(true)
+      }
+      setTokenPositions((current) => ({ ...current, [player.id]: movement.from }))
+      setMovingPlayerId(player.id)
+
+      const animateStep = (index: number) => {
+        timers.current.push(setTimeout(() => {
+          setTokenPositions((current) => ({ ...current, [player.id]: path[index] }))
+          if (index === path.length - 1) {
+            playNextMovement()
+          } else {
+            animateStep(index + 1)
+          }
+        }, 170))
+      }
+      animateStep(0)
     }
 
-    const player = game.players.find((candidate) => candidate.id === movement.actorId)
-    if (!player) return
-    const reducedMotion = typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const path = getMovementPath(movement, reducedMotion)
-    setTokenPositions((current) => ({ ...current, [player.id]: movement.from }))
-    setMovingPlayerId(player.id)
-    path.forEach((position, index) => {
-      timers.current.push(setTimeout(() => {
-        setTokenPositions((current) => ({ ...current, [player.id]: position }))
-        if (index === path.length - 1) setMovingPlayerId(null)
-      }, (index + 1) * 170))
-    })
-    if (path.length === 0) {
-      setTokenPositions((current) => ({ ...current, [player.id]: movement.to }))
-      setMovingPlayerId(null)
+    if (!animationRunning.current) {
+      if (movementQueue.current.length > 0) playNextMovement()
+      else setTokenPositions(Object.fromEntries(game.players.map((player) => [player.id, player.position])))
     }
-  }, [game.events])
+  }, [game.events, game.players])
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+    movementQueue.current = []
+    animationRunning.current = false
+    onMovementChangeRef.current?.(false)
+  }, [])
   // Space names come from the selected edition; the shared SPACES list only defines the layout.
   const spaces = getEdition(game.editionId).spaces.map(({ space }) => space)
   return (
