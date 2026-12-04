@@ -466,7 +466,7 @@ export default function GamePanel({
         </section>
       )}
       {game.phase === 'debt' && game.debt && (
-        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={mobileTab === 'game'}>
+        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role={mobileTab === 'game' ? "dialog" : "region"} aria-modal={mobileTab === 'game' ? true : undefined} aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={mobileTab === 'game'}>
           <h2 id="debt-heading">{ui.panel.paymentRequired}</h2>
           <div className="panel__next-action">
             <p><strong>{ui.panel.nextPlayerAction}</strong></p>
