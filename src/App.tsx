@@ -174,47 +174,24 @@ export default function App() {
       <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
         <PwaWakeLockControl language={language} />
-        {(() => {
-          const actorId = getComputerActorId(game)
-          const actor = game.players.find((candidate) => candidate.id === actorId)
-          if (!actor || actor.controller !== 'computer') return null
-          return (
-            <section className="computer-turn-controls" aria-label="Computer turn controls">
-              <p className="computer-turn-controls__status" role="status">
-                <strong>{actor.name}</strong> — {computerTurnPaused ? 'Computer paused' : 'Computer thinking…'}
-              </p>
-              <button type="button" onClick={() => setComputerTurnPaused((paused) => !paused)}>
-                {computerTurnPaused ? 'Resume' : 'Pause'}
-              </button>
-              <button type="button" onClick={() => {
-                const snapshot = game
-                const next = advanceComputerUntilHumanTurn(snapshot, rollAppRandom, 10_000, saveGame)
-                setComputerTurnPaused(false)
-                if (next !== snapshot) commitGame(next, snapshot)
-              }}>
-                Skip to my turn
-              </button>
-              <label>
-                Computer speed
-                <select
-                  value={computerTurnSpeed}
-                  onChange={(event) => setComputerTurnSpeed(event.target.value as ComputerTurnSpeed)}
-                >
-                  <option value="slow">Slow</option>
-                  <option value="normal">Normal</option>
-                  <option value="fast">Fast</option>
-                  <option value="instant">Instant</option>
-                </select>
-              </label>
-            </section>
-          )
-        })()}
                 <div className="game-layout">
           <Board game={game} language={language} />
           <div className="game-layout__panel">
             <GamePanel
               game={game}
               language={language}
+              computerTurnActorId={getComputerActorId(game) !== undefined && game.players.find((candidate) => candidate.id === getComputerActorId(game))?.controller === 'computer' ? getComputerActorId(game) : undefined}
+              computerTurnPaused={computerTurnPaused}
+              computerTurnSpeed={computerTurnSpeed}
+              onToggleComputerPause={() => setComputerTurnPaused((paused) => !paused)}
+              onSkipComputerTurn={() => {
+                const snapshot = gameRef.current
+                if (!snapshot) return
+                const next = advanceComputerUntilHumanTurn(snapshot, rollAppRandom, 10_000, saveGame)
+                setComputerTurnPaused(false)
+                if (next !== snapshot) commitGame(next, snapshot)
+              }}
+              onComputerSpeedChange={setComputerTurnSpeed}
               spaceName={space.name}
               isBankAuction={game.bankAuctionQueue !== null}
               onNewGame={() => {
