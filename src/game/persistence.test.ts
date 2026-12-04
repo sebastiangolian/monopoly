@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createGame } from './rules'
-import { getComputerActorId } from './ai/driver'
+import { advanceComputerState, getComputerActorId } from './ai/driver'
 import { DEFAULT_EDITION_ID, getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import {
