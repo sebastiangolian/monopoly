@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import responsiveStyles from '../index.css?raw'
+import { readFileSync } from 'node:fs'
+
+const responsiveStyles = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
 import { renderToStaticMarkup } from 'react-dom/server'
 import { getEdition } from '../editions'
 import { createGame } from '../game/rules'
