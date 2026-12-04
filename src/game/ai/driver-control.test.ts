@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { advanceComputerUntilHumanTurn, getComputerActorId } from './driver'
 import { createGame } from '../rules'
+import type { GameState } from '../state'
 
 describe('computer turn controls', () => {
   it('does not advance when the active decision belongs to a human', () => {
@@ -43,7 +44,7 @@ describe('computer turn controls', () => {
         ? { ...player, controller: 'computer' as const, difficulty: 'normal' as const }
         : player),
     }
-    const saved: typeof game[] = []
+    const saved: GameState[] = []
     const next = advanceComputerUntilHumanTurn(game, () => 0.5, 10_000, (state) => { saved.push(state) })
 
     expect(saved.length).toBeGreaterThan(0)
