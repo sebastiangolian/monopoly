@@ -41,9 +41,11 @@ import { createAppGame, rollAppDice, rollAppRandom } from './game/e2eControls'
 import type { Language } from './i18n/types'
 import { getUi } from './i18n/ui'
 import { getInitialLanguage, persistLanguagePreference } from './i18n/preferences'
+import { getInitialComputerTurnSpeed, persistComputerTurnSpeed, getComputerTurnDelay } from './game/ai/turn-preferences'
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage)
+  const [computerTurnSpeed, setComputerTurnSpeed] = useState(getInitialComputerTurnSpeed)
   const ui = getUi(language)
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
@@ -63,6 +65,10 @@ export default function App() {
     }
   })()
   const [setup, setSetup] = useState({ names: [] as string[], controllers: [] as PlayerController[], difficulties: [] as (ComputerDifficulty | null)[], count: 2, editionId: 'usa' })
+
+  useEffect(() => {
+    persistComputerTurnSpeed(computerTurnSpeed)
+  }, [computerTurnSpeed])
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -97,9 +103,9 @@ export default function App() {
       setGame((current) => current === game && current.phase !== 'gameOver' && next !== game
         ? next
         : current)
-    }, 350)
+    }, getComputerTurnDelay(computerTurnSpeed))
     return () => window.clearTimeout(timeout)
-  }, [game])
+  }, [game, computerTurnSpeed])
 
   // Starting or resuming a game removes the setup form; discard any scroll
   // position the browser introduced while focusing its submit button.
@@ -159,6 +165,8 @@ export default function App() {
             <BoardCenterActions
               game={game}
               language={language}
+              computerTurnSpeed={computerTurnSpeed}
+              onComputerTurnSpeedChange={setComputerTurnSpeed}
               spaceName={space.name}
               canBuy={canBuy(game)}
               canPayBail={canPayBail(game)}
