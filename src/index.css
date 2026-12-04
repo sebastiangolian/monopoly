@@ -1931,6 +1931,30 @@ label:has(> input[type='radio']),
     box-sizing: border-box;
   }
 
+  .mobile-action-bar--computer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));
+    justify-content: stretch;
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__actions select {
+    grid-column: span 2;
+    min-width: 0;
+    min-height: 2.65rem;
+    max-width: 100%;
+    font: inherit;
+    font-size: 0.78rem;
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__actions button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   .panel > .panel__actions {
     display: none;
   }
