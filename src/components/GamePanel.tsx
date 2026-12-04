@@ -878,12 +878,15 @@ export default function GamePanel({
                 const releaseCost = unmortgageCostFor(index)
                 const canUnmortgage = !propertyManager.bankrupt && mortgaged &&
                   propertyManager.cash >= releaseCost && debtActionAllowed
+                const developmentStatus = space.type === 'property'
+                  ? development === 'hotel'
+                    ? ui.panel.hotel
+                    : interpolate(ui.panel.housesOf, { count: development })
+                  : null
                 const status = mortgaged
                   ? ui.panel.mortgaged
-                  : space.type === 'property'
-                    ? development === 'hotel'
-                      ? ui.panel.hotel
-                      : interpolate(ui.panel.housesOf, { count: development })
+                  : developmentStatus
+                    ? `${ui.panel.notMortgaged} · ${developmentStatus}`
                     : ui.panel.notMortgaged
                 return (
                   <li
