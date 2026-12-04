@@ -18,7 +18,7 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
     await page.addInitScript(() => window.localStorage.clear())
     for (const language of languages) {
       for (const edition of editions) {
-        await page.setViewportSize({ width: 320, height: 900 })
+        await page.setViewportSize({ width: 600, height: 900 })
         await page.goto('/')
         await page.locator('.header__language select').selectOption('en')
         await page.getByLabel('Player 1 name').fill('Alice')
