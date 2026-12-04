@@ -219,6 +219,25 @@ Save compatibility: difficulty is persisted with each player and restored on res
 **Final verification on merged PR #128 head `94e84a87ae0674032eccb124cd5d735e6a2087ab` (4 Dec 2026): PASS.** GitHub Actions run `47208199699` passed `VITE_AXE_AUDIT=1 npm test` (47/47 test files; 1,019 tests passed) and `npm run build`. The seeded 300-game benchmark ran in that same test job: 286 completed, 14 turn-limited; wins Hard 110, Normal 102, Easy 74; completed-game win rates 58.2%, 54.3% and 37.9%, respectively. This reproduces the required Hard > Normal > Easy ordering on the merged revision. Full-game Playwright run `47208199759` passed all 63 tests, including desktop/mobile difficulty selection, EN/PL/ES localization, autosave/resume and computer trading. The real-browser accessibility job passed; responsive screenshots (`47208199734`), PWA install screenshots (`47208199712`) and Lighthouse mobile/PWA audit (`47208199811`) also passed. The merged revision is `94e84a87ae0674032eccb124cd5d735e6a2087ab`; PR #128 was already merged by GitHub on 3 Dec 2026, so this final evidence and status correction are recorded directly on `main` rather than attempting to modify the merged PR. No additional PR was created.
 
 
+## Stage 40 – Computer turn experience: speed, pause and feedback (#111)
+
+**Implementation delivered in PR #133** on branch `feat/issue-111-stage-40-computer-turn-experience` (currently open; not merged).
+
+- Computer turn speed offers Slow, Normal, Fast and Instant, with the preference stored per device and localized in EN/PL/ES.
+- Pause/Resume cancels and restarts the pending computer-action scheduler without changing the game state. Skip to my turn resolves consecutive computer actions until a human-controlled actor or game over.
+- The active computer player has a localized thinking/paused status; computer-generated log entries are visually distinguished and announced through the live region.
+- Every committed game snapshot is saved in a layout effect before the passive AI scheduler can run the next action. Persistence tests cover restoration of computer-controlled decisions in decision, debt, auction and trade phases.
+- Vitest and Playwright coverage includes speed preferences, autosave/recovery, pause/reload/resume, skip-to-human, keyboard operation and mobile controls.
+
+**Verification record (4 Dec 2026, PR #133 head `83e4278ecdd8eff273e52122fb0de85ffad65cf1`): PARTIALLY VERIFIED; required browser workflows still running.**
+- Deploy to GitHub Pages workflow: `npm test` and `npm run build` passed (run [47312637866](https://github.com/sebastiangolian/monopoly/actions/runs/47312637866)).
+- Accessibility and quality checks: `VITE_AXE_AUDIT=1 npm test` and `npm run build` passed; real-browser keyboard accessibility test was still running at the last status check (run [47312637898](https://github.com/sebastiangolian/monopoly/actions/runs/47312637898)).
+- Full-game end-to-end tests: unit tests, production build and Chromium installation passed; Playwright full-game browser tests were still running (run [47312637805](https://github.com/sebastiangolian/monopoly/actions/runs/47312637805)).
+- Responsive screenshots passed, including screenshot capture and verification (run [47312637806](https://github.com/sebastiangolian/monopoly/actions/runs/47312637806)).
+- PWA install screenshots and Lighthouse mobile/PWA audit workflows completed successfully (runs [47312637804](https://github.com/sebastiangolian/monopoly/actions/runs/47312637804) and [47312637865](https://github.com/sebastiangolian/monopoly/actions/runs/47312637865)).
+- The Playwright assertions for autosave/reload, pause/resume and skip-to-human are present, but their final browser-run result is not yet available. Therefore the full Stage 40 acceptance criteria and all required CI checks are **not yet confirmed complete**.
+- **Status:** implementation and regression coverage are in PR #133; merge remains pending the final Full-game E2E and Accessibility and quality checks. Do not mark Stage 40 fully verified until both workflows finish successfully.
+
 ## Stage 41 – Board-first interface and contextual game controls (#122)
 
 **Umbrella delivery:** Stage 41 navigation, contextual decisions/notifications and responsive/accessibility work were delivered in [PR #131](https://github.com/sebastiangolian/monopoly/pull/131), merged on 4 Dec 2026. The umbrella issue #122 is closed. The focused board-centre follow-up for #123 is tracked separately in [PR #132](https://github.com/sebastiangolian/monopoly/pull/132), on `feat/issue-123-compact-board-centre`; it is intentionally open and unmerged pending CI. PR #132 includes `Closes #123`.
