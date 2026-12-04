@@ -185,7 +185,7 @@ export default function App() {
               </button>
               <button type="button" onClick={() => {
                 const snapshot = game
-                const next = advanceComputerUntilHumanTurn(snapshot, rollAppRandom)
+                const next = advanceComputerUntilHumanTurn(snapshot, rollAppRandom, 10_000, saveGame)
                 setComputerTurnPaused(false)
                 if (next !== snapshot) commitGame(next, snapshot)
               }}>
