@@ -43,3 +43,8 @@ export function persistComputerTurnSpeed(speed: ComputerTurnSpeed, storage?: Pre
 export function getComputerTurnDelay(speed: ComputerTurnSpeed): number {
   return COMPUTER_TURN_DELAYS[speed]
 }
+
+/** Instant computer play deliberately skips waiting for visual token movement. */
+export function shouldWaitForBoardMovement(speed: ComputerTurnSpeed): boolean {
+  return speed !== 'instant'
+}
