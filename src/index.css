@@ -60,7 +60,7 @@ body {
   margin: 0;
 }
 
-/* Stage 41: the board stays primary while secondary panels open on demand. */
+/* Stage 41: secondary information stays outside the board centre. */
 .game-layout__panel {
   position: relative;
   width: min(100%, 900px);
@@ -75,20 +75,29 @@ body {
   max-height: none;
 }
 
-
-/* Stage 41: compact turn controls live inside the board centre. */
+/* Stage 41.1: keep the board centre lightweight and readable at every size. */
 .board__center {
+  min-width: 0;
+  min-height: 0;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: clamp(0.2rem, 0.8cqw, 0.45rem);
+  overflow: hidden;
 }
 
 .board-center-actions {
   display: grid;
   justify-items: center;
-  gap: 0.35rem;
+  align-content: center;
+  gap: clamp(0.2rem, 0.65cqw, 0.35rem);
   width: min(100%, 28rem);
+  max-width: 100%;
+  min-width: 0;
+  padding: clamp(0.3rem, 1.1cqw, 0.75rem);
+  border-radius: 0.65rem;
+  background: rgb(255 255 255 / 62%);
   color: #17231d;
   font-size: clamp(0.58rem, 1.7cqw, 0.95rem);
+  line-height: 1.2;
 }
 
 .board-center-actions__player {
