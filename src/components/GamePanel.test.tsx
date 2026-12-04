@@ -405,8 +405,8 @@ describe('Manage properties panel', () => {
     const markup = renderPanel(game, false)
     expect(markup).toContain('Manage properties — Ann')
     expect(markup).toContain('Baltic Avenue')
-    expect(markup).toContain('Purchase price: $60')
-    expect(markup).toContain('Mortgage value: $30')
+    expect(markup).toContain('<dt>Purchase price:</dt><dd>$60</dd>')
+    expect(markup).toContain('<dt>Mortgage value:</dt><dd>$30</dd>')
     expect(markup).toContain('Not mortgaged')
     expect(markup).toContain('Mortgaged')
   })
@@ -485,9 +485,9 @@ describe('Manage properties house-building actions', () => {
     const markup = renderPanel(game, false)
 
     expect(markup).toContain('Bank house supply: 31 of 32 available')
-    expect(markup).toContain('Development: 1 of 4 houses')
-    expect(markup).toContain('Development: 0 of 4 houses')
-    expect(markup).toContain('House cost: $50')
+    expect(markup).toContain('<dt>Development</dt><dd>1 of 4 houses</dd>')
+    expect(markup).toContain('<dt>Development</dt><dd>0 of 4 houses</dd>')
+    expect(markup).toContain('<dt>House cost:</dt><dd>$50</dd>')
     expect(markup).toContain('Build house — $50')
   })
 
@@ -499,9 +499,9 @@ describe('Manage properties house-building actions', () => {
     }
     const markup = renderPanel(game, false)
     expect(markup).toContain(`Bank hotel supply: ${MAX_HOTELS - 1} of ${MAX_HOTELS} available`)
-    expect(markup).toContain('Development: 4 of 4 houses')
-    expect(markup).toContain('Development: Hotel')
-    expect(markup).toContain('Hotel upgrade cost: $50')
+    expect(markup).toContain('<dt>Development</dt><dd>4 of 4 houses</dd>')
+    expect(markup).toContain('<dt>Development</dt><dd>Hotel</dd>')
+    expect(markup).toContain('<dt>Hotel upgrade cost:</dt><dd>$50</dd>')
     expect(markup).toContain('Build hotel — $50')
   })
 
@@ -1817,8 +1817,8 @@ describe('edition-aware currency in GamePanel controls and panels', () => {
     const markup = renderPanel(game, false)
 
     expect(markup).toContain(`<strong>Ann</strong> — ${cash}`)
-    expect(markup).toContain(`Purchase price: ${price}`)
-    expect(markup).toContain(`Mortgage value: ${mortgage}`)
+    expect(markup).toContain(`<dt>Purchase price:</dt><dd>${price}</dd>`)
+    expect(markup).toContain(`<dt>Mortgage value:</dt><dd>${mortgage}</dd>`)
     expect(markup).toContain(`Build house — ${house}`)
     expect(markup).not.toContain(`${cash.replace(/[0-9., ]/g, '')}${cash}`)
   })
