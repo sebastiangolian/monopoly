@@ -436,7 +436,7 @@ export default function GamePanel({
                 }
               }}>
                 <label htmlFor="auction-bid">{interpolate(ui.panel.offerRange, { minimum: money(auction.currentBid + 1), maximum: money(auctionBidder.cash) })}</label>
-                <input id="auction-bid" name="bid" type="number" inputMode="numeric" min={auction.currentBid + 1}
+                <input id="auction-bid" name="bid" type="number" data-dialog-initial-focus inputMode="numeric" min={auction.currentBid + 1}
                   max={auctionBidder.cash} step="1" required value={auctionBid}
                   onChange={(event) => setAuctionBid(event.target.value)} />
                 <button type="submit" disabled={!Number.isSafeInteger(Number(auctionBid)) || Number(auctionBid) <= auction.currentBid || Number(auctionBid) > auctionBidder.cash}>
@@ -480,7 +480,7 @@ export default function GamePanel({
           <p><strong>{ui.panel.debtor}</strong> {playerName(game.debt.debtorId)}</p>
           <p><strong>{dictionary.dialogs.creditor}:</strong> {playerName(game.debt.creditorId)}</p>
           <p className="panel__debt-amount"><strong>{ui.panel.outstandingAmount}</strong> {money(game.debt.amount, language)}</p>
-          <button type="button" className="panel__debt-manage" onClick={() => setMobileTab('properties')}>
+          <button type="button" className="panel__debt-manage" onClick={() => setMobileTab('properties')} data-dialog-initial-focus>
             {dictionary.common.properties}
           </button>
           <div className="panel__payment-queue" aria-label={ui.panel.paymentQueue}>
