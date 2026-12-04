@@ -2882,7 +2882,7 @@ label:has(> input[type='radio']),
   z-index: 900;
   top: max(0.75rem, env(safe-area-inset-top));
   left: 50%;
-  width: min( min(36rem, calc(100vw - 2rem)), calc(100vw - 2rem));
+  width: min(36rem, calc(100vw - 2rem));
   transform: translateX(-50%);
   padding: 0.8rem 1rem;
   border: 1px solid #64748b;
