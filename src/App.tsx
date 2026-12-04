@@ -46,6 +46,7 @@ import { getInitialComputerTurnSpeed, persistComputerTurnSpeed, getComputerTurnD
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage)
   const [computerTurnSpeed, setComputerTurnSpeed] = useState(getInitialComputerTurnSpeed)
+  const [computerActionsPaused, setComputerActionsPaused] = useState(false)
   const ui = getUi(language)
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
@@ -86,7 +87,7 @@ export default function App() {
   // remain responsive between domain transitions. Blocking phases resolve
   // their own actor rather than assuming game.current is always responsible.
   useEffect(() => {
-    if (!game || game.phase === 'gameOver') return
+    if (!game || game.phase === 'gameOver' || computerActionsPaused) return
 
     const actorId = getComputerActorId(game)
     if (actorId === undefined) return
@@ -105,7 +106,7 @@ export default function App() {
         : current)
     }, getComputerTurnDelay(computerTurnSpeed))
     return () => window.clearTimeout(timeout)
-  }, [game, computerTurnSpeed])
+  }, [game, computerTurnSpeed, computerActionsPaused])
 
   // Starting or resuming a game removes the setup form; discard any scroll
   // position the browser introduced while focusing its submit button.
@@ -188,6 +189,8 @@ export default function App() {
               language={language}
               computerTurnSpeed={computerTurnSpeed}
               onComputerTurnSpeedChange={setComputerTurnSpeed}
+              computerActionsPaused={computerActionsPaused}
+              onToggleComputerActionsPaused={() => setComputerActionsPaused((paused) => !paused)}
               spaceName={space.name}
               isBankAuction={game.bankAuctionQueue !== null}
               onNewGame={() => {
