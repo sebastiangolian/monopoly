@@ -317,7 +317,7 @@ export default function GamePanel({
         </div>
       )}
       {game.phase === 'gameOver' && (
-        <section ref={gameOverDialogRef} className="panel__game-over contextual-decision" role="dialog" aria-modal="true" aria-labelledby="winner-heading" tabIndex={-1}>
+        <section ref={gameOverDialogRef} className="panel__game-over contextual-decision mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="winner-heading" tabIndex={-1}>
           <h2 id="winner-heading">{dictionary.game.gameOver}</h2>
           <p className="panel__winner"><strong>{interpolate(dictionary.game.winner, { player: playerName(game.winnerId) })}</strong></p>
           <h3>{dictionary.game.finalStandings}</h3>
@@ -382,7 +382,7 @@ export default function GamePanel({
         </div>
       )}
       {game.phase === 'jail' && (
-        <section ref={jailDialogRef} className="contextual-decision panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" tabIndex={-1} data-game-sheet="jail">
+        <section ref={jailDialogRef} className="contextual-decision mobile-game-sheet panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" tabIndex={-1} data-game-sheet="jail">
           <h2 id="jail-decision-heading">{dictionary.game.jail}</h2>
           <p>🔒 {interpolate(ui.panel.jailStatus, { bail: money(edition.economy.jailBail), remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</p>
           <div className="panel__debt-actions">
@@ -393,7 +393,7 @@ export default function GamePanel({
         </section>
       )}
       {game.phase === 'decision' && (
-        <section ref={purchaseDialogRef} className="contextual-decision panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" tabIndex={-1} data-game-sheet="purchase">
+        <section ref={purchaseDialogRef} className="contextual-decision mobile-game-sheet panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" tabIndex={-1} data-game-sheet="purchase">
           <h2 id="purchase-decision-heading">{ui.panel.buyProperty}</h2>
           <p><strong>{spaceName}</strong></p>
           <p>{ui.panel.purchasePrice} {money(price, language)}</p>
