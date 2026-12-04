@@ -15,7 +15,7 @@ test.describe('property purchase and rent', () => {
 
     await expect(selectors.turn(page)).toContainText("Alice's turn")
     await game.roll()
-    await expect(selectors.button(page, 'Buy property Reading Railroad ($200)')).toBeVisible()
+    await expect(page.getByRole('dialog', { name: 'Buy property' })).toBeVisible()
     await game.buy()
     await expect(selectors.players(page)).toContainText('Reading Railroad')
     await expect(selectors.actions(page)).toContainText('End turn')
@@ -72,7 +72,8 @@ test.describe('Jail card flow', () => {
 
     await expect(selectors.turn(page)).toContainText("Alice's turn")
     await expect(page.getByText(/In Jail — bail \$50/)).toBeVisible()
-    await expect(selectors.actions(page)).toContainText('Pay bail $50')
-    await expect(selectors.actions(page)).toContainText('Roll for doubles')
+    const jail = page.getByRole('dialog', { name: 'In Jail' })
+    await expect(jail.getByRole('button', { name: 'Pay bail $50' })).toBeVisible()
+    await expect(jail.getByRole('button', { name: 'Roll for doubles' })).toBeVisible()
   })
 })
