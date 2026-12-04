@@ -91,3 +91,64 @@ test.describe('Stage 41 phone navigation compatibility', () => {
     await expect(page.locator('[data-game-sheet="trade-create"]')).toBeVisible()
   })
 })
+
+
+test.describe('Stage 41 navigation state and restored games', () => {
+  test.use({ viewport: desktop, e2eConfig: { dice: [2, 3, 2, 3] } })
+
+  test('keeps Players and Log panels in sync when the active turn changes', async ({ game, page }) => {
+    await game.startGame()
+    await game.roll()
+    await game.buy()
+    await game.endTurn()
+
+    await page.getByRole('tab', { name: 'Players' }).click()
+    const players = page.locator('#mobile-players-panel')
+    await expect(players.getByRole('listitem').filter({ hasText: 'Bob' })).toHaveAttribute('aria-current', 'true')
+    await expect(players).toContainText('Reading Railroad')
+
+    await page.getByRole('tab', { name: 'Log' }).click()
+    await expect(page.locator('#mobile-log-panel')).toContainText('Alice bought Reading Railroad')
+    await expect(page.locator('#mobile-log-panel')).toContainText('Turn 2')
+  })
+
+  test('restores a saved game and keeps navigation panels functional', async ({ game, page }) => {
+    await game.startGame()
+    await game.roll()
+    await game.buy()
+    await expect(page.locator('#mobile-game-panel')).toBeVisible()
+
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Saved game found' })).toBeVisible()
+    await page.getByRole('button', { name: 'Resume game' }).click()
+
+    await page.getByRole('tab', { name: 'Players' }).click()
+    await expect(page.locator('#mobile-players-panel')).toContainText('Alice')
+    await expect(page.locator('#mobile-players-panel')).toContainText('Reading Railroad')
+    await page.getByRole('tab', { name: 'Properties' }).click()
+    await expect(page.locator('#mobile-properties-panel')).toContainText('Reading Railroad')
+    await page.getByRole('tab', { name: 'Log' }).click()
+    await expect(page.locator('#mobile-log-panel')).toContainText('bought Reading Railroad')
+  })
+})
+
+test.describe('Stage 41 touch navigation', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+
+  test('switches navigation panels with touch and preserves the board-centre action', async ({ game, page }) => {
+    await game.startGame()
+    const playersTab = page.getByRole('tab', { name: 'Players' })
+    const propertiesTab = page.getByRole('tab', { name: 'Properties' })
+    const gameTab = page.getByRole('tab', { name: 'Game' })
+
+    await playersTab.tap()
+    await expect(playersTab).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('#mobile-players-panel')).toBeVisible()
+    await propertiesTab.tap()
+    await expect(propertiesTab).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('#mobile-properties-panel')).toBeVisible()
+    await gameTab.tap()
+    await expect(gameTab).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('.board-center-actions').getByRole('button', { name: 'Roll dice' })).toBeVisible()
+  })
+})
