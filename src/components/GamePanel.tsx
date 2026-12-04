@@ -122,6 +122,9 @@ export default function GamePanel({
   const tradeCreateDialogRef = useRef<HTMLElement>(null)
   const auctionDialogRef = useRef<HTMLElement>(null)
   const debtDialogRef = useRef<HTMLElement>(null)
+  const purchaseDialogRef = useRef<HTMLElement>(null)
+  const jailDialogRef = useRef<HTMLElement>(null)
+  const gameOverDialogRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [auctionBid, setAuctionBid] = useState('')
   const [tradeRecipient, setTradeRecipient] = useState('')
@@ -164,7 +167,10 @@ export default function GamePanel({
         : game.phase === 'trade' && game.trade ? tradeDialogRef.current
           : game.phase === 'auction' ? auctionDialogRef.current
             : tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) ? tradeCreateDialogRef.current
-              : game.phase === 'debt' && mobileTab === 'game' ? debtDialogRef.current : null
+              : game.phase === 'debt' && mobileTab === 'game' ? debtDialogRef.current
+                : game.phase === 'decision' ? purchaseDialogRef.current
+                  : game.phase === 'jail' ? jailDialogRef.current
+                    : game.phase === 'gameOver' ? gameOverDialogRef.current : null
     if (!dialog) return
     const activeDialog = dialog
     const previousBodyOverflow = document.body.style.overflow
@@ -311,7 +317,7 @@ export default function GamePanel({
         </div>
       )}
       {game.phase === 'gameOver' && (
-        <section className="panel__game-over" aria-labelledby="winner-heading">
+        <section ref={gameOverDialogRef} className="panel__game-over contextual-decision" role="dialog" aria-modal="true" aria-labelledby="winner-heading" tabIndex={-1}>
           <h2 id="winner-heading">{dictionary.game.gameOver}</h2>
           <p className="panel__winner"><strong>{interpolate(dictionary.game.winner, { player: playerName(game.winnerId) })}</strong></p>
           <h3>{dictionary.game.finalStandings}</h3>
@@ -376,9 +382,26 @@ export default function GamePanel({
         </div>
       )}
       {game.phase === 'jail' && (
-        <p className="panel__jail">
-          🔒 {interpolate(ui.panel.jailStatus, { bail: money(edition.economy.jailBail), remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}
-        </p>
+        <section ref={jailDialogRef} className="contextual-decision panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" tabIndex={-1} data-game-sheet="jail">
+          <h2 id="jail-decision-heading">{dictionary.game.jail}</h2>
+          <p>🔒 {interpolate(ui.panel.jailStatus, { bail: money(edition.economy.jailBail), remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</p>
+          <div className="panel__debt-actions">
+            <button type="button" onClick={onPayBail} disabled={!canPayBail} data-dialog-initial-focus>{ui.panel.payBail} {money(edition.economy.jailBail)}</button>
+            {canUseJailCard && <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>}
+            <button type="button" onClick={onRollForDoubles}>{ui.panel.rollDoubles}</button>
+          </div>
+        </section>
+      )}
+      {game.phase === 'decision' && (
+        <section ref={purchaseDialogRef} className="contextual-decision panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" tabIndex={-1} data-game-sheet="purchase">
+          <h2 id="purchase-decision-heading">{ui.panel.buyProperty}</h2>
+          <p><strong>{spaceName}</strong></p>
+          <p>{ui.panel.purchasePrice} {money(price, language)}</p>
+          <div className="panel__debt-actions">
+            <button type="button" onClick={onBuy} disabled={!canBuy} data-dialog-initial-focus>{ui.panel.buyProperty}</button>
+            <button type="button" className="board-center-actions__secondary" onClick={onPass}>{ui.panel.pass}</button>
+          </div>
+        </section>
       )}
       {game.phase === 'auction' && auction && auctionProperty && (
         <section ref={auctionDialogRef} className="panel__auction mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="auction-heading" tabIndex={-1} data-game-sheet="auction" data-auction-kind={isBankAuction ? 'bankruptcy' : 'declined-property'}>
@@ -628,15 +651,6 @@ export default function GamePanel({
         </div>
         <div className="mobile-action-bar__actions" role="group">
           {game.phase === 'roll' && <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>}
-          {game.phase === 'jail' && <>
-            <button type="button" onClick={onPayBail} disabled={!canPayBail}>{ui.panel.payBail}</button>
-            {canUseJailCard && <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>}
-            <button type="button" onClick={onRollForDoubles}>{ui.panel.rollDoubles}</button>
-          </>}
-          {game.phase === 'decision' && <>
-            <button type="button" onClick={onBuy} disabled={!canBuy}>{ui.panel.buyProperty}</button>
-            <button type="button" onClick={onPass}>{ui.panel.pass}</button>
-          </>}
           {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
           {game.phase === 'auction' && auction && auctionBidder && <>
             <input aria-label={ui.panel.raiseOffer} type="number" inputMode="numeric" min={auction.currentBid + 1} max={auctionBidder.cash} step="1" value={auctionBid} onChange={(event) => setAuctionBid(event.target.value)} />
@@ -654,25 +668,8 @@ export default function GamePanel({
           {game.phase === 'gameOver' && <button type="button" onClick={onNewGame}>{dictionary.game.newGame}</button>}
         </div>
       </div>
-      <div className="panel__actions" role="group" aria-label={ui.panel.availableActions}>        {game.phase === 'jail' && (
-          <>
-            <button type="button" onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : ui.panel.notEnoughCash}>
-              {ui.panel.payBail} {money(edition.economy.jailBail)}
-            </button>
-            {canUseJailCard && <button type="button" onClick={onUseJailCard} >{ui.panel.useJailCard}</button>}
-            <button type="button" onClick={onRollForDoubles} >{ui.panel.rollDoubles}</button>
-          </>
-        )}
-        {game.phase === 'roll' && (
+      <div className="panel__actions" role="group" aria-label={ui.panel.availableActions}>        {game.phase === 'roll' && (
           <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>
-        )}
-        {game.phase === 'decision' && (
-          <>
-            <button type="button" onClick={onBuy} disabled={!canBuy} title={canBuy ? undefined : ui.panel.notEnoughCash}>
-              {ui.panel.buyProperty} {spaceName} ({money(price, language)})
-            </button>
-            <button type="button" onClick={onPass} >{ui.panel.pass}</button>
-          </>
         )}
         {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
       </div>
