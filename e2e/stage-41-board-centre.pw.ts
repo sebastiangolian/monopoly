@@ -35,6 +35,7 @@ test.describe('Stage 41 board-centre purchase and rent', () => {
     await expect(page.locator('.game-layout__panel > .panel')).toBeFocused()
     const notification = page.getByRole('status').filter({ hasText: 'Alice bought Reading Railroad' })
     await expect(notification).toBeVisible()
+    await expect(notification).not.toBeFocused()
     await expect(notification).toHaveAttribute('aria-live', 'polite')
     await expect(notification).toHaveCSS('pointer-events', 'none')
     await expect(selectors.events(page)).toContainText('Alice bought Reading Railroad')
