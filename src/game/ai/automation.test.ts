@@ -52,7 +52,7 @@ describe('computer action lifecycle', () => {
     let current: GameState | null = snapshot
     const advance = vi.fn((state: GameState) => advanceComputerState(state, () => 0.5))
     const persist = vi.fn()
-    const commit = vi.fn((next: GameState) => { current = next })
+    const commit = vi.fn()
     const run = createComputerActionRunner()
 
     expect(run(snapshot, () => current, advance, persist, commit)).toBe(true)
@@ -60,6 +60,7 @@ describe('computer action lifecycle', () => {
     expect(advance).toHaveBeenCalledTimes(1)
     expect(persist).toHaveBeenCalledTimes(1)
     expect(commit).toHaveBeenCalledTimes(1)
+    expect(current).toBe(snapshot)
   })
 
   it('ignores a stale snapshot after a newer game state has been committed', () => {
