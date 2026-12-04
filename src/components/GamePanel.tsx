@@ -643,7 +643,7 @@ export default function GamePanel({
             <span className="mobile-action-bar__computer-status" role="status">
               <strong>{playerName(computerTurnActorId)}</strong> — {computerTurnPaused ? ui.panel.computerPaused : ui.panel.computerThinking}
             </span>
-            <button type="button" onClick={onToggleComputerPause}>{computerTurnPaused ? ui.panel.resumeComputer : ui.panel.pauseComputer}</button>
+            <button type="button" aria-pressed={computerTurnPaused} onClick={onToggleComputerPause}>{computerTurnPaused ? ui.panel.resumeComputer : ui.panel.pauseComputer}</button>
             <button type="button" onClick={onSkipComputerTurn}>{ui.panel.skipComputerTurn}</button>
             <label>
               <span className="sr-only">{ui.panel.computerSpeed}</span>
