@@ -31,7 +31,7 @@ export class GameDriver {
   }
 
   async rollForDoubles() {
-    await selectors.button(this.page, 'Roll for doubles').click()
+    await this.page.getByRole('dialog', { name: /Jail/ }).getByRole('button', { name: 'Roll for doubles' }).click()
   }
 
   async buy() {
