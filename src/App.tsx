@@ -195,10 +195,8 @@ export default function App() {
                 try {
                   const result = skipComputerTurnsToHuman(game, rollAppRandom)
                   if (result.actions > 0) {
-                    for (let index = 0; index < result.actions; index += 1) {
-                      // Mark each committed snapshot as consumed by the ordinary scheduler.
-                      processedComputerStates.current.add(game)
-                    }
+                    // The initial snapshot was consumed by the fast-forward operation.
+                    processedComputerStates.current.add(game)
                     setGame((current) => current === game ? result.state : current)
                   }
                 } finally {
