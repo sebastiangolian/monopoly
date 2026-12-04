@@ -36,7 +36,7 @@ test.describe('computer player turn automation', () => {
 test.describe('Stage 41 human-versus-computer board-first regression', () => {
   test.use({ viewport: { width: 390, height: 844 }, e2eConfig: { dice: [2, 3, 2, 3] } })
 
-  test('keeps mobile navigation and human actions available after an automated computer turn', async ({ page }) => {
+  test('keeps mobile navigation and human actions available after an automated computer turn', async ({ game, page }) => {
     await page.goto('/')
     await page.locator('input[name="player-controller-0"][value="human"]').check()
     await page.locator('input[name="player-controller-1"][value="computer"]').check()
@@ -61,7 +61,7 @@ test.describe('Stage 41 human-versus-computer board-first regression', () => {
     await expect(page.locator('#mobile-players-panel')).toContainText('Computer')
     await navigation.getByRole('tab', { name: 'Log' }).click()
     await expect(page.locator('#mobile-log-panel')).toContainText('Bob')
-    await navigation.getByRole('tab', { name: 'Game' }).click()
+    await navigation.getByRole('tab', { name: 'Game', exact: true }).click()
     await expect(page.locator('.mobile-action-bar').getByRole('button', { name: 'Roll dice' })).toBeVisible()
   })
 })
