@@ -1783,7 +1783,7 @@ describe('card movement events', () => {
       decks: { ...game.decks, chance: { draw: [8], discard: [] } },
     }
     const moved = rollAndMove(positioned, [1, 2])
-    const movements = moved.events.filter((event) => event.type === 'playerMoved')
+    const movements = (moved.events ?? []).filter((event) => event.type === 'playerMoved')
     expect(movements).toEqual(expect.arrayContaining([
       expect.objectContaining({ from: 4, to: 7, steps: 3, viaCard: false }),
       expect.objectContaining({ from: 7, to: 4, steps: -3, viaCard: true }),
@@ -1799,8 +1799,8 @@ describe('card movement events', () => {
       decks: { ...game.decks, chance: { draw: [9], discard: [] } },
     }
     const moved = rollAndMove(positioned, [1, 2])
-    const movement = moved.events.filter((event) => event.type === 'playerMoved').at(-1)
-    const jail = moved.events.filter((event) => event.type === 'jail').at(-1)
+    const movement = (moved.events ?? []).filter((event) => event.type === 'playerMoved').at(-1)
+    const jail = (moved.events ?? []).filter((event) => event.type === 'jail').at(-1)
     expect(movement).toEqual(expect.objectContaining({
       from: 7, to: JAIL_POSITION, steps: JAIL_POSITION - 7, viaCard: true, passedGo: false, salary: 0,
     }))
