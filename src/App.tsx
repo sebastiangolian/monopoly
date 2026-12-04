@@ -44,6 +44,9 @@ import { getInitialLanguage, persistLanguagePreference } from './i18n/preference
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage)
   const [computerTurnPreferences, setComputerTurnPreferences] = useState(readComputerTurnPreferences)
+  const computerTurnsPausedRef = useRef(computerTurnPreferences.paused)
+  const computerTurnTimerRef = useRef<number | null>(null)
+  const computerActionInProgressRef = useRef(false)
   const ui = getUi(language)
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
@@ -77,26 +80,47 @@ export default function App() {
     persistComputerTurnPreferences(computerTurnPreferences)
   }, [computerTurnPreferences])
 
-  // A state snapshot may be processed only once, even if React replays effects.
+  // A snapshot can be consumed only once, including under Strict Mode effect replay.
   const processedComputerStates = useRef(new WeakSet<GameState>())
 
-  // Presentation settings control when the existing AI driver is invoked.
+  // Exactly one scheduled callback and one driver invocation may exist at a time.
   useEffect(() => {
-    if (!game || computerTurnPreferences.paused) return
+    if (computerTurnTimerRef.current !== null) {
+      window.clearTimeout(computerTurnTimerRef.current)
+      computerTurnTimerRef.current = null
+    }
 
-    const actor = getComputerTurnActor(game)
-    if (!actor) return
+    if (!game || computerTurnsPausedRef.current || computerTurnPreferences.paused) return
+    if (!getComputerTurnActor(game) || computerActionInProgressRef.current) return
+    if (processedComputerStates.current.has(game)) return
 
+    const scheduledState = game
     const timeout = window.setTimeout(() => {
-      if (processedComputerStates.current.has(game)) return
-      processedComputerStates.current.add(game)
+      computerTurnTimerRef.current = null
 
-      const next = advanceComputerTurn(game, rollAppRandom)
-      setGame((current) => current === game && current.phase !== 'gameOver' && next !== game
-        ? next
-        : current)
+      // A pause or state transition may have happened after the timer was queued.
+      if (computerTurnsPausedRef.current || computerActionInProgressRef.current) return
+      if (processedComputerStates.current.has(scheduledState)) return
+
+      processedComputerStates.current.add(scheduledState)
+      computerActionInProgressRef.current = true
+      try {
+        const next = advanceComputerTurn(scheduledState, rollAppRandom)
+        setGame((current) => current === scheduledState && current.phase !== 'gameOver' && next !== scheduledState
+          ? next
+          : current)
+      } finally {
+        computerActionInProgressRef.current = false
+      }
     }, COMPUTER_TURN_DELAYS[computerTurnPreferences.speed])
-    return () => window.clearTimeout(timeout)
+
+    computerTurnTimerRef.current = timeout
+    return () => {
+      if (computerTurnTimerRef.current === timeout) {
+        window.clearTimeout(timeout)
+        computerTurnTimerRef.current = null
+      }
+    }
   }, [game, computerTurnPreferences.paused, computerTurnPreferences.speed])
 
   // Starting or resuming a game removes the setup form; discard any scroll
@@ -160,7 +184,11 @@ export default function App() {
               computerTurnSpeed={computerTurnPreferences.speed}
               computerTurnsPaused={computerTurnPreferences.paused}
               onComputerTurnSpeedChange={(speed) => setComputerTurnPreferences((current) => ({ ...current, speed }))}
-              onToggleComputerTurnsPaused={() => setComputerTurnPreferences((current) => ({ ...current, paused: !current.paused }))}
+              onToggleComputerTurnsPaused={() => {
+                const paused = !computerTurnsPausedRef.current
+                computerTurnsPausedRef.current = paused
+                setComputerTurnPreferences((current) => ({ ...current, paused }))
+              }}
               spaceName={space.name}
               isBankAuction={game.bankAuctionQueue !== null}
               onNewGame={() => {
