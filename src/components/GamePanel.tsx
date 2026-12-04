@@ -724,7 +724,6 @@ export default function GamePanel({
         <div className="mobile-action-bar__actions" role="group">
           {computerActor?.controller === 'computer' && !computerActor.bankrupt && (
             <>
-              <label className="mobile-action-bar__speed-label" htmlFor="mobile-computer-turn-speed">{dictionary.game.computerSpeed}</label>
               <select id="mobile-computer-turn-speed" aria-label={dictionary.game.computerSpeed} value={computerTurnSpeed} onChange={(event) => onComputerTurnSpeedChange?.(event.target.value as ComputerTurnSpeed)}>
                 <option value="slow">{dictionary.game.speedSlow}</option>
                 <option value="normal">{dictionary.game.speedNormal}</option>
