@@ -104,3 +104,19 @@ describe('Stage 41 board-first layout contract', () => {
     expect(css).toMatch(/@media\s*\(orientation:\s*landscape\)[\s\S]*?\.board-center-actions\s*\{[^}]*display:\s*none/)
   })
 })
+
+
+describe('Stage 41 contextual decisions and notifications', () => {
+  it('renders mandatory decision sheets above the board with bounded desktop and phone layouts', () => {
+    expect(css).toMatch(/\.panel > \.mobile-game-sheet\[role='dialog'\]\s*\{[^}]*position:\s*fixed/)
+    expect(css).toMatch(/\.panel > \.mobile-game-sheet\[role='dialog'\]\s*\{[^}]*z-index:\s*1000/)
+    expect(css).toMatch(/@media \(max-width: 599px\)[\s\S]*?\.panel > \.mobile-game-sheet\[role='dialog'\]\s*\{[^}]*height:\s*100dvh/)
+    expect(css).toMatch(/\.contextual-decision button:focus-visible\s*\{[^}]*outline:\s*3px solid/)
+  })
+
+  it('keeps informational notifications non-blocking and above the board', () => {
+    expect(css).toMatch(/\.game-notification\s*\{[^}]*position:\s*fixed/)
+    expect(css).toMatch(/\.game-notification\s*\{[^}]*pointer-events:\s*none/)
+    expect(css).toMatch(/\.game-notification\s*\{[^}]*z-index:\s*1100/)
+  })
+})
