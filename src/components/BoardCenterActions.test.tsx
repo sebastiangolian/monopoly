@@ -35,6 +35,7 @@ describe('compact board-centre actions', () => {
 
     expect(markup).toContain('Ann')
     expect(markup).toContain('$1,500')
+    expect(markup).toContain('Go')
     expect(markup).toContain(getUi('en').panel.rollDice)
     expect(markup).not.toContain(getUi('en').panel.buyProperty)
     expect((markup.match(/<button/g) ?? [])).toHaveLength(1)
