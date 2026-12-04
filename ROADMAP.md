@@ -53,7 +53,7 @@ Open items:
 | 29 | [Mobile game layout: board and controls outside the board centre](https://github.com/sebastiangolian/monopoly/issues/99) | F | #113 |
 | 30 | [Readable board on phones: zoom, prices and token placement](https://github.com/sebastiangolian/monopoly/issues/100) | F | #114 |
 | 31 | [Mobile panels: tabs and bottom sheets for log, players, properties and trade](https://github.com/sebastiangolian/monopoly/issues/101) | F | #115 |
-| 32 | [PWA install experience](https://github.com/sebastiangolian/monopoly/issues/102) | F | #116 |
+| 32 | [PWA installability and browser-native installation](https://github.com/sebastiangolian/monopoly/issues/102) | F | #116 |
 | 33 | [Mobile and PWA verification on real devices](https://github.com/sebastiangolian/monopoly/issues/103) | F | #117 (device checks not run) |
 | 34 | [Computer players: player type and game setup](https://github.com/sebastiangolian/monopoly/issues/105) | G | #118 |
 | 35 | [Computer player engine and turn driver](https://github.com/sebastiangolian/monopoly/issues/106) | G | #119 |
@@ -98,7 +98,7 @@ English, Polish and Spanish UI, cards and log; USA, Europe and Poland board edit
 
 ### F – Mobile view and installable app (Stages 29–33)
 
-Phone layout with controls outside the board centre and a sticky action bar, zoomable board, tabs and bottom sheets for secondary panels, in-app install with manifest screenshots and shortcuts, a Lighthouse mobile audit in CI and a physical-device checklist.
+Phone layout with controls outside the board centre and a sticky action bar, zoomable board, tabs and bottom sheets for secondary panels, an installable PWA with manifest screenshots and shortcuts using the browser's native installation UI, a Lighthouse mobile audit in CI and a physical-device checklist.
 
 ### G – Play against the computer (Stages 34–40)
 
@@ -110,7 +110,7 @@ A simplified board centre with the active player and phase-specific primary acti
 
 ### I – Playtesting fixes (Stages 42–45)
 
-Issues found while playing the deployed app: decisions and notifications wait until the token reaches its space (and a decision is shown in one place only); the in-app install banner is removed because browsers offer installation themselves; the *Manage properties* panel gets a card layout that never breaks text letter by letter; player tokens become larger, higher-contrast and distinguishable without colour.
+Issues found while playing the deployed app: decisions and notifications wait until the token reaches its space (and a decision is shown in one place only); the custom in-app PWA install banner is removed so supported browsers can provide their native installation experience; the *Manage properties* panel gets a card layout that never breaks text letter by letter; player tokens become larger, higher-contrast and distinguishable without colour.
 
 ## Definition of done (version 1.0)
 

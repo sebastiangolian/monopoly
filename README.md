@@ -59,7 +59,7 @@ The game implements the classic 40-space US Monopoly board and these rules:
 - **No optional house rules.** Free Parking does not collect a jackpot; there is no Speed Die or other optional variant.
 - **Income Tax is a fixed $200 payment.** The alternative percentage-based tax rule found in some editions is not offered.
 - **Saves stay in the current browser.** They are not cloud-backed up or shared across devices; clearing browser storage can remove a save.
-- **PWA support depends on the browser and device.** Installation and offline availability are provided where supported; browser-specific installation behaviour may vary.
+- **PWA support depends on the browser and device.** Where supported, install the app using the browser's native installation option (for example, Chrome's install control or menu). The app does not display its own install banner or button. Offline availability is provided after the app's assets have been cached by a successful visit; installation and offline support vary by browser and device.
 
 ## Development
 
@@ -96,7 +96,7 @@ The app is served at [https://sebastiangolian.github.io/monopoly/](https://sebas
 
 ## PWA
 
-`vite-plugin-pwa` generates the web manifest and the service worker during `npm run build`. The app can be installed and supports offline use after its assets have been cached by a successful visit. New service-worker versions activate automatically; the app checks for updates at startup, when a hidden tab becomes visible, and every 30 minutes. Update checks bypass the HTTP cache, and the app preserves the autosaved game when it reloads.
+`vite-plugin-pwa` generates the web manifest and the service worker during `npm run build`. The manifest includes app identity, icons, screenshots and shortcuts. Where supported, browsers expose their native installation UI; the app intentionally has no custom install banner or install button. The app supports offline use after its assets have been cached by a successful visit. New service-worker versions activate automatically; the app checks for updates at startup, when a hidden tab becomes visible, and every 30 minutes. Update checks bypass the HTTP cache, and the app preserves the autosaved game when it reloads.
 
 ### Recovering from a stuck or broken service worker
 
