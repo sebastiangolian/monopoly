@@ -3295,3 +3295,172 @@ label:has(> input[type='radio']),
     color: inherit;
   }
 }
+
+
+/* Stage 44: managed-property cards respond to the panel's actual inline size. */
+.panel__properties {
+  container-name: managed-properties;
+  container-type: inline-size;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.panel__properties > .property-card-groups {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.panel__properties .property-card-group {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.panel__properties .property-card-group__heading {
+  margin: 0;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid rgb(255 255 255 / 35%);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.panel__properties .property-card-group > ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.panel__properties .property-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  justify-content: initial;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid rgb(255 255 255 / 38%);
+  border-radius: 0.55rem;
+  background: rgb(255 255 255 / 6%);
+}
+
+.panel__properties .property-card__header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  min-width: 0;
+}
+
+.panel__properties .property-card__swatch {
+  flex: 0 0 0.8rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: 0.2rem;
+  background: #64748b;
+}
+
+.panel__properties .property-card__swatch--brown { background: #8b4f2a; }
+.panel__properties .property-card__swatch--lightBlue { background: #8fd3f4; }
+.panel__properties .property-card__swatch--pink { background: #e0509c; }
+.panel__properties .property-card__swatch--orange { background: #f28c28; }
+.panel__properties .property-card__swatch--red { background: #d62828; }
+.panel__properties .property-card__swatch--yellow { background: #f7d51d; }
+.panel__properties .property-card__swatch--green { background: #1f9d55; }
+.panel__properties .property-card__swatch--darkBlue { background: #1d4ed8; }
+.panel__properties .property-card__swatch--railroad { background: #d8d8d8; }
+.panel__properties .property-card__swatch--utility { background: #93c5fd; }
+
+.panel__properties .property-card__name {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.panel__properties .property-card__status {
+  flex: 0 1 auto;
+  max-width: 100%;
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.panel__properties .property-card__status--mortgaged {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.panel__properties .property-card__details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 0.75rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.panel__properties .property-card__details > div {
+  display: grid;
+  align-content: start;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.panel__properties .property-card__details dt {
+  min-width: 0;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  opacity: 0.78;
+}
+
+.panel__properties .property-card__details dd {
+  min-width: 0;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel__properties .property-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.panel__properties .property-card__actions button {
+  flex: 1 1 9rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.45rem 0.6rem;
+  white-space: normal;
+}
+
+@container managed-properties (min-width: 36rem) {
+  .property-card-group > ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container managed-properties (max-width: 35.999rem) {
+  .property-card__details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .property-card__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .property-card__actions button {
+    width: 100%;
+    flex-basis: auto;
+  }
+}
