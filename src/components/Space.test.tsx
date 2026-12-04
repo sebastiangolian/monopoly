@@ -238,7 +238,7 @@ describe('Board property indicators and details', () => {
     expect(markup).toContain('space__buildings')
     expect(markup).toContain('space__mortgage')
     expect(markup).toContain('space__tokens')
-    expect(markup).toContain('token is-active')
+    expect(markup).toMatch(/class="token token--shape-\d+ is-active"/)
     expect(markup.indexOf('space__indicators')).toBeLessThan(markup.indexOf('space__content'))
     expect(markup.indexOf('space__content')).toBeLessThan(markup.indexOf('space__tokens'))
   })
