@@ -53,6 +53,56 @@ function renderSpace(game: GameState, index = propertyIndex, language: Language 
   )
 }
 
+describe('Board player token identity', () => {
+  beforeEach(() => {
+    vi.mocked(useState).mockReturnValue([false, vi.fn()])
+  })
+
+  it('renders distinct shape and number identities with a compact computer badge and accessible names', () => {
+    const base = state()
+    const game = {
+      ...base,
+      players: base.players.map((player, index) => ({
+        ...player,
+        controller: index === 1 ? 'computer' as const : 'human' as const,
+      })),
+    }
+    const markup = renderToStaticMarkup(
+      <Space
+        space={SPACES[propertyIndex]}
+        index={propertyIndex}
+        side="bottom"
+        style={{}}
+        game={game}
+        tokens={[game.players[0], game.players[1]]}
+        activePlayerId={game.players[0].id}
+      />,
+    )
+
+    expect(markup).toContain('token--shape-0')
+    expect(markup).toContain('token--shape-1')
+    expect(markup).toContain('token__shape')
+    expect(markup).toContain('token__number')
+    expect(markup).toContain('data-player-number="1"')
+    expect(markup).toContain('data-player-number="2"')
+    expect(markup).toContain('aria-label="Alice\'s token, player 1"')
+    expect(markup).toContain('aria-label="Bob\'s token, player 2, Computer"')
+    expect(markup).toContain('space__token-controller')
+    expect(markup).toContain('aria-hidden="true">🤖</span>')
+    expect(markup).not.toContain('🤖 Computer')
+  })
+
+  it('includes jail status in the token accessible name', () => {
+    const base = state()
+    const game = { ...base, players: base.players.map((player, index) => index === 0 ? { ...player, inJail: true } : player) }
+    const markup = renderToStaticMarkup(
+      <Space space={SPACES[propertyIndex]} index={propertyIndex} side="bottom" style={{}} game={game} tokens={[game.players[0]]} />,
+    )
+
+    expect(markup).toContain('aria-label="Alice\'s token, player 1, in Jail"')
+  })
+})
+
 describe('Board property indicators and details', () => {
   beforeEach(() => {
     vi.mocked(useState).mockReset()
