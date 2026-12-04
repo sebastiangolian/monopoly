@@ -1601,6 +1601,28 @@ describe('player trade interface', () => {
     }
   }
 
+  it('keeps a pending human trade proposal out of the persistent log until handover', () => {
+    const base = pendingTrade()
+    const proposal = {
+      id: 2,
+      turn: 1,
+      actorId: 0,
+      type: 'trade',
+      action: 'proposed',
+      proposerId: 0,
+      recipientId: 1,
+      offer: { cash: 125, properties: [baltic], jailFreeCards: ['chance'] },
+      request: { cash: 75, properties: [boardwalk], jailFreeCards: ['communityChest'] },
+    } as unknown as NonNullable<GameState['events']>[number]
+    const markup = renderPanel({ ...base, events: [...(base.events ?? []), proposal] }, false)
+    expect(markup).toContain('Game log')
+    expect(markup).not.toContain('Ann offered Bob')
+    expect(markup).not.toContain('Cash: $125')
+    expect(markup).not.toContain('Cash: $75')
+    expect(markup).not.toContain('Baltic Avenue')
+    expect(markup).not.toContain('Boardwalk')
+  })
+
   it('keeps offer values, properties and cards out of the DOM until the recipient takes control', () => {
     const markup = renderPanel(pendingTrade(), false)
     expect(markup).toContain('Trade offer — pass the device')
