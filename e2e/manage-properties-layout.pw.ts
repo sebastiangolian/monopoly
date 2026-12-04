@@ -35,7 +35,11 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
         await expect(panel.locator('.panel__property-item')).toHaveCount(5)
         await expect(panel.locator('.panel__property-group--railroad .panel__property-item')).toHaveCount(1)
         await expect(panel.locator('.panel__property-group--utility .panel__property-item')).toHaveCount(1)
-        await expect(panel.locator('.panel__property-item').filter({ has: page.locator('.panel__property-status') })).toHaveCount(5)
+        await expect(panel.locator('.panel__property-status')).toHaveCount(5)
+        await expect(panel.locator('[data-space-index="1"]')).toHaveAttribute('data-development-level', '1')
+        await expect(panel.locator('[data-space-index="3"]')).toHaveAttribute('data-mortgaged', 'true')
+        await expect(panel.locator('[data-space-index="6"]')).toHaveAttribute('data-development-level', '0')
+        await expect(panel.locator('[data-space-index="5"]')).toHaveCount(1)
 
         for (const width of widths) {
           await page.setViewportSize({ width, height: 900 })
