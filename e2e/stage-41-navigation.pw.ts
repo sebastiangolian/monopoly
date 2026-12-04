@@ -36,7 +36,7 @@ test.describe('Stage 41 desktop game navigation', () => {
     const trade = page.locator('[data-game-sheet="trade-create"]')
     await expect(trade).toBeVisible()
     await expect(trade).toHaveAttribute('role', 'dialog')
-    await expect(trade.getByRole('heading', { name: 'Propose a trade' })).toBeVisible()
+    await expect(trade.getByRole('heading', { name: 'Propose trade' })).toBeVisible()
     await expect(trade.getByLabel('Trade with')).toBeVisible()
   })
 
