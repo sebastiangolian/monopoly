@@ -24,6 +24,11 @@ const locales = {
   },
 }
 const editions = ['usa', 'europe', 'poland']
+const editionNames = {
+  usa: ['Mediterranean Avenue', 'Baltic Avenue', 'Reading RR', 'St. James Place'],
+  europe: ['Dublin', 'Edinburgh', 'North Station', 'Prague'],
+  poland: ['Gdańsk', 'Szczecin', 'Dworzec Północny', 'Gorzów Wielkopolski'],
+}
 
 await mkdir(outputDir, { recursive: true })
 const browser = await chromium.launch({ headless: true })
@@ -54,8 +59,8 @@ try {
         if (await propertiesTab.isVisible()) await propertiesTab.click()
 
         const cards = page.locator('.panel__property-card')
-        const developed = cards.nth(1)
-        const mortgaged = cards.nth(3)
+        const developed = cards.filter({ hasText: editionNames[edition][1] })
+        const mortgaged = cards.filter({ hasText: editionNames[edition][3] })
         await developed.getByRole('button', { name: new RegExp(copy.build) }).click()
         await mortgaged.getByRole('button', { name: copy.mortgage, exact: true }).click()
         if (await propertiesTab.isVisible()) await propertiesTab.click()
