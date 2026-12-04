@@ -2618,3 +2618,82 @@ label:has(> input[type='radio']),
     font-size: 0.78rem;
   }
 }
+
+/* Stage 40: accessible computer-turn controls on desktop and in the phone action bar. */
+.computer-turn-controls--desktop {
+  display: grid;
+  gap: .45rem;
+  margin: .5rem 0;
+  padding: .65rem;
+  border: 1px solid #93c5fd;
+  border-radius: .6rem;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+.computer-turn-controls--desktop h2 {
+  margin: 0;
+  font-size: .95rem;
+}
+.computer-turn-controls__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+}
+.computer-turn-controls__actions label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+  font-weight: 650;
+}
+.computer-turn-controls__actions select,
+.mobile-action-bar__computer select {
+  min-width: 6rem;
+  min-height: 2.75rem;
+  border: 1px solid #6b7280;
+  border-radius: .4rem;
+  background: #fff;
+  color: #171717;
+  font: inherit;
+}
+.computer-turn-controls--desktop button,
+.mobile-action-bar__computer button {
+  min-height: 2.75rem;
+}
+.computer-turn-controls--desktop button:focus-visible,
+.computer-turn-controls--desktop select:focus-visible,
+.mobile-action-bar__computer button:focus-visible,
+.mobile-action-bar__computer select:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+.mobile-action-bar__computer { display: none; }
+@media (max-width: 599px) {
+  .computer-turn-controls--desktop { display: none; }
+  .mobile-action-bar__computer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .25rem .4rem;
+    width: 100%;
+    padding-bottom: .35rem;
+    border-bottom: 1px solid #d1d5db;
+    color: #1e3a8a;
+    font-size: .72rem;
+  }
+  .mobile-action-bar__computer-status {
+    flex: 1 1 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .mobile-action-bar__computer button,
+  .mobile-action-bar__computer select {
+    min-height: 2.5rem;
+    min-width: 0;
+    padding: .25rem .45rem;
+    font-size: .72rem;
+  }
+  .mobile-action-bar__computer select { max-width: 7rem; }
+}
