@@ -85,7 +85,8 @@ function place(index: number): { row: number; col: number; side: BoardSide } {
 
 export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' }>, reducedMotion = false): number[] {
   if (reducedMotion) return []
-  return Array.from({ length: Math.max(0, event.steps) }, (_, index) => (event.from + index + 1) % SPACES.length)
+  const direction = Math.sign(event.steps)
+  return Array.from({ length: Math.abs(event.steps) }, (_, index) => (event.from + direction * (index + 1) + SPACES.length) % SPACES.length)
 }
 
 export default function Board({ children, game, language = 'en', onMovementChange }: BoardProps) {
