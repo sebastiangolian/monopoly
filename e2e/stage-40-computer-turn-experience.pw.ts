@@ -111,7 +111,7 @@ test.describe('Stage 40 computer turn experience', () => {
     await expect(page.getByRole('tab', { name: 'Players', exact: true })).toBeFocused()
     await expect(page.getByRole('tab', { name: 'Players', exact: true })).toHaveAttribute('aria-selected', 'true')
     await page.keyboard.press('End')
-    await expect(page.getByRole('tab', { name: 'Log', exact: true })).toBeFocused()
+    await expect(page.locator('#mobile-tab-log')).toBeFocused()
     await page.keyboard.press('Home')
     await expect(gameTab).toBeFocused()
   })
