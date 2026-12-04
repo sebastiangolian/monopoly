@@ -10,7 +10,7 @@ Built with React, TypeScript and Vite; live at <https://sebastiangolian.github.i
 
 ## Current status
 
-**All 41 planned stages are delivered** (Milestones A–H, issues closed, pull requests merged). The app version is set automatically from Conventional Commits and shown in the header.
+**Stages 1–41 are delivered** (Milestones A–H, issues closed, pull requests merged). The app version is set automatically from Conventional Commits and shown in the header. **Next: Milestone I – playtesting fixes (Stages 42–45).**
 
 Open items:
 
@@ -67,6 +67,10 @@ Open items:
 | 41.2 | [Move secondary game panels into clear navigation](https://github.com/sebastiangolian/monopoly/issues/124) | H | #131 |
 | 41.3 | [Use contextual dialogs and non-blocking game notifications](https://github.com/sebastiangolian/monopoly/issues/125) | H | #131 |
 | 41.4 | [Unify responsive behaviour and accessibility for the board-first UI](https://github.com/sebastiangolian/monopoly/issues/126) | H | #131 |
+| 42 | [Show decisions and notifications only after the token reaches its space](https://github.com/sebastiangolian/monopoly/issues/135) | I | Planned |
+| 43 | [Remove the in-app PWA install banner](https://github.com/sebastiangolian/monopoly/issues/136) | I | Planned |
+| 44 | [Fix the Manage properties panel layout](https://github.com/sebastiangolian/monopoly/issues/137) | I | Planned |
+| 45 | [Make player tokens clearly visible on the board](https://github.com/sebastiangolian/monopoly/issues/138) | I | Planned |
 
 Before Stage 1: project scaffold and Pages deployment (#1, #4), board UI (#3), turn loop and doubles (#7, #10), purchases and rent (#8), Jail (#12) and Chance / Community Chest (#14).
 
@@ -103,6 +107,10 @@ Human or computer per seat; an offline, seeded decision engine for turns, Jail, 
 ### H – Board-first interface (Stage 41)
 
 A simplified board centre with the active player and phase-specific primary actions, shared Game / Players / Properties / Log navigation, contextual dialogs and non-blocking notifications, and unified responsive and accessibility behaviour.
+
+### I – Playtesting fixes (Stages 42–45)
+
+Issues found while playing the deployed app: decisions and notifications wait until the token reaches its space (and a decision is shown in one place only); the in-app install banner is removed because browsers offer installation themselves; the *Manage properties* panel gets a card layout that never breaks text letter by letter; player tokens become larger, higher-contrast and distinguishable without colour.
 
 ## Definition of done (version 1.0)
 
