@@ -354,3 +354,26 @@ describe('seeded computer difficulty balance benchmark', () => {
     expect(wins.hard).toBeGreaterThan(wins.normal);
   }, 600_000);
 });
+
+
+describe('Stage 41 computer-vs-computer regression', () => {
+  it('keeps the headless all-computer game advancing through the shared game state machine', () => {
+    const initial = createComputerGame(['CPU Alpha', 'CPU Beta'], { seed: 4109 })
+    expect(initial.players.every((player) => player.controller === 'computer')).toBe(true)
+
+    const result = simulateComputerGame(['CPU Alpha', 'CPU Beta'], {
+      seed: 4109,
+      maxTurns: 30,
+      maxActionsPerTurn: 250,
+      initialState: initial,
+    })
+
+    expect(['completed', 'turnLimit']).toContain(result.status)
+    expect(result.actions).toBeGreaterThan(0)
+    expect(result.turns).toBeLessThanOrEqual(30)
+    expect(result.reason).not.toContain('stalled')
+    expect(result.state.players.every((player) => player.controller === 'computer')).toBe(true)
+    expect(result.state.events?.length).toBeGreaterThan(0)
+    expect(result.state.players.every((player) => Number.isSafeInteger(player.cash) && player.cash >= 0)).toBe(true)
+  }, 30_000)
+})
