@@ -42,7 +42,7 @@ test.describe('mortgaging properties', () => {
     await baltic.getByRole('button', { name: 'Mortgage' }).click()
 
     await expect(baltic).toContainText('Status: Mortgaged')
-    await expect(baltic).toContainText('Unmortgage cost: $33')
+    await expect(baltic).toContainText(/Unmortgage cost:\\s*\\$33/)
     await expect(selectors.players(page)).toContainText('Alice — $1,470')
   })
 })
