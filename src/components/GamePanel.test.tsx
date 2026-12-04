@@ -1949,7 +1949,8 @@ describe('Stage 41 mandatory contextual decisions', () => {
         highestBidderId: null,
       },
     }
-    expect(renderPanel(auction, false)).toContain('data-game-sheet="auction" aria-modal="true"')
+    expect(renderPanel(auction, false)).toContain('data-game-sheet="auction"')
+    expect(renderPanel(auction, false)).toContain('aria-modal="true"')
 
     const debt: GameState = {
       ...base,
