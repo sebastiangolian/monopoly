@@ -4,6 +4,7 @@ import { getEdition } from '../../editions'
 import type { GameState } from '../state'
 import { chooseComputerAction } from './index'
 import { advanceComputerState, getComputerActorId } from './driver'
+import { skipComputerActionsUntilHuman } from './skip-to-human'
 
 const asComputer = (state: GameState, playerId = state.players[state.current].id): GameState => ({
   ...state,
@@ -106,6 +107,32 @@ describe('computer action strategy', () => {
         : { ...player, bankrupt: true }),
     }
     expect(chooseComputerAction(state, 0, () => 0)).toEqual({ type: 'rollForDoubles', dice: [1, 1] })
+  })
+})
+
+describe('skip computer actions until human turn', () => {
+  it('resolves a computer turn synchronously and stops when the human becomes the actor', () => {
+    const base = createGame(['CPU', 'Human'])
+    const mixed = { ...base, players: base.players.map((player) => player.id === 0 ? { ...player, controller: 'computer' as const } : player) }
+    const next = skipComputerActionsUntilHuman(mixed, () => 0.3)
+    expect(next).not.toBe(mixed)
+    expect(next.phase).not.toBe('gameOver')
+    const actorId = getComputerActorId(next)
+    const actor = next.players.find((player) => player.id === actorId)
+    expect(actor?.controller).toBe('human')
+  })
+
+  it('leaves a human-controlled decision and a finished game unchanged', () => {
+    const human = createGame(['Human', 'Other'])
+    expect(skipComputerActionsUntilHuman(human)).toBe(human)
+    const finished = { ...human, phase: 'gameOver' as const }
+    expect(skipComputerActionsUntilHuman(finished)).toBe(finished)
+  })
+
+  it('stops at a human-controlled blocking decision even when another computer is current', () => {
+    const base = createGame(['Human', 'CPU'])
+    const debtState: GameState = { ...base, current: 1, phase: 'debt', debt: { debtorId: 0, creditorId: null, amount: 10 } }
+    expect(skipComputerActionsUntilHuman(debtState)).toBe(debtState)
   })
 })
 

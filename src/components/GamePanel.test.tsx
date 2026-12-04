@@ -15,7 +15,7 @@ import type { GameState } from '../game/state'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
-  return { ...actual, useState: vi.fn((initial: unknown) => [initial, vi.fn()]), useEffect: vi.fn(), useRef: vi.fn(() => ({ current: null })) }
+  return { ...actual, useState: vi.fn((initial: unknown) => [initial, vi.fn()]), useEffect: vi.fn(), useLayoutEffect: vi.fn(), useRef: vi.fn(() => ({ current: null })) }
 })
 
 function findElement(
@@ -35,11 +35,15 @@ function findElement(
   return found
 }
 
-function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false, language: 'en' | 'pl' | 'es' = 'en') {
+function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false, language: 'en' | 'pl' | 'es' = 'en', computerActionsPaused = false) {
   return renderToStaticMarkup(
     <GamePanel
       game={game}
       language={language}
+      computerActionsPaused={computerActionsPaused}
+      onToggleComputerActionsPaused={vi.fn()}
+  onSkipToHumanTurn={vi.fn()}
+  canSkipToHumanTurn
       spaceName={getEdition(game.editionId).spaces[game.players[game.current].position].space.name}
       isBankAuction={isBankAuction}
       canBuy={false}
@@ -119,6 +123,45 @@ describe('Game log', () => {
     const game = { ...createGame(['Ann', 'Bob']) }
     delete (game as { events?: GameState['events'] }).events
     expect(renderPanel(game, false)).toContain('No recorded actions yet.')
+  })
+})
+
+describe('computer action pause controls', () => {
+  it('exposes an accessible pause action and a resumable paused status without changing game state', () => {
+    const game = createGame(['Ann', 'Bob'])
+    const active = renderPanel(game, false)
+    expect(active).toContain('Pause computer</button>')
+    expect(active).toContain('aria-pressed="false"')
+
+    const paused = renderPanel(game, false, false, 'en', true)
+    expect(paused).toContain('Resume computer</button>')
+    expect(paused).toContain('aria-pressed="true"')
+    expect(paused).toContain('Computer actions are paused. Resume to continue.')
+  })
+})
+
+describe('skip to human turn control', () => {
+  it('shows the skip action when a computer actor is active', () => {
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+    expect(markup).toContain('Skip to my turn</button>')
+  })
+})
+
+describe('mobile computer turn controls', () => {
+  it('keeps speed, pause and skip controls reachable in the fixed phone action bar', () => {
+    const base = createGame(['Bot', 'Ann'])
+    const game: GameState = {
+      ...base,
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, controller: 'computer' as const }
+        : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('class="mobile-action-bar mobile-action-bar--computer"')
+    expect(markup).toContain('id="mobile-computer-turn-speed"')
+    expect(markup).toContain('aria-label="Computer turn speed"')
+    expect(markup).toContain('Pause computer</button>')
+    expect(markup).toContain('Skip to my turn</button>')
   })
 })
 
@@ -970,10 +1013,12 @@ describe('GamePanel payment queue', () => {
     const originalUseState = vi.mocked(useState).getMockImplementation()!
     const state: unknown[] = [
       'en',
+      'normal',
+      false,
       { status: 'missing' },
       createGame(['Ann', 'Bob']),
       null,
-      { names: ['Ann', 'Bob'], count: 2 },
+      { names: ['Ann', 'Bob'], controllers: [], difficulties: [], count: 2, editionId: 'usa' },
     ]
     let stateIndex = 0
     vi.mocked(useState).mockImplementation(((initial: unknown) => {

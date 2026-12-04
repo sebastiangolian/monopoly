@@ -1104,6 +1104,45 @@ body {
   overflow-wrap: anywhere;
 }
 .game-log__entry:last-child { border-bottom: 0; }
+.game-log__entry--computer {
+  border-left: 0.25rem solid #2563eb;
+  border-radius: 0.25rem;
+  background: #eff6ff;
+  padding-left: 0.65rem;
+}
+.game-log__entry--computer .game-log__meta::after {
+  content: ' · 🤖';
+  color: #1d4ed8;
+  font-weight: 700;
+}
+.panel__computer-thinking {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.4rem 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #2563eb;
+  border-radius: 0.5rem;
+  background: #eff6ff;
+  color: #172554;
+  font-weight: 700;
+}
+.panel__computer-thinking[data-paused='true'] {
+  border-color: #64748b;
+  background: #f1f5f9;
+  color: #334155;
+}
+.panel__computer-paused {
+  color: #fff;
+}
+.panel__computer-thinking-indicator {
+  color: #2563eb;
+  font-size: 0.9rem;
+  animation: computer-thinking-pulse 1.2s ease-in-out infinite;
+}
+.panel__computer-thinking[data-paused='true'] .panel__computer-thinking-indicator { animation: none; color: #64748b; }
+@keyframes computer-thinking-pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .panel__computer-thinking-indicator { animation: none; } }
 .game-log__meta {
   display: block;
   color: #4b5563;
@@ -1893,6 +1932,30 @@ label:has(> input[type='radio']),
     min-width: 0;
     min-height: 2.65rem;
     box-sizing: border-box;
+  }
+
+  .mobile-action-bar--computer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));
+    justify-content: stretch;
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__actions select {
+    grid-column: span 2;
+    min-width: 0;
+    min-height: 2.65rem;
+    max-width: 100%;
+    font: inherit;
+    font-size: 0.78rem;
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__actions button {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .panel > .panel__actions {
@@ -3219,10 +3282,16 @@ label:has(> input[type='radio']),
   }
 }
 
-/* In landscape on phones and tablets the panel is light, so the turn summary (white on the dark
-   shell elsewhere) takes the panel's text colour (axe: 1.06:1 contrast at 844x390). */
+/* The computer-speed label sits on the dark green panel in portrait layouts. */
+.panel__computer-speed label {
+  color: #fff;
+}
+
+/* In landscape on phones and tablets the panel is light, so the turn summary and
+   computer-speed label take the panel's dark text colour. */
 @media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
-  .game-layout__panel .panel__turn {
+  .game-layout__panel .panel__turn,
+  .game-layout__panel .panel__computer-speed label {
     color: inherit;
   }
 }

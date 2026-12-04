@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { getEdition } from './editions'
 import { advanceComputerState, getComputerActorId } from './game/ai/driver'
 import Board from './components/Board'
@@ -41,9 +41,13 @@ import { createAppGame, rollAppDice, rollAppRandom } from './game/e2eControls'
 import type { Language } from './i18n/types'
 import { getUi } from './i18n/ui'
 import { getInitialLanguage, persistLanguagePreference } from './i18n/preferences'
+import { getInitialComputerTurnSpeed, persistComputerTurnSpeed, getComputerTurnDelay } from './game/ai/turn-preferences'
+import { skipComputerActionsUntilHuman } from './game/ai/skip-to-human'
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage)
+  const [computerTurnSpeed, setComputerTurnSpeed] = useState(getInitialComputerTurnSpeed)
+  const [computerActionsPaused, setComputerActionsPaused] = useState(false)
   const ui = getUi(language)
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
@@ -65,11 +69,18 @@ export default function App() {
   const [setup, setSetup] = useState({ names: [] as string[], controllers: [] as PlayerController[], difficulties: [] as (ComputerDifficulty | null)[], count: 2, editionId: 'usa' })
 
   useEffect(() => {
+    persistComputerTurnSpeed(computerTurnSpeed)
+  }, [computerTurnSpeed])
+
+  useEffect(() => {
     document.documentElement.lang = language
     persistLanguagePreference(language)
   }, [language])
 
-  useEffect(() => {
+  // Persist every committed snapshot synchronously before paint and before the
+  // passive computer-turn scheduler can enqueue its next action. This makes the
+  // previous action durable before another one can run, including on reload.
+  useLayoutEffect(() => {
     if (game) saveGame(game)
   }, [game])
 
@@ -79,8 +90,11 @@ export default function App() {
   // Computer turns are scheduled asynchronously so the board and controls
   // remain responsive between domain transitions. Blocking phases resolve
   // their own actor rather than assuming game.current is always responsible.
+  // Effect cleanup cancels the sole pending timer on pause or dependency change;
+  // a cancelled snapshot is not marked processed, so Resume can safely schedule it again.
+  // The domain snapshot is never modified by pausing, preserving pending decisions.
   useEffect(() => {
-    if (!game || game.phase === 'gameOver') return
+    if (!game || game.phase === 'gameOver' || computerActionsPaused) return
 
     const actorId = getComputerActorId(game)
     if (actorId === undefined) return
@@ -97,9 +111,9 @@ export default function App() {
       setGame((current) => current === game && current.phase !== 'gameOver' && next !== game
         ? next
         : current)
-    }, 350)
+    }, getComputerTurnDelay(computerTurnSpeed))
     return () => window.clearTimeout(timeout)
-  }, [game])
+  }, [game, computerTurnSpeed, computerActionsPaused])
 
   // Starting or resuming a game removes the setup form; discard any scroll
   // position the browser introduced while focusing its submit button.
@@ -180,6 +194,19 @@ export default function App() {
             <GamePanel
               game={game}
               language={language}
+              computerTurnSpeed={computerTurnSpeed}
+              onComputerTurnSpeedChange={setComputerTurnSpeed}
+              computerActionsPaused={computerActionsPaused}
+              onToggleComputerActionsPaused={() => setComputerActionsPaused((paused) => !paused)}
+              onSkipToHumanTurn={() => {
+                setComputerActionsPaused(false)
+                setGame((current) => current === game ? skipComputerActionsUntilHuman(current, rollAppRandom) : current)
+              }}
+              canSkipToHumanTurn={(() => {
+                const actorId = getComputerActorId(game)
+                const actor = game.players.find((candidate) => candidate.id === actorId)
+                return Boolean(actor && !actor.bankrupt && actor.controller === 'computer')
+              })()}
               spaceName={space.name}
               isBankAuction={game.bankAuctionQueue !== null}
               onNewGame={() => {

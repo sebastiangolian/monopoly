@@ -7,7 +7,7 @@ import { createGame } from './game/rules'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
-  return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn(), useRef: vi.fn((initial) => ({ current: initial })) }
+  return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn(), useLayoutEffect: vi.fn(), useRef: vi.fn((initial) => ({ current: initial })) }
 })
 
 vi.mock('./components/Setup', async () => {
@@ -59,8 +59,8 @@ describe('App saved-game startup', () => {
     expect(markup).toContain('Resume game')
     expect(markup).toContain('Start game')
     findElement(tree, (element) => element.type === 'button' && element.props.children === 'Resume game')?.props.onClick()
-    expect(setters[2]).toHaveBeenCalledWith(game)
-    expect(setters[3]).toHaveBeenCalledWith(null)
+    expect(setters[4]).toHaveBeenCalledWith(game)
+    expect(setters[5]).toHaveBeenCalledWith(null)
   })
 
   it('clears the previous save when Start game is selected', () => {
@@ -71,7 +71,7 @@ describe('App saved-game startup', () => {
     const tree = App()
     findElement(tree, (element) => element.type === 'button' && element.props.children === 'Start game')?.props.onClick()
     expect(remove).toHaveBeenCalledOnce()
-    expect(setters[3]).toHaveBeenCalledWith(null)
+    expect(setters[5]).toHaveBeenCalledWith(null)
 
   })
 
@@ -80,7 +80,7 @@ describe('App saved-game startup', () => {
     const setters = mockStateHooks()
     const tree = App()
     findElement(tree, (element) => typeof element.props.onStart === 'function')?.props.onStart(['Ann', 'Bob'])
-    expect(setters[2]).toHaveBeenCalledWith(expect.objectContaining({
+    expect(setters[4]).toHaveBeenCalledWith(expect.objectContaining({
       players: expect.arrayContaining([expect.objectContaining({ name: 'Ann' })]),
     }))
   })
@@ -95,6 +95,36 @@ describe('App saved-game startup', () => {
     const markup = renderToStaticMarkup(App())
     expect(markup).toContain('Start game')
     expect(markup).toContain(message)
+  })
+})
+
+describe('App computer-turn autosave ordering', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    vi.mocked(React.useLayoutEffect).mockReset()
+  })
+
+  it('saves each committed game snapshot in a layout effect before the passive AI scheduler', () => {
+    const game = createGame(['Ann', 'Bot'])
+    const save = vi.spyOn(persistence, 'saveGame').mockReturnValue(true)
+    let index = 0
+    vi.mocked(React.useState).mockImplementation(((initial: unknown) => {
+      const current = index++
+      const value = current === 4 ? game : typeof initial === 'function' ? (initial as () => unknown)() : initial
+      return [value, vi.fn()]
+    }) as never)
+    const layoutEffects: (() => void)[] = []
+    vi.mocked(React.useLayoutEffect).mockImplementation(((effect: () => void) => {
+      layoutEffects.push(effect)
+    }) as never)
+
+    App()
+    expect(layoutEffects.length).toBeGreaterThan(0)
+    layoutEffects[0]()
+
+    expect(save).toHaveBeenCalledOnce()
+    expect(save).toHaveBeenCalledWith(game)
   })
 })
 
@@ -138,10 +168,10 @@ describe('App language integration', () => {
     header?.props.onLanguageChange('pl')
 
     expect(setters[0]).toHaveBeenCalledWith('pl')
-    expect(setters[2]).not.toHaveBeenCalled()
+    expect(setters[4]).not.toHaveBeenCalled()
 
     findElement(tree, (element) => element.type === 'button' && element.props.children === 'Resume game')?.props.onClick()
-    expect(setters[2]).toHaveBeenCalledWith(game)
+    expect(setters[4]).toHaveBeenCalledWith(game)
     expect(game.events).toHaveLength(1)
     expect(game.players.map((player) => player.name)).toEqual(['Ann', 'Bob'])
   })
@@ -173,7 +203,7 @@ describe('App language integration', () => {
     const setters: ReturnType<typeof vi.fn>[] = []
     vi.mocked(React.useState).mockImplementation(((initial: unknown) => {
       const current = index++
-      const value = current === 2 ? game : typeof initial === 'function' ? (initial as () => unknown)() : initial
+      const value = current === 4 ? game : typeof initial === 'function' ? (initial as () => unknown)() : initial
       const setter = vi.fn()
       setters.push(setter)
       return [value, setter]
@@ -184,7 +214,7 @@ describe('App language integration', () => {
     header?.props.onLanguageChange('es')
 
     expect(setters[0]).toHaveBeenCalledWith('es')
-    expect(setters[2]).not.toHaveBeenCalled()
+    expect(setters[4]).not.toHaveBeenCalled()
     expect(game.events).toEqual([
       { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
     ])

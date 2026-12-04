@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createGame } from './rules'
+import { advanceComputerState, getComputerActorId } from './ai/driver'
 import { DEFAULT_EDITION_ID, getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import {
@@ -423,6 +424,93 @@ describe('game persistence', () => {
     const storage = memoryStorage()
     expect(saveGame(game, storage)).toBe(true)
     expect(readGameSave(storage)).toEqual({ status: 'loaded', game })
+  })
+
+  it.each([
+    {
+      phase: 'decision' as const,
+      patch: (base: GameState): GameState => ({ ...base, current: 1, phase: 'decision', dice: [2, 3] }),
+      expectedActor: 1,
+    },
+    {
+      phase: 'debt' as const,
+      patch: (base: GameState): GameState => ({
+        ...base, current: 0, phase: 'debt',
+        debt: { debtorId: 1, creditorId: 0, amount: 25 },
+        debtResumePhase: 'roll', pendingPayments: [], debtContinuation: null,
+      }),
+      expectedActor: 1,
+    },
+    {
+      phase: 'auction' as const,
+      patch: (base: GameState): GameState => ({
+        ...base, current: 0, phase: 'auction',
+        auction: {
+          propertyIndex: 1,
+          participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
+          turnOrder: [0, 1], currentBidderId: 1, currentBid: 0, highestBidderId: null,
+        },
+      }),
+      expectedActor: 1,
+    },
+    {
+      phase: 'trade' as const,
+      patch: (base: GameState): GameState => ({
+        ...base, current: 0, phase: 'trade',
+        trade: {
+          proposerId: 0, recipientId: 1,
+          offer: { cash: 0, properties: [], jailFreeCards: [] },
+          request: { cash: 0, properties: [], jailFreeCards: [] },
+          resumePhase: 'roll',
+        },
+      }),
+      expectedActor: 1,
+    },
+  ])('restores the active computer decision and actor after reloading during $phase', ({ patch, expectedActor }) => {
+    const base = createGame(['Human', 'Bot'])
+    const game: GameState = {
+      ...patch(base),
+      players: base.players.map((player, index) => index === 1
+        ? { ...player, controller: 'computer', difficulty: 'normal' }
+        : player),
+    }
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(true)
+
+    const restored = readGameSave(storage)
+    expect(restored).toEqual({ status: 'loaded', game })
+    if (restored.status === 'loaded') {
+      expect(restored.game.phase).toBe(game.phase)
+      expect(getComputerActorId(restored.game)).toBe(expectedActor)
+    }
+  })
+
+  it('persists each completed computer action before the next action can be recovered', () => {
+    const base = createGame(['Human', 'Bot'])
+    const game: GameState = {
+      ...base,
+      current: 1,
+      players: base.players.map((player, index) => index === 1
+        ? { ...player, controller: 'computer', difficulty: 'normal' }
+        : player),
+    }
+    const next = advanceComputerState(game, () => 0)
+    expect(next).not.toBe(game)
+    const storage = memoryStorage()
+
+    expect(saveGame(next, storage)).toBe(true)
+    const restored = readGameSave(storage)
+    expect(restored).toEqual({ status: 'loaded', game: next })
+    if (restored.status === 'loaded') {
+      expect(restored.game.events?.map((event) => event.id)).toEqual(next.events?.map((event) => event.id))
+      expect(restored.game.phase).toBe(next.phase)
+      expect(restored.game.current).toBe(next.current)
+
+      const resumedNext = advanceComputerState(restored.game, () => 0)
+      const resumedIds = resumedNext.events?.map((event) => event.id) ?? []
+      expect(resumedIds.length).toBeGreaterThan(restored.game.events?.length ?? 0)
+      expect(new Set(resumedIds).size).toBe(resumedIds.length)
+    }
   })
 
   it('distinguishes an unsupported save version', () => {

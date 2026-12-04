@@ -116,7 +116,7 @@ export default function GameLog({ game, language = 'en' }: GameLogProps) {
       ) : (
         <ol className="game-log__entries" aria-label={t.chronological}>
           {events.map((event) => (
-            <li className="game-log__entry" key={event.id}>
+            <li className={`game-log__entry${event.actorId !== null && game.players.find((player) => player.id === event.actorId)?.controller === 'computer' ? ' game-log__entry--computer' : ''}`} key={event.id} data-actor={event.actorId ?? undefined}>
               <span className="game-log__meta">{getDictionary(language).common.turn} {event.turn} · #{event.id}</span>
               <p>{describeGameEvent(event, game, language)}</p>
             </li>
