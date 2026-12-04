@@ -1,0 +1,66 @@
+import { test, expect } from './fixtures'
+
+const desktop = { width: 1440, height: 900 }
+
+test.describe('Stage 41 desktop game navigation', () => {
+  test.use({ viewport: desktop })
+
+  test('switches between Game, Players, Properties and Log without losing the board or turn', async ({ game, page }) => {
+    await game.startGame()
+    const tabs = page.getByRole('tablist', { name: 'Game panel navigation' })
+    await expect(tabs).toBeVisible()
+
+    await tabs.getByRole('tab', { name: 'Players' }).click()
+    await expect(page.locator('#mobile-players-panel')).toBeVisible()
+    await expect(page.locator('#mobile-players-panel')).toContainText('Alice')
+    await expect(page.locator('#mobile-players-panel')).toContainText('Bob')
+
+    await tabs.getByRole('tab', { name: 'Properties' }).click()
+    await expect(page.locator('#mobile-properties-panel')).toBeVisible()
+    await expect(page.locator('#mobile-properties-panel')).toContainText('Manage properties')
+
+    await tabs.getByRole('tab', { name: 'Log' }).click()
+    await expect(page.locator('#mobile-log-panel')).toBeVisible()
+    await expect(page.locator('#mobile-log-panel')).toContainText('Game log')
+
+    await tabs.getByRole('tab', { name: 'Game' }).click()
+    await expect(page.locator('#mobile-game-panel')).toBeVisible()
+    await expect(page.locator('.board-center-actions')).toBeVisible()
+    await expect(page.locator('.board-center-actions').getByRole('button', { name: 'Roll dice' })).toBeVisible()
+  })
+
+  test('opens the existing trade sheet from navigation and keeps its form available', async ({ game, page }) => {
+    await game.startGame()
+    await page.getByRole('button', { name: 'Propose trade' }).click()
+
+    const trade = page.locator('[data-game-sheet="trade-create"]')
+    await expect(trade).toBeVisible()
+    await expect(trade).toHaveAttribute('role', 'dialog')
+    await expect(trade.getByRole('heading', { name: 'Propose a trade' })).toBeVisible()
+    await expect(trade.getByLabel('Trade with')).toBeVisible()
+  })
+
+  test('opens the existing restart confirmation from navigation and restores focus on cancel', async ({ game, page }) => {
+    await game.startGame()
+    const restart = page.getByRole('button', { name: 'Restart' })
+    await restart.click()
+
+    const confirmation = page.getByRole('alertdialog')
+    await expect(confirmation).toBeVisible()
+    await confirmation.getByRole('button', { name: 'Cancel' }).click()
+    await expect(confirmation).toHaveCount(0)
+    await expect(restart).toBeFocused()
+  })
+
+  test('keeps desktop navigation usable by keyboard', async ({ game, page }) => {
+    await game.startGame()
+    const players = page.getByRole('tab', { name: 'Players' })
+    await players.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByRole('tab', { name: 'Properties' })).toBeFocused()
+    await page.keyboard.press('End')
+    await expect(page.getByRole('tab', { name: 'Log' })).toBeFocused()
+    await page.keyboard.press('Home')
+    await expect(page.getByRole('tab', { name: 'Game' })).toBeFocused()
+  })
+})
