@@ -243,7 +243,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
   const development = game.buildings[index]
   const mortgaged = game.mortgaged.includes(index)
   const purchasable = isPurchasable(space)
-  const classes = ['space', `space--${space.type}`, `space--${side}`]
+  const classes = ['space', `space--${space.type}`, `space--${side}`, ...(space.type === 'corner' ? [`space--corner-${space.kind}`] : [])]
   if (group) classes.push(`space--group-${group}`)
   if (owner) classes.push('space--owned')
   if (mortgaged) classes.push('space--mortgaged')
