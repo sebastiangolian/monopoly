@@ -247,7 +247,9 @@ export default function GamePanel({
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('focusin', handleFocusIn)
       if (lockPageScroll) document.body.style.overflow = previousBodyOverflow
-      if (!activeDialog.isConnected) {
+      const dialogWasDismissed = !activeDialog.isConnected ||
+        (tradeSheetOpen && activeDialog.getAttribute('data-sheet-open') !== 'true')
+      if (dialogWasDismissed) {
         if (trigger?.isConnected) trigger.focus()
         else if (panelRef.current?.isConnected) panelRef.current.focus()
       }
