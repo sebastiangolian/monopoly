@@ -2835,7 +2835,7 @@ label:has(> input[type='radio']),
   z-index: 1000;
   top: 50%;
   left: 50%;
-  width: min( min(42rem, calc(100vw - 2rem)), calc(100vw - 2rem));
+  width: min(42rem, calc(100vw - 2rem));
   max-height: min(85dvh, 52rem);
   overflow: auto;
   transform: translate(-50%, -50%);
@@ -2844,8 +2844,17 @@ label:has(> input[type='radio']),
   border-radius: 0.85rem;
   background: #fff;
   color: #171717;
-  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 62%), 0 1rem 3rem rgb(0 0 0 / 25%);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 25%);
   overscroll-behavior: contain;
+}
+
+.panel > .mobile-game-sheet[role='dialog']::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgb(0 0 0 / 62%);
+  pointer-events: auto;
 }
 
 .contextual-decision {
@@ -2870,7 +2879,7 @@ label:has(> input[type='radio']),
 
 .game-notification {
   position: fixed;
-  z-index: 1100;
+  z-index: 900;
   top: max(0.75rem, env(safe-area-inset-top));
   left: 50%;
   width: min( min(36rem, calc(100vw - 2rem)), calc(100vw - 2rem));
@@ -2897,7 +2906,7 @@ label:has(> input[type='radio']),
     padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1rem calc(env(safe-area-inset-bottom, 0px) + 1rem);
     border: 0;
     border-radius: 0;
-    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 62%);
+    box-shadow: none;
   }
 
   .game-notification {
