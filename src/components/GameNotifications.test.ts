@@ -29,7 +29,7 @@ describe('non-blocking game notification policy', () => {
   it.each(['diceRolled', 'playerMoved', 'trade', 'gameStarted', 'purchaseDeclined'] as const)(
     'does not interrupt play for the %s event',
     (type) => {
-      expect(isNotifiableGameEvent(event({ type }))).toBe(false)
+      expect(isNotifiableGameEvent(event(type))).toBe(false)
     },
   )
 })
