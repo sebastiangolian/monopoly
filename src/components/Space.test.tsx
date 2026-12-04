@@ -114,6 +114,46 @@ describe('Board player token identity', () => {
     expect(goToJailMarkup).toContain('space--corner-goToJail')
   })
 
+  it('renders four distinct player identities together, including computer badges', () => {
+    const base = createGame(['Alice', 'Bob', 'Carol', 'Dave'])
+    const game = {
+      ...base,
+      players: base.players.map((player, index) => ({
+        ...player,
+        controller: index === 1 || index === 3 ? 'computer' as const : 'human' as const,
+      })),
+    }
+    const markup = renderToStaticMarkup(
+      <Space space={SPACES[propertyIndex]} index={propertyIndex} side="bottom" style={{}} game={game} tokens={[...game.players]} />,
+    )
+
+    expect(markup.match(/class="token token--shape-/g)).toHaveLength(4)
+    for (let number = 1; number <= 4; number++) {
+      expect(markup).toContain(`data-player-number="${number}"`)
+      expect(markup).toContain(`token--shape-${number - 1}`)
+    }
+    expect(markup.match(/space__token-controller/g)).toHaveLength(2)
+    expect(markup).not.toContain('Computer</span>')
+  })
+
+  it.each(['brown', 'lightBlue', 'pink', 'orange', 'red', 'yellow', 'green', 'darkBlue'] as const)(
+    'keeps token identity and ownership markers distinct on the %s colour group',
+    (group) => {
+      const index = SPACES.findIndex((space) => space.type === 'property' && space.group === group)
+      const base = createGame(['Alice', 'Bob', 'Carol', 'Dave'])
+      const game = { ...base, owners: { [index]: 2 } }
+      const markup = renderToStaticMarkup(
+        <Space space={SPACES[index]} index={index} side="bottom" style={{}} game={game} tokens={[...game.players]} />,
+      )
+
+      expect(markup.match(/class="token token--shape-/g)).toHaveLength(4)
+      expect(markup).toContain('space__ownership--shape-2')
+      expect(markup).toContain('data-owner-number="3"')
+      expect(markup.indexOf('space__indicators')).toBeLessThan(markup.indexOf('space__content'))
+      expect(markup.indexOf('space__content')).toBeLessThan(markup.indexOf('space__tokens'))
+    },
+  )
+
   it('includes jail status in the token accessible name', () => {
     const base = state()
     const game = { ...base, players: base.players.map((player, index) => index === 0 ? { ...player, inJail: true } : player) }
