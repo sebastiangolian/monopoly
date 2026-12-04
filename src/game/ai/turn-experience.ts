@@ -66,6 +66,7 @@ export function skipComputerTurnsToHuman(
   initialState: GameState,
   random: RandomSource = Math.random,
   maxActions = 1000,
+  onAction?: (state: GameState) => void,
 ): SkipToHumanResult {
   let state = initialState
   let actions = 0
@@ -82,6 +83,7 @@ export function skipComputerTurnsToHuman(
 
     state = next
     actions += 1
+    onAction?.(state)
   }
 
   return { state, actions, reachedHumanTurn: !getComputerTurnActor(state) && state.phase !== 'gameOver' }
