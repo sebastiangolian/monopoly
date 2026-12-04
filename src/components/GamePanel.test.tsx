@@ -1836,3 +1836,56 @@ describe('computer player presentation', () => {
     }
   })
 })
+
+
+describe('Stage 41 navigation state and panel content', () => {
+  it('marks the correct active player after a turn change without hiding secondary panels', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      current: 1,
+      phase: 'roll',
+      owners: { 1: 0, 3: 1 },
+    }
+    const tree = GamePanel({
+      game, spaceName: 'Mediterranean Avenue', canBuy: false,
+      canPayBail: false, canPayDebt: false, canUseJailCard: false,
+      onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
+      onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
+      onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
+      onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
+      onSellBuilding: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
+    })
+    const players = findElement(tree, (element) => element.props.id === 'mobile-players-panel')
+    const properties = findElement(tree, (element) => element.props.id === 'mobile-properties-panel')
+    const log = findElement(tree, (element) => element.props.id === 'mobile-log-panel')
+    const activePlayer = findElement(players, (element) =>
+      element.type === 'li' && element.props['aria-current'] === 'true',
+    )
+    expect(activePlayer).toBeDefined()
+    expect(activePlayer?.props.children).toEqual(expect.anything())
+    expect(findElement(activePlayer, (element) => element.type === 'strong')?.props.children).toBe('Bob')
+    expect(findElement(properties, (element) => element.type === 'strong' && element.props.children === 'Mediterranean Avenue')).toBeDefined()
+    expect(findElement(properties, (element) => element.type === 'strong' && element.props.children === 'Baltic Avenue')).toBeDefined()
+    expect(log).toBeDefined()
+  })
+
+  it('keeps the existing player list, owned-property summary and event history available through navigation', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      owners: { 1: 0 },
+      events: [
+        ...(base.events ?? []),
+        { id: 2, turn: 1, actorId: 0, type: 'propertyPurchased', propertyIndex: 1, price: 60 },
+      ],
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('id="mobile-players-panel"')
+    expect(markup).toContain('Ann')
+    expect(markup).toContain('Mediterranean Avenue')
+    expect(markup).toContain('id="mobile-properties-panel"')
+    expect(markup).toContain('id="mobile-log-panel"')
+    expect(markup).toContain('Ann bought Mediterranean Avenue for $60')
+  })
+})
