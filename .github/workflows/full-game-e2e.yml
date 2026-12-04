@@ -38,6 +38,14 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run full-game browser tests
         run: npx playwright test
+      - name: Upload Stage 44 property layout screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage-44-manage-properties-layout-screenshots
+          path: artifacts/manage-properties-layout/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Upload Playwright diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@v4

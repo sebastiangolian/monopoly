@@ -310,6 +310,19 @@ export default function GamePanel({
       })
     : []
 
+  const propertyGroups = manageableProperties.reduce<Array<{ key: string; type: 'property' | 'railroad' | 'utility'; indexes: number[] }>>((groups, index) => {
+    const space = board[index]
+    if (space.type !== 'property' && space.type !== 'railroad' && space.type !== 'utility') return groups
+    const key = space.type === 'property' ? space.group : space.type
+    const existing = groups.find((group) => group.key === key && group.type === space.type)
+    if (existing) existing.indexes.push(index)
+    else groups.push({ key, type: space.type, indexes: [index] })
+    return groups
+  }, []).sort((a, b) => {
+    const order = { property: 0, railroad: 1, utility: 2 }
+    return order[a.type] - order[b.type]
+  })
+
   return (
     <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1}>
       <nav className="mobile-panel-tabs" role="tablist" aria-label={language === 'pl' ? 'Nawigacja panelu gry' : language === 'es' ? 'Navegación del panel de juego' : 'Game panel navigation'} onKeyDown={(event) => {
@@ -766,8 +779,23 @@ export default function GamePanel({
           {manageableProperties.length === 0 ? (
             <p>{ui.panel.noProperties}</p>
           ) : (
-            <ul>
-              {manageableProperties.map((index) => {
+            <div className="panel__property-groups">
+              {propertyGroups.map((group) => (
+                <section
+                  key={group.key}
+                  className={`panel__property-group panel__property-group--${group.type}`}
+                  data-property-group={group.key}
+                  aria-label={group.type === 'property'
+                    ? group.key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase())
+                    : group.type === 'railroad' ? dictionary.property.railroadCount : dictionary.property.utilityCount}
+                >
+                  {group.type === 'property' && (
+                    <h3 className="panel__property-group-title">
+                      {group.key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase())}
+                    </h3>
+                  )}
+                  <ul className="panel__property-list">
+                    {group.indexes.map((index) => {
                 const space = board[index]
                 if (space.type !== 'property' && space.type !== 'railroad' && space.type !== 'utility') return null
                 const mortgaged = game.mortgaged.includes(index)
@@ -850,48 +878,102 @@ export default function GamePanel({
                 const releaseCost = unmortgageCostFor(index)
                 const canUnmortgage = !propertyManager.bankrupt && mortgaged &&
                   propertyManager.cash >= releaseCost && debtActionAllowed
+                const developmentStatus = space.type === 'property'
+                  ? development === 'hotel'
+                    ? ui.panel.hotel
+                    : interpolate(ui.panel.housesOf, { count: development })
+                  : null
+                const notMortgagedStatus = ui.panel.notMortgaged || (language === 'pl' ? 'Bez hipoteki' : language === 'es' ? 'Sin hipoteca' : 'Not mortgaged')
+                const status = mortgaged
+                  ? ui.panel.mortgaged
+                  : developmentStatus
+                    ? `${notMortgagedStatus} · ${developmentStatus}`
+                    : notMortgagedStatus
                 return (
-                  <li key={index}>
-                    <div>
-                      <strong>{space.name}</strong>
-                      <span>{ui.panel.purchasePrice} {money(priceFor(index))}</span>
-                      <span>{ui.panel.mortgageValue} {money(mortgageValueFor(index))}</span>
-                      <span>{ui.panel.status} {mortgaged ? ui.panel.mortgaged : ui.panel.notMortgaged}</span>
-                      {mortgaged && <span>{ui.panel.unmortgageCost} {money(releaseCost, language)}</span>}
-                    </div>
-                    {space.type === 'property' && (
-                      <>
-                        <span>{ui.panel.development} {development === 'hotel' ? ui.panel.hotel : interpolate(ui.panel.housesOf, { count: development })}</span>
-                        <span>{ui.panel.houseCost} {money(houseCost, language)}</span>
-                        <span>{ui.panel.hotelUpgradeCost} {money(houseCost, language)}</span>
-                        <button type="button" onClick={() => onBuildHouse(index)} disabled={!canBuildHouse}
-                          title={canBuildHouse ? undefined : buildDisabledReason}>
-                          {interpolate(ui.panel.buildHouseWithCost, { amount: money(houseCost, language) })}
-                        </button>
-                        <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
-                          title={canBuildHotel ? undefined : hotelDisabledReason}>
-                          {interpolate(ui.panel.buildHotelWithCost, { amount: money(houseCost, language) })}
-                        </button>
-                        {game.phase === 'debt' && hasDevelopment && (
-                          <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
-                            title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
-                            {interpolate(ui.panel.sellBuildingWithCost, { amount: money(Math.floor(houseCost / 2), language) })}
-                          </button>
+                  <li
+                    key={index}
+                    className="panel__property-item"
+                    data-space-index={index}
+                    data-development-level={space.type === 'property' ? development : undefined}
+                    data-mortgaged={mortgaged}
+                  >
+                    <article className="panel__property-card">
+                      <header className="panel__property-header">
+                        <span
+                          className={space.type === 'property' ? `panel__property-swatch space--group-${space.group}` : 'panel__property-swatch panel__property-swatch--plain'}
+                          aria-hidden="true"
+                        />
+                        <strong className="panel__property-name">{space.name}</strong>
+                        <span className="panel__property-status">{ui.panel.status} {status}</span>
+                      </header>
+                      <dl className="panel__property-details">
+                        <div>
+                          <dt>{ui.panel.purchasePrice}</dt>
+                          <dd>{money(priceFor(index))}</dd>
+                        </div>
+                        <div>
+                          <dt>{ui.panel.mortgageValue}</dt>
+                          <dd>{money(mortgageValueFor(index))}</dd>
+                        </div>
+                        {mortgaged && (
+                          <div>
+                            <dt>{ui.panel.unmortgageCost}</dt>
+                            <dd>{money(releaseCost, language)}</dd>
+                          </div>
                         )}
-                      </>
-                    )}
-                    {mortgaged ? (
-                      <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
-                        {interpolate(ui.panel.unmortgageAction, { amount: money(releaseCost, language) })}
-                      </button>
-                    ) : (
-                      <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
-                    )}
+                        {space.type === 'property' && (
+                          <>
+                            <div>
+                              <dt>{ui.panel.development}</dt>
+                              <dd>{development === 'hotel' ? ui.panel.hotel : interpolate(ui.panel.housesOf, { count: development })}</dd>
+                            </div>
+                            <div>
+                              <dt>{ui.panel.houseCost}</dt>
+                              <dd>{money(houseCost, language)}</dd>
+                            </div>
+                            <div>
+                              <dt>{ui.panel.hotelUpgradeCost}</dt>
+                              <dd>{money(houseCost, language)}</dd>
+                            </div>
+                          </>
+                        )}
+                      </dl>
+                      <div className="panel__property-actions">
+                        {space.type === 'property' && (
+                          <>
+                            <button type="button" onClick={() => onBuildHouse(index)} disabled={!canBuildHouse}
+                              title={canBuildHouse ? undefined : buildDisabledReason}>
+                              {interpolate(ui.panel.buildHouseWithCost, { amount: money(houseCost, language) })}
+                            </button>
+                            <button type="button" onClick={() => onBuildHotel(index)} disabled={!canBuildHotel}
+                              title={canBuildHotel ? undefined : hotelDisabledReason}>
+                              {interpolate(ui.panel.buildHotelWithCost, { amount: money(houseCost, language) })}
+                            </button>
+                            {game.phase === 'debt' && hasDevelopment && (
+                              <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
+                                title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
+                                {interpolate(ui.panel.sellBuildingWithCost, { amount: money(Math.floor(houseCost / 2), language) })}
+                              </button>
+                            )}
+                          </>
+                        )}
+                        {mortgaged ? (
+                          <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
+                            title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                            {interpolate(ui.panel.unmortgageAction, { amount: money(releaseCost, language) })}
+                          </button>
+                        ) : (
+                          <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
+                        )}
+                      </div>
+                    </article>
                   </li>
                 )
-              })}
-            </ul>
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
           )}
         </section>
       )}

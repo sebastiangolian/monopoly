@@ -28,6 +28,7 @@ test.describe('building houses', () => {
 
 test.describe('mortgaging properties', () => {
   test.use({ e2eConfig: { dice: [1, 2] } })
+  test.beforeEach(async ({ page }) => page.setViewportSize({ width: 600, height: 900 }))
 
   test('mortgages an owned property and credits its mortgage value', async ({ game, page }) => {
     await game.startGame()
@@ -41,7 +42,7 @@ test.describe('mortgaging properties', () => {
     await baltic.getByRole('button', { name: 'Mortgage' }).click()
 
     await expect(baltic).toContainText('Status: Mortgaged')
-    await expect(baltic).toContainText('Unmortgage cost: $33')
+    await expect(baltic).toContainText(/Unmortgage cost:\s*\$33/)
     await expect(selectors.players(page)).toContainText('Alice — $1,470')
   })
 })

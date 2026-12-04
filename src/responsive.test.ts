@@ -38,6 +38,7 @@ describe('responsive layout regression contract', () => {
     for (const selector of [
       '.panel',
       '.panel__properties li',
+      '.panel__property-card',
       '.panel__auction-form',
       '.panel__trade-sides',
       '.panel__standings-scroll',
@@ -46,7 +47,7 @@ describe('responsive layout regression contract', () => {
     ]) expect(css).toContain(selector)
 
     expect(css).toMatch(/\.panel\s*\{[^}]*max-width:\s*100%/)
-    expect(css).toMatch(/\.panel__properties li\s*\{[^}]*flex-wrap:\s*wrap/)
+    expect(css).toMatch(/\.panel__property-header\s*\{[^}]*flex-wrap:\s*wrap/)
     expect(css).toMatch(/\.space-dialog\s*\{[^}]*max-width:\s*100%/)
   })
 
