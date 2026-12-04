@@ -443,6 +443,9 @@ body {
 .panel__message {
   margin: 0;
 }
+
+/* The app shell is dark green; keep the turn summary readable on that surface. */
+.panel__turn { color: #fff; }
 .panel__jail {
   color: #f5f5f5;
   font-weight: 650;
