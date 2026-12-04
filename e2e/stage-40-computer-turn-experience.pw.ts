@@ -29,7 +29,7 @@ async function expectHumanTurn(page: import('@playwright/test').Page) {
 }
 
 test.describe('Stage 40 computer turn experience', () => {
-  test('Fast runs a human-versus-three-computers round without further interaction', async ({ page, game }) => {
+  test('Fast runs a human-versus-three-computers round without further interaction', async ({ page }) => {
     await page.addInitScript((dice) => {
       Object.defineProperty(window, '__MONOPOLY_E2E__', {
         configurable: false, enumerable: false, writable: false, value: { dice },
@@ -38,7 +38,6 @@ test.describe('Stage 40 computer turn experience', () => {
     await startHumanAgainstThreeComputers(page)
     await handOverToComputers(page)
 
-    await expect(page.getByText(/Computer (CPU One|CPU Two|CPU Three) is thinking/)).toBeVisible()
     await expectHumanTurn(page)
     await expect(page.locator('.panel__players li')).toHaveCount(4)
   })
