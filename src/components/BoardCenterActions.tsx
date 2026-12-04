@@ -10,16 +10,7 @@ type BoardCenterActionsProps = {
   language: Language
   spaceName: string
   onRoll: () => void
-  onPayBail: () => void
-  onUseJailCard: () => void
-  onRollForDoubles: () => void
-  onBuy: () => void
-  onPass: () => void
   onEndTurn: () => void
-  onNewGame: () => void
-  canBuy: boolean
-  canPayBail: boolean
-  canUseJailCard: boolean
 }
 
 export default function BoardCenterActions({
