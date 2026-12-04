@@ -6,6 +6,8 @@ import type { Language } from '../i18n/types'
 
 type Props = { game: GameState; language: Language }
 
+export const GAME_NOTIFICATION_DURATION_MS = 4200
+
 const NOTIFIABLE_EVENTS = new Set<GameEvent['type']>([
   'propertyPurchased', 'rentPaid', 'cashCollected', 'payment',
   'taxPaid', 'cardDrawn', 'jail', 'auction', 'debt', 'bankruptcy',
@@ -42,13 +44,12 @@ export default function GameNotifications({ game, language }: Props) {
     const timeout = window.setTimeout(() => {
       setMessage('')
       setEventId(null)
-    }, 4200)
+    }, GAME_NOTIFICATION_DURATION_MS)
     return () => window.clearTimeout(timeout)
   }, [latest?.id])
 
-  if (!message) return null
   return (
-    <div key={eventId ?? 'empty'} className="game-notification" role="status" aria-live="polite" aria-atomic="true" data-event-id={eventId}>
+    <div key={eventId ?? 'empty'} className={message ? 'game-notification' : 'sr-only'} role="status" aria-live="polite" aria-atomic="true" aria-relevant="additions text" data-event-id={message ? eventId ?? undefined : undefined}>
       {message}
     </div>
   )
