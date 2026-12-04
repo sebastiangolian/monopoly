@@ -168,10 +168,10 @@ export default function App() {
                 {computerTurnPaused ? 'Resume' : 'Pause'}
               </button>
               <button type="button" onClick={() => {
+                const snapshot = game
+                const next = advanceComputerUntilHumanTurn(snapshot, rollAppRandom)
                 setComputerTurnPaused(false)
-                setGame((current) => current
-                  ? advanceComputerUntilHumanTurn(current, rollAppRandom)
-                  : current)
+                setGame((current) => current === snapshot ? next : current)
               }}>
                 Skip to my turn
               </button>
