@@ -97,7 +97,7 @@ for (const language of ['en', 'pl', 'es'] as const) {
               const canvas = document.createElement('canvas')
               const context = canvas.getContext('2d')
               if (context) context.font = style.font
-              const words = (element.textContent ?? '').trim().split(/\\s+/)
+              const words = (element.textContent ?? '').trim().split(' ')
               return { width: element.clientWidth, longestWord: Math.max(0, ...words.map((word) => context?.measureText(word).width ?? 0)) }
             })
             return {
