@@ -19,8 +19,8 @@ test.describe('computer player turn automation', () => {
     await page.waitForTimeout(400)
     await expect(selectors.actions(page)).toContainText(/Roll dice|Roll again/)
     await page.getByRole('button', { name: /^Roll dice|^Roll again/ }).click()
-    await expect(selectors.button(page, 'Buy property Reading Railroad ($200)')).toBeVisible()
-    await selectors.button(page, 'Buy property Reading Railroad ($200)').click()
+    await expect(page.getByRole('dialog', { name: 'Buy property' })).toBeVisible()
+    await page.getByRole('dialog', { name: 'Buy property' }).getByRole('button', { name: 'Buy property' }).click()
     await expect(selectors.players(page)).toContainText('Reading Railroad')
     await selectors.button(page, 'End turn').click()
 
@@ -50,7 +50,7 @@ test.describe('Stage 41 human-versus-computer board-first regression', () => {
     await expect(page.locator('.mobile-action-bar')).toBeVisible()
 
     await selectors.button(page, 'Roll dice').click()
-    await selectors.button(page, 'Buy property Reading Railroad ($200)').click()
+    await page.getByRole('dialog', { name: 'Buy property' }).getByRole('button', { name: 'Buy property' }).click()
     await selectors.button(page, 'End turn').click()
 
     // Bob's turn is fully automated; the game must return to Alice without
