@@ -621,7 +621,7 @@ export default function GamePanel({
         </section>
       )}
       {computerTurnActorId !== undefined && onToggleComputerPause && onSkipComputerTurn && onComputerSpeedChange && (
-        <section className="computer-turn-controls" aria-labelledby="computer-turn-heading">
+        <section className="computer-turn-controls computer-turn-controls--desktop" aria-labelledby="computer-turn-heading">
           <h2 id="computer-turn-heading">{ui.panel.computerControls}</h2>
           <p className="computer-turn-controls__status" role="status">
             <strong>{playerName(computerTurnActorId)}</strong> — {computerTurnPaused ? ui.panel.computerPaused : ui.panel.computerThinking}
@@ -629,9 +629,25 @@ export default function GamePanel({
           <div className="computer-turn-controls__actions" role="group" aria-label={ui.panel.computerControls}>
             <button type="button" onClick={onToggleComputerPause}>{computerTurnPaused ? ui.panel.resumeComputer : ui.panel.pauseComputer}</button>
             <button type="button" onClick={onSkipComputerTurn}>{ui.panel.skipComputerTurn}</button>
+            <label>{ui.panel.computerSpeed}
+              <select aria-label={ui.panel.computerSpeed} value={computerTurnSpeed} onChange={(event) => onComputerSpeedChange(event.target.value as ComputerTurnSpeed)}>
+                <option value="slow">{ui.panel.speedSlow}</option><option value="normal">{ui.panel.speedNormal}</option><option value="fast">{ui.panel.speedFast}</option><option value="instant">{ui.panel.speedInstant}</option>
+              </select>
+            </label>
+          </div>
+        </section>
+      )}
+      <div className="mobile-action-bar" role="region" aria-label={ui.panel.availableActions}>
+        {computerTurnActorId !== undefined && onToggleComputerPause && onSkipComputerTurn && onComputerSpeedChange && (
+          <div className="mobile-action-bar__computer" aria-label={ui.panel.computerControls}>
+            <span className="mobile-action-bar__computer-status" role="status">
+              <strong>{playerName(computerTurnActorId)}</strong> — {computerTurnPaused ? ui.panel.computerPaused : ui.panel.computerThinking}
+            </span>
+            <button type="button" onClick={onToggleComputerPause}>{computerTurnPaused ? ui.panel.resumeComputer : ui.panel.pauseComputer}</button>
+            <button type="button" onClick={onSkipComputerTurn}>{ui.panel.skipComputerTurn}</button>
             <label>
-              {ui.panel.computerSpeed}
-              <select value={computerTurnSpeed} onChange={(event) => onComputerSpeedChange(event.target.value as ComputerTurnSpeed)}>
+              <span className="sr-only">{ui.panel.computerSpeed}</span>
+              <select aria-label={ui.panel.computerSpeed} value={computerTurnSpeed} onChange={(event) => onComputerSpeedChange(event.target.value as ComputerTurnSpeed)}>
                 <option value="slow">{ui.panel.speedSlow}</option>
                 <option value="normal">{ui.panel.speedNormal}</option>
                 <option value="fast">{ui.panel.speedFast}</option>
@@ -639,9 +655,7 @@ export default function GamePanel({
               </select>
             </label>
           </div>
-        </section>
-      )}
-      <div className="mobile-action-bar" role="region" aria-label={ui.panel.availableActions}>
+
         <div className="mobile-action-bar__status">
           <span className="token" style={{ background: game.players.find((player) => player.id === (game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id))?.color }} aria-hidden="true" />
           <strong>{playerName(game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id)}</strong>
