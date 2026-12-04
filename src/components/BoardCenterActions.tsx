@@ -100,10 +100,7 @@ export default function BoardCenterActions({
             </button>
           )}
           {game.phase === 'decision' && (
-            <>
-              <button type="button" onClick={onBuy} disabled={!canBuy}>{ui.panel.buyProperty}</button>
-              <button type="button" className="board-center-actions__secondary" onClick={onPass}>{ui.panel.pass}</button>
-            </>
+            <p className="board-center-actions__waiting" role="status">{ui.panel.buyProperty}</p>
           )}
           {game.phase === 'jail' && (
             <>
