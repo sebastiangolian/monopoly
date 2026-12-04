@@ -12,7 +12,7 @@ function render(game: GameState, overrides: Partial<ComponentProps<typeof BoardC
     <BoardCenterActions
       game={game}
       language={language}
-      spaceName="Go"
+      spaceName="GO"
       canBuy
       canPayBail
       canUseJailCard
@@ -36,7 +36,7 @@ describe('compact board-centre actions', () => {
 
     expect(markup).toContain('Ann')
     expect(markup).toContain('$1,500')
-    expect(markup).toContain('Go')
+    expect(markup).toContain('GO')
     expect(markup).toContain(getUi('en').panel.rollDice)
     const withDice = render({ ...game, dice: [2, 5] })
     expect(withDice).toContain('aria-label="Dice: 2 and 5, total 7"')
