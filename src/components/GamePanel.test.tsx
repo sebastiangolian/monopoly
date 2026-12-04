@@ -147,6 +147,24 @@ describe('skip to human turn control', () => {
   })
 })
 
+describe('mobile computer turn controls', () => {
+  it('keeps speed, pause and skip controls reachable in the fixed phone action bar', () => {
+    const base = createGame(['Bot', 'Ann'])
+    const game: GameState = {
+      ...base,
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, controller: 'computer' as const }
+        : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('class="mobile-action-bar mobile-action-bar--computer"')
+    expect(markup).toContain('id="mobile-computer-turn-speed"')
+    expect(markup).toContain('aria-label="Computer turn speed"')
+    expect(markup).toContain('Pause computer</button>')
+    expect(markup).toContain('Skip to my turn</button>')
+  })
+})
+
 describe('mobile game panel navigation', () => {
   it('exposes Game, Players, Properties and Log tabs while keeping turn actions available', () => {
     const markup = renderPanel(createGame(['Ann', 'Bob']), false)
