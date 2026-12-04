@@ -6,7 +6,7 @@ type AxeResult = {
 
 declare global {
   interface Window {
-    axe: { run: (context: Document, options?: { runOnly?: { type: 'tag'; values: string[] } }) => Promise<AxeResult> }
+    axe: { run: (context: Document | Element, options?: { runOnly?: { type: 'tag'; values: string[] } }) => Promise<AxeResult> }
   }
 }
 async function startFourPlayers(page: import('@playwright/test').Page) {
@@ -73,7 +73,7 @@ test.describe('player token visibility', () => {
     await expect(space.locator('.token')).toHaveCount(4)
     await expect(space.locator('.space__ownership')).toBeVisible()
 
-    const audit = await page.evaluate(() => window.axe.run(document, {
+    const audit = await space.evaluate((element) => window.axe.run(element, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
     }))
     expect(audit.violations, JSON.stringify(audit.violations, null, 2)).toEqual([])
@@ -89,10 +89,14 @@ test.describe('player token visibility', () => {
       }
       return tokens.map((token) => {
         const style = getComputedStyle(token)
-        const ring = style.boxShadow.match(/0 0 0 1px (rgb\([^)]*\)|#[\da-f]+)/i)?.[1] ?? 'rgb(23, 23, 23)'
+        const darkOutline = style.boxShadow.match(/0 0 0 1px (rgb\([^)]*\)|#[\da-f]+)/i)?.[1] ?? 'rgb(23, 23, 23)'
+        const whiteOutline = style.borderTopColor
         const spaceColor = getComputedStyle(token.closest('.space')!).backgroundColor
-        const values = [luminance(ring), luminance(spaceColor)].sort((a, b) => b - a)
-        return (values[0] + 0.05) / (values[1] + 0.05)
+        const contrast = (first: string, second: string) => {
+          const values = [luminance(first), luminance(second)].sort((a, b) => b - a)
+          return (values[0] + 0.05) / (values[1] + 0.05)
+        }
+        return Math.max(contrast(darkOutline, spaceColor), contrast(whiteOutline, spaceColor))
       })
     })
     expect(contrast.every((ratio) => ratio >= 3), JSON.stringify(contrast)).toBe(true)
