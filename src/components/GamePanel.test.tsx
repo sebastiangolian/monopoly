@@ -42,6 +42,8 @@ function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false
       language={language}
       computerActionsPaused={computerActionsPaused}
       onToggleComputerActionsPaused={vi.fn()}
+  onSkipToHumanTurn={vi.fn()}
+  canSkipToHumanTurn
       spaceName={getEdition(game.editionId).spaces[game.players[game.current].position].space.name}
       isBankAuction={isBankAuction}
       canBuy={false}
@@ -135,6 +137,13 @@ describe('computer action pause controls', () => {
     expect(paused).toContain('Resume computer</button>')
     expect(paused).toContain('aria-pressed="true"')
     expect(paused).toContain('Computer actions are paused. Resume to continue.')
+  })
+})
+
+describe('skip to human turn control', () => {
+  it('shows the skip action when a computer actor is active', () => {
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+    expect(markup).toContain('Skip to my turn</button>')
   })
 })
 
