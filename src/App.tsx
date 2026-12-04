@@ -52,6 +52,7 @@ export default function App() {
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
   const [isTokenMoving, setIsTokenMoving] = useState(false)
+  const [, setMovementRevision] = useState(0)
   const presentedGameRef = useRef<GameState | null>(null)
   const [savedGame, setSavedGame] = useState<GameState | null>(() =>
     startupSave.status === 'loaded' ? startupSave.game : null,
@@ -89,10 +90,10 @@ export default function App() {
   // Keep landing-related UI on the last settled snapshot while the board animates.
   // Detect unseen movement events during render as well, so the new decision phase
   // cannot flash before Board's layout effect reports that animation has started.
+  if (game && !presentedGameRef.current) presentedGameRef.current = game
   const latestEventId = game?.events?.[game.events.length - 1]?.id ?? 0
-  const presentedEventId = presentedGameRef.current?.events?.[
-    (presentedGameRef.current.events?.length ?? 1) - 1
-  ]?.id ?? 0
+  const presentedEvents = presentedGameRef.current?.events ?? []
+  const presentedEventId = presentedEvents[presentedEvents.length - 1]?.id ?? 0
   const hasUnpresentedMovement = Boolean(game &&
     latestEventId >= presentedEventId &&
     game.events?.some((event) => event.id > presentedEventId && event.type === 'playerMoved'))
@@ -188,16 +189,19 @@ export default function App() {
         <div className="game-layout">
           <Board game={game} language={language} onMovementChange={(moving) => {
             setIsTokenMoving(moving)
-            if (!moving) presentedGameRef.current = game
+            if (!moving) {
+              presentedGameRef.current = game
+              setMovementRevision((revision) => revision + 1)
+            }
           }}>
             <BoardCenterActions
               game={displayGame}
               language={language}
               spaceName={space.name}
-              canBuy={canBuy(game)}
-              canPayBail={canPayBail(game)}
-              canPayDebt={canPayDebt(game)}
-              canUseJailCard={canUseJailCard(game)}
+              canBuy={canBuy(displayGame)}
+              canPayBail={canPayBail(displayGame)}
+              canPayDebt={canPayDebt(displayGame)}
+              canUseJailCard={canUseJailCard(displayGame)}
               onRoll={() => update((g) => rollAndMove(g, rollAppDice()))}
               onEndTurn={() => update(endTurn)}
               onBuy={() => update(buy)}
