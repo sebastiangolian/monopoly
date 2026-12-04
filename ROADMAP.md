@@ -10,7 +10,7 @@ Built with React, TypeScript and Vite; live at <https://sebastiangolian.github.i
 
 ## Current status
 
-**Stages 1–41 are delivered** (Milestones A–H, issues closed, pull requests merged). The app version is set automatically from Conventional Commits and shown in the header. **Next: Milestone I – playtesting fixes (Stages 42–45).**
+**Stages 1–41 are delivered** (Milestones A–H, issues closed, pull requests merged). Stage 44's implementation is submitted in [PR #141](https://github.com/sebastiangolian/monopoly/pull/141); CI verification and merge are pending. The app version is set automatically from Conventional Commits and shown in the header. **Milestone I – playtesting fixes (Stages 42–45) is in progress.**
 
 Open items:
 
