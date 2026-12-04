@@ -54,6 +54,21 @@ describe('compact board-centre actions', () => {
     expect((markup.match(/<button/g) ?? [])).toHaveLength(2)
   })
 
+  it('includes the active property name and edition price in the purchase action', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      phase: 'decision',
+      players: base.players.map((player) => player.id === 0 ? { ...player, position: 5 } : player),
+    }
+    expect(render(game)).toContain('Buy property Reading Railroad ($200)')
+  })
+
+  it.each(['auction', 'debt'] as const)('does not show ordinary primary actions during %s', (phase) => {
+    const game = { ...createGame(['Ann', 'Bob']), phase }
+    expect(render(game)).not.toContain('<button')
+  })
+
   it('shows only jail actions available to the active player', () => {
     const game: GameState = {
       ...createGame(['Ann', 'Bob']),
