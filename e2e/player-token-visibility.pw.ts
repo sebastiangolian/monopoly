@@ -89,7 +89,7 @@ test.describe('player token visibility', () => {
       }
       return tokens.map((token) => {
         const style = getComputedStyle(token)
-        const ring = style.boxShadow.match(/0 0 0 1px (rgb\([^)]*\)|#[\\da-f]+)/i)?.[1] ?? 'rgb(23, 23, 23)'
+        const ring = style.boxShadow.match(/0 0 0 1px (rgb\([^)]*\)|#[\da-f]+)/i)?.[1] ?? 'rgb(23, 23, 23)'
         const spaceColor = getComputedStyle(token.closest('.space')!).backgroundColor
         const values = [luminance(ring), luminance(spaceColor)].sort((a, b) => b - a)
         return (values[0] + 0.05) / (values[1] + 0.05)
