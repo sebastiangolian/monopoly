@@ -37,7 +37,7 @@ test.describe('player token visibility', () => {
       })
     })
     await startFourPlayers(page)
-    const space = page.locator('.space').filter({ has: page.locator('.space__name', { hasText: 'Mediterranean Avenue' }) })
+    const space = page.locator('.space').filter({ hasText: 'Mediterranean Avenue' })
     await expect(space.locator('.token')).toHaveCount(4)
     await expect(space.locator('.space__token-controller')).toHaveCount(2)
     await expect(space.locator('.token[aria-label*="Computer"]')).toHaveCount(2)
@@ -49,30 +49,44 @@ test.describe('player token visibility', () => {
     }
   })
 
-  test('tokens and ownership markers remain identifiable across all property colour groups', async ({ page, game }) => {
-    await page.addInitScript(() => {
-      Object.defineProperty(window, '__MONOPOLY_E2E__', {
-        configurable: false,
-        value: {
-          playerPositions: [1, 6, 11, 16],
-          propertyOwners: { 1: 1, 6: 1, 11: 1, 16: 1 },
-        },
-      })
-    })
-    await startFourPlayers(game)
+  test('tokens and ownership markers remain identifiable across every property colour group', async ({ page }) => {
+    const groups = [
+      ['brown', 1], ['lightBlue', 6], ['pink', 11], ['orange', 16],
+      ['red', 21], ['yellow', 26], ['green', 31], ['darkBlue', 37],
+    ] as const
 
-    for (const [index, group] of [[1, 'brown'], [6, 'lightBlue'], [11, 'pink'], [16, 'orange']] as const) {
+    for (const [group, index] of groups) {
+      await page.addInitScript((fixture) => {
+        Object.defineProperty(window, '__MONOPOLY_E2E__', {
+          configurable: false,
+          value: fixture,
+        })
+      }, {
+        playerPositions: [index, index, index, index],
+        propertyOwners: { [index]: 1 },
+      })
+      await startFourPlayers(page)
+
       const space = page.locator('.space').nth(index)
       await expect(space).toHaveClass(new RegExp(`space--group-${group}`))
-      await expect(space.locator('.token')).toHaveCount(1)
+      await expect(space.locator('.token')).toHaveCount(4)
       await expect(space.locator('.space__ownership')).toHaveAttribute('data-owner-number', '2')
       await expect(space.locator('.space__ownership')).toHaveAttribute('aria-label', /Bob/)
-      const token = await space.locator('.token').boundingBox()
+      const tokenBoxes = await space.locator('.token').evaluateAll((elements) => elements.map((element) => {
+        const rect = element.getBoundingClientRect()
+        return { x: rect.x, y: rect.y, right: rect.right, bottom: rect.bottom }
+      }))
       const name = await space.locator('.space__name').boundingBox()
-      expect(token).not.toBeNull()
+      const price = await space.locator('.space__note').boundingBox()
       expect(name).not.toBeNull()
-      expect(token!.x + token!.width <= name!.x || token!.x >= name!.x + name!.width ||
-        token!.y + token!.height <= name!.y || token!.y >= name!.y + name!.height).toBe(true)
+      expect(price).not.toBeNull()
+      for (const token of tokenBoxes) {
+        for (const content of [name!, price!]) {
+          expect(token.right <= content.x || token.x >= content.x + content.width ||
+            token.bottom <= content.y || token.y >= content.y + content.height).toBe(true)
+        }
+      }
+      await page.goto('/')
     }
-  })
+  }
 })
