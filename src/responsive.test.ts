@@ -80,6 +80,19 @@ describe('Stage 29 mobile viewport contract', () => {
 })
 
 
+describe('Stage 41 desktop navigation layout contract', () => {
+  it('shows shared navigation on desktop and hides it on phones', () => {
+    expect(css).toMatch(/@media \(min-width: 600px\)[\s\S]*?\.mobile-panel-tabs\s*\{[^}]*display:\s*grid/)
+    expect(css).toMatch(/@media \(max-width: 599px\)[\s\S]*?\.mobile-panel-tabs\s*\{[^}]*display:\s*grid/)
+    expect(css).toMatch(/\.panel__navigation-actions\s*\{[^}]*display:\s*none/)
+  })
+
+  it('places the board and accessible side panel side by side on wide desktop', () => {
+    expect(css).toMatch(/@media \(min-width: 1100px\)[\s\S]*?\.game-layout\s*\{[^}]*display:\s*grid/)
+    expect(css).toMatch(/\.panel\[data-mobile-tab-active='players'\][^\{]*\{[^}]*display:\s*none/)
+  })
+})
+
 describe('Stage 41 board-first layout contract', () => {
   it('keeps compact centre actions on desktop and hides them on phone layouts', () => {
     expect(css).toMatch(/\.board-center-actions\s*\{[^}]*display:\s*grid/)
