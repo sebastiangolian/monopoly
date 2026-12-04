@@ -971,6 +971,23 @@ body {
   overflow-wrap: anywhere;
 }
 .game-log__entry:last-child { border-bottom: 0; }
+.game-log__entry--computer {
+  border-left: 3px solid #2563eb;
+  background: #eff6ff;
+}
+.game-log__entry--latest {
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px #93c5fd;
+}
+.computer-turn-controls__status {
+  margin: 0;
+  padding: .55rem .75rem;
+  border: 1px solid #93c5fd;
+  border-radius: 7px;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+.computer-turn-controls__status strong { font-weight: 750; }
 .game-log__meta {
   display: block;
   color: #4b5563;
