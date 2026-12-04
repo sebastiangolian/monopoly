@@ -53,14 +53,14 @@ describe('compact board-centre actions', () => {
     expect((markup.match(/<button/g) ?? [])).toHaveLength(1)
   })
 
-  it('offers purchase and pass during the decision phase and disables an ineligible purchase', () => {
+  it('keeps purchase decisions in the dedicated dialog instead of duplicating Buy and Pass in the board centre', () => {
     const game: GameState = { ...baseGame(), phase: 'decision' }
     const markup = render(game, { canBuy: false })
 
-    expect(markup).toContain('disabled=""')
     expect(markup).toContain(getUi('en').panel.buyProperty)
-    expect(markup).toContain(getUi('en').panel.pass)
-    expect((markup.match(/<button/g) ?? [])).toHaveLength(2)
+    expect(markup).not.toContain(getUi('en').panel.pass)
+    expect(markup).not.toContain('<button')
+    expect(markup).toContain('role="status"')
   })
 
   it('shows the current landing space as context for a purchase decision', () => {
