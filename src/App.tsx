@@ -180,6 +180,9 @@ export default function App() {
           if (!actor || actor.controller !== 'computer') return null
           return (
             <section className="computer-turn-controls" aria-label="Computer turn controls">
+              <p className="computer-turn-controls__status" role="status">
+                <strong>{actor.name}</strong> — {computerTurnPaused ? 'Computer paused' : 'Computer thinking…'}
+              </p>
               <button type="button" onClick={() => setComputerTurnPaused((paused) => !paused)}>
                 {computerTurnPaused ? 'Resume' : 'Pause'}
               </button>
