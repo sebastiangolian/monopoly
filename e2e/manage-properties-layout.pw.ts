@@ -33,6 +33,11 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
         await expect(panel.locator('.panel__property-item')).toHaveCount(5)
         await expect(panel.locator('.panel__property-group--railroad .panel__property-item')).toHaveCount(1)
         await expect(panel.locator('.panel__property-group--utility .panel__property-item')).toHaveCount(1)
+        const groupTypes = await panel.locator('.panel__property-group').evaluateAll((groups) =>
+          groups.map((group) => [...group.classList].find((className) => className.startsWith('panel__property-group--'))?.replace('panel__property-group--', '')),
+        )
+        expect(groupTypes.slice(0, -2).every((type) => type === 'property')).toBe(true)
+        expect(groupTypes.slice(-2)).toEqual(['railroad', 'utility'])
         await expect(panel.locator('.panel__property-status')).toHaveCount(5)
         await expect(panel.locator('[data-space-index="1"]')).toHaveAttribute('data-development-level', '1')
         await expect(panel.locator('[data-space-index="3"]')).toHaveAttribute('data-mortgaged', 'true')
