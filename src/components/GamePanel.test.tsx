@@ -1616,7 +1616,7 @@ describe('player trade interface', () => {
     } as unknown as NonNullable<GameState['events']>[number]
     const markup = renderPanel({ ...base, events: [...(base.events ?? []), proposal] }, false)
     expect(markup).toContain('Game log')
-    expect(markup).not.toContain('Ann offered Bob')
+    expect(markup).not.toContain('proposed')
     expect(markup).not.toContain('Cash: $125')
     expect(markup).not.toContain('Cash: $75')
     expect(markup).not.toContain('Baltic Avenue')
