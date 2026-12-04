@@ -627,7 +627,7 @@ export default function GamePanel({
             <strong>{playerName(computerTurnActorId)}</strong> — {computerTurnPaused ? ui.panel.computerPaused : ui.panel.computerThinking}
           </p>
           <div className="computer-turn-controls__actions" role="group" aria-label={ui.panel.computerControls}>
-            <button type="button" onClick={onToggleComputerPause}>{computerTurnPaused ? ui.panel.resumeComputer : ui.panel.pauseComputer}</button>
+            <button type="button" aria-pressed={computerTurnPaused} onClick={onToggleComputerPause}>{computerTurnPaused ? ui.panel.resumeComputer : ui.panel.pauseComputer}</button>
             <button type="button" onClick={onSkipComputerTurn}>{ui.panel.skipComputerTurn}</button>
             <label>{ui.panel.computerSpeed}
               <select aria-label={ui.panel.computerSpeed} value={computerTurnSpeed} onChange={(event) => onComputerSpeedChange(event.target.value as ComputerTurnSpeed)}>
