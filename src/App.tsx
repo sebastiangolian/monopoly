@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getEdition } from './editions'
-import { advanceComputerState, getComputerActorId } from './game/ai/driver'
+import { advanceComputerTurn, COMPUTER_TURN_DELAYS, getComputerTurnActor } from './game/ai/turn-experience'
+import { persistComputerTurnPreferences, readComputerTurnPreferences } from './game/ai/turn-preferences'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Header from './components/Header'
@@ -42,6 +43,7 @@ import { getInitialLanguage, persistLanguagePreference } from './i18n/preference
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage)
+  const [computerTurnPreferences, setComputerTurnPreferences] = useState(readComputerTurnPreferences)
   const ui = getUi(language)
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
@@ -71,33 +73,31 @@ export default function App() {
     if (game) saveGame(game)
   }, [game])
 
+  useEffect(() => {
+    persistComputerTurnPreferences(computerTurnPreferences)
+  }, [computerTurnPreferences])
+
   // A state snapshot may be processed only once, even if React replays effects.
   const processedComputerStates = useRef(new WeakSet<GameState>())
 
-  // Computer turns are scheduled asynchronously so the board and controls
-  // remain responsive between domain transitions. Blocking phases resolve
-  // their own actor rather than assuming game.current is always responsible.
+  // Presentation settings control when the existing AI driver is invoked.
   useEffect(() => {
-    if (!game || game.phase === 'gameOver') return
+    if (!game || computerTurnPreferences.paused) return
 
-    const actorId = getComputerActorId(game)
-    if (actorId === undefined) return
-    const actor = game.players.find((candidate) => candidate.id === actorId)
-    if (!actor || actor.bankrupt || actor.controller !== 'computer') return
+    const actor = getComputerTurnActor(game)
+    if (!actor) return
 
     const timeout = window.setTimeout(() => {
       if (processedComputerStates.current.has(game)) return
       processedComputerStates.current.add(game)
 
-      const next = advanceComputerState(game, rollAppRandom)
-      // Commit only if this exact snapshot is still current and the game has
-      // not ended while the delayed action was waiting. Ignore no-op results.
+      const next = advanceComputerTurn(game, rollAppRandom)
       setGame((current) => current === game && current.phase !== 'gameOver' && next !== game
         ? next
         : current)
-    }, 350)
+    }, COMPUTER_TURN_DELAYS[computerTurnPreferences.speed])
     return () => window.clearTimeout(timeout)
-  }, [game])
+  }, [game, computerTurnPreferences.paused, computerTurnPreferences.speed])
 
   // Starting or resuming a game removes the setup form; discard any scroll
   // position the browser introduced while focusing its submit button.
@@ -157,6 +157,10 @@ export default function App() {
             <GamePanel
               game={game}
               language={language}
+              computerTurnSpeed={computerTurnPreferences.speed}
+              computerTurnsPaused={computerTurnPreferences.paused}
+              onComputerTurnSpeedChange={(speed) => setComputerTurnPreferences((current) => ({ ...current, speed }))}
+              onToggleComputerTurnsPaused={() => setComputerTurnPreferences((current) => ({ ...current, paused: !current.paused }))}
               spaceName={space.name}
               isBankAuction={game.bankAuctionQueue !== null}
               onNewGame={() => {
