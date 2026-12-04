@@ -907,31 +907,31 @@ export default function GamePanel({
                       </header>
                       <dl className="panel__property-details">
                         <div>
-                          <dt>{ui.panel.purchasePrice}</dt>
+                          <dt>{ui.panel.purchasePrice}{' '}</dt>
                           <dd>{money(priceFor(index))}</dd>
                         </div>
                         <div>
-                          <dt>{ui.panel.mortgageValue}</dt>
+                          <dt>{ui.panel.mortgageValue}{' '}</dt>
                           <dd>{money(mortgageValueFor(index))}</dd>
                         </div>
                         {mortgaged && (
                           <div>
-                            <dt>{ui.panel.unmortgageCost}</dt>
+                            <dt>{ui.panel.unmortgageCost}{' '}</dt>
                             <dd>{money(releaseCost, language)}</dd>
                           </div>
                         )}
                         {space.type === 'property' && (
                           <>
                             <div>
-                              <dt>{ui.panel.development}</dt>
+                              <dt>{ui.panel.development}{' '}</dt>
                               <dd>{development === 'hotel' ? ui.panel.hotel : interpolate(ui.panel.housesOf, { count: development })}</dd>
                             </div>
                             <div>
-                              <dt>{ui.panel.houseCost}</dt>
+                              <dt>{ui.panel.houseCost}{' '}</dt>
                               <dd>{money(houseCost, language)}</dd>
                             </div>
                             <div>
-                              <dt>{ui.panel.hotelUpgradeCost}</dt>
+                              <dt>{ui.panel.hotelUpgradeCost}{' '}</dt>
                               <dd>{money(houseCost, language)}</dd>
                             </div>
                           </>
