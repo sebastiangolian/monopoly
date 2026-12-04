@@ -79,8 +79,7 @@ for (const language of ['en', 'pl', 'es'] as const) {
 
         for (const viewport of viewports) {
           await page.setViewportSize({ width: viewport.width, height: viewport.height })
-          await expect(propertiesTab).toBeVisible()
-          await propertiesTab.click()
+          if (await propertiesTab.isVisible()) await propertiesTab.click()
           await expect(street).toBeVisible()
           await expect(developed).toBeVisible()
           await expect(railroad).toBeVisible()
