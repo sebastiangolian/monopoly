@@ -50,8 +50,12 @@ describe('computer turn preferences', () => {
     { speed: 'instant' },
   ])('migrates a legacy preference shape: %j', (legacy) => {
     const preferences = readComputerTurnPreferences(memoryStorage(JSON.stringify(legacy)))
-    expect(preferences.speed).toBe(legacy.speed ?? legacy.computerTurnSpeed ?? legacy.turnSpeed)
-    expect(preferences.paused).toBe(legacy.isPaused ?? false)
+    const expectedSpeed = 'speed' in legacy ? legacy.speed
+      : 'computerTurnSpeed' in legacy ? legacy.computerTurnSpeed
+        : 'turnSpeed' in legacy ? legacy.turnSpeed : undefined
+    const expectedPaused = 'isPaused' in legacy ? legacy.isPaused : false
+    expect(preferences.speed).toBe(expectedSpeed)
+    expect(preferences.paused).toBe(expectedPaused)
   })
 
   it('falls back to defaults when storage access throws', () => {
