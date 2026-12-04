@@ -13,7 +13,8 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
     },
   })
 
-  test('captures all editions and languages at phone, tablet and desktop widths', async ({ page }) => {
+  test('captures all editions and languages at phone, tablet and desktop widths', async ({ page, game }) => {
+    void game
     test.setTimeout(180_000)
     await page.addInitScript(() => window.localStorage.clear())
     for (const language of languages) {
