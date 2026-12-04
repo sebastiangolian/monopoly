@@ -32,7 +32,11 @@ export default function GameNotifications({ game, language }: Props) {
     const event = latestRef.current
     if (!event || event.id === lastSeenId.current) return
     lastSeenId.current = event.id
-    if (!isNotifiableGameEvent(event)) return
+    if (!isNotifiableGameEvent(event)) {
+      setMessage('')
+      setEventId(null)
+      return
+    }
     setMessage(describeGameEvent(event, gameRef.current, languageRef.current))
     setEventId(event.id)
     const timeout = window.setTimeout(() => {
@@ -44,7 +48,7 @@ export default function GameNotifications({ game, language }: Props) {
 
   if (!message) return null
   return (
-    <div className="game-notification" role="status" aria-live="polite" aria-atomic="true" data-event-id={eventId}>
+    <div key={eventId ?? 'empty'} className="game-notification" role="status" aria-live="polite" aria-atomic="true" data-event-id={eventId}>
       {message}
     </div>
   )
