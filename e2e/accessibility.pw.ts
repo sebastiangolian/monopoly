@@ -72,8 +72,11 @@ test('Stage 41 navigation and board remain axe-clean in EN/PL/ES across phone, l
   await game.startGame()
   await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
 
+  // The language select is labelled in the language shown before the switch.
+  let languageLabel = 'Language'
   for (const locale of locales) {
-    await page.getByLabel(locale.label, { exact: true }).selectOption(locale.code)
+    await page.getByLabel(languageLabel, { exact: true }).selectOption(locale.code)
+    languageLabel = locale.label
     await expect(page.locator('html')).toHaveAttribute('lang', locale.code)
 
     for (const viewport of viewports) {

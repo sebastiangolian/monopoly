@@ -149,6 +149,7 @@ test.describe('Stage 41 touch navigation', () => {
     await expect(page.locator('#mobile-properties-panel')).toBeVisible()
     await gameTab.tap()
     await expect(gameTab).toHaveAttribute('aria-selected', 'true')
-    await expect(page.locator('.board-center-actions').getByRole('button', { name: 'Roll dice' })).toBeVisible()
+    // On a phone the turn action is in the fixed action bar (as in the other phone scenarios).
+    await expect(page.locator('.mobile-action-bar').getByRole('button', { name: 'Roll dice' })).toBeVisible()
   })
 })

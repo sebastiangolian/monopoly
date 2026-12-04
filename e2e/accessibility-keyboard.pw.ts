@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { selectors } from './selectors'
 
 test('plays a complete Monopoly turn using real keyboard input only', async ({ page }) => {
   await page.addInitScript(() => {
@@ -40,9 +41,11 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await expect(purchaseDialog.getByRole('button', { name: 'Buy property' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(purchaseDialog).toHaveCount(0)
-  // The live region announces only the latest event (the move); the roll is in the visible game log.
-  await expect(page.getByRole('list', { name: 'Game events in chronological order' })).toContainText('Ann rolled 2 + 3 = 5.')
-  await expect(page.getByRole('status')).toContainText('Ann moved from GO to Reading Railroad (5).')
+  // Since Stage 41 the game notification announces the latest event (the purchase); the roll and
+  // the move are in the game log, which sits on its own tab (hidden here, so read without a role query).
+  await expect(selectors.events(page)).toContainText('Ann rolled 2 + 3 = 5.')
+  await expect(selectors.events(page)).toContainText('Ann moved from GO to Reading Railroad (5).')
+  await expect(page.locator('.game-notification[role="status"]')).toContainText('Ann bought Reading Railroad for $200.')
 
   const propertyTrigger = page.getByRole('button', { name: 'Show details: Reading Railroad' })
   await propertyTrigger.focus()
