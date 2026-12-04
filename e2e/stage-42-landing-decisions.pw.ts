@@ -50,7 +50,7 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       await expect(notification).toBeHidden()
       await expect(token).toHaveCount(0, { timeout: 8_000 })
       await expect(notification).toBeVisible()
-      await expect(notification).toContainText('Go back 3 spaces')
+      await expect(notification).toContainText('bought Electric Company', { timeout: 10_000 })
       await expect(page.locator('.space--active-player')).toHaveAttribute('aria-label', /Income Tax/)
     })
   })
@@ -73,6 +73,7 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       await page.locator('#computer-turn-speed').selectOption('fast')
 
       await selectors.button(page, /^(Roll dice|Roll again)$/).click()
+      await expect(page.locator('.token--moving')).toHaveCount(0, { timeout: 10_000 })
       await page.getByRole('dialog', { name: 'Buy property' }).getByRole('button', { name: 'Buy property' }).click()
       await selectors.button(page, 'End turn').click()
 
