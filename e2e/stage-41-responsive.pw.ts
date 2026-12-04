@@ -14,7 +14,7 @@ test.describe('Stage 41 responsive desktop', () => {
     const panelBox = await panel.boundingBox()
     expect(boardBox).not.toBeNull()
     expect(panelBox).not.toBeNull()
-    expect(boardBox!.right).toBeLessThanOrEqual(panelBox!.x)
+    expect(boardBox!.x + boardBox!.width).toBeLessThanOrEqual(panelBox!.x)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440)
   })
 })
