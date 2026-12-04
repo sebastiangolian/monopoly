@@ -37,7 +37,7 @@ describe('compact board-centre actions', () => {
 
   it('keeps mandatory purchase choices out of the board centre while the contextual dialog is open', () => {
     const game = { ...createGame(['Ann', 'Bob']), phase: 'decision' as const }
-    const markup = render(game, { canBuy: false })
+    const markup = render(game)
 
     expect(markup).toContain(getUi('en').panel.buyProperty)
     expect(markup).toContain('Reading Railroad')
