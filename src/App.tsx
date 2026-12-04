@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getEdition } from './editions'
-import { advanceComputerTurn, COMPUTER_TURN_DELAYS, getComputerTurnActor, skipComputerTurnsToHuman } from './game/ai/turn-experience'
+import { advanceComputerTurn, COMPUTER_TURN_DELAYS, createComputerTurnActionGuard, getComputerTurnActor, skipComputerTurnsToHuman } from './game/ai/turn-experience'
 import { persistComputerTurnPreferences, readComputerTurnPreferences } from './game/ai/turn-preferences'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
@@ -46,7 +46,7 @@ export default function App() {
   const [computerTurnPreferences, setComputerTurnPreferences] = useState(readComputerTurnPreferences)
   const computerTurnsPausedRef = useRef(computerTurnPreferences.paused)
   const computerTurnTimerRef = useRef<number | null>(null)
-  const computerActionInProgressRef = useRef(false)
+  const computerActionGuardRef = useRef(createComputerTurnActionGuard())
   const ui = getUi(language)
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
@@ -80,9 +80,6 @@ export default function App() {
     persistComputerTurnPreferences(computerTurnPreferences)
   }, [computerTurnPreferences])
 
-  // A snapshot can be consumed only once, including under Strict Mode effect replay.
-  const processedComputerStates = useRef(new WeakSet<GameState>())
-
   // Exactly one scheduled callback and one driver invocation may exist at a time.
   useEffect(() => {
     if (computerTurnTimerRef.current !== null) {
@@ -91,19 +88,15 @@ export default function App() {
     }
 
     if (!game || computerTurnsPausedRef.current || computerTurnPreferences.paused) return
-    if (!getComputerTurnActor(game) || computerActionInProgressRef.current) return
-    if (processedComputerStates.current.has(game)) return
+    if (!getComputerTurnActor(game) || computerActionGuardRef.current.isInProgress()) return
+    if (computerActionGuardRef.current.hasProcessed(game)) return
 
     const scheduledState = game
     const timeout = window.setTimeout(() => {
       computerTurnTimerRef.current = null
 
       // A pause or state transition may have happened after the timer was queued.
-      if (computerTurnsPausedRef.current || computerActionInProgressRef.current) return
-      if (processedComputerStates.current.has(scheduledState)) return
-
-      processedComputerStates.current.add(scheduledState)
-      computerActionInProgressRef.current = true
+      if (computerTurnsPausedRef.current || !computerActionGuardRef.current.tryStart(scheduledState)) return
       try {
         const next = advanceComputerTurn(scheduledState, rollAppRandom)
         if (next !== scheduledState) saveGame(next)
@@ -111,7 +104,7 @@ export default function App() {
           ? next
           : current)
       } finally {
-        computerActionInProgressRef.current = false
+        computerActionGuardRef.current.finish()
       }
     }, COMPUTER_TURN_DELAYS[computerTurnPreferences.speed])
 
@@ -188,21 +181,18 @@ export default function App() {
               onComputerTurnSpeedChange={(speed) => setComputerTurnPreferences((current) => ({ ...current, speed }))}
               canSkipComputerTurns={Boolean(getComputerTurnActor(game))}
               onSkipComputerTurns={() => {
-                if (computerActionInProgressRef.current) return
+                if (!computerActionGuardRef.current.tryStart(game)) return
                 if (computerTurnTimerRef.current !== null) {
                   window.clearTimeout(computerTurnTimerRef.current)
                   computerTurnTimerRef.current = null
                 }
-                computerActionInProgressRef.current = true
                 try {
                   const result = skipComputerTurnsToHuman(game, rollAppRandom, 1000, (state) => { saveGame(state) })
                   if (result.actions > 0) {
-                    // The initial snapshot was consumed by the fast-forward operation.
-                    processedComputerStates.current.add(game)
                     setGame((current) => current === game ? result.state : current)
                   }
                 } finally {
-                  computerActionInProgressRef.current = false
+                  computerActionGuardRef.current.finish()
                 }
               }}
               onToggleComputerTurnsPaused={() => {
