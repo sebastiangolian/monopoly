@@ -21,7 +21,7 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
         await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
         await page.getByLabel('Player 1 name').fill('Alice')
         await page.getByLabel('Player 2 name').fill('Bob')
-        await page.getByRole('button', { name: /Start game|Rozpocznij grę|Iniciar partida/i }).click()
+        await page.locator('.setup button[type="submit"]').click()
 
         const propertiesTab = page.locator('#mobile-tab-properties')
         if (await propertiesTab.isVisible()) await propertiesTab.click()
@@ -45,6 +45,8 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
             return {
               clientWidth: element.clientWidth,
               scrollWidth: element.scrollWidth,
+              documentWidth: document.documentElement.scrollWidth,
+              viewportWidth: window.innerWidth,
               cardsFit: cards.every((card) => card.scrollWidth <= card.clientWidth),
               buttonsFit: buttons.every((button) => {
                 const rect = button.getBoundingClientRect()
@@ -59,6 +61,7 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
           })
 
           expect(layout.scrollWidth, `${edition}/${language}/${width}: property panel horizontal overflow`).toBeLessThanOrEqual(layout.clientWidth)
+          expect(layout.documentWidth, `${edition}/${language}/${width}: page horizontal overflow`).toBeLessThanOrEqual(layout.viewportWidth)
           expect(layout.cardsFit, `${edition}/${language}/${width}: property card overflow`).toBe(true)
           expect(layout.buttonsFit, `${edition}/${language}/${width}: clipped or undersized action button`).toBe(true)
           expect(layout.narrowActionsAreStacked, `${edition}/${language}/${width}: narrow actions are not full width`).toBe(true)
