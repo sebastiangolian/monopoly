@@ -278,14 +278,18 @@ describe('mobile tab interaction and accessibility regressions', () => {
 describe('mobile modal focus management regressions', () => {
   const component = gamePanelSource
 
-  it('moves focus into active sheets, traps Tab navigation and restores focus after dismissal', () => {
+  it('contains keyboard and programmatic focus, and restores focus only after a dialog closes', () => {
     expect(component).toContain("querySelector<HTMLElement>('[data-dialog-initial-focus]')")
-    expect(component).toContain('focusable()[0] ?? activeDialog).focus()')
+    expect(component).toContain('focusable()[0] ?? activeDialog')
+    expect(component).toContain("document.addEventListener('focusin', handleFocusIn)")
+    expect(component).toContain("document.removeEventListener('focusin', handleFocusIn)")
     expect(component).toContain("if (event.key !== 'Tab') return")
     expect(component).toContain('event.shiftKey && document.activeElement === first')
     expect(component).toContain('!event.shiftKey && document.activeElement === last')
+    expect(component).toContain("event.stopPropagation()")
     expect(component).toContain("document.addEventListener('keydown', handleKeyDown)")
     expect(component).toContain("document.removeEventListener('keydown', handleKeyDown)")
+    expect(component).toContain('if (!activeDialog.isConnected)')
     expect(component).toContain('if (trigger?.isConnected) trigger.focus()')
     expect(component).toContain('else if (panelRef.current?.isConnected) panelRef.current.focus()')
   })
