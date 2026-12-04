@@ -47,4 +47,27 @@ test.describe('Stage 42 landing decisions and notifications', () => {
     await expect(page.locator('.token--moving')).toHaveCount(0)
     await expect(page.getByRole('dialog', { name: 'Buy property' })).toBeVisible()
   })
+  test('computer turns wait for the full card movement before announcing the landing result', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('input[name="player-controller-0"][value="human"]').check()
+    await page.locator('input[name="player-controller-1"][value="computer"]').check()
+    await selectors.textbox(page, 'Player 1 name').fill('Alice')
+    await selectors.textbox(page, 'Player 2 name').fill('Bot')
+    await selectors.button(page, 'Start game').click()
+    await page.locator('#computer-turn-speed').selectOption('fast')
+
+    await selectors.button(page, /^(Roll dice|Roll again)$/).click()
+    await game.pass()
+    await game.endTurn()
+
+    await expect(page.locator('.panel__computer-thinking')).toContainText('Bot', { timeout: 5_000 })
+    const token = page.locator('.token--moving')
+    const notification = page.locator('.game-notification')
+    await expect(token).toHaveCount(1, { timeout: 5_000 })
+    await expect(notification).toBeHidden()
+    await expect(token).toHaveCount(0, { timeout: 8_000 })
+    await expect(notification).toBeVisible()
+    await expect(notification).toContainText('Go back 3 spaces')
+  })
+
 })
