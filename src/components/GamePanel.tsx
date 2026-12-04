@@ -313,7 +313,7 @@ export default function GamePanel({
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
         <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>
         {computerThinkingPlayer && (
-          <span className="panel__thinking" role="status">
+          <span className="panel__thinking" aria-hidden="true">
             <span className="panel__thinking-indicator" aria-hidden="true" />
             {language === 'pl' ? `Komputer ${computerThinkingPlayer} myśli…` : language === 'es' ? `El ordenador ${computerThinkingPlayer} está pensando…` : `Computer ${computerThinkingPlayer} is thinking…`}
           </span>
