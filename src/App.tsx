@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { getEdition } from './editions'
 import { advanceComputerState, getComputerActorId } from './game/ai/driver'
 import Board from './components/Board'
+import BoardCenterActions from './components/BoardCenterActions'
 import GamePanel from './components/GamePanel'
 import Header from './components/Header'
 import PwaUpdatePrompt from './components/PwaUpdatePrompt'
@@ -152,7 +153,25 @@ export default function App() {
       <main className="app__main">
         <PwaWakeLockControl language={language} />
         <div className="game-layout">
-          <Board game={game} language={language} />
+          <Board game={game} language={language}>
+            <BoardCenterActions
+              game={game}
+              language={language}
+              canBuy={canBuy(game)}
+              canPayBail={canPayBail(game)}
+              onRoll={() => update((g) => rollAndMove(g, rollAppDice()))}
+              onPayBail={() => update(payBail)}
+              onUseJailCard={() => update(useJailCard)}
+              onRollForDoubles={() => update((g) => rollForDoubles(g, rollAppDice()))}
+              onBuy={() => update(buy)}
+              onPass={() => update(pass)}
+              onEndTurn={() => update(endTurn)}
+              onNewGame={() => {
+                removeGameSave()
+                setGame(null)
+              }}
+            />
+          </Board>
           <div className="game-layout__panel">
             <GamePanel
               game={game}
