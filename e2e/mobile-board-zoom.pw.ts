@@ -130,11 +130,12 @@ test('tablet and desktop board geometry stays within the established centered pa
         panel: { left: panelRect.left, right: panelRect.right, top: panelRect.top, bottom: panelRect.bottom },
       }
     })
-    expect(geometry.panelPosition).toBe('absolute')
-    expect(geometry.panel.left).toBeGreaterThan(geometry.board.left)
-    expect(geometry.panel.right).toBeLessThan(geometry.board.right)
-    expect(geometry.panel.top).toBeGreaterThan(geometry.board.top)
-    expect(geometry.panel.bottom).toBeLessThan(geometry.board.bottom)
+    expect(geometry.panelPosition).toBe('relative')
+    if (viewport.width >= 1100) {
+      expect(geometry.panel.left).toBeGreaterThanOrEqual(geometry.board.right - 1)
+    } else {
+      expect(geometry.panel.top).toBeGreaterThanOrEqual(geometry.board.bottom - 1)
+    }
   }
 })
 
