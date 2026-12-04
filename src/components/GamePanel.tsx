@@ -6,6 +6,7 @@ import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { CARDS } from '../game/cards'
 import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
 import type { Debt, GameState, TradeAssets, DeckName } from '../game/state'
+import type { ComputerTurnSpeed } from '../game/ai/turn-preferences'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
@@ -13,6 +14,8 @@ import { getUi, interpolate } from '../i18n/ui'
 type GamePanelProps = {
   game: GameState
   language?: Language
+  computerTurnSpeed?: ComputerTurnSpeed
+  onComputerTurnSpeedChange?: (speed: ComputerTurnSpeed) => void
   spaceName: string
   isBankAuction?: boolean
   canBuy: boolean
@@ -45,6 +48,8 @@ type GamePanelProps = {
 export default function GamePanel({
   game,
   language = 'en',
+  computerTurnSpeed = 'normal',
+  onComputerTurnSpeedChange,
   spaceName,
   isBankAuction = false,
   canBuy,
@@ -313,6 +318,15 @@ export default function GamePanel({
         <button id="mobile-tab-properties" type="button" role="tab" aria-selected={mobileTab === 'properties'} aria-controls="mobile-properties-panel" tabIndex={mobileTab === 'properties' ? 0 : -1} onClick={() => setMobileTab('properties')}>{dictionary.common.properties}</button>
         <button id="mobile-tab-log" type="button" role="tab" aria-selected={mobileTab === 'log'} aria-controls="mobile-log-panel" tabIndex={mobileTab === 'log' ? 0 : -1} onClick={() => setMobileTab('log')}>{dictionary.log.title}</button>
       </nav>
+      <div className="panel__computer-speed" aria-label={dictionary.game.computerSpeed}>
+        <label htmlFor="computer-turn-speed">{dictionary.game.computerSpeed}</label>
+        <select id="computer-turn-speed" value={computerTurnSpeed} onChange={(event) => onComputerTurnSpeedChange?.(event.target.value as ComputerTurnSpeed)}>
+          <option value="slow">{dictionary.game.speedSlow}</option>
+          <option value="normal">{dictionary.game.speedNormal}</option>
+          <option value="fast">{dictionary.game.speedFast}</option>
+          <option value="instant">{dictionary.game.speedInstant}</option>
+        </select>
+      </div>
       <div className="panel__navigation-actions" aria-label={language === 'pl' ? 'Dodatkowe akcje gry' : language === 'es' ? 'Acciones adicionales del juego' : 'Additional game actions'}>
         {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
           <button type="button" className="panel__navigation-trade" onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event?.currentTarget ?? null; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
