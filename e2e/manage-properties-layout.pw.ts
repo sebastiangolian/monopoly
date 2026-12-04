@@ -7,7 +7,7 @@ const widths = [320, 420, 600, 1280] as const
 test.describe('Stage 44 manage-properties responsive layout', () => {
   test.use({
     e2eConfig: {
-      ownedProperties: [1, 3, 5, 6, 12],
+      ownedProperties: [1, 3, 5, 6, 12, 32],
       buildings: { 1: 1 },
       mortgagedProperties: [3],
     },
@@ -33,7 +33,7 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
           await propertiesTab.click()
         }
         await expect(panel).toBeVisible()
-        await expect(panel.locator('.panel__property-item')).toHaveCount(5)
+        await expect(panel.locator('.panel__property-item')).toHaveCount(6)
         await expect(panel.locator('.panel__property-group--railroad .panel__property-item')).toHaveCount(1)
         await expect(panel.locator('.panel__property-group--utility .panel__property-item')).toHaveCount(1)
         const groupTypes = await panel.locator('.panel__property-group').evaluateAll((groups) =>
@@ -46,6 +46,11 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
         await expect(panel.locator('[data-space-index="3"]')).toHaveAttribute('data-mortgaged', 'true')
         await expect(panel.locator('[data-space-index="6"]')).toHaveAttribute('data-development-level', '0')
         await expect(panel.locator('[data-space-index="5"]')).toHaveCount(1)
+        if (edition === 'poland') {
+          await expect(panel.locator('[data-space-index="32"] .panel__property-name')).toHaveText('Gorzów Wielkopolski')
+        } else {
+          await expect(panel.locator('[data-space-index="32"] .panel__property-name')).toBeVisible()
+        }
 
         for (const width of widths) {
           await page.setViewportSize({ width, height: 900 })
