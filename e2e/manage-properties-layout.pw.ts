@@ -1,0 +1,75 @@
+import { test, expect } from './fixtures'
+
+const languages = ['en', 'pl', 'es'] as const
+const editions = ['usa', 'europe', 'poland'] as const
+const widths = [320, 420, 600, 1280] as const
+
+test.describe('Stage 44 manage-properties responsive layout', () => {
+  test.use({
+    e2eConfig: {
+      ownedProperties: [1, 3, 5, 6, 12],
+      buildings: { 1: 1 },
+      mortgagedProperties: [3],
+    },
+  })
+
+  test('captures all editions and languages at phone, tablet and desktop widths', async ({ page }) => {
+    for (const language of languages) {
+      for (const edition of editions) {
+        await page.goto('/')
+        await page.locator('.header__language select').selectOption(language)
+        await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
+        await page.getByLabel('Player 1 name').fill('Alice')
+        await page.getByLabel('Player 2 name').fill('Bob')
+        await page.getByRole('button', { name: /Start game|Rozpocznij grę|Iniciar partida/i }).click()
+
+        const propertiesTab = page.locator('#mobile-tab-properties')
+        if (await propertiesTab.isVisible()) await propertiesTab.click()
+
+        const panel = page.locator('.panel__properties')
+        await expect(panel).toBeVisible()
+        await expect(panel.locator('.panel__property-item')).toHaveCount(5)
+        await expect(panel.locator('.panel__property-group--railroad .panel__property-item')).toHaveCount(1)
+        await expect(panel.locator('.panel__property-group--utility .panel__property-item')).toHaveCount(1)
+        await expect(panel.locator('.panel__property-item').filter({ has: page.locator('.panel__property-status') })).toHaveCount(5)
+
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: 900 })
+          await expect(panel).toBeVisible()
+
+          const layout = await panel.evaluate((element) => {
+            const panelRect = element.getBoundingClientRect()
+            const cards = [...element.querySelectorAll<HTMLElement>('.panel__property-card')]
+            const actions = [...element.querySelectorAll<HTMLElement>('.panel__property-actions')]
+            const buttons = [...element.querySelectorAll<HTMLButtonElement>('.panel__property-actions button')]
+            return {
+              clientWidth: element.clientWidth,
+              scrollWidth: element.scrollWidth,
+              cardsFit: cards.every((card) => card.scrollWidth <= card.clientWidth),
+              buttonsFit: buttons.every((button) => {
+                const rect = button.getBoundingClientRect()
+                return rect.left >= panelRect.left - 1 && rect.right <= panelRect.right + 1 &&
+                  rect.height >= 44 && rect.width >= 44
+              }),
+              narrowActionsAreStacked: panelRect.width > 0 && panelRect.width <= 544
+                ? actions.every((action) => getComputedStyle(action).display === 'grid' &&
+                    [...action.querySelectorAll('button')].every((button) => button.getBoundingClientRect().width >= action.clientWidth - 1))
+                : true,
+            }
+          })
+
+          expect(layout.scrollWidth, `${edition}/${language}/${width}: property panel horizontal overflow`).toBeLessThanOrEqual(layout.clientWidth)
+          expect(layout.cardsFit, `${edition}/${language}/${width}: property card overflow`).toBe(true)
+          expect(layout.buttonsFit, `${edition}/${language}/${width}: clipped or undersized action button`).toBe(true)
+          expect(layout.narrowActionsAreStacked, `${edition}/${language}/${width}: narrow actions are not full width`).toBe(true)
+
+          await page.screenshot({
+            path: `artifacts/manage-properties-layout/${edition}-${language}-${width}.png`,
+            fullPage: true,
+            animations: 'disabled',
+          })
+        }
+      }
+    }
+  })
+})
