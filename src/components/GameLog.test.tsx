@@ -125,6 +125,20 @@ describe('computer game log labels', () => {
   })
 })
 
+describe('computer action highlighting', () => {
+  it.each(['en', 'pl', 'es'] as const)('visually distinguishes computer-generated events in %s', (language) => {
+    const base = createGame(['Human', 'Bot'])
+    const game = {
+      ...base,
+      players: base.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player),
+      events: [{ id: 2, turn: 1, actorId: 1, type: 'diceRolled' as const, dice: [2, 3] as const, total: 5, doubles: false, context: 'turn' as const }],
+    }
+    const markup = renderToStaticMarkup(<GameLog game={game} language={language} />)
+    expect(markup).toContain('game-log__entry--computer')
+    expect(markup).toContain('data-actor="1"')
+  })
+})
+
 describe('persistent event history and announcement separation', () => {
   it('keeps the complete chronological event list without creating a duplicate live region', () => {
     const game = createGame(['Ann', 'Bob'])
