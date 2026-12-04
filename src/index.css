@@ -693,6 +693,20 @@ body {
   white-space: normal;
   overflow-wrap: break-word;
 }
+
+/* Stack property actions when the panel itself is narrow, regardless of viewport size. */
+@container (max-width: 544px) {
+  .panel__property-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel__property-actions button {
+    width: 100%;
+    min-width: 0;
+    flex: none;
+  }
+}
 /* Property economy indicators remain anchored consistently on every board edge. */
 .space__indicators {
   position: absolute;
