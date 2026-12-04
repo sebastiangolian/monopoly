@@ -192,7 +192,7 @@ export default function GamePanel({
       .filter((element) => !element.closest('[inert], [aria-hidden="true"]') &&
         element.getAttribute('aria-disabled') !== 'true' &&
         window.getComputedStyle(element).visibility !== 'hidden' &&
-        element.getClientRects().length > 0)
+        window.getComputedStyle(element).display !== 'none')
     let lastFocused: HTMLElement = activeDialog.contains(document.activeElement) && document.activeElement instanceof HTMLElement
       ? document.activeElement
       : activeDialog
@@ -315,12 +315,12 @@ export default function GamePanel({
       </nav>
       <div className="panel__navigation-actions" aria-label={language === 'pl' ? 'Dodatkowe akcje gry' : language === 'es' ? 'Acciones adicionales del juego' : 'Additional game actions'}>
         {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
-          <button type="button" className="panel__navigation-trade" onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event.currentTarget; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
+          <button type="button" className="panel__navigation-trade" onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event?.currentTarget ?? null; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
         )}
         {game.phase === 'gameOver' ? (
           <button type="button" onClick={() => { setMobileTab('game'); onNewGame() }}>{dictionary.game.newGame}</button>
         ) : (
-          <button type="button" onClick={(event) => { setMobileTab('game'); restartOpenerRef.current = event.currentTarget; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
+          <button type="button" onClick={(event) => { setMobileTab('game'); restartOpenerRef.current = event?.currentTarget ?? null; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
         )}
       </div>
       <div className="panel__game-summary" data-mobile-tab="game" id="mobile-game-panel" role="tabpanel" aria-labelledby="mobile-tab-game" tabIndex={0}>
