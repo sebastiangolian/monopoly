@@ -17,10 +17,10 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
     for (const language of languages) {
       for (const edition of editions) {
         await page.goto('/')
-        await page.locator('.header__language select').selectOption(language)
-        await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
         await page.getByLabel('Player 1 name').fill('Alice')
         await page.getByLabel('Player 2 name').fill('Bob')
+        await page.locator('.header__language select').selectOption(language)
+        await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
         await page.locator('.setup button[type="submit"]').click()
 
         const propertiesTab = page.locator('#mobile-tab-properties')
