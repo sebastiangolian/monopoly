@@ -56,7 +56,7 @@ test.describe('player token visibility', () => {
 
   for (const [group, index] of groups) {
     test(`tokens and ownership markers remain identifiable on the ${group} group`, async ({ page }) => {
-      await page.addInitScript((fixture) => {
+      await page.addInitScript((fixture: { playerPositions: number[]; propertyOwners: Record<number, number> }) => {
         Object.defineProperty(window, '__MONOPOLY_E2E__', {
           configurable: false,
           value: fixture,
