@@ -9,6 +9,13 @@ test.describe('Stage 41 desktop game navigation', () => {
     await game.startGame()
     const tabs = page.getByRole('tablist', { name: 'Game panel navigation' })
     await expect(tabs).toBeVisible()
+    const board = page.locator('.board-viewport')
+    const sidePanel = page.locator('.game-layout__panel')
+    const boardBounds = await board.boundingBox()
+    const panelBounds = await sidePanel.boundingBox()
+    expect(boardBounds).not.toBeNull()
+    expect(panelBounds).not.toBeNull()
+    expect(boardBounds!.x + boardBounds!.width).toBeLessThanOrEqual(panelBounds!.x)
 
     await tabs.getByRole('tab', { name: 'Players' }).click()
     await expect(page.locator('#mobile-players-panel')).toBeVisible()
@@ -62,5 +69,25 @@ test.describe('Stage 41 desktop game navigation', () => {
     await expect(page.getByRole('tab', { name: 'Log' })).toBeFocused()
     await page.keyboard.press('Home')
     await expect(page.getByRole('tab', { name: 'Game' })).toBeFocused()
+  })
+})
+
+
+test.describe('Stage 41 phone navigation compatibility', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('retains the established four mobile tabs and existing trade entry point', async ({ game, page }) => {
+    await game.startGame()
+    const tabs = page.getByRole('tablist', { name: 'Game panel navigation' })
+    await expect(tabs).toBeVisible()
+    await expect(tabs.getByRole('tab')).toHaveCount(4)
+    await expect(tabs.getByRole('tab', { name: 'Game' })).toHaveAttribute('aria-selected', 'true')
+
+    await tabs.getByRole('tab', { name: 'Players' }).click()
+    await expect(page.locator('#mobile-players-panel')).toBeVisible()
+    await tabs.getByRole('tab', { name: 'Game' }).click()
+    await expect(page.locator('.panel__trade-launch')).toBeVisible()
+    await page.locator('.panel__trade-launch').click()
+    await expect(page.locator('[data-game-sheet="trade-create"]')).toBeVisible()
   })
 })
