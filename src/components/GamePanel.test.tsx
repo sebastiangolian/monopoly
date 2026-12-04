@@ -1922,8 +1922,7 @@ describe('Stage 41 mandatory contextual decisions', () => {
     expect(markup).toContain('aria-modal="true"')
     expect(markup).toContain('Pay bail')
     expect(markup).toContain('Roll for doubles')
-    expect(markup).not.toContain('class="mobile-action-bar__actions"')
-      || expect(markup.match(/Pay bail/g)?.length).toBe(1)
+    expect(markup.match(/Pay bail/g)?.length).toBe(1)
   })
 
   it('presents final standings and New game inside a focused game-over dialog', () => {
