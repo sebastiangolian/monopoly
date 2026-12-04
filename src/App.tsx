@@ -46,6 +46,8 @@ export default function App() {
   const ui = getUi(language)
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
+  const gameRef = useRef<GameState | null>(null)
+  gameRef.current = game
   const [computerTurnPaused, setComputerTurnPaused] = useState(false)
   const [computerTurnSpeed, setComputerTurnSpeed] = useState<ComputerTurnSpeed>(readComputerTurnSpeed)
   const [savedGame, setSavedGame] = useState<GameState | null>(() =>
@@ -96,12 +98,15 @@ export default function App() {
       if (processedComputerStates.current.has(game)) return
       processedComputerStates.current.add(game)
 
+      // Ref identity closes the gap between a queued React update and the next
+      // render. Persist before publishing the new snapshot so a reload cannot
+      // lose a completed computer action.
+      if (gameRef.current !== game || game.phase === 'gameOver') return
       const next = advanceComputerState(game, rollAppRandom)
-      // Commit only if this exact snapshot is still current and the game has
-      // not ended while the delayed action was waiting. Ignore no-op results.
-      setGame((current) => current === game && current.phase !== 'gameOver' && next !== game
-        ? next
-        : current)
+      if (next === game) return
+      gameRef.current = next
+      saveGame(next)
+      setGame(next)
     }, getComputerTurnDelayMs(computerTurnSpeed))
     return () => window.clearTimeout(timeout)
   }, [game, computerTurnPaused, computerTurnSpeed])
@@ -124,7 +129,7 @@ export default function App() {
               <h2 id="saved-game-title">{ui.savedGameFound}</h2>
               <p>{ui.savedGameQuestion}</p>
               <button type="button" onClick={() => {
-                setGame(savedGame)
+                commitGame(savedGame)
                 setSavedGame(null)
               }}>{ui.resumeGame}</button>
               <button type="button" onClick={() => {
@@ -137,7 +142,7 @@ export default function App() {
               {saveMessage && <p role="status" className="setup__message">{saveMessage}</p>}
               <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} onStart={(names, controllers, difficulties, editionId) => {
                 setSetup({ names, controllers, difficulties, count: names.length, editionId })
-                setGame(createAppGame(names, editionId, controllers, difficulties))
+                commitGame(createAppGame(names, editionId, controllers, difficulties))
               }} />
             </>
           )}
@@ -149,7 +154,17 @@ export default function App() {
   const player = game.players[game.current]
   const edition = getEdition(game.editionId)
   const space = edition.spaces[player.position]?.space ?? edition.spaces[0].space
-  const update = (fn: (g: GameState) => GameState) => setGame((g) => (g ? fn(g) : g))
+  const commitGame = (next: GameState | null, expected?: GameState) => {
+    if (expected !== undefined && gameRef.current !== expected) return
+    gameRef.current = next
+    setGame(next)
+  }
+  const update = (fn: (g: GameState) => GameState) => {
+    const current = gameRef.current
+    if (!current) return
+    const next = fn(current)
+    if (next !== current) commitGame(next, current)
+  }
 
   return (
     <div className="app">
@@ -171,7 +186,7 @@ export default function App() {
                 const snapshot = game
                 const next = advanceComputerUntilHumanTurn(snapshot, rollAppRandom)
                 setComputerTurnPaused(false)
-                setGame((current) => current === snapshot ? next : current)
+                if (next !== snapshot) commitGame(next, snapshot)
               }}>
                 Skip to my turn
               </button>
@@ -200,7 +215,7 @@ export default function App() {
               isBankAuction={game.bankAuctionQueue !== null}
               onNewGame={() => {
                 removeGameSave()
-                setGame(null)
+                commitGame(null)
               }}
               onRestart={() => {
                 removeGameSave()
