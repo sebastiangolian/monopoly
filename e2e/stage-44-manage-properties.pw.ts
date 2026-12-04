@@ -1,5 +1,7 @@
 import { test, expect } from './fixtures'
 
+test.use({ e2eConfig: { propertyOwners: { 1: 0, 3: 0, 5: 0 } } })
+
 const viewports = [
   { name: '320', width: 320, height: 800, touch: true },
   { name: '420', width: 420, height: 900, touch: true },
@@ -23,7 +25,7 @@ for (const viewport of viewports) {
 
       const panel = page.locator('.panel__properties')
       await expect(panel).toBeVisible()
-      const card = panel.locator('.property-card').filter({ has: page.getByText(state.property, { exact: true }) })
+      const card = panel.locator('.property-card').filter({ hasText: state.property })
       await expect(card).toHaveCount(1)
       await expect(card).toBeVisible()
 
