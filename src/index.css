@@ -3279,10 +3279,16 @@ label:has(> input[type='radio']),
   }
 }
 
-/* In landscape on phones and tablets the panel is light, so the turn summary (white on the dark
-   shell elsewhere) takes the panel's text colour (axe: 1.06:1 contrast at 844x390). */
+/* The computer-speed label sits on the dark green panel in portrait layouts. */
+.panel__computer-speed label {
+  color: #fff;
+}
+
+/* In landscape on phones and tablets the panel is light, so the turn summary and
+   computer-speed label take the panel's dark text colour. */
 @media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
-  .game-layout__panel .panel__turn {
+  .game-layout__panel .panel__turn,
+  .game-layout__panel .panel__computer-speed label {
     color: inherit;
   }
 }
