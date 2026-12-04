@@ -44,6 +44,11 @@ export default function BoardCenterActions({
   const edition = getEdition(game.editionId)
   const computerTurn = player?.controller === 'computer'
   const money = (amount: number) => formatCurrency(amount, edition, language)
+  const currentSpace = edition.spaces[player.position]
+  const purchasePrice = currentSpace?.id && edition.pricing.mode === 'custom' &&
+    edition.pricing.prices?.[currentSpace.id] !== undefined
+    ? edition.pricing.prices[currentSpace.id]
+    : currentSpace?.space && 'price' in currentSpace.space ? currentSpace.space.price : 0
 
   return (
     <div className="board-center-actions" role="group" aria-label={ui.panel.availableActions}>
@@ -85,7 +90,7 @@ export default function BoardCenterActions({
           {game.phase === 'decision' && (
             <>
               <button type="button" onClick={onBuy} disabled={!canBuy}>
-                {ui.panel.buyProperty}
+                {ui.panel.buyProperty} {spaceName} ({money(purchasePrice)})
               </button>
               <button type="button" className="board-center-actions__secondary" onClick={onPass}>{ui.panel.pass}</button>
             </>
