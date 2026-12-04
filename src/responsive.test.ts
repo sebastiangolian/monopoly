@@ -111,6 +111,7 @@ describe('Stage 41 contextual decisions and notifications', () => {
     expect(css).toMatch(/\.panel > \.mobile-game-sheet\[role='dialog'\]\s*\{[^}]*position:\s*fixed/)
     expect(css).toMatch(/\.panel > \.mobile-game-sheet\[role='dialog'\]\s*\{[^}]*z-index:\s*1000/)
     expect(css).toMatch(/@media \(max-width: 599px\)[\s\S]*?\.panel > \.mobile-game-sheet\[role='dialog'\]\s*\{[^}]*height:\s*100dvh/)
+    expect(css).toMatch(/\.panel > \.mobile-game-sheet\[role='dialog'\]::before\s*\{[^}]*pointer-events:\s*auto/)
     expect(css).toMatch(/\.contextual-decision button:focus-visible\s*\{[^}]*outline:\s*3px solid/)
   })
 
