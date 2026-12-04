@@ -70,7 +70,7 @@ test.describe('Stage 41 responsive phone landscape', () => {
     const panelBox = await panel.boundingBox()
     expect(boardBox).not.toBeNull()
     expect(panelBox).not.toBeNull()
-    expect(boardBox!.right).toBeLessThanOrEqual(panelBox!.x)
+    expect(boardBox!.x + boardBox!.width).toBeLessThanOrEqual(panelBox!.x)
     await expect(page.getByRole('tablist', { name: 'Game panel navigation' })).toBeVisible()
     await expect(page.locator('.panel__actions')).toBeVisible()
     const dimensions = await page.evaluate(() => ({
