@@ -29,6 +29,9 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
 
         const propertiesTab = page.locator('#mobile-tab-properties')
         const panel = page.locator('.panel__properties')
+        if (await propertiesTab.isVisible() && await propertiesTab.getAttribute('aria-selected') !== 'true') {
+          await propertiesTab.click()
+        }
         await expect(panel).toBeVisible()
         await expect(panel.locator('.panel__property-item')).toHaveCount(5)
         await expect(panel.locator('.panel__property-group--railroad .panel__property-item')).toHaveCount(1)
