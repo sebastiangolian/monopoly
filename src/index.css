@@ -693,8 +693,7 @@ body {
   white-space: normal;
   overflow-wrap: break-word;
 }
-@container (max-width: 34rem) {
-  /* Property economy indicators remain anchored consistently on every board edge. */
+/* Property economy indicators remain anchored consistently on every board edge. */
 .space__indicators {
   position: absolute;
   z-index: 3;
