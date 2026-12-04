@@ -83,7 +83,7 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
                 const context = canvas.getContext('2d')
                 if (!context) return false
                 context.font = style.font
-                const words = textElement.textContent.trim().split(/\\s+/)
+                const words = textElement.textContent.trim().split(/\s+/)
                 const longestWordWidth = Math.max(...words.map((word) => context.measureText(word).width))
                 return rect.width + 1 >= longestWordWidth
               }),
