@@ -101,6 +101,33 @@ body {
   margin: 0;
 }
 
+.board-center-actions__location {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+.board-center-actions__dice {
+  display: inline-flex;
+  gap: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-center-actions__dice span {
+  display: grid;
+  place-items: center;
+  width: 1.65em;
+  aspect-ratio: 1;
+  border: 1px solid #52645a;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: #17231d;
+  font-weight: 750;
+}
+
 .board-center-actions__player span {
   font-variant-numeric: tabular-nums;
   opacity: 0.8;
