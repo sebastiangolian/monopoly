@@ -24,6 +24,10 @@ export function getUnseenNotifiableEvents(events: readonly GameEvent[], lastSeen
   return events.filter((event) => event.id > lastSeenId && isNotifiableGameEvent(event))
 }
 
+export function canPresentNotification(movementPending: boolean, current: QueuedNotification | null, queuedCount: number): boolean {
+  return !movementPending && current === null && queuedCount > 0
+}
+
 export default function GameNotifications({ game, language, movementPending = false }: Props) {
   const latest = game.events?.[game.events.length - 1]
   const lastSeenId = useRef<number>(latest?.id ?? 0)
@@ -63,7 +67,7 @@ export default function GameNotifications({ game, language, movementPending = fa
   // Do not dequeue or announce a notification until every movement generated
   // by the current transition (including card movement) has settled.
   useEffect(() => {
-    if (movementPending || current || queue.length === 0) return
+    if (!canPresentNotification(movementPending, current, queue.length)) return
     setCurrent(queue[0])
     setQueue((pending) => pending.slice(1))
   }, [movementPending, current, queue])
