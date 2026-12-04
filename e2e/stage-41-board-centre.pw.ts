@@ -19,6 +19,8 @@ test.describe('Stage 41 board-centre purchase and rent', () => {
 
     const purchase = page.getByRole('dialog', { name: 'Buy property' })
     await expect(purchase).toBeVisible()
+    await expect(boardCentre.getByRole('button', { name: 'Buy property' })).toBeVisible()
+    await expect(boardCentre.getByRole('button', { name: 'Pass' })).toBeVisible()
     await expect(purchase).toHaveAttribute('aria-modal', 'true')
     await expect(purchase.getByRole('button', { name: 'Buy property' })).toBeFocused()
     await page.locator('.game-layout__panel > .panel').focus()
@@ -67,7 +69,8 @@ test.describe('Stage 41 board-centre auction', () => {
 
     const auction = selectors.auction(page)
     await expect(auction).toBeVisible()
-    await expect(boardCentre.getByRole('button')).toHaveCount(0)
+    await expect(boardCentre.getByRole('button', { name: 'Raise offer' })).toBeVisible()
+    await expect(boardCentre.getByRole('button', { name: 'Drop out' })).toBeVisible()
     await auction.getByLabel(/Your offer/).fill('100')
     await auction.getByRole('button', { name: 'Raise offer' }).click()
     await expect(auction).toContainText('$100')
@@ -89,7 +92,7 @@ test.describe('Stage 41 board-centre debt', () => {
     const debt = page.getByRole('dialog', { name: 'Payment required' })
     await expect(debt).toBeVisible()
     await expect(debt).toContainText('Outstanding amount: $15')
-    await expect(boardCentre.getByRole('button')).toHaveCount(0)
+    await expect(boardCentre.getByRole('button', { name: /Settle debt/ })).toBeDisabled()
     await debt.getByRole('button', { name: /Declare bankruptcy/i }).click()
 
     const confirmation = page.getByRole('alertdialog', { name: 'Confirm bankruptcy' })
@@ -121,6 +124,7 @@ test.describe('Stage 41 board-centre jail actions', () => {
     await expect(centre(page)).toContainText('Alice')
     const jail = page.getByRole('dialog', { name: 'In Jail' })
     await expect(jail).toBeVisible()
+    await expect(boardCentre.getByRole('button', { name: 'Roll for doubles' })).toBeVisible()
     await expect(jail.getByRole('button', { name: 'Pay bail $50' })).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(jail).toBeVisible()
@@ -146,6 +150,7 @@ test.describe('Stage 41 board-centre trading', () => {
     const handover = selectors.dialog(page, 'Trade offer — pass the device')
     const continueButton = handover.getByRole('button', { name: /Bob.*Continue/i })
     await expect(handover).toBeVisible()
+    await expect(centre(page)).toContainText('pass the device')
     await expect(continueButton).toBeFocused()
     await expect(handover).not.toContainText('Cash: $100')
     await page.keyboard.press('Shift+Tab')
