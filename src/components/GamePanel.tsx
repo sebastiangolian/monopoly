@@ -7,6 +7,7 @@ import { CARDS } from '../game/cards'
 import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
 import type { Debt, GameState, TradeAssets, DeckName } from '../game/state'
 import type { ComputerTurnSpeed } from '../game/ai/turn-preferences'
+import { getComputerActorId } from '../game/ai/driver'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
@@ -111,6 +112,9 @@ export default function GamePanel({
     : HOUSE_COST_BY_GROUP[group]
   const ui = getUi(language)
   const dictionary = getDictionary(language)
+  const computerActorId = getComputerActorId(game)
+  const computerActor = game.players.find((player) => player.id === computerActorId)
+  const computerIsThinking = Boolean(computerActor && !computerActor.bankrupt && computerActor.controller === 'computer' && !computerActionsPaused)
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
   const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
@@ -326,6 +330,12 @@ export default function GamePanel({
         <button id="mobile-tab-properties" type="button" role="tab" aria-selected={mobileTab === 'properties'} aria-controls="mobile-properties-panel" tabIndex={mobileTab === 'properties' ? 0 : -1} onClick={() => setMobileTab('properties')}>{dictionary.common.properties}</button>
         <button id="mobile-tab-log" type="button" role="tab" aria-selected={mobileTab === 'log'} aria-controls="mobile-log-panel" tabIndex={mobileTab === 'log' ? 0 : -1} onClick={() => setMobileTab('log')}>{dictionary.log.title}</button>
       </nav>
+      {computerActor?.controller === 'computer' && !computerActor.bankrupt && (
+        <p className="panel__computer-thinking" role="status" aria-live="polite" aria-atomic="true" data-paused={computerActionsPaused}>
+          <span className="panel__computer-thinking-indicator" aria-hidden="true">{computerIsThinking ? '●' : 'Ⅱ'}</span>
+          {computerActionsPaused ? dictionary.game.computerPaused : dictionary.game.computerThinking.replace('{player}', computerActor.name)}
+        </p>
+      )}
       <div className="panel__computer-speed" aria-label={dictionary.game.computerSpeed}>
         <label htmlFor="computer-turn-speed">{dictionary.game.computerSpeed}</label>
         <select id="computer-turn-speed" value={computerTurnSpeed} onChange={(event) => onComputerTurnSpeedChange?.(event.target.value as ComputerTurnSpeed)}>
