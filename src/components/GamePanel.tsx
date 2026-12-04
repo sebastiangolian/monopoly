@@ -6,6 +6,7 @@ import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { CARDS } from '../game/cards'
 import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
 import type { Debt, GameState, TradeAssets, DeckName } from '../game/state'
+import type { ComputerTurnSpeed } from '../game/ai/turn-experience'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
@@ -13,6 +14,10 @@ import { getUi, interpolate } from '../i18n/ui'
 type GamePanelProps = {
   game: GameState
   language?: Language
+  computerTurnSpeed?: ComputerTurnSpeed
+  computerTurnsPaused?: boolean
+  onComputerTurnSpeedChange?: (speed: ComputerTurnSpeed) => void
+  onToggleComputerTurnsPaused?: () => void
   spaceName: string
   isBankAuction?: boolean
   canBuy: boolean
@@ -45,6 +50,10 @@ type GamePanelProps = {
 export default function GamePanel({
   game,
   language = 'en',
+  computerTurnSpeed = 'normal',
+  computerTurnsPaused = false,
+  onComputerTurnSpeedChange,
+  onToggleComputerTurnsPaused,
   spaceName,
   isBankAuction = false,
   canBuy,
@@ -250,6 +259,26 @@ export default function GamePanel({
         return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
       })
     : []
+
+  const turnControls = (
+    <section className="panel__computer-controls" aria-label={language === 'pl' ? 'Sterowanie turami komputerów' : language === 'es' ? 'Control de turnos del ordenador' : 'Computer turn controls'}>
+      <label>
+        {language === 'pl' ? 'Szybkość' : language === 'es' ? 'Velocidad' : 'Speed'}
+        <select aria-label={language === 'pl' ? 'Szybkość tur komputerów' : language === 'es' ? 'Velocidad de los turnos del ordenador' : 'Computer turn speed'}
+          value={computerTurnSpeed} onChange={(event) => onComputerTurnSpeedChange?.(event.target.value as ComputerTurnSpeed)}>
+          <option value="slow">{language === 'pl' ? 'Wolno' : language === 'es' ? 'Lenta' : 'Slow'}</option>
+          <option value="normal">{language === 'pl' ? 'Normalnie' : language === 'es' ? 'Normal' : 'Normal'}</option>
+          <option value="fast">{language === 'pl' ? 'Szybko' : language === 'es' ? 'Rápida' : 'Fast'}</option>
+          <option value="instant">{language === 'pl' ? 'Natychmiast' : language === 'es' ? 'Instantánea' : 'Instant'}</option>
+        </select>
+      </label>
+      <button type="button" onClick={onToggleComputerTurnsPaused} aria-pressed={computerTurnsPaused}>
+        {computerTurnsPaused
+          ? (language === 'pl' ? 'Wznów' : language === 'es' ? 'Reanudar' : 'Resume')
+          : (language === 'pl' ? 'Pauza' : language === 'es' ? 'Pausar' : 'Pause')}
+      </button>
+    </section>
+  )
 
   return (
     <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1}>
@@ -607,6 +636,7 @@ export default function GamePanel({
           </form>
         </section>
       )}
+      {turnControls}
       <div className="mobile-action-bar" role="region" aria-label={ui.panel.availableActions}>
         <div className="mobile-action-bar__status">
           <span className="token" style={{ background: game.players.find((player) => player.id === (game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id))?.color }} aria-hidden="true" />
