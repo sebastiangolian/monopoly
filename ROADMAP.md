@@ -219,6 +219,19 @@ Save compatibility: difficulty is persisted with each player and restored on res
 **Final verification on merged PR #128 head `94e84a87ae0674032eccb124cd5d735e6a2087ab` (4 Dec 2026): PASS.** GitHub Actions run `47208199699` passed `VITE_AXE_AUDIT=1 npm test` (47/47 test files; 1,019 tests passed) and `npm run build`. The seeded 300-game benchmark ran in that same test job: 286 completed, 14 turn-limited; wins Hard 110, Normal 102, Easy 74; completed-game win rates 58.2%, 54.3% and 37.9%, respectively. This reproduces the required Hard > Normal > Easy ordering on the merged revision. Full-game Playwright run `47208199759` passed all 63 tests, including desktop/mobile difficulty selection, EN/PL/ES localization, autosave/resume and computer trading. The real-browser accessibility job passed; responsive screenshots (`47208199734`), PWA install screenshots (`47208199712`) and Lighthouse mobile/PWA audit (`47208199811`) also passed. The merged revision is `94e84a87ae0674032eccb124cd5d735e6a2087ab`; PR #128 was already merged by GitHub on 3 Dec 2026, so this final evidence and status correction are recorded directly on `main` rather than attempting to modify the merged PR. No additional PR was created.
 
 
+## Stage 41 – Board-first interface and contextual game controls (#122)
+
+**Delivery:** implementation is being developed in [PR #131](https://github.com/sebastiangolian/monopoly/pull/131) on `feat/issue-122-stage-41-board-first`. The PR remains open and unmerged while CI reviews the complete stage.
+
+- **#123 – Simplify the board centre:** implemented in this PR. Desktop/tablet board centre uses compact active-player, balance, location, dice and phase-relevant controls instead of the full GamePanel overlay.
+- **#124 – Secondary navigation:** implemented in this PR. Shared Game, Players, Properties and Log navigation reuses existing panel content; Trade and New game/Restart remain discoverable according to game state. Phone tabs retain Stage 31 behaviour.
+- **#125 – Contextual decisions and notifications:** implementation added in this step. Purchase, Jail and game-over choices now use focused modal dialogs/sheets; auction, debt and trade retain their existing focused dialog flows. Mandatory dialogs trap keyboard focus, do not dismiss on Escape, and block background interaction. Optional restart/bankruptcy confirmations and the hot-seat trade hand-over retain their appropriate dismissal/privacy behaviour. Routine event messages are transient polite live-region notifications with pointer events disabled; event history remains in Game log.
+- **#126 – Responsive and accessibility polish:** pending.
+
+**#125 coverage added:** Vitest covers mandatory dialog semantics and notification event selection. Playwright covers purchase, auction, debt/bankruptcy, Jail, private trade, game-over, focus/keyboard behaviour, notification expiry and persistent event history. Responsive contract tests cover dialog layering, phone sheets, focus styling and non-blocking notifications. No Monopoly rules or persistence formats were changed.
+
+**Verification status for this in-progress PR:** GitHub Actions has not yet reported results for the latest branch head. Local `npm test` and `npm run build` have not been executed in this GitHub-connected environment. Do not treat the implementation as CI-verified until Accessibility and quality checks, Full-game E2E and Responsive screenshots pass.
+
 ## Definition of done (version 1.0)
 
 - [x] A new game can be started with 2–4 local players.
