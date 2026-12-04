@@ -655,7 +655,7 @@ export default function GamePanel({
               </select>
             </label>
           </div>
-
+        )}
         <div className="mobile-action-bar__status">
           <span className="token" style={{ background: game.players.find((player) => player.id === (game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id))?.color }} aria-hidden="true" />
           <strong>{playerName(game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id)}</strong>
