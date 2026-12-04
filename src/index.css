@@ -2239,7 +2239,8 @@ label:has(> input[type='radio']),
     color: #fff !important;
   }
 
-  .panel__trade-launch {
+  .panel__trade-launch,
+  .panel__restart > button {
     display: none;
   }
 
