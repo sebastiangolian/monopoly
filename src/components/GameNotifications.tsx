@@ -15,21 +15,26 @@ const NOTIFIABLE_EVENTS = new Set<GameEvent['type']>([
 export default function GameNotifications({ game, language }: Props) {
   const latest = game.events?.[game.events.length - 1]
   const lastSeenId = useRef<number | null>(latest?.id ?? null)
+  const latestRef = useRef(latest)
+  const gameRef = useRef(game)
+  latestRef.current = latest
+  gameRef.current = game
   const [message, setMessage] = useState('')
   const [eventId, setEventId] = useState<number | null>(null)
 
   useEffect(() => {
-    if (!latest || latest.id === lastSeenId.current) return
-    lastSeenId.current = latest.id
-    if (!NOTIFIABLE_EVENTS.has(latest.type)) return
-    setMessage(describeGameEvent(latest, game, language))
-    setEventId(latest.id)
+    const event = latestRef.current
+    if (!event || event.id === lastSeenId.current) return
+    lastSeenId.current = event.id
+    if (!NOTIFIABLE_EVENTS.has(event.type)) return
+    setMessage(describeGameEvent(event, gameRef.current, language))
+    setEventId(event.id)
     const timeout = window.setTimeout(() => {
       setMessage('')
       setEventId(null)
     }, 4200)
     return () => window.clearTimeout(timeout)
-  }, [latest, game, language])
+  }, [latest?.id, language])
 
   if (!message) return null
   return (
