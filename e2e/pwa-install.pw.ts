@@ -32,33 +32,41 @@ test.describe('PWA install experience', () => {
     ]))
   })
 
-  test('offers the Chromium install action only after beforeinstallprompt', async ({ page }) => {
+  test('does not render an in-app install banner on setup or game screens in any language', async ({ page }) => {
     await page.goto('./')
-    await page.evaluate(() => {
-      const installEvent = new Event('beforeinstallprompt', { cancelable: true }) as Event & {
-        prompt: () => Promise<void>
-        userChoice: Promise<{ outcome: 'accepted'; platform: string }>
-      }
-      installEvent.prompt = async () => {}
-      installEvent.userChoice = Promise.resolve({ outcome: 'accepted', platform: 'web' })
-      window.dispatchEvent(installEvent)
-    })
-    const install = page.getByRole('button', { name: /install app/i })
-    await expect(install).toBeVisible()
-    await install.click()
-    await expect(install).toHaveCount(0)
-  })
 
-  test('provides iOS Add to Home Screen guidance in Safari', async ({ browser }) => {
-    const context = await browser.newContext({
-      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
-      viewport: { width: 390, height: 844 },
-    })
-    const page = await context.newPage()
-    await page.goto('http://127.0.0.1:4173/monopoly/')
-    await expect(page.getByText(/Add Monopoly to your Home Screen/i)).toBeVisible()
-    await expect(page.getByText(/Tap the Share button in Safari/i)).toBeVisible()
-    await context.close()
+    const languageSelector = page.locator('header select')
+    const installUi = page.getByRole('button', { name: /install app|zainstaluj aplikację|instalar aplicación/i })
+    const installCopy = page.getByText(/install monopoly on this device|zainstaluj monopoly na tym urządzeniu|instala monopoly en este dispositivo/i)
+
+    for (const language of ['en', 'pl', 'es']) {
+      await languageSelector.selectOption(language)
+      await expect(installUi).toHaveCount(0)
+      await expect(installCopy).toHaveCount(0)
+
+      await page.evaluate(() => {
+        const installEvent = new Event('beforeinstallprompt', { cancelable: true }) as Event & {
+          prompt: () => Promise<void>
+          userChoice: Promise<{ outcome: 'accepted'; platform: string }>
+        }
+        installEvent.prompt = async () => {}
+        installEvent.userChoice = Promise.resolve({ outcome: 'accepted', platform: 'web' })
+        window.dispatchEvent(installEvent)
+      })
+      await expect(installUi).toHaveCount(0)
+      await expect(installCopy).toHaveCount(0)
+    }
+
+    await languageSelector.selectOption('en')
+    await page.locator('input[aria-label="Player 1 name"]').fill('Alice')
+    await page.locator('input[aria-label="Player 2 name"]').fill('Bob')
+    await page.getByRole('button', { name: /start game/i }).click()
+
+    for (const language of ['en', 'pl', 'es']) {
+      await page.locator('header select').selectOption(language)
+      await expect(installUi).toHaveCount(0)
+      await expect(installCopy).toHaveCount(0)
+    }
   })
 
   test('declares iOS home-screen metadata and safe-area viewport support', async ({ page }) => {
