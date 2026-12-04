@@ -5,7 +5,7 @@ import type { GameState, TradeAssets } from '../game/state'
 import { getDictionary, type Language } from '../i18n'
 import { getUi } from '../i18n/ui'
 
-type GameLogProps = { game: GameState; language?: Language }
+type GameLogProps = { game: GameState; language?: Language; thinkingPlayer?: string | null }
 
 function interpolate(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g, (_, key: string) => String(values[key] ?? ''))
@@ -102,13 +102,13 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
   }
 }
 
-export default function GameLog({ game, language = 'en' }: GameLogProps) {
+export default function GameLog({ game, language = 'en', thinkingPlayer = null }: GameLogProps) {
   const events = game.events ?? []
   const latestEvent = events[events.length - 1]
   const t = getDictionary(language).log
   return (
     <section className="game-log" aria-labelledby="game-log-heading">
-      {latestEvent && <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{describeGameEvent(latestEvent, game, language)}</p>}
+      {(latestEvent || thinkingPlayer) && <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{thinkingPlayer ? (language === 'pl' ? `Komputer ${thinkingPlayer} wykonuje ruch.` : language === 'es' ? `El ordenador ${thinkingPlayer} está realizando su turno.` : `Computer ${thinkingPlayer} is taking a turn.`) : latestEvent ? describeGameEvent(latestEvent, game, language) : ''}</p>}
       <div className="game-log__header">
         <h2 id="game-log-heading">{t.title}</h2>
         <span>{events.length} {events.length === 1 ? t.event : t.events}</span>
@@ -118,7 +118,7 @@ export default function GameLog({ game, language = 'en' }: GameLogProps) {
       ) : (
         <ol className="game-log__entries" aria-label={t.chronological}>
           {events.map((event) => (
-            <li className="game-log__entry" key={event.id}>
+            <li className={"game-log__entry" + (event.id === latestEvent?.id ? " game-log__entry--latest" : "") + (game.players.find((player) => player.id === event.actorId)?.controller === "computer" ? " game-log__entry--computer" : "")} key={event.id}>
               <span className="game-log__meta">{getDictionary(language).common.turn} {event.turn} · #{event.id}</span>
               <p>{describeGameEvent(event, game, language)}</p>
             </li>
