@@ -379,7 +379,7 @@ export default function GamePanel({
           <p className="card-draw__text">{formatCardCurrency(ui.cards[game.lastCard.deck][CARDS[game.lastCard.deck].findIndex((card) => card.text === game.lastCard?.text)] ?? game.lastCard.text, edition, language)}</p>
         </div>
       )}
-      {game.phase === 'jail' && game.players[game.current]?.controller !== 'computer' && (
+      {game.phase === 'jail' && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
         <section ref={jailDialogRef} className="contextual-decision mobile-game-sheet panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" tabIndex={-1} data-game-sheet="jail">
           <h2 id="jail-decision-heading">{dictionary.game.jail}</h2>
           <p>🔒 {interpolate(ui.panel.jailStatus, { bail: money(edition.economy.jailBail), remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</p>
@@ -390,7 +390,7 @@ export default function GamePanel({
           </div>
         </section>
       )}
-      {game.phase === 'decision' && game.players[game.current]?.controller !== 'computer' && (
+      {game.phase === 'decision' && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
         <section ref={purchaseDialogRef} className="contextual-decision mobile-game-sheet panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" aria-describedby="purchase-decision-description" tabIndex={-1} data-game-sheet="purchase">
           <h2 id="purchase-decision-heading">{ui.panel.buyProperty}</h2>
           <p id="purchase-decision-description"><strong>{spaceName}</strong> — {ui.panel.purchasePrice} {money(price, language)}</p>
@@ -466,7 +466,7 @@ export default function GamePanel({
         </section>
       )}
       {game.phase === 'debt' && game.debt && (
-        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role={mobileTab === 'game' ? "dialog" : "region"} aria-modal={mobileTab === 'game' ? true : undefined} aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={mobileTab === 'game'}>
+        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role={mobileTab === 'game' && !tradeSheetOpen ? "dialog" : "region"} aria-modal={mobileTab === 'game' && !tradeSheetOpen ? true : undefined} aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={mobileTab === 'game' && !tradeSheetOpen}>
           <h2 id="debt-heading">{ui.panel.paymentRequired}</h2>
           <div className="panel__next-action">
             <p><strong>{ui.panel.nextPlayerAction}</strong></p>
