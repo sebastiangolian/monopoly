@@ -157,6 +157,7 @@ export default function App() {
             <BoardCenterActions
               game={game}
               language={language}
+              spaceName={space.name}
               canBuy={canBuy(game)}
               canPayBail={canPayBail(game)}
               canUseJailCard={canUseJailCard(game)}
