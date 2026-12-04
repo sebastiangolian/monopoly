@@ -83,13 +83,13 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       const token = page.locator('.token--moving[title="Bot"]')
       const gameLog = page.locator('.game-log__entries')
       await expect(token).toHaveCount(1, { timeout: 5_000 })
-      await expect(gameLog).not.toContainText('Bot bought Baltic Avenue')
+      await expect(gameLog).not.toContainText(/Bot.*bought Baltic Avenue/)
       await expect(page.getByRole('dialog', { name: 'Buy property' })).toBeHidden()
 
       // The purchase is the computer's next domain action. It must not be
       // committed while its token is still traversing the board.
       await expect(token).toHaveCount(0, { timeout: 8_000 })
-      await expect(gameLog).toContainText('Bot bought Baltic Avenue', { timeout: 5_000 })
+      await expect(gameLog).toContainText(/Bot.*bought Baltic Avenue/, { timeout: 5_000 })
     })
   })
 })
