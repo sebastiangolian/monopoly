@@ -963,7 +963,7 @@ export default function GamePanel({
                   </ul>
                 </section>
               ))}
-            </div>       </ul>
+            </div>
           )}
         </section>
       )}
