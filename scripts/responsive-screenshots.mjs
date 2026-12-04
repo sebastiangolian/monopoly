@@ -1,45 +1,98 @@
 import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
-const baseUrl = process.env.BASE_URL ?? 'http://127.0.0.1:4173'
+const baseUrl = process.env.BASE_URL ?? 'http://127.0.0.1:4173/monopoly/'
 const outputDir = 'artifacts/responsive'
 const viewports = [
-  { name: 'mobile-360', width: 360, height: 800 },
-  { name: 'tablet-768', width: 768, height: 1024 },
-  { name: 'desktop-1280', width: 1280, height: 900 },
+  { name: '320', width: 320, height: 900 },
+  { name: '420', width: 420, height: 900 },
+  { name: '600', width: 600, height: 900 },
+  { name: 'desktop', width: 1280, height: 900 },
 ]
+const locales = {
+  en: {
+    language: 'Language', player1: 'Player 1 name', player2: 'Player 2 name',
+    start: 'Start game', properties: 'Properties', build: 'Build house', mortgage: 'Mortgage',
+  },
+  pl: {
+    language: 'Język', player1: 'Imię gracza 1', player2: 'Imię gracza 2',
+    start: 'Rozpocznij grę', properties: 'Nieruchomości', build: 'Zbuduj dom', mortgage: 'Zastaw',
+  },
+  es: {
+    language: 'Idioma', player1: 'Nombre del jugador 1', player2: 'Nombre del jugador 2',
+    start: 'Iniciar partida', properties: 'Propiedades', build: 'Construir casa', mortgage: 'Hipotecar',
+  },
+}
+const editions = ['usa', 'europe', 'poland']
 
 await mkdir(outputDir, { recursive: true })
 const browser = await chromium.launch({ headless: true })
 try {
-  for (const viewport of viewports) {
-    const page = await browser.newPage({ viewport, deviceScaleFactor: 1 })
-    page.on('pageerror', (error) => { throw error })
+  for (const language of Object.keys(locales)) {
+    const copy = locales[language]
+    for (const edition of editions) {
+      for (const viewport of viewports) {
+        const page = await browser.newPage({ viewport, deviceScaleFactor: 1 })
+        page.on('pageerror', (error) => { throw error })
+        await page.addInitScript(() => {
+          Object.defineProperty(window, '__MONOPOLY_E2E__', {
+            configurable: false,
+            enumerable: false,
+            writable: false,
+            value: { ownedProperties: [1, 3, 5, 32] },
+          })
+        })
+        await page.goto(baseUrl, { waitUntil: 'networkidle' })
+        await page.evaluate(() => window.localStorage.clear())
+        await page.reload()
+        await page.getByLabel(copy.language).selectOption(language)
+        await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
+        await page.getByLabel(copy.player1).fill('Alice')
+        await page.getByLabel(copy.player2).fill('Bob')
+        await page.getByRole('button', { name: copy.start }).click()
+        const propertiesTab = page.getByRole('tab', { name: copy.properties, exact: true })
+        if (await propertiesTab.isVisible()) await propertiesTab.click()
 
-    await page.goto(baseUrl, { waitUntil: 'networkidle' })
-    await page.getByLabel('Language').selectOption('pl')
-    await page.getByRole('heading', { name: 'Nowa gra' }).waitFor()
-    await page.screenshot({ path: outputDir + '/' + viewport.name + '-setup.png', fullPage: true })
+        const cards = page.locator('.panel__property-card')
+        const developed = cards.nth(1)
+        const mortgaged = cards.nth(3)
+        await developed.getByRole('button', { name: new RegExp(copy.build) }).click()
+        await mortgaged.getByRole('button', { name: copy.mortgage, exact: true }).click()
+        if (await propertiesTab.isVisible()) await propertiesTab.click()
 
-    await page.getByRole('button', { name: 'Rozpocznij grę' }).click()
-    await page.getByRole('group', { name: 'Plansza Monopoly z 40 polami ułożonymi zgodnie z ruchem wskazówek zegara' }).waitFor()
-    await page.screenshot({ path: outputDir + '/' + viewport.name + '-game.png', fullPage: true })
-
-    await page.getByRole('button', { name: 'Pokaż szczegóły: Mediterranean Avenue' }).click()
-    await page.getByRole('dialog').waitFor()
-    await page.screenshot({ path: outputDir + '/' + viewport.name + '-property-dialog.png', fullPage: true })
-
-    const dimensions = await page.evaluate(() => ({
-      viewportWidth: document.documentElement.clientWidth,
-      documentWidth: document.documentElement.scrollWidth,
-      bodyWidth: document.body.scrollWidth,
-    }))
-    if (dimensions.documentWidth > dimensions.viewportWidth || dimensions.bodyWidth > dimensions.viewportWidth) {
-      throw new Error(viewport.name + ': horizontal overflow ' + JSON.stringify(dimensions))
+        const dimensions = await page.locator('.panel__properties').evaluate((panel) => {
+          const viewportWidth = document.documentElement.clientWidth
+          const text = [...panel.querySelectorAll('.panel__property-name, .panel__property-status, .panel__property-details dt, .panel__property-details dd')]
+          const buttons = [...panel.querySelectorAll('.panel__property-actions button')]
+          return {
+            viewportWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            panelWidth: panel.clientWidth,
+            panelScrollWidth: panel.scrollWidth,
+            text: text.map((element) => ({ width: element.clientWidth, scrollWidth: element.scrollWidth })),
+            buttons: buttons.map((button) => {
+              const rect = button.getBoundingClientRect()
+              const card = button.closest('.panel__property-card').getBoundingClientRect()
+              return { visible: button.checkVisibility(), height: rect.height, left: rect.left, right: rect.right, cardLeft: card.left, cardRight: card.right }
+            }),
+          }
+        })
+        if (dimensions.documentWidth > dimensions.viewportWidth || dimensions.panelScrollWidth > dimensions.panelWidth) {
+          throw new Error(`${language}/${edition}/${viewport.name}: horizontal overflow ${JSON.stringify(dimensions)}`)
+        }
+        if (dimensions.text.some((item) => item.scrollWidth > item.width + 1)) {
+          throw new Error(`${language}/${edition}/${viewport.name}: clipped property text ${JSON.stringify(dimensions.text)}`)
+        }
+        if (dimensions.buttons.some((button) => !button.visible || button.height < 44 || button.left < button.cardLeft - 1 || button.right > button.cardRight + 1)) {
+          throw new Error(`${language}/${edition}/${viewport.name}: clipped or undersized action button ${JSON.stringify(dimensions.buttons)}`)
+        }
+        await page.screenshot({
+          path: `${outputDir}/property-panel-${language}-${edition}-${viewport.name}.png`,
+          fullPage: true,
+        })
+        await page.close()
+      }
     }
-
-    await page.getByRole('button', { name: 'Zamknij szczegóły nieruchomości' }).click()
-    await page.close()
   }
 } finally {
   await browser.close()
