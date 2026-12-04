@@ -105,10 +105,11 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
 export default function GameLog({ game, language = 'en' }: GameLogProps) {
   const events = game.events ?? []
   const latestEvent = events[events.length - 1]
+  const isComputerEvent = (event: GameEvent) => event.actorId !== null && game.players.some((player) => player.id === event.actorId && player.controller === 'computer')
   const t = getDictionary(language).log
   return (
     <section className="game-log" aria-labelledby="game-log-heading">
-      {latestEvent && <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{describeGameEvent(latestEvent, game, language)}</p>}
+      {latestEvent && <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{isComputerEvent(latestEvent) ? 'Computer action. ' : ''}{describeGameEvent(latestEvent, game, language)}</p>}
       <div className="game-log__header">
         <h2 id="game-log-heading">{t.title}</h2>
         <span>{events.length} {events.length === 1 ? t.event : t.events}</span>
@@ -118,7 +119,7 @@ export default function GameLog({ game, language = 'en' }: GameLogProps) {
       ) : (
         <ol className="game-log__entries" aria-label={t.chronological}>
           {events.map((event) => (
-            <li className="game-log__entry" key={event.id}>
+            <li className={"game-log__entry" + (isComputerEvent(event) ? " game-log__entry--computer" : "") + (event.id === latestEvent?.id && isComputerEvent(event) ? " game-log__entry--latest" : "")} key={event.id}>
               <span className="game-log__meta">{getDictionary(language).common.turn} {event.turn} · #{event.id}</span>
               <p>{describeGameEvent(event, game, language)}</p>
             </li>
