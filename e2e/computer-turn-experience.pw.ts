@@ -14,6 +14,8 @@ async function configureControllers(page: import('@playwright/test').Page, compu
 
 async function finishHumanRoll(page: import('@playwright/test').Page) {
   await selectors.button(page, /^(Roll dice|Roll again)$/).click()
+  // Landing decisions are intentionally deferred until the token animation settles.
+  await expect(page.locator('.token--moving')).toHaveCount(0, { timeout: 10_000 })
   const purchase = page.getByRole('dialog', { name: 'Buy property' })
   if (await purchase.isVisible().catch(() => false)) {
     await purchase.getByRole('button', { name: /Buy property|Pass/ }).first().click()
