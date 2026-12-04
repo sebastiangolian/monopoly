@@ -2533,6 +2533,15 @@ label:has(> input[type='radio']),
     overflow: visible;
   }
 
+  /* Stage 31 landscape keeps its active controls in the right-hand panel. */
+  .board-center-actions {
+    display: none;
+  }
+
+  .game-layout__panel .panel__actions {
+    display: flex;
+  }
+
   .mobile-action-bar {
     display: none !important;
   }
