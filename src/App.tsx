@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getEdition } from './editions'
-import { advanceComputerState, getComputerActorId } from './game/ai/driver'
+import { advanceComputerState, advanceComputerUntilHumanTurn, getComputerActorId } from './game/ai/driver'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
 import Header from './components/Header'
@@ -39,12 +39,15 @@ import { createAppGame, rollAppDice, rollAppRandom } from './game/e2eControls'
 import type { Language } from './i18n/types'
 import { getUi } from './i18n/ui'
 import { getInitialLanguage, persistLanguagePreference } from './i18n/preferences'
+import { getComputerTurnDelayMs, persistComputerTurnSpeed, readComputerTurnSpeed, type ComputerTurnSpeed } from './game/ai/speed'
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage)
   const ui = getUi(language)
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
+  const [computerTurnPaused, setComputerTurnPaused] = useState(false)
+  const [computerTurnSpeed, setComputerTurnSpeed] = useState<ComputerTurnSpeed>(readComputerTurnSpeed)
   const [savedGame, setSavedGame] = useState<GameState | null>(() =>
     startupSave.status === 'loaded' ? startupSave.game : null,
   )
@@ -71,6 +74,10 @@ export default function App() {
     if (game) saveGame(game)
   }, [game])
 
+  useEffect(() => {
+    persistComputerTurnSpeed(computerTurnSpeed)
+  }, [computerTurnSpeed])
+
   // A state snapshot may be processed only once, even if React replays effects.
   const processedComputerStates = useRef(new WeakSet<GameState>())
 
@@ -78,7 +85,7 @@ export default function App() {
   // remain responsive between domain transitions. Blocking phases resolve
   // their own actor rather than assuming game.current is always responsible.
   useEffect(() => {
-    if (!game || game.phase === 'gameOver') return
+    if (!game || game.phase === 'gameOver' || computerTurnPaused) return
 
     const actorId = getComputerActorId(game)
     if (actorId === undefined) return
@@ -95,9 +102,9 @@ export default function App() {
       setGame((current) => current === game && current.phase !== 'gameOver' && next !== game
         ? next
         : current)
-    }, 350)
+    }, getComputerTurnDelayMs(computerTurnSpeed))
     return () => window.clearTimeout(timeout)
-  }, [game])
+  }, [game, computerTurnPaused, computerTurnSpeed])
 
   // Starting or resuming a game removes the setup form; discard any scroll
   // position the browser introduced while focusing its submit button.
@@ -151,7 +158,39 @@ export default function App() {
       <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
         <PwaWakeLockControl language={language} />
-        <div className="game-layout">
+        {(() => {
+          const actorId = getComputerActorId(game)
+          const actor = game.players.find((candidate) => candidate.id === actorId)
+          if (!actor || actor.controller !== 'computer') return null
+          return (
+            <section className="computer-turn-controls" aria-label="Computer turn controls">
+              <button type="button" onClick={() => setComputerTurnPaused((paused) => !paused)}>
+                {computerTurnPaused ? 'Resume' : 'Pause'}
+              </button>
+              <button type="button" onClick={() => {
+                setComputerTurnPaused(false)
+                setGame((current) => current
+                  ? advanceComputerUntilHumanTurn(current, rollAppRandom)
+                  : current)
+              }}>
+                Skip to my turn
+              </button>
+              <label>
+                Computer speed
+                <select
+                  value={computerTurnSpeed}
+                  onChange={(event) => setComputerTurnSpeed(event.target.value as ComputerTurnSpeed)}
+                >
+                  <option value="slow">Slow</option>
+                  <option value="normal">Normal</option>
+                  <option value="fast">Fast</option>
+                  <option value="instant">Instant</option>
+                </select>
+              </label>
+            </section>
+          )
+        })()}
+                <div className="game-layout">
           <Board game={game} language={language} />
           <div className="game-layout__panel">
             <GamePanel
