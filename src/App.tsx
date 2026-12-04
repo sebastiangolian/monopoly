@@ -165,8 +165,6 @@ export default function App() {
             <BoardCenterActions
               game={game}
               language={language}
-              computerTurnSpeed={computerTurnSpeed}
-              onComputerTurnSpeedChange={setComputerTurnSpeed}
               spaceName={space.name}
               canBuy={canBuy(game)}
               canPayBail={canPayBail(game)}
@@ -188,6 +186,8 @@ export default function App() {
             <GamePanel
               game={game}
               language={language}
+              computerTurnSpeed={computerTurnSpeed}
+              onComputerTurnSpeedChange={setComputerTurnSpeed}
               spaceName={space.name}
               isBankAuction={game.bankAuctionQueue !== null}
               onNewGame={() => {
