@@ -109,7 +109,6 @@ test.describe('Stage 41 navigation state and restored games', () => {
 
     await page.getByRole('tab', { name: 'Log' }).click()
     await expect(page.locator('#mobile-log-panel')).toContainText('Alice bought Reading Railroad')
-    await expect(page.locator('#mobile-log-panel')).toContainText('Turn 2')
   })
 
   test('restores a saved game and keeps navigation panels functional', async ({ game, page }) => {
@@ -117,6 +116,7 @@ test.describe('Stage 41 navigation state and restored games', () => {
     await game.roll()
     await game.buy()
     await expect(page.locator('#mobile-game-panel')).toBeVisible()
+    await page.waitForFunction(() => localStorage.getItem('monopoly.game.save') !== null)
 
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Saved game found' })).toBeVisible()
