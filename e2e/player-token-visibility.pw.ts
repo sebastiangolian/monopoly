@@ -79,7 +79,7 @@ test.describe('player token visibility', () => {
 
     const contrast = await space.locator('.token').evaluateAll((tokens) => {
       const luminance = (color: string) => {
-        const channels = color.match(/[\\d.]+/g)?.slice(0, 3).map(Number) ?? []
+        const channels = color.match(/[\d.]+/g)?.slice(0, 3).map(Number) ?? []
         const [r, g, b] = channels.map((channel) => {
           const value = channel / 255
           return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
@@ -88,7 +88,7 @@ test.describe('player token visibility', () => {
       }
       return tokens.map((token) => {
         const style = getComputedStyle(token)
-        const ring = style.boxShadow.match(/0 0 0 1px (rgb\\([^)]*\\)|#[\\da-f]+)/i)?.[1] ?? 'rgb(23, 23, 23)'
+        const ring = style.boxShadow.match(/0 0 0 1px (rgb\([^)]*\)|#[\\da-f]+)/i)?.[1] ?? 'rgb(23, 23, 23)'
         const spaceColor = getComputedStyle(token.closest('.space')!).backgroundColor
         const values = [luminance(ring), luminance(spaceColor)].sort((a, b) => b - a)
         return (values[0] + 0.05) / (values[1] + 0.05)
