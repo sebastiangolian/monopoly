@@ -41,7 +41,7 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
         )
         expect(groupTypes.slice(0, -2).every((type) => type === 'property')).toBe(true)
         expect(groupTypes.slice(-2)).toEqual(['railroad', 'utility'])
-        await expect(panel.locator('.panel__property-status')).toHaveCount(5)
+        await expect(panel.locator('.panel__property-status')).toHaveCount(6)
         await expect(panel.locator('[data-space-index="1"]')).toHaveAttribute('data-development-level', '1')
         await expect(panel.locator('[data-space-index="3"]')).toHaveAttribute('data-mortgaged', 'true')
         await expect(panel.locator('[data-space-index="6"]')).toHaveAttribute('data-development-level', '0')
