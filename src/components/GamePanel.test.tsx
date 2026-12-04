@@ -6,8 +6,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import GamePanel from './GamePanel'
+import { getDictionary } from '../i18n'
 import Setup from './Setup'
 import { SPACES, unmortgageCost } from '../board/spaces'
+import { getEdition } from '../editions'
 import { createGame, MAX_HOTELS } from '../game/rules'
 import type { GameState } from '../game/state'
 
@@ -38,7 +40,7 @@ function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false
     <GamePanel
       game={game}
       language={language}
-      spaceName="GO"
+      spaceName={getEdition(game.editionId).spaces[game.players[game.current].position].space.name}
       isBankAuction={isBankAuction}
       canBuy={false}
       canPayBail={false}
@@ -142,6 +144,40 @@ describe('mobile game panel navigation', () => {
 })
 
 
+describe('Stage 41 shared game navigation', () => {
+  it('exposes accessible Game, Players, Properties and Log panels on desktop and phones', () => {
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+    expect(markup).toContain('id="mobile-game-panel" role="tabpanel"')
+    expect(markup).toContain('aria-controls="mobile-game-panel"')
+    expect(markup).toContain('aria-controls="mobile-players-panel"')
+    expect(markup).toContain('aria-controls="mobile-properties-panel"')
+    expect(markup).toContain('aria-controls="mobile-log-panel"')
+    expect(markup).toContain('class="panel__navigation-actions"')
+    expect(markup).toContain('role="tablist"')
+  })
+
+  it('shows Trade only for an active human proposer and exposes Restart', () => {
+    const humanMarkup = renderPanel(createGame(['Ann', 'Bob']), false)
+    expect(humanMarkup).toContain('class="panel__navigation-trade"')
+    expect(humanMarkup).toContain('>Restart</button>')
+
+    const base = createGame(['Ann', 'Bot'])
+    const computerGame: GameState = {
+      ...base,
+      players: base.players.map((player) => player.id === 0 ? { ...player, controller: 'computer' as const } : player),
+    }
+    const computerMarkup = renderPanel(computerGame, false)
+    expect(computerMarkup).not.toContain('class="panel__navigation-trade"')
+  })
+
+  it('offers New game from navigation after the game is over', () => {
+    const game: GameState = { ...createGame(['Ann', 'Bob']), phase: 'gameOver', winnerId: 0 }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('>New game</button>')
+    expect(markup).not.toContain('>Restart</button>')
+  })
+})
+
 describe('mobile tab interaction and accessibility regressions', () => {
   it('updates the selected tab when a player chooses Players, Properties or Log', () => {
     const originalUseState = vi.mocked(useState).getMockImplementation()!
@@ -244,14 +280,18 @@ describe('mobile tab interaction and accessibility regressions', () => {
 describe('mobile modal focus management regressions', () => {
   const component = gamePanelSource
 
-  it('moves focus into active sheets, traps Tab navigation and restores focus after dismissal', () => {
+  it('contains keyboard and programmatic focus, and restores focus only after a dialog closes', () => {
     expect(component).toContain("querySelector<HTMLElement>('[data-dialog-initial-focus]')")
-    expect(component).toContain('focusable()[0] ?? activeDialog).focus()')
+    expect(component).toContain('focusable()[0] ?? activeDialog')
+    expect(component).toContain("document.addEventListener('focusin', handleFocusIn)")
+    expect(component).toContain("document.removeEventListener('focusin', handleFocusIn)")
     expect(component).toContain("if (event.key !== 'Tab') return")
     expect(component).toContain('event.shiftKey && document.activeElement === first')
     expect(component).toContain('!event.shiftKey && document.activeElement === last')
+    expect(component).toContain("event.stopPropagation()")
     expect(component).toContain("document.addEventListener('keydown', handleKeyDown)")
     expect(component).toContain("document.removeEventListener('keydown', handleKeyDown)")
+    expect(component).toContain('const dialogWasDismissed = !activeDialog.isConnected')
     expect(component).toContain('if (trigger?.isConnected) trigger.focus()')
     expect(component).toContain('else if (panelRef.current?.isConnected) panelRef.current.focus()')
   })
@@ -1563,6 +1603,28 @@ describe('player trade interface', () => {
     }
   }
 
+  it('keeps a pending human trade proposal out of the persistent log until handover', () => {
+    const base = pendingTrade()
+    const proposal = {
+      id: 2,
+      turn: 1,
+      actorId: 0,
+      type: 'trade',
+      action: 'proposed',
+      proposerId: 0,
+      recipientId: 1,
+      offer: { cash: 125, properties: [baltic], jailFreeCards: ['chance'] },
+      request: { cash: 75, properties: [boardwalk], jailFreeCards: ['communityChest'] },
+    } as unknown as NonNullable<GameState['events']>[number]
+    const markup = renderPanel({ ...base, events: [...(base.events ?? []), proposal] }, false)
+    expect(markup).toContain('Game log')
+    expect(markup).not.toContain('proposed')
+    expect(markup).not.toContain('Cash: $125')
+    expect(markup).not.toContain('Cash: $75')
+    expect(markup).not.toContain('Baltic Avenue')
+    expect(markup).not.toContain('Boardwalk')
+  })
+
   it('keeps offer values, properties and cards out of the DOM until the recipient takes control', () => {
     const markup = renderPanel(pendingTrade(), false)
     expect(markup).toContain('Trade offer — pass the device')
@@ -1721,13 +1783,13 @@ describe('edition-aware currency in GamePanel controls and panels', () => {
 describe('mobile action bar phase coverage', () => {
   it.each([
     ['roll', 'Roll dice'],
-    ['jail', 'Roll for doubles'],
-    ['decision', 'Buy property'],
+    ['jail', ''],
+    ['decision', ''],
     ['endTurn', 'End turn'],
     ['auction', 'Raise offer'],
     ['debt', 'Settle debt'],
     ['trade', ''],
-    ['gameOver', 'New game'],
+    ['gameOver', ''],
   ] as const)('renders the primary mobile action for the %s phase', (phase, expectedAction) => {
     const base = createGame(['Ann', 'Bob'])
     const game: GameState = {
@@ -1749,11 +1811,10 @@ describe('mobile action bar phase coverage', () => {
     const markup = renderPanel(game, false)
     const actionBar = markup.slice(markup.indexOf('class="mobile-action-bar"'), markup.indexOf('<div class="panel__actions"'))
     expect(actionBar).toContain('role="region"')
-    if (phase === 'trade') {
-      expect(actionBar).not.toContain('Accept trade')
-      expect(actionBar).not.toContain('Reject trade')
-    } else {
+    if (expectedAction) {
       expect(actionBar).toContain(expectedAction)
+    } else {
+      expect(actionBar).not.toContain('<button')
     }
   })
 })
@@ -1800,5 +1861,178 @@ describe('computer player presentation', () => {
       expect(markup).toContain(label)
       expect(markup).toContain('Bot')
     }
+  })
+})
+
+
+describe('Stage 41 navigation state and panel content', () => {
+  it('marks the correct active player after a turn change without hiding secondary panels', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      current: 1,
+      phase: 'roll',
+      owners: { 1: 0, 3: 1 },
+    }
+    const tree = GamePanel({
+      game, spaceName: 'Mediterranean Avenue', canBuy: false,
+      canPayBail: false, canPayDebt: false, canUseJailCard: false,
+      onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
+      onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
+      onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
+      onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
+      onSellBuilding: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
+    })
+    const players = findElement(tree, (element) => element.props.id === 'mobile-players-panel')
+    const properties = findElement(tree, (element) => element.props.id === 'mobile-properties-panel')
+    const log = findElement(tree, (element) => element.props.id === 'mobile-log-panel')
+    const activePlayer = findElement(players, (element) =>
+      element.type === 'li' && element.props['aria-current'] === 'true',
+    )
+    expect(activePlayer).toBeDefined()
+    expect(activePlayer?.props.children).toEqual(expect.anything())
+    expect(findElement(activePlayer, (element) => element.type === 'strong')?.props.children).toBe('Bob')
+    expect(findElement(properties, (element) => element.type === 'strong' && element.props.children === 'Mediterranean Avenue')).toBeUndefined()
+    expect(findElement(properties, (element) => element.type === 'strong' && element.props.children === 'Baltic Avenue')).toBeDefined()
+    expect(log).toBeDefined()
+  })
+
+  it('keeps the existing player list, owned-property summary and event history available through navigation', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      owners: { 1: 0 },
+      events: [
+        ...(base.events ?? []),
+        { id: 2, turn: 1, actorId: 0, type: 'propertyPurchased', propertyIndex: 1, price: 60 },
+      ],
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('id="mobile-players-panel"')
+    expect(markup).toContain('Ann')
+    expect(markup).toContain('Mediterranean Avenue')
+    expect(markup).toContain('id="mobile-properties-panel"')
+    expect(markup).toContain('id="mobile-log-panel"')
+    expect(markup).toContain('Ann bought Mediterranean Avenue for $60')
+  })
+})
+
+
+describe('Stage 41 mandatory contextual decisions', () => {
+  it('presents property purchase and pass as a focused mandatory dialog', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      phase: 'decision',
+      players: base.players.map((player) => player.id === 0 ? { ...player, position: 5 } : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('data-game-sheet="purchase"')
+    expect(markup).toContain('role="dialog"')
+    expect(markup).toContain('aria-modal="true"')
+    expect(markup).toContain('Reading Railroad')
+    expect(markup).toContain('Buy property')
+    expect(markup).toContain('Pass')
+    expect(markup).not.toContain('class="panel__message"')
+  })
+
+  it('presents jail choices as a mandatory dialog and removes duplicate inline actions', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      phase: 'jail',
+      players: base.players.map((player) => player.id === 0 ? { ...player, inJail: true } : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('data-game-sheet="jail"')
+    expect(markup).toContain('role="dialog"')
+    expect(markup).toContain('aria-modal="true"')
+    expect(markup).toContain('Pay bail')
+    expect(markup).toContain('Roll for doubles')
+    expect(markup.match(/Pay bail/g)?.length).toBe(1)
+  })
+
+  it('presents final standings and New game inside a focused game-over dialog', () => {
+    const game: GameState = { ...createGame(['Ann', 'Bob']), phase: 'gameOver', winnerId: 0 }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('class="panel__game-over contextual-decision mobile-game-sheet"')
+    expect(markup).toContain('role="dialog"')
+    expect(markup).toContain('aria-modal="true"')
+    expect(markup).toContain('Final standings')
+    expect(markup).toContain('New game')
+  })
+
+  it('keeps auction, debt and trade as modal decisions with dialog semantics', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const auction: GameState = {
+      ...base,
+      phase: 'auction',
+      auction: {
+        propertyIndex: 1,
+        participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
+        turnOrder: [0, 1],
+        currentBidderId: 0,
+        currentBid: 0,
+        highestBidderId: null,
+      },
+    }
+    expect(renderPanel(auction, false)).toContain('data-game-sheet="auction"')
+    expect(renderPanel(auction, false)).toContain('aria-modal="true"')
+
+    const debt: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 100 },
+    }
+    expect(renderPanel(debt, false)).toContain('data-game-sheet="debt"')
+    expect(renderPanel(debt, false)).toContain('aria-modal="true"')
+
+    const trade: GameState = {
+      ...base,
+      phase: 'trade',
+      trade: {
+        proposerId: 0, recipientId: 1,
+        offer: { cash: 0, properties: [], jailFreeCards: [] },
+        request: { cash: 0, properties: [], jailFreeCards: [] },
+        resumePhase: 'roll',
+      },
+    }
+    expect(renderPanel(trade, false)).toContain('data-game-sheet="trade-confirmation"')
+    expect(renderPanel(trade, false)).toContain('aria-modal="true"')
+    expect(renderPanel(trade, false)).toContain('data-trade-private="true"')
+  })
+})
+
+
+  it('does not open human decision dialogs for computer-controlled turns', () => {
+    const base = createGame(['Ann', 'Bot'])
+    const computer = {
+      ...base,
+      current: 1,
+      players: base.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player),
+    }
+    expect(renderPanel({ ...computer, phase: 'decision' }, false)).not.toContain('data-game-sheet="purchase"')
+    expect(renderPanel({ ...computer, phase: 'jail' }, false)).not.toContain('data-game-sheet="jail"')
+  })
+
+
+describe('Stage 41 localized navigation semantics', () => {
+  it.each([
+    ['en', 'Game panel navigation', 'Game'],
+    ['pl', 'Nawigacja panelu gry', 'Gra'],
+    ['es', 'Navegación del panel de juego', 'Juego'],
+  ] as const)('renders translated tab names and accessible relationships in %s', (language, navigationLabel, gameLabel) => {
+    const dictionary = getDictionary(language)
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false, false, language)
+
+    expect(markup).toContain(`aria-label="${navigationLabel}"`)
+    expect(markup).toContain(`>${gameLabel}</button>`)
+    expect(markup).toContain(`>${dictionary.common.players}</button>`)
+    expect(markup).toContain(`>${dictionary.common.properties}</button>`)
+    expect(markup).toContain(`>${dictionary.log.title}</button>`)
+    expect(markup).toContain('aria-controls="mobile-game-panel"')
+    expect(markup).toContain('aria-controls="mobile-players-panel"')
+    expect(markup).toContain('aria-controls="mobile-properties-panel"')
+    expect(markup).toContain('aria-controls="mobile-log-panel"')
   })
 })

@@ -60,20 +60,122 @@ body {
   margin: 0;
 }
 
+/* Stage 41: the board stays primary while secondary panels open on demand. */
 .game-layout__panel {
-  position: absolute;
-  inset: 14.3%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  width: min(100%, 900px);
+  margin: 0.75rem auto 0;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .game-layout__panel > .panel {
   width: 100%;
-  max-height: 100%;
+  max-height: none;
+}
+
+
+/* Stage 41: compact turn controls live inside the board centre. */
+.board__center {
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.board-center-actions {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: min(100%, 28rem);
+  color: #17231d;
+  font-size: clamp(0.58rem, 1.7cqw, 0.95rem);
+}
+
+.board-center-actions__player {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.25rem 0.65rem;
+  margin: 0;
+}
+
+.board-center-actions__location {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+.board-center-actions__dice {
+  display: inline-flex;
+  gap: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-center-actions__dice span {
+  display: grid;
+  place-items: center;
+  width: 1.65em;
+  aspect-ratio: 1;
+  border: 1px solid #52645a;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: #17231d;
+  font-weight: 750;
+}
+
+.board-center-actions__player span {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.board-center-actions__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.board-center-actions button {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #07583f;
+  border-radius: 0.4rem;
+  background: #0b6e4f;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.board-center-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.board-center-actions button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.board-center-actions .board-center-actions__secondary {
+  border-color: #52645a;
+  background: #fff;
+  color: #17231d;
+}
+
+.board-center-actions__waiting {
+  margin: 0;
+  font-weight: 650;
+}
+
+@media (min-width: 600px) {
+  .game-layout__panel .panel__actions {
+    display: none;
+  }
 }
 
 /* ---- Board ---- */
@@ -341,6 +443,9 @@ body {
 .panel__message {
   margin: 0;
 }
+
+/* The app shell is dark green; keep the turn summary readable on that surface. */
+.panel__turn { color: #fff; }
 .panel__jail {
   color: #f5f5f5;
   font-weight: 650;
@@ -1771,6 +1876,13 @@ label:has(> input[type='radio']),
   }
 }
 
+@media (max-width: 380px) and (max-height: 700px) {
+  .game-layout > .board-viewport {
+    width: min(100%, 320px);
+    max-width: 320px;
+  }
+}
+
 @media (max-width: 380px) {
   .mobile-action-bar {
     grid-template-columns: minmax(0, 1fr);
@@ -2077,9 +2189,116 @@ label:has(> input[type='radio']),
 }
 
 
-/* Stage 31: compact phone navigation for the shared game information panel. */
+/* Stage 41.2: shared navigation is available on desktop, tablet and phones. */
 .mobile-panel-tabs {
   display: none;
+}
+
+.panel__navigation-actions {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .mobile-panel-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin: 0 0 0.75rem;
+    padding: 0.35rem;
+    border-bottom: 1px solid #d1d5db;
+    background: #fff;
+  }
+
+  .mobile-panel-tabs button,
+  .panel__navigation-actions button {
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.5rem;
+    border: 1px solid #9ca3af;
+    border-radius: 0.45rem;
+    background: #f3f4f6;
+    color: #171717;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .mobile-panel-tabs button[aria-selected='true'] {
+    border: 2px solid #0b6e4f;
+    background: #ecfdf5;
+    color: #14532d;
+  }
+
+  .mobile-panel-tabs button:focus-visible,
+  .panel__navigation-actions button:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+
+  .panel__navigation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 0.75rem;
+  }
+
+  .panel__navigation-trade {
+    border-color: #07583f !important;
+    background: #0b6e4f !important;
+    color: #fff !important;
+  }
+
+  .panel__trade-launch,
+  .panel__restart > button {
+    display: none;
+  }
+
+  .panel[data-mobile-tab-active='players'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not([data-mobile-tab='players']),
+  .panel[data-mobile-tab-active='properties'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not([data-mobile-tab='properties']),
+  .panel[data-mobile-tab-active='log'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not([data-mobile-tab='log']) {
+    display: none !important;
+  }
+
+  .panel[data-mobile-tab-active='game'] > [data-mobile-tab='players'],
+  .panel[data-mobile-tab-active='game'] > [data-mobile-tab='properties'],
+  .panel[data-mobile-tab-active='game'] > [data-mobile-tab='log'] {
+    display: none !important;
+  }
+
+  .panel[data-mobile-tab-active='log'] .game-log__entries {
+    max-height: min(60dvh, 36rem);
+  }
+}
+
+/* Wide desktop: keep the board dominant and show the selected panel beside it. */
+@media (min-width: 1100px) and (orientation: landscape) {
+  .game-layout {
+    display: grid;
+    grid-template-columns: minmax(0, min(72dvh, 68vw, 900px)) minmax(20rem, 26rem);
+    align-items: start;
+    justify-content: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  .game-layout__panel {
+    width: 100%;
+    max-height: calc(100dvh - 7rem);
+    margin: 0;
+    overflow: auto;
+    border: 1px solid #d1d5db;
+    border-radius: 0.6rem;
+    background: #fff;
+    color: #171717;
+  }
+
+  .game-layout__panel > .panel {
+    max-height: none;
+    padding: 0.75rem;
+    overflow: visible;
+  }
 }
 
 @media (max-width: 599px) {
@@ -2257,7 +2476,11 @@ label:has(> input[type='radio']),
 }
 
 .panel__debt-manage {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin: 0.5rem 0;
 }
 
 @media (max-width: 599px) {
@@ -2457,6 +2680,15 @@ label:has(> input[type='radio']),
     overflow: visible;
   }
 
+  /* Stage 31 landscape keeps its active controls in the right-hand panel. */
+  .board-center-actions {
+    display: none;
+  }
+
+  .game-layout__panel .panel__actions {
+    display: flex;
+  }
+
   .mobile-action-bar {
     display: none !important;
   }
@@ -2599,5 +2831,370 @@ label:has(> input[type='radio']),
     width: 100%;
     margin: 0.25rem auto;
     font-size: 0.78rem;
+  }
+}
+
+
+/* Phone layouts retain the Stage 29/31 action bar and navigation. */
+@media (max-width: 599px) {
+  .board-center-actions {
+    display: none;
+  }
+}
+
+
+/* Stage 41: mandatory choices are focused dialogs; routine events are toast notifications. */
+.panel > .mobile-game-sheet[role='dialog'] {
+  position: fixed;
+  z-index: 1000;
+  top: 50%;
+  left: 50%;
+  width: min(42rem, calc(100vw - 2rem));
+  max-height: min(85dvh, 52rem);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  padding: 1.25rem;
+  border: 2px solid #64748b;
+  border-radius: 0.85rem;
+  background: #fff;
+  color: #171717;
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 25%);
+  overscroll-behavior: contain;
+}
+
+.panel > .mobile-game-sheet[role='dialog']::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgb(0 0 0 / 62%);
+  pointer-events: auto;
+}
+
+.contextual-decision {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.contextual-decision h2,
+.contextual-decision p {
+  margin-top: 0;
+}
+
+.contextual-decision button {
+  min-height: 2.75rem;
+  padding: 0.55rem 0.9rem;
+}
+
+.contextual-decision button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.game-notification {
+  position: fixed;
+  z-index: 900;
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: 50%;
+  width: min(36rem, calc(100vw - 2rem));
+  transform: translateX(-50%);
+  padding: 0.8rem 1rem;
+  border: 1px solid #64748b;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #17231d;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 22%);
+  pointer-events: none;
+  font-weight: 650;
+  text-align: center;
+}
+
+@media (max-width: 599px) {
+  .panel > .mobile-game-sheet[role='dialog'] {
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    transform: none;
+    padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1rem calc(env(safe-area-inset-bottom, 0px) + 1rem);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .game-notification {
+    top: max(0.5rem, env(safe-area-inset-top));
+    width: calc(100vw - 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-notification {
+    scroll-behavior: auto;
+  }
+}
+
+
+/* Stage 41.4: final responsive and accessibility normalization. Keep the
+   board/panel relationship explicit at every breakpoint and avoid sideways
+   overflow when translated labels or player names are long. */
+.game-layout,
+.game-layout > *,
+.game-layout__panel,
+.game-layout__panel > .panel,
+.board-viewport,
+.board-viewport__stage {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.game-layout__panel,
+.game-layout__panel > .panel {
+  overflow-wrap: anywhere;
+}
+
+.board-viewport__controls {
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.board-viewport__controls button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.board-viewport__stage {
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.board-center-actions {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.board-center-actions__buttons button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.mobile-panel-tabs button,
+.panel__navigation-actions button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}
+
+.panel__navigation-actions {
+  min-width: 0;
+}
+
+.panel__navigation-actions button {
+  flex: 0 1 auto;
+}
+
+.panel__players,
+.panel__properties,
+.game-log,
+.game-log__entries,
+.panel__trade,
+.panel__auction,
+.contextual-decision {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.panel__properties li,
+.panel__players li {
+  min-width: 0;
+}
+
+.panel__properties button,
+.panel__trade button,
+.panel__auction button,
+.contextual-decision button {
+  min-height: 2.75rem;
+}
+
+:where(button, input, select, textarea, a, [tabindex]):focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
+.mobile-panel-tabs button[aria-selected='true'] {
+  border-color: #07583f;
+  background: #d1fae5;
+  color: #064e3b;
+}
+
+@media (min-width: 600px) and (max-width: 1099px) {
+  .game-layout {
+    width: min(100%, 900px);
+    gap: 0.75rem;
+  }
+
+  .game-layout > .board-viewport {
+    width: min(100%, calc(100dvh - 7rem));
+  }
+
+  .game-layout__panel {
+    width: min(100%, 900px);
+    max-height: none;
+    overflow: visible;
+  }
+
+  .game-layout__panel > .panel {
+    max-height: none;
+  }
+
+  .mobile-panel-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+}
+
+@media (min-width: 1100px) and (orientation: landscape) {
+  .game-layout {
+    grid-template-columns: minmax(0, min(72dvh, 68vw, 900px)) minmax(20rem, 26rem);
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+    align-items: start;
+  }
+
+  .game-layout > .board-viewport {
+    width: 100%;
+    max-width: min(72dvh, 68vw, 900px);
+    min-width: 0;
+  }
+
+  .game-layout__panel {
+    max-height: calc(100dvh - 2rem);
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 599px) and (orientation: portrait) {
+  .game-layout {
+    gap: 0.5rem;
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .game-layout > .board-viewport {
+    width: min(100%, calc(100svh - 5.5rem));
+    max-width: 100%;
+  }
+
+  .board-viewport__controls {
+    justify-content: center;
+  }
+
+  .mobile-panel-tabs {
+    scroll-margin-top: env(safe-area-inset-top, 0px);
+  }
+
+  .mobile-action-bar {
+    padding-bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .panel[data-mobile-tab-active='log'] .game-log__entries {
+    max-height: min(52svh, 28rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
+  .game-layout {
+    grid-template-columns: minmax(0, min(68dvh, 52vw)) minmax(0, 1fr);
+    gap: clamp(0.4rem, 1.5vw, 1rem);
+  }
+
+  .game-layout > .board-viewport {
+    width: 100%;
+    max-width: min(68dvh, 52vw);
+  }
+
+  .game-layout__panel {
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+
+  .mobile-panel-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  .mobile-panel-tabs button {
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
+    font-size: clamp(0.68rem, 1.6vw, 0.85rem);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 599px) and (max-height: 450px) {
+  .game-layout__panel {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-panel-tabs {
+    margin-bottom: 0.35rem;
+  }
+
+  .mobile-action-bar__actions button,
+  .mobile-action-bar__actions input {
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .mobile-panel-tabs {
+    gap: 0.15rem;
+    padding-inline: 0.2rem;
+  }
+
+  .mobile-panel-tabs button {
+    padding-inline: 0.1rem;
+    font-size: 0.68rem;
+  }
+
+  .panel__navigation-actions button {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .board-viewport__stage .board {
+    transition: none !important;
+  }
+}
+
+/* The portrait phone rule above sizes the board by height only; on short, narrow phones keep the
+   earlier cap so the board stays above the fixed action bar (360x640: it reached 352px and
+   overlapped the bar). */
+@media (max-width: 380px) and (max-height: 700px) and (orientation: portrait) {
+  .game-layout > .board-viewport {
+    width: min(100%, 320px, calc(100dvh - 20rem));
+    max-width: 320px;
+  }
+}
+
+/* In landscape on phones and tablets the panel is light, so the turn summary (white on the dark
+   shell elsewhere) takes the panel's text colour (axe: 1.06:1 contrast at 844x390). */
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
+  .game-layout__panel .panel__turn {
+    color: inherit;
   }
 }

@@ -68,10 +68,11 @@ for (const viewport of [
       board: document.querySelector('.board')!.getBoundingClientRect().toJSON(),
       panel: element.getBoundingClientRect().toJSON(),
     }))
-    expect(layout.position).toBe('absolute')
-    expect(layout.panel.left).toBeGreaterThan(layout.board.left)
-    expect(layout.panel.right).toBeLessThan(layout.board.right)
-    expect(layout.panel.top).toBeGreaterThan(layout.board.top)
-    expect(layout.panel.bottom).toBeLessThan(layout.board.bottom)
+    expect(layout.position).toBe('relative')
+    if (viewport.width >= 1100) {
+      expect(layout.panel.left).toBeGreaterThanOrEqual(layout.board.right - 1)
+    } else {
+      expect(layout.panel.top).toBeGreaterThanOrEqual(layout.board.bottom - 1)
+    }
   })
 }

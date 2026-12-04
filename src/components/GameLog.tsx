@@ -104,11 +104,9 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
 
 export default function GameLog({ game, language = 'en' }: GameLogProps) {
   const events = game.events ?? []
-  const latestEvent = events[events.length - 1]
   const t = getDictionary(language).log
   return (
     <section className="game-log" aria-labelledby="game-log-heading">
-      {latestEvent && <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{describeGameEvent(latestEvent, game, language)}</p>}
       <div className="game-log__header">
         <h2 id="game-log-heading">{t.title}</h2>
         <span>{events.length} {events.length === 1 ? t.event : t.events}</span>

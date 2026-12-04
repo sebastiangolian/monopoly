@@ -10,21 +10,12 @@ function render(game: GameState, overrides: Partial<ComponentProps<typeof BoardC
   const language = overrides.language ?? 'en'
   return renderToStaticMarkup(
     <BoardCenterActions
+      {...overrides}
       game={game}
       language={language}
-      spaceName="Go"
-      canBuy
-      canPayBail
-      canUseJailCard
-      onRoll={vi.fn()}
-      onPayBail={vi.fn()}
-      onUseJailCard={vi.fn()}
-      onRollForDoubles={vi.fn()}
-      onBuy={vi.fn()}
-      onPass={vi.fn()}
-      onEndTurn={vi.fn()}
-      onNewGame={vi.fn()}
-      {...overrides}
+      spaceName={overrides.spaceName ?? 'GO'}
+      onRoll={overrides.onRoll ?? vi.fn()}
+      onEndTurn={overrides.onEndTurn ?? vi.fn()}
     />,
   )
 }
@@ -36,23 +27,39 @@ describe('compact board-centre actions', () => {
 
     expect(markup).toContain('Ann')
     expect(markup).toContain('$1,500')
-    expect(markup).toContain('Go')
+    expect(markup).toContain('GO')
     expect(markup).toContain(getUi('en').panel.rollDice)
+    const withDice = render({ ...game, dice: [2, 5] })
+    expect(withDice).toContain('aria-label="Dice rolled: 2 and 5, total 7"')
     expect(markup).not.toContain(getUi('en').panel.buyProperty)
     expect((markup.match(/<button/g) ?? [])).toHaveLength(1)
   })
 
-  it('shows purchase and pass actions only during a property decision', () => {
+  it('keeps mandatory purchase choices out of the board centre while the contextual dialog is open', () => {
     const game = { ...createGame(['Ann', 'Bob']), phase: 'decision' as const }
-    const markup = render(game, { canBuy: false })
+    const markup = render(game)
 
-    expect(markup).toContain(getUi('en').panel.buyProperty)
-    expect(markup).toContain(getUi('en').panel.pass)
-    expect(markup).toContain('disabled=""')
-    expect((markup.match(/<button/g) ?? [])).toHaveLength(2)
+    expect(markup).toContain('Buy property: GO')
+    expect(markup).not.toContain('Reading Railroad')
+    expect(markup).not.toContain('<button')
   })
 
-  it('shows only jail actions available to the active player', () => {
+  it('identifies the active property while its purchase dialog is open', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      phase: 'decision',
+      players: base.players.map((player) => player.id === 0 ? { ...player, position: 5 } : player),
+    }
+    expect(render(game, { spaceName: 'Reading Railroad' })).toContain('Buy property: Reading Railroad')
+  })
+
+  it.each(['auction', 'debt'] as const)('does not show ordinary primary actions during %s', (phase) => {
+    const game = { ...createGame(['Ann', 'Bob']), phase }
+    expect(render(game)).not.toContain('<button')
+  })
+
+  it('keeps mandatory jail choices out of the board centre while the contextual dialog is open', () => {
     const game: GameState = {
       ...createGame(['Ann', 'Bob']),
       phase: 'jail',
@@ -61,10 +68,8 @@ describe('compact board-centre actions', () => {
     }
     const markup = render(game)
 
-    expect(markup).toContain(getUi('en').panel.payBail)
-    expect(markup).toContain(getUi('en').panel.useJailCard)
-    expect(markup).toContain(getUi('en').panel.rollDoubles)
-    expect((markup.match(/<button/g) ?? [])).toHaveLength(3)
+    expect(markup).toContain('Jail')
+    expect(markup).not.toContain('<button')
   })
 
   it('uses the localized primary action labels in Polish and Spanish', () => {
@@ -90,9 +95,9 @@ describe('compact board-centre actions', () => {
     expect(markup).not.toContain('<button')
   })
 
-  it('shows the end-turn and game-over actions in their respective phases', () => {
+  it('shows the end-turn action but leaves game-over decisions to the contextual dialog', () => {
     const base = createGame(['Ann', 'Bob'])
     expect(render({ ...base, phase: 'endTurn' })).toContain(getUi('en').panel.endTurn)
-    expect(render({ ...base, phase: 'gameOver' })).toContain('New game')
+    expect(render({ ...base, phase: 'gameOver' })).not.toContain('<button')
   })
 })

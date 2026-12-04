@@ -23,8 +23,15 @@ test('the saved game resumes and remains playable after an offline reload on mob
   await expect(page.getByRole('heading', { name: 'Saved game found' })).toBeVisible()
   await page.getByRole('button', { name: 'Resume game' }).click()
   await expect(page.getByRole('button', { name: 'Roll dice' })).toBeVisible()
-  await expect(page.locator('.panel__players')).toContainText('Alice')
-  await expect(page.locator('.panel__players')).toContainText('Bob')
+  const navigation = page.getByRole('tablist', { name: 'Game panel navigation' })
+  await expect(navigation).toBeVisible()
+  await navigation.getByRole('tab', { name: 'Players' }).click()
+  await expect(page.locator('#mobile-players-panel')).toContainText('Alice')
+  await expect(page.locator('#mobile-players-panel')).toContainText('Bob')
+  await navigation.getByRole('tab', { name: 'Log' }).click()
+  await expect(page.locator('#mobile-log-panel')).toBeVisible()
+  await navigation.getByRole('tab', { name: 'Game', exact: true }).click()
+  await expect(page.locator('.mobile-action-bar')).toBeVisible()
 
   await page.getByRole('button', { name: 'Roll dice' }).click()
   await expect.poll(() => page.evaluate(() => {

@@ -10,16 +10,7 @@ type BoardCenterActionsProps = {
   language: Language
   spaceName: string
   onRoll: () => void
-  onPayBail: () => void
-  onUseJailCard: () => void
-  onRollForDoubles: () => void
-  onBuy: () => void
-  onPass: () => void
   onEndTurn: () => void
-  onNewGame: () => void
-  canBuy: boolean
-  canPayBail: boolean
-  canUseJailCard: boolean
 }
 
 export default function BoardCenterActions({
@@ -27,16 +18,7 @@ export default function BoardCenterActions({
   language,
   spaceName,
   onRoll,
-  onPayBail,
-  onUseJailCard,
-  onRollForDoubles,
-  onBuy,
-  onPass,
   onEndTurn,
-  onNewGame,
-  canBuy,
-  canPayBail,
-  canUseJailCard,
 }: BoardCenterActionsProps) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
@@ -44,11 +26,7 @@ export default function BoardCenterActions({
   const edition = getEdition(game.editionId)
   const computerTurn = player?.controller === 'computer'
   const money = (amount: number) => formatCurrency(amount, edition, language)
-  const currentSpace = edition.spaces[player.position]
-  const purchasePrice = currentSpace?.id && edition.pricing.mode === 'custom' &&
-    edition.pricing.prices?.[currentSpace.id] !== undefined
-    ? edition.pricing.prices[currentSpace.id]
-    : currentSpace?.space && 'price' in currentSpace.space ? currentSpace.space.price : 0
+
 
   return (
     <div className="board-center-actions" role="group" aria-label={ui.panel.availableActions}>
@@ -76,31 +54,12 @@ export default function BoardCenterActions({
               {game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}
             </button>
           )}
-          {game.phase === 'jail' && (
-            <>
-              <button type="button" onClick={onPayBail} disabled={!canPayBail}>
-                {ui.panel.payBail} {money(edition.economy.jailBail)}
-              </button>
-              {canUseJailCard && (
-                <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>
-              )}
-              <button type="button" onClick={onRollForDoubles}>{ui.panel.rollDoubles}</button>
-            </>
-          )}
-          {game.phase === 'decision' && (
-            <>
-              <button type="button" onClick={onBuy} disabled={!canBuy}>
-                {ui.panel.buyProperty} {spaceName} ({money(purchasePrice)})
-              </button>
-              <button type="button" className="board-center-actions__secondary" onClick={onPass}>{ui.panel.pass}</button>
-            </>
-          )}
+          {game.phase === 'jail' && <p className="board-center-actions__waiting" role="status">{dictionary.game.jail}</p>}
+          {game.phase === 'decision' && <p className="board-center-actions__waiting" role="status">{ui.panel.buyProperty}: {spaceName}</p>}
           {game.phase === 'endTurn' && (
             <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>
           )}
-          {game.phase === 'gameOver' && (
-            <button type="button" onClick={onNewGame}>{dictionary.game.newGame}</button>
-          )}
+
         </div>
       )}
     </div>

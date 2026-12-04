@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
+import GameNotifications from './components/GameNotifications'
 import Setup from './components/Setup'
 import { buy, createGame, endTurn, rollAndMove } from './game/rules'
 import { SPACES } from './board/spaces'
@@ -66,6 +67,7 @@ function renderGameScreen(game = createGame(['Ann', 'Bob'])) {
           onRestart={() => {}}
         />
       </Board>
+      <GameNotifications game={game} language="en" />
     </main>,
   )
 }
@@ -173,8 +175,8 @@ describe('accessibility audit', () => {
 
     try {
       await activate('Roll dice')
-      expect(document.body.textContent).toContain('Buy property Reading Railroad ($200)')
-      await activate('Buy property Reading Railroad ($200)')
+      expect(document.body.textContent).toContain('Buy property')
+      await activate('Buy property')
       expect(document.body.textContent).toContain('End turn')
       await activate('End turn')
       expect(document.querySelector('.panel__turn')?.textContent).toContain('Bob')

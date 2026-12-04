@@ -31,17 +31,15 @@ export class GameDriver {
   }
 
   async rollForDoubles() {
-    await selectors.button(this.page, 'Roll for doubles').click()
+    await this.page.getByRole('dialog', { name: /Jail/ }).getByRole('button', { name: 'Roll for doubles' }).click()
   }
 
   async buy() {
-    const mobileBuy = this.page.locator('.mobile-action-bar__actions').getByRole('button', { name: /^Buy/ })
-    if (await mobileBuy.isVisible()) await mobileBuy.click()
-    else await selectors.button(this.page, /^Buy .+ \(\$\d+\)$/).click()
+    await this.page.getByRole('dialog', { name: 'Buy property' }).getByRole('button', { name: 'Buy property' }).click()
   }
 
   async pass() {
-    await selectors.button(this.page, 'Pass').click()
+    await this.page.getByRole('dialog', { name: 'Buy property' }).getByRole('button', { name: 'Pass' }).click()
   }
 
   async endTurn() {

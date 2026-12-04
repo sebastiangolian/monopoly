@@ -22,10 +22,12 @@ test.describe('player trades', () => {
 
     await expect(selectors.players(page)).toContainText('Alice — $1,540')
     await expect(selectors.players(page)).toContainText('Bob — $1,400')
+    // Player rows are on the Players tab since Stage 41; role queries skip the hidden tab panel.
+    await page.getByRole('tablist', { name: 'Game panel navigation' }).getByRole('tab', { name: 'Players' }).click()
     // Check each player's own row: filtering the whole list by a name still matched the other rows.
     const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
     const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })
-    await expect(alice).toContainText('No purchasable properties')
+    await expect(alice).toContainText('No purchasable properties owned.')
     await expect(alice).not.toContainText('Baltic Avenue')
     await expect(bob).toContainText('Baltic Avenue')
   })

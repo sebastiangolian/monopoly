@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import GameLog, { describeGameEvent } from './GameLog'
+import GameLog from './GameLog'
 import { getEdition } from '../editions'
 import { formatCurrency, formatCardCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
@@ -109,20 +109,21 @@ export default function GamePanel({
     ? game.events?.filter((event) => !(event.type === 'trade' && event.action === 'proposed' &&
       event.proposerId === game.trade?.proposerId && event.recipientId === game.trade?.recipientId))
     : game.events
-  const latestEvent = visibleEvents?.[visibleEvents.length - 1]
   const [confirmRestart, setConfirmRestart] = useState(false)
-  const restartTriggerRef = useRef<HTMLButtonElement>(null)
   const restartOpenerRef = useRef<HTMLElement | null>(null)
   const restartDialogRef = useRef<HTMLElement>(null)
   const bankruptcyTriggerRef = useRef<HTMLButtonElement>(null)
   const bankruptcyOpenerRef = useRef<HTMLElement | null>(null)
   const bankruptcyDialogRef = useRef<HTMLDivElement>(null)
   const tradeDialogRef = useRef<HTMLElement>(null)
+  const tradeCreateOpenerRef = useRef<HTMLElement | null>(null)
   const tradeAcceptRef = useRef<HTMLButtonElement>(null)
   const tradeCreateDialogRef = useRef<HTMLElement>(null)
-  const tradeCreateTriggerRef = useRef<HTMLButtonElement>(null)
   const auctionDialogRef = useRef<HTMLElement>(null)
   const debtDialogRef = useRef<HTMLElement>(null)
+  const purchaseDialogRef = useRef<HTMLElement>(null)
+  const jailDialogRef = useRef<HTMLElement>(null)
+  const gameOverDialogRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [auctionBid, setAuctionBid] = useState('')
   const [tradeRecipient, setTradeRecipient] = useState('')
@@ -165,52 +166,93 @@ export default function GamePanel({
         : game.phase === 'trade' && game.trade ? tradeDialogRef.current
           : game.phase === 'auction' ? auctionDialogRef.current
             : tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) ? tradeCreateDialogRef.current
-              : game.phase === 'debt' && mobileTab === 'game' ? debtDialogRef.current : null
+              : game.phase === 'debt' && mobileTab === 'game' ? debtDialogRef.current
+                : game.phase === 'decision' ? purchaseDialogRef.current
+                  : game.phase === 'jail' ? jailDialogRef.current
+                    : game.phase === 'gameOver' ? gameOverDialogRef.current : null
     if (!dialog) return
     const activeDialog = dialog
     const previousBodyOverflow = document.body.style.overflow
-    const lockPageScroll = (window.matchMedia?.('(max-width: 599px)').matches ?? false)
+    const lockPageScroll = window.matchMedia?.('(max-width: 599px)').matches ?? false
     if (lockPageScroll) document.body.style.overflow = 'hidden'
     const trigger = confirmRestart ? restartOpenerRef.current
       : confirmBankruptcy ? bankruptcyOpenerRef.current
-        : tradeSheetOpen ? tradeCreateTriggerRef.current : null
+        : tradeSheetOpen ? tradeCreateOpenerRef.current : null
+    const canDismiss = confirmRestart || confirmBankruptcy ||
+      (game.phase === 'trade' && Boolean(game.trade) && tradeRevealed && !computerTradeRecipient && Boolean(onRejectTrade)) ||
+      tradeSheetOpen
     const dismiss = () => {
       if (confirmRestart) setConfirmRestart(false)
       else if (confirmBankruptcy) setConfirmBankruptcy(false)
       else if (game.phase === 'trade' && game.trade && !computerTradeRecipient) onRejectTrade?.()
       else if (tradeSheetOpen) setTradeSheetOpen(false)
     }
-    const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
     const focusable = () => Array.from(activeDialog.querySelectorAll<HTMLElement>(focusableSelector))
-    ;(activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog).focus()
+      .filter((element) => !element.closest('[inert], [aria-hidden="true"]') &&
+        element.getAttribute('aria-disabled') !== 'true' &&
+        window.getComputedStyle(element).visibility !== 'hidden' &&
+        window.getComputedStyle(element).display !== 'none')
+    let lastFocused: HTMLElement = activeDialog.contains(document.activeElement) && document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : activeDialog
+    if (!activeDialog.contains(document.activeElement)) {
+      const initialFocus = activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog
+      initialFocus.focus()
+      lastFocused = initialFocus
+    }
+    function handleFocusIn(event: FocusEvent) {
+      const target = event.target
+      if (target instanceof HTMLElement && activeDialog.contains(target)) {
+        lastFocused = target
+        return
+      }
+      const fallback = lastFocused.isConnected && activeDialog.contains(lastFocused)
+        ? lastFocused
+        : focusable()[0] ?? activeDialog
+      fallback.focus()
+    }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        if (confirmRestart || confirmBankruptcy || (game.phase === 'trade' && game.trade && tradeRevealed && !computerTradeRecipient && onRejectTrade) || tradeSheetOpen) {
+        if (canDismiss) {
           event.preventDefault()
+          event.stopPropagation()
           dismiss()
         }
         return
       }
       if (event.key !== 'Tab') return
       const items = focusable()
-      if (!items.length) { event.preventDefault(); activeDialog.focus(); return }
+      if (!items.length) {
+        event.preventDefault()
+        activeDialog.focus()
+        return
+      }
       const first = items[0]
       const last = items[items.length - 1]
-      if (document.activeElement === activeDialog) {
+      if (!activeDialog.contains(document.activeElement)) {
         event.preventDefault()
         ;(event.shiftKey ? last : first).focus()
       } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault(); last.focus()
+        event.preventDefault()
+        last.focus()
       } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault(); first.focus()
+        event.preventDefault()
+        first.focus()
       }
     }
     document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('focusin', handleFocusIn)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('focusin', handleFocusIn)
       if (lockPageScroll) document.body.style.overflow = previousBodyOverflow
-      if (trigger?.isConnected) trigger.focus()
-      else if (panelRef.current?.isConnected) panelRef.current.focus()
+      const dialogWasDismissed = !activeDialog.isConnected ||
+        (tradeSheetOpen && activeDialog.getAttribute('data-sheet-open') !== 'true')
+      if (dialogWasDismissed) {
+        if (trigger?.isConnected) trigger.focus()
+        else if (panelRef.current?.isConnected) panelRef.current.focus()
+      }
     }
   }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, computerTradeRecipient, mobileTab, onRejectTrade])
   useEffect(() => {
@@ -266,11 +308,22 @@ export default function GamePanel({
         setMobileTab(tab.id.replace('mobile-tab-', '') as 'game' | 'players' | 'properties' | 'log')
         tab.focus()
       }}>
-        <button id="mobile-tab-game" type="button" role="tab" aria-selected={mobileTab === 'game'} aria-controls="game-panel-content" tabIndex={mobileTab === 'game' ? 0 : -1} onClick={() => setMobileTab('game')}>{language === 'pl' ? 'Gra' : language === 'es' ? 'Juego' : 'Game'}</button>
+        <button id="mobile-tab-game" type="button" role="tab" aria-selected={mobileTab === 'game'} aria-controls="mobile-game-panel" tabIndex={mobileTab === 'game' ? 0 : -1} onClick={() => setMobileTab('game')}>{language === 'pl' ? 'Gra' : language === 'es' ? 'Juego' : 'Game'}</button>
         <button id="mobile-tab-players" type="button" role="tab" aria-selected={mobileTab === 'players'} aria-controls="mobile-players-panel" tabIndex={mobileTab === 'players' ? 0 : -1} onClick={() => setMobileTab('players')}>{dictionary.common.players}</button>
         <button id="mobile-tab-properties" type="button" role="tab" aria-selected={mobileTab === 'properties'} aria-controls="mobile-properties-panel" tabIndex={mobileTab === 'properties' ? 0 : -1} onClick={() => setMobileTab('properties')}>{dictionary.common.properties}</button>
         <button id="mobile-tab-log" type="button" role="tab" aria-selected={mobileTab === 'log'} aria-controls="mobile-log-panel" tabIndex={mobileTab === 'log' ? 0 : -1} onClick={() => setMobileTab('log')}>{dictionary.log.title}</button>
       </nav>
+      <div className="panel__navigation-actions" aria-label={language === 'pl' ? 'Dodatkowe akcje gry' : language === 'es' ? 'Acciones adicionales del juego' : 'Additional game actions'}>
+        {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
+          <button type="button" className="panel__navigation-trade" onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event?.currentTarget ?? null; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
+        )}
+        {game.phase === 'gameOver' ? (
+          <button type="button" onClick={() => { setMobileTab('game'); onNewGame() }}>{dictionary.game.newGame}</button>
+        ) : (
+          <button type="button" onClick={(event) => { setMobileTab('game'); restartOpenerRef.current = event?.currentTarget ?? null; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
+        )}
+      </div>
+      <div className="panel__game-summary" data-mobile-tab="game" id="mobile-game-panel" role="tabpanel" aria-labelledby="mobile-tab-game" tabIndex={0}>
       <p className="panel__turn" aria-label={interpolate(dictionary.accessibility.currentTurn, { player: game.players[game.current].name })}>
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
         <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>
@@ -282,7 +335,7 @@ export default function GamePanel({
           </span>
         )}
       </p>
-      <p className="panel__message">{latestEvent ? describeGameEvent(latestEvent, game, language) : dictionary.log.empty}</p>
+      </div>
       <section className="mobile-panel-tab-content" data-mobile-tab="log" id="mobile-log-panel" role="tabpanel" aria-labelledby="mobile-tab-log" tabIndex={0}>
         <GameLog game={visibleEvents === game.events ? game : { ...game, events: visibleEvents }} language={language} />
       </section>
@@ -296,11 +349,11 @@ export default function GamePanel({
               <button type="button" onClick={() => setConfirmRestart(false)} data-dialog-initial-focus>{dictionary.common.cancel}</button>
             </section>
           )}
-          <button ref={restartTriggerRef} type="button" hidden={confirmRestart} onClick={() => { restartOpenerRef.current = restartTriggerRef.current; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
+          <button type="button" hidden={confirmRestart} onClick={(event) => { restartOpenerRef.current = event.currentTarget; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
         </div>
       )}
       {game.phase === 'gameOver' && (
-        <section className="panel__game-over" aria-labelledby="winner-heading">
+        <section ref={gameOverDialogRef} className="panel__game-over contextual-decision mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="winner-heading" tabIndex={-1}>
           <h2 id="winner-heading">{dictionary.game.gameOver}</h2>
           <p className="panel__winner"><strong>{interpolate(dictionary.game.winner, { player: playerName(game.winnerId) })}</strong></p>
           <h3>{dictionary.game.finalStandings}</h3>
@@ -364,10 +417,26 @@ export default function GamePanel({
           <p className="card-draw__text">{formatCardCurrency(ui.cards[game.lastCard.deck][CARDS[game.lastCard.deck].findIndex((card) => card.text === game.lastCard?.text)] ?? game.lastCard.text, edition, language)}</p>
         </div>
       )}
-      {game.phase === 'jail' && (
-        <p className="panel__jail">
-          🔒 {interpolate(ui.panel.jailStatus, { bail: money(edition.economy.jailBail), remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}
-        </p>
+      {game.phase === 'jail' && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
+        <section ref={jailDialogRef} className="contextual-decision mobile-game-sheet panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" tabIndex={-1} data-game-sheet="jail">
+          <h2 id="jail-decision-heading">{dictionary.game.jail}</h2>
+          <p>🔒 {interpolate(ui.panel.jailStatus, { bail: money(edition.economy.jailBail), remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</p>
+          <div className="panel__debt-actions">
+            <button type="button" onClick={onPayBail} disabled={!canPayBail} data-dialog-initial-focus>{ui.panel.payBail} {money(edition.economy.jailBail)}</button>
+            {canUseJailCard && <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>}
+            <button type="button" onClick={onRollForDoubles}>{ui.panel.rollDoubles}</button>
+          </div>
+        </section>
+      )}
+      {game.phase === 'decision' && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
+        <section ref={purchaseDialogRef} className="contextual-decision mobile-game-sheet panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" aria-describedby="purchase-decision-description" tabIndex={-1} data-game-sheet="purchase">
+          <h2 id="purchase-decision-heading">{ui.panel.buyProperty}</h2>
+          <p id="purchase-decision-description"><strong>{spaceName}</strong> — {ui.panel.purchasePrice} {money(price, language)}</p>
+          <div className="panel__debt-actions">
+            <button type="button" onClick={onBuy} disabled={!canBuy} data-dialog-initial-focus>{ui.panel.buyProperty}</button>
+            <button type="button" className="board-center-actions__secondary" onClick={onPass}>{ui.panel.pass}</button>
+          </div>
+        </section>
       )}
       {game.phase === 'auction' && auction && auctionProperty && (
         <section ref={auctionDialogRef} className="panel__auction mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="auction-heading" tabIndex={-1} data-game-sheet="auction" data-auction-kind={isBankAuction ? 'bankruptcy' : 'declined-property'}>
@@ -404,7 +473,7 @@ export default function GamePanel({
                 }
               }}>
                 <label htmlFor="auction-bid">{interpolate(ui.panel.offerRange, { minimum: money(auction.currentBid + 1), maximum: money(auctionBidder.cash) })}</label>
-                <input id="auction-bid" name="bid" type="number" inputMode="numeric" min={auction.currentBid + 1}
+                <input id="auction-bid" name="bid" type="number" data-dialog-initial-focus inputMode="numeric" min={auction.currentBid + 1}
                   max={auctionBidder.cash} step="1" required value={auctionBid}
                   onChange={(event) => setAuctionBid(event.target.value)} />
                 <button type="submit" disabled={!Number.isSafeInteger(Number(auctionBid)) || Number(auctionBid) <= auction.currentBid || Number(auctionBid) > auctionBidder.cash}>
@@ -435,7 +504,7 @@ export default function GamePanel({
         </section>
       )}
       {game.phase === 'debt' && game.debt && (
-        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={mobileTab === 'game'}>
+        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role={mobileTab === 'game' && !tradeSheetOpen ? "dialog" : "region"} aria-modal={mobileTab === 'game' && !tradeSheetOpen ? true : undefined} aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={mobileTab === 'game' && !tradeSheetOpen}>
           <h2 id="debt-heading">{ui.panel.paymentRequired}</h2>
           <div className="panel__next-action">
             <p><strong>{ui.panel.nextPlayerAction}</strong></p>
@@ -448,7 +517,7 @@ export default function GamePanel({
           <p><strong>{ui.panel.debtor}</strong> {playerName(game.debt.debtorId)}</p>
           <p><strong>{dictionary.dialogs.creditor}:</strong> {playerName(game.debt.creditorId)}</p>
           <p className="panel__debt-amount"><strong>{ui.panel.outstandingAmount}</strong> {money(game.debt.amount, language)}</p>
-          <button type="button" className="panel__debt-manage" onClick={() => setMobileTab('properties')}>
+          <button type="button" className="panel__debt-manage" onClick={() => setMobileTab('properties')} data-dialog-initial-focus>
             {dictionary.common.properties}
           </button>
           <div className="panel__payment-queue" aria-label={ui.panel.paymentQueue}>
@@ -536,7 +605,7 @@ export default function GamePanel({
         )
       })()}
       {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
-        <button ref={tradeCreateTriggerRef} type="button" className="panel__trade-launch" onClick={() => setTradeSheetOpen(true)}>{dictionary.dialogs.proposeTrade}</button>
+        <button type="button" className="panel__trade-launch" onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event.currentTarget; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
       )}
       {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
         <section ref={tradeCreateDialogRef} className="panel__trade mobile-game-sheet" role={tradeSheetOpen ? "dialog" : "region"} aria-modal={tradeSheetOpen ? true : undefined} aria-labelledby="trade-create-heading" tabIndex={-1} data-game-sheet="trade-create" data-sheet-open={tradeSheetOpen}>
@@ -617,15 +686,6 @@ export default function GamePanel({
         </div>
         <div className="mobile-action-bar__actions" role="group">
           {game.phase === 'roll' && <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>}
-          {game.phase === 'jail' && <>
-            <button type="button" onClick={onPayBail} disabled={!canPayBail}>{ui.panel.payBail}</button>
-            {canUseJailCard && <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>}
-            <button type="button" onClick={onRollForDoubles}>{ui.panel.rollDoubles}</button>
-          </>}
-          {game.phase === 'decision' && <>
-            <button type="button" onClick={onBuy} disabled={!canBuy}>{ui.panel.buyProperty}</button>
-            <button type="button" onClick={onPass}>{ui.panel.pass}</button>
-          </>}
           {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
           {game.phase === 'auction' && auction && auctionBidder && <>
             <input aria-label={ui.panel.raiseOffer} type="number" inputMode="numeric" min={auction.currentBid + 1} max={auctionBidder.cash} step="1" value={auctionBid} onChange={(event) => setAuctionBid(event.target.value)} />
@@ -640,28 +700,10 @@ export default function GamePanel({
             <button type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
             <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()}>{dictionary.dialogs.rejectTrade}</button>
           </>}
-          {game.phase === 'gameOver' && <button type="button" onClick={onNewGame}>{dictionary.game.newGame}</button>}
         </div>
       </div>
-      <div className="panel__actions" role="group" aria-label={ui.panel.availableActions}>        {game.phase === 'jail' && (
-          <>
-            <button type="button" onClick={onPayBail} disabled={!canPayBail} title={canPayBail ? undefined : ui.panel.notEnoughCash}>
-              {ui.panel.payBail} {money(edition.economy.jailBail)}
-            </button>
-            {canUseJailCard && <button type="button" onClick={onUseJailCard} >{ui.panel.useJailCard}</button>}
-            <button type="button" onClick={onRollForDoubles} >{ui.panel.rollDoubles}</button>
-          </>
-        )}
-        {game.phase === 'roll' && (
+      <div className="panel__actions" role="group" aria-label={ui.panel.availableActions}>        {game.phase === 'roll' && (
           <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>
-        )}
-        {game.phase === 'decision' && (
-          <>
-            <button type="button" onClick={onBuy} disabled={!canBuy} title={canBuy ? undefined : ui.panel.notEnoughCash}>
-              {ui.panel.buyProperty} {spaceName} ({money(price, language)})
-            </button>
-            <button type="button" onClick={onPass} >{ui.panel.pass}</button>
-          </>
         )}
         {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
       </div>

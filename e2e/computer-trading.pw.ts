@@ -12,6 +12,11 @@ async function startHumanComputerGame(page: Page) {
   await selectors.button(page, 'Start game').click()
 }
 
+/** Player rows are on the Players tab since Stage 41; role queries skip the hidden tab panel. */
+async function showPlayers(page: Page) {
+  await page.getByRole('tablist', { name: 'Game panel navigation' }).getByRole('tab', { name: 'Players' }).click()
+}
+
 const locale = {
   en: { heading: 'Trade offer — pass the device', continue: /Alice.*Continue/, accept: 'Accept trade', reject: 'Reject trade', botGives: 'Bob gives', humanGives: 'Alice gives', cash: 'Cash: $66' },
   pl: { heading: 'Oferta wymiany — przekaż urządzenie', continue: /Alice.*Dalej/, accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę', botGives: 'Bob przekazuje', humanGives: 'Alice przekazuje', cash: 'Gotówka: $66' },
@@ -35,6 +40,7 @@ test.describe('human offers a trade to a computer player', () => {
     await expect(selectors.players(page)).toContainText('Alice — $1,000')
     await expect(selectors.players(page)).toContainText('Bob 🤖 (Computer · Normal) — $2,000')
     await expect(selectors.turn(page)).toContainText('Alice')
+    await showPlayers(page)
     const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
     const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob' })
     await expect(alice).not.toContainText('Reading Railroad')
@@ -59,6 +65,7 @@ test.describe('human offers a trade to a computer player', () => {
 
       await expect(selectors.players(page)).toContainText('Alice — $1,500')
       await expect(selectors.players(page)).toContainText('Bob 🤖 (Computer · Normal) — $1,500')
+      await showPlayers(page)
       const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
       const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob' })
       await expect(alice).not.toContainText('Reading Railroad')
@@ -146,6 +153,7 @@ test.describe('computer proposes a trade to a human player', () => {
     await expect(offer).toContainText('Mediterranean Avenue')
     await offer.getByRole('button', { name: locale.en.reject }).click()
 
+    await showPlayers(page)
     const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
     const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob' })
     await expect(alice).toContainText('Mediterranean Avenue')
