@@ -39,6 +39,14 @@ describe('board token movement path', () => {
     expect(getMovementPath({ ...movement(36, 4, 0), viaCard: true, passedGo: true, salary: 200 })).toEqual([37, 38, 39, 0])
   })
 
+  it('animates card movement backwards one space at a time', () => {
+    expect(getMovementPath({ ...movement(7, -3, 4), viaCard: true })).toEqual([6, 5, 4])
+  })
+
+  it('animates a card teleport to Jail along the board path without passing GO', () => {
+    expect(getMovementPath({ ...movement(7, 3, 10), viaCard: true, passedGo: false, salary: 0 })).toEqual([8, 9, 10])
+  })
+
   it('does not create steps for a zero-distance move', () => {
     expect(getMovementPath(movement(12, 0, 12))).toEqual([])
   })
