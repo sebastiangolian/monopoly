@@ -70,8 +70,15 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       // Alice lands on Income Tax; Bot's deterministic 1+2 roll lands on
       // unowned Baltic Avenue, where its next AI transition is to buy.
       await selectors.button(page, /^(Roll dice|Roll again)$/).click()
-      await expect(page.locator('.token--moving')).toHaveCount(0, { timeout: 10_000 })
-      await selectors.button(page, 'End turn').click()
+      // Wait for Alice's movement to actually start before waiting for it to
+      // finish. A zero-count assertion alone can pass before Board processes
+      // the movement event, leaving the presented controls on the previous phase.
+      const aliceToken = page.locator('.token--moving[title="Alice"]')
+      await expect(aliceToken).toHaveCount(1, { timeout: 5_000 })
+      await expect(aliceToken).toHaveCount(0, { timeout: 10_000 })
+      const endTurn = selectors.button(page, 'End turn')
+      await expect(endTurn).toBeVisible()
+      await endTurn.click()
 
       await expect(page.locator('.panel__computer-thinking')).toContainText('Bot', { timeout: 5_000 })
       const token = page.locator('.token--moving[title="Bot"]')
