@@ -55,7 +55,7 @@ describe('compact board-centre actions', () => {
       ...createGame(['Ann', 'Bob']),
       phase: 'jail',
       players: createGame(['Ann', 'Bob']).players.map((player) =>
-        player.id === 0 ? { ...player, jailFreeCards: ['chance'] } : player),
+        player.id === 0 ? { ...player, jailFreeCards: ['chance' as const] } : player),
     }
     const markup = render(game)
 
