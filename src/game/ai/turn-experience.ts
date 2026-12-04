@@ -48,3 +48,41 @@ export function advanceComputerTurn(
   if (!getComputerTurnActor(state)) return state
   return advanceComputerState(state, random)
 }
+
+/** Result of fast-forwarding computer-controlled decisions until a human can act. */
+export type SkipToHumanResult = {
+  state: GameState
+  actions: number
+  reachedHumanTurn: boolean
+}
+
+/**
+ * Apply the existing AI driver repeatedly in turn order, stopping as soon as
+ * the active phase belongs to a human (or the game ends). The guard protects
+ * the UI from malformed states or a strategy/rule transition that cannot
+ * advance; unchanged snapshots always stop immediately.
+ */
+export function skipComputerTurnsToHuman(
+  initialState: GameState,
+  random: RandomSource = Math.random,
+  maxActions = 1000,
+): SkipToHumanResult {
+  let state = initialState
+  let actions = 0
+
+  while (actions < maxActions) {
+    if (!getComputerTurnActor(state)) {
+      return { state, actions, reachedHumanTurn: state.phase !== 'gameOver' }
+    }
+
+    const next = advanceComputerTurn(state, random)
+    if (next === state) {
+      return { state, actions, reachedHumanTurn: false }
+    }
+
+    state = next
+    actions += 1
+  }
+
+  return { state, actions, reachedHumanTurn: !getComputerTurnActor(state) && state.phase !== 'gameOver' }
+}
