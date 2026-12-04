@@ -44,14 +44,13 @@ describe('compact board-centre actions', () => {
     expect((markup.match(/<button/g) ?? [])).toHaveLength(1)
   })
 
-  it('shows purchase and pass actions only during a property decision', () => {
+  it('keeps mandatory purchase choices out of the board centre while the contextual dialog is open', () => {
     const game = { ...createGame(['Ann', 'Bob']), phase: 'decision' as const }
     const markup = render(game, { canBuy: false })
 
     expect(markup).toContain(getUi('en').panel.buyProperty)
-    expect(markup).toContain(getUi('en').panel.pass)
-    expect(markup).toContain('disabled=""')
-    expect((markup.match(/<button/g) ?? [])).toHaveLength(2)
+    expect(markup).toContain('Reading Railroad')
+    expect(markup).not.toContain('<button')
   })
 
   it('includes the active property name and edition price in the purchase action', () => {
@@ -69,7 +68,7 @@ describe('compact board-centre actions', () => {
     expect(render(game)).not.toContain('<button')
   })
 
-  it('shows only jail actions available to the active player', () => {
+  it('keeps mandatory jail choices out of the board centre while the contextual dialog is open', () => {
     const game: GameState = {
       ...createGame(['Ann', 'Bob']),
       phase: 'jail',
@@ -78,10 +77,8 @@ describe('compact board-centre actions', () => {
     }
     const markup = render(game)
 
-    expect(markup).toContain(getUi('en').panel.payBail)
-    expect(markup).toContain(getUi('en').panel.useJailCard)
-    expect(markup).toContain(getUi('en').panel.rollDoubles)
-    expect((markup.match(/<button/g) ?? [])).toHaveLength(3)
+    expect(markup).toContain(getUi('en').dictionary?.game?.jail ?? 'Jail')
+    expect(markup).not.toContain('<button')
   })
 
   it('uses the localized primary action labels in Polish and Spanish', () => {
@@ -107,9 +104,9 @@ describe('compact board-centre actions', () => {
     expect(markup).not.toContain('<button')
   })
 
-  it('shows the end-turn and game-over actions in their respective phases', () => {
+  it('shows the end-turn action but leaves game-over decisions to the contextual dialog', () => {
     const base = createGame(['Ann', 'Bob'])
     expect(render({ ...base, phase: 'endTurn' })).toContain(getUi('en').panel.endTurn)
-    expect(render({ ...base, phase: 'gameOver' })).toContain('New game')
+    expect(render({ ...base, phase: 'gameOver' })).not.toContain('<button')
   })
 })
