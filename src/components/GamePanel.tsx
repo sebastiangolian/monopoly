@@ -310,6 +310,19 @@ export default function GamePanel({
       })
     : []
 
+  const propertyGroups = manageableProperties.reduce<Array<{ key: string; type: 'property' | 'railroad' | 'utility'; indexes: number[] }>>((groups, index) => {
+    const space = board[index]
+    if (space.type !== 'property' && space.type !== 'railroad' && space.type !== 'utility') return groups
+    const key = space.type === 'property' ? space.group : space.type
+    const existing = groups.find((group) => group.key === key && group.type === space.type)
+    if (existing) existing.indexes.push(index)
+    else groups.push({ key, type: space.type, indexes: [index] })
+    return groups
+  }, []).sort((a, b) => {
+    const order = { property: 0, railroad: 1, utility: 2 }
+    return order[a.type] - order[b.type]
+  })
+
   return (
     <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1}>
       <nav className="mobile-panel-tabs" role="tablist" aria-label={language === 'pl' ? 'Nawigacja panelu gry' : language === 'es' ? 'Navegación del panel de juego' : 'Game panel navigation'} onKeyDown={(event) => {
@@ -766,8 +779,23 @@ export default function GamePanel({
           {manageableProperties.length === 0 ? (
             <p>{ui.panel.noProperties}</p>
           ) : (
-            <ul className="panel__property-list">
-              {manageableProperties.map((index) => {
+            <div className="panel__property-groups">
+              {propertyGroups.map((group) => (
+                <section
+                  key={group.key}
+                  className={`panel__property-group panel__property-group--${group.type}`}
+                  data-property-group={group.key}
+                  aria-label={group.type === 'property'
+                    ? group.key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase())
+                    : group.type === 'railroad' ? ui.panel.railroads : ui.panel.utilities}
+                >
+                  {group.type === 'property' && (
+                    <h3 className="panel__property-group-title">
+                      {group.key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase())}
+                    </h3>
+                  )}
+                  <ul className="panel__property-list">
+                    {group.indexes.map((index) => {
                 const space = board[index]
                 if (space.type !== 'property' && space.type !== 'railroad' && space.type !== 'utility') return null
                 const mortgaged = game.mortgaged.includes(index)
@@ -931,8 +959,11 @@ export default function GamePanel({
                     </article>
                   </li>
                 )
-              })}
-            </ul>       </ul>
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>       </ul>
           )}
         </section>
       )}
