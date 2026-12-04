@@ -1774,6 +1774,42 @@ describe('multi-player payment order', () => {
 })
 
 
+describe('card movement events', () => {
+  it('records a negative step count for Go back 3 spaces', () => {
+    const game = createGame(['Ann', 'Bob'])
+    const positioned = {
+      ...game,
+      players: game.players.map((player) => player.id === 0 ? { ...player, position: 4 } : player),
+      decks: { ...game.decks, chance: { draw: [8], discard: [] } },
+    }
+    const moved = rollAndMove(positioned, [1, 2])
+    const movements = moved.events.filter((event) => event.type === 'playerMoved')
+    expect(movements).toEqual(expect.arrayContaining([
+      expect.objectContaining({ from: 4, to: 7, steps: 3, viaCard: false }),
+      expect.objectContaining({ from: 7, to: 4, steps: -3, viaCard: true }),
+    ]))
+    expect(moved.players[0].position).toBe(4)
+  })
+
+  it('records a second movement event before the Jail result for a Go to Jail card', () => {
+    const game = createGame(['Ann', 'Bob'])
+    const positioned = {
+      ...game,
+      players: game.players.map((player) => player.id === 0 ? { ...player, position: 4 } : player),
+      decks: { ...game.decks, chance: { draw: [9], discard: [] } },
+    }
+    const moved = rollAndMove(positioned, [1, 2])
+    const movement = moved.events.filter((event) => event.type === 'playerMoved').at(-1)
+    const jail = moved.events.filter((event) => event.type === 'jail').at(-1)
+    expect(movement).toEqual(expect.objectContaining({
+      from: 7, to: JAIL_POSITION, steps: JAIL_POSITION - 7, viaCard: true, passedGo: false, salary: 0,
+    }))
+    expect(movement!.id).toBeLessThan(jail!.id)
+    expect(moved.players[0].position).toBe(JAIL_POSITION)
+    expect(moved.players[0].inJail).toBe(true)
+  })
+})
+
 describe('pay each player card', () => {
   function payEachGame(cash = 1500) {
     const game = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
