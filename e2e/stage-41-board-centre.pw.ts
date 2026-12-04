@@ -1,0 +1,148 @@
+import { test, expect } from './fixtures'
+import { selectors } from './selectors'
+
+const desktop = { width: 1280, height: 900 }
+const centre = (page: import('@playwright/test').Page) => page.locator('.board-center-actions')
+const orderWithFirst = (first: number) => [first, ...Array.from({ length: 16 }, (_, index) => index).filter((index) => index !== first)]
+
+test.describe('Stage 41 desktop board-centre interactions', () => {
+  test.use({ viewport: desktop })
+
+  test('shows the active turn, buys a property from the centre, and reflects rent after the next roll', async ({ game, page }) => {
+    await game.startGame()
+    const boardCentre = centre(page)
+
+    await expect(boardCentre).toBeVisible()
+    await expect(boardCentre).toContainText('Alice')
+    await expect(boardCentre).toContainText('GO')
+    await boardCentre.getByRole('button', { name: 'Roll dice' }).click()
+
+    const buy = boardCentre.getByRole('button', { name: 'Buy property Reading Railroad ($200)' })
+    await expect(buy).toBeVisible()
+    await buy.click()
+    await expect(boardCentre.getByRole('button', { name: 'End turn' })).toBeVisible()
+    await expect(boardCentre).toContainText('$1,300')
+
+    await boardCentre.getByRole('button', { name: 'End turn' }).click()
+    await centre(page).getByRole('button', { name: 'Roll dice' }).click()
+
+    await expect(selectors.players(page)).toContainText('Alice — $1,325')
+    await expect(selectors.players(page)).toContainText('Bob — $1,475')
+    await expect(centre(page)).toContainText('Bob')
+    await expect(centre(page).getByRole('button', { name: 'End turn' })).toBeVisible()
+  })
+
+  test('opens and completes an auction from the centre Pass action', async ({ game, page }) => {
+    await game.startGame()
+    const boardCentre = centre(page)
+    await boardCentre.getByRole('button', { name: 'Roll dice' }).click()
+    await boardCentre.getByRole('button', { name: 'Pass' }).click()
+
+    const auction = selectors.auction(page)
+    await expect(auction).toBeVisible()
+    await expect(boardCentre.getByRole('button')).toHaveCount(0)
+    await auction.getByLabel(/Your offer/).fill('100')
+    await auction.getByRole('button', { name: 'Raise offer' }).click()
+    await expect(auction).toContainText('$100')
+    await auction.getByRole('button', { name: 'Drop out' }).click()
+
+    await expect(auction).toHaveCount(0)
+    await expect(selectors.players(page)).toContainText('Reading Railroad')
+  })
+
+  test('keeps ordinary centre actions unavailable while a rent debt decision is active', async ({ game, page }) => {
+    await game.startGame()
+    const boardCentre = centre(page)
+    await boardCentre.getByRole('button', { name: 'Roll dice' }).click()
+
+    const debt = page.getByRole('dialog', { name: 'Payment required' })
+    await expect(debt).toBeVisible()
+    await expect(debt).toContainText('Outstanding amount: $15')
+    await expect(boardCentre.getByRole('button')).toHaveCount(0)
+    await debt.getByRole('button', { name: /Declare bankruptcy/i }).click()
+
+    const confirmation = page.getByRole('alertdialog', { name: 'Confirm bankruptcy' })
+    await expect(confirmation).toBeVisible()
+    await confirmation.getByRole('button', { name: 'Confirm bankruptcy' }).click()
+    await expect(page.getByRole('heading', { name: 'Game over' })).toBeVisible()
+  })
+
+  test('shows only jail decisions after a Chance card sends the player to Jail', async ({ game, page }) => {
+    await game.startGame()
+    const boardCentre = centre(page)
+    await boardCentre.getByRole('button', { name: 'Roll dice' }).click()
+    await expect(boardCentre.getByRole('button', { name: 'End turn' })).toBeVisible()
+
+    await boardCentre.getByRole('button', { name: 'End turn' }).click()
+    await centre(page).getByRole('button', { name: 'Roll dice' }).click()
+    await expect(centre(page).getByRole('button', { name: 'Buy property Baltic Avenue ($60)' })).toBeVisible()
+    await game.buy()
+    await game.endTurn()
+
+    await expect(centre(page)).toContainText('Alice')
+    await expect(centre(page).getByRole('button', { name: 'Pay bail $50' })).toBeVisible()
+    await expect(centre(page).getByRole('button', { name: 'Roll for doubles' })).toBeVisible()
+  })
+
+  test('completes a private hot-seat trade without exposing the offer before handover', async ({ game, page }) => {
+    await game.startGame()
+    await page.locator('.panel__trade-launch').click()
+
+    const form = page.locator('.panel__trade').filter({ has: page.locator('form') })
+    await expect(form).toBeVisible()
+    await form.getByLabel('Trade with').selectOption({ label: 'Bob' })
+    await form.getByLabel('Cash requested').fill('100')
+    await form.getByLabel('Baltic Avenue', { exact: true }).check()
+    await form.getByRole('button', { name: 'Review and send offer' }).click()
+
+    const handover = selectors.dialog(page, 'Trade offer — pass the device')
+    await expect(handover).toBeVisible()
+    await expect(handover).not.toContainText('Cash: $100')
+    await handover.getByRole('button', { name: /Bob.*Continue/i }).click()
+    await expect(handover).toContainText('Cash: $100')
+    await handover.getByRole('button', { name: 'Accept trade' }).click()
+
+    await expect(handover).toHaveCount(0)
+    await expect(selectors.players(page)).toContainText('Alice — $1,540')
+    await expect(selectors.players(page)).toContainText('Bob — $1,400')
+  })
+})
+
+test.describe('Stage 41 board-centre continuity', () => {
+  test.use({ viewport: desktop, e2eConfig: { dice: [2, 3, 1, 2] } })
+
+  test('restores the current player and relevant action in the centre after save and resume', async ({ game, page }) => {
+    await game.startGame()
+    await centre(page).getByRole('button', { name: 'Roll dice' }).click()
+    await centre(page).getByRole('button', { name: 'Buy property Reading Railroad ($200)' }).click()
+    await centre(page).getByRole('button', { name: 'End turn' }).click()
+
+    await page.reload()
+    await page.getByRole('button', { name: 'Resume game' }).click()
+
+    await expect(centre(page)).toContainText('Bob')
+    await expect(centre(page).getByRole('button', { name: 'Roll dice' })).toBeVisible()
+    await expect(centre(page)).toContainText('Alice')
+    await expect(selectors.players(page)).toContainText('Reading Railroad')
+  })
+
+  test('shows a non-interactive thinking state during a computer turn, then returns control to the human', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('input[name="player-controller-0"][value="human"]').check()
+    await page.locator('input[name="player-controller-1"][value="computer"]').check()
+    await selectors.textbox(page, 'Player 1 name').fill('Alice')
+    await selectors.textbox(page, 'Player 2 name').fill('Bot')
+    await selectors.button(page, 'Start game').click()
+
+    const boardCentre = centre(page)
+    await expect(boardCentre.getByRole('button', { name: 'Roll dice' })).toBeVisible()
+    await boardCentre.getByRole('button', { name: 'Roll dice' }).click()
+    await boardCentre.getByRole('button', { name: 'Buy property Reading Railroad ($200)' }).click()
+    await boardCentre.getByRole('button', { name: 'End turn' }).click()
+
+    await expect(boardCentre.getByRole('status')).toBeVisible()
+    await expect(boardCentre.getByRole('button')).toHaveCount(0)
+    await expect(boardCentre.getByRole('button', { name: 'Roll dice' })).toBeVisible({ timeout: 15_000 })
+    await expect(boardCentre).toContainText('Alice')
+  })
+})
