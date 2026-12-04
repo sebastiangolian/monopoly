@@ -160,20 +160,8 @@ export default function App() {
               game={game}
               language={language}
               spaceName={space.name}
-              canBuy={canBuy(game)}
-              canPayBail={canPayBail(game)}
-              canUseJailCard={canUseJailCard(game)}
               onRoll={() => update((g) => rollAndMove(g, rollAppDice()))}
-              onPayBail={() => update(payBail)}
-              onUseJailCard={() => update(useJailCard)}
-              onRollForDoubles={() => update((g) => rollForDoubles(g, rollAppDice()))}
-              onBuy={() => update(buy)}
-              onPass={() => update(pass)}
               onEndTurn={() => update(endTurn)}
-              onNewGame={() => {
-                removeGameSave()
-                setGame(null)
-              }}
             />
           </Board>
           <div className="game-layout__panel">
