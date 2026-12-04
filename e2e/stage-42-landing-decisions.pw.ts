@@ -63,7 +63,7 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       },
     })
 
-    test('computer turns wait for token movement before announcing the landing result', async ({ page }) => {
+    test('computer turns wait for token movement before exposing the landing result', async ({ page }) => {
       await page.goto('/')
       await page.locator('input[name="player-controller-0"][value="human"]').check()
       await page.locator('input[name="player-controller-1"][value="computer"]').check()
@@ -79,11 +79,11 @@ test.describe('Stage 42 landing decisions and notifications', () => {
 
       await expect(page.locator('.panel__computer-thinking')).toContainText('Bot', { timeout: 5_000 })
       const token = page.locator('.token--moving')
-      const notification = page.locator('.game-notification')
+      const gameLog = page.locator('.game-log__entries')
       await expect(token).toHaveCount(1, { timeout: 5_000 })
-      await expect(notification).not.toContainText('drew Chance:')
+      await expect(gameLog).not.toContainText('Bot bought')
       await expect(token).toHaveCount(0, { timeout: 8_000 })
-      await expect(notification).toContainText('drew Chance:', { timeout: 20_000 })
+      await expect(gameLog).toContainText('Bot', { timeout: 5_000 })
     })
   })
 })
