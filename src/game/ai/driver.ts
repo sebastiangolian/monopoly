@@ -140,3 +140,28 @@ export function advanceComputerState(
     case 'endTurn': return endTurn(state)
   }
 }
+
+/**
+ * Resolve consecutive computer decisions synchronously until the next human
+ * decision (including blocking trade, debt, and auction phases) or game over.
+ * The hard action limit protects the UI from malformed or non-progressing games.
+ */
+export function advanceComputerUntilHumanTurn(
+  initialState: GameState,
+  random: RandomSource = Math.random,
+  maxActions = 10_000,
+): GameState {
+  let state = initialState
+  for (let action = 0; action < maxActions; action += 1) {
+    if (state.phase === 'gameOver') return state
+    const actorId = getComputerActorId(state)
+    if (actorId === undefined) return state
+    const actor = state.players.find((player) => player.id === actorId)
+    if (!actor || actor.bankrupt || actor.controller !== 'computer') return state
+
+    const next = advanceComputerState(state, random)
+    if (next === state) return state
+    state = next
+  }
+  return state
+}
