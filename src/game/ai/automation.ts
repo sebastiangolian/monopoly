@@ -36,11 +36,3 @@ export function createComputerActionRunner() {
   }
 }
 
-/** Resolve a skipped turn while persisting every intermediate domain action. */
-export function resolveAndPersistComputerTurn(
-  snapshot: GameState,
-  advanceUntilHuman: (state: GameState, onAction: (next: GameState) => void) => GameState,
-  persist: (state: GameState) => unknown,
-): GameState {
-  return advanceUntilHuman(snapshot, persist)
-}
