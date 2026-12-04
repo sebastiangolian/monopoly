@@ -77,7 +77,7 @@ describe('compact board-centre actions', () => {
     }
     const markup = render(game)
 
-    expect(markup).toContain(getUi('en').dictionary?.game?.jail ?? 'Jail')
+    expect(markup).toContain('Jail')
     expect(markup).not.toContain('<button')
   })
 
