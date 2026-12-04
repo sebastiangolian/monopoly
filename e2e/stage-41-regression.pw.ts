@@ -57,6 +57,8 @@ for (const language of ['en', 'pl', 'es'] as const) {
   })
 }
 
+test.use({ e2eConfig: { dice: [2, 3] } })
+
 test('Stage 41 restores localized navigation and owned properties after save/resume', async ({ game, page }) => {
   await game.startGame()
   await game.roll()
