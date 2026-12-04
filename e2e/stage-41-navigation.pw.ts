@@ -30,7 +30,7 @@ test.describe('Stage 41 desktop game navigation', () => {
     await expect(page.locator('#mobile-log-panel')).toBeVisible()
     await expect(page.locator('#mobile-log-panel')).toContainText('Game log')
 
-    await tabs.getByRole('tab', { name: 'Game' }).click()
+    await tabs.getByRole('tab', { name: 'Game', exact: true }).click()
     await expect(page.locator('#mobile-game-panel')).toBeVisible()
     await expect(page.locator('.board-center-actions')).toBeVisible()
     await expect(page.locator('.board-center-actions').getByRole('button', { name: 'Roll dice' })).toBeVisible()
