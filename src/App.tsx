@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getEdition } from './editions'
-import { advanceComputerTurn, COMPUTER_TURN_DELAYS, getComputerTurnActor } from './game/ai/turn-experience'
+import { advanceComputerTurn, COMPUTER_TURN_DELAYS, getComputerTurnActor, skipComputerTurnsToHuman } from './game/ai/turn-experience'
 import { persistComputerTurnPreferences, readComputerTurnPreferences } from './game/ai/turn-preferences'
 import Board from './components/Board'
 import GamePanel from './components/GamePanel'
@@ -184,6 +184,27 @@ export default function App() {
               computerTurnSpeed={computerTurnPreferences.speed}
               computerTurnsPaused={computerTurnPreferences.paused}
               onComputerTurnSpeedChange={(speed) => setComputerTurnPreferences((current) => ({ ...current, speed }))}
+              canSkipComputerTurns={Boolean(getComputerTurnActor(game))}
+              onSkipComputerTurns={() => {
+                if (computerActionInProgressRef.current) return
+                if (computerTurnTimerRef.current !== null) {
+                  window.clearTimeout(computerTurnTimerRef.current)
+                  computerTurnTimerRef.current = null
+                }
+                computerActionInProgressRef.current = true
+                try {
+                  const result = skipComputerTurnsToHuman(game, rollAppRandom)
+                  if (result.actions > 0) {
+                    for (let index = 0; index < result.actions; index += 1) {
+                      // Mark each committed snapshot as consumed by the ordinary scheduler.
+                      processedComputerStates.current.add(game)
+                    }
+                    setGame((current) => current === game ? result.state : current)
+                  }
+                } finally {
+                  computerActionInProgressRef.current = false
+                }
+              }}
               onToggleComputerTurnsPaused={() => {
                 const paused = !computerTurnsPausedRef.current
                 computerTurnsPausedRef.current = paused
