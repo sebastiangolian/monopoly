@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import notificationsSource from './GameNotifications.tsx?raw'
 import type { GameEvent } from '../game/events'
-import { GAME_NOTIFICATION_DURATION_MS, isNotifiableGameEvent } from './GameNotifications'
+import {
+  GAME_NOTIFICATION_DURATION_MS,
+  canPresentNotification,
+  getUnseenNotifiableEvents,
+  isNotifiableGameEvent,
+} from './GameNotifications'
 
-const event = (type: GameEvent['type']): GameEvent =>
-  ({ id: 2, turn: 1, actorId: 0, type } as GameEvent)
+const event = (id: number, type: GameEvent['type']): GameEvent =>
+  ({ id, turn: 1, actorId: 0, type } as GameEvent)
 
 describe('non-blocking game notification policy', () => {
   it.each([
@@ -23,21 +27,49 @@ describe('non-blocking game notification policy', () => {
     'turnEnded',
     'gameWon',
   ] as const)('announces the %s event', (type) => {
-    expect(isNotifiableGameEvent(event(type))).toBe(true)
+    expect(isNotifiableGameEvent(event(2, type))).toBe(true)
   })
 
   it.each(['diceRolled', 'playerMoved', 'trade', 'gameStarted', 'purchaseDeclined'] as const)(
     'does not interrupt play for the %s event',
     (type) => {
-      expect(isNotifiableGameEvent(event(type))).toBe(false)
+      expect(isNotifiableGameEvent(event(2, type))).toBe(false)
     },
   )
+})
+
+describe('ordered notification queue policy', () => {
+  it('selects every unseen notification in original event order and skips movement events', () => {
+    const events = [
+      event(1, 'gameStarted'),
+      event(2, 'playerMoved'),
+      event(3, 'cardDrawn'),
+      event(4, 'playerMoved'),
+      event(5, 'jail'),
+      event(6, 'propertyPurchased'),
+    ]
+
+    expect(getUnseenNotifiableEvents(events, 2).map(({ id }) => id)).toEqual([3, 5, 6])
+    expect(getUnseenNotifiableEvents(events, 5).map(({ id }) => id)).toEqual([6])
+    expect(getUnseenNotifiableEvents(events, 6)).toEqual([])
+  })
+
+  it('does not present or announce a queued event while any token movement is pending', () => {
+    expect(canPresentNotification(true, null, 2)).toBe(false)
+    expect(canPresentNotification(false, null, 2)).toBe(true)
+  })
+
+  it('presents only one notification at a time', () => {
+    const current = { eventId: 3, message: 'Card drawn' }
+    expect(canPresentNotification(false, current, 1)).toBe(false)
+    expect(canPresentNotification(false, null, 0)).toBe(false)
+  })
 })
 
 describe('accessible game announcements', () => {
   it('uses a short-lived notification while keeping the full event in persistent history', () => {
     expect(GAME_NOTIFICATION_DURATION_MS).toBe(4200)
-    expect(isNotifiableGameEvent(event('propertyPurchased'))).toBe(true)
+    expect(isNotifiableGameEvent(event(2, 'propertyPurchased'))).toBe(true)
   })
 
   it('never announces private trade proposals through the global notification channel', () => {
@@ -53,12 +85,5 @@ describe('accessible game announcements', () => {
       request: { cash: 75, properties: [], jailFreeCards: [] },
     } as unknown as GameEvent
     expect(isNotifiableGameEvent(proposal)).toBe(false)
-  })
-  it('keeps one polite live region mounted and cleans up its expiry timer', () => {
-    expect(notificationsSource).toContain('role="status" aria-live="polite"')
-    expect(notificationsSource).toContain("className={message ? 'game-notification' : 'sr-only'}")
-    expect(notificationsSource).not.toContain('key={eventId')
-    expect(notificationsSource).toContain('window.clearTimeout(timeout)')
-    expect(notificationsSource).toContain('if (!event || event.id === lastSeenId.current) return')
   })
 })

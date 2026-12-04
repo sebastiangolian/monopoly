@@ -19,8 +19,9 @@ test.describe('Stage 41 board-centre purchase and rent', () => {
 
     const purchase = page.getByRole('dialog', { name: 'Buy property' })
     await expect(purchase).toBeVisible()
-    await expect(boardCentre.getByRole('button', { name: 'Buy property' })).toBeVisible()
-    await expect(boardCentre.getByRole('button', { name: 'Pass' })).toBeVisible()
+    await expect(boardCentre).toContainText('Buy property')
+    await expect(boardCentre.getByRole('button', { name: 'Buy property' })).toHaveCount(0)
+    await expect(boardCentre.getByRole('button', { name: 'Pass' })).toHaveCount(0)
     await expect(purchase).toHaveAttribute('aria-modal', 'true')
     await expect(purchase.getByRole('button', { name: 'Buy property' })).toBeFocused()
     await page.locator('.game-layout__panel > .panel').focus()

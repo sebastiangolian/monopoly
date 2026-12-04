@@ -60,7 +60,7 @@ describe('App saved-game startup', () => {
     expect(markup).toContain('Start game')
     findElement(tree, (element) => element.type === 'button' && element.props.children === 'Resume game')?.props.onClick()
     expect(setters[4]).toHaveBeenCalledWith(game)
-    expect(setters[5]).toHaveBeenCalledWith(null)
+    expect(setters[7]).toHaveBeenCalledWith(null)
   })
 
   it('clears the previous save when Start game is selected', () => {
@@ -71,7 +71,7 @@ describe('App saved-game startup', () => {
     const tree = App()
     findElement(tree, (element) => element.type === 'button' && element.props.children === 'Start game')?.props.onClick()
     expect(remove).toHaveBeenCalledOnce()
-    expect(setters[5]).toHaveBeenCalledWith(null)
+    expect(setters[7]).toHaveBeenCalledWith(null)
 
   })
 

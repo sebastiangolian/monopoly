@@ -67,7 +67,7 @@ Open items:
 | 41.2 | [Move secondary game panels into clear navigation](https://github.com/sebastiangolian/monopoly/issues/124) | H | #131 |
 | 41.3 | [Use contextual dialogs and non-blocking game notifications](https://github.com/sebastiangolian/monopoly/issues/125) | H | #131 |
 | 41.4 | [Unify responsive behaviour and accessibility for the board-first UI](https://github.com/sebastiangolian/monopoly/issues/126) | H | #131 |
-| 42 | [Show decisions and notifications only after the token reaches its space](https://github.com/sebastiangolian/monopoly/issues/135) | I | Planned |
+| 42 | [Show decisions and notifications only after the token reaches its space](https://github.com/sebastiangolian/monopoly/issues/135) | I | #139 (CI pending) |
 | 43 | [Remove the in-app PWA install banner](https://github.com/sebastiangolian/monopoly/issues/136) | I | Planned |
 | 44 | [Fix the Manage properties panel layout](https://github.com/sebastiangolian/monopoly/issues/137) | I | Planned |
 | 45 | [Make player tokens clearly visible on the board](https://github.com/sebastiangolian/monopoly/issues/138) | I | Planned |

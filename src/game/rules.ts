@@ -763,7 +763,9 @@ function applyCard(state: GameState, deck: DeckName, card: EditionCard, intro: s
       phase: 'endTurn',
       lastCard: { deck, text: card.text, outcome },
     }
-    const movement = recordEvent(moved, { type: 'playerMoved', from: player.position, to: target, steps: (target - player.position + getSpaces(state).length) % getSpaces(state).length, viaCard: true, passedGo: salary > 0, salary }, player.id)
+    const movement = recordEvent(moved, { type: 'playerMoved', from: player.position, to: target, steps: (forward ? 1 : -1) * (forward
+      ? (target - player.position + getSpaces(state).length) % getSpaces(state).length
+      : (player.position - target + getSpaces(state).length) % getSpaces(state).length), viaCard: true, passedGo: salary > 0, salary }, player.id)
     return landOn(movement, `${intro} ${outcome}`, rule)
   }
 
@@ -818,8 +820,21 @@ function applyCard(state: GameState, deck: DeckName, card: EditionCard, intro: s
       )
     case 'moveBack':
       return moveTo((player.position - effect.spaces + getSpaces(state).length) % getSpaces(state).length, false, 'normal')
-    case 'goToJail':
-      return finish(recordEvent({ ...sendToJail(state, player.id), phase: 'endTurn' }, { type: 'jail', action: 'sent', reason: 'card' }, player.id), `${player.name} goes directly to Jail.`)
+    case 'goToJail': {
+      const jailPosition = getEditionForState(state).spaces.findIndex(({ id }) => id === getEditionForState(state).corners.jail)
+      const moved = sendToJail(state, player.id)
+      const movement = recordEvent(moved, {
+        type: 'playerMoved',
+        from: player.position,
+        to: jailPosition,
+        steps: (jailPosition - player.position + getSpaces(state).length) % getSpaces(state).length,
+        viaCard: true,
+        passedGo: false,
+        salary: 0,
+      }, player.id)
+      const jailed = recordEvent({ ...movement, phase: 'endTurn' }, { type: 'jail', action: 'sent', reason: 'card' }, player.id)
+      return finish(jailed, `${player.name} goes directly to Jail.`)
+    }
     case 'jailFree':
       return settle(
         finish(

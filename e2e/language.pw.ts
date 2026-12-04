@@ -36,7 +36,7 @@ async function prepareGame(page: Page) {
       enumerable: false,
       writable: false,
       value: {
-        dice: [1, 2, 1, 1],
+        dice: [1, 2, 3, 4],
         cardOrder: {
           chance: Array.from({ length: 16 }, (_, index) => index),
           communityChest: Array.from({ length: 16 }, (_, index) => index),
@@ -64,7 +64,12 @@ for (const language of ['en', 'pl', 'es'] as const) {
     await expect(page.getByRole('group', { name: copy.board })).toBeVisible()
 
     await page.getByRole('button', { name: copy.roll }).click()
-    await page.locator('.board-center-actions').getByRole('button', { name: new RegExp(copy.buy) }).click()
+    const movingToken = page.locator('.token--moving')
+    await expect(movingToken).toHaveCount(1, { timeout: 5_000 })
+    await expect(movingToken).toHaveCount(0, { timeout: 10_000 })
+    const purchase = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: copy.buy }) })
+    await expect(purchase).toBeVisible()
+    await purchase.getByRole('button', { name: new RegExp(copy.buy) }).click()
     await expect(page.locator('.panel__players')).toContainText(copy.player1)
     await expect(page.locator('.panel__properties')).toContainText('Baltic Avenue')
     await expect(page.locator('.game-log__entries')).toContainText(copy.purchaseLog)
@@ -84,6 +89,8 @@ for (const language of ['en', 'pl', 'es'] as const) {
     await expect(page.locator('html')).toHaveAttribute('lang', language)
     await page.getByRole('button', { name: copy.endTurn }).click()
     await page.getByRole('button', { name: copy.roll }).click()
+    await expect(movingToken).toHaveCount(1, { timeout: 5_000 })
+    await expect(movingToken).toHaveCount(0, { timeout: 15_000 })
     await expect(page.locator('.card-draw__text')).toHaveText(copy.card)
     await expect(page.locator('.game-log__entries')).toContainText(copy.cardLog)
     await expect(page.locator('.game-log__entries')).toContainText(copy.card)
