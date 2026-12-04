@@ -1132,6 +1132,9 @@ body {
   background: #f1f5f9;
   color: #334155;
 }
+.panel__computer-paused {
+  color: #fff;
+}
 .panel__computer-thinking-indicator {
   color: #2563eb;
   font-size: 0.9rem;
