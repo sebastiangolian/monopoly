@@ -16,6 +16,8 @@ type GamePanelProps = {
   language?: Language
   computerTurnSpeed?: ComputerTurnSpeed
   onComputerTurnSpeedChange?: (speed: ComputerTurnSpeed) => void
+  computerActionsPaused?: boolean
+  onToggleComputerActionsPaused?: () => void
   spaceName: string
   isBankAuction?: boolean
   canBuy: boolean
@@ -50,6 +52,8 @@ export default function GamePanel({
   language = 'en',
   computerTurnSpeed = 'normal',
   onComputerTurnSpeedChange,
+  computerActionsPaused = false,
+  onToggleComputerActionsPaused,
   spaceName,
   isBankAuction = false,
   canBuy,
@@ -326,6 +330,10 @@ export default function GamePanel({
           <option value="fast">{dictionary.game.speedFast}</option>
           <option value="instant">{dictionary.game.speedInstant}</option>
         </select>
+        <button type="button" className="panel__computer-pause" aria-pressed={computerActionsPaused} onClick={onToggleComputerActionsPaused}>
+          {computerActionsPaused ? dictionary.game.resumeComputer : dictionary.game.pauseComputer}
+        </button>
+        {computerActionsPaused && <p className="panel__computer-paused" role="status">{dictionary.game.computerPaused}</p>}
       </div>
       <div className="panel__navigation-actions" aria-label={language === 'pl' ? 'Dodatkowe akcje gry' : language === 'es' ? 'Acciones adicionales del juego' : 'Additional game actions'}>
         {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
