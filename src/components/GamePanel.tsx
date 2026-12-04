@@ -18,6 +18,8 @@ type GamePanelProps = {
   computerTurnsPaused?: boolean
   onComputerTurnSpeedChange?: (speed: ComputerTurnSpeed) => void
   onToggleComputerTurnsPaused?: () => void
+  canSkipComputerTurns?: boolean
+  onSkipComputerTurns?: () => void
   spaceName: string
   isBankAuction?: boolean
   canBuy: boolean
@@ -54,6 +56,8 @@ export default function GamePanel({
   computerTurnsPaused = false,
   onComputerTurnSpeedChange,
   onToggleComputerTurnsPaused,
+  canSkipComputerTurns = false,
+  onSkipComputerTurns,
   spaceName,
   isBankAuction = false,
   canBuy,
@@ -276,6 +280,9 @@ export default function GamePanel({
         {computerTurnsPaused
           ? (language === 'pl' ? 'Wznów' : language === 'es' ? 'Reanudar' : 'Resume')
           : (language === 'pl' ? 'Pauza' : language === 'es' ? 'Pausar' : 'Pause')}
+      </button>
+      <button type="button" onClick={onSkipComputerTurns} disabled={!canSkipComputerTurns}>
+        {language === 'pl' ? 'Pomiń do mojej tury' : language === 'es' ? 'Ir a mi turno' : 'Skip to my turn'}
       </button>
     </section>
   )
