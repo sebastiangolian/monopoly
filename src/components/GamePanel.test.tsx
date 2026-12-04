@@ -1974,3 +1974,15 @@ describe('Stage 41 mandatory contextual decisions', () => {
     expect(renderPanel(trade, false)).toContain('data-trade-private="true"')
   })
 })
+
+
+  it('does not open human decision dialogs for computer-controlled turns', () => {
+    const base = createGame(['Ann', 'Bot'])
+    const computer = {
+      ...base,
+      current: 1,
+      players: base.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player),
+    }
+    expect(renderPanel({ ...computer, phase: 'decision' }, false)).not.toContain('data-game-sheet="purchase"')
+    expect(renderPanel({ ...computer, phase: 'jail' }, false)).not.toContain('data-game-sheet="jail"')
+  })
