@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createGame } from '../rules'
 import { saveGame, readGameSave } from '../persistence'
 import type { GameState } from '../state'
-import { advanceComputerTurn, COMPUTER_TURN_DELAYS, getComputerTurnActor, skipComputerTurnsToHuman } from './turn-experience'
+import { advanceComputerTurn, COMPUTER_TURN_DELAYS, createComputerTurnActionGuard, getComputerTurnActor, skipComputerTurnsToHuman } from './turn-experience'
 
 const computer = (state: GameState, ids: number[] = [state.players[state.current].id]): GameState => ({
   ...state,
@@ -36,6 +36,20 @@ describe('computer turn experience', () => {
   it('does not execute an action for a human-controlled actor', () => {
     const state = createGame(['Human', 'Other'])
     expect(advanceComputerTurn(state)).toBe(state)
+  })
+  it('prevents duplicate and overlapping actions while allowing the next snapshot', () => {
+    const guard = createComputerTurnActionGuard()
+    const first = createGame(['CPU', 'Human'])
+    const next = { ...first, phase: 'endTurn' as const }
+    expect(guard.tryStart(first)).toBe(true)
+    expect(guard.isInProgress()).toBe(true)
+    expect(guard.tryStart(first)).toBe(false)
+    expect(guard.tryStart(next)).toBe(false)
+    guard.finish()
+    expect(guard.hasProcessed(first)).toBe(true)
+    expect(guard.tryStart(first)).toBe(false)
+    expect(guard.tryStart(next)).toBe(true)
+    guard.finish()
   })
   it('fast-forwards to the next human and invokes autosave for each action', () => {
     const state = { ...computer(createGame(['CPU', 'Human'])), phase: 'endTurn' as const }
