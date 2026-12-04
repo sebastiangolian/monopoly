@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import GamePanel from './GamePanel'
+import { getDictionary } from '../i18n'
 import Setup from './Setup'
 import { SPACES, unmortgageCost } from '../board/spaces'
 import { createGame, MAX_HOTELS } from '../game/rules'
@@ -2012,3 +2013,25 @@ describe('Stage 41 mandatory contextual decisions', () => {
     expect(renderPanel({ ...computer, phase: 'decision' }, false)).not.toContain('data-game-sheet="purchase"')
     expect(renderPanel({ ...computer, phase: 'jail' }, false)).not.toContain('data-game-sheet="jail"')
   })
+
+
+describe('Stage 41 localized navigation semantics', () => {
+  it.each([
+    ['en', 'Game panel navigation', 'Game'],
+    ['pl', 'Nawigacja panelu gry', 'Gra'],
+    ['es', 'Navegación del panel de juego', 'Juego'],
+  ] as const)('renders translated tab names and accessible relationships in %s', (language, navigationLabel, gameLabel) => {
+    const dictionary = getDictionary(language)
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false, false, language)
+
+    expect(markup).toContain(`aria-label="${navigationLabel}"`)
+    expect(markup).toContain(`>${gameLabel}</button>`)
+    expect(markup).toContain(`>${dictionary.common.players}</button>`)
+    expect(markup).toContain(`>${dictionary.common.properties}</button>`)
+    expect(markup).toContain(`>${dictionary.log.title}</button>`)
+    expect(markup).toContain('aria-controls="mobile-game-panel"')
+    expect(markup).toContain('aria-controls="mobile-players-panel"')
+    expect(markup).toContain('aria-controls="mobile-properties-panel"')
+    expect(markup).toContain('aria-controls="mobile-log-panel"')
+  })
+})
