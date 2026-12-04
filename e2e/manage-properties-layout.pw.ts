@@ -28,8 +28,6 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
         await page.locator('.setup button[type="submit"]').click()
 
         const propertiesTab = page.locator('#mobile-tab-properties')
-        if (await propertiesTab.isVisible()) await propertiesTab.click()
-
         const panel = page.locator('.panel__properties')
         await expect(panel).toBeVisible()
         await expect(panel.locator('.panel__property-item')).toHaveCount(5)
@@ -43,6 +41,9 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
 
         for (const width of widths) {
           await page.setViewportSize({ width, height: 900 })
+          if (await propertiesTab.isVisible() && await propertiesTab.getAttribute('aria-selected') !== 'true') {
+            await propertiesTab.click()
+          }
           await expect(panel).toBeVisible()
 
           const layout = await panel.evaluate((element) => {
