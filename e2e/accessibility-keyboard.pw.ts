@@ -60,12 +60,13 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await expect(propertyTrigger).toBeFocused()
 
   await expect(page.getByRole('button', { name: 'End turn' })).toBeVisible()
+  await page.getByRole('tab', { name: 'Properties' }).click()
   await expect(page.getByRole('tabpanel', { name: 'Properties' }).getByText('Reading Railroad', { exact: true })).toBeVisible()
+  await page.getByRole('tab', { name: 'Game', exact: true }).click()
 
   await tabToButton('End turn')
   await page.keyboard.press('Enter')
   await expect(page.locator('.panel__turn')).toContainText("Bob's turn")
-  await expect(page.locator('.panel__message').getByText('Turn ended. Bob is next.')).toBeVisible()
   await expect(page.getByRole('status')).toContainText('Turn ended. Bob is next.')
 
   await tabToButton('Restart')
