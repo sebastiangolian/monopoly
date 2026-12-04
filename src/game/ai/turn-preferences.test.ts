@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { COMPUTER_TURN_SPEED_STORAGE_KEY, getComputerTurnDelay, getInitialComputerTurnSpeed, persistComputerTurnSpeed, readComputerTurnSpeed } from './turn-preferences'
+import { COMPUTER_TURN_SPEED_STORAGE_KEY, getComputerTurnDelay, getInitialComputerTurnSpeed, persistComputerTurnSpeed, readComputerTurnSpeed, shouldWaitForBoardMovement } from './turn-preferences'
 
 function storage(initial: string | null = null) {
   const values = new Map<string, string>()
@@ -11,6 +11,9 @@ function storage(initial: string | null = null) {
 }
 
 describe('computer turn speed preference', () => {
+  it.each([['slow', true], ['normal', true], ['fast', true], ['instant', false]] as const)('movement synchronization for %s speed is %s', (speed, expected) => {
+    expect(shouldWaitForBoardMovement(speed)).toBe(expected)
+  })
   it.each([['slow', 1200], ['normal', 600], ['fast', 150], ['instant', 0]] as const)('maps %s to %i ms', (speed, delay) => {
     expect(getComputerTurnDelay(speed)).toBe(delay)
   })
