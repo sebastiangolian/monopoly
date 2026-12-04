@@ -35,7 +35,7 @@ for (const language of ['en', 'pl', 'es'] as const) {
       await expect(navigation.getByRole('tab')).toHaveCount(4)
 
       for (const [index, name] of tabNames.entries()) {
-        const tab = navigation.getByRole('tab', { name })
+        const tab = navigation.getByRole('tab', { name, exact: true })
         await expect(tab, `${viewport.name}: ${name}`).toBeVisible()
         await expect(tab).toHaveAttribute('aria-controls', [
           'mobile-game-panel',
