@@ -233,5 +233,6 @@ describe('Stage 41 responsive and accessibility contracts', () => {
     expect(responsiveStyles).toContain('max-width: 100%')
     expect(responsiveStyles).toContain('overflow-wrap: anywhere')
     expect(responsiveStyles).toContain('overscroll-behavior: contain')
+    expect(responsiveStyles).toContain('touch-action: none')
   })
 })
