@@ -40,6 +40,7 @@ import type { Language } from './i18n/types'
 import { getUi } from './i18n/ui'
 import { getInitialLanguage, persistLanguagePreference } from './i18n/preferences'
 import { getComputerTurnDelayMs, persistComputerTurnSpeed, readComputerTurnSpeed, type ComputerTurnSpeed } from './game/ai/speed'
+import { createComputerActionRunner, scheduleComputerAction } from './game/ai/automation'
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage)
@@ -86,8 +87,7 @@ export default function App() {
     setGame(next)
   }
 
-  // A state snapshot may be processed only once, even if React replays effects.
-  const processedComputerStates = useRef(new WeakSet<GameState>())
+  const runComputerAction = useRef(createComputerActionRunner()).current
 
   // Computer turns are scheduled asynchronously so the board and controls
   // remain responsive between domain transitions. Blocking phases resolve
@@ -100,20 +100,19 @@ export default function App() {
     const actor = game.players.find((candidate) => candidate.id === actorId)
     if (!actor || actor.bankrupt || actor.controller !== 'computer') return
 
-    const timeout = window.setTimeout(() => {
-      // Ref identity closes the gap between a queued React update and the next
-      // render. Persist before publishing the new snapshot so a reload cannot
-      // lose a completed computer action.
-      if (gameRef.current !== game || game.phase === 'gameOver') return
-      if (processedComputerStates.current.has(game)) return
-      processedComputerStates.current.add(game)
-      const next = advanceComputerState(game, rollAppRandom)
-      if (next === game) return
-      gameRef.current = next
-      saveGame(next)
-      setGame(next)
+    return scheduleComputerAction(() => {
+      if (game.phase === 'gameOver') return
+      runComputerAction(
+        game,
+        () => gameRef.current,
+        (snapshot) => advanceComputerState(snapshot, rollAppRandom),
+        saveGame,
+        (next) => {
+          gameRef.current = next
+          setGame(next)
+        },
+      )
     }, getComputerTurnDelayMs(computerTurnSpeed))
-    return () => window.clearTimeout(timeout)
   }, [game, computerTurnPaused, computerTurnSpeed])
 
   // Starting or resuming a game removes the setup form; discard any scroll
