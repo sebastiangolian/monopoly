@@ -13,17 +13,8 @@ function render(game: GameState, overrides: Partial<ComponentProps<typeof BoardC
       game={game}
       language={language}
       spaceName="GO"
-      canBuy
-      canPayBail
-      canUseJailCard
       onRoll={vi.fn()}
-      onPayBail={vi.fn()}
-      onUseJailCard={vi.fn()}
-      onRollForDoubles={vi.fn()}
-      onBuy={vi.fn()}
-      onPass={vi.fn()}
       onEndTurn={vi.fn()}
-      onNewGame={vi.fn()}
       {...overrides}
     />,
   )
