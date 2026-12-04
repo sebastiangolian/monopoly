@@ -54,11 +54,10 @@ describe('accessible game announcements', () => {
     } as unknown as GameEvent
     expect(isNotifiableGameEvent(proposal)).toBe(false)
   })
-})
-
   it('keeps one polite live region mounted and cleans up its expiry timer', () => {
     expect(notificationsSource).toContain('role="status" aria-live="polite"')
     expect(notificationsSource).toContain("className={message ? 'game-notification' : 'sr-only'}")
     expect(notificationsSource).toContain('window.clearTimeout(timeout)')
     expect(notificationsSource).toContain('if (!event || event.id === lastSeenId.current) return')
   })
+})
