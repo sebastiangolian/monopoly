@@ -105,7 +105,7 @@ test.describe('Stage 41 board-centre jail actions', () => {
     await centre(page).getByRole('button', { name: 'End turn' }).click()
 
     await expect(centre(page)).toContainText('Alice')
-    const jail = page.getByRole('dialog', { name: 'Jail' })
+    const jail = page.getByRole('dialog', { name: 'In Jail' })
     await expect(jail).toBeVisible()
     await expect(jail.getByRole('button', { name: 'Pay bail $50' })).toBeVisible()
     await expect(jail.getByRole('button', { name: 'Roll for doubles' })).toBeVisible()
@@ -145,7 +145,7 @@ test.describe('Stage 41 board-centre save and resume', () => {
   test('restores the current player and relevant action in the centre after save and resume', async ({ game, page }) => {
     await game.startGame()
     await centre(page).getByRole('button', { name: 'Roll dice' }).click()
-    await centre(page).getByRole('button', { name: 'Buy property Reading Railroad ($200)' }).click()
+    await page.getByRole('dialog', { name: 'Buy property' }).getByRole('button', { name: 'Buy property' }).click()
     await centre(page).getByRole('button', { name: 'End turn' }).click()
 
     await page.reload()
@@ -172,7 +172,7 @@ test.describe('Stage 41 board-centre AI turns', () => {
     const boardCentre = centre(page)
     await expect(boardCentre.getByRole('button', { name: 'Roll dice' })).toBeVisible()
     await boardCentre.getByRole('button', { name: 'Roll dice' }).click()
-    await boardCentre.getByRole('button', { name: 'Buy property Reading Railroad ($200)' }).click()
+    await page.getByRole('dialog', { name: 'Buy property' }).getByRole('button', { name: 'Buy property' }).click()
     await boardCentre.getByRole('button', { name: 'End turn' }).click()
 
     await expect(boardCentre.getByRole('status')).toBeVisible()
