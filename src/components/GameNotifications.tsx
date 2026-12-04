@@ -3,6 +3,7 @@ import { describeGameEvent } from './GameLog'
 import type { GameEvent } from '../game/events'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
+import { getDictionary } from '../i18n'
 
 type Props = { game: GameState; language: Language }
 
@@ -39,7 +40,12 @@ export default function GameNotifications({ game, language }: Props) {
       setEventId(null)
       return
     }
-    setMessage(describeGameEvent(event, gameRef.current, languageRef.current))
+    const game = gameRef.current
+    const actor = event.actorId === null ? undefined : game.players.find((player) => player.id === event.actorId)
+    const description = describeGameEvent(event, game, languageRef.current)
+    setMessage(actor?.controller === 'computer'
+      ? `${getDictionary(languageRef.current).game.computerActionAnnouncement.replace('{player}', actor.name)} ${description}`
+      : description)
     setEventId(event.id)
     const timeout = window.setTimeout(() => {
       setMessage('')
