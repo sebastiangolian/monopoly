@@ -186,7 +186,7 @@ test.describe('Stage 41 board-centre save and resume', () => {
 test.describe('Stage 41 board-centre AI turns', () => {
   test.use({ viewport: desktop, e2eConfig: { dice: [2, 3, 2, 3] } })
 
-  test('shows a non-interactive thinking state during a computer turn, then returns control to the human', async ({ page }) => {
+  test('shows a non-interactive thinking state during a computer turn, then returns control to the human', async ({ game, page }) => {
     await page.goto('/')
     await page.locator('input[name="player-controller-0"][value="human"]').check()
     await page.locator('input[name="player-controller-1"][value="computer"]').check()
