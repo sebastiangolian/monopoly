@@ -16,6 +16,8 @@ type BoardCenterActionsProps = {
   onPass: () => void
   onEndTurn: () => void
   onNewGame: () => void
+  canBuy: boolean
+  canPayBail: boolean
 }
 
 export default function BoardCenterActions({
@@ -29,6 +31,8 @@ export default function BoardCenterActions({
   onPass,
   onEndTurn,
   onNewGame,
+  canBuy,
+  canPayBail,
 }: BoardCenterActionsProps) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
@@ -54,7 +58,7 @@ export default function BoardCenterActions({
           )}
           {game.phase === 'jail' && (
             <>
-              <button type="button" onClick={onPayBail} disabled={player.cash < edition.economy.jailBail}>
+              <button type="button" onClick={onPayBail} disabled={!canPayBail}>
                 {ui.panel.payBail} {money(edition.economy.jailBail)}
               </button>
               {player.jailFreeCards.length > 0 && (
@@ -65,7 +69,7 @@ export default function BoardCenterActions({
           )}
           {game.phase === 'decision' && (
             <>
-              <button type="button" onClick={onBuy} disabled={player.cash < (edition.spaces[player.position]?.space && 'price' in edition.spaces[player.position].space ? edition.spaces[player.position].space.price : 0)}>
+              <button type="button" onClick={onBuy} disabled={!canBuy}>
                 {ui.panel.buyProperty}
               </button>
               <button type="button" className="board-center-actions__secondary" onClick={onPass}>{ui.panel.pass}</button>
