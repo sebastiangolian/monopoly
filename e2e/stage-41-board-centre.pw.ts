@@ -30,6 +30,7 @@ test.describe('Stage 41 board-centre purchase and rent', () => {
     await expect(purchase.getByRole('button', { name: 'Buy property' })).toBeFocused()
     await purchase.getByRole('button', { name: 'Buy property' }).click()
     await expect(purchase).toHaveCount(0)
+    await expect(page.locator('.game-layout__panel > .panel')).toBeFocused()
     const notification = page.getByRole('status').filter({ hasText: 'Alice bought Reading Railroad' })
     await expect(notification).toBeVisible()
     await expect(notification).toHaveAttribute('aria-live', 'polite')
