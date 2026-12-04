@@ -69,7 +69,7 @@ Open items:
 | 41.4 | [Unify responsive behaviour and accessibility for the board-first UI](https://github.com/sebastiangolian/monopoly/issues/126) | H | #131 |
 | 42 | [Show decisions and notifications only after the token reaches its space](https://github.com/sebastiangolian/monopoly/issues/135) | I | #139 (CI pending) |
 | 43 | [Remove the in-app PWA install banner](https://github.com/sebastiangolian/monopoly/issues/136) | I | Planned |
-| 44 | [Fix the Manage properties panel layout](https://github.com/sebastiangolian/monopoly/issues/137) | I | #141 (implementation complete; CI pending) |
+| 44 | [Fix the Manage properties panel layout](https://github.com/sebastiangolian/monopoly/issues/137) | I | #141 (implementation and EN/PL/ES × USA/Europe/Poland responsive coverage committed; local execution unavailable in this environment; CI running) |
 | 45 | [Make player tokens clearly visible on the board](https://github.com/sebastiangolian/monopoly/issues/138) | I | Planned |
 
 Before Stage 1: project scaffold and Pages deployment (#1, #4), board UI (#3), turn loop and doubles (#7, #10), purchases and rent (#8), Jail (#12) and Chance / Community Chest (#14).
