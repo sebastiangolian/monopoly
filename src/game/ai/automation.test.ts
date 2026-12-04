@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createGame } from '../rules'
 import type { GameState } from '../state'
-import { advanceComputerState } from './driver'
+import { advanceComputerState, getComputerActorId } from './driver'
 import { createComputerActionRunner, scheduleComputerAction } from './automation'
 import { GAME_SAVE_KEY, readGameSave, saveGame } from '../persistence'
 
@@ -107,6 +107,10 @@ describe('computer action lifecycle', () => {
     expect(saveGame(next, storage)).toBe(true)
     const reloaded = readGameSave(storage)
     expect(reloaded).toEqual({ status: 'loaded', game: next })
+    if (reloaded.status === 'loaded') {
+      const actorId = getComputerActorId(reloaded.game)
+      expect(reloaded.game.players.find((player) => player.id === actorId)?.controller).toBe('computer')
+    }
     expect(JSON.parse(storage.value!).game).toEqual(next)
     expect(storage.getItem(GAME_SAVE_KEY)).toBe(storage.value)
   })
