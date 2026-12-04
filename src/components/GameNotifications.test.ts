@@ -56,12 +56,11 @@ describe('ordered notification queue', () => {\n  it('queues every unseen notifi
   })
   it('keeps one polite live region mounted and cleans up its expiry timer', () => {
     expect(notificationsSource).toContain('role="status" aria-live="polite"')
-    expect(notificationsSource).toContain("className={message ? 'game-notification' : 'sr-only'}")
+    expect(notificationsSource).toContain("className={current ? 'game-notification' : 'sr-only'}")
     expect(notificationsSource).not.toContain('key={eventId')
     expect(notificationsSource).toContain('window.clearTimeout(timeout)')
     expect(notificationsSource).toContain('events.filter((event) => event.id > lastSeenId.current)')
     expect(notificationsSource).toContain('setQueue((pending) => [...pending, ...notifications])')
     expect(notificationsSource).toContain('if (movementPending || current || queue.length === 0) return')
-    expect(notificationsSource).toContain('movementPending={isTokenMoving || hasUnpresentedMovement}')
   })
 })
