@@ -900,7 +900,7 @@ export default function GamePanel({
                           aria-hidden="true"
                         />
                         <strong className="panel__property-name">{space.name}</strong>
-                        <span className="panel__property-status">{ui.panel.status}: {status}</span>
+                        <span className="panel__property-status">{ui.panel.status} {status}</span>
                       </header>
                       <dl className="panel__property-details">
                         <div>
