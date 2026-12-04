@@ -970,7 +970,45 @@ body {
   border-bottom: 1px solid #e5e7eb;
   overflow-wrap: anywhere;
 }
+
 .game-log__entry:last-child { border-bottom: 0; }
+.game-log__entry--computer {
+  border-left: 3px solid #0b6e4f;
+  padding-left: .55rem;
+}
+.game-log__entry--latest {
+  border-radius: .35rem;
+  background: #ecfdf5;
+  box-shadow: inset 0 0 0 1px #86cbb0;
+}
+.panel__thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: .35rem 0 0 .25rem;
+  padding: .3rem .6rem;
+  border: 1px solid #86cbb0;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #14532d;
+  font-size: .85rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.panel__thinking-indicator {
+  width: .55rem;
+  height: .55rem;
+  flex: 0 0 .55rem;
+  border-radius: 50%;
+  background: #0b6e4f;
+  animation: computer-thinking-pulse 1.1s ease-in-out infinite;
+}
+@keyframes computer-thinking-pulse {
+  0%, 100% { opacity: .45; transform: scale(.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
 .game-log__meta {
   display: block;
   color: #4b5563;
