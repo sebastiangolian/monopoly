@@ -150,6 +150,7 @@ export function advanceComputerUntilHumanTurn(
   initialState: GameState,
   random: RandomSource = Math.random,
   maxActions = 10_000,
+  onAction?: (state: GameState) => void,
 ): GameState {
   let state = initialState
   for (let action = 0; action < maxActions; action += 1) {
@@ -162,6 +163,7 @@ export function advanceComputerUntilHumanTurn(
     const next = advanceComputerState(state, random)
     if (next === state) return state
     state = next
+    onAction?.(state)
   }
   return state
 }
