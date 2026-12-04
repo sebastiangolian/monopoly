@@ -60,8 +60,7 @@ body {
   margin: 0;
 }
 
-/* Stage 41: the board is the primary surface; secondary panels follow it
-   until Stage 42 moves them into dedicated navigation. */
+/* Stage 41: the board stays primary while secondary panels open on demand. */
 .game-layout__panel {
   position: relative;
   width: min(100%, 900px);
