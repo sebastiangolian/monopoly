@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GameEvent } from '../game/events'
-import { isNotifiableGameEvent } from './GameNotifications'
+import { GAME_NOTIFICATION_DURATION_MS, isNotifiableGameEvent } from './GameNotifications'
 
 const event = (type: GameEvent['type']): GameEvent =>
   ({ id: 2, turn: 1, actorId: 0, type } as GameEvent)
@@ -31,4 +31,26 @@ describe('non-blocking game notification policy', () => {
       expect(isNotifiableGameEvent(event({ type }))).toBe(false)
     },
   )
+})
+
+describe('accessible game announcements', () => {
+  it('uses a short-lived notification while keeping the full event in persistent history', () => {
+    expect(GAME_NOTIFICATION_DURATION_MS).toBe(4200)
+    expect(isNotifiableGameEvent(event('propertyPurchased'))).toBe(true)
+  })
+
+  it('never announces private trade proposals through the global notification channel', () => {
+    const proposal = {
+      id: 3,
+      turn: 1,
+      actorId: 0,
+      type: 'trade',
+      action: 'proposed',
+      proposerId: 0,
+      recipientId: 1,
+      offer: { cash: 125, properties: [1], jailFreeCards: [] },
+      request: { cash: 75, properties: [], jailFreeCards: [] },
+    } as unknown as GameEvent
+    expect(isNotifiableGameEvent(proposal)).toBe(false)
+  })
 })
