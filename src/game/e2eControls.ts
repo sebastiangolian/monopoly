@@ -14,6 +14,8 @@ type E2EControls = {
   propertyOwners?: Record<number, number>
   /** Exact starting balances for deterministic debt/bankruptcy scenarios. */
   playerCash?: number[]
+  buildings?: Record<number, number | 'hotel'>
+  mortgagedProperties?: number[]
 }
 
 declare global {
@@ -81,6 +83,8 @@ export function createAppGame(names: readonly string[], editionId = DEFAULT_EDIT
   return {
     ...configuredGame,
     owners,
+    buildings: controls?.buildings ?? configuredGame.buildings,
+    mortgaged: controls?.mortgagedProperties ?? configuredGame.mortgaged,
     players: configuredGame.players.map((player, index) => ({
       ...player,
       difficulty: controllers?.[index] === 'computer' ? difficulties?.[index] ?? 'normal' : null,
