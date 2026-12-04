@@ -49,8 +49,8 @@ test.describe('Stage 40 computer turn experience', () => {
   test('pause prevents further computer transitions and reload resumes the saved turn', async ({ game, page }) => {
     await page.goto('/')
     await configureControllers(page, 1)
-    await page.locator('#computer-turn-speed').selectOption('slow')
     await selectors.button(page, 'Start game').click()
+    await page.locator('#computer-turn-speed').selectOption('slow')
     await finishHumanRoll(page)
 
     await expect(page.locator('.panel__computer-thinking')).toContainText('Bob', { timeout: 5_000 })
