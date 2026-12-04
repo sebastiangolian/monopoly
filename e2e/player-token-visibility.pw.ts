@@ -23,7 +23,7 @@ async function startFourPlayers(page: import('@playwright/test').Page) {
 async function expectTokensDoNotCoverContent(space: import('@playwright/test').Locator) {
   const tokens = space.locator('.space__tokens .token')
   await expect(tokens).toHaveCount(4)
-  const name = space.locator('.space__name')
+  const name = space.locator('.space__name-full:visible, .space__name-abbreviation:visible').first()
   const tokenBoxes = await tokens.evaluateAll((elements) => elements.map((element) => {
     const rect = element.getBoundingClientRect()
     return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
@@ -159,7 +159,7 @@ test.describe('player token visibility', () => {
         const rect = element.getBoundingClientRect()
         return { x: rect.x, y: rect.y, right: rect.right, bottom: rect.bottom }
       }))
-      const name = await space.locator('.space__name').boundingBox()
+      const name = await space.locator('.space__name-full:visible, .space__name-abbreviation:visible').first().boundingBox()
       const price = await space.locator('.space__note').boundingBox()
       expect(name).not.toBeNull()
       expect(price).not.toBeNull()
