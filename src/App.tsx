@@ -159,6 +159,7 @@ export default function App() {
               language={language}
               canBuy={canBuy(game)}
               canPayBail={canPayBail(game)}
+              canUseJailCard={canUseJailCard(game)}
               onRoll={() => update((g) => rollAndMove(g, rollAppDice()))}
               onPayBail={() => update(payBail)}
               onUseJailCard={() => update(useJailCard)}
