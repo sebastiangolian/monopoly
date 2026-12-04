@@ -10,6 +10,8 @@ export type E2EConfig = {
   ownedProperties?: number[]
   propertyOwners?: Record<number, number>
   playerCash?: number[]
+  buildings?: Record<number, number | 'hotel'>
+  mortgagedProperties?: number[]
 }
 
 type Fixtures = {
