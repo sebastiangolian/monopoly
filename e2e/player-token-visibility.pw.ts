@@ -13,7 +13,7 @@ async function startFourPlayers(page: import('@playwright/test').Page) {
   await page.goto('/')
   await page.getByLabel('Players').selectOption('4')
   for (const [index, name] of ['Alice', 'Bob', 'Carol', 'Dave'].entries()) {
-    await page.getByLabel(`Player ${index + 1}`, { exact: true }).fill(name)
+    await page.getByLabel(`Player ${index + 1} name`, { exact: true }).fill(name)
   }
   await page.locator('input[name="player-controller-1"][value="computer"]').check()
   await page.locator('input[name="player-controller-3"][value="computer"]').check()
