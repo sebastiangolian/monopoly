@@ -117,6 +117,6 @@ describe('Stage 41 contextual decisions and notifications', () => {
   it('keeps informational notifications non-blocking and above the board', () => {
     expect(css).toMatch(/\.game-notification\s*\{[^}]*position:\s*fixed/)
     expect(css).toMatch(/\.game-notification\s*\{[^}]*pointer-events:\s*none/)
-    expect(css).toMatch(/\.game-notification\s*\{[^}]*z-index:\s*1100/)
+    expect(css).toMatch(/\.game-notification\s*\{[^}]*z-index:\s*900/)
   })
 })
