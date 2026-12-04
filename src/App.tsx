@@ -51,6 +51,8 @@ export default function App() {
   const ui = getUi(language)
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
+  const [isTokenMoving, setIsTokenMoving] = useState(false)
+  const presentedGameRef = useRef<GameState | null>(null)
   const [savedGame, setSavedGame] = useState<GameState | null>(() =>
     startupSave.status === 'loaded' ? startupSave.game : null,
   )
@@ -84,6 +86,18 @@ export default function App() {
     if (game) saveGame(game)
   }, [game])
 
+  // Keep landing-related UI on the last settled snapshot while the board animates.
+  // Detect unseen movement events during render as well, so the new decision phase
+  // cannot flash before Board's layout effect reports that animation has started.
+  const latestEventId = game?.events?.[game.events.length - 1]?.id ?? 0
+  const presentedEventId = presentedGameRef.current?.events?.[
+    (presentedGameRef.current.events?.length ?? 1) - 1
+  ]?.id ?? 0
+  const hasUnpresentedMovement = Boolean(game &&
+    latestEventId >= presentedEventId &&
+    game.events?.some((event) => event.id > presentedEventId && event.type === 'playerMoved'))
+  if (game && !hasUnpresentedMovement && !isTokenMoving) presentedGameRef.current = game
+
   // A state snapshot may be processed only once, even if React replays effects.
   const processedComputerStates = useRef(new WeakSet<GameState>())
 
@@ -94,7 +108,7 @@ export default function App() {
   // a cancelled snapshot is not marked processed, so Resume can safely schedule it again.
   // The domain snapshot is never modified by pausing, preserving pending decisions.
   useEffect(() => {
-    if (!game || game.phase === 'gameOver' || computerActionsPaused) return
+    if (!game || game.phase === 'gameOver' || computerActionsPaused || isTokenMoving || hasUnpresentedMovement) return
 
     const actorId = getComputerActorId(game)
     if (actorId === undefined) return
@@ -113,7 +127,7 @@ export default function App() {
         : current)
     }, getComputerTurnDelay(computerTurnSpeed))
     return () => window.clearTimeout(timeout)
-  }, [game, computerTurnSpeed, computerActionsPaused])
+  }, [game, computerTurnSpeed, computerActionsPaused, isTokenMoving, hasUnpresentedMovement])
 
   // Starting or resuming a game removes the setup form; discard any scroll
   // position the browser introduced while focusing its submit button.
@@ -155,8 +169,11 @@ export default function App() {
     )
   }
 
-  const player = game.players[game.current]
-  const edition = getEdition(game.editionId)
+  const displayGame = (isTokenMoving || hasUnpresentedMovement)
+    ? presentedGameRef.current ?? game
+    : game
+  const player = displayGame.players[displayGame.current]
+  const edition = getEdition(displayGame.editionId)
   const space = edition.spaces[player.position]?.space ?? edition.spaces[0].space
   const update = (fn: (g: GameState) => GameState) => setGame((g) => (g ? fn(g) : g))
 
@@ -169,9 +186,12 @@ export default function App() {
         <PwaWakeLockControl language={language} />
         <GameNotifications game={game} language={language} />
         <div className="game-layout">
-          <Board game={game} language={language}>
+          <Board game={game} language={language} onMovementChange={(moving) => {
+            setIsTokenMoving(moving)
+            if (!moving) presentedGameRef.current = game
+          }}>
             <BoardCenterActions
-              game={game}
+              game={displayGame}
               language={language}
               spaceName={space.name}
               canBuy={canBuy(game)}
@@ -192,7 +212,7 @@ export default function App() {
           </Board>
           <div className="game-layout__panel">
             <GamePanel
-              game={game}
+              game={displayGame}
               language={language}
               computerTurnSpeed={computerTurnSpeed}
               onComputerTurnSpeedChange={setComputerTurnSpeed}
@@ -208,7 +228,7 @@ export default function App() {
                 return Boolean(actor && !actor.bankrupt && actor.controller === 'computer')
               })()}
               spaceName={space.name}
-              isBankAuction={game.bankAuctionQueue !== null}
+              isBankAuction={displayGame.bankAuctionQueue !== null}
               onNewGame={() => {
                 removeGameSave()
                 setGame(null)
@@ -218,10 +238,10 @@ export default function App() {
                 setSetup({ names: [], controllers: [], difficulties: [], count: 2, editionId: 'usa' })
                 setGame(null)
               }}
-              canBuy={canBuy(game)}
-              canPayBail={canPayBail(game)}
-              canPayDebt={canPayDebt(game)}
-              canUseJailCard={canUseJailCard(game)}
+              canBuy={canBuy(displayGame)}
+              canPayBail={canPayBail(displayGame)}
+              canPayDebt={canPayDebt(displayGame)}
+              canUseJailCard={canUseJailCard(displayGame)}
               onRoll={() => update((g) => rollAndMove(g, rollAppDice()))}
               onPayBail={() => update(payBail)}
               onPayDebt={() => update(payDebt)}
