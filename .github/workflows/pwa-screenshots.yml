@@ -73,17 +73,16 @@ jobs:
             }
           }
           NODE
-      - name: Commit screenshots to the pull request branch
-        if: github.event_name == 'pull_request'
-        env:
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/screenshots/monopoly-narrow.png public/screenshots/monopoly-wide.png
-          if git diff --cached --quiet; then
-            echo "PWA screenshots are already current."
-            exit 0
-          fi
-          git commit -m "chore: add generated PWA install screenshots"
-          git push origin "HEAD:refs/heads/${HEAD_REF}"
+      # Keep generated images as a workflow artifact. Pushing a bot-authored commit to a PR
+      # branch starts a second set of PR workflows under github-actions[bot], which may
+      # require manual approval and leaves every required check in action_required.
+      - name: Upload generated PWA install screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-pwa-install-screenshots
+          path: |
+            public/screenshots/monopoly-narrow.png
+            public/screenshots/monopoly-wide.png
+          if-no-files-found: error
+          retention-days: 14
