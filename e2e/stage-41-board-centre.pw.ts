@@ -134,7 +134,7 @@ test.describe('Stage 41 board-centre trading', () => {
 
   test('completes a private hot-seat trade without exposing the offer before handover', async ({ game, page }) => {
     await game.startGame()
-    await page.locator('.panel__trade-launch').click()
+    await page.locator('.panel__navigation-trade').click()
 
     const form = page.locator('.panel__trade').filter({ has: page.locator('form') })
     await expect(form).toBeVisible()
