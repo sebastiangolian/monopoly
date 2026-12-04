@@ -49,7 +49,7 @@ export default function GameNotifications({ game, language }: Props) {
   }, [latest?.id])
 
   return (
-    <div key={eventId ?? 'empty'} className={message ? 'game-notification' : 'sr-only'} role="status" aria-live="polite" aria-atomic="true" aria-relevant="additions text" data-event-id={message ? eventId ?? undefined : undefined}>
+    <div className={message ? 'game-notification' : 'sr-only'} role="status" aria-live="polite" aria-atomic="true" aria-relevant="additions text" data-event-id={message ? eventId ?? undefined : undefined}>
       {message}
     </div>
   )
