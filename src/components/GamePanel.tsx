@@ -111,16 +111,15 @@ export default function GamePanel({
     : game.events
   const latestEvent = visibleEvents?.[visibleEvents.length - 1]
   const [confirmRestart, setConfirmRestart] = useState(false)
-  const restartTriggerRef = useRef<HTMLButtonElement>(null)
   const restartOpenerRef = useRef<HTMLElement | null>(null)
   const restartDialogRef = useRef<HTMLElement>(null)
   const bankruptcyTriggerRef = useRef<HTMLButtonElement>(null)
   const bankruptcyOpenerRef = useRef<HTMLElement | null>(null)
   const bankruptcyDialogRef = useRef<HTMLDivElement>(null)
   const tradeDialogRef = useRef<HTMLElement>(null)
+  const tradeCreateOpenerRef = useRef<HTMLElement | null>(null)
   const tradeAcceptRef = useRef<HTMLButtonElement>(null)
   const tradeCreateDialogRef = useRef<HTMLElement>(null)
-  const tradeCreateTriggerRef = useRef<HTMLButtonElement>(null)
   const auctionDialogRef = useRef<HTMLElement>(null)
   const debtDialogRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -173,7 +172,7 @@ export default function GamePanel({
     if (lockPageScroll) document.body.style.overflow = 'hidden'
     const trigger = confirmRestart ? restartOpenerRef.current
       : confirmBankruptcy ? bankruptcyOpenerRef.current
-        : tradeSheetOpen ? tradeCreateTriggerRef.current : null
+        : tradeSheetOpen ? tradeCreateOpenerRef.current : null
     const dismiss = () => {
       if (confirmRestart) setConfirmRestart(false)
       else if (confirmBankruptcy) setConfirmBankruptcy(false)
@@ -273,12 +272,12 @@ export default function GamePanel({
       </nav>
       <div className="panel__navigation-actions" aria-label={language === 'pl' ? 'Dodatkowe akcje gry' : language === 'es' ? 'Acciones adicionales del juego' : 'Additional game actions'}>
         {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
-          <button type="button" className="panel__navigation-trade" onClick={() => { setMobileTab('game'); setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
+          <button type="button" className="panel__navigation-trade" onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event.currentTarget; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
         )}
         {game.phase === 'gameOver' ? (
           <button type="button" onClick={() => { setMobileTab('game'); onNewGame() }}>{dictionary.game.newGame}</button>
         ) : (
-          <button ref={restartTriggerRef} type="button" onClick={() => { setMobileTab('game'); restartOpenerRef.current = restartTriggerRef.current; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
+          <button type="button" onClick={(event) => { setMobileTab('game'); restartOpenerRef.current = event.currentTarget; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
         )}
       </div>
       <div className="panel__game-summary" data-mobile-tab="game" id="mobile-game-panel" role="tabpanel" aria-labelledby="mobile-tab-game" tabIndex={0}>
@@ -308,7 +307,7 @@ export default function GamePanel({
               <button type="button" onClick={() => setConfirmRestart(false)} data-dialog-initial-focus>{dictionary.common.cancel}</button>
             </section>
           )}
-          <button type="button" hidden={confirmRestart} onClick={() => { restartOpenerRef.current = restartTriggerRef.current; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
+          <button type="button" hidden={confirmRestart} onClick={(event) => { restartOpenerRef.current = event.currentTarget; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
         </div>
       )}
       {game.phase === 'gameOver' && (
@@ -548,7 +547,7 @@ export default function GamePanel({
         )
       })()}
       {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
-        <button ref={tradeCreateTriggerRef} type="button" className="panel__trade-launch" onClick={() => { setMobileTab('game'); setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
+        <button type="button" className="panel__trade-launch" onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event.currentTarget; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
       )}
       {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
         <section ref={tradeCreateDialogRef} className="panel__trade mobile-game-sheet" role={tradeSheetOpen ? "dialog" : "region"} aria-modal={tradeSheetOpen ? true : undefined} aria-labelledby="trade-create-heading" tabIndex={-1} data-game-sheet="trade-create" data-sheet-open={tradeSheetOpen}>
