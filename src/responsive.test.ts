@@ -70,10 +70,24 @@ describe('Stage 29 mobile viewport contract', () => {
     expect(css).toMatch(/env\(safe-area-inset-right, 0px\)/)
   })
 
-  it('keeps the action bar hidden and the game panel overlaid on tablet and desktop', () => {
+  it('keeps the action bar hidden and places secondary panels below the board on tablet and desktop', () => {
     expect(css).toMatch(/\.mobile-action-bar\s*\{[^}]*display:\s*none/)
-    expect(css).toMatch(/\.game-layout__panel\s*\{[^}]*position:\s*absolute/)
+    expect(css).toMatch(/\.game-layout__panel\s*\{[^}]*position:\s*relative/)
+    expect(css).toMatch(/\.board-center-actions\s*\{[^}]*display:\s*grid/)
     expect(css).toMatch(/@media\s*\(min-width:\s*768px\)/)
     expect(css).toMatch(/@media\s*\(min-width:\s*1280px\)/)
+  })
+})
+
+
+describe('Stage 41 board-first layout contract', () => {
+  it('keeps compact centre actions on desktop and hides them on phone layouts', () => {
+    expect(css).toMatch(/\.board-center-actions\s*\{[^}]*display:\s*grid/)
+    expect(css).toMatch(/@media\s*\(max-width:\s*599px\)\s*\{[\s\S]*?\.board-center-actions\s*\{[^}]*display:\s*none/)
+  })
+
+  it('preserves Stage 31 landscape controls in the right-hand panel', () => {
+    expect(css).toMatch(/@media\s*\(orientation:\s*landscape\)[\s\S]*?\.game-layout__panel \.panel__actions\s*\{[^}]*display:\s*flex/)
+    expect(css).toMatch(/@media\s*\(orientation:\s*landscape\)[\s\S]*?\.board-center-actions\s*\{[^}]*display:\s*none/)
   })
 })
