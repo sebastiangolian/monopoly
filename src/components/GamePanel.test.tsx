@@ -1182,8 +1182,8 @@ describe('Manage properties unmortgage actions', () => {
     const cost = unmortgageCost(SPACES[index] as Extract<typeof SPACES[number], { price: number }>)
     expect(markup).toContain('Status: Mortgaged')
     expect(markup).toContain('<dt>Unmortgage cost:</dt><dd>')
-    expect(markup).toContain('Unmortgage — 
-
+    expect(markup).toContain('disabled=""')
+  })
   it('enables unmortgaging when the player has exactly the required cash', () => {
     const base = createGame(['Ann', 'Bob'])
     const index = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
