@@ -280,17 +280,29 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
         </span>
       )}
       {tokens.length > 0 && (
-        <span className="space__tokens" aria-label={tokens.map((player) => player.name).join(', ')}>
-          {tokens.map((p) => (
-            <span
-              key={p.id}
-              className={['token', p.id === activePlayerId && 'is-active', p.id === movingPlayerId && 'token--moving'].filter(Boolean).join(' ')}
-              style={{ background: p.color }}
-              title={p.inJail ? `${p.name} (${t.inJail})` : p.name}
-              role="img"
-              aria-label={interpolate(t.playerToken, { player: p.name, number: game.players.findIndex((player) => player.id === p.id) + 1 }) + (p.controller === 'computer' ? ', ' + t.computerPlayer : '') + (p.inJail ? ', ' + t.inJail : '')}
-             >{game.players.findIndex((player) => player.id === p.id) + 1}{p.controller === 'computer' && <span className="space__token-controller"><span aria-hidden="true">🤖</span> {t.computerPlayer}</span>}</span>
-          ))}
+        <span className="space__tokens" role="group" aria-label={tokens.map((player) => player.name).join(', ')}>
+          {tokens.map((p) => {
+            const playerNumber = game.players.findIndex((player) => player.id === p.id) + 1
+            const shape = ['●', '▲', '■', '◆', '★', '⬟'][Math.max(0, playerNumber - 1) % 6]
+            const accessibleName = interpolate(t.playerToken, { player: p.name, number: playerNumber })
+              + (p.controller === 'computer' ? ', ' + t.computerPlayer : '')
+              + (p.inJail ? ', ' + t.inJail : '')
+            return (
+              <span
+                key={p.id}
+                className={['token', `token--shape-${(playerNumber - 1) % 6}`, p.id === activePlayerId && 'is-active', p.id === movingPlayerId && 'token--moving'].filter(Boolean).join(' ')}
+                style={{ background: p.color }}
+                title={p.inJail ? `${p.name} (${t.inJail})` : p.name}
+                role="img"
+                aria-label={accessibleName}
+                data-player-number={playerNumber}
+              >
+                <span className="token__shape" aria-hidden="true">{shape}</span>
+                <span className="token__number" aria-hidden="true">{playerNumber}</span>
+                {p.controller === 'computer' && <span className="space__token-controller" aria-hidden="true">🤖</span>}
+              </span>
+            )
+          })}
         </span>
       )}
       {dialogOpen && purchasable && (typeof document === 'undefined'
