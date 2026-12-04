@@ -36,8 +36,6 @@ export default function BoardCenterActions({
   canUseJailCard,
   onRoll,
   onEndTurn,
-  onBuy,
-  onPass,
   onPayBail,
   onUseJailCard,
   onRollForDoubles,
