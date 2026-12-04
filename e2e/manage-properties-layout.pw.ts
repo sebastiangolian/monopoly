@@ -75,9 +75,8 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
           expect(layout.buttonsFit, `${edition}/${language}/${width}: clipped or undersized action button`).toBe(true)
           expect(layout.narrowActionsAreStacked, `${edition}/${language}/${width}: narrow actions are not full width`).toBe(true)
 
-          await page.screenshot({
+          await panel.screenshot({
             path: `artifacts/manage-properties-layout/${edition}-${language}-${width}.png`,
-            fullPage: true,
             animations: 'disabled',
           })
         }
