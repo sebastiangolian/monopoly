@@ -2924,3 +2924,249 @@ label:has(> input[type='radio']),
     scroll-behavior: auto;
   }
 }
+
+
+/* Stage 41.4: final responsive and accessibility normalization. Keep the
+   board/panel relationship explicit at every breakpoint and avoid sideways
+   overflow when translated labels or player names are long. */
+.game-layout,
+.game-layout > *,
+.game-layout__panel,
+.game-layout__panel > .panel,
+.board-viewport,
+.board-viewport__stage {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.game-layout__panel,
+.game-layout__panel > .panel {
+  overflow-wrap: anywhere;
+}
+
+.board-viewport__controls {
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.board-viewport__controls button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.board-viewport__stage {
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+
+.board-center-actions {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.board-center-actions__buttons button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.mobile-panel-tabs button,
+.panel__navigation-actions button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}
+
+.panel__navigation-actions {
+  min-width: 0;
+}
+
+.panel__navigation-actions button {
+  flex: 0 1 auto;
+}
+
+.panel__players,
+.panel__properties,
+.game-log,
+.game-log__entries,
+.panel__trade,
+.panel__auction,
+.contextual-decision {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.panel__properties li,
+.panel__players li {
+  min-width: 0;
+}
+
+.panel__properties button,
+.panel__trade button,
+.panel__auction button,
+.contextual-decision button {
+  min-height: 2.75rem;
+}
+
+:where(button, input, select, textarea, a, [tabindex]):focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
+.mobile-panel-tabs button[aria-selected='true'] {
+  border-color: #07583f;
+  background: #d1fae5;
+  color: #064e3b;
+}
+
+@media (min-width: 600px) and (max-width: 1099px) {
+  .game-layout {
+    width: min(100%, 900px);
+    gap: 0.75rem;
+  }
+
+  .game-layout > .board-viewport {
+    width: min(100%, calc(100dvh - 7rem));
+  }
+
+  .game-layout__panel {
+    width: min(100%, 900px);
+    max-height: none;
+    overflow: visible;
+  }
+
+  .game-layout__panel > .panel {
+    max-height: none;
+  }
+
+  .mobile-panel-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+}
+
+@media (min-width: 1100px) and (orientation: landscape) {
+  .game-layout {
+    grid-template-columns: minmax(0, min(72dvh, 68vw, 900px)) minmax(20rem, 26rem);
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+    align-items: start;
+  }
+
+  .game-layout > .board-viewport {
+    width: 100%;
+    max-width: min(72dvh, 68vw, 900px);
+    min-width: 0;
+  }
+
+  .game-layout__panel {
+    max-height: calc(100dvh - 2rem);
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 599px) and (orientation: portrait) {
+  .game-layout {
+    gap: 0.5rem;
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .game-layout > .board-viewport {
+    width: min(100%, calc(100svh - 5.5rem));
+    max-width: 100%;
+  }
+
+  .board-viewport__controls {
+    justify-content: center;
+  }
+
+  .mobile-panel-tabs {
+    scroll-margin-top: env(safe-area-inset-top, 0px);
+  }
+
+  .mobile-action-bar {
+    padding-bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .panel[data-mobile-tab-active='log'] .game-log__entries {
+    max-height: min(52svh, 28rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
+  .game-layout {
+    grid-template-columns: minmax(0, min(68dvh, 52vw)) minmax(0, 1fr);
+    gap: clamp(0.4rem, 1.5vw, 1rem);
+  }
+
+  .game-layout > .board-viewport {
+    width: 100%;
+    max-width: min(68dvh, 52vw);
+  }
+
+  .game-layout__panel {
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+
+  .mobile-panel-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  .mobile-panel-tabs button {
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
+    font-size: clamp(0.68rem, 1.6vw, 0.85rem);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 599px) and (max-height: 450px) {
+  .game-layout__panel {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-panel-tabs {
+    margin-bottom: 0.35rem;
+  }
+
+  .mobile-action-bar__actions button,
+  .mobile-action-bar__actions input {
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .mobile-panel-tabs {
+    gap: 0.15rem;
+    padding-inline: 0.2rem;
+  }
+
+  .mobile-panel-tabs button {
+    padding-inline: 0.1rem;
+    font-size: 0.68rem;
+  }
+
+  .panel__navigation-actions button {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .board-viewport__stage .board {
+    transition: none !important;
+  }
+}
