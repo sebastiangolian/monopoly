@@ -787,7 +787,7 @@ export default function GamePanel({
                   data-property-group={group.key}
                   aria-label={group.type === 'property'
                     ? group.key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase())
-                    : group.type === 'railroad' ? ui.panel.railroads : ui.panel.utilities}
+                    : group.type === 'railroad' ? ui.panel.railroadCount : ui.panel.utilityCount}
                 >
                   {group.type === 'property' && (
                     <h3 className="panel__property-group-title">
