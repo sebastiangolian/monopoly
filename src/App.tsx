@@ -41,7 +41,7 @@ import { createAppGame, rollAppDice, rollAppRandom } from './game/e2eControls'
 import type { Language } from './i18n/types'
 import { getUi } from './i18n/ui'
 import { getInitialLanguage, persistLanguagePreference } from './i18n/preferences'
-import { getInitialComputerTurnSpeed, persistComputerTurnSpeed, getComputerTurnDelay } from './game/ai/turn-preferences'
+import { getInitialComputerTurnSpeed, persistComputerTurnSpeed, getComputerTurnDelay, shouldWaitForBoardMovement } from './game/ai/turn-preferences'
 import { skipComputerActionsUntilHuman } from './game/ai/skip-to-human'
 
 export default function App() {
@@ -109,7 +109,7 @@ export default function App() {
   // a cancelled snapshot is not marked processed, so Resume can safely schedule it again.
   // The domain snapshot is never modified by pausing, preserving pending decisions.
   useEffect(() => {
-    if (!game || game.phase === 'gameOver' || computerActionsPaused || isTokenMoving || hasUnpresentedMovement) return
+    if (!game || game.phase === 'gameOver' || computerActionsPaused || (shouldWaitForBoardMovement(computerTurnSpeed) && (isTokenMoving || hasUnpresentedMovement))) return
 
     const actorId = getComputerActorId(game)
     if (actorId === undefined) return
