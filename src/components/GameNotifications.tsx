@@ -7,7 +7,7 @@ import type { Language } from '../i18n/types'
 type Props = { game: GameState; language: Language }
 
 const NOTIFIABLE_EVENTS = new Set<GameEvent['type']>([
-  'propertyPurchased', 'purchaseDeclined', 'rentPaid', 'cashCollected', 'payment',
+  'propertyPurchased', 'rentPaid', 'cashCollected', 'payment',
   'taxPaid', 'cardDrawn', 'jail', 'auction', 'debt', 'bankruptcy',
   'propertyFinancing', 'buildingChanged', 'turnEnded', 'gameWon',
 ])
