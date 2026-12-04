@@ -137,6 +137,10 @@ describe('Board property indicators and details', () => {
 
     expect(markup).toContain('--owner-color:#e53935')
     expect(markup).toContain('space__ownership')
+    expect(markup).toContain('space__ownership--shape-0')
+    expect(markup).toContain('data-owner-number="1"')
+    expect(markup).toContain('aria-hidden="true">●</span>')
+    expect(markup).toContain('aria-hidden="true">1</span>')
     expect(markup).toContain('Owner: Alice')
     expect(markup).toContain('Owned by Alice')
   })
