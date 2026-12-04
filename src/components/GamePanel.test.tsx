@@ -289,7 +289,7 @@ describe('mobile modal focus management regressions', () => {
     expect(component).toContain("event.stopPropagation()")
     expect(component).toContain("document.addEventListener('keydown', handleKeyDown)")
     expect(component).toContain("document.removeEventListener('keydown', handleKeyDown)")
-    expect(component).toContain('if (!activeDialog.isConnected)')
+    expect(component).toContain('const dialogWasDismissed = !activeDialog.isConnected')
     expect(component).toContain('if (trigger?.isConnected) trigger.focus()')
     expect(component).toContain('else if (panelRef.current?.isConnected) panelRef.current.focus()')
   })
