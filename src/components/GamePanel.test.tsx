@@ -142,6 +142,40 @@ describe('mobile game panel navigation', () => {
 })
 
 
+describe('Stage 41 shared game navigation', () => {
+  it('exposes accessible Game, Players, Properties and Log panels on desktop and phones', () => {
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+    expect(markup).toContain('id="mobile-game-panel" role="tabpanel"')
+    expect(markup).toContain('aria-controls="mobile-game-panel"')
+    expect(markup).toContain('aria-controls="mobile-players-panel"')
+    expect(markup).toContain('aria-controls="mobile-properties-panel"')
+    expect(markup).toContain('aria-controls="mobile-log-panel"')
+    expect(markup).toContain('class="panel__navigation-actions"')
+    expect(markup).toContain('role="tablist"')
+  })
+
+  it('shows Trade only for an active human proposer and exposes Restart', () => {
+    const humanMarkup = renderPanel(createGame(['Ann', 'Bob']), false)
+    expect(humanMarkup).toContain('class="panel__navigation-trade"')
+    expect(humanMarkup).toContain('>Restart</button>')
+
+    const base = createGame(['Ann', 'Bot'])
+    const computerGame: GameState = {
+      ...base,
+      players: base.players.map((player) => player.id === 0 ? { ...player, controller: 'computer' as const } : player),
+    }
+    const computerMarkup = renderPanel(computerGame, false)
+    expect(computerMarkup).not.toContain('class="panel__navigation-trade"')
+  })
+
+  it('offers New game from navigation after the game is over', () => {
+    const game: GameState = { ...createGame(['Ann', 'Bob']), phase: 'gameOver', winnerId: 0 }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('>New game</button>')
+    expect(markup).not.toContain('>Restart</button>')
+  })
+})
+
 describe('mobile tab interaction and accessibility regressions', () => {
   it('updates the selected tab when a player chooses Players, Properties or Log', () => {
     const originalUseState = vi.mocked(useState).getMockImplementation()!
