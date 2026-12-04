@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import responsiveStyles from '../index.css?raw'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { getEdition } from '../editions'
 import { createGame } from '../game/rules'
@@ -203,5 +204,34 @@ describe('computer token presentation', () => {
       expect(markup).toContain(`Bot 🤖`)
       expect(markup).toContain(label)
     }
+  })
+})
+
+
+describe('Stage 41 responsive and accessibility contracts', () => {
+  it('defines dedicated desktop, tablet and phone layout breakpoints', () => {
+    expect(responsiveStyles).toContain('@media (min-width: 600px) and (max-width: 1099px)')
+    expect(responsiveStyles).toContain('@media (min-width: 1100px) and (orientation: landscape)')
+    expect(responsiveStyles).toContain('@media (max-width: 599px) and (orientation: portrait)')
+    expect(responsiveStyles).toContain('@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px)')
+  })
+
+  it('keeps interactive targets at least 44px and gives keyboard focus a visible outline', () => {
+    expect(responsiveStyles).toContain('min-height: 2.75rem')
+    expect(responsiveStyles).toContain(':where(button, input, select, textarea, a, [tabindex]):focus-visible')
+    expect(responsiveStyles).toContain('outline: 3px solid #1d4ed8')
+  })
+
+  it('supports reduced motion across transitions, animations and scrolling', () => {
+    expect(responsiveStyles).toContain('@media (prefers-reduced-motion: reduce)')
+    expect(responsiveStyles).toContain('animation-duration: 0.01ms !important')
+    expect(responsiveStyles).toContain('transition-duration: 0.01ms !important')
+    expect(responsiveStyles).toContain('scroll-behavior: auto !important')
+  })
+
+  it('prevents horizontal overflow and keeps panel content shrinkable', () => {
+    expect(responsiveStyles).toContain('max-width: 100%')
+    expect(responsiveStyles).toContain('overflow-wrap: anywhere')
+    expect(responsiveStyles).toContain('overscroll-behavior: contain')
   })
 })
