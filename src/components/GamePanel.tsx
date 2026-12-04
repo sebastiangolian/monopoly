@@ -309,6 +309,18 @@ export default function GamePanel({
         return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
       })
     : []
+  const manageablePropertyGroups = (() => {
+    const groups = new Map<string, number[]>()
+    for (const index of manageableProperties) {
+      const space = board[index]
+      if (space.type !== 'property' && space.type !== 'railroad' && space.type !== 'utility') continue
+      const group = space.type === 'property' ? space.group : space.type
+      groups.set(group, [...(groups.get(group) ?? []), index])
+    }
+    const colorGroups = [...groups.entries()].filter(([group]) => group !== 'railroad' && group !== 'utility')
+    const specialGroups = [...groups.entries()].filter(([group]) => group === 'railroad' || group === 'utility')
+    return [...colorGroups, ...specialGroups]
+  })()
 
   return (
     <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1}>
@@ -766,8 +778,12 @@ export default function GamePanel({
           {manageableProperties.length === 0 ? (
             <p>{ui.panel.noProperties}</p>
           ) : (
-            <ul>
-              {manageableProperties.map((index) => {
+            <div className="property-card-groups">
+              {manageablePropertyGroups.map(([group, propertyIndexes]) => (
+                <section className="property-card-group" key={group} data-property-group={group} aria-label={group}>
+                  <h3 className="property-card-group__heading">{group}</h3>
+                  <ul>
+                    {propertyIndexes.map((index) => {
                 const space = board[index]
                 if (space.type !== 'property' && space.type !== 'railroad' && space.type !== 'utility') return null
                 const mortgaged = game.mortgaged.includes(index)
@@ -912,8 +928,11 @@ export default function GamePanel({
                     </div>
                   </li>
                 )
-              })}
-            </ul>
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
           )}
         </section>
       )}
