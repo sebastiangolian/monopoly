@@ -34,4 +34,22 @@ describe('computer turn controls', () => {
     }
     expect(advanceComputerUntilHumanTurn(game, () => 0.5, 0)).toBe(game)
   })
+
+  it('reports every intermediate state so each skipped computer action can be saved', () => {
+    const initial = createGame(['Computer', 'Human'])
+    const game = {
+      ...initial,
+      players: initial.players.map((player, index) => index === 0
+        ? { ...player, controller: 'computer' as const, difficulty: 'normal' as const }
+        : player),
+    }
+    const saved: typeof game[] = []
+    const next = advanceComputerUntilHumanTurn(game, () => 0.5, 10_000, (state) => { saved.push(state) })
+
+    expect(saved.length).toBeGreaterThan(0)
+    expect(saved[saved.length - 1]).toBe(next)
+    expect(saved.every((state, index) => state !== (index === 0 ? game : saved[index - 1]))).toBe(true)
+    const actorId = getComputerActorId(next)
+    expect(next.players.find((player) => player.id === actorId)?.controller).toBe('human')
+  })
 })
