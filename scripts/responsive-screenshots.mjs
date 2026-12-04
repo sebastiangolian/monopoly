@@ -50,7 +50,7 @@ try {
         await page.goto(baseUrl, { waitUntil: 'networkidle' })
         await page.evaluate(() => window.localStorage.clear())
         await page.reload()
-        await page.getByLabel(copy.language).selectOption(language)
+        await page.getByLabel('Language').selectOption(language)
         await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
         await page.getByLabel(copy.player1).fill('Alice')
         await page.getByLabel(copy.player2).fill('Bob')
