@@ -45,9 +45,8 @@ export default function GameNotifications({ game, language, movementPending = fa
 
     const unseen = events.filter((event) => event.id > lastSeenId.current)
     if (unseen.length === 0) return
-    lastSeenId.current = latestId
 
-    const notifications = getUnseenNotifiableEvents(unseen, 0).map((event) => {
+    const notifications = getUnseenNotifiableEvents(events, lastSeenId.current).map((event) => {
       const actor = event.actorId === null
         ? undefined
         : game.players.find((player) => player.id === event.actorId)
@@ -57,6 +56,7 @@ export default function GameNotifications({ game, language, movementPending = fa
         : description
       return { eventId: event.id, message }
     })
+    lastSeenId.current = latestId
     if (notifications.length > 0) setQueue((pending) => [...pending, ...notifications])
   }, [game.events, game, language])
 
