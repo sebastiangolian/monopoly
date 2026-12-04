@@ -58,7 +58,10 @@ test.describe('Stage 42 landing decisions and notifications', () => {
   test.describe('computer movement synchronization', () => {
     test.use({ e2eConfig: { dice: [1, 3, 1, 2] } })
 
-    test('computer waits for its token to reach Baltic Avenue before buying it', async ({ page }) => {
+    test('computer waits for its token to reach Baltic Avenue before buying it', async ({ game, page }) => {
+      // Accessing the game fixture installs e2eConfig before the app loads.
+      // Keep the manual setup flow so this scenario can configure human/computer controllers.
+      void game
       await page.goto('/')
       await page.locator('input[name="player-controller-0"][value="human"]').check()
       await page.locator('input[name="player-controller-1"][value="computer"]').check()
@@ -67,12 +70,8 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       await selectors.button(page, 'Start game').click()
       await page.locator('#computer-turn-speed').selectOption('fast')
 
-      // Alice lands on Income Tax; Bot's deterministic 1+2 roll lands on
-      // unowned Baltic Avenue, where its next AI transition is to buy.
+      // Alice rolls 1+3 to Income Tax; Bot rolls 1+2 from GO to Baltic Avenue.
       await selectors.button(page, /^(Roll dice|Roll again)$/).click()
-      // Wait for Alice's movement to actually start before waiting for it to
-      // finish. A zero-count assertion alone can pass before Board processes
-      // the movement event, leaving the presented controls on the previous phase.
       const aliceToken = page.locator('.token--moving[title="Alice"]')
       await expect(aliceToken).toHaveCount(1, { timeout: 5_000 })
       await expect(aliceToken).toHaveCount(0, { timeout: 10_000 })
