@@ -68,7 +68,7 @@ test.describe('Stage 41 desktop game navigation', () => {
     await page.keyboard.press('End')
     await expect(page.getByRole('tab', { name: 'Log' })).toBeFocused()
     await page.keyboard.press('Home')
-    await expect(page.getByRole('tab', { name: 'Game' })).toBeFocused()
+    await expect(page.getByRole('tab', { name: 'Game', exact: true })).toBeFocused()
   })
 })
 
@@ -81,11 +81,11 @@ test.describe('Stage 41 phone navigation compatibility', () => {
     const tabs = page.getByRole('tablist', { name: 'Game panel navigation' })
     await expect(tabs).toBeVisible()
     await expect(tabs.getByRole('tab')).toHaveCount(4)
-    await expect(tabs.getByRole('tab', { name: 'Game' })).toHaveAttribute('aria-selected', 'true')
+    await expect(tabs.getByRole('tab', { name: 'Game', exact: true })).toHaveAttribute('aria-selected', 'true')
 
     await tabs.getByRole('tab', { name: 'Players' }).click()
     await expect(page.locator('#mobile-players-panel')).toBeVisible()
-    await tabs.getByRole('tab', { name: 'Game' }).click()
+    await tabs.getByRole('tab', { name: 'Game', exact: true }).click()
     await expect(page.locator('.panel__trade-launch')).toBeVisible()
     await page.locator('.panel__trade-launch').click()
     await expect(page.locator('[data-game-sheet="trade-create"]')).toBeVisible()
@@ -139,7 +139,7 @@ test.describe('Stage 41 touch navigation', () => {
     await game.startGame()
     const playersTab = page.getByRole('tab', { name: 'Players' })
     const propertiesTab = page.getByRole('tab', { name: 'Properties' })
-    const gameTab = page.getByRole('tab', { name: 'Game' })
+    const gameTab = page.getByRole('tab', { name: 'Game', exact: true })
 
     await playersTab.tap()
     await expect(playersTab).toHaveAttribute('aria-selected', 'true')
