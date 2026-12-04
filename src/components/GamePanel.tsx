@@ -713,7 +713,7 @@ export default function GamePanel({
           </form>
         </section>
       )}
-      <div className="mobile-action-bar" role="region" aria-label={ui.panel.availableActions}>
+      <div className={`mobile-action-bar${computerActor?.controller === 'computer' && !computerActor.bankrupt ? ' mobile-action-bar--computer' : ''}`} role="region" aria-label={ui.panel.availableActions}>
         <div className="mobile-action-bar__status">
           <span className="token" style={{ background: game.players.find((player) => player.id === (game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id))?.color }} aria-hidden="true" />
           <strong>{playerName(game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id)}</strong>
@@ -722,6 +722,21 @@ export default function GamePanel({
           </span>}
         </div>
         <div className="mobile-action-bar__actions" role="group">
+          {computerActor?.controller === 'computer' && !computerActor.bankrupt && (
+            <>
+              <label className="mobile-action-bar__speed-label" htmlFor="mobile-computer-turn-speed">{dictionary.game.computerSpeed}</label>
+              <select id="mobile-computer-turn-speed" aria-label={dictionary.game.computerSpeed} value={computerTurnSpeed} onChange={(event) => onComputerTurnSpeedChange?.(event.target.value as ComputerTurnSpeed)}>
+                <option value="slow">{dictionary.game.speedSlow}</option>
+                <option value="normal">{dictionary.game.speedNormal}</option>
+                <option value="fast">{dictionary.game.speedFast}</option>
+                <option value="instant">{dictionary.game.speedInstant}</option>
+              </select>
+              <button type="button" aria-pressed={computerActionsPaused} onClick={onToggleComputerActionsPaused}>
+                {computerActionsPaused ? dictionary.game.resumeComputer : dictionary.game.pauseComputer}
+              </button>
+              {canSkipToHumanTurn && <button type="button" onClick={onSkipToHumanTurn}>{dictionary.game.skipToHuman}</button>}
+            </>
+          )}
           {game.phase === 'roll' && <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>}
           {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
           {game.phase === 'auction' && auction && auctionBidder && <>
