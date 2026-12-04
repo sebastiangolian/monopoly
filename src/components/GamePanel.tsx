@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import GameLog, { describeGameEvent } from './GameLog'
+import GameLog from './GameLog'
 import { getEdition } from '../editions'
 import { formatCurrency, formatCardCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
@@ -109,7 +109,6 @@ export default function GamePanel({
     ? game.events?.filter((event) => !(event.type === 'trade' && event.action === 'proposed' &&
       event.proposerId === game.trade?.proposerId && event.recipientId === game.trade?.recipientId))
     : game.events
-  const latestEvent = visibleEvents?.[visibleEvents.length - 1]
   const [confirmRestart, setConfirmRestart] = useState(false)
   const restartOpenerRef = useRef<HTMLElement | null>(null)
   const restartDialogRef = useRef<HTMLElement>(null)
@@ -298,7 +297,6 @@ export default function GamePanel({
           </span>
         )}
       </p>
-      <p className="panel__message">{latestEvent ? describeGameEvent(latestEvent, game, language) : dictionary.log.empty}</p>
       </div>
       <section className="mobile-panel-tab-content" data-mobile-tab="log" id="mobile-log-panel" role="tabpanel" aria-labelledby="mobile-tab-log" tabIndex={0}>
         <GameLog game={visibleEvents === game.events ? game : { ...game, events: visibleEvents }} language={language} />
