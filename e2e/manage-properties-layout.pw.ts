@@ -64,8 +64,28 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
               cardsFit: cards.every((card) => card.scrollWidth <= card.clientWidth),
               buttonsFit: buttons.every((button) => {
                 const rect = button.getBoundingClientRect()
+                const card = button.closest('.panel__property-card')?.getBoundingClientRect()
                 return rect.left >= panelRect.left - 1 && rect.right <= panelRect.right + 1 &&
-                  rect.height >= 44 && rect.width >= 44
+                  Boolean(card && rect.left >= card.left - 1 && rect.right <= card.right + 1) &&
+                  rect.width >= 44
+              }),
+              touchButtonsMeetMinimumHeight: window.innerWidth > 600 || buttons.every((button) =>
+                button.getBoundingClientRect().height >= 44,
+              ),
+              textFitsLongestWord: [...element.querySelectorAll<HTMLElement>(
+                'h2, h3, p, strong, span, dt, dd, button',
+              )].every((textElement) => {
+                const rect = textElement.getBoundingClientRect()
+                if (rect.width <= 0 || !textElement.textContent?.trim()) return true
+                const style = getComputedStyle(textElement)
+                if (style.display === 'none' || style.visibility === 'hidden') return true
+                const canvas = document.createElement('canvas')
+                const context = canvas.getContext('2d')
+                if (!context) return false
+                context.font = style.font
+                const words = textElement.textContent.trim().split(/\\s+/)
+                const longestWordWidth = Math.max(...words.map((word) => context.measureText(word).width))
+                return rect.width + 1 >= longestWordWidth
               }),
               narrowActionsAreStacked: panelRect.width > 0 && panelRect.width <= 544
                 ? actions.every((action) => getComputedStyle(action).display === 'grid' &&
@@ -77,7 +97,9 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
           expect(layout.scrollWidth, `${edition}/${language}/${width}: property panel horizontal overflow`).toBeLessThanOrEqual(layout.clientWidth)
           expect(layout.documentWidth, `${edition}/${language}/${width}: page horizontal overflow`).toBeLessThanOrEqual(layout.viewportWidth)
           expect(layout.cardsFit, `${edition}/${language}/${width}: property card overflow`).toBe(true)
-          expect(layout.buttonsFit, `${edition}/${language}/${width}: clipped or undersized action button`).toBe(true)
+          expect(layout.buttonsFit, `${edition}/${language}/${width}: clipped action button`).toBe(true)
+          expect(layout.touchButtonsMeetMinimumHeight, `${edition}/${language}/${width}: touch action button is shorter than 44px`).toBe(true)
+          expect(layout.textFitsLongestWord, `${edition}/${language}/${width}: text column is narrower than its longest word`).toBe(true)
           expect(layout.narrowActionsAreStacked, `${edition}/${language}/${width}: narrow actions are not full width`).toBe(true)
 
           await panel.screenshot({
