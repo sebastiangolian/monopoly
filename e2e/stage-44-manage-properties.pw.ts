@@ -1,7 +1,5 @@
 import { test, expect } from './fixtures'
 
-test.use({ e2eConfig: { propertyOwners: { 1: 0, 3: 0, 5: 0 } } })
-
 const viewports = [
   { name: '320', width: 320, height: 800, touch: true },
   { name: '420', width: 420, height: 900, touch: true },
@@ -17,9 +15,15 @@ const states = [
 ] as const
 
 for (const viewport of viewports) {
-  for (const state of states) {
-    test(`Stage 44 ${viewport.name}px ${state.name} card fits without clipping`, async ({ game, page }, testInfo) => {
-      await page.setViewportSize({ width: viewport.width, height: viewport.height })
+  test.describe(`Stage 44 property cards at ${viewport.name}px`, () => {
+    test.use({
+      viewport: { width: viewport.width, height: viewport.height },
+      hasTouch: viewport.touch,
+      e2eConfig: { propertyOwners: { 1: 0, 3: 0, 5: 0 } },
+    })
+
+    for (const state of states) {
+      test(`renders ${state.name} without clipping`, async ({ game, page }, testInfo) => {
       await game.startGame()
       await page.getByRole('tab', { name: 'Properties', exact: true }).click()
 
@@ -100,6 +104,7 @@ for (const viewport of viewports) {
         path: testInfo.outputPath(`stage-44-${viewport.name}-${state.name}.png`),
         fullPage: true,
       })
-    })
-  }
+      })
+    }
+  })
 }
