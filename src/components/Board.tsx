@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { SPACES } from '../board/spaces'
 import { getEdition } from '../editions'
 import type { GameEvent } from '../game/events'
@@ -187,7 +187,7 @@ export default function Board({ children, game, language = 'en', onMovementChang
     }
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const events = game.events ?? []
     const latestEventId = events[events.length - 1]?.id ?? 0
     if (latestEventId < processedEventId.current) {
