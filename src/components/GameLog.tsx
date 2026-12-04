@@ -108,7 +108,7 @@ export default function GameLog({ game, language = 'en', thinkingPlayer = null }
   const t = getDictionary(language).log
   return (
     <section className="game-log" aria-labelledby="game-log-heading">
-      {(latestEvent || thinkingPlayer) && <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{thinkingPlayer ? (language === 'pl' ? `Komputer ${thinkingPlayer} wykonuje ruch.` : language === 'es' ? `El ordenador ${thinkingPlayer} está realizando su turno.` : `Computer ${thinkingPlayer} is taking a turn.`) : latestEvent ? describeGameEvent(latestEvent, game, language) : ''}</p>}
+      {(latestEvent || thinkingPlayer) && <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{[latestEvent ? describeGameEvent(latestEvent, game, language) : '', thinkingPlayer ? (language === 'pl' ? `Komputer ${thinkingPlayer} wykonuje ruch.` : language === 'es' ? `El ordenador ${thinkingPlayer} está realizando su turno.` : `Computer ${thinkingPlayer} is taking a turn.`) : ''].filter(Boolean).join(' ')}</p>}
       <div className="game-log__header">
         <h2 id="game-log-heading">{t.title}</h2>
         <span>{events.length} {events.length === 1 ? t.event : t.events}</span>
