@@ -815,11 +815,27 @@ body {
   line-height: 1;
 }
 .token.is-active {
+  position: relative;
+  z-index: 2;
   outline: 2px solid #fff;
   outline-offset: 2px;
   box-shadow: 0 0 0 4px #171717, 0 0 7px 3px rgb(255 255 255 / 75%);
 }
 .token--moving { animation: token-hop 170ms ease-in-out; }
+
+@keyframes token-active-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px #171717, 0 0 7px 3px rgb(255 255 255 / 75%);
+  }
+  50% {
+    box-shadow: 0 0 0 5px #171717, 0 0 11px 5px rgb(255 255 255 / 90%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .token.is-active:not(.token--moving) {
+    animation: token-active-pulse 1.8s ease-in-out infinite;
+  }
+}
 .space__buildings {
   display: flex;
   align-items: center;
@@ -1329,6 +1345,11 @@ body {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+
+  .token.is-active,
+  .token--moving {
+    animation: none !important;
   }
 }
 
