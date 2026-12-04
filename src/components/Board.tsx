@@ -189,7 +189,18 @@ export default function Board({ children, game, language = 'en', onMovementChang
 
   useEffect(() => {
     const events = game.events ?? []
-    const latestEventId = events[events.length - 1]?.id ?? processedEventId.current
+    const latestEventId = events[events.length - 1]?.id ?? 0
+    if (latestEventId < processedEventId.current) {
+      timers.current.forEach(clearTimeout)
+      timers.current = []
+      movementQueue.current = []
+      animationRunning.current = false
+      processedEventId.current = latestEventId
+      setMovingPlayerId(null)
+      setTokenPositions(Object.fromEntries(game.players.map((player) => [player.id, player.position])))
+      onMovementChangeRef.current?.(false)
+      return
+    }
     movementQueue.current.push(...events.filter(
       (event): event is Extract<GameEvent, { type: 'playerMoved' }> =>
         event.id > processedEventId.current && event.type === 'playerMoved',
