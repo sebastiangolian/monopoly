@@ -17,8 +17,10 @@ export default function GameNotifications({ game, language }: Props) {
   const lastSeenId = useRef<number | null>(latest?.id ?? null)
   const latestRef = useRef(latest)
   const gameRef = useRef(game)
+  const languageRef = useRef(language)
   latestRef.current = latest
   gameRef.current = game
+  languageRef.current = language
   const [message, setMessage] = useState('')
   const [eventId, setEventId] = useState<number | null>(null)
 
@@ -27,14 +29,14 @@ export default function GameNotifications({ game, language }: Props) {
     if (!event || event.id === lastSeenId.current) return
     lastSeenId.current = event.id
     if (!NOTIFIABLE_EVENTS.has(event.type)) return
-    setMessage(describeGameEvent(event, gameRef.current, language))
+    setMessage(describeGameEvent(event, gameRef.current, languageRef.current))
     setEventId(event.id)
     const timeout = window.setTimeout(() => {
       setMessage('')
       setEventId(null)
     }, 4200)
     return () => window.clearTimeout(timeout)
-  }, [latest?.id, language])
+  }, [latest?.id])
 
   if (!message) return null
   return (
