@@ -88,3 +88,30 @@ export function skipComputerTurnsToHuman(
 
   return { state, actions, reachedHumanTurn: !getComputerTurnActor(state) && state.phase !== 'gameOver' }
 }
+
+/**
+ * Per-App guard for React effect replay, duplicate timer callbacks and competing
+ * fast-forward operations. A new immutable snapshot represents a new decision.
+ */
+export function createComputerTurnActionGuard() {
+  const processed = new WeakSet<GameState>()
+  let inProgress = false
+
+  return {
+    hasProcessed(state: GameState): boolean {
+      return processed.has(state)
+    },
+    isInProgress(): boolean {
+      return inProgress
+    },
+    tryStart(state: GameState): boolean {
+      if (inProgress || processed.has(state)) return false
+      processed.add(state)
+      inProgress = true
+      return true
+    },
+    finish(): void {
+      inProgress = false
+    },
+  }
+}
