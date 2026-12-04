@@ -30,7 +30,7 @@ test('the saved game resumes and remains playable after an offline reload on mob
   await expect(page.locator('#mobile-players-panel')).toContainText('Bob')
   await navigation.getByRole('tab', { name: 'Log' }).click()
   await expect(page.locator('#mobile-log-panel')).toBeVisible()
-  await navigation.getByRole('tab', { name: 'Game' }).click()
+  await navigation.getByRole('tab', { name: 'Game', exact: true }).click()
   await expect(page.locator('.mobile-action-bar')).toBeVisible()
 
   await page.getByRole('button', { name: 'Roll dice' }).click()
