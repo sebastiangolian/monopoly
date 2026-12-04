@@ -1,10 +1,8 @@
 import { test, expect } from './fixtures'
-import { getDictionary } from '../src/i18n'
-
 const locales = {
-  en: { language: 'Language', navigation: 'Game panel navigation', game: 'Game' },
-  pl: { language: 'Język', navigation: 'Nawigacja panelu gry', game: 'Gra' },
-  es: { language: 'Idioma', navigation: 'Navegación del panel de juego', game: 'Juego' },
+  en: { language: 'Language', navigation: 'Game panel navigation', game: 'Game', players: 'Players', properties: 'Properties', log: 'Game log' },
+  pl: { language: 'Język', navigation: 'Nawigacja panelu gry', game: 'Gra', players: 'Gracze', properties: 'Nieruchomości', log: 'Dziennik gry' },
+  es: { language: 'Idioma', navigation: 'Navegación del panel de juego', game: 'Juego', players: 'Jugadores', properties: 'Propiedades', log: 'Registro de la partida' },
 } as const
 
 const viewports = [
@@ -23,12 +21,11 @@ for (const language of ['en', 'pl', 'es'] as const) {
     await page.getByLabel('Language').selectOption(language)
     await expect(page.locator('html')).toHaveAttribute('lang', language)
 
-    const copy = getDictionary(language)
     const tabNames = [
       locales[language].game,
-      copy.common.players,
-      copy.common.properties,
-      copy.log.title,
+      locales[language].players,
+      locales[language].properties,
+      locales[language].log,
     ]
 
     for (const viewport of viewports) {
@@ -75,9 +72,9 @@ test('Stage 41 restores localized navigation and owned properties after save/res
   await expect(page.locator('html')).toHaveAttribute('lang', 'pl')
   const navigation = page.getByRole('tablist', { name: locales.pl.navigation })
   await expect(navigation).toBeVisible()
-  await navigation.getByRole('tab', { name: 'Nieruchomości' }).click()
+  await navigation.getByRole('tab', { name: locales.pl.properties }).click()
   await expect(page.locator('#mobile-properties-panel')).toContainText('Reading Railroad')
   await expect(page.locator('#mobile-tab-properties')).toHaveAttribute('aria-selected', 'true')
-  await navigation.getByRole('tab', { name: 'Gracze' }).click()
+  await navigation.getByRole('tab', { name: locales.pl.players }).click()
   await expect(page.locator('#mobile-players-panel')).toContainText('Alice')
 })
