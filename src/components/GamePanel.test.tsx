@@ -35,11 +35,13 @@ function findElement(
   return found
 }
 
-function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false, language: 'en' | 'pl' | 'es' = 'en') {
+function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false, language: 'en' | 'pl' | 'es' = 'en', computerActionsPaused = false) {
   return renderToStaticMarkup(
     <GamePanel
       game={game}
       language={language}
+      computerActionsPaused={computerActionsPaused}
+      onToggleComputerActionsPaused={vi.fn()}
       spaceName={getEdition(game.editionId).spaces[game.players[game.current].position].space.name}
       isBankAuction={isBankAuction}
       canBuy={false}
@@ -119,6 +121,20 @@ describe('Game log', () => {
     const game = { ...createGame(['Ann', 'Bob']) }
     delete (game as { events?: GameState['events'] }).events
     expect(renderPanel(game, false)).toContain('No recorded actions yet.')
+  })
+})
+
+describe('computer action pause controls', () => {
+  it('exposes an accessible pause action and a resumable paused status without changing game state', () => {
+    const game = createGame(['Ann', 'Bob'])
+    const active = renderPanel(game, false)
+    expect(active).toContain('Pause computer</button>')
+    expect(active).toContain('aria-pressed="false"')
+
+    const paused = renderPanel(game, false, false, 'en', true)
+    expect(paused).toContain('Resume computer</button>')
+    expect(paused).toContain('aria-pressed="true"')
+    expect(paused).toContain('Computer actions are paused. Resume to continue.')
   })
 })
 
