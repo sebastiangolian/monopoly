@@ -92,6 +92,28 @@ describe('Board player token identity', () => {
     expect(markup).not.toContain('🤖 Computer')
   })
 
+  it('keeps four players in the token grid and assigns dedicated jail corner layouts', () => {
+    const game = createGame(['Alice', 'Bob', 'Carol', 'Dave'])
+    const tokens = [...game.players]
+    const propertyMarkup = renderToStaticMarkup(
+      <Space space={SPACES[propertyIndex]} index={propertyIndex} side="bottom" style={{}} game={game} tokens={tokens} />,
+    )
+    expect(propertyMarkup.match(/class="token token--shape-/g)).toHaveLength(4)
+    expect(propertyMarkup).toContain('class="space__tokens"')
+
+    const jailIndex = SPACES.findIndex((space) => space.type === 'corner' && space.kind === 'jail')
+    const goToJailIndex = SPACES.findIndex((space) => space.type === 'corner' && space.kind === 'goToJail')
+    const jailMarkup = renderToStaticMarkup(
+      <Space space={SPACES[jailIndex]} index={jailIndex} side="corner" style={{}} game={game} tokens={tokens} />,
+    )
+    const goToJailMarkup = renderToStaticMarkup(
+      <Space space={SPACES[goToJailIndex]} index={goToJailIndex} side="corner" style={{}} game={game} tokens={tokens} />,
+    )
+
+    expect(jailMarkup).toContain('space--corner-jail')
+    expect(goToJailMarkup).toContain('space--corner-goToJail')
+  })
+
   it('includes jail status in the token accessible name', () => {
     const base = state()
     const game = { ...base, players: base.players.map((player, index) => index === 0 ? { ...player, inJail: true } : player) }
