@@ -440,33 +440,6 @@ body {
   font-weight: 650;
 }
 
-.space__tokens {
-  position: absolute;
-  inset: auto 0 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.2cqw;
-  padding: 0.2cqw;
-}
-.token {
-  display: inline-block;
-  width: 2.2cqw;
-  height: 2.2cqw;
-  min-width: 10px;
-  min-height: 10px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 1px #000;
-  vertical-align: middle;
-}
-.token.is-active {
-  box-shadow: 0 0 0 2px #000, 0 0 6px 2px #fff;
-}
-.panel .token {
-  width: 0.8rem;
-  height: 0.8rem;
-}
 .panel__turn,
 .panel__message {
   margin: 0;
@@ -707,7 +680,9 @@ body {
     flex: none;
   }
 }
-/* Property economy indicators remain anchored consistently on every board edge. */
+/* Board token and ownership indicator system.
+   The board is a size container: cqw scales identities with board zoom while
+   pixel floors keep them legible at the default phone/desktop zoom. */
 .space__indicators {
   position: absolute;
   z-index: 3;
@@ -718,7 +693,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 2px;
-  min-height: max(10px, 14%);
+  min-height: max(22px, 2.8cqw);
   pointer-events: none;
 }
 .space__ownership {
@@ -727,27 +702,122 @@ body {
   place-items: center;
   flex: 0 0 auto;
   gap: 1px;
-  width: 22px;
-  height: 22px;
+  width: max(22px, 2.5cqw);
+  height: max(22px, 2.5cqw);
+  min-width: 22px;
+  min-height: 22px;
   padding: 2px;
   border: 2px solid #fff;
   border-radius: 7px;
   background: var(--owner-color);
   color: #fff;
-  box-shadow: 0 0 0 1px #171717, 0 1px 3px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 1px #171717, 0 1px 3px rgb(0 0 0 / 35%);
   font-size: 10px;
   font-weight: 900;
   line-height: 1;
 }
-.space__ownership > span:first-child {
-  font-size: 11px;
-}
+.space__ownership > span:first-child { font-size: 11px; }
 .space__ownership-number {
   font-size: 8px;
   font-variant-numeric: tabular-nums;
 }
-.space--owned .space__content {
-  padding-top: 25%;
+.space--owned .space__content { padding-top: 25%; }
+.space__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  padding: 12% 0 48%;
+}
+.space__tokens {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 2px;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  grid-auto-rows: max-content;
+  align-content: end;
+  justify-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: max-content;
+  max-width: 100%;
+  padding: 2px;
+  transform: translateX(-50%);
+  background: rgb(255 255 255 / 72%);
+  border-radius: 6px;
+  pointer-events: none;
+}
+.space__tokens:empty { display: none; }
+.space--corner .space__content { padding: 8% 8% 30%; }
+.space--corner .space__tokens { bottom: 4%; }
+.space--corner-jail .space__tokens {
+  top: 4%;
+  right: 4%;
+  bottom: auto;
+  left: auto;
+  transform: none;
+}
+.space--corner-goToJail .space__tokens {
+  right: auto;
+  bottom: 4%;
+  left: 4%;
+  transform: none;
+}
+.token {
+  position: relative;
+  display: inline-grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  width: max(20px, 2.8cqw);
+  height: max(20px, 2.8cqw);
+  min-width: 20px;
+  min-height: 20px;
+  overflow: visible;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #111;
+  font-size: clamp(6px, 0.8cqw, 10px);
+  font-weight: 900;
+  line-height: 1;
+  vertical-align: middle;
+  box-shadow: 0 0 0 1px #171717, 0 1px 3px rgb(0 0 0 / 35%);
+}
+.token__shape {
+  font-size: 0.68em;
+  line-height: 0.85;
+  text-shadow: 0 0 2px #fff;
+}
+.token__number {
+  font-size: 0.42em;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+}
+.space__token-controller {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 11px;
+  height: 11px;
+  border: 1px solid #171717;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 7px;
+  line-height: 1;
+}
+.token.is-active {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #171717, 0 0 7px 3px rgb(255 255 255 / 75%);
 }
 .space__buildings {
   display: flex;
@@ -793,79 +863,6 @@ body {
   outline: 3px solid #1d4ed8;
   outline-offset: -4px;
   background-image: linear-gradient(rgba(29, 78, 216, 0.13), rgba(29, 78, 216, 0.13));
-}
-.space__content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  flex: 1 1 auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: inherit;
-  padding: 12% 0 48%;
-}
-.space__tokens {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  bottom: 2px;
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  grid-auto-rows: max-content;
-  align-content: end;
-  justify-content: center;
-  justify-items: center;
-  gap: 2px;
-  width: max-content;
-  max-width: 100%;
-  padding: 2px;
-  transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.72);
-  border-radius: 6px;
-  pointer-events: none;
-}
-.space__tokens:empty {
-  display: none;
-}
-
-/* Corner tokens use dedicated, non-content quadrants so the corner label stays clear. */
-.space--corner .space__content {
-  padding: 8% 8% 30%;
-}
-.space--corner .space__tokens {
-  bottom: 4%;
-}
-.space--corner-jail .space__tokens {
-  top: 4%;
-  right: 4%;
-  bottom: auto;
-  left: auto;
-  transform: none;
-}
-.space--corner-goToJail .space__tokens {
-  right: auto;
-  bottom: 4%;
-  left: 4%;
-  transform: none;
-}
-.token {
-  display: inline-grid;
-  place-items: center;
-  width: max(10px, 2.2cqw);
-  height: max(10px, 2.2cqw);
-  border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 1px #000;
-  color: #111;
-  font-size: 7px;
-  font-weight: 800;
-  vertical-align: middle;
-}
-.token.is-active {
-  box-shadow: 0 0 0 2px #000, 0 0 6px 2px #fff;
 }
 .space__details-trigger {
   position: relative;
@@ -1720,24 +1717,6 @@ label:has(> input[type='radio']),
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-
-/* Player identity is encoded by a visible number as well as token colour. */
-.token {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #111;
-  font-size: clamp(6px, 0.8cqw, 10px);
-  font-weight: 900;
-  line-height: 1;
-  text-shadow: 0 0 2px #fff, 0 0 2px #fff;
-}
-.space__ownership {
-  width: 22px;
-  height: 22px;
-  min-width: 22px;
-  min-height: 22px;
 }
 
 /* Keep the keyboard focus contract explicit for game-panel controls. */
