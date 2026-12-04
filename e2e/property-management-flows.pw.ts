@@ -28,6 +28,7 @@ test.describe('building houses', () => {
 
 test.describe('mortgaging properties', () => {
   test.use({ e2eConfig: { dice: [1, 2] } })
+  test.beforeEach(async ({ page }) => page.setViewportSize({ width: 600, height: 900 }))
 
   test('mortgages an owned property and credits its mortgage value', async ({ game, page }) => {
     await game.startGame()
