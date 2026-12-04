@@ -886,7 +886,13 @@ export default function GamePanel({
                       : interpolate(ui.panel.housesOf, { count: development })
                     : ui.panel.notMortgaged
                 return (
-                  <li key={index} className="panel__property-item">
+                  <li
+                    key={index}
+                    className="panel__property-item"
+                    data-space-index={index}
+                    data-development-level={space.type === 'property' ? development : undefined}
+                    data-mortgaged={mortgaged}
+                  >
                     <article className="panel__property-card">
                       <header className="panel__property-header">
                         <span
