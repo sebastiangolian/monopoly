@@ -209,7 +209,7 @@ test.describe('Stage 41 board-centre AI turns', () => {
 
 
 test.describe('Stage 41 safe dismissal and private trade focus', () => {
-  test.use({ viewport: desktop, e2eConfig: { ownedProperties: [3] } })
+  test.use({ viewport: { width: 390, height: 844 }, e2eConfig: { ownedProperties: [3] } })
 
   test('dismisses the optional trade-creation sheet with Escape and restores its opener', async ({ game, page }) => {
     await game.startGame()
