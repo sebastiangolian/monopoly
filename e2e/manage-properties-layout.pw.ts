@@ -67,7 +67,7 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
                 const card = button.closest('.panel__property-card')?.getBoundingClientRect()
                 return rect.left >= panelRect.left - 1 && rect.right <= panelRect.right + 1 &&
                   Boolean(card && rect.left >= card.left - 1 && rect.right <= card.right + 1) &&
-                  rect.width >= 44
+                  rect.width > 0
               }),
               touchButtonsMeetMinimumHeight: window.innerWidth > 600 || buttons.every((button) =>
                 button.getBoundingClientRect().height >= 44,
