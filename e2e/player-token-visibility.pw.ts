@@ -1,6 +1,7 @@
 import { test, expect } from './fixtures'
+import type { GameDriver } from './helpers'
 
-async function startFourPlayers(game: Awaited<Parameters<typeof test>[0]> extends never ? never : any) {
+async function startFourPlayers(game: GameDriver) {
   await game.startGame({ players: ['Alice', 'Bob', 'Carol', 'Dave'] })
   await game.page.getByRole('radio', { name: 'Computer', exact: true }).nth(1).check()
   await game.page.getByRole('radio', { name: 'Computer', exact: true }).nth(3).check()
