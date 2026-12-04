@@ -1179,7 +1179,6 @@ describe('Manage properties unmortgage actions', () => {
       players: base.players.map((player) => player.id === 0 ? { ...player, cash: 32 } : player),
     }
     const markup = renderPanel(game, false)
-    const cost = unmortgageCost(SPACES[index] as Extract<typeof SPACES[number], { price: number }>)
     expect(markup).toContain('Status: Mortgaged')
     expect(markup).toContain('<dt>Unmortgage cost:</dt><dd>')
     expect(markup).toContain('disabled=""')
