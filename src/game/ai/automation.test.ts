@@ -98,7 +98,7 @@ describe('computer action lifecycle', () => {
   it('restores the latest saved computer state after a page reload', () => {
     const storage = {
       value: null as string | null,
-      getItem() { return this.value },
+      getItem(_key: string) { return this.value },
       setItem(_key: string, value: string) { this.value = value },
       removeItem() { this.value = null },
     }
