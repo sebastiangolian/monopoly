@@ -146,6 +146,12 @@ body {
   font-weight: 650;
 }
 
+@media (min-width: 600px) {
+  .game-layout__panel .panel__actions {
+    display: none;
+  }
+}
+
 /* ---- Board ---- */
 
 .board {
@@ -2669,5 +2675,13 @@ label:has(> input[type='radio']),
     width: 100%;
     margin: 0.25rem auto;
     font-size: 0.78rem;
+  }
+}
+
+
+/* Phone layouts retain the Stage 29/31 action bar and navigation. */
+@media (max-width: 599px) {
+  .board-center-actions {
+    display: none;
   }
 }
