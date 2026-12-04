@@ -49,13 +49,13 @@ test.describe('player token visibility', () => {
     }
   })
 
-  test('tokens and ownership markers remain identifiable across every property colour group', async ({ page }) => {
-    const groups = [
-      ['brown', 1], ['lightBlue', 6], ['pink', 11], ['orange', 16],
-      ['red', 21], ['yellow', 26], ['green', 31], ['darkBlue', 37],
-    ] as const
+  const groups = [
+    ['brown', 1], ['lightBlue', 6], ['pink', 11], ['orange', 16],
+    ['red', 21], ['yellow', 26], ['green', 31], ['darkBlue', 37],
+  ] as const
 
-    for (const [group, index] of groups) {
+  for (const [group, index] of groups) {
+    test(`tokens and ownership markers remain identifiable on the ${group} group`, async ({ page }) => {
       await page.addInitScript((fixture) => {
         Object.defineProperty(window, '__MONOPOLY_E2E__', {
           configurable: false,
@@ -86,7 +86,6 @@ test.describe('player token visibility', () => {
             token.bottom <= content.y || token.y >= content.y + content.height).toBe(true)
         }
       }
-      await page.goto('/')
-    }
+    })
   }
 })
