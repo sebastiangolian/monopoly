@@ -37,6 +37,9 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await page.keyboard.press('Enter')
   const purchaseDialog = page.getByRole('dialog', { name: 'Buy property' })
   await expect(purchaseDialog).toBeVisible()
+  await expect(purchaseDialog.getByRole('button', { name: 'Buy property' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(purchaseDialog).toHaveCount(0)
   // The live region announces only the latest event (the move); the roll is in the visible game log.
   await expect(page.getByRole('list', { name: 'Game events in chronological order' })).toContainText('Ann rolled 2 + 3 = 5.')
   await expect(page.getByRole('status')).toContainText('Ann moved from GO to Reading Railroad (5).')
@@ -56,8 +59,6 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await expect(propertyDialog).toBeHidden()
   await expect(propertyTrigger).toBeFocused()
 
-  await expect(purchaseDialog.getByRole('button', { name: 'Buy property' })).toBeFocused()
-  await page.keyboard.press('Enter')
   await expect(page.getByRole('button', { name: 'End turn' })).toBeVisible()
   await expect(page.getByRole('tabpanel', { name: 'Properties' }).getByText('Reading Railroad', { exact: true })).toBeVisible()
 
