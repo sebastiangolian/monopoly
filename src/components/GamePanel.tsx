@@ -883,11 +883,12 @@ export default function GamePanel({
                     ? ui.panel.hotel
                     : interpolate(ui.panel.housesOf, { count: development })
                   : null
+                const notMortgagedStatus = ui.panel.notMortgaged || (language === 'pl' ? 'Bez hipoteki' : language === 'es' ? 'Sin hipoteca' : 'Not mortgaged')
                 const status = mortgaged
                   ? ui.panel.mortgaged
                   : developmentStatus
-                    ? `${ui.panel.notMortgaged} · ${developmentStatus}`
-                    : ui.panel.notMortgaged
+                    ? `${notMortgagedStatus} · `${developmentStatus}`
+                    : notMortgagedStatus
                 return (
                   <li
                     key={index}
