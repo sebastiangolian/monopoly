@@ -230,9 +230,17 @@ Save compatibility: difficulty is persisted with each player and restored on res
 
 **#126 coverage added:** Vitest asserts the responsive breakpoint, focus, touch-target, overflow and reduced-motion contracts. Playwright adds desktop (1440×900), tablet portrait (820×1180), phone portrait (390×844) and phone landscape (844×390) checks for board/panel geometry, navigation availability, primary actions, touch targets and viewport overflow. Existing localized navigation and board-label tests cover EN/PL/ES. Save/resume, PWA and AI game regression coverage remains in the existing full-game suite.
 
+**#126 / #122 regression coverage expanded in Step 9:**
+- Translation checks continue to enforce matching EN/PL/ES dictionary and UI keys, non-empty strings, matching interpolation placeholders and translated Chance/Community Chest cards. Added Stage 41 navigation-label/accessibility relationship tests and extended the untranslated-UI guard to board-centre actions and transient notifications.
+- Added Playwright Stage 41 navigation checks in EN/PL/ES at 360×800, 390×844, 412×915, 820×1180, 1024×768, 844×390 and 1440×900. Tests cover translated tab names, tab/panel relationships, switching panels and horizontal overflow.
+- Extended axe-core coverage to EN/PL/ES in phone portrait (390×844), phone landscape (844×390) and desktop (1440×900).
+- Added a Stage 41 save/resume test for localized navigation and property ownership, and extended offline PWA resume coverage to exercise Players, Log and Game tabs after the service worker controls the page.
+- Added a mobile human-versus-computer board-first turn regression. Added a deterministic computer-versus-computer simulation smoke test; the existing seeded four-bot simulation suite remains in place.
+- Existing dedicated language gameplay, computer difficulty persistence, PWA update, PWA offline, save/resume and AI trading tests remain part of the full suite.
+
 **#125 coverage added:** Vitest covers mandatory dialog semantics and notification event selection. Playwright covers purchase, auction, debt/bankruptcy, Jail, private trade, game-over, focus/keyboard behaviour, notification expiry and persistent event history. Responsive contract tests cover dialog layering, phone sheets, focus styling and non-blocking notifications. No Monopoly rules or persistence formats were changed.
 
-**Verification status for this in-progress PR (Step 8):** responsive styling, Vitest contracts and Playwright viewport coverage have been committed. GitHub Actions has not yet reported results for the latest branch head. Local `npm test` and `npm run build` have not been executed in this GitHub-connected environment. Do not treat the implementation as CI-verified until Accessibility and quality checks, Full-game E2E and Responsive screenshots pass.
+**Verification status for this in-progress PR (Step 9):** Step 9 Vitest and Playwright regressions are committed. The latest PR head has no associated GitHub Actions runs or commit status checks, and local `npm test` / `npm run build` cannot be executed in this GitHub-connected environment. Earlier failures were reported against an older head (`63f6e590`), before subsequent test and implementation updates; they are not evidence of the current head. Do not treat the latest revision as verified until Accessibility and quality checks, Full-game E2E, Responsive screenshots, PWA and build workflows report success.
 
 ## Definition of done (version 1.0)
 
