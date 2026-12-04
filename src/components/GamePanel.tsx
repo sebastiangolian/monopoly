@@ -887,7 +887,7 @@ export default function GamePanel({
                 const status = mortgaged
                   ? ui.panel.mortgaged
                   : developmentStatus
-                    ? `${notMortgagedStatus} · `${developmentStatus}`
+                    ? `${notMortgagedStatus} · ${developmentStatus}`
                     : notMortgagedStatus
                 return (
                   <li
