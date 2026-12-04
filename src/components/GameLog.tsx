@@ -104,7 +104,6 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
 
 export default function GameLog({ game, language = 'en' }: GameLogProps) {
   const events = game.events ?? []
-  const latestEvent = events[events.length - 1]
   const t = getDictionary(language).log
   return (
     <section className="game-log" aria-labelledby="game-log-heading">
