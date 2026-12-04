@@ -63,7 +63,7 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       },
     })
 
-    test('computer turns wait for the full card movement before announcing the landing result', async ({ page }) => {
+    test('computer turns wait for token movement before announcing the landing result', async ({ page }) => {
       await page.goto('/')
       await page.locator('input[name="player-controller-0"][value="human"]').check()
       await page.locator('input[name="player-controller-1"][value="computer"]').check()
