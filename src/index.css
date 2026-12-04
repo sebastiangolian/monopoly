@@ -1940,7 +1940,7 @@ label:has(> input[type='radio']),
     max-width: 100%;
     min-width: 0;
     gap: 0.5rem;
-    padding-bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   .game-layout .board {
@@ -2008,7 +2008,7 @@ label:has(> input[type='radio']),
 
 @media (max-width: 380px) {
   .game-layout {
-    padding-bottom: calc(7.75rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(11.25rem + env(safe-area-inset-bottom, 0px));
   }
 
   .mobile-action-bar {
