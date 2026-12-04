@@ -575,40 +575,129 @@ body {
   font-weight: 400;
 }
 
+/* Property management uses the panel's own width, not the viewport width. */
 .panel__properties {
+  container-type: inline-size;
+  min-width: 0;
+  max-width: 100%;
   padding: 0.6rem;
   border: 1px solid currentColor;
   border-radius: 6px;
+  overflow-x: clip;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 .panel__properties h2 {
   margin: 0 0 0.5rem;
   font-size: 1rem;
 }
 .panel__properties ul {
-  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 0.4rem;
+  list-style: none;
 }
-.panel__properties li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.4rem;
+.panel__property-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.65rem;
   border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 5px;
+  border-radius: 6px;
 }
-.panel__properties li > div {
+.panel__property-card-header {
   display: grid;
-  gap: 0.15rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+  min-width: 0;
 }
-.panel__properties li > div span {
+.panel__property-color {
+  grid-row: span 2;
+  width: 0.85rem;
+  height: 2rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: var(--property-color, currentColor);
+}
+.panel__property-name,
+.panel__property-status,
+.panel__property-details dt,
+.panel__property-details dd {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.panel__property-name {
+  line-height: 1.25;
+}
+.panel__property-status {
   font-size: 0.8rem;
+  opacity: 0.85;
 }
-.panel__properties button {
-  flex: 0 0 auto;
+.panel__property-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 0.75rem;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+.panel__property-details > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.1rem;
+  min-width: 0;
+}
+.panel__property-details dt {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+.panel__property-details dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.panel__property-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.4rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.panel__property-actions button {
+  flex: 1 1 9rem;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.75rem;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* Narrow property panels switch to a single details column and full-width actions. */
+@container (max-width: 460px) {
+  .panel__properties {
+    padding: 0.4rem;
+  }
+  .panel__property-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel__property-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel__property-actions button {
+    width: 100%;
+  }
 }
 
 /* Property economy indicators remain anchored consistently on every board edge. */
@@ -1239,28 +1328,6 @@ body {
   white-space: normal;
 }
 
-.panel__properties li {
-  align-items: flex-start;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.panel__properties li > div {
-  flex: 1 1 9rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.panel__properties li > div + div {
-  flex: 0 1 auto;
-}
-
-.panel__properties button {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  white-space: normal;
-}
-
 .space-dialog__backdrop {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1382,14 +1449,6 @@ body {
     font-size: clamp(0.7rem, 2.6cqw, 0.85rem);
   }
 
-  .panel__properties {
-    padding: 0.4rem;
-  }
-
-  .panel__properties li {
-    gap: 0.35rem;
-  }
-
   .panel__auction {
     padding: 0.65rem;
   }
@@ -1445,10 +1504,6 @@ body {
     font-size: 0.9rem;
   }
 
-  .panel__properties li {
-    flex-wrap: nowrap;
-    align-items: center;
-  }
 }
 
 @media (min-width: 1280px) {
@@ -3086,7 +3141,6 @@ label:has(> input[type='radio']),
 }
 
 .panel__players,
-.panel__properties,
 .game-log,
 .game-log__entries,
 .panel__trade,
@@ -3097,12 +3151,11 @@ label:has(> input[type='radio']),
   overflow-wrap: anywhere;
 }
 
-.panel__properties li,
 .panel__players li {
   min-width: 0;
 }
 
-.panel__properties button,
+.panel__property-actions button,
 .panel__trade button,
 .panel__auction button,
 .contextual-decision button {
