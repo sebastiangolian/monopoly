@@ -278,9 +278,10 @@ export default function GamePanel({
         {game.phase === 'gameOver' ? (
           <button type="button" onClick={() => { setMobileTab('game'); onNewGame() }}>{dictionary.game.newGame}</button>
         ) : (
-          <button type="button" onClick={() => { setMobileTab('game'); restartOpenerRef.current = restartTriggerRef.current; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
+          <button ref={restartTriggerRef} type="button" onClick={() => { setMobileTab('game'); restartOpenerRef.current = restartTriggerRef.current; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
         )}
       </div>
+      <div className="panel__game-summary" data-mobile-tab="game" id="mobile-game-panel" role="tabpanel" aria-labelledby="mobile-tab-game" tabIndex={0}>
       <p className="panel__turn" aria-label={interpolate(dictionary.accessibility.currentTurn, { player: game.players[game.current].name })}>
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
         <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>
@@ -293,6 +294,7 @@ export default function GamePanel({
         )}
       </p>
       <p className="panel__message">{latestEvent ? describeGameEvent(latestEvent, game, language) : dictionary.log.empty}</p>
+      </div>
       <section className="mobile-panel-tab-content" data-mobile-tab="log" id="mobile-log-panel" role="tabpanel" aria-labelledby="mobile-tab-log" tabIndex={0}>
         <GameLog game={visibleEvents === game.events ? game : { ...game, events: visibleEvents }} language={language} />
       </section>
@@ -306,7 +308,7 @@ export default function GamePanel({
               <button type="button" onClick={() => setConfirmRestart(false)} data-dialog-initial-focus>{dictionary.common.cancel}</button>
             </section>
           )}
-          <button ref={restartTriggerRef} type="button" hidden={confirmRestart} onClick={() => { restartOpenerRef.current = restartTriggerRef.current; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
+          <button type="button" hidden={confirmRestart} onClick={() => { restartOpenerRef.current = restartTriggerRef.current; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
         </div>
       )}
       {game.phase === 'gameOver' && (
