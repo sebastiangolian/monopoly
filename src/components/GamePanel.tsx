@@ -7,12 +7,19 @@ import { CARDS } from '../game/cards'
 import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
 import type { Debt, GameState, TradeAssets, DeckName } from '../game/state'
 import type { Language } from '../i18n/types'
+import type { ComputerTurnSpeed } from '../game/ai/speed'
 import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
 
 type GamePanelProps = {
   game: GameState
   language?: Language
+  computerTurnActorId?: number
+  computerTurnPaused?: boolean
+  computerTurnSpeed?: ComputerTurnSpeed
+  onToggleComputerPause?: () => void
+  onSkipComputerTurn?: () => void
+  onComputerSpeedChange?: (speed: ComputerTurnSpeed) => void
   spaceName: string
   isBankAuction?: boolean
   canBuy: boolean
@@ -45,6 +52,12 @@ type GamePanelProps = {
 export default function GamePanel({
   game,
   language = 'en',
+  computerTurnActorId,
+  computerTurnPaused = false,
+  computerTurnSpeed = 'normal',
+  onToggleComputerPause,
+  onSkipComputerTurn,
+  onComputerSpeedChange,
   spaceName,
   isBankAuction = false,
   canBuy,
@@ -605,6 +618,27 @@ export default function GamePanel({
               {ui.panel.reviewSendOffer}
             </button>
           </form>
+        </section>
+      )}
+      {computerTurnActorId !== undefined && onToggleComputerPause && onSkipComputerTurn && onComputerSpeedChange && (
+        <section className="computer-turn-controls" aria-labelledby="computer-turn-heading">
+          <h2 id="computer-turn-heading">{ui.panel.computerControls}</h2>
+          <p className="computer-turn-controls__status" role="status">
+            <strong>{playerName(computerTurnActorId)}</strong> — {computerTurnPaused ? ui.panel.computerPaused : ui.panel.computerThinking}
+          </p>
+          <div className="computer-turn-controls__actions" role="group" aria-label={ui.panel.computerControls}>
+            <button type="button" onClick={onToggleComputerPause}>{computerTurnPaused ? ui.panel.resumeComputer : ui.panel.pauseComputer}</button>
+            <button type="button" onClick={onSkipComputerTurn}>{ui.panel.skipComputerTurn}</button>
+            <label>
+              {ui.panel.computerSpeed}
+              <select value={computerTurnSpeed} onChange={(event) => onComputerSpeedChange(event.target.value as ComputerTurnSpeed)}>
+                <option value="slow">{ui.panel.speedSlow}</option>
+                <option value="normal">{ui.panel.speedNormal}</option>
+                <option value="fast">{ui.panel.speedFast}</option>
+                <option value="instant">{ui.panel.speedInstant}</option>
+              </select>
+            </label>
+          </div>
         </section>
       )}
       <div className="mobile-action-bar" role="region" aria-label={ui.panel.availableActions}>
