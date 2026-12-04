@@ -259,7 +259,11 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       {group && <span className="space__band" aria-hidden="true" />}
       {(owner || development || mortgaged) && (
         <span className="space__indicators">
-          {owner && <span className="space__ownership" title={interpolate(t.ownedBy, { owner: owner.name })} aria-label={interpolate(t.ownerLabel, { owner: owner.name })}>{owner.name.slice(0, 1).toUpperCase()}</span>}
+          {owner && (() => {
+            const ownerNumber = game.players.findIndex((player) => player.id === owner.id) + 1
+            const ownerShape = ['●', '▲', '■', '◆', '★', '⬟'][(ownerNumber - 1) % 6]
+            return <span className={`space__ownership space__ownership--shape-${(ownerNumber - 1) % 6}`} data-owner-number={ownerNumber} title={interpolate(t.ownedBy, { owner: owner.name })} aria-label={interpolate(t.ownerLabel, { owner: owner.name })}><span aria-hidden="true">{ownerShape}</span><span className="space__ownership-number" aria-hidden="true">{ownerNumber}</span></span>
+          })()}
           {development && <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development, language)} title={buildingLabel(development, language)}>{development === 'hotel' ? '★' : '■'.repeat(development)}</span>}
           {mortgaged && <span className="space__mortgage" title={t.mortgaged} aria-label={t.mortgaged}>M</span>}
         </span>
