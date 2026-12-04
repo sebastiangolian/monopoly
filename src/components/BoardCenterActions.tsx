@@ -3,11 +3,12 @@ import { getEdition } from '../editions'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
-import { getUi } from '../i18n/ui'
+import { getUi, interpolate } from '../i18n/ui'
 
 type BoardCenterActionsProps = {
   game: GameState
   language: Language
+  spaceName: string
   onRoll: () => void
   onPayBail: () => void
   onUseJailCard: () => void
@@ -24,6 +25,7 @@ type BoardCenterActionsProps = {
 export default function BoardCenterActions({
   game,
   language,
+  spaceName,
   onRoll,
   onPayBail,
   onUseJailCard,
@@ -49,6 +51,17 @@ export default function BoardCenterActions({
         <strong>{player?.name}</strong>
         {player && <span>{money(player.cash)}</span>}
       </p>
+      <p className="board-center-actions__location">{spaceName}</p>
+      {game.dice && (
+        <span className="board-center-actions__dice" aria-label={interpolate(dictionary.accessibility.dice, {
+          first: game.dice[0],
+          second: game.dice[1],
+          total: game.dice[0] + game.dice[1],
+          suffix: game.dice[0] === game.dice[1] ? ui.panel.doublesSuffix : '',
+        })}>
+          <span>{game.dice[0]}</span><span>{game.dice[1]}</span>
+        </span>
+      )}
       {computerTurn ? (
         <p className="board-center-actions__waiting" role="status">{ui.computerPlayer}</p>
       ) : (
