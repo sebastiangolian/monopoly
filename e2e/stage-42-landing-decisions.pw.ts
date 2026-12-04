@@ -56,14 +56,9 @@ test.describe('Stage 42 landing decisions and notifications', () => {
   })
 
   test.describe('computer movement synchronization', () => {
-    test.use({
-      e2eConfig: {
-        dice: [1, 2, 3, 4],
-        cardOrder: { chance: [8, 0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15] },
-      },
-    })
+    test.use({ e2eConfig: { dice: [1, 3, 1, 2] } })
 
-    test('computer turns wait for token movement before exposing the landing result', async ({ page }) => {
+    test('computer waits for its token to reach Baltic Avenue before buying it', async ({ page }) => {
       await page.goto('/')
       await page.locator('input[name="player-controller-0"][value="human"]').check()
       await page.locator('input[name="player-controller-1"][value="computer"]').check()
@@ -72,33 +67,23 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       await selectors.button(page, 'Start game').click()
       await page.locator('#computer-turn-speed').selectOption('fast')
 
+      // Alice lands on Income Tax; Bot's deterministic 1+2 roll lands on
+      // unowned Baltic Avenue, where its next AI transition is to buy.
       await selectors.button(page, /^(Roll dice|Roll again)$/).click()
       await expect(page.locator('.token--moving')).toHaveCount(0, { timeout: 10_000 })
-      await page.getByRole('dialog', { name: 'Buy property' }).getByRole('button', { name: 'Buy property' }).click()
       await selectors.button(page, 'End turn').click()
 
       await expect(page.locator('.panel__computer-thinking')).toContainText('Bot', { timeout: 5_000 })
-      const token = page.locator('.token--moving')
+      const token = page.locator('.token--moving[title="Bot"]')
       const gameLog = page.locator('.game-log__entries')
       await expect(token).toHaveCount(1, { timeout: 5_000 })
-      const logBeforeLanding = await gameLog.innerText()
-      await page.evaluate(() => {
-        const log = document.querySelector('.game-log__entries')
-        if (!log) throw new Error('Game log is not mounted')
-        const observer = new MutationObserver(() => {
-          document.documentElement.dataset.gameLogChangedDuringMovement = 'true'
-        })
-        observer.observe(log, { childList: true, subtree: true, characterData: true })
-        document.documentElement.dataset.gameLogChangedDuringMovement = 'false'
-        ;(window as typeof window & { __landingLogObserver?: MutationObserver }).__landingLogObserver = observer
-      })
+      await expect(gameLog).not.toContainText('Bot bought Baltic Avenue')
+      await expect(page.getByRole('dialog', { name: 'Buy property' })).toBeHidden()
+
+      // The purchase is the computer's next domain action. It must not be
+      // committed while its token is still traversing the board.
       await expect(token).toHaveCount(0, { timeout: 8_000 })
-      const logChangedDuringMovement = await page.evaluate(() => {
-        ;(window as typeof window & { __landingLogObserver?: MutationObserver }).__landingLogObserver?.disconnect()
-        return document.documentElement.dataset.gameLogChangedDuringMovement
-      })
-      expect(logChangedDuringMovement).toBe('false')
-      await expect(gameLog).not.toHaveText(logBeforeLanding, { timeout: 5_000 })
+      await expect(gameLog).toContainText('Bot bought Baltic Avenue', { timeout: 5_000 })
     })
   })
 })
