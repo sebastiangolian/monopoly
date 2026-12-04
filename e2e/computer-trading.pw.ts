@@ -35,7 +35,7 @@ test.describe('human offers a trade to a computer player', () => {
     await expect(selectors.players(page)).toContainText('Alice — $1,000')
     await expect(selectors.players(page)).toContainText('Bob 🤖 (Computer · Normal) — $2,000')
     await expect(selectors.turn(page)).toContainText('Alice')
-    const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
+    const alice = selectors.players(page).locator('li').filter({ hasText: 'Alice —' })
     const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob' })
     await expect(alice).not.toContainText('Reading Railroad')
     await expect(bob).toContainText('Reading Railroad')
