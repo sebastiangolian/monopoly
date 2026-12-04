@@ -2955,7 +2955,7 @@ label:has(> input[type='radio']),
 }
 
 .board-viewport__stage {
-  touch-action: pan-y;
+  touch-action: none;
   overscroll-behavior: contain;
 }
 
