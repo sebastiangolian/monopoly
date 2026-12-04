@@ -31,3 +31,37 @@ test.describe('computer player turn automation', () => {
     await expect(selectors.actions(page)).toBeVisible()
   })
 })
+
+
+test.describe('Stage 41 human-versus-computer board-first regression', () => {
+  test.use({ viewport: { width: 390, height: 844 }, e2eConfig: { dice: [2, 3, 2, 3] } })
+
+  test('keeps mobile navigation and human actions available after an automated computer turn', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('input[name="player-controller-0"][value="human"]').check()
+    await page.locator('input[name="player-controller-1"][value="computer"]').check()
+    await selectors.textbox(page, 'Player 1 name').fill('Alice')
+    await selectors.textbox(page, 'Player 2 name').fill('Bob')
+    await selectors.button(page, 'Start game').click()
+
+    const navigation = page.getByRole('tablist', { name: 'Game panel navigation' })
+    await expect(navigation).toBeVisible()
+    await expect(navigation.getByRole('tab')).toHaveCount(4)
+    await expect(page.locator('.mobile-action-bar')).toBeVisible()
+
+    await selectors.button(page, 'Roll dice').click()
+    await selectors.button(page, 'Buy property Reading Railroad ($200)').click()
+    await selectors.button(page, 'End turn').click()
+
+    // Bob's turn is fully automated; the game must return to Alice without
+    // exposing computer-only decisions as human actions.
+    await expect(selectors.turn(page)).toContainText("Alice's turn", { timeout: 15_000 })
+    await navigation.getByRole('tab', { name: 'Players' }).click()
+    await expect(page.locator('#mobile-players-panel')).toContainText('Bob')
+    await expect(page.locator('#mobile-players-panel')).toContainText('Computer')
+    await navigation.getByRole('tab', { name: 'Log' }).click()
+    await expect(page.locator('#mobile-log-panel')).toContainText('Bob')
+    await navigation.getByRole('tab', { name: 'Game' }).click()
+    await expect(page.locator('.mobile-action-bar').getByRole('button', { name: 'Roll dice' })).toBeVisible()
+  })
+})
