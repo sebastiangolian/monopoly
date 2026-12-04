@@ -34,6 +34,13 @@ describe('computer turn preferences', () => {
   it('uses safe defaults when no preference has been saved', () => {
     expect(readComputerTurnPreferences(memoryStorage())).toEqual(DEFAULT_COMPUTER_TURN_PREFERENCES)
   })
+  it('persists pause and resume transitions independently of playback speed', () => {
+    const storage = memoryStorage()
+    persistComputerTurnPreferences({ speed: 'fast', paused: true }, storage)
+    expect(readComputerTurnPreferences(storage)).toEqual({ speed: 'fast', paused: true })
+    persistComputerTurnPreferences({ speed: 'fast', paused: false }, storage)
+    expect(readComputerTurnPreferences(storage)).toEqual({ speed: 'fast', paused: false })
+  })
 
   it.each([
     '{',
