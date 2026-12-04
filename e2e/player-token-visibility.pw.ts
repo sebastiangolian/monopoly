@@ -1,4 +1,14 @@
 import { test, expect } from './fixtures'
+
+type AxeResult = {
+  violations: Array<{ id: string; impact: string | null; nodes: Array<{ failureSummary: string | null }> }>
+}
+
+declare global {
+  interface Window {
+    axe: { run: (context: Document, options?: { runOnly?: { type: 'tag'; values: string[] } }) => Promise<AxeResult> }
+  }
+}
 async function startFourPlayers(page: import('@playwright/test').Page) {
   await page.goto('/')
   await page.getByLabel('Players').selectOption('4')
@@ -108,14 +118,11 @@ test.describe('player token visibility', () => {
     const activeToken = page.locator('.token.is-active').first()
     await expect(activeToken).toBeVisible()
     await activeToken.evaluate((token) => token.classList.add('token--moving'))
-    const animations = await activeToken.evaluate((token) => ({
-      active: getComputedStyle(token).animationName,
-      movement: getComputedStyle(token).animationName,
-    }))
-    expect(animations.active).toBe('none')
-    expect(animations.movement).toBe('none')
+    await expect.poll(() => activeToken.evaluate((token) => getComputedStyle(token).animationName)).toBe('none')
 
     await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await expect.poll(() => activeToken.evaluate((token) => getComputedStyle(token).animationName))
+      .toBe('token-hop')
     await activeToken.evaluate((token) => token.classList.remove('token--moving'))
     await expect.poll(() => activeToken.evaluate((token) => getComputedStyle(token).animationName))
       .toBe('token-active-pulse')
