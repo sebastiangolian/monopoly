@@ -18,6 +18,7 @@ type BoardCenterActionsProps = {
   onNewGame: () => void
   canBuy: boolean
   canPayBail: boolean
+  canUseJailCard: boolean
 }
 
 export default function BoardCenterActions({
@@ -33,6 +34,7 @@ export default function BoardCenterActions({
   onNewGame,
   canBuy,
   canPayBail,
+  canUseJailCard,
 }: BoardCenterActionsProps) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
@@ -61,7 +63,7 @@ export default function BoardCenterActions({
               <button type="button" onClick={onPayBail} disabled={!canPayBail}>
                 {ui.panel.payBail} {money(edition.economy.jailBail)}
               </button>
-              {player.jailFreeCards.length > 0 && (
+              {canUseJailCard && (
                 <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>
               )}
               <button type="button" onClick={onRollForDoubles}>{ui.panel.rollDoubles}</button>
