@@ -505,6 +505,11 @@ describe('game persistence', () => {
       expect(restored.game.events?.map((event) => event.id)).toEqual(next.events?.map((event) => event.id))
       expect(restored.game.phase).toBe(next.phase)
       expect(restored.game.current).toBe(next.current)
+
+      const resumedNext = advanceComputerState(restored.game, () => 0)
+      const resumedIds = resumedNext.events?.map((event) => event.id) ?? []
+      expect(resumedIds.length).toBeGreaterThan(restored.game.events?.length ?? 0)
+      expect(new Set(resumedIds).size).toBe(resumedIds.length)
     }
   })
 
