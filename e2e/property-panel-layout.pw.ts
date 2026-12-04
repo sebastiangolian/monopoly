@@ -68,8 +68,10 @@ for (const language of ['en', 'pl', 'es'] as const) {
         const mortgaged = cards.filter({ hasText: mortgagedName })
 
         await expect(street).toHaveCount(1)
+        await expect(street).toContainText(language === 'pl' ? '0 z 4 domów' : language === 'es' ? '0 de 4 casas' : '0 of 4 houses')
         await expect(developed).toHaveCount(1)
         await expect(railroad).toHaveCount(1)
+        await expect(railroad).toHaveAttribute('data-property-type', 'railroad')
         await expect(mortgaged).toHaveCount(1)
 
         await developed.getByRole('button', { name: new RegExp(copy.buildHouse) }).click()
