@@ -2827,3 +2827,87 @@ label:has(> input[type='radio']),
     display: none;
   }
 }
+
+
+/* Stage 41: mandatory choices are focused dialogs; routine events are toast notifications. */
+.panel > .mobile-game-sheet[role='dialog'] {
+  position: fixed;
+  z-index: 1000;
+  top: 50%;
+  left: 50%;
+  width: min( min(42rem, calc(100vw - 2rem)), calc(100vw - 2rem));
+  max-height: min(85dvh, 52rem);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  padding: 1.25rem;
+  border: 2px solid #64748b;
+  border-radius: 0.85rem;
+  background: #fff;
+  color: #171717;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 62%), 0 1rem 3rem rgb(0 0 0 / 25%);
+  overscroll-behavior: contain;
+}
+
+.contextual-decision {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.contextual-decision h2,
+.contextual-decision p {
+  margin-top: 0;
+}
+
+.contextual-decision button {
+  min-height: 2.75rem;
+  padding: 0.55rem 0.9rem;
+}
+
+.contextual-decision button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.game-notification {
+  position: fixed;
+  z-index: 1100;
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: 50%;
+  width: min( min(36rem, calc(100vw - 2rem)), calc(100vw - 2rem));
+  transform: translateX(-50%);
+  padding: 0.8rem 1rem;
+  border: 1px solid #64748b;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #17231d;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 22%);
+  pointer-events: none;
+  font-weight: 650;
+  text-align: center;
+}
+
+@media (max-width: 599px) {
+  .panel > .mobile-game-sheet[role='dialog'] {
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    transform: none;
+    padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1rem calc(env(safe-area-inset-bottom, 0px) + 1rem);
+    border: 0;
+    border-radius: 0;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 62%);
+  }
+
+  .game-notification {
+    top: max(0.5rem, env(safe-area-inset-top));
+    width: calc(100vw - 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-notification {
+    scroll-behavior: auto;
+  }
+}
