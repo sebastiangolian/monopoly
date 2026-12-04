@@ -80,6 +80,12 @@ export default function App() {
     persistComputerTurnSpeed(computerTurnSpeed)
   }, [computerTurnSpeed])
 
+  const commitGame = (next: GameState | null, expected?: GameState) => {
+    if (expected !== undefined && gameRef.current !== expected) return
+    gameRef.current = next
+    setGame(next)
+  }
+
   // A state snapshot may be processed only once, even if React replays effects.
   const processedComputerStates = useRef(new WeakSet<GameState>())
 
@@ -95,13 +101,12 @@ export default function App() {
     if (!actor || actor.bankrupt || actor.controller !== 'computer') return
 
     const timeout = window.setTimeout(() => {
-      if (processedComputerStates.current.has(game)) return
-      processedComputerStates.current.add(game)
-
       // Ref identity closes the gap between a queued React update and the next
       // render. Persist before publishing the new snapshot so a reload cannot
       // lose a completed computer action.
       if (gameRef.current !== game || game.phase === 'gameOver') return
+      if (processedComputerStates.current.has(game)) return
+      processedComputerStates.current.add(game)
       const next = advanceComputerState(game, rollAppRandom)
       if (next === game) return
       gameRef.current = next
@@ -135,6 +140,7 @@ export default function App() {
               <button type="button" onClick={() => {
                 removeGameSave()
                 setSavedGame(null)
+                commitGame(null)
               }}>{ui.startGame}</button>
             </section>
           ) : (
@@ -154,11 +160,6 @@ export default function App() {
   const player = game.players[game.current]
   const edition = getEdition(game.editionId)
   const space = edition.spaces[player.position]?.space ?? edition.spaces[0].space
-  const commitGame = (next: GameState | null, expected?: GameState) => {
-    if (expected !== undefined && gameRef.current !== expected) return
-    gameRef.current = next
-    setGame(next)
-  }
   const update = (fn: (g: GameState) => GameState) => {
     const current = gameRef.current
     if (!current) return
@@ -220,7 +221,7 @@ export default function App() {
               onRestart={() => {
                 removeGameSave()
                 setSetup({ names: [], controllers: [], difficulties: [], count: 2, editionId: 'usa' })
-                setGame(null)
+                commitGame(null)
               }}
               canBuy={canBuy(game)}
               canPayBail={canPayBail(game)}
