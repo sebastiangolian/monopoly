@@ -193,7 +193,9 @@ export default function GamePanel({
         element.getAttribute('aria-disabled') !== 'true' &&
         window.getComputedStyle(element).visibility !== 'hidden' &&
         element.getClientRects().length > 0)
-    let lastFocused: HTMLElement = activeDialog
+    let lastFocused: HTMLElement = activeDialog.contains(document.activeElement) && document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : activeDialog
     if (!activeDialog.contains(document.activeElement)) {
       const initialFocus = activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog
       initialFocus.focus()
