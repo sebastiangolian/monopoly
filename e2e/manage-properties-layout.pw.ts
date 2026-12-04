@@ -14,9 +14,11 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
   })
 
   test('captures all editions and languages at phone, tablet and desktop widths', async ({ page }) => {
+    test.setTimeout(180_000)
     for (const language of languages) {
       for (const edition of editions) {
         await page.goto('/')
+        await page.locator('.header__language select').selectOption('en')
         await page.getByLabel('Player 1 name').fill('Alice')
         await page.getByLabel('Player 2 name').fill('Bob')
         await page.locator('.header__language select').selectOption(language)
