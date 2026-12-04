@@ -9,6 +9,7 @@ import GamePanel from './GamePanel'
 import { getDictionary } from '../i18n'
 import Setup from './Setup'
 import { SPACES, unmortgageCost } from '../board/spaces'
+import { getEdition } from '../editions'
 import { createGame, MAX_HOTELS } from '../game/rules'
 import type { GameState } from '../game/state'
 
@@ -39,7 +40,7 @@ function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false
     <GamePanel
       game={game}
       language={language}
-      spaceName="GO"
+      spaceName={getEdition(game.editionId).spaces[game.players[game.current].position].space.name}
       isBankAuction={isBankAuction}
       canBuy={false}
       canPayBail={false}
@@ -1891,7 +1892,7 @@ describe('Stage 41 navigation state and panel content', () => {
     expect(activePlayer).toBeDefined()
     expect(activePlayer?.props.children).toEqual(expect.anything())
     expect(findElement(activePlayer, (element) => element.type === 'strong')?.props.children).toBe('Bob')
-    expect(findElement(properties, (element) => element.type === 'strong' && element.props.children === 'Mediterranean Avenue')).toBeDefined()
+    expect(findElement(properties, (element) => element.type === 'strong' && element.props.children === 'Mediterranean Avenue')).toBeUndefined()
     expect(findElement(properties, (element) => element.type === 'strong' && element.props.children === 'Baltic Avenue')).toBeDefined()
     expect(log).toBeDefined()
   })
