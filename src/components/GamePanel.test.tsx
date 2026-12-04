@@ -1755,13 +1755,13 @@ describe('edition-aware currency in GamePanel controls and panels', () => {
 describe('mobile action bar phase coverage', () => {
   it.each([
     ['roll', 'Roll dice'],
-    ['jail', 'Roll for doubles'],
-    ['decision', 'Buy property'],
+    ['jail', ''],
+    ['decision', ''],
     ['endTurn', 'End turn'],
     ['auction', 'Raise offer'],
     ['debt', 'Settle debt'],
     ['trade', ''],
-    ['gameOver', 'New game'],
+    ['gameOver', ''],
   ] as const)('renders the primary mobile action for the %s phase', (phase, expectedAction) => {
     const base = createGame(['Ann', 'Bob'])
     const game: GameState = {
@@ -1783,11 +1783,10 @@ describe('mobile action bar phase coverage', () => {
     const markup = renderPanel(game, false)
     const actionBar = markup.slice(markup.indexOf('class="mobile-action-bar"'), markup.indexOf('<div class="panel__actions"'))
     expect(actionBar).toContain('role="region"')
-    if (phase === 'trade') {
-      expect(actionBar).not.toContain('Accept trade')
-      expect(actionBar).not.toContain('Reject trade')
-    } else {
+    if (expectedAction) {
       expect(actionBar).toContain(expectedAction)
+    } else {
+      expect(actionBar).not.toContain('<button')
     }
   })
 })
