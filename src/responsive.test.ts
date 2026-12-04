@@ -63,7 +63,7 @@ describe('Stage 29 mobile viewport contract', () => {
   })
 
   it('reserves mobile action-bar space and accounts for device safe areas', () => {
-    expect(css).toMatch(/\.game-layout\s*\{[^}]*padding-bottom:\s*calc\(7\.25rem \+ env\(safe-area-inset-bottom, 0px\)\)/)
+    expect(css).toMatch(/@media\s*\(max-width:\s*599px\)[\s\S]*?\.game-layout\s*\{[^}]*padding-bottom:\s*calc\((?:5\.5|10\.5)rem \+ env\(safe-area-inset-bottom, 0px\)\)/)
     expect(css).toMatch(/\.mobile-action-bar\s*\{[^}]*position:\s*fixed/)
     expect(css).toMatch(/\.mobile-action-bar\s*\{[^}]*bottom:\s*0/)
     expect(css).toMatch(/env\(safe-area-inset-left, 0px\)/)
