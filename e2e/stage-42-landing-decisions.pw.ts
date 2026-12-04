@@ -73,7 +73,7 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       await page.locator('#computer-turn-speed').selectOption('fast')
 
       await selectors.button(page, /^(Roll dice|Roll again)$/).click()
-      await page.getByRole('dialog', { name: 'Buy property' }).getByRole('button', { name: 'Pass' }).click()
+      await page.getByRole('dialog', { name: 'Buy property' }).getByRole('button', { name: 'Buy property' }).click()
       await selectors.button(page, 'End turn').click()
 
       await expect(page.locator('.panel__computer-thinking')).toContainText('Bot', { timeout: 5_000 })
