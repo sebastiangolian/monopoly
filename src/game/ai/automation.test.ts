@@ -64,7 +64,7 @@ describe('computer action lifecycle', () => {
 
   it('ignores a stale snapshot after a newer game state has been committed', () => {
     const snapshot = computerGame()
-    const newer = { ...snapshot, round: snapshot.round + 1 }
+    const newer = { ...snapshot, current: 1 }
     const advance = vi.fn((state: GameState) => state)
     const persist = vi.fn()
     const commit = vi.fn()
