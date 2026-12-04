@@ -336,7 +336,7 @@ export default function GamePanel({
           {computerActionsPaused ? dictionary.game.computerPaused : dictionary.game.computerThinking.replace('{player}', computerActor.name)}
         </p>
       )}
-      <div className="panel__computer-speed" aria-label={dictionary.game.computerSpeed}>
+      <div className="panel__computer-speed" role="group" aria-label={dictionary.game.computerSpeed}>
         <label htmlFor="computer-turn-speed">{dictionary.game.computerSpeed}</label>
         <select id="computer-turn-speed" value={computerTurnSpeed} onChange={(event) => onComputerTurnSpeedChange?.(event.target.value as ComputerTurnSpeed)}>
           <option value="slow">{dictionary.game.speedSlow}</option>
