@@ -64,20 +64,21 @@ test.describe('player token visibility', () => {
     await page.addInitScript(() => {
       Object.defineProperty(window, '__MONOPOLY_E2E__', {
         configurable: false,
-        value: { playerPositions: [1, 1, 1, 1] },
+        value: { playerPositions: [1, 1, 1, 1], propertyOwners: { 1: 1 } },
       })
     })
     await startFourPlayers(page)
     await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
     const space = page.locator('.space').filter({ hasText: 'Mediterranean Avenue' })
     await expect(space.locator('.token')).toHaveCount(4)
+    await expect(space.locator('.space__ownership')).toBeVisible()
 
     const audit = await page.evaluate(() => window.axe.run(document, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
     }))
     expect(audit.violations, JSON.stringify(audit.violations, null, 2)).toEqual([])
 
-    const contrast = await space.locator('.token').evaluateAll((tokens) => {
+    const contrast = await space.locator('.token, .space__ownership').evaluateAll((tokens) => {
       const luminance = (color: string) => {
         const channels = color.match(/[\d.]+/g)?.slice(0, 3).map(Number) ?? []
         const [r, g, b] = channels.map((channel) => {
@@ -121,8 +122,7 @@ test.describe('player token visibility', () => {
     await expect.poll(() => activeToken.evaluate((token) => getComputedStyle(token).animationName)).toBe('none')
 
     await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await expect.poll(() => activeToken.evaluate((token) => getComputedStyle(token).animationName))
-      .toBe('token-hop')
+    expect(await activeToken.evaluate((token) => getComputedStyle(token).animationName)).toBe('token-hop')
     await activeToken.evaluate((token) => token.classList.remove('token--moving'))
     await expect.poll(() => activeToken.evaluate((token) => getComputedStyle(token).animationName))
       .toBe('token-active-pulse')
