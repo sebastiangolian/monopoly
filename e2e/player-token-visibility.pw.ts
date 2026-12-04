@@ -13,7 +13,7 @@ async function startFourPlayers(page: import('@playwright/test').Page) {
   await page.goto('/')
   await page.getByLabel('Players').selectOption('4')
   for (const [index, name] of ['Alice', 'Bob', 'Carol', 'Dave'].entries()) {
-    await page.getByLabel(`Player ${index + 1} name`).fill(name)
+    await page.getByLabel(`Player ${index + 1}`, { exact: true }).fill(name)
   }
   await page.locator('input[name="player-controller-1"][value="computer"]').check()
   await page.locator('input[name="player-controller-3"][value="computer"]').check()
@@ -55,7 +55,7 @@ test.describe('player token visibility', () => {
     for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
       await page.setViewportSize(viewport)
       await expectTokensDoNotCoverContent(space)
-      await page.screenshot({ path: `test-results/player-tokens-${viewport.width}.png`, fullPage: true })
+      await page.screenshot({ path: `test-results/player-tokens-${viewport.width}.png` })
     }
   })
 
@@ -100,9 +100,9 @@ test.describe('player token visibility', () => {
     for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
       await page.setViewportSize(viewport)
       await expectTokensDoNotCoverContent(space)
-      const screenshot = await page.screenshot({ fullPage: true })
+      const screenshot = await page.screenshot()
       expect(screenshot.byteLength).toBeGreaterThan(10_000)
-      await page.screenshot({ path: `test-results/player-token-regression-${viewport.width}x${viewport.height}.png`, fullPage: true })
+      await page.screenshot({ path: `test-results/player-token-regression-${viewport.width}x${viewport.height}.png` })
     }
   })
 
