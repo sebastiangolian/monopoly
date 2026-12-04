@@ -18,11 +18,13 @@ async function expectTokensDoNotCoverContent(space: import('@playwright/test').L
     const rect = element.getBoundingClientRect()
     return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
   }))
-  const nameBox = await name.boundingBox()
-  expect(nameBox).not.toBeNull()
+  const contentBoxes = await Promise.all([name, space.locator('.space__note')].map((element) => element.boundingBox()))
+  expect(contentBoxes[0]).not.toBeNull()
   for (const token of tokenBoxes) {
-    expect(token.right <= nameBox!.x || token.left >= nameBox!.x + nameBox!.width ||
-      token.bottom <= nameBox!.y || token.top >= nameBox!.y + nameBox!.height).toBe(true)
+    for (const content of contentBoxes.filter((box): box is NonNullable<typeof box> => box !== null)) {
+      expect(token.right <= content.x || token.left >= content.x + content.width ||
+        token.bottom <= content.y || token.top >= content.y + content.height).toBe(true)
+    }
   }
 }
 
