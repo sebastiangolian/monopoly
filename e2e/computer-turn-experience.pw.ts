@@ -28,6 +28,7 @@ async function finishHumanRoll(page: import('@playwright/test').Page) {
 }
 
 test.describe('Stage 40 computer turn experience', () => {
+  test.use({ e2eConfig: { dice: [1, 2] } })
   test('runs one human turn followed by three computer turns at Fast speed without further input', async ({ game, page }) => {
     await page.goto('/')
     await page.getByLabel('Players').selectOption('4')
