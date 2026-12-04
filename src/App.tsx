@@ -106,6 +106,7 @@ export default function App() {
       computerActionInProgressRef.current = true
       try {
         const next = advanceComputerTurn(scheduledState, rollAppRandom)
+        if (next !== scheduledState) saveGame(next)
         setGame((current) => current === scheduledState && current.phase !== 'gameOver' && next !== scheduledState
           ? next
           : current)
@@ -194,7 +195,7 @@ export default function App() {
                 }
                 computerActionInProgressRef.current = true
                 try {
-                  const result = skipComputerTurnsToHuman(game, rollAppRandom)
+                  const result = skipComputerTurnsToHuman(game, rollAppRandom, 1000, (state) => { saveGame(state) })
                   if (result.actions > 0) {
                     // The initial snapshot was consumed by the fast-forward operation.
                     processedComputerStates.current.add(game)
