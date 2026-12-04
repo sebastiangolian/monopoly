@@ -673,10 +673,13 @@ body {
   max-width: 100%;
 }
 .panel__property-actions button {
+  box-sizing: border-box;
   flex: 1 1 9rem;
   min-width: 0;
   max-width: 100%;
-  min-height: 2.75rem;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  line-height: 1.25;
   white-space: normal;
   overflow-wrap: normal;
   word-break: normal;
@@ -695,7 +698,15 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
   .panel__property-actions button {
+    display: block;
+    box-sizing: border-box;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    flex: none;
+    white-space: normal;
+    text-align: center;
   }
 }
 
@@ -3159,7 +3170,7 @@ label:has(> input[type='radio']),
 .panel__trade button,
 .panel__auction button,
 .contextual-decision button {
-  min-height: 2.75rem;
+  min-height: 44px;
 }
 
 :where(button, input, select, textarea, a, [tabindex]):focus-visible {
