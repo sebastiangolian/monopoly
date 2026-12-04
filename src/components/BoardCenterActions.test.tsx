@@ -4,88 +4,162 @@ import { describe, expect, it, vi } from 'vitest'
 import { createGame } from '../game/rules'
 import type { GameState } from '../game/state'
 import { getUi } from '../i18n/ui'
+import { getDictionary } from '../i18n'
 import BoardCenterActions from './BoardCenterActions'
+
+const callbacks = () => ({
+  onRoll: vi.fn(),
+  onEndTurn: vi.fn(),
+  onBuy: vi.fn(),
+  onPass: vi.fn(),
+  onPayBail: vi.fn(),
+  onUseJailCard: vi.fn(),
+  onRollForDoubles: vi.fn(),
+  onPayDebt: vi.fn(),
+  onAuctionBid: vi.fn(),
+  onAuctionDropOut: vi.fn(),
+})
 
 function render(game: GameState, overrides: Partial<ComponentProps<typeof BoardCenterActions>> = {}) {
   const language = overrides.language ?? 'en'
   return renderToStaticMarkup(
     <BoardCenterActions
-      {...overrides}
       game={game}
       language={language}
       spaceName={overrides.spaceName ?? 'GO'}
-      onRoll={overrides.onRoll ?? vi.fn()}
-      onEndTurn={overrides.onEndTurn ?? vi.fn()}
+      canBuy={overrides.canBuy ?? true}
+      canPayBail={overrides.canPayBail ?? true}
+      canPayDebt={overrides.canPayDebt ?? true}
+      canUseJailCard={overrides.canUseJailCard ?? true}
+      {...callbacks()}
+      {...overrides}
     />,
   )
 }
 
+const baseGame = () => createGame(['Ann', 'Bob'])
+
 describe('compact board-centre actions', () => {
-  it('shows the active player, balance and only the roll action during a normal turn', () => {
-    const game = createGame(['Ann', 'Bob'])
-    const markup = render(game)
+  it('shows the active player, balance, location, dice and roll action during a normal turn', () => {
+    const game = baseGame()
+    const markup = render({ ...game, dice: [2, 5] })
 
     expect(markup).toContain('Ann')
     expect(markup).toContain('$1,500')
     expect(markup).toContain('GO')
+    expect(markup).toContain('aria-label="Dice rolled: 2 and 5, total 7"')
     expect(markup).toContain(getUi('en').panel.rollDice)
-    const withDice = render({ ...game, dice: [2, 5] })
-    expect(withDice).toContain('aria-label="Dice rolled: 2 and 5, total 7"')
     expect(markup).not.toContain(getUi('en').panel.buyProperty)
     expect((markup.match(/<button/g) ?? [])).toHaveLength(1)
   })
 
-  it('keeps mandatory purchase choices out of the board centre while the contextual dialog is open', () => {
-    const game = { ...createGame(['Ann', 'Bob']), phase: 'decision' as const }
-    const markup = render(game)
+  it('offers purchase and pass during the decision phase and disables an ineligible purchase', () => {
+    const game: GameState = { ...baseGame(), phase: 'decision' }
+    const markup = render(game, { canBuy: false })
 
-    expect(markup).toContain('Buy property: GO')
-    expect(markup).not.toContain('Reading Railroad')
-    expect(markup).not.toContain('<button')
+    expect(markup).toContain('disabled=""')
+    expect(markup).toContain(getUi('en').panel.buyProperty)
+    expect(markup).toContain(getUi('en').panel.pass)
+    expect((markup.match(/<button/g) ?? [])).toHaveLength(2)
   })
 
-  it('identifies the active property while its purchase dialog is open', () => {
-    const base = createGame(['Ann', 'Bob'])
+  it('shows the current landing space as context for a purchase decision', () => {
+    const markup = render({ ...baseGame(), phase: 'decision' }, { spaceName: 'Reading Railroad' })
+    expect(markup).toContain('Reading Railroad')
+  })
+
+  it('shows only the available jail options and respects eligibility flags', () => {
+    const base = baseGame()
     const game: GameState = {
       ...base,
-      phase: 'decision',
-      players: base.players.map((player) => player.id === 0 ? { ...player, position: 5 } : player),
-    }
-    expect(render(game, { spaceName: 'Reading Railroad' })).toContain('Buy property: Reading Railroad')
-  })
-
-  it.each(['auction', 'debt'] as const)('does not show ordinary primary actions during %s', (phase) => {
-    const game = { ...createGame(['Ann', 'Bob']), phase }
-    expect(render(game)).not.toContain('<button')
-  })
-
-  it('keeps mandatory jail choices out of the board centre while the contextual dialog is open', () => {
-    const game: GameState = {
-      ...createGame(['Ann', 'Bob']),
       phase: 'jail',
-      players: createGame(['Ann', 'Bob']).players.map((player) =>
-        player.id === 0 ? { ...player, jailFreeCards: ['chance' as const] } : player),
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, inJail: true, jailFreeCards: ['chance'] }
+        : player),
+    }
+    const markup = render(game, { canUseJailCard: true, canPayBail: false })
+
+    expect(markup).toContain(getUi('en').panel.useJailCard)
+    expect(markup).not.toContain(getUi('en').panel.payBail)
+    expect(markup).toContain(getUi('en').panel.rollDoubles)
+    expect((markup.match(/<button/g) ?? [])).toHaveLength(2)
+  })
+
+  it('shows bail only when the existing eligibility check permits payment', () => {
+    const game: GameState = { ...baseGame(), phase: 'jail' }
+    const markup = render(game, { canUseJailCard: false, canPayBail: true })
+    expect(markup).toContain(getUi('en').panel.payBail)
+    expect(markup).not.toContain(getUi('en').panel.useJailCard)
+    expect(markup).toContain(getUi('en').panel.rollDoubles)
+  })
+
+  it('uses the actual auction bidder rather than the normal current player', () => {
+    const base = baseGame()
+    const game: GameState = {
+      ...base,
+      phase: 'auction',
+      auction: {
+        propertyIndex: 5,
+        participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
+        turnOrder: [0, 1],
+        currentBidderId: 1,
+        currentBid: 50,
+        highestBidderId: 0,
+      },
     }
     const markup = render(game)
 
-    expect(markup).toContain('Jail')
-    expect(markup).not.toContain('<button')
+    expect(markup).toContain('Bob')
+    expect(markup).not.toContain('<strong>Ann</strong>')
+    expect(markup).toContain('Reading Railroad')
+    expect(markup).toContain(getUi('en').panel.raiseOffer)
+    expect(markup).toContain(getUi('en').panel.dropOut)
+    expect(markup).toContain('min="51"')
+    expect(markup).toContain('max="1500"')
   })
 
-  it('uses the localized primary action labels in Polish and Spanish', () => {
-    const game = createGame(['Ann', 'Bob'])
-    for (const language of ['pl', 'es'] as const) {
-      expect(render(game, { language })).toContain(getUi(language).panel.rollDice)
+  it('uses the debtor identity and disables settlement when payment is not affordable', () => {
+    const base = baseGame()
+    const game: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: 0, amount: 125 },
     }
+    const markup = render(game, { canPayDebt: false })
+
+    expect(markup).toContain('Bob')
+    expect(markup).toContain('Settle debt')
+    expect(markup).toContain('disabled=""')
+    expect(markup).not.toContain('<strong>Ann</strong>')
+  })
+
+  it('offers debt settlement when the existing eligibility check permits it', () => {
+    const game: GameState = {
+      ...baseGame(),
+      phase: 'debt',
+      debt: { debtorId: 1, creditorId: null, amount: 75 },
+    }
+    const markup = render(game, { canPayDebt: true })
+    expect(markup).toContain('Settle debt')
+    expect(markup).not.toContain('disabled=""')
+  })
+
+  it('shows the end-turn action and leaves trade handover and game-over decisions to their existing flows', () => {
+    const base = baseGame()
+    expect(render({ ...base, phase: 'endTurn' })).toContain(getDictionary('en').game.endTurn)
+    expect(render({ ...base, phase: 'trade' })).toContain(getUi('en').panel.tradePassDevice)
+    expect(render({ ...base, phase: 'gameOver' })).toContain(getDictionary('en').game.gameOver)
+    expect(render({ ...base, phase: 'trade' })).not.toContain('<button')
+    expect(render({ ...base, phase: 'gameOver' })).not.toContain('<button')
   })
 
   it('does not expose human actions during a computer-controlled turn', () => {
-    const base = createGame(['Ann', 'Bot'])
+    const base = baseGame()
     const game = {
       ...base,
-      players: base.players.map((player) => player.id === 0
-        ? player
-        : { ...player, controller: 'computer' as const }),
+      players: base.players.map((player) => player.id === 1
+        ? { ...player, controller: 'computer' as const }
+        : player),
       current: 1,
     }
     const markup = render(game)
@@ -95,9 +169,10 @@ describe('compact board-centre actions', () => {
     expect(markup).not.toContain('<button')
   })
 
-  it('shows the end-turn action but leaves game-over decisions to the contextual dialog', () => {
-    const base = createGame(['Ann', 'Bob'])
-    expect(render({ ...base, phase: 'endTurn' })).toContain(getUi('en').panel.endTurn)
-    expect(render({ ...base, phase: 'gameOver' })).not.toContain('<button')
+  it('uses localized primary action labels in Polish and Spanish', () => {
+    const game = baseGame()
+    for (const language of ['pl', 'es'] as const) {
+      expect(render(game, { language })).toContain(getUi(language).panel.rollDice)
+    }
   })
 })
