@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createGame, pass } from '../rules'
+import { createGame } from '../rules'
 import { saveGame, readGameSave } from '../persistence'
 import type { GameState } from '../state'
 import { advanceComputerTurn, COMPUTER_TURN_DELAYS, getComputerTurnActor, skipComputerTurnsToHuman } from './turn-experience'
@@ -76,11 +76,20 @@ describe('computer turn experience', () => {
     expect(advanceComputerTurn(state).players.find((player) => player.id === 0)?.bankrupt).toBe(true)
   })
   it('handles a computer-owned auction response', () => {
-    const auction = pass({ ...computer(createGame(['CPU', 'Human'])), phase: 'decision' })
-    if (auction.phase !== 'auction' || auction.auction?.currentBidderId == null) throw new Error('Expected an auction.')
-    const bidderId = auction.auction.currentBidderId
-    const state = { ...auction, players: auction.players.map((player) => player.id === bidderId
-      ? { ...player, controller: 'computer' as const } : player) }
+    const base = computer(createGame(['CPU', 'Human']))
+    const bidderId = base.players[0].id
+    const state: GameState = {
+      ...base,
+      phase: 'auction',
+      auction: {
+        propertyIndex: 1,
+        participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
+        turnOrder: [0, 1],
+        currentBidderId: bidderId,
+        currentBid: 0,
+        highestBidderId: null,
+      },
+    }
     expect(getComputerTurnActor(state)?.id).toBe(bidderId)
     expect(advanceComputerTurn(state)).not.toBe(state)
   })
