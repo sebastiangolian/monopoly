@@ -407,7 +407,7 @@ describe('Manage properties panel', () => {
     expect(markup).toContain('Baltic Avenue')
     expect(markup).toContain('<dt>Purchase price:</dt><dd>$60</dd>')
     expect(markup).toContain('<dt>Mortgage value:</dt><dd>$30</dd>')
-    expect(markup).toContain('Status: 0 of 4 houses')
+    expect(markup).toContain('Status: Not mortgaged · 0 of 4 houses')
     expect(markup).toContain('Mortgaged')
   })
 
