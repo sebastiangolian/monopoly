@@ -610,6 +610,32 @@ body {
 .panel__properties button {
   flex: 0 0 auto;
 }
+.panel__property-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.4rem 0.75rem;
+  margin: 0;
+  min-width: 0;
+}
+.panel__property-details > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.panel__property-details dt,
+.panel__property-details dd {
+  min-width: 0;
+  margin: 0;
+  font-size: 0.8rem;
+}
+.panel__property-details dt {
+  font-weight: 500;
+}
+.panel__property-details dd {
+  text-align: end;
+}
 
 /* Property economy indicators remain anchored consistently on every board edge. */
 .space__indicators {
