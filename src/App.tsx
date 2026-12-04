@@ -183,6 +183,7 @@ export default function App() {
               language={language}
               computerTurnSpeed={computerTurnPreferences.speed}
               computerTurnsPaused={computerTurnPreferences.paused}
+              computerThinkingPlayer={getComputerTurnActor(game)?.player.name ?? null}
               onComputerTurnSpeedChange={(speed) => setComputerTurnPreferences((current) => ({ ...current, speed }))}
               canSkipComputerTurns={Boolean(getComputerTurnActor(game))}
               onSkipComputerTurns={() => {
