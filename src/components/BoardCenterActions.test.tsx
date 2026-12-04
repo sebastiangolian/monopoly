@@ -10,12 +10,12 @@ function render(game: GameState, overrides: Partial<ComponentProps<typeof BoardC
   const language = overrides.language ?? 'en'
   return renderToStaticMarkup(
     <BoardCenterActions
+      {...overrides}
       game={game}
       language={language}
-      spaceName="GO"
-      onRoll={vi.fn()}
-      onEndTurn={vi.fn()}
-      {...overrides}
+      spaceName={overrides.spaceName ?? 'GO'}
+      onRoll={overrides.onRoll ?? vi.fn()}
+      onEndTurn={overrides.onEndTurn ?? vi.fn()}
     />,
   )
 }
