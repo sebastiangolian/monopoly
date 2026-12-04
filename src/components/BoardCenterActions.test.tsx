@@ -30,7 +30,7 @@ describe('compact board-centre actions', () => {
     expect(markup).toContain('GO')
     expect(markup).toContain(getUi('en').panel.rollDice)
     const withDice = render({ ...game, dice: [2, 5] })
-    expect(withDice).toContain('aria-label="Dice: 2 and 5, total 7"')
+    expect(withDice).toContain('aria-label="Dice rolled: 2 and 5, total 7"')
     expect(markup).not.toContain(getUi('en').panel.buyProperty)
     expect((markup.match(/<button/g) ?? [])).toHaveLength(1)
   })
@@ -39,8 +39,8 @@ describe('compact board-centre actions', () => {
     const game = { ...createGame(['Ann', 'Bob']), phase: 'decision' as const }
     const markup = render(game)
 
-    expect(markup).toContain(getUi('en').panel.buyProperty)
-    expect(markup).toContain('Reading Railroad')
+    expect(markup).toContain('Buy property: GO')
+    expect(markup).not.toContain('Reading Railroad')
     expect(markup).not.toContain('<button')
   })
 
@@ -51,7 +51,7 @@ describe('compact board-centre actions', () => {
       phase: 'decision',
       players: base.players.map((player) => player.id === 0 ? { ...player, position: 5 } : player),
     }
-    expect(render(game)).toContain('Buy property: Reading Railroad')
+    expect(render(game, { spaceName: 'Reading Railroad' })).toContain('Buy property: Reading Railroad')
   })
 
   it.each(['auction', 'debt'] as const)('does not show ordinary primary actions during %s', (phase) => {
