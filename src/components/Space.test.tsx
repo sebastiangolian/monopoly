@@ -85,8 +85,8 @@ describe('Board player token identity', () => {
     expect(markup).toContain('token__number')
     expect(markup).toContain('data-player-number="1"')
     expect(markup).toContain('data-player-number="2"')
-    expect(markup).toContain('aria-label="Alice\'s token, player 1"')
-    expect(markup).toContain('aria-label="Bob\'s token, player 2, Computer"')
+    expect(markup).toContain('aria-label="Alice&#x27;s token, player 1"')
+    expect(markup).toContain('aria-label="Bob&#x27;s token, player 2, Computer"')
     expect(markup).toContain('space__token-controller')
     expect(markup).toContain('aria-hidden="true">🤖</span>')
     expect(markup).not.toContain('🤖 Computer')
@@ -99,7 +99,7 @@ describe('Board player token identity', () => {
       <Space space={SPACES[propertyIndex]} index={propertyIndex} side="bottom" style={{}} game={game} tokens={[game.players[0]]} />,
     )
 
-    expect(markup).toContain('aria-label="Alice\'s token, player 1, in Jail"')
+    expect(markup).toContain('aria-label="Alice&#x27;s token, player 1, in Jail"')
   })
 })
 
