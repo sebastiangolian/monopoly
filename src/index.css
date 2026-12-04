@@ -722,18 +722,32 @@ body {
   pointer-events: none;
 }
 .space__ownership {
-  display: grid;
+  display: inline-grid;
+  grid-template-columns: 1fr auto;
   place-items: center;
   flex: 0 0 auto;
-  width: max(9px, 1.15cqw);
-  height: max(9px, 1.15cqw);
-  border-radius: 50%;
-  border: 1px solid #fff;
+  gap: 1px;
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border: 2px solid #fff;
+  border-radius: 7px;
   background: var(--owner-color);
   color: #fff;
-  box-shadow: 0 0 0 1px #222;
-  font-size: 7px;
-  font-weight: 800;
+  box-shadow: 0 0 0 1px #171717, 0 1px 3px rgba(0, 0, 0, 0.45);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+.space__ownership > span:first-child {
+  font-size: 11px;
+}
+.space__ownership-number {
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.space--owned .space__content {
+  padding-top: 25%;
 }
 .space__buildings {
   display: flex;
@@ -1720,17 +1734,10 @@ label:has(> input[type='radio']),
   text-shadow: 0 0 2px #fff, 0 0 2px #fff;
 }
 .space__ownership {
-  display: grid;
-  place-items: center;
-  width: 1.4cqw;
-  height: 1.4cqw;
-  min-width: 8px;
-  min-height: 8px;
-  background: #fff;
-  color: #111;
-  font-size: clamp(5px, 0.65cqw, 8px);
-  font-weight: 900;
-  line-height: 1;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
 }
 
 /* Keep the keyboard focus contract explicit for game-panel controls. */
