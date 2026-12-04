@@ -49,6 +49,78 @@ test.describe('player token visibility', () => {
     }
   })
 
+
+  test('token screenshots cover mobile and desktop four-player layouts and pass axe contrast checks', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, '__MONOPOLY_E2E__', {
+        configurable: false,
+        value: { playerPositions: [1, 1, 1, 1] },
+      })
+    })
+    await startFourPlayers(page)
+    await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
+    const space = page.locator('.space').filter({ hasText: 'Mediterranean Avenue' })
+    await expect(space.locator('.token')).toHaveCount(4)
+
+    const audit = await page.evaluate(() => window.axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+    }))
+    expect(audit.violations, JSON.stringify(audit.violations, null, 2)).toEqual([])
+
+    const contrast = await space.locator('.token').evaluateAll((tokens) => {
+      const luminance = (color: string) => {
+        const channels = color.match(/[\\d.]+/g)?.slice(0, 3).map(Number) ?? []
+        const [r, g, b] = channels.map((channel) => {
+          const value = channel / 255
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      return tokens.map((token) => {
+        const style = getComputedStyle(token)
+        const ring = style.boxShadow.match(/0 0 0 1px (rgb\\([^)]*\\)|#[\\da-f]+)/i)?.[1] ?? 'rgb(23, 23, 23)'
+        const spaceColor = getComputedStyle(token.closest('.space')!).backgroundColor
+        const values = [luminance(ring), luminance(spaceColor)].sort((a, b) => b - a)
+        return (values[0] + 0.05) / (values[1] + 0.05)
+      })
+    })
+    expect(contrast.every((ratio) => ratio >= 3), JSON.stringify(contrast)).toBe(true)
+
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+      await page.setViewportSize(viewport)
+      await expectTokensDoNotCoverContent(space)
+      const screenshot = await page.screenshot({ fullPage: true })
+      expect(screenshot.byteLength).toBeGreaterThan(10_000)
+      await page.screenshot({ path: `test-results/player-token-regression-${viewport.width}x${viewport.height}.png`, fullPage: true })
+    }
+  })
+
+  test('reduced motion disables active-token pulse and movement animations', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.addInitScript(() => {
+      Object.defineProperty(window, '__MONOPOLY_E2E__', {
+        configurable: false,
+        value: { playerPositions: [1, 1, 1, 1] },
+      })
+    })
+    await startFourPlayers(page)
+
+    const activeToken = page.locator('.token.is-active').first()
+    await expect(activeToken).toBeVisible()
+    await activeToken.evaluate((token) => token.classList.add('token--moving'))
+    const animations = await activeToken.evaluate((token) => ({
+      active: getComputedStyle(token).animationName,
+      movement: getComputedStyle(token).animationName,
+    }))
+    expect(animations.active).toBe('none')
+    expect(animations.movement).toBe('none')
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await activeToken.evaluate((token) => token.classList.remove('token--moving'))
+    await expect.poll(() => activeToken.evaluate((token) => getComputedStyle(token).animationName))
+      .toBe('token-active-pulse')
+  })
+
   const groups = [
     ['brown', 1], ['lightBlue', 6], ['pink', 11], ['orange', 16],
     ['red', 21], ['yellow', 26], ['green', 31], ['darkBlue', 37],
