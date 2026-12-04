@@ -1013,10 +1013,12 @@ describe('GamePanel payment queue', () => {
     const originalUseState = vi.mocked(useState).getMockImplementation()!
     const state: unknown[] = [
       'en',
+      'normal',
+      false,
       { status: 'missing' },
       createGame(['Ann', 'Bob']),
       null,
-      { names: ['Ann', 'Bob'], count: 2 },
+      { names: ['Ann', 'Bob'], controllers: [], difficulties: [], count: 2, editionId: 'usa' },
     ]
     let stateIndex = 0
     vi.mocked(useState).mockImplementation(((initial: unknown) => {
