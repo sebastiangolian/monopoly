@@ -1,11 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import type { ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { createGame } from '../game/rules'
 import type { GameState } from '../game/state'
 import { getUi } from '../i18n/ui'
 import BoardCenterActions from './BoardCenterActions'
 
-function render(game: GameState, overrides: Partial<React.ComponentProps<typeof BoardCenterActions>> = {}) {
+function render(game: GameState, overrides: Partial<ComponentProps<typeof BoardCenterActions>> = {}) {
   const language = overrides.language ?? 'en'
   return renderToStaticMarkup(
     <BoardCenterActions
