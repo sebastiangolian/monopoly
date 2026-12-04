@@ -173,48 +173,82 @@ export default function GamePanel({
     if (!dialog) return
     const activeDialog = dialog
     const previousBodyOverflow = document.body.style.overflow
-    const lockPageScroll = (window.matchMedia?.('(max-width: 599px)').matches ?? false)
+    const lockPageScroll = window.matchMedia?.('(max-width: 599px)').matches ?? false
     if (lockPageScroll) document.body.style.overflow = 'hidden'
     const trigger = confirmRestart ? restartOpenerRef.current
       : confirmBankruptcy ? bankruptcyOpenerRef.current
         : tradeSheetOpen ? tradeCreateOpenerRef.current : null
+    const canDismiss = confirmRestart || confirmBankruptcy ||
+      (game.phase === 'trade' && Boolean(game.trade) && tradeRevealed && !computerTradeRecipient && Boolean(onRejectTrade)) ||
+      tradeSheetOpen
     const dismiss = () => {
       if (confirmRestart) setConfirmRestart(false)
       else if (confirmBankruptcy) setConfirmBankruptcy(false)
       else if (game.phase === 'trade' && game.trade && !computerTradeRecipient) onRejectTrade?.()
       else if (tradeSheetOpen) setTradeSheetOpen(false)
     }
-    const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
     const focusable = () => Array.from(activeDialog.querySelectorAll<HTMLElement>(focusableSelector))
-    ;(activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog).focus()
+      .filter((element) => !element.closest('[inert], [aria-hidden="true"]') &&
+        element.getAttribute('aria-disabled') !== 'true' &&
+        window.getComputedStyle(element).visibility !== 'hidden' &&
+        element.getClientRects().length > 0)
+    let lastFocused: HTMLElement = activeDialog
+    if (!activeDialog.contains(document.activeElement)) {
+      const initialFocus = activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog
+      initialFocus.focus()
+      lastFocused = initialFocus
+    }
+    function handleFocusIn(event: FocusEvent) {
+      const target = event.target
+      if (target instanceof HTMLElement && activeDialog.contains(target)) {
+        lastFocused = target
+        return
+      }
+      const fallback = lastFocused.isConnected && activeDialog.contains(lastFocused)
+        ? lastFocused
+        : focusable()[0] ?? activeDialog
+      fallback.focus()
+    }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        if (confirmRestart || confirmBankruptcy || (game.phase === 'trade' && game.trade && tradeRevealed && !computerTradeRecipient && onRejectTrade) || tradeSheetOpen) {
+        if (canDismiss) {
           event.preventDefault()
+          event.stopPropagation()
           dismiss()
         }
         return
       }
       if (event.key !== 'Tab') return
       const items = focusable()
-      if (!items.length) { event.preventDefault(); activeDialog.focus(); return }
+      if (!items.length) {
+        event.preventDefault()
+        activeDialog.focus()
+        return
+      }
       const first = items[0]
       const last = items[items.length - 1]
-      if (document.activeElement === activeDialog) {
+      if (!activeDialog.contains(document.activeElement)) {
         event.preventDefault()
         ;(event.shiftKey ? last : first).focus()
       } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault(); last.focus()
+        event.preventDefault()
+        last.focus()
       } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault(); first.focus()
+        event.preventDefault()
+        first.focus()
       }
     }
     document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('focusin', handleFocusIn)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('focusin', handleFocusIn)
       if (lockPageScroll) document.body.style.overflow = previousBodyOverflow
-      if (trigger?.isConnected) trigger.focus()
-      else if (panelRef.current?.isConnected) panelRef.current.focus()
+      if (!activeDialog.isConnected) {
+        if (trigger?.isConnected) trigger.focus()
+        else if (panelRef.current?.isConnected) panelRef.current.focus()
+      }
     }
   }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, computerTradeRecipient, mobileTab, onRejectTrade])
   useEffect(() => {
