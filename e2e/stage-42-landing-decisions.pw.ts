@@ -2,6 +2,12 @@ import { expect, test } from './fixtures'
 import { selectors } from './selectors'
 
 test.describe('Stage 42 landing decisions and notifications', () => {
+  test.use({
+    e2eConfig: {
+      dice: [1, 2, 3, 4],
+      cardOrder: { chance: [8, 0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15] },
+    },
+  })
   test('defers purchase dialog until the token reaches the unowned property and shows one Buy/Pass set', async ({ game, page }) => {
     await game.startGame()
     await game.roll()
@@ -21,11 +27,6 @@ test.describe('Stage 42 landing decisions and notifications', () => {
 
   test('shows a card notification only after both the initial and card movement have settled', async ({ game, page }) => {
     await game.startGame()
-    await page.evaluate(() => {
-      // The e2e fixture is supplied before application startup; this assertion
-      // documents the deterministic Go-back-three card setup used by the test.
-      expect(window.__MONOPOLY_E2E__?.cardOrder?.chance?.[0]).toBe(8)
-    })
     await game.roll()
 
     const token = page.locator('.token--moving')
@@ -35,7 +36,7 @@ test.describe('Stage 42 landing decisions and notifications', () => {
     await expect(token).toHaveCount(0, { timeout: 8_000 })
     await expect(notification).toBeVisible()
     await expect(notification).toContainText('Go back 3 spaces')
-    await expect(page.locator('.space--active-player')).toHaveAttribute('aria-label', /Mediterranean Avenue/)
+    await expect(page.locator('.space--active-player')).toHaveAttribute('aria-label', /Income Tax/)
   })
 
   test('reduced motion presents the landing decision immediately without animating the token', async ({ game, page }) => {
