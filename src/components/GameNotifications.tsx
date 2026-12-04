@@ -12,6 +12,10 @@ const NOTIFIABLE_EVENTS = new Set<GameEvent['type']>([
   'propertyFinancing', 'buildingChanged', 'turnEnded', 'gameWon',
 ])
 
+export function isNotifiableGameEvent(event: GameEvent): boolean {
+  return NOTIFIABLE_EVENTS.has(event.type)
+}
+
 export default function GameNotifications({ game, language }: Props) {
   const latest = game.events?.[game.events.length - 1]
   const lastSeenId = useRef<number | null>(latest?.id ?? null)
@@ -28,7 +32,7 @@ export default function GameNotifications({ game, language }: Props) {
     const event = latestRef.current
     if (!event || event.id === lastSeenId.current) return
     lastSeenId.current = event.id
-    if (!NOTIFIABLE_EVENTS.has(event.type)) return
+    if (!isNotifiableGameEvent(event)) return
     setMessage(describeGameEvent(event, gameRef.current, languageRef.current))
     setEventId(event.id)
     const timeout = window.setTimeout(() => {
