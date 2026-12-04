@@ -575,41 +575,7 @@ body {
   font-weight: 400;
 }
 
-.panel__properties {
-  padding: 0.6rem;
-  border: 1px solid currentColor;
-  border-radius: 6px;
-}
-.panel__properties h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
-}
-.panel__properties ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.4rem;
-}
-.panel__properties li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.4rem;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 5px;
-}
-.panel__properties li > div {
-  display: grid;
-  gap: 0.15rem;
-}
-.panel__properties li > div span {
-  font-size: 0.8rem;
-}
-.panel__properties button {
-  flex: 0 0 auto;
-}
+
 
 /* Property economy indicators remain anchored consistently on every board edge. */
 .space__indicators {
@@ -1239,27 +1205,7 @@ body {
   white-space: normal;
 }
 
-.panel__properties li {
-  align-items: flex-start;
-  flex-wrap: wrap;
-  min-width: 0;
-}
 
-.panel__properties li > div {
-  flex: 1 1 9rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.panel__properties li > div + div {
-  flex: 0 1 auto;
-}
-
-.panel__properties button {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  white-space: normal;
-}
 
 .space-dialog__backdrop {
   overflow-y: auto;
@@ -1382,14 +1328,6 @@ body {
     font-size: clamp(0.7rem, 2.6cqw, 0.85rem);
   }
 
-  .panel__properties {
-    padding: 0.4rem;
-  }
-
-  .panel__properties li {
-    gap: 0.35rem;
-  }
-
   .panel__auction {
     padding: 0.65rem;
   }
@@ -1445,10 +1383,6 @@ body {
     font-size: 0.9rem;
   }
 
-  .panel__properties li {
-    flex-wrap: nowrap;
-    align-items: center;
-  }
 }
 
 @media (min-width: 1280px) {
@@ -3086,7 +3020,6 @@ label:has(> input[type='radio']),
 }
 
 .panel__players,
-.panel__properties,
 .game-log,
 .game-log__entries,
 .panel__trade,
@@ -3463,4 +3396,52 @@ label:has(> input[type='radio']),
     width: 100%;
     flex-basis: auto;
   }
+}
+
+/* Stage 44: keep property-card text readable and all card content inside its panel. */
+.panel__properties {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.panel__properties *,
+.panel__properties *::before,
+.panel__properties *::after {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.panel__properties .property-card,
+.panel__properties .property-card__header,
+.panel__properties .property-card__details,
+.panel__properties .property-card__details > div,
+.panel__properties .property-card__actions {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.panel__properties .property-card__name,
+.panel__properties .property-card__status,
+.panel__properties .property-card-group__heading,
+.panel__properties .property-card__details dt,
+.panel__properties .property-card__details dd,
+.panel__properties .property-card__actions button {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.panel__properties .property-card__actions button {
+  white-space: normal;
+  overflow: visible;
 }
