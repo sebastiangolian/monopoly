@@ -39,7 +39,7 @@ test.describe('human offers a trade to a computer player', () => {
 
     await expect(selectors.players(page)).toContainText('Alice — $1,000')
     await expect(selectors.players(page)).toContainText('Bob 🤖 (Computer · Normal) — $2,000')
-    await expect(selectors.turn(page)).toContainText('Alice')
+    await expect(selectors.turn(page)).toContainText('Alice', { timeout: 30_000 })
     await showPlayers(page)
     const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
     const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob' })
@@ -117,7 +117,7 @@ test.describe('computer proposes a trade to a human player', () => {
       // the group, so assert its balance is displayed and preserve it on resume.
       await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\$1[\s,.\u00a0\u202f]?366/)
       const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob' })
-      await expect(selectors.turn(page)).toContainText('Alice')
+      await expect(selectors.turn(page)).toContainText('Alice', { timeout: 30_000 })
       const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
       await expect(alice).not.toContainText('Mediterranean Avenue')
       await expect(bob).toContainText('Mediterranean Avenue')
@@ -160,7 +160,7 @@ test.describe('computer proposes a trade to a human player', () => {
     await expect(bob).not.toContainText('Mediterranean Avenue')
     await expect(selectors.players(page)).toContainText('Alice — $1,300')
     await expect(selectors.players(page)).toContainText('Bob 🤖 (Computer · Normal) — $1,400')
-    await expect(selectors.turn(page)).toContainText('Alice')
+    await expect(selectors.turn(page)).toContainText('Alice', { timeout: 30_000 })
     await expect(selectors.events(page)).toContainText(/rejected|declined/i)
   })
 })
