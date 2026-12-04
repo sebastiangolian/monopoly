@@ -86,6 +86,9 @@ export default function App() {
   // Computer turns are scheduled asynchronously so the board and controls
   // remain responsive between domain transitions. Blocking phases resolve
   // their own actor rather than assuming game.current is always responsible.
+  // Effect cleanup cancels the sole pending timer on pause or dependency change;
+  // a cancelled snapshot is not marked processed, so Resume can safely schedule it again.
+  // The domain snapshot is never modified by pausing, preserving pending decisions.
   useEffect(() => {
     if (!game || game.phase === 'gameOver' || computerActionsPaused) return
 
