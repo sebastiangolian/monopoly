@@ -82,8 +82,22 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       const gameLog = page.locator('.game-log__entries')
       await expect(token).toHaveCount(1, { timeout: 5_000 })
       const logBeforeLanding = await gameLog.innerText()
-      await expect(gameLog).toHaveText(logBeforeLanding)
+      await page.evaluate(() => {
+        const log = document.querySelector('.game-log__entries')
+        if (!log) throw new Error('Game log is not mounted')
+        const observer = new MutationObserver(() => {
+          document.documentElement.dataset.gameLogChangedDuringMovement = 'true'
+        })
+        observer.observe(log, { childList: true, subtree: true, characterData: true })
+        document.documentElement.dataset.gameLogChangedDuringMovement = 'false'
+        ;(window as typeof window & { __landingLogObserver?: MutationObserver }).__landingLogObserver = observer
+      })
       await expect(token).toHaveCount(0, { timeout: 8_000 })
+      const logChangedDuringMovement = await page.evaluate(() => {
+        ;(window as typeof window & { __landingLogObserver?: MutationObserver }).__landingLogObserver?.disconnect()
+        return document.documentElement.dataset.gameLogChangedDuringMovement
+      })
+      expect(logChangedDuringMovement).toBe('false')
       await expect(gameLog).not.toHaveText(logBeforeLanding, { timeout: 5_000 })
     })
   })
