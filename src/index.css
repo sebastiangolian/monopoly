@@ -1032,7 +1032,12 @@ body {
   to { transform: translateY(0); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .space-dialog { animation: none; }
+  .space-dialog,
+  .token,
+  .token.is-active,
+  .token--moving {
+    animation: none !important;
+  }
 }
 
 .space-dialog:focus { outline: none; }
