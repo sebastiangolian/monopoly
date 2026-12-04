@@ -64,7 +64,9 @@ for (const language of ['en', 'pl', 'es'] as const) {
     await expect(page.getByRole('group', { name: copy.board })).toBeVisible()
 
     await page.getByRole('button', { name: copy.roll }).click()
-    await expect(page.locator('.token--moving')).toHaveCount(0, { timeout: 10_000 })
+    const movingToken = page.locator('.token--moving')
+    await expect(movingToken).toHaveCount(1, { timeout: 5_000 })
+    await expect(movingToken).toHaveCount(0, { timeout: 10_000 })
     const purchase = page.getByRole('dialog', { name: 'Buy property' })
     await expect(purchase).toBeVisible()
     await purchase.getByRole('button', { name: new RegExp(copy.buy) }).click()
