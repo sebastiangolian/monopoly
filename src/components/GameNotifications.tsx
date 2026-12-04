@@ -20,6 +20,10 @@ export function isNotifiableGameEvent(event: GameEvent): boolean {
   return NOTIFIABLE_EVENTS.has(event.type)
 }
 
+export function getUnseenNotifiableEvents(events: readonly GameEvent[], lastSeenId: number): GameEvent[] {
+  return events.filter((event) => event.id > lastSeenId && isNotifiableGameEvent(event))
+}
+
 export default function GameNotifications({ game, language, movementPending = false }: Props) {
   const latest = game.events?.[game.events.length - 1]
   const lastSeenId = useRef<number>(latest?.id ?? 0)
@@ -43,7 +47,7 @@ export default function GameNotifications({ game, language, movementPending = fa
     if (unseen.length === 0) return
     lastSeenId.current = latestId
 
-    const notifications = unseen.filter(isNotifiableGameEvent).map((event) => {
+    const notifications = getUnseenNotifiableEvents(unseen, 0).map((event) => {
       const actor = event.actorId === null
         ? undefined
         : game.players.find((player) => player.id === event.actorId)
