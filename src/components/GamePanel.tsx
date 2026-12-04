@@ -868,18 +868,38 @@ export default function GamePanel({
                         <strong className="panel__property-name">{space.name}</strong>
                         <span className="panel__property-status">{ui.panel.status}: {status}</span>
                       </header>
-                      <div className="panel__property-details">
-                        <span>{ui.panel.purchasePrice} {money(priceFor(index))}</span>
-                        <span>{ui.panel.mortgageValue} {money(mortgageValueFor(index))}</span>
-                        {mortgaged && <span>{ui.panel.unmortgageCost} {money(releaseCost, language)}</span>}
+                      <dl className="panel__property-details">
+                        <div>
+                          <dt>{ui.panel.purchasePrice}</dt>
+                          <dd>{money(priceFor(index))}</dd>
+                        </div>
+                        <div>
+                          <dt>{ui.panel.mortgageValue}</dt>
+                          <dd>{money(mortgageValueFor(index))}</dd>
+                        </div>
+                        {mortgaged && (
+                          <div>
+                            <dt>{ui.panel.unmortgageCost}</dt>
+                            <dd>{money(releaseCost, language)}</dd>
+                          </div>
+                        )}
                         {space.type === 'property' && (
                           <>
-                            <span>{ui.panel.development} {development === 'hotel' ? ui.panel.hotel : interpolate(ui.panel.housesOf, { count: development })}</span>
-                            <span>{ui.panel.houseCost} {money(houseCost, language)}</span>
-                            <span>{ui.panel.hotelUpgradeCost} {money(houseCost, language)}</span>
+                            <div>
+                              <dt>{ui.panel.development}</dt>
+                              <dd>{development === 'hotel' ? ui.panel.hotel : interpolate(ui.panel.housesOf, { count: development })}</dd>
+                            </div>
+                            <div>
+                              <dt>{ui.panel.houseCost}</dt>
+                              <dd>{money(houseCost, language)}</dd>
+                            </div>
+                            <div>
+                              <dt>{ui.panel.hotelUpgradeCost}</dt>
+                              <dd>{money(houseCost, language)}</dd>
+                            </div>
                           </>
                         )}
-                      </div>
+                      </dl>
                       <div className="panel__property-actions">
                         {space.type === 'property' && (
                           <>
