@@ -34,7 +34,7 @@ describe('non-blocking game notification policy', () => {
   )
 })
 
-describe('accessible game announcements', () => {
+describe('ordered notification queue', () => {\n  it('queues every unseen notifiable event rather than only the latest event', () => {\n    expect(notificationsSource).toContain('events.filter((event) => event.id > lastSeenId.current)')\n    expect(notificationsSource).toContain('setQueue((pending) => [...pending, ...notifications])')\n  })\n\n  it('holds queued announcements while token movement is pending', () => {\n    expect(notificationsSource).toContain('if (movementPending || current || queue.length === 0) return')\n    expect(notificationsSource).toContain('aria-live="polite"')\n  })\n})\n\ndescribe('accessible game announcements', () => {
   it('uses a short-lived notification while keeping the full event in persistent history', () => {
     expect(GAME_NOTIFICATION_DURATION_MS).toBe(4200)
     expect(isNotifiableGameEvent(event('propertyPurchased'))).toBe(true)
@@ -59,6 +59,9 @@ describe('accessible game announcements', () => {
     expect(notificationsSource).toContain("className={message ? 'game-notification' : 'sr-only'}")
     expect(notificationsSource).not.toContain('key={eventId')
     expect(notificationsSource).toContain('window.clearTimeout(timeout)')
-    expect(notificationsSource).toContain('if (!event || event.id === lastSeenId.current) return')
+    expect(notificationsSource).toContain('events.filter((event) => event.id > lastSeenId.current)')
+    expect(notificationsSource).toContain('setQueue((pending) => [...pending, ...notifications])')
+    expect(notificationsSource).toContain('if (movementPending || current || queue.length === 0) return')
+    expect(notificationsSource).toContain('movementPending={isTokenMoving || hasUnpresentedMovement}')
   })
 })
