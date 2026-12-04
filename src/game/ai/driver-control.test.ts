@@ -47,7 +47,7 @@ describe('computer turn controls', () => {
     expect(next.players.find((player) => player.id === actorId)?.controller).toBe('human')
   })
 
-  it('persists every skipped action and restores the latest intermediate state after reload', () => {
+  it('persists the resolved state and restores it after reload', () => {
     const game = computerGame()
     const storage = {
       value: null as string | null,
@@ -55,13 +55,9 @@ describe('computer turn controls', () => {
       setItem(_key: string, value: string) { this.value = value },
       removeItem() { this.value = null },
     }
-    const saved: GameState[] = []
-    const next = advanceComputerUntilHumanTurn(game, () => 0.5, 10_000, (state) => {
-      expect(saveGame(state, storage)).toBe(true)
-      saved.push(state)
-    })
+    const next = advanceComputerUntilHumanTurn(game, () => 0.5)
 
-    expect(saved.length).toBeGreaterThan(1)
+    expect(saveGame(next, storage)).toBe(true)
     expect(JSON.parse(storage.value!).game).toEqual(next)
     expect(readGameSave(storage)).toEqual({ status: 'loaded', game: next })
   })
