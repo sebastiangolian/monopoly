@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { getEdition } from './editions'
 import { advanceComputerState, getComputerActorId } from './game/ai/driver'
 import Board from './components/Board'
@@ -77,7 +77,10 @@ export default function App() {
     persistLanguagePreference(language)
   }, [language])
 
-  useEffect(() => {
+  // Persist every committed snapshot synchronously before paint and before the
+  // passive computer-turn scheduler can enqueue its next action. This makes the
+  // previous action durable before another one can run, including on reload.
+  useLayoutEffect(() => {
     if (game) saveGame(game)
   }, [game])
 
