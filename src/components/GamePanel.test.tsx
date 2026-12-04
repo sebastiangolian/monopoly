@@ -1889,3 +1889,89 @@ describe('Stage 41 navigation state and panel content', () => {
     expect(markup).toContain('Ann bought Mediterranean Avenue for $60')
   })
 })
+
+
+describe('Stage 41 mandatory contextual decisions', () => {
+  it('presents property purchase and pass as a focused mandatory dialog', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      phase: 'decision',
+      players: base.players.map((player) => player.id === 0 ? { ...player, position: 5 } : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('data-game-sheet="purchase"')
+    expect(markup).toContain('role="dialog"')
+    expect(markup).toContain('aria-modal="true"')
+    expect(markup).toContain('Reading Railroad')
+    expect(markup).toContain('Buy property')
+    expect(markup).toContain('Pass')
+    expect(markup).not.toContain('class="panel__message"')
+  })
+
+  it('presents jail choices as a mandatory dialog and removes duplicate inline actions', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      phase: 'jail',
+      players: base.players.map((player) => player.id === 0 ? { ...player, inJail: true } : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('data-game-sheet="jail"')
+    expect(markup).toContain('role="dialog"')
+    expect(markup).toContain('aria-modal="true"')
+    expect(markup).toContain('Pay bail')
+    expect(markup).toContain('Roll for doubles')
+    expect(markup).not.toContain('class="mobile-action-bar__actions"')
+      || expect(markup.match(/Pay bail/g)?.length).toBe(1)
+  })
+
+  it('presents final standings and New game inside a focused game-over dialog', () => {
+    const game: GameState = { ...createGame(['Ann', 'Bob']), phase: 'gameOver', winnerId: 0 }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('class="panel__game-over contextual-decision mobile-game-sheet"')
+    expect(markup).toContain('role="dialog"')
+    expect(markup).toContain('aria-modal="true"')
+    expect(markup).toContain('Final standings')
+    expect(markup).toContain('New game')
+  })
+
+  it('keeps auction, debt and trade as modal decisions with dialog semantics', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const auction: GameState = {
+      ...base,
+      phase: 'auction',
+      auction: {
+        propertyIndex: 1,
+        participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
+        turnOrder: [0, 1],
+        currentBidderId: 0,
+        currentBid: 0,
+        highestBidderId: null,
+      },
+    }
+    expect(renderPanel(auction, false)).toContain('data-game-sheet="auction" aria-modal="true"')
+
+    const debt: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: 1, amount: 100 },
+    }
+    expect(renderPanel(debt, false)).toContain('data-game-sheet="debt"')
+    expect(renderPanel(debt, false)).toContain('aria-modal="true"')
+
+    const trade: GameState = {
+      ...base,
+      phase: 'trade',
+      trade: {
+        proposerId: 0, recipientId: 1,
+        offer: { cash: 0, properties: [], jailFreeCards: [] },
+        request: { cash: 0, properties: [], jailFreeCards: [] },
+        resumePhase: 'roll',
+      },
+    }
+    expect(renderPanel(trade, false)).toContain('data-game-sheet="trade-confirmation"')
+    expect(renderPanel(trade, false)).toContain('aria-modal="true"')
+    expect(renderPanel(trade, false)).toContain('data-trade-private="true"')
+  })
+})
