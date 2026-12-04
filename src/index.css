@@ -613,9 +613,10 @@ body {
 .panel__property-card-header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: 0.35rem 0.55rem;
   min-width: 0;
+  max-width: 100%;
 }
 .panel__property-color {
   grid-row: span 2;
@@ -631,11 +632,15 @@ body {
 .panel__property-details dd {
   min-width: 0;
   max-width: 100%;
+  white-space: normal;
   overflow-wrap: normal;
   word-break: normal;
+  hyphens: none;
 }
 .panel__property-name {
+  min-width: 0;
   line-height: 1.25;
+  text-wrap: pretty;
 }
 .panel__property-status {
   font-size: 0.8rem;
