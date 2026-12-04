@@ -10,10 +10,10 @@ async function startFourPlayers(page: import('@playwright/test').Page) {
   await page.getByRole('button', { name: 'Start game' }).click()
 }
 
-async function expectTokensDoNotCoverContent(page: import('@playwright/test').Page) {
-  const tokens = page.locator('.space__tokens .token')
+async function expectTokensDoNotCoverContent(space: import('@playwright/test').Locator) {
+  const tokens = space.locator('.space__tokens .token')
   await expect(tokens).toHaveCount(4)
-  const name = page.locator('.space__name').first()
+  const name = space.locator('.space__name')
   const tokenBoxes = await tokens.evaluateAll((elements) => elements.map((element) => {
     const rect = element.getBoundingClientRect()
     return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
@@ -42,7 +42,7 @@ test.describe('player token visibility', () => {
 
     for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
       await page.setViewportSize(viewport)
-      await expectTokensDoNotCoverContent(page)
+      await expectTokensDoNotCoverContent(space)
       await page.screenshot({ path: `test-results/player-tokens-${viewport.width}.png`, fullPage: true })
     }
   })
@@ -53,7 +53,7 @@ test.describe('player token visibility', () => {
         configurable: false,
         value: {
           playerPositions: [1, 6, 11, 16],
-          propertyOwners: { 1: 2, 6: 2, 11: 2, 16: 2 },
+          propertyOwners: { 1: 1, 6: 1, 11: 1, 16: 1 },
         },
       })
     })
@@ -63,7 +63,7 @@ test.describe('player token visibility', () => {
       const space = page.locator('.space').nth(index)
       await expect(space).toHaveClass(new RegExp(`space--group-${group}`))
       await expect(space.locator('.token')).toHaveCount(1)
-      await expect(space.locator('.space__ownership')).toHaveAttribute('data-owner-number', '3')
+      await expect(space.locator('.space__ownership')).toHaveAttribute('data-owner-number', '2')
       await expect(space.locator('.space__ownership')).toHaveAttribute('aria-label', /Bob/)
       const token = await space.locator('.token').boundingBox()
       const name = await space.locator('.space__name').boundingBox()
