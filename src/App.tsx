@@ -4,6 +4,7 @@ import { advanceComputerState, getComputerActorId } from './game/ai/driver'
 import Board from './components/Board'
 import BoardCenterActions from './components/BoardCenterActions'
 import GamePanel from './components/GamePanel'
+import GameNotifications from './components/GameNotifications'
 import Header from './components/Header'
 import PwaUpdatePrompt from './components/PwaUpdatePrompt'
 import PwaInstallPrompt from './components/PwaInstallPrompt'
@@ -152,6 +153,7 @@ export default function App() {
       <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
         <PwaWakeLockControl language={language} />
+        <GameNotifications game={game} language={language} />
         <div className="game-layout">
           <Board game={game} language={language}>
             <BoardCenterActions
