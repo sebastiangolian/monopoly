@@ -26,7 +26,7 @@ type SpaceProps = {
   language?: Language
 }
 
-const CORNER_ICONS: Record<BoardSpace extends { type: 'corner'; kind: infer K } ? K : never, SpaceIconName> = { go: 'go', jail: 'jail', freeParking: 'parking', goToJail: 'police' }
+const CORNER_ICONS: Record<'go' | 'jail' | 'freeParking' | 'goToJail', SpaceIconName> = { go: 'go', jail: 'jail', freeParking: 'parking', goToJail: 'police' }
 
 function details(space: BoardSpace, index: number, language: Language, game: GameState): { icon?: SpaceIconName; note?: string } {
   const edition = getEdition(game.editionId)
