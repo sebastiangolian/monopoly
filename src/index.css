@@ -878,16 +878,24 @@ body {
   position: absolute;
   top: 50%;
   left: 50%;
-  /* Lay out text along the cell's long axis before rotating it. The
-     content width therefore matches the 1.6fr cell width; its height
-     matches the 1fr cell height. */
-  width: 160%;
-  height: 62.5%;
+  /* Side cells are 1.6× wider than tall. Before the 90° rotation the content box
+     takes the cell's height as its width (62.5% = 1 / 1.6) and the cell's width as
+     its height (160%), so after rotating it covers exactly the cell. */
+  width: 62.5%;
+  height: 160%;
   min-height: 0;
   flex: none;
   padding: 0;
   transform-origin: center;
 }
+
+/* Property cells keep their 24% colour band on the inner edge free of text. */
+.space--left.space--property .space__content,
+.space--right.space--property .space__content {
+  height: calc(160% * 0.76);
+}
+.space--left.space--property .space__content { left: 38%; }
+.space--right.space--property .space__content { left: 62%; }
 
 .space--left .space__content {
   transform: translate(-50%, -50%) rotate(90deg);
@@ -3868,9 +3876,10 @@ fieldset:disabled > legend {
 .game-log__entry { border-color: var(--color-border); }
 
 
-/* Stage 47: keep board labels readable without forcing long names outside a cell. */
+/* Stage 47: keep board labels readable without forcing long names outside a cell.
+   10px is the legibility floor on phones and small desktop boards. */
 .board .space {
-  font-size: clamp(11px, 1.8cqw, 14px);
+  font-size: clamp(10px, 1.8cqw, 14px);
 }
 
 .board .space__name {
