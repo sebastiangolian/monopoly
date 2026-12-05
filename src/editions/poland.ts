@@ -25,7 +25,7 @@ export const polandEdition = createEdition(
     4: 'Podatek doch.', 5: 'Dworzec Płn.', 7: 'Szansa', 10: 'Więzienie',
     12: 'Elektro.', 15: 'Dworzec Zach.', 17: 'Kasa Społ.', 20: 'Parking',
     22: 'Szansa', 25: 'Dworzec Płd.', 28: 'Wodociągi', 30: 'Idź do więz.',
-    32: 'Gorzów', 33: 'Kasa Społ.', 35: 'Dworzec Wsch.', 36: 'Szansa',
+    32: 'Gorzów Wlkp.', 33: 'Kasa Społ.', 35: 'Dworzec Wsch.', 36: 'Szansa',
     38: 'Podatek luks.',
   },
 )
