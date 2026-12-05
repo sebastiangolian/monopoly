@@ -7,8 +7,8 @@ const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
 
 describe('shared visual system', () => {
   it('keeps player token and token-container rules consolidated', () => {
-    const tokenRules = css.match(/^\.token\s*\{/gm) ?? []
-    const tokenContainerRules = css.match(/^\.space__tokens\s*\{/gm) ?? []
+    const tokenRules = css.match(/^\\.token\\s*\\{/gm) ?? []
+    const tokenContainerRules = css.match(/^\\.space__tokens\\s*\\{/gm) ?? []
 
     expect(
       tokenRules,
@@ -20,14 +20,29 @@ describe('shared visual system', () => {
     ).toHaveLength(1)
   })
 
-  it('defines all shared button variants and interaction states', () => {
+  it('defines design tokens and all shared button variants and interaction states', () => {
+    for (const token of [
+      '--color-primary',
+      '--color-surface',
+      '--color-text-strong',
+      '--color-border',
+      '--radius-md',
+      '--shadow-md',
+      '--font-size-md',
+      '--space-4',
+    ]) {
+      expect(css, `Missing shared design token ${token}`).toContain(token)
+    }
+
     for (const variant of ['primary', 'secondary', 'danger', 'ghost', 'icon']) {
       const selector = `button.button--${variant}`
       expect(css, `Missing shared button variant ${variant}; selector ${JSON.stringify(selector)}; CSS length ${css.length}`).toContain(selector)
     }
+
     for (const selector of [
-      'button:not(.space__details-trigger):disabled',
+      'button:not(:disabled):not(.space__details-trigger):hover',
       'button:not(.space__details-trigger):focus-visible',
+      'button:not(.space__details-trigger):disabled',
       '--color-disabled-bg',
       '--color-disabled-text',
     ]) {
@@ -35,14 +50,22 @@ describe('shared visual system', () => {
     }
   })
 
-  it('styles native form controls, cards, dialogs and mobile sheets', () => {
+  it('styles native form controls, cards, panels, dialogs and mobile sheets', () => {
     for (const selector of [
-      'select, textarea',
-      "input[type='checkbox'], input[type='radio']",
+      "input:not([type='checkbox']):not([type='radio'])",
+      "input[type='checkbox']",
+      "input[type='radio']",
+      'select',
+      'textarea',
       'fieldset',
       '.panel__players li',
+      '.panel__property-item',
+      '.card-draw',
+      '.game-log',
+      '.panel__auction',
+      '.panel__trade',
       '.space-dialog',
-      '.mobile-game-sheet',
+      '.panel > .mobile-game-sheet[role=\'dialog\']',
     ]) {
       expect(css, `Missing shared control/surface selector ${JSON.stringify(selector)}; CSS length ${css.length}`).toContain(selector)
     }
