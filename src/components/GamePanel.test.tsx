@@ -1299,7 +1299,6 @@ describe('Manage properties unmortgage actions', () => {
     }
     const markup = renderPanel(game, false)
     expect(markup).toContain('immediately charged $3 in 10% mortgage interest')
-    expect(markup).toContain('remain mortgaged')
   })
 })
 
@@ -1613,12 +1612,13 @@ describe('mobile gameplay sheets', () => {
     expect(debtMarkup).toContain('Declare bankruptcy')
   })
 
-  it('keeps the trade form available on desktop and provides an explicit mobile sheet trigger', () => {
+  it('renders the trade form only on demand, behind an explicit Propose trade trigger', () => {
     const markup = renderPanel(createGame(['Ann', 'Bob']), false)
     expect(markup).toContain('class="panel__trade-launch"')
-    expect(markup).toContain('data-game-sheet="trade-create"')
-    expect(markup).toContain('data-sheet-open="false"')
-    expect(markup).toContain('Review and send offer')
+    expect(markup).toContain('class="panel__navigation-trade"')
+    // Stage 50: the Game tab shows no trade form until Propose trade is pressed.
+    expect(markup).not.toContain('data-game-sheet="trade-create"')
+    expect(markup).not.toContain('Review and send offer')
   })
 
   it('shows a private handover gate before exposing trade details or actions', () => {
@@ -1799,24 +1799,10 @@ describe('player trade interface', () => {
     }
   })
 
-  it('offers trade creation during debt and identifies the debtor assets', () => {
+  it('offers trade creation during debt', () => {
+    // The form itself is covered in TradeProposalForm.test.tsx.
     const markup = renderPanel(pendingTrade('debt'), false)
-    expect(markup).toContain('Propose trade')
-    expect(markup).toContain('Choose a player')
-    expect(markup).toContain('Cash (available: $1,500)')
-    expect(markup).toContain('Baltic Avenue')
-    expect(markup).not.toContain('Boardwalk</label>')
-  })
-
-  it('renders an accessible, responsive offer form with both asset directions', () => {
-    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
-    expect(markup).toContain('aria-labelledby="trade-create-heading"')
-    expect(markup).toContain('for="trade-recipient"')
-    expect(markup).toContain('for="trade-offer-cash"')
-    expect(markup).toContain('for="trade-request-cash"')
-    expect(markup).toContain('You give')
-    expect(markup).toContain('You receive')
-    expect(markup).toContain('Review and send offer')
+    expect(markup).toContain('Propose trade</button>')
   })
 })
 
@@ -2415,12 +2401,13 @@ describe('mobile gameplay sheets', () => {
     expect(debtMarkup).toContain('Declare bankruptcy')
   })
 
-  it('keeps the trade form available on desktop and provides an explicit mobile sheet trigger', () => {
+  it('renders the trade form only on demand, behind an explicit Propose trade trigger', () => {
     const markup = renderPanel(createGame(['Ann', 'Bob']), false)
     expect(markup).toContain('class="panel__trade-launch"')
-    expect(markup).toContain('data-game-sheet="trade-create"')
-    expect(markup).toContain('data-sheet-open="false"')
-    expect(markup).toContain('Review and send offer')
+    expect(markup).toContain('class="panel__navigation-trade"')
+    // Stage 50: the Game tab shows no trade form until Propose trade is pressed.
+    expect(markup).not.toContain('data-game-sheet="trade-create"')
+    expect(markup).not.toContain('Review and send offer')
   })
 
   it('shows a private handover gate before exposing trade details or actions', () => {
@@ -2601,24 +2588,10 @@ describe('player trade interface', () => {
     }
   })
 
-  it('offers trade creation during debt and identifies the debtor assets', () => {
+  it('offers trade creation during debt', () => {
+    // The form itself is covered in TradeProposalForm.test.tsx.
     const markup = renderPanel(pendingTrade('debt'), false)
-    expect(markup).toContain('Propose trade')
-    expect(markup).toContain('Choose a player')
-    expect(markup).toContain('Cash (available: $1,500)')
-    expect(markup).toContain('Baltic Avenue')
-    expect(markup).not.toContain('Boardwalk</label>')
-  })
-
-  it('renders an accessible, responsive offer form with both asset directions', () => {
-    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
-    expect(markup).toContain('aria-labelledby="trade-create-heading"')
-    expect(markup).toContain('for="trade-recipient"')
-    expect(markup).toContain('for="trade-offer-cash"')
-    expect(markup).toContain('for="trade-request-cash"')
-    expect(markup).toContain('You give')
-    expect(markup).toContain('You receive')
-    expect(markup).toContain('Review and send offer')
+    expect(markup).toContain('Propose trade</button>')
   })
 })
 

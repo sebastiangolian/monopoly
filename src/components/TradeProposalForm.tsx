@@ -1,0 +1,143 @@
+import { useState, type Ref } from 'react'
+import { getEdition } from '../editions'
+import { formatCurrency } from '../editions/format'
+import { ownedBy } from '../game/rules'
+import type { DeckName, GameState, TradeAssets } from '../game/state'
+import type { Language } from '../i18n/types'
+import { getDictionary } from '../i18n/index'
+import { getUi, interpolate } from '../i18n/ui'
+
+type Props = {
+  game: GameState
+  language: Language
+  /** The player making the offer: the debtor during a debt, otherwise the current player. */
+  proposerId: number
+  sectionRef?: Ref<HTMLElement>
+  onSubmit: (recipientId: number, offer: TradeAssets, request: TradeAssets) => void
+  onClose: () => void
+}
+
+const TYPE_ORDER = { property: 0, railroad: 1, utility: 2 } as const
+
+/** Stage 50: the trade offer form, opened on demand as a dialog (desktop) or full-height sheet (phone). */
+export default function TradeProposalForm({ game, language, proposerId, sectionRef, onSubmit, onClose }: Props) {
+  const ui = getUi(language)
+  const dictionary = getDictionary(language)
+  const edition = getEdition(game.editionId)
+  const board = edition.spaces.map(({ space }) => space)
+  const money = (amount: number) => formatCurrency(amount, edition, language)
+  const [recipient, setRecipient] = useState('')
+  const [offerCash, setOfferCash] = useState('0')
+  const [requestCash, setRequestCash] = useState('0')
+  const [offerProperties, setOfferProperties] = useState<number[]>([])
+  const [requestProperties, setRequestProperties] = useState<number[]>([])
+  const [offerCards, setOfferCards] = useState<DeckName[]>([])
+  const [requestCards, setRequestCards] = useState<DeckName[]>([])
+  const proposer = game.players.find((player) => player.id === proposerId)
+  const recipientPlayer = recipient === '' ? undefined : game.players.find((player) => player.id === Number(recipient))
+
+  // Colour-group order: streets by board position (groups are contiguous), then railroads, then utilities.
+  const sortedProperties = (ownerId: number) => ownedBy(game.owners, ownerId).sort((a, b) => {
+    const typeA = board[a]?.type, typeB = board[b]?.type
+    const orderA = typeA && typeA in TYPE_ORDER ? TYPE_ORDER[typeA as keyof typeof TYPE_ORDER] : 3
+    const orderB = typeB && typeB in TYPE_ORDER ? TYPE_ORDER[typeB as keyof typeof TYPE_ORDER] : 3
+    return orderA - orderB || a - b
+  })
+
+  const propertyChips = (indexes: number[], selected: number[], setSelected: (update: (current: number[]) => number[]) => void) => (
+    <ul className="trade-form__chips">
+      {indexes.map((index) => {
+        const space = board[index]
+        return (
+          <li key={index}>
+            <label className="panel__trade-check trade-form__chip">
+              <input type="checkbox" checked={selected.includes(index)}
+                onChange={(event) => setSelected((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />
+              <span className={space?.type === 'property' ? `trade-form__swatch space--group-${space.group}` : 'trade-form__swatch trade-form__swatch--plain'} aria-hidden="true" />
+              {space?.name}{game.mortgaged.includes(index) ? ui.panel.mortgagedSuffix : ''}
+            </label>
+          </li>
+        )
+      })}
+    </ul>
+  )
+
+  const cardChips = (cards: readonly DeckName[], selected: DeckName[], setSelected: (update: (current: DeckName[]) => DeckName[]) => void) => (
+    <ul className="trade-form__chips">
+      {cards.map((deck, index) => (
+        <li key={index}>
+          <label className="panel__trade-check trade-form__chip">
+            <input type="checkbox" checked={selected.filter((card) => card === deck).length > cards.slice(0, index + 1).filter((card) => card === deck).length - 1}
+              onChange={(event) => setSelected((current) => event.target.checked ? [...current, deck] : current.filter((_, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck)))} />
+            {deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}
+          </label>
+        </li>
+      ))}
+    </ul>
+  )
+
+  const offerList = sortedProperties(proposerId)
+  const requestList = recipientPlayer ? sortedProperties(recipientPlayer.id) : []
+  const nothingSelected = !Number(offerCash) && !Number(requestCash) &&
+    !offerProperties.length && !requestProperties.length && !offerCards.length && !requestCards.length
+
+  return (
+    <section ref={sectionRef} className="panel__trade mobile-game-sheet trade-form" role="dialog" aria-modal="true" aria-labelledby="trade-create-heading" tabIndex={-1} data-game-sheet="trade-create" data-sheet-open="true">
+      <div className="trade-form__header">
+        <h2 id="trade-create-heading">{dictionary.dialogs.proposeTrade}</h2>
+        <button type="button" className="mobile-game-sheet__close" onClick={onClose}>{dictionary.common.close}</button>
+      </div>
+      <p>{ui.panel.tradeDescription}</p>
+      <form onSubmit={(event) => {
+        event.preventDefault()
+        const cashOffer = Number(offerCash)
+        const cashRequest = Number(requestCash)
+        if (!proposer || !Number.isSafeInteger(cashOffer) || !Number.isSafeInteger(cashRequest) || cashOffer < 0 || cashRequest < 0) return
+        onSubmit(Number(recipient),
+          { cash: cashOffer, properties: offerProperties, jailFreeCards: offerCards },
+          { cash: cashRequest, properties: requestProperties, jailFreeCards: requestCards })
+      }}>
+        <label htmlFor="trade-recipient">{ui.panel.tradeWith}</label>
+        <select id="trade-recipient" required value={recipient} onChange={(event) => {
+          setRecipient(event.target.value)
+          setRequestProperties([])
+          setRequestCards([])
+        }}>
+          <option value="">{ui.panel.choosePlayer}</option>
+          {game.players.filter((candidate) => !candidate.bankrupt && candidate.id !== proposerId)
+            .map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
+        </select>
+        <div className="panel__trade-sides trade-form__sides">
+          <fieldset><legend>{ui.panel.youGive}</legend>
+            <label htmlFor="trade-offer-cash">{interpolate(ui.panel.cashAvailable, { amount: money(proposer?.cash ?? 0) })}</label>
+            <input id="trade-offer-cash" type="number" min="0" step="1" inputMode="numeric" required value={offerCash} onChange={(event) => setOfferCash(event.target.value)} />
+            <h3 className="trade-form__group-title">{ui.panel.properties}</h3>
+            {offerList.length
+              ? propertyChips(offerList, offerProperties, setOfferProperties)
+              : <p className="trade-form__empty">{ui.panel.noPropertiesToOffer}</p>}
+            {(proposer?.jailFreeCards.length ?? 0) > 0 && <>
+              <h3 className="trade-form__group-title">{ui.panel.jailCards}</h3>
+              {cardChips(proposer?.jailFreeCards ?? [], offerCards, setOfferCards)}
+            </>}
+          </fieldset>
+          <fieldset><legend>{ui.panel.youReceive}</legend>
+            <label htmlFor="trade-request-cash">{ui.panel.cashRequested}</label>
+            <input id="trade-request-cash" type="number" min="0" step="1" inputMode="numeric" required value={requestCash} onChange={(event) => setRequestCash(event.target.value)} />
+            <h3 className="trade-form__group-title">{ui.panel.propertiesRequested}</h3>
+            {!recipientPlayer
+              ? <p className="trade-form__empty">{ui.panel.choosePlayerFirst}</p>
+              : requestList.length
+                ? propertyChips(requestList, requestProperties, setRequestProperties)
+                : <p className="trade-form__empty">{ui.panel.noPropertiesToRequest}</p>}
+            {(recipientPlayer?.jailFreeCards.length ?? 0) > 0 && <>
+              <h3 className="trade-form__group-title">{ui.panel.jailCardsRequested}</h3>
+              {cardChips(recipientPlayer?.jailFreeCards ?? [], requestCards, setRequestCards)}
+            </>}
+          </fieldset>
+        </div>
+        <p className="panel__trade-hint">{ui.panel.tradeRestriction}</p>
+        <button type="submit" disabled={!recipient || nothingSelected}>{ui.panel.reviewSendOffer}</button>
+      </form>
+    </section>
+  )
+}

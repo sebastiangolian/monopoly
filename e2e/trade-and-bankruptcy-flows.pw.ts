@@ -7,6 +7,8 @@ test.describe('player trades', () => {
   test('exchanges a property for cash and updates both players atomically', async ({ game, page }) => {
     await game.startGame()
 
+    // Stage 50: the trade form opens on demand.
+    await page.locator('.panel__navigation-trade').click()
     await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
     await selectors.textbox(page, 'Cash requested').fill('100')
     await page.getByLabel('Baltic Avenue', { exact: true }).check()
@@ -60,6 +62,8 @@ test.describe('bankruptcy and winner', () => {
 
     // Alice trades all remaining cash for Reading Railroad. Bob keeps Vermont,
     // the next space Alice will land on, so the subsequent rent is unaffordable.
+    // Stage 50: the trade form opens on demand.
+    await page.locator('.panel__navigation-trade').click()
     await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
     await page.getByLabel(/Cash \(available:/).fill('1340')
     await page.getByLabel('Reading Railroad', { exact: true }).check()
