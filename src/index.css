@@ -4082,11 +4082,11 @@ fieldset:disabled > legend {
   flex: 0 0 auto;
   max-width: 100%;
   margin: 0;
-  overflow: hidden;
+  min-width: 0;
   overflow-wrap: normal;
   word-break: normal;
   white-space: nowrap;
-  text-overflow: clip;
+  font-size: clamp(6px, 0.8em, 9px);
   text-align: center;
 }
 
@@ -4114,8 +4114,8 @@ fieldset:disabled > legend {
   white-space: nowrap;
   overflow-wrap: normal;
   word-break: normal;
-  hyphens: manual;
-  -webkit-hyphens: manual;
+  hyphens: auto;
+  -webkit-hyphens: auto;
   overflow: hidden;
   line-height: 1;
 }
