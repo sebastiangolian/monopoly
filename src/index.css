@@ -4145,3 +4145,55 @@ fieldset:disabled > legend {
 @container (max-width: 420px) {
   .board .space__content { gap: 1px; padding-inline: 0; }
 }
+
+/* Keep side-space content in the cell's full height axis. These rules must stay
+   after the general Stage 47 grid rules above: otherwise the generic content
+   sizing collapses the vertical label track to a few pixels and clips it. */
+.board .space--left .space__content--side,
+.board .space--right .space__content--side {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: stretch;
+  justify-items: center;
+  align-items: center;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  gap: 1px;
+  padding: 0;
+}
+
+.board .space--left .space__name,
+.board .space--right .space__name {
+  grid-row: 1;
+  display: block;
+  width: auto;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  flex: none;
+  white-space: nowrap;
+  overflow: hidden;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  -webkit-hyphens: none;
+  line-height: 1;
+}
+
+.board .space--left .space__name {
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
+}
+
+.board .space--right .space__name {
+  writing-mode: vertical-lr;
+  text-orientation: sideways;
+}
