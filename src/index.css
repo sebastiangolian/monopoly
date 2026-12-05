@@ -3725,3 +3725,103 @@ fieldset:disabled > legend {
 .panel__trade input[type='number'] {
   width: 100%;
 }
+
+
+/* Stage 46: shared visual language for cards, panels and dialog surfaces.
+   These rules intentionally change paint only: sizing, spacing, positioning,
+   overflow, display and responsive behavior remain owned by each component. */
+:where(.panel__players li, .panel__properties, .panel__property-item,
+  .panel__auction-summary > div, .panel__trade-sides fieldset,
+  .panel__trade-sides > section, .panel__game-over, .panel__payment-queue,
+  .panel__auction-mortgage, .card-draw, .game-log, .panel__restart,
+  .panel__standings-scroll) {
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+:where(.panel__players li, .panel__properties, .panel__property-item,
+  .panel__auction-summary > div, .panel__trade-sides fieldset,
+  .panel__trade-sides > section, .panel__game-over, .panel__payment-queue,
+  .game-log, .panel__restart, .panel__standings-scroll) {
+  background-color: var(--color-surface-raised);
+}
+
+.panel__players li.is-current {
+  border-color: var(--color-focus);
+  background-color: var(--color-primary-subtle);
+  box-shadow: inset 0 0 0 1px var(--color-focus), var(--shadow-sm);
+}
+
+.panel__property-item {
+  border-color: rgb(255 255 255 / 42%);
+  background-color: var(--color-surface-green-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel__auction,
+.panel__trade {
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.panel__auction { border-inline-start-color: var(--color-warning, #d69e26); }
+.panel__trade { border-inline-start-color: var(--color-focus); }
+
+.card-draw {
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.game-log {
+  border-color: var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.space-dialog,
+.panel > .mobile-game-sheet[role='dialog'] {
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  color: var(--color-text-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.space-dialog__backdrop { color: var(--color-text-strong); }
+
+@media (max-width: 520px) {
+  .space-dialog {
+    border-color: var(--color-border);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    box-shadow: 0 -8px 28px rgb(16 24 20 / 16%);
+  }
+}
+
+@media (max-width: 599px) {
+  .panel > .mobile-game-sheet {
+    background-color: var(--color-surface);
+    color: var(--color-text-strong);
+    box-shadow: 0 0 0 100vmax rgb(16 24 20 / 58%);
+  }
+}
+
+.panel__auction-summary > div,
+.panel__trade-sides fieldset,
+.panel__trade-sides > section {
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+.panel__game-over {
+  border-color: var(--color-warning, #d69e26);
+  border-radius: var(--radius-lg);
+}
+
+.game-log__entry { border-color: var(--color-border); }
