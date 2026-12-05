@@ -20,6 +20,17 @@ async function startFourPlayers(page: import('@playwright/test').Page) {
   await page.getByRole('button', { name: 'Start game' }).click()
 }
 
+type Box = { x: number; y: number; width: number; height: number }
+
+/** The part of a content box that is visible inside its space (spaces clip overflowing text). */
+function visibleWithin(content: Box, space: Box): Box | null {
+  const x = Math.max(content.x, space.x)
+  const y = Math.max(content.y, space.y)
+  const right = Math.min(content.x + content.width, space.x + space.width)
+  const bottom = Math.min(content.y + content.height, space.y + space.height)
+  return right > x && bottom > y ? { x, y, width: right - x, height: bottom - y } : null
+}
+
 async function expectTokensDoNotCoverContent(space: import('@playwright/test').Locator) {
   const tokens = space.locator('.space__tokens .token')
   await expect(tokens).toHaveCount(4)
@@ -28,10 +39,16 @@ async function expectTokensDoNotCoverContent(space: import('@playwright/test').L
     const rect = element.getBoundingClientRect()
     return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
   }))
+  const spaceBox = await space.boundingBox()
+  expect(spaceBox).not.toBeNull()
   const contentBoxes = await Promise.all([name, space.locator('.space__note')].map((element) => element.boundingBox()))
   expect(contentBoxes[0]).not.toBeNull()
+  const visibleContent = contentBoxes
+    .filter((box): box is NonNullable<typeof box> => box !== null)
+    .map((box) => visibleWithin(box, spaceBox!))
+    .filter((box): box is Box => box !== null)
   for (const token of tokenBoxes) {
-    for (const content of contentBoxes.filter((box): box is NonNullable<typeof box> => box !== null)) {
+    for (const content of visibleContent) {
       const separated = token.right <= content.x || token.left >= content.x + content.width ||
         token.bottom <= content.y || token.top >= content.y + content.height
       expect(separated, `token ${JSON.stringify(token)} overlaps content ${JSON.stringify(content)}`).toBe(true)
@@ -162,10 +179,13 @@ test.describe('player token visibility', () => {
       }))
       const name = await space.locator('.space__name-full:visible, .space__name-abbreviation:visible').first().boundingBox()
       const price = await space.locator('.space__note').boundingBox()
+      const spaceBox = await space.boundingBox()
       expect(name).not.toBeNull()
       expect(price).not.toBeNull()
+      expect(spaceBox).not.toBeNull()
+      const visibleContent = [name!, price!].map((box) => visibleWithin(box, spaceBox!)).filter((box): box is Box => box !== null)
       for (const token of tokenBoxes) {
-        for (const content of [name!, price!]) {
+        for (const content of visibleContent) {
           const separated = token.right <= content.x || token.x >= content.x + content.width ||
             token.bottom <= content.y || token.y >= content.y + content.height
           expect(separated, `separated=${separated}; token=${JSON.stringify(token)}; content=${JSON.stringify(content)}; group=${group}; viewport=${JSON.stringify(page.viewportSize())}`).toBe(true)

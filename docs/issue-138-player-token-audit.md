@@ -88,3 +88,12 @@ tracked separately in issue #143 and is not part of this stage.
 7. Add visual and accessibility coverage at 390px and 1280px, including all
    colour groups, multiple players on one space, computer players, and reduced
    motion.
+
+## Final layout
+
+Spaces are only 30–55 px wide at the default zoom, so a 2×2 cluster of 20 px tokens cannot sit inside a
+space without covering its name or price. The token cluster is therefore positioned just outside the
+space's inner edge, on a track along the board centre (corners use the inner diagonal), and the board
+centre keeps a matching padding so its content stays clear. Ownership and building markers sit on the
+22% inner strip (the colour band; owned railroads and utilities reserve the same strip) and show the
+owner number on the owner's colour.
