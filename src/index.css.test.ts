@@ -1,18 +1,24 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import css from './index.css?raw'
 import { describe, expect, it } from 'vitest'
-
-const css = readFileSync(fileURLToPath(new URL('./index.css', import.meta.url)), 'utf8')
 
 describe('shared visual system', () => {
   it('keeps player token and token-container rules consolidated', () => {
-    expect(css.match(/^\\.token\\s*\\{/gm)).toHaveLength(1)
-    expect(css.match(/^\\.space__tokens\\s*\\{/gm)).toHaveLength(1)
+    const tokenRules = css.match(/^\.token\s*\{/gm) ?? []
+    const tokenContainerRules = css.match(/^\.space__tokens\s*\{/gm) ?? []
+
+    expect(
+      tokenRules,
+      `Expected exactly one top-level .token rule; found ${tokenRules.length}. Matches: ${JSON.stringify(tokenRules)}`,
+    ).toHaveLength(1)
+    expect(
+      tokenContainerRules,
+      `Expected exactly one top-level .space__tokens rule; found ${tokenContainerRules.length}. Matches: ${JSON.stringify(tokenContainerRules)}`,
+    ).toHaveLength(1)
   })
 
   it('defines all shared button variants and interaction states', () => {
     for (const variant of ['primary', 'secondary', 'danger', 'ghost', 'icon']) {
-      expect(css).toContain(`button.button--${variant}`)
+      expect(css, `Missing shared button variant: ${variant}`).toContain(`button.button--${variant}`)
     }
     expect(css).toContain('button:not(.space__details-trigger):disabled')
     expect(css).toContain('button:not(.space__details-trigger):focus-visible')
