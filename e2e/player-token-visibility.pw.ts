@@ -168,7 +168,7 @@ test.describe('player token visibility', () => {
         for (const content of [name!, price!]) {
           const separated = token.right <= content.x || token.x >= content.x + content.width ||
             token.bottom <= content.y || token.y >= content.y + content.height
-          expect(separated, `token ${JSON.stringify(token)} overlaps content ${JSON.stringify(content)} on ${group} space`).toBe(true)
+          expect(separated, `separated=${separated}; token=${JSON.stringify(token)}; content=${JSON.stringify(content)}; group=${group}; viewport=${JSON.stringify(page.viewportSize())}`).toBe(true)
         }
       }
     })
