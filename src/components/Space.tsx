@@ -255,6 +255,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       className={classes.join(' ')}
       style={{ ...style, ...(owner ? { '--owner-color': owner.color } as CSSProperties : {}) }}
       role="group"
+      lang={language}
       aria-label={interpolate(t.spaceLabel, { number: index + 1, name: space.name, owner: owner ? ', ' + interpolate(t.ownedBy, { owner: owner.name }) : '', building: development ? ', ' + buildingLabel(development, language) : '', mortgage: mortgaged ? ', ' + t.mortgaged : '' })}
     >
       {group && <span className="space__band" aria-hidden="true" />}
