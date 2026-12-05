@@ -27,7 +27,7 @@ for (const viewport of phoneViewports) {
           getComputedStyle(element).display !== 'none',
         fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
       })))
-      expect(defaultLabelSizes.every((label) => label.visible && label.fontSize >= 10)).toBe(true)
+      expect(defaultLabelSizes.every((label) => label.visible && label.fontSize >= 10), `Default-zoom label measurements at ${viewport.width}x${viewport.height}: ${JSON.stringify(defaultLabelSizes)}`).toBe(true)
       const prices = page.locator('.board .space__note')
       await expect(prices).not.toHaveCount(0)
       for (const price of await prices.all()) await expect(price).toBeVisible()
@@ -44,7 +44,7 @@ for (const viewport of phoneViewports) {
           effectiveFontSize: Number.parseFloat(getComputedStyle(element).fontSize) * zoom,
         }))
       })
-      expect(zoomedLabelSizes.every((label) => label.visible && label.effectiveFontSize >= 10)).toBe(true)
+      expect(zoomedLabelSizes.every((label) => label.visible && label.effectiveFontSize >= 10), `200%-zoom label measurements at ${viewport.width}x${viewport.height}: ${JSON.stringify(zoomedLabelSizes)}`).toBe(true)
       await page.getByRole('button', { name: 'Fit board' }).click()
 
       const metrics = await page.evaluate(() => ({
@@ -180,6 +180,6 @@ test('prices and readable names remain available on tablet and 390px phone board
     const rect = node.getBoundingClientRect()
     return { visible: style.display !== 'none' && style.visibility === 'visible' && rect.width > 0 && rect.height > 0, fontSize: Number.parseFloat(style.fontSize) }
   }))
-  expect(phoneLabels.every((label) => label.visible && label.fontSize >= 10)).toBe(true)
+  expect(phoneLabels.every((label) => label.visible && label.fontSize >= 10), `390px phone label measurements: ${JSON.stringify(phoneLabels)}`).toBe(true)
   for (const price of await prices.all()) await expect(price).toBeVisible()
 })
