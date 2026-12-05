@@ -20,13 +20,12 @@ export const polandEdition = createEdition(
     communityChest: ["Przejdź na START. Otrzymujesz 200 zł.","Błąd banku na Twoją korzyść. Otrzymujesz 200 zł.","Opłata lekarska. Zapłać 50 zł.","Ze sprzedaży akcji otrzymujesz 50 zł.","Wyjdź bezpłatnie z więzienia. Zachowaj tę kartę.","Idziesz do więzienia. Nie przechodzisz przez START i nie otrzymujesz 200 zł.","Fundusz wakacyjny dojrzewa. Otrzymujesz 100 zł.","Zwrot podatku dochodowego. Otrzymujesz 20 zł.","Masz urodziny. Otrzymujesz 10 zł od każdego gracza.","Polisa ubezpieczeniowa dojrzewa. Otrzymujesz 100 zł.","Opłata szpitalna. Zapłać 100 zł.","Czesne. Zapłać 50 zł.","Otrzymujesz 25 zł za konsultację.","Zdobywasz drugą nagrodę w konkursie piękności. Otrzymujesz 10 zł.","Otrzymujesz spadek w wysokości 100 zł.","Opłata za remont ulic: zapłać 40 zł za każdy dom i 115 zł za każdy hotel."],
   },
   {
-    11: 'Poznań', 12: 'Elektro.', 13: 'Łódź', 14: 'Lublin', 16: 'Wrocław',
+    11: 'Poznań', 13: 'Łódź', 14: 'Lublin', 16: 'Wrocław',
     18: 'Katowice', 19: 'Opole', 31: 'Warszawa', 34: 'Ziel. Góra', 37: 'Zakopane', 39: 'Sopot',
-    32: 'Gorzów',
     4: 'Podatek doch.', 5: 'Dworzec Płn.', 7: 'Szansa', 10: 'Więzienie',
-    12: 'Elektrownia', 15: 'Dworzec Zach.', 17: 'Kasa Społ.', 20: 'Parking',
+    12: 'Elektro.', 15: 'Dworzec Zach.', 17: 'Kasa Społ.', 20: 'Parking',
     22: 'Szansa', 25: 'Dworzec Płd.', 28: 'Wodociągi', 30: 'Idź do więz.',
-    32: 'Gorzów Wlkp.', 33: 'Kasa Społ.', 35: 'Dworzec Wsch.', 36: 'Szansa',
+    32: 'Gorzów', 33: 'Kasa Społ.', 35: 'Dworzec Wsch.', 36: 'Szansa',
     38: 'Podatek luks.',
   },
 )
