@@ -21,8 +21,8 @@ describe('responsive layout regression contract', () => {
   })
 
   it('keeps the board labels readable at narrow widths', () => {
-    expect(css).toMatch(/\.space\s*\{[^}]*font-size:\s*clamp\(7\.5px/i)
-    expect(css).toMatch(/\.space--corner\s*\{[^}]*font-size:\s*clamp\(8\.5px/i)
+    expect(css).toMatch(/\.space\s*\{[^}]*font-size:\s*clamp\(10px/i)
+    expect(css).toMatch(/\.space--corner\s*\{[^}]*font-size:\s*clamp\(10px/i)
     expect(css).toMatch(/@container\s*\(max-width:\s*520px\)/)
   })
 
