@@ -498,9 +498,13 @@ export default function GamePanel({
                 ` (${game.bankAuctionQueue.propertyIndices.length} ${ui.panel.remaining})`}
             </p>
           )}
-          <p className="panel__auction-property"><strong>{auctionProperty.name}</strong>
-            {'price' in auctionProperty && <span> {ui.panel.listedPrice} {money(priceFor(auction.propertyIndex))}</span>}
-          </p>
+          <div className={`panel__auction-property-card ${auctionProperty.type === 'property' ? `space--group-${auctionProperty.group}` : 'panel__auction-property-card--special'}`}>
+            <span className="panel__auction-property-band" aria-hidden="true" />
+            <div className="panel__auction-property-details">
+              <strong>{auctionProperty.name}</strong>
+              {'price' in auctionProperty && <span>{ui.panel.listedPrice} {money(priceFor(auction.propertyIndex))}</span>}
+            </div>
+          </div>
           <p className="panel__auction-mortgage">
             {auctionPropertyMortgaged
               ? <>{interpolate(ui.panel.mortgageRetained, { amount: money(auctionMortgageInterest) })}</>
