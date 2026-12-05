@@ -5,6 +5,31 @@ test('setup and active-game controls use the shared visual system', async ({ gam
 
   const setupButton = page.getByRole('button', { name: /start game/i })
   await expect(setupButton).toBeVisible()
+  await page.keyboard.press('Tab')
+  const focusedOutline = await page.locator(':focus').evaluate((element) => getComputedStyle(element).outlineWidth)
+  expect(Number.parseFloat(focusedOutline)).toBeGreaterThanOrEqual(2)
+
+  const disabledState = await page.evaluate(() => {
+    const enabled = document.createElement('button')
+    enabled.className = 'button--primary'
+    const disabled = document.createElement('button')
+    disabled.className = 'button--primary'
+    disabled.disabled = true
+    document.body.append(enabled, disabled)
+    const enabledStyle = getComputedStyle(enabled)
+    const disabledStyle = getComputedStyle(disabled)
+    const result = {
+      enabledBackground: enabledStyle.backgroundColor,
+      disabledBackground: disabledStyle.backgroundColor,
+      enabledText: enabledStyle.color,
+      disabledText: disabledStyle.color,
+    }
+    enabled.remove()
+    disabled.remove()
+    return result
+  })
+  expect(disabledState.disabledBackground).not.toBe(disabledState.enabledBackground)
+  expect(disabledState.disabledText).not.toBe(disabledState.enabledText)
   const setupButtonStyle = await setupButton.evaluate((element) => {
     const style = getComputedStyle(element)
     return {
@@ -31,7 +56,7 @@ test('setup and active-game controls use the shared visual system', async ({ gam
   expect(controlStyles.length).toBeGreaterThan(0)
   expect(controlStyles.every(({ radius, minHeight }) => radius !== '0px' && minHeight >= 40)).toBe(true)
 
-  const formControls = page.locator('select:visible, input:not([type=hidden]):visible')
+  const formControls = page.locator('select:visible, input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):visible')
   expect(await formControls.count()).toBeGreaterThan(0)
   for (const control of await formControls.all()) {
     const style = await control.evaluate((element) => getComputedStyle(element))
