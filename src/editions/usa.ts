@@ -8,7 +8,7 @@ export const usaEdition = createEdition(
   undefined,
   {
     4: 'Income Tax', 5: 'Reading RR', 10: 'Jail', 12: 'Electric Co.',
-    15: 'Pennsylvania RR', 20: 'Free Parking', 25: 'B. & O. RR',
+    15: 'Penn. RR', 20: 'Free Parking', 25: 'B. & O. RR',
     28: 'Water Works', 30: 'Go to Jail', 35: 'Short Line RR', 38: 'Luxury Tax',
   },
 )
