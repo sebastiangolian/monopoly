@@ -15,15 +15,17 @@ for (const viewport of phoneViewports) {
       const board = page.locator('.board')
       const stage = page.locator('.board-viewport__stage')
       await expect(board).toBeVisible()
-      // Phone boards are too narrow for names at the default zoom (Stage 47): spaces show
-      // colour, icon and price, and names return at 2× zoom, reading at 10px or more.
-      await expect(page.locator('.space__name').first()).toBeHidden()
+      // Stage 47 keeps compact edition names and prices visible at the default phone zoom.
+      const firstPropertyName = page.locator('.space--property .space__name').first()
+      await expect(firstPropertyName).toBeVisible()
+      const defaultNameSize = await firstPropertyName.evaluate((element) => parseFloat(getComputedStyle(element).fontSize))
+      expect(defaultNameSize).toBeGreaterThanOrEqual(10)
       await expect(page.locator('.space__note').first()).toBeVisible()
       for (let step = 0; step < 4; step++) await page.getByRole('button', { name: 'Zoom in' }).click()
       await expect(page.locator('.board-viewport__zoom')).toHaveText('200%')
-      await expect(page.locator('.space__name').first()).toBeVisible()
-      const nameSize = await page.locator('.space__name').first().evaluate((element) => parseFloat(getComputedStyle(element).fontSize))
-      expect(nameSize * 2).toBeGreaterThanOrEqual(10)
+      await expect(firstPropertyName).toBeVisible()
+      const nameSize = await firstPropertyName.evaluate((element) => parseFloat(getComputedStyle(element).fontSize))
+      expect(nameSize).toBeGreaterThanOrEqual(10)
       await page.getByRole('button', { name: 'Fit board' }).click()
 
       const metrics = await page.evaluate(() => ({
@@ -150,7 +152,8 @@ test('prices remain available on tablet and phone boards', async ({ game, page }
   await game.startGame()
   const price = page.locator('.space__note').first()
   await expect(price).toBeVisible()
-  // On phones the name is hidden at the default zoom, so the price keeps its place.
+  // Stage 47 keeps both the compact name and price available at default phone zoom.
+  await expect(page.locator('.space--property .space__name').first()).toBeVisible()
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(price).toBeVisible()
 })
