@@ -20,6 +20,9 @@ export const europeEdition = createEdition(
   },
   undefined,
   {
+    11: 'Paris', 13: 'Lyon', 14: 'Marseille', 16: 'Berlin', 17: 'Comm. Chest',
+    18: 'Hamburg', 19: 'Munich', 31: 'Vienna', 32: 'Prague', 33: 'Comm. Chest',
+    34: 'Budapest', 37: 'London', 39: 'Zurich',
     5: 'N. Station', 10: 'Jail / Visit', 12: 'Power Co.', 15: 'W. Station',
     25: 'S. Station', 28: 'Water Co.', 30: 'Go to Jail', 35: 'E. Station',
     38: 'Luxury Tax',
