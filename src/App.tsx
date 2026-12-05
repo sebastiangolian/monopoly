@@ -206,8 +206,6 @@ export default function App() {
               onUseJailCard={() => update(useJailCard)}
               onRollForDoubles={() => update((g) => rollForDoubles(g, rollAppDice()))}
               onPayDebt={() => update(payDebt)}
-              onAuctionBid={(playerId, amount) => update((g) => placeAuctionBid(g, playerId, amount))}
-              onAuctionDropOut={(playerId) => update((g) => dropOutOfAuction(g, playerId))}
             />
           </Board>
           <div className="game-layout__panel">

@@ -1191,6 +1191,13 @@ body {
   background: #fff;
   color: #171717;
 }
+.panel__auction > * {
+  margin-block: 0;
+}
+/* Sheets are display: block on every layout, so space the sections with margins. */
+.panel__auction > * + * {
+  margin-top: 0.75rem;
+}
 .panel__auction h2 {
   margin: 0;
   font-size: 1.2rem;
@@ -1210,9 +1217,37 @@ body {
   background: #fef3c7;
   color: #78350f;
 }
-.panel__auction-property,
 .panel__auction-hint {
   margin: 0;
+}
+/* Stage 48: property card with the colour band, name and listed price. */
+.panel__auction-property {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+  background: #fff;
+}
+.panel__auction-band {
+  grid-column: 1 / -1;
+  height: 0.9rem;
+  background: var(--group-color, #6b7280);
+}
+.panel__auction-band--plain {
+  height: 0.35rem;
+}
+.panel__auction-property-name {
+  padding: 0.35rem 0 0.6rem 0.75rem;
+  font-size: 1.1rem;
+}
+.panel__auction-price {
+  padding: 0.35rem 0.75rem 0.6rem 0;
+  color: #374151;
+  font-weight: 650;
 }
 .panel__auction-summary {
   display: grid;
@@ -1270,19 +1305,28 @@ body {
   border: 1px solid #991b1b;
 }
 .panel__auction-hint {
-  font-size: 0.85rem;
-  color: #4b5563;
+  font-size: 0.9rem;
+  color: #374151;
 }
-.panel__auction-participants summary {
-  min-height: 2.5rem;
-  display: flex;
-  align-items: center;
-  font-weight: 650;
-  cursor: pointer;
+.panel__auction-participants h3 {
+  margin: 0;
+  font-size: 1rem;
 }
 .panel__auction-participants ol {
   margin: 0.4rem 0 0;
   padding-left: 1.5rem;
+}
+.panel__auction-participants li[data-status='dropped'] {
+  color: #4b5563;
+}
+.panel__auction-dot {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-inline-end: 0.35rem;
+  border: 1px solid rgb(0 0 0 / 35%);
+  border-radius: 50%;
+  vertical-align: -0.05em;
 }
 .panel__auction-participants li {
   display: flex;
@@ -1594,10 +1638,6 @@ body {
   height: 1.25rem;
   min-width: 1.25rem;
   min-height: 1.25rem;
-}
-
-.panel__auction-participants summary {
-  min-height: 2.75rem;
 }
 
 @media (max-width: 599px) {
@@ -3162,22 +3202,26 @@ label:has(> input[type='radio']),
 }
 
 
-/* Stage 41: mandatory choices are focused dialogs; routine events are toast notifications. */
+/* Stage 41: mandatory choices are focused dialogs; routine events are toast notifications.
+   Stage 48: the dialog is centred with margin: auto instead of a transform. A transform made
+   the fixed ::before backdrop cover only the dialog itself and paint over its white
+   background (grey dialog, unreadable labels, board still clickable). The page is now dimmed
+   by a box-shadow (shared dialog style below), and the transparent ::before spans the viewport so clicks on the board or
+   panel behind a modal decision never open a second dialog. */
 .panel > .mobile-game-sheet[role='dialog'] {
   position: fixed;
   z-index: 1000;
-  top: 50%;
-  left: 50%;
+  inset: 0;
   width: min(42rem, calc(100vw - 2rem));
+  height: fit-content;
   max-height: min(85dvh, 52rem);
+  margin: auto;
   overflow: auto;
-  transform: translate(-50%, -50%);
   padding: 1.25rem;
   border: 2px solid #64748b;
   border-radius: 0.85rem;
   background: #fff;
   color: #171717;
-  box-shadow: 0 1rem 3rem rgb(0 0 0 / 25%);
   overscroll-behavior: contain;
 }
 
@@ -3186,7 +3230,6 @@ label:has(> input[type='radio']),
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: rgb(0 0 0 / 62%);
   pointer-events: auto;
 }
 
@@ -3941,8 +3984,11 @@ fieldset:disabled > legend {
   border-radius: var(--radius-xl);
   background-color: var(--color-surface);
   color: var(--color-text-strong);
-  box-shadow: var(--shadow-lg);
 }
+
+.space-dialog { box-shadow: var(--shadow-lg); }
+/* Modal decisions also dim the page behind them (Stage 48). */
+.panel > .mobile-game-sheet[role='dialog'] { box-shadow: 0 0 0 100vmax rgb(16 24 20 / 62%), var(--shadow-lg); }
 
 .space-dialog__backdrop { color: var(--color-text-strong); }
 

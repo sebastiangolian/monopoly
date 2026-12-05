@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { formatCurrency } from '../editions/format'
 import { getEdition } from '../editions'
 import type { GameState } from '../game/state'
@@ -22,8 +21,6 @@ type BoardCenterActionsProps = {
   onUseJailCard: () => void
   onRollForDoubles: () => void
   onPayDebt: () => void
-  onAuctionBid: (playerId: number, amount: number) => void
-  onAuctionDropOut: (playerId: number) => void
 }
 
 export default function BoardCenterActions({
@@ -39,8 +36,6 @@ export default function BoardCenterActions({
   onUseJailCard,
   onRollForDoubles,
   onPayDebt,
-  onAuctionBid,
-  onAuctionDropOut,
 }: BoardCenterActionsProps) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
@@ -55,17 +50,6 @@ export default function BoardCenterActions({
     : undefined
   const player = game.phase === 'debt' ? debtPlayer : game.phase === 'auction' ? auctionBidder : game.players[game.current]
   const computerTurn = player?.controller === 'computer'
-  const [auctionBid, setAuctionBid] = useState(String((auction?.currentBid ?? 0) + 1))
-
-  useEffect(() => {
-    setAuctionBid(String((auction?.currentBid ?? 0) + 1))
-  }, [auction?.propertyIndex, auction?.currentBid, auction?.currentBidderId])
-
-  const auctionAmount = Number(auctionBid)
-  const validAuctionBid = Boolean(
-    auctionBidder && Number.isSafeInteger(auctionAmount) &&
-    auctionAmount > (auction?.currentBid ?? 0) && auctionAmount <= auctionBidder.cash,
-  )
   const auctionProperty = auction ? edition.spaces[auction.propertyIndex]?.space : undefined
 
   return (
@@ -106,31 +90,9 @@ export default function BoardCenterActions({
               <button type="button" className="board-center-actions__secondary" onClick={onRollForDoubles}>{ui.panel.rollDoubles}</button>
             </>
           )}
-          {game.phase === 'auction' && auction && auctionBidder && (
-            <>
-              <label className="board-center-actions__bid-label" htmlFor="board-center-auction-bid">
-                {interpolate(ui.panel.auctionOfferLabel, {
-                  minimum: money(auction.currentBid + 1),
-                  maximum: money(auctionBidder.cash),
-                })}
-              </label>
-              <input
-                id="board-center-auction-bid"
-                type="number"
-                inputMode="numeric"
-                min={auction.currentBid + 1}
-                max={auctionBidder.cash}
-                step="1"
-                value={auctionBid}
-                onChange={(event) => setAuctionBid(event.target.value)}
-              />
-              <button type="button" disabled={!validAuctionBid} onClick={() => onAuctionBid(auctionBidder.id, auctionAmount)}>
-                {ui.panel.raiseOffer}
-              </button>
-              <button type="button" className="board-center-actions__secondary" onClick={() => onAuctionDropOut(auctionBidder.id)}>
-                {ui.panel.dropOut}
-              </button>
-            </>
+          {game.phase === 'auction' && (
+            // The auction dialog holds the bid controls; the centre behind it only names the phase.
+            <p className="board-center-actions__waiting" role="status">{ui.panel.propertyAuction}</p>
           )}
           {game.phase === 'debt' && game.debt && (
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>

@@ -16,8 +16,6 @@ const callbacks = () => ({
   onUseJailCard: vi.fn(),
   onRollForDoubles: vi.fn(),
   onPayDebt: vi.fn(),
-  onAuctionBid: vi.fn(),
-  onAuctionDropOut: vi.fn(),
 })
 
 function render(game: GameState, overrides: Partial<ComponentProps<typeof BoardCenterActions>> = {}) {
@@ -112,10 +110,10 @@ describe('compact board-centre actions', () => {
     expect(markup).toContain('Bob')
     expect(markup).not.toContain('<strong>Ann</strong>')
     expect(markup).toContain('Reading Railroad')
-    expect(markup).toContain(getUi('en').panel.raiseOffer)
-    expect(markup).toContain(getUi('en').panel.dropOut)
-    expect(markup).toContain('min="51"')
-    expect(markup).toContain('max="1500"')
+    // Stage 48: bid controls live only in the auction dialog, not in the board centre behind it.
+    expect(markup).toContain(getUi('en').panel.propertyAuction)
+    expect(markup).not.toContain(getUi('en').panel.raiseOffer)
+    expect(markup).not.toContain('<input')
   })
 
   it('uses the debtor identity and disables settlement when payment is not affordable', () => {

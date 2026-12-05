@@ -503,14 +503,17 @@ export default function GamePanel({
                 ` (${game.bankAuctionQueue.propertyIndices.length} ${ui.panel.remaining})`}
             </p>
           )}
-          <p className="panel__auction-property"><strong>{auctionProperty.name}</strong>
-            {'price' in auctionProperty && <span> {ui.panel.listedPrice} {money(priceFor(auction.propertyIndex))}</span>}
+          <p className="panel__auction-property">
+            <span
+              className={auctionProperty.type === 'property' ? `panel__auction-band space--group-${auctionProperty.group}` : 'panel__auction-band panel__auction-band--plain'}
+              aria-hidden="true"
+            />
+            <strong className="panel__auction-property-name">{auctionProperty.name}</strong>
+            {'price' in auctionProperty && <span className="panel__auction-price">{ui.panel.listedPrice} {money(priceFor(auction.propertyIndex))}</span>}
           </p>
-          <p className="panel__auction-mortgage">
-            {auctionPropertyMortgaged
-              ? <>{interpolate(ui.panel.mortgageRetained, { amount: money(auctionMortgageInterest) })}</>
-              : ui.panel.noMortgage}
-          </p>
+          {auctionPropertyMortgaged && (
+            <p className="panel__auction-mortgage">{interpolate(ui.panel.mortgageRetained, { amount: money(auctionMortgageInterest) })}</p>
+          )}
           <dl className="panel__auction-summary">
             <div><dt>{ui.panel.currentOffer}</dt><dd>{money(auction.currentBid, language)}</dd></div>
             <div><dt>{ui.panel.leadingBidder}</dt><dd>{auctionLeader ? auctionLeader.name : ui.panel.noBids}</dd></div>
@@ -543,19 +546,19 @@ export default function GamePanel({
           ) : (
             <p>{ui.panel.auctionNoActions}</p>
           )}
-          <details className="panel__auction-participants">
-            <summary>{ui.panel.participantsStatus}</summary>
+          <section className="panel__auction-participants" aria-labelledby="auction-participants-heading">
+            <h3 id="auction-participants-heading">{ui.panel.participantsStatus}</h3>
             <ol>
               {auction.participants.map((participant) => {
                 const participantPlayer = game.players.find((player) => player.id === participant.playerId)
                 if (!participantPlayer) return null
-                return <li key={participant.playerId}>
-                  <span>{participantPlayer.name} — {money(participantPlayer.cash, language)}</span>
+                return <li key={participant.playerId} data-status={participant.status === 'dropped' ? 'dropped' : participant.playerId === auction.highestBidderId ? 'leading' : 'active'}>
+                  <span><span className="panel__auction-dot" style={{ background: participantPlayer.color }} aria-hidden="true" />{participantPlayer.name} — {money(participantPlayer.cash, language)}</span>
                   <strong>{participant.status === 'dropped' ? ui.panel.withdrawn : participant.playerId === auction.highestBidderId ? ui.panel.leading : ui.panel.inAuction}</strong>
                 </li>
               })}
             </ol>
-          </details>
+          </section>
         </section>
       )}
       {game.phase === 'debt' && game.debt && (
@@ -756,11 +759,6 @@ export default function GamePanel({
           )}
           {game.phase === 'roll' && <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>}
           {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
-          {game.phase === 'auction' && auction && auctionBidder && <>
-            <input aria-label={ui.panel.raiseOffer} type="number" inputMode="numeric" min={auction.currentBid + 1} max={auctionBidder.cash} step="1" value={auctionBid} onChange={(event) => setAuctionBid(event.target.value)} />
-            <button type="button" disabled={!Number.isSafeInteger(Number(auctionBid)) || Number(auctionBid) <= auction.currentBid || Number(auctionBid) > auctionBidder.cash} onClick={() => onAuctionBid(auctionBidder.id, Number(auctionBid))}>{ui.panel.raiseOffer}</button>
-            <button type="button" className="panel__auction-drop" onClick={() => onAuctionDropOut(auctionBidder.id)}>{ui.panel.dropOut}</button>
-          </>}
           {game.phase === 'debt' && game.debt && <>
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
             {!canPayDebt && <button type="button" onClick={() => setConfirmBankruptcy(true)}>{ui.panel.declareBankruptcy}</button>}
