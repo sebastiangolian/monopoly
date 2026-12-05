@@ -728,49 +728,41 @@ body {
   display: flex;
   width: 100%;
   min-width: 0;
-  flex: 1 1 auto;
+  min-height: 0;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: inherit;
-  padding: 4px 0 calc(2 * max(20px, 2.8cqw) + 6px);
+  padding: 4px 0;
 }
 .space__tokens {
-  position: absolute;
+  position: relative;
   z-index: 3;
-  left: 50%;
-  bottom: 2px;
+  inset: auto;
   display: grid;
   grid-template-columns: repeat(2, max-content);
   grid-auto-rows: max-content;
   align-content: end;
   justify-content: center;
   justify-items: center;
+  align-self: center;
+  flex: 0 0 auto;
   gap: 2px;
   width: max-content;
   max-width: 100%;
+  margin: 0 auto 2px;
   padding: 2px;
-  transform: translateX(-50%);
+  transform: none;
   background: rgb(255 255 255 / 72%);
   border-radius: 6px;
   pointer-events: none;
 }
 .space__tokens:empty { display: none; }
-.space--corner .space__content { padding: 8% 8% 30%; }
-.space--corner .space__tokens { bottom: 4%; }
-.space--corner-jail .space__tokens {
-  top: 4%;
-  right: 4%;
-  bottom: auto;
-  left: auto;
-  transform: none;
-}
-.space--corner-goToJail .space__tokens {
-  right: auto;
-  bottom: 4%;
-  left: 4%;
-  transform: none;
-}
+.space--corner .space__content { padding: 8% 8% 4%; }
+.space--corner .space__tokens { margin-bottom: 4%; }
+.space--corner-jail .space__tokens { align-self: flex-end; }
+.space--corner-goToJail .space__tokens { align-self: flex-start; }
 .token {
   position: relative;
   display: inline-grid;
