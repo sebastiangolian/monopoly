@@ -10,7 +10,7 @@ Built with React, TypeScript and Vite; live at <https://sebastiangolian.github.i
 
 ## Current status
 
-**Stages 1–41 are delivered** (Milestones A–H, issues closed, pull requests merged). Stage 44's implementation is submitted in [PR #141](https://github.com/sebastiangolian/monopoly/pull/141); CI verification and merge are pending. The app version is set automatically from Conventional Commits and shown in the header. **Milestone I – playtesting fixes (Stages 42–45) is in progress.** Stage 46 (Milestone J) has been submitted in [PR #159](https://github.com/sebastiangolian/monopoly/pull/159); CI verification and merge are pending.
+**Stages 1–41 are delivered** (Milestones A–H, issues closed, pull requests merged). Stage 44's implementation is submitted in [PR #141](https://github.com/sebastiangolian/monopoly/pull/141); CI verification and merge are pending. The app version is set automatically from Conventional Commits and shown in the header. **Milestone I – playtesting fixes (Stages 42–45) is in progress.** Stage 46 (Milestone J) has been submitted in [PR #159](https://github.com/sebastiangolian/monopoly/pull/159); CI verification and merge are pending. Stage 47 has been implemented in [PR #160](https://github.com/sebastiangolian/monopoly/pull/160); unit tests and the production build pass, but Playwright currently reports board-label overflow and mobile font-size regressions that still require fixes.
 
 Open items:
 
@@ -75,6 +75,8 @@ Open items:
 
 Before Stage 1: project scaffold and Pages deployment (#1, #4), board UI (#3), turn loop and doubles (#7, #10), purchases and rent (#8), Jail (#12) and Chance / Community Chest (#14).
 
+| 47 | [Board space names without broken or clipped text](https://github.com/sebastiangolian/monopoly/issues/143) | J | #160 (implementation submitted; unit tests and build pass, Playwright overflow and mobile typography failures remain) |
+
 ## Milestones
 
 ### A – Playable from start to winner (Stages 1–6)
@@ -113,9 +115,9 @@ A simplified board centre with the active player and phase-specific primary acti
 
 Issues found while playing the deployed app: decisions and notifications wait until the token reaches its space (and a decision is shown in one place only); the custom in-app PWA install banner is removed so supported browsers can provide their native installation experience; the *Manage properties* panel gets a card layout that never breaks text letter by letter; player tokens become larger, higher-contrast and distinguishable without colour.
 
-### J – Visual polish (Stage 46)
+### J – Visual polish (Stages 46–47)
 
-A shared visual language across setup, gameplay and dialogs: CSS design tokens; consistent primary, secondary, danger, ghost and icon buttons; styled native form controls; unified cards, panels and dialogs; locally rendered SVG board-space icons; and automated unit, responsive-browser and axe coverage across English, Polish and Spanish with USA, Europe and Poland editions. Implementation is submitted in PR #159; CI verification is pending.
+A shared visual language across setup, gameplay and dialogs: CSS design tokens; consistent primary, secondary, danger, ghost and icon buttons; styled native form controls; unified cards, panels and dialogs; locally rendered SVG board-space icons; and readable board-space labels with side-column text rotation, edition-specific short names, language-aware hyphenation, separated name / icon / price sections, and responsive typography. Stage 46 is submitted in PR #159. Stage 47 is submitted in PR #160; its unit tests and production build pass, but Playwright still reports label overflow and mobile typography regressions, so the stage is not yet fully verified.
 
 ## Definition of done (version 1.0)
 
