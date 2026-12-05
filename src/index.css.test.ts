@@ -1,10 +1,13 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import css from './index.css?raw'
+
+const css = readFileSync(fileURLToPath(new URL('./index.css', import.meta.url)), 'utf8')
 
 describe('shared visual system', () => {
   it('keeps player token and token-container rules consolidated', () => {
-    expect(css.match(/^\.token\s*\{/gm)).toHaveLength(1)
-    expect(css.match(/^\.space__tokens\s*\{/gm)).toHaveLength(1)
+    expect(css.match(/^\\.token\\s*\\{/gm)).toHaveLength(1)
+    expect(css.match(/^\\.space__tokens\\s*\\{/gm)).toHaveLength(1)
   })
 
   it('defines all shared button variants and interaction states', () => {
