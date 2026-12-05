@@ -164,6 +164,14 @@ describe('Board property indicators and details', () => {
     expect(polishMarkup).toContain('Gorzów Wielkopolski')
     expect(polishMarkup).toContain('Gorzów Wlkp.')
 
+    vi.mocked(useState).mockReturnValue([true, vi.fn()])
+    const polishDialogMarkup = renderToStaticMarkup(
+      <Space space={poland.spaces[32].space} index={32} side="bottom" style={{}} game={state({ editionId: 'poland' })} />,
+    )
+    expect(polishDialogMarkup).toContain('role="dialog"')
+    expect(polishDialogMarkup).toContain('<h2 id="space-dialog-title-32">Gorzów Wielkopolski</h2>')
+
+    vi.mocked(useState).mockReturnValue([false, vi.fn()])
     const usa = getEdition('usa')
     const usaMarkup = renderToStaticMarkup(
       <Space space={usa.spaces[5].space} index={5} side="bottom" style={{}} game={state()} />,
