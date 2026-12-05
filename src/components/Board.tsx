@@ -10,6 +10,8 @@ import { describeGameEvent } from './GameLog'
 
 type BoardProps = {
   children?: ReactNode
+  /** Rendered over the board stage, outside the zoom transform (e.g. game notifications). */
+  overlay?: ReactNode
   game: GameState
   language?: Language
   onMovementChange?: (moving: boolean) => void
@@ -89,7 +91,7 @@ export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' 
   return Array.from({ length: Math.abs(event.steps) }, (_, index) => (event.from + direction * (index + 1) + SPACES.length) % SPACES.length)
 }
 
-export default function Board({ children, game, language = 'en', onMovementChange }: BoardProps) {
+export default function Board({ children, overlay, game, language = 'en', onMovementChange }: BoardProps) {
   const t = getUi(language)
   const activePlayer = game.players[game.current]
   const [tokenPositions, setTokenPositions] = useState<Record<number, number>>(
@@ -326,6 +328,7 @@ export default function Board({ children, game, language = 'en', onMovementChang
         {children}
       </div>
         </div>
+        {overlay}
       </div>
     </section>
   )

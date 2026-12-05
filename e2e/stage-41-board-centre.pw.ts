@@ -40,7 +40,8 @@ test.describe('Stage 41 board-centre purchase and rent', () => {
     await expect(notification).toBeVisible()
     await expect(notification).not.toBeFocused()
     await expect(notification).toHaveAttribute('aria-live', 'polite')
-    await expect(notification).toHaveCSS('pointer-events', 'none')
+    // Stage 49: the notification can be dismissed with a tap; it never takes focus.
+    await expect(notification).toHaveCSS('cursor', 'pointer')
     await expect(selectors.events(page)).toContainText('Alice bought Reading Railroad')
     await expect(notification).toBeHidden({ timeout: 6000 })
     await expect(selectors.events(page)).toContainText('Alice bought Reading Railroad')
