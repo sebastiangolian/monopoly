@@ -7,8 +7,8 @@ const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
 
 describe('shared visual system', () => {
   it('keeps player token and token-container rules consolidated', () => {
-    const tokenRules = css.match(/^\\.token\\s*\\{/gm) ?? []
-    const tokenContainerRules = css.match(/^\\.space__tokens\\s*\\{/gm) ?? []
+    const tokenRules = css.match(/^\.token\s*\{/gm) ?? []
+    const tokenContainerRules = css.match(/^\.space__tokens\s*\{/gm) ?? []
 
     expect(
       tokenRules,
