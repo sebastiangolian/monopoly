@@ -21,9 +21,9 @@ describe('responsive layout regression contract', () => {
   })
 
   it('keeps the board labels readable at narrow widths', () => {
-    expect(css).toMatch(/\.space\s*\{[^}]*font-size:\s*clamp\(7\.5px/i)
-    expect(css).toMatch(/\.space--corner\s*\{[^}]*font-size:\s*clamp\(8\.5px/i)
-    expect(css).toMatch(/@container\s*\(max-width:\s*520px\)/)
+    expect(css).toMatch(/\.space\s*\{[^}]*font-size:\s*clamp\(10px/i)
+    expect(css).toMatch(/\.space--corner\s*\{[^}]*font-size:\s*clamp\(10px/i)
+    expect(css).toMatch(/@container\s*\(max-width:\s*920px\)/)
   })
 
   it('provides at least 44 px controls and touch-friendly checkbox and radio labels', () => {

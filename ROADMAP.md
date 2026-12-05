@@ -10,7 +10,7 @@ Built with React, TypeScript and Vite; live at <https://sebastiangolian.github.i
 
 ## Current status
 
-**Stages 1–44 and 46 are delivered** (Milestones A–H, most of Milestone I and the first stage of Milestone J; issues closed, pull requests merged). The app version is set automatically from Conventional Commits and shown in the header. **Next: Stage 45 ([PR #158](https://github.com/sebastiangolian/monopoly/pull/158)), then Milestone J – visual polish (Stages 47–60).**
+**Stages 1–47 are delivered** (Milestones A–I and the first stages of Milestone J; issues closed, pull requests merged). The app version is set automatically from Conventional Commits and shown in the header. **Next: Milestone J – visual polish (Stages 48–60).**
 
 Open items:
 
@@ -70,9 +70,9 @@ Open items:
 | 42 | [Show decisions and notifications only after the token reaches its space](https://github.com/sebastiangolian/monopoly/issues/135) | I | #139 |
 | 43 | [Remove the in-app PWA install banner](https://github.com/sebastiangolian/monopoly/issues/136) | I | #140 |
 | 44 | [Fix the Manage properties panel layout](https://github.com/sebastiangolian/monopoly/issues/137) | I | #141 |
-| 45 | [Make player tokens clearly visible on the board](https://github.com/sebastiangolian/monopoly/issues/138) | I | #158 (in review) |
+| 45 | [Make player tokens clearly visible on the board](https://github.com/sebastiangolian/monopoly/issues/138) | I | #158 |
 | 46 | [Shared visual style for buttons, inputs, cards and dialogs](https://github.com/sebastiangolian/monopoly/issues/142) | J | #159 |
-| 47 | [Board space names without broken or clipped text](https://github.com/sebastiangolian/monopoly/issues/143) | J | Planned |
+| 47 | [Board space names without broken or clipped text](https://github.com/sebastiangolian/monopoly/issues/143) | J | #160 |
 | 48 | [Readable property auction dialog](https://github.com/sebastiangolian/monopoly/issues/144) | J | Planned |
 | 49 | [Game notifications keep pace with the game](https://github.com/sebastiangolian/monopoly/issues/145) | J | Planned |
 | 50 | [Open the trade form on demand in a dialog](https://github.com/sebastiangolian/monopoly/issues/146) | J | Planned |
@@ -88,6 +88,7 @@ Open items:
 | 60 | [Header layout: title, version and language aligned](https://github.com/sebastiangolian/monopoly/issues/156) | J | Planned |
 
 Before Stage 1: project scaffold and Pages deployment (#1, #4), board UI (#3), turn loop and doubles (#7, #10), purchases and rent (#8), Jail (#12) and Chance / Community Chest (#14).
+
 
 ## Milestones
 
@@ -129,7 +130,7 @@ Issues found while playing the deployed app: decisions and notifications wait un
 
 ### J – Visual polish (Stages 46–60)
 
-Findings of a visual review of v1.14.1 on desktop and phone: one shared style for controls and dialogs; complete, unclipped space names; a readable auction dialog; notifications that keep pace with the game; the trade form and device settings moved out of the main view; computer controls only in games with computer players; a board that fits a laptop screen with dice in its centre; a cleaner phone action bar, panel tabs, Players tab, header and new game screen. Stage 46 delivered CSS design tokens, the shared button / form-control / card / dialog styles and SVG board-space icons.
+Findings of a visual review of v1.14.1 on desktop and phone: one shared style for controls and dialogs; complete, unclipped space names; a readable auction dialog; notifications that keep pace with the game; the trade form and device settings moved out of the main view; computer controls only in games with computer players; a board that fits a laptop screen with dice in its centre; a cleaner phone action bar, panel tabs, Players tab, header and new game screen. Stage 46 delivered CSS design tokens, the shared button / form-control / card / dialog styles and SVG board-space icons; Stage 47 made board labels fit without rotation and shows colour, icon and price on phone boards, with names at 2× zoom.
 
 ## Definition of done (version 1.0)
 

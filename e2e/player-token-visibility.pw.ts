@@ -41,8 +41,10 @@ async function expectTokensDoNotCoverContent(space: import('@playwright/test').L
   }))
   const spaceBox = await space.boundingBox()
   expect(spaceBox).not.toBeNull()
-  const contentBoxes = await Promise.all([name, space.locator('.space__note')].map((element) => element.boundingBox()))
-  expect(contentBoxes[0]).not.toBeNull()
+  // Phone boards hide names at the default zoom (Stage 47); the price is then the content to keep clear.
+  const contentBoxes = await Promise.all([name, space.locator('.space__note')].map(async (element) =>
+    await element.count() > 0 ? element.boundingBox() : null))
+  expect(contentBoxes.some((box) => box !== null)).toBe(true)
   const visibleContent = contentBoxes
     .filter((box): box is NonNullable<typeof box> => box !== null)
     .map((box) => visibleWithin(box, spaceBox!))

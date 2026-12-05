@@ -324,17 +324,24 @@ body {
   border: 1px solid var(--board-border);
   background: var(--board-paper);
   text-align: center;
-  font-size: 11px;
+  font-size: clamp(10px, 1.15cqw, 14px);
   line-height: 1.1;
 }
 
 .space__name {
   display: block;
+  flex: 0 1 auto;
   width: 100%;
-  font-size: max(11px, 1em);
+  min-width: 0;
+  margin: 0;
+  font-size: max(10px, 1em);
   font-weight: 600;
-  overflow-wrap: anywhere;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: normal;
+  word-break: normal;
   hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .space__name-abbreviation {
@@ -363,7 +370,7 @@ body {
 
 /* Corners are larger: bigger text and icons. */
 .space--corner {
-  font-size: clamp(6px, 1.7cqw, 13px);
+  font-size: clamp(10px, 1.7cqw, 13px);
   font-weight: 700;
   background: #f4e8b8;
 }
@@ -465,7 +472,7 @@ body {
 }
 
 /* Compact edition labels preserve legibility on phone-sized boards. */
-@container (max-width: 520px) {
+@container (max-width: 920px) {
   .space__name-full { display: none; }
   .space__name-abbreviation { display: inline; }
 }
@@ -956,6 +963,20 @@ body {
   outline-offset: -4px;
   background-image: linear-gradient(rgba(29, 78, 216, 0.13), rgba(29, 78, 216, 0.13));
 }
+.space__icon {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin: 0;
+}
+.space__note {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin: 0;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 /* Spaces are only a few dozen pixels wide, so player tokens cannot fit inside them
    without covering the name or price. The token cluster sits just outside the space's
    inner edge, on a track along the board centre; the space keeps clipping its text. */
@@ -1774,12 +1795,16 @@ label:has(> input[type='radio']),
   outline-offset: -3px;
 }
 
-.space {
-  font-size: clamp(7.5px, 1.8cqw, 11px);
+ .space {
+  font-size: clamp(11px, 1.8cqw, 14px);
+}
+
+.space__name {
+  font-size: max(11px, 1em);
 }
 
 .space--corner {
-  font-size: clamp(8.5px, 1.9cqw, 13px);
+  font-size: clamp(11px, 1.9cqw, 13px);
 }
 
 @media (max-width: 520px) {
@@ -3911,3 +3936,58 @@ fieldset:disabled > legend {
 }
 
 .game-log__entry { border-color: var(--color-border); }
+
+
+/* Stage 47: keep board labels readable without forcing long names outside a cell.
+   10px is the legibility floor on phones and small desktop boards. */
+.board .space {
+  font-size: clamp(10px, 1.75cqw, 14px);
+}
+
+.board .space__name {
+  max-width: 100%;
+  min-width: 0;
+  font-size: 1em;
+  line-height: 1;
+  white-space: normal;
+  text-align: center;
+}
+
+.board .space--corner {
+  font-size: clamp(11px, 1.9cqw, 13px);
+}
+
+/* Side cells are 1.6× wider than tall: a smaller icon leaves room for the name. */
+.space--left .space__icon,
+.space--right .space__icon {
+  font-size: 1.1em;
+}
+
+/* Phone-sized boards: a space is only ~27px wide, too narrow for any readable name.
+   At the default zoom spaces show colour, icon and price; the name stays in the
+   space's accessible label and details dialog. Zooming in to 2× or more shows the
+   abbreviations again, sized so they read at 10px after scaling. */
+@container (max-width: 460px) {
+  .board .space__name { display: none; }
+  .board .space__note { display: block; font-size: 0.9em; }
+}
+.board[data-zoom-detail] .space__name {
+  display: block;
+  font-size: calc(10px / var(--board-zoom, 1));
+}
+.board[data-zoom-detail] .space__icon {
+  font-size: calc(12px / var(--board-zoom, 1));
+}
+.board[data-zoom-detail] .space__note {
+  font-size: calc(9px / var(--board-zoom, 1));
+}
+
+/* Font metrics differ between platforms (Linux renders wider than macOS); give the
+   tightest abbreviations a few percent of headroom on small desktop and tablet boards. */
+.board .space--bottom,
+.board .space--top {
+  padding-inline: 1px;
+}
+.board .space__name-abbreviation {
+  letter-spacing: -0.03em;
+}
