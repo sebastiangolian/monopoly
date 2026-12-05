@@ -31,7 +31,7 @@ test.describe('human offers a trade to a computer player', () => {
     const page = game.page
     await startHumanComputerGame(page)
 
-    await selectors.button(page, 'Propose trade').click()
+    await page.locator('.panel__navigation-actions').getByRole('button', { name: 'Propose trade' }).click()
     await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
     await page.getByLabel(/Cash \(available:/).fill('500')
     await page.getByLabel('Reading Railroad', { exact: true }).check()
@@ -57,7 +57,7 @@ test.describe('human offers a trade to a computer player', () => {
       const page = game.page
       await startHumanComputerGame(page)
 
-      await selectors.button(page, 'Propose trade').click()
+      await page.locator('.panel__navigation-actions').getByRole('button', { name: 'Propose trade' }).click()
       await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
       await page.getByLabel(/Cash \(available:/).fill('20')
       await page.getByLabel('Reading Railroad', { exact: true }).check()

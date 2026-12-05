@@ -78,6 +78,7 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
                   Boolean(card && rect.left >= card.left - 1 && rect.right <= card.right + 1) &&
                   rect.width > 0
               }),
+              touchButtonHeights: buttons.map((button) => Math.round(button.getBoundingClientRect().height * 100) / 100),
               touchButtonsMeetMinimumHeight: window.innerWidth > 600 || buttons.every((button) =>
                 button.getBoundingClientRect().height >= 44,
               ),
@@ -107,7 +108,7 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
           expect(layout.documentWidth, `${edition}/${language}/${width}: page horizontal overflow`).toBeLessThanOrEqual(layout.viewportWidth)
           expect(layout.cardsFit, `${edition}/${language}/${width}: property card overflow`).toBe(true)
           expect(layout.buttonsFit, `${edition}/${language}/${width}: clipped action button`).toBe(true)
-          expect(layout.touchButtonsMeetMinimumHeight, `${edition}/${language}/${width}: touch action button is shorter than 44px`).toBe(true)
+          expect(layout.touchButtonsMeetMinimumHeight, `${edition}/${language}/${width}: touch action button is shorter than 44px; measured heights: ${JSON.stringify(layout.touchButtonHeights)}`).toBe(true)
           expect(layout.textFitsLongestWord, `${edition}/${language}/${width}: text column is narrower than its longest word`).toBe(true)
           expect(layout.narrowActionsAreStacked, `${edition}/${language}/${width}: narrow actions are not full width`).toBe(true)
 

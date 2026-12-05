@@ -38,7 +38,7 @@ test.describe('Stage 41 desktop game navigation', () => {
 
   test('opens the existing trade sheet from navigation and keeps its form available', async ({ game, page }) => {
     await game.startGame()
-    await page.getByRole('button', { name: 'Propose trade' }).click()
+    await page.locator('.panel__navigation-actions').getByRole('button', { name: 'Propose trade' }).click()
 
     const trade = page.locator('[data-game-sheet="trade-create"]')
     await expect(trade).toBeVisible()
@@ -49,7 +49,7 @@ test.describe('Stage 41 desktop game navigation', () => {
 
   test('opens the existing restart confirmation from navigation and restores focus on cancel', async ({ game, page }) => {
     await game.startGame()
-    const restart = page.getByRole('button', { name: 'Restart' })
+    const restart = page.locator('.panel__navigation-actions').getByRole('button', { name: 'Restart' })
     await restart.click()
 
     const confirmation = page.getByRole('alertdialog')
