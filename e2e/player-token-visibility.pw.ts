@@ -32,8 +32,9 @@ async function expectTokensDoNotCoverContent(space: import('@playwright/test').L
   expect(contentBoxes[0]).not.toBeNull()
   for (const token of tokenBoxes) {
     for (const content of contentBoxes.filter((box): box is NonNullable<typeof box> => box !== null)) {
-      expect(token.right <= content.x || token.left >= content.x + content.width ||
-        token.bottom <= content.y || token.top >= content.y + content.height).toBe(true)
+      const separated = token.right <= content.x || token.left >= content.x + content.width ||
+        token.bottom <= content.y || token.top >= content.y + content.height
+      expect(separated, `token ${JSON.stringify(token)} overlaps content ${JSON.stringify(content)}`).toBe(true)
     }
   }
 }
@@ -165,8 +166,9 @@ test.describe('player token visibility', () => {
       expect(price).not.toBeNull()
       for (const token of tokenBoxes) {
         for (const content of [name!, price!]) {
-          expect(token.right <= content.x || token.x >= content.x + content.width ||
-            token.bottom <= content.y || token.y >= content.y + content.height).toBe(true)
+          const separated = token.right <= content.x || token.x >= content.x + content.width ||
+            token.bottom <= content.y || token.y >= content.y + content.height
+          expect(separated, `token ${JSON.stringify(token)} overlaps content ${JSON.stringify(content)} on ${group} space`).toBe(true)
         }
       }
     })
