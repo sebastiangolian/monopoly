@@ -3858,19 +3858,20 @@ fieldset:disabled > legend {
 .game-log__entry { border-color: var(--color-border); }
 
 
-/* Stage 47: keep the actual label size above the Stage 30 mobile readability floor. */
+/* Stage 47: keep board labels readable without forcing long names outside a cell. */
 .board .space {
-  font-size: clamp(10px, 1.8cqw, 14px);
+  font-size: clamp(11px, 1.8cqw, 14px);
 }
 
 .board .space__name {
   max-width: 100%;
   min-width: 0;
-  font-size: max(10px, 1em);
-  line-height: 1;
-  white-space: nowrap;
+  font-size: 1em;
+  line-height: 1.05;
+  white-space: normal;
+  text-align: center;
 }
 
 .board .space--corner {
-  font-size: clamp(10px, 1.9cqw, 13px);
+  font-size: clamp(11px, 1.9cqw, 13px);
 }
