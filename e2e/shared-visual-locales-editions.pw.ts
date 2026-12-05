@@ -1,6 +1,13 @@
 import { test, expect } from './fixtures'
 
 test('setup and active game remain axe-clean across every language and board edition', async ({ page }) => {
+  // Each matrix case starts a game, which is persisted by the app. Remove only
+  // that save before each navigation so the next case opens Setup again while
+  // preserving the language preference used to verify translated labels.
+  await page.addInitScript(() => {
+    localStorage.removeItem('monopoly.game.save')
+  })
+
   const locales = [
     { code: 'en', label: 'Language' },
     { code: 'pl', label: 'Język' },
@@ -12,6 +19,7 @@ test('setup and active game remain axe-clean across every language and board edi
   for (const locale of locales) {
     for (const edition of editions) {
       await page.goto('/')
+      await expect(page.locator('form.setup'), `Setup should be available for ${locale.code}/${edition}`).toBeVisible()
       await page.getByLabel(languageLabel, { exact: true }).selectOption(locale.code)
       languageLabel = locale.label
       await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
