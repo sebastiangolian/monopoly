@@ -3460,12 +3460,22 @@ label:has(> input[type='radio']),
 
 /* Stage 46: shared button system. Layout-specific rules above may still size
    controls, while these variants own their visual treatment and states. */
-button:not(.space__details-trigger) {
-  appearance: none;
+/* The hidden attribute always wins over component display rules. */
+[hidden] {
+  display: none !important;
+}
+
+/* Layout of the shared button uses zero specificity so earlier layout rules that hide
+   a button (`display: none` in responsive or tab-specific rules) still win. */
+:where(button:not(.space__details-trigger)) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+}
+
+button:not(.space__details-trigger) {
+  appearance: none;
   min-height: var(--control-min-height);
   padding: var(--control-padding-block) var(--control-padding-inline);
   border: var(--border-width) solid var(--color-border-strong);
