@@ -15,17 +15,36 @@ for (const viewport of phoneViewports) {
       const board = page.locator('.board')
       const stage = page.locator('.board-viewport__stage')
       await expect(board).toBeVisible()
-      // Stage 47 keeps compact edition names and prices visible at the default phone zoom.
-      const firstPropertyName = page.locator('.space--property .space__name').first()
-      await expect(firstPropertyName).toBeVisible()
-      const defaultNameSize = await firstPropertyName.evaluate((element) => parseFloat(getComputedStyle(element).fontSize))
-      expect(defaultNameSize).toBeGreaterThanOrEqual(10)
-      await expect(page.locator('.space__note').first()).toBeVisible()
+      // Stage 47 requires every board label to remain visible and at least 10px
+      // on screen at the default phone zoom, with prices retained as separate rows.
+      const labels = page.locator('.board .space__name')
+      await expect(labels).toHaveCount(40)
+      await expect(labels.first()).toBeVisible()
+      const defaultLabelSizes = await labels.evaluateAll((elements) => elements.map((element) => ({
+        visible: (element as HTMLElement).getBoundingClientRect().width > 0 &&
+          (element as HTMLElement).getBoundingClientRect().height > 0 &&
+          getComputedStyle(element).visibility === 'visible' &&
+          getComputedStyle(element).display !== 'none',
+        fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+      })))
+      expect(defaultLabelSizes.every((label) => label.visible && label.fontSize >= 10)).toBe(true)
+      const prices = page.locator('.board .space__note')
+      await expect(prices).not.toHaveCount(0)
+      for (const price of await prices.all()) await expect(price).toBeVisible()
+
       for (let step = 0; step < 4; step++) await page.getByRole('button', { name: 'Zoom in' }).click()
       await expect(page.locator('.board-viewport__zoom')).toHaveText('200%')
-      await expect(firstPropertyName).toBeVisible()
-      const nameSize = await firstPropertyName.evaluate((element) => parseFloat(getComputedStyle(element).fontSize))
-      expect(nameSize).toBeGreaterThanOrEqual(10)
+      const zoomedLabelSizes = await labels.evaluateAll((elements) => {
+        const zoom = Number.parseFloat(getComputedStyle(document.querySelector('.board')!).getPropertyValue('--board-zoom')) || 2
+        return elements.map((element) => ({
+          visible: (element as HTMLElement).getBoundingClientRect().width > 0 &&
+            (element as HTMLElement).getBoundingClientRect().height > 0 &&
+            getComputedStyle(element).visibility === 'visible' &&
+            getComputedStyle(element).display !== 'none',
+          effectiveFontSize: Number.parseFloat(getComputedStyle(element).fontSize) * zoom,
+        }))
+      })
+      expect(zoomedLabelSizes.every((label) => label.visible && label.effectiveFontSize >= 10)).toBe(true)
       await page.getByRole('button', { name: 'Fit board' }).click()
 
       const metrics = await page.evaluate(() => ({
@@ -147,13 +166,20 @@ test('tablet and desktop board geometry stays within the established centered pa
   }
 })
 
-test('prices remain available on tablet and phone boards', async ({ game, page }) => {
+test('prices and readable names remain available on tablet and 390px phone boards', async ({ game, page }) => {
   await page.setViewportSize({ width: 768, height: 1024 })
   await game.startGame()
-  const price = page.locator('.space__note').first()
-  await expect(price).toBeVisible()
-  // Stage 47 keeps both the compact name and price available at default phone zoom.
-  await expect(page.locator('.space--property .space__name').first()).toBeVisible()
+  const prices = page.locator('.board .space__note')
+  await expect(prices.first()).toBeVisible()
+
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(price).toBeVisible()
+  await expect(page.locator('.board .space__name')).toHaveCount(40)
+  const phoneLabels = await page.locator('.board .space__name').evaluateAll((elements) => elements.map((element) => {
+    const node = element as HTMLElement
+    const style = getComputedStyle(node)
+    const rect = node.getBoundingClientRect()
+    return { visible: style.display !== 'none' && style.visibility === 'visible' && rect.width > 0 && rect.height > 0, fontSize: Number.parseFloat(style.fontSize) }
+  }))
+  expect(phoneLabels.every((label) => label.visible && label.fontSize >= 10)).toBe(true)
+  for (const price of await prices.all()) await expect(price).toBeVisible()
 })
