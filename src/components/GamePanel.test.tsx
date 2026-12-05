@@ -126,9 +126,34 @@ describe('Game log', () => {
   })
 })
 
+function withComputer(game: GameState, playerId = 1): GameState {
+  return { ...game, players: game.players.map((player) => player.id === playerId ? { ...player, controller: 'computer' as const } : player) }
+}
+
+describe('computer controls visibility', () => {
+  it('shows no computer speed or pause controls when only humans play', () => {
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+    expect(markup).not.toContain('id="computer-turn-speed"')
+    expect(markup).not.toContain('Pause computer')
+    expect(markup).not.toContain('Computer turn speed')
+  })
+
+  it('shows a labelled speed select and the pause control when a computer plays', () => {
+    const markup = renderPanel(withComputer(createGame(['Ann', 'Bob'])), false)
+    expect(markup).toContain('<label for="computer-turn-speed">Computer turn speed</label>')
+    expect(markup).toContain('Pause computer</button>')
+  })
+
+  it('hides the controls once every computer player is bankrupt', () => {
+    const game = withComputer(createGame(['Ann', 'Bob', 'Cid']))
+    const markup = renderPanel({ ...game, players: game.players.map((player) => player.id === 1 ? { ...player, bankrupt: true } : player) }, false)
+    expect(markup).not.toContain('id="computer-turn-speed"')
+  })
+})
+
 describe('computer action pause controls', () => {
   it('exposes an accessible pause action and a resumable paused status without changing game state', () => {
-    const game = createGame(['Ann', 'Bob'])
+    const game = withComputer(createGame(['Ann', 'Bob']))
     const active = renderPanel(game, false)
     expect(active).toContain('Pause computer</button>')
     expect(active).toContain('aria-pressed="false"')
@@ -142,7 +167,7 @@ describe('computer action pause controls', () => {
 
 describe('skip to human turn control', () => {
   it('shows the skip action when a computer actor is active', () => {
-    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+    const markup = renderPanel(withComputer(createGame(['Ann', 'Bob'])), false)
     expect(markup).toContain('Skip to my turn</button>')
   })
 })
