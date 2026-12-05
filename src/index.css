@@ -1,8 +1,77 @@
 :root {
   color-scheme: light;
+
+  /* Brand and semantic surfaces. Keep light-surface text and dark-green-shell
+     text separate so shared controls remain readable in both contexts. */
   --color-primary: #0b6e4f;
+  --color-primary-hover: #07583f;
+  --color-primary-active: #064832;
+  --color-primary-subtle: #e6f3ed;
   --color-text: #f5f5f5;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-text-strong: #17231d;
+  --color-text-muted: #52645a;
+  --color-text-on-primary: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f7faf8;
+  --color-surface-muted: #edf2ef;
+  --color-surface-green: #0b6e4f;
+  --color-surface-green-raised: #145b45;
+  --color-border: #c6d1ca;
+  --color-border-strong: #87988d;
+  --color-danger: #b42318;
+  --color-danger-hover: #912018;
+  --color-danger-subtle: #fff1f0;
+  --color-focus: #2563eb;
+  --color-disabled-bg: #e5e9e6;
+  --color-disabled-text: #66736b;
+  --color-disabled-border: #c8d0ca;
+
+  /* Typography */
+  --font-family-base: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-weight-normal: 400;
+  --font-weight-medium: 550;
+  --font-weight-semibold: 650;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+
+  /* Spacing scale (multiples of 4px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  /* Shared shape, border and elevation */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --shadow-sm: 0 1px 2px rgb(16 24 20 / 8%);
+  --shadow-md: 0 4px 12px rgb(16 24 20 / 12%);
+  --shadow-lg: 0 12px 32px rgb(16 24 20 / 18%);
+
+  /* Interaction states shared by buttons and form controls */
+  --state-hover-overlay: rgb(16 24 20 / 6%);
+  --state-pressed-overlay: rgb(16 24 20 / 12%);
+  --state-focus-ring: 0 0 0 3px rgb(37 99 235 / 28%);
+  --state-disabled-opacity: 1;
+  --control-min-height: 2.5rem;
+  --control-padding-block: 0.5rem;
+  --control-padding-inline: 0.75rem;
+
+  font-family: var(--font-family-base);
   background: var(--color-primary);
 }
 
