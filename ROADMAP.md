@@ -10,7 +10,7 @@ Built with React, TypeScript and Vite; live at <https://sebastiangolian.github.i
 
 ## Current status
 
-**Stages 1–41 are delivered** (Milestones A–H, issues closed, pull requests merged). Stage 44's implementation is submitted in [PR #141](https://github.com/sebastiangolian/monopoly/pull/141); CI verification and merge are pending. The app version is set automatically from Conventional Commits and shown in the header. **Milestone I – playtesting fixes (Stages 42–45) is in progress.**
+**Stages 1–41 are delivered** (Milestones A–H, issues closed, pull requests merged). Stage 44's implementation is submitted in [PR #141](https://github.com/sebastiangolian/monopoly/pull/141); CI verification and merge are pending. The app version is set automatically from Conventional Commits and shown in the header. **Milestone I – playtesting fixes (Stages 42–45) is in progress.** Stage 46 (Milestone J) has been submitted in [PR #159](https://github.com/sebastiangolian/monopoly/pull/159); CI verification and merge are pending.
 
 Open items:
 
@@ -71,6 +71,7 @@ Open items:
 | 43 | [Remove the in-app PWA install banner](https://github.com/sebastiangolian/monopoly/issues/136) | I | Planned |
 | 44 | [Fix the Manage properties panel layout](https://github.com/sebastiangolian/monopoly/issues/137) | I | #141 (implementation and EN/PL/ES × USA/Europe/Poland responsive coverage committed; local execution unavailable in this environment; CI running) |
 | 45 | [Make player tokens clearly visible on the board](https://github.com/sebastiangolian/monopoly/issues/138) | I | Planned |
+| 46 | [Shared visual style for buttons, inputs, cards and dialogs](https://github.com/sebastiangolian/monopoly/issues/142) | J | #159 (implementation submitted; CI pending) |
 
 Before Stage 1: project scaffold and Pages deployment (#1, #4), board UI (#3), turn loop and doubles (#7, #10), purchases and rent (#8), Jail (#12) and Chance / Community Chest (#14).
 
@@ -111,6 +112,10 @@ A simplified board centre with the active player and phase-specific primary acti
 ### I – Playtesting fixes (Stages 42–45)
 
 Issues found while playing the deployed app: decisions and notifications wait until the token reaches its space (and a decision is shown in one place only); the custom in-app PWA install banner is removed so supported browsers can provide their native installation experience; the *Manage properties* panel gets a card layout that never breaks text letter by letter; player tokens become larger, higher-contrast and distinguishable without colour.
+
+### J – Visual polish (Stage 46)
+
+A shared visual language across setup, gameplay and dialogs: CSS design tokens; consistent primary, secondary, danger, ghost and icon buttons; styled native form controls; unified cards, panels and dialogs; locally rendered SVG board-space icons; and automated unit, responsive-browser and axe coverage across English, Polish and Spanish with USA, Europe and Poland editions. Implementation is submitted in PR #159; CI verification is pending.
 
 ## Definition of done (version 1.0)
 

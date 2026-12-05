@@ -1,8 +1,77 @@
 :root {
   color-scheme: light;
+
+  /* Brand and semantic surfaces. Keep light-surface text and dark-green-shell
+     text separate so shared controls remain readable in both contexts. */
   --color-primary: #0b6e4f;
+  --color-primary-hover: #07583f;
+  --color-primary-active: #064832;
+  --color-primary-subtle: #e6f3ed;
   --color-text: #f5f5f5;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-text-strong: #17231d;
+  --color-text-muted: #52645a;
+  --color-text-on-primary: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f7faf8;
+  --color-surface-muted: #edf2ef;
+  --color-surface-green: #0b6e4f;
+  --color-surface-green-raised: #145b45;
+  --color-border: #c6d1ca;
+  --color-border-strong: #87988d;
+  --color-danger: #b42318;
+  --color-danger-hover: #912018;
+  --color-danger-subtle: #fff1f0;
+  --color-focus: #2563eb;
+  --color-disabled-bg: #e5e9e6;
+  --color-disabled-text: #52645a;
+  --color-disabled-border: #c8d0ca;
+
+  /* Typography */
+  --font-family-base: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-weight-normal: 400;
+  --font-weight-medium: 550;
+  --font-weight-semibold: 650;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+
+  /* Spacing scale (multiples of 4px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  /* Shared shape, border and elevation */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --shadow-sm: 0 1px 2px rgb(16 24 20 / 8%);
+  --shadow-md: 0 4px 12px rgb(16 24 20 / 12%);
+  --shadow-lg: 0 12px 32px rgb(16 24 20 / 18%);
+
+  /* Interaction states shared by buttons and form controls */
+  --state-hover-overlay: rgb(16 24 20 / 6%);
+  --state-pressed-overlay: rgb(16 24 20 / 12%);
+  --state-focus-ring: 0 0 0 3px rgb(37 99 235 / 28%);
+  --state-disabled-opacity: 1;
+  --control-min-height: 2.75rem;
+  --control-padding-block: 0.5rem;
+  --control-padding-inline: 0.75rem;
+
+  font-family: var(--font-family-base);
   background: var(--color-primary);
 }
 
@@ -273,8 +342,18 @@ body {
 }
 
 .space__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 2.2em;
   line-height: 1;
+}
+
+.space__icon svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
 }
 
 .space__note {
@@ -440,29 +519,6 @@ body {
   font-weight: 650;
 }
 
-.space__tokens {
-  position: absolute;
-  inset: auto 0 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.2cqw;
-  padding: 0.2cqw;
-}
-.token {
-  display: inline-block;
-  width: 2.2cqw;
-  height: 2.2cqw;
-  min-width: 10px;
-  min-height: 10px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 1px #000;
-  vertical-align: middle;
-}
-.token.is-active {
-  box-shadow: 0 0 0 2px #000, 0 0 6px 2px #fff;
-}
 .panel .token {
   width: 0.8rem;
   height: 0.8rem;
@@ -815,8 +871,10 @@ body {
   border: 2px solid #fff;
   box-shadow: 0 0 0 1px #000;
   color: #111;
-  font-size: 7px;
-  font-weight: 800;
+  font-size: clamp(6px, 0.8cqw, 10px);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff;
   vertical-align: middle;
 }
 .token.is-active {
@@ -1678,16 +1736,6 @@ label:has(> input[type='radio']),
 }
 
 /* Player identity is encoded by a visible number as well as token colour. */
-.token {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #111;
-  font-size: clamp(6px, 0.8cqw, 10px);
-  font-weight: 900;
-  line-height: 1;
-  text-shadow: 0 0 2px #fff, 0 0 2px #fff;
-}
 .space__ownership {
   display: grid;
   place-items: center;
@@ -3357,3 +3405,403 @@ label:has(> input[type='radio']),
     color: inherit;
   }
 }
+
+
+/* Stage 46: shared button system. Layout-specific rules above may still size
+   controls, while these variants own their visual treatment and states. */
+button:not(.space__details-trigger) {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-min-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  box-shadow: var(--shadow-sm);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease,
+    box-shadow 140ms ease, transform 140ms ease;
+  touch-action: manipulation;
+}
+
+@media (hover: hover) {
+  button:not(:disabled):not(.space__details-trigger):hover {
+    background: var(--color-surface-muted);
+    border-color: var(--color-text-muted);
+  }
+}
+
+button:not(:disabled):not(.space__details-trigger):active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+button:not(.space__details-trigger):focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  box-shadow: var(--state-focus-ring);
+}
+
+button:not(.space__details-trigger):disabled,
+button:not(.space__details-trigger)[aria-disabled='true'] {
+  background: var(--color-disabled-bg);
+  border-color: var(--color-disabled-border);
+  color: var(--color-disabled-text);
+  box-shadow: none;
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Primary: decisive actions and form submissions. */
+.setup button,
+.board-center-actions button:not(.board-center-actions__secondary),
+.panel__auction-form button[type='submit'],
+.panel__trade-actions button:first-child,
+.panel__trade form > button,
+.panel__debt-actions > button:first-child,
+.pwa-update button,
+.pwa-install button,
+.app-error__actions button:first-child,
+.contextual-decision button:first-child {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+@media (hover: hover) {
+  .setup button:not(:disabled):hover,
+  .board-center-actions button:not(:disabled):not(.board-center-actions__secondary):hover,
+  .panel__auction-form button[type='submit']:not(:disabled):hover,
+  .panel__trade-actions button:first-child:not(:disabled):hover,
+  .panel__trade form > button:not(:disabled):hover,
+  .panel__debt-actions > button:first-child:not(:disabled):hover,
+  .pwa-update button:not(:disabled):hover,
+  .pwa-install button:not(:disabled):hover,
+  .app-error__actions button:first-child:not(:disabled):hover,
+  .contextual-decision button:first-child:not(:disabled):hover {
+    border-color: var(--color-primary-active);
+    background: var(--color-primary-hover);
+    color: var(--color-text-on-primary);
+  }
+}
+
+/* Secondary: neutral actions. */
+.board-center-actions .board-center-actions__secondary,
+.panel__trade-actions .panel__trade-reject,
+.app-error__actions button + button {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+}
+
+/* Danger: destructive or rejection actions. */
+.panel__trade-actions .panel__trade-reject,
+.panel__restart button,
+.panel__bankruptcy button,
+.app-error__actions .is-danger {
+  border-color: var(--color-danger);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+@media (hover: hover) {
+  .panel__trade-actions .panel__trade-reject:not(:disabled):hover,
+  .panel__restart button:not(:disabled):hover,
+  .panel__bankruptcy button:not(:disabled):hover,
+  .app-error__actions .is-danger:not(:disabled):hover {
+    border-color: var(--color-danger-hover);
+    background: #ffe0dd;
+    color: var(--color-danger-hover);
+  }
+}
+
+/* Ghost: navigation and low-emphasis actions. */
+.mobile-panel-tabs button,
+.panel__navigation-actions button,
+.panel__computer-pause,
+.panel__skip-to-human {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-strong);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .mobile-panel-tabs button:not(:disabled):hover,
+  .panel__navigation-actions button:not(:disabled):hover,
+  .panel__computer-pause:not(:disabled):hover,
+  .panel__skip-to-human:not(:disabled):hover {
+    border-color: var(--color-border);
+    background: var(--state-hover-overlay);
+  }
+}
+
+.mobile-panel-tabs button[aria-selected='true'] {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-active);
+  box-shadow: inset 0 -2px 0 var(--color-primary);
+}
+
+/* Icon buttons keep a square target; markup may opt in with this class. */
+button.button--icon,
+button.icon-button,
+.space-dialog__close {
+  width: var(--control-min-height);
+  min-width: var(--control-min-height);
+  padding: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-strong);
+  box-shadow: none;
+}
+
+button.button--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-strong);
+  box-shadow: none;
+}
+
+button.button--primary {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+button.button--secondary {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+}
+
+button.button--danger {
+  border-color: var(--color-danger);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+
+/* Stage 46: shared, keyboard-friendly form controls. Native input semantics
+   and browser keyboard behavior are retained; only their presentation changes. */
+:where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='submit']):not([type='button']):not([type='reset']), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-min-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text-strong);
+  font: inherit;
+  line-height: var(--line-height-normal);
+  box-shadow: inset 0 1px 2px rgb(16 24 20 / 5%);
+  color-scheme: light;
+}
+
+:where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='submit']):not([type='button']):not([type='reset']), select, textarea)::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+:where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='submit']):not([type='button']):not([type='reset']), select, textarea):hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: var(--color-text-muted);
+}
+
+:where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='submit']):not([type='button']):not([type='reset']), select, textarea):focus-visible {
+  border-color: var(--color-focus);
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: var(--state-focus-ring);
+}
+
+:where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='submit']):not([type='button']):not([type='reset']), select, textarea):disabled,
+:where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='submit']):not([type='button']):not([type='reset']), select, textarea)[aria-disabled='true'] {
+  border-color: var(--color-disabled-border);
+  background: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+:where(input[type='checkbox'], input[type='radio']) {
+  width: 1.25rem;
+  height: 1.25rem;
+  min-width: 1.25rem;
+  min-height: 1.25rem;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+:where(input[type='checkbox'], input[type='radio']):focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  box-shadow: var(--state-focus-ring);
+}
+
+:where(input[type='checkbox'], input[type='radio']):disabled {
+  accent-color: var(--color-disabled-text);
+  cursor: not-allowed;
+}
+
+:where(label:has(> input[type='checkbox']), label:has(> input[type='radio']), .panel__trade-check) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding-block: var(--space-1);
+  color: inherit;
+  cursor: pointer;
+}
+
+:where(label:has(> input[type='checkbox']:disabled), label:has(> input[type='radio']:disabled)) {
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+}
+
+fieldset {
+  min-width: 0;
+  color: var(--color-text-strong);
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+fieldset:disabled {
+  border-color: var(--color-disabled-border);
+  color: var(--color-disabled-text);
+}
+
+fieldset > legend {
+  padding-inline: var(--space-2);
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-semibold);
+}
+
+fieldset:disabled > legend {
+  color: var(--color-disabled-text);
+}
+
+/* Keep existing compact layouts while allowing the shared control treatment. */
+.board-center-actions__buttons input {
+  width: min(7rem, 100%);
+}
+.panel__auction-form input,
+.panel__trade select,
+.panel__trade input[type='number'] {
+  width: 100%;
+}
+
+
+/* Stage 46: shared visual language for cards, panels and dialog surfaces.
+   These rules intentionally change paint only: sizing, spacing, positioning,
+   overflow, display and responsive behavior remain owned by each component. */
+:where(.panel__players li, .panel__properties, .panel__property-item,
+  .panel__auction-summary > div, .panel__trade-sides fieldset,
+  .panel__trade-sides > section, .panel__game-over, .panel__payment-queue,
+  .panel__auction-mortgage, .card-draw, .game-log, .panel__restart,
+  .panel__standings-scroll) {
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+:where(.panel__players li, .panel__properties, .panel__property-item,
+  .panel__auction-summary > div, .panel__trade-sides fieldset,
+  .panel__trade-sides > section, .panel__game-over, .panel__payment-queue,
+  .game-log, .panel__restart, .panel__standings-scroll) {
+  background-color: var(--color-surface-raised);
+}
+
+.panel__players li.is-current {
+  border-color: var(--color-focus);
+  background-color: var(--color-primary-subtle);
+  box-shadow: inset 0 0 0 1px var(--color-focus), var(--shadow-sm);
+}
+
+.panel__property-item {
+  border-color: rgb(255 255 255 / 42%);
+  background-color: var(--color-surface-green-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel__auction,
+.panel__trade {
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.panel__auction { border-inline-start-color: var(--color-warning, #d69e26); }
+.panel__trade { border-inline-start-color: var(--color-focus); }
+
+.card-draw {
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.game-log {
+  border-color: var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.space-dialog,
+.panel > .mobile-game-sheet[role='dialog'] {
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  color: var(--color-text-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.space-dialog__backdrop { color: var(--color-text-strong); }
+
+@media (max-width: 520px) {
+  .space-dialog {
+    border-color: var(--color-border);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    box-shadow: 0 -8px 28px rgb(16 24 20 / 16%);
+  }
+}
+
+@media (max-width: 599px) {
+  .panel > .mobile-game-sheet {
+    background-color: var(--color-surface);
+    color: var(--color-text-strong);
+    box-shadow: 0 0 0 100vmax rgb(16 24 20 / 58%);
+  }
+}
+
+.panel__auction-summary > div,
+.panel__trade-sides fieldset,
+.panel__trade-sides > section {
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+.panel__game-over {
+  border-color: var(--color-warning, #d69e26);
+  border-radius: var(--radius-lg);
+}
+
+.game-log__entry { border-color: var(--color-border); }
