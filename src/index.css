@@ -472,7 +472,7 @@ body {
 }
 
 /* Compact edition labels preserve legibility on phone-sized boards. */
-@container (max-width: 520px) {
+@container (max-width: 920px) {
   .space__name-full { display: none; }
   .space__name-abbreviation { display: inline; }
 }
@@ -1707,12 +1707,16 @@ label:has(> input[type='radio']),
   outline-offset: -3px;
 }
 
-.space {
-  font-size: clamp(7.5px, 1.8cqw, 11px);
+ .space {
+  font-size: clamp(11px, 1.8cqw, 14px);
+}
+
+.space__name {
+  font-size: max(11px, 1em);
 }
 
 .space--corner {
-  font-size: clamp(8.5px, 1.9cqw, 13px);
+  font-size: clamp(11px, 1.9cqw, 13px);
 }
 
 @media (max-width: 520px) {
