@@ -12,6 +12,7 @@ export type E2EConfig = {
   playerCash?: number[]
   buildings?: Record<number, number | 'hotel'>
   mortgagedProperties?: number[]
+  playerPositions?: number[]
 }
 
 type Fixtures = {

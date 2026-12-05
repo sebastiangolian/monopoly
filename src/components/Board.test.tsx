@@ -162,7 +162,7 @@ describe('board prices and player rendering', () => {
     const markup = renderToStaticMarkup(<Board game={game} />)
     expect(markup).toContain('space--active-player')
     expect(markup).toContain('space__tokens')
-    expect(markup).toContain('token is-active')
+    expect(markup).toMatch(/class="token token--shape-\d+ is-active"/)
     expect(markup).toContain('Ann')
     expect(markup).toContain('Bob')
   })
