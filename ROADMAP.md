@@ -10,7 +10,7 @@ Built with React, TypeScript and Vite; live at <https://sebastiangolian.github.i
 
 ## Current status
 
-**Stages 1–41 are delivered** (Milestones A–H, issues closed, pull requests merged). Stage 44's implementation is submitted in [PR #141](https://github.com/sebastiangolian/monopoly/pull/141); CI verification and merge are pending. The app version is set automatically from Conventional Commits and shown in the header. **Milestone I – playtesting fixes (Stages 42–45) is in progress.** Stage 46 (Milestone J) has been submitted in [PR #159](https://github.com/sebastiangolian/monopoly/pull/159); CI verification and merge are pending.
+**Stages 1–44 and 46 are delivered** (Milestones A–H, most of Milestone I and the first stage of Milestone J; issues closed, pull requests merged). The app version is set automatically from Conventional Commits and shown in the header. **Next: Stage 45 ([PR #158](https://github.com/sebastiangolian/monopoly/pull/158)), then Milestone J – visual polish (Stages 47–60).**
 
 Open items:
 
@@ -67,11 +67,25 @@ Open items:
 | 41.2 | [Move secondary game panels into clear navigation](https://github.com/sebastiangolian/monopoly/issues/124) | H | #131 |
 | 41.3 | [Use contextual dialogs and non-blocking game notifications](https://github.com/sebastiangolian/monopoly/issues/125) | H | #131 |
 | 41.4 | [Unify responsive behaviour and accessibility for the board-first UI](https://github.com/sebastiangolian/monopoly/issues/126) | H | #131 |
-| 42 | [Show decisions and notifications only after the token reaches its space](https://github.com/sebastiangolian/monopoly/issues/135) | I | #139 (CI pending) |
-| 43 | [Remove the in-app PWA install banner](https://github.com/sebastiangolian/monopoly/issues/136) | I | Planned |
-| 44 | [Fix the Manage properties panel layout](https://github.com/sebastiangolian/monopoly/issues/137) | I | #141 (implementation and EN/PL/ES × USA/Europe/Poland responsive coverage committed; local execution unavailable in this environment; CI running) |
-| 45 | [Make player tokens clearly visible on the board](https://github.com/sebastiangolian/monopoly/issues/138) | I | Planned |
-| 46 | [Shared visual style for buttons, inputs, cards and dialogs](https://github.com/sebastiangolian/monopoly/issues/142) | J | #159 (implementation submitted; CI pending) |
+| 42 | [Show decisions and notifications only after the token reaches its space](https://github.com/sebastiangolian/monopoly/issues/135) | I | #139 |
+| 43 | [Remove the in-app PWA install banner](https://github.com/sebastiangolian/monopoly/issues/136) | I | #140 |
+| 44 | [Fix the Manage properties panel layout](https://github.com/sebastiangolian/monopoly/issues/137) | I | #141 |
+| 45 | [Make player tokens clearly visible on the board](https://github.com/sebastiangolian/monopoly/issues/138) | I | #158 (in review) |
+| 46 | [Shared visual style for buttons, inputs, cards and dialogs](https://github.com/sebastiangolian/monopoly/issues/142) | J | #159 |
+| 47 | [Board space names without broken or clipped text](https://github.com/sebastiangolian/monopoly/issues/143) | J | Planned |
+| 48 | [Readable property auction dialog](https://github.com/sebastiangolian/monopoly/issues/144) | J | Planned |
+| 49 | [Game notifications keep pace with the game](https://github.com/sebastiangolian/monopoly/issues/145) | J | Planned |
+| 50 | [Open the trade form on demand in a dialog](https://github.com/sebastiangolian/monopoly/issues/146) | J | Planned |
+| 51 | [Hide computer-player controls when no computer plays](https://github.com/sebastiangolian/monopoly/issues/147) | J | Planned |
+| 52 | [Show the current player's name with the colour dot in the panel](https://github.com/sebastiangolian/monopoly/issues/148) | J | Planned |
+| 53 | [Move *Keep screen awake* into a settings menu](https://github.com/sebastiangolian/monopoly/issues/149) | J | Planned |
+| 54 | [Board fits a desktop screen; zoom controls only where useful](https://github.com/sebastiangolian/monopoly/issues/150) | J | Planned |
+| 55 | [Board centre with dice and a clear turn status](https://github.com/sebastiangolian/monopoly/issues/151) | J | Planned |
+| 56 | [Phone action bar: one styled primary action and dice shown once](https://github.com/sebastiangolian/monopoly/issues/152) | J | Planned |
+| 57 | [Panel tab labels never break inside a word](https://github.com/sebastiangolian/monopoly/issues/153) | J | Planned |
+| 58 | [Players tab: readable jail status and property colour groups](https://github.com/sebastiangolian/monopoly/issues/154) | J | Planned |
+| 59 | [New game screen redesign](https://github.com/sebastiangolian/monopoly/issues/155) | J | Planned |
+| 60 | [Header layout: title, version and language aligned](https://github.com/sebastiangolian/monopoly/issues/156) | J | Planned |
 
 Before Stage 1: project scaffold and Pages deployment (#1, #4), board UI (#3), turn loop and doubles (#7, #10), purchases and rent (#8), Jail (#12) and Chance / Community Chest (#14).
 
@@ -113,9 +127,9 @@ A simplified board centre with the active player and phase-specific primary acti
 
 Issues found while playing the deployed app: decisions and notifications wait until the token reaches its space (and a decision is shown in one place only); the custom in-app PWA install banner is removed so supported browsers can provide their native installation experience; the *Manage properties* panel gets a card layout that never breaks text letter by letter; player tokens become larger, higher-contrast and distinguishable without colour.
 
-### J – Visual polish (Stage 46)
+### J – Visual polish (Stages 46–60)
 
-A shared visual language across setup, gameplay and dialogs: CSS design tokens; consistent primary, secondary, danger, ghost and icon buttons; styled native form controls; unified cards, panels and dialogs; locally rendered SVG board-space icons; and automated unit, responsive-browser and axe coverage across English, Polish and Spanish with USA, Europe and Poland editions. Implementation is submitted in PR #159; CI verification is pending.
+Findings of a visual review of v1.14.1 on desktop and phone: one shared style for controls and dialogs; complete, unclipped space names; a readable auction dialog; notifications that keep pace with the game; the trade form and device settings moved out of the main view; computer controls only in games with computer players; a board that fits a laptop screen with dice in its centre; a cleaner phone action bar, panel tabs, Players tab, header and new game screen. Stage 46 delivered CSS design tokens, the shared button / form-control / card / dialog styles and SVG board-space icons.
 
 ## Definition of done (version 1.0)
 
