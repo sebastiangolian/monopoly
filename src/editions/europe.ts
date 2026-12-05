@@ -20,7 +20,8 @@ export const europeEdition = createEdition(
   },
   undefined,
   {
-    5: 'N. Station', 10: 'Jail / Visit', 12: 'Power Co.', 28: 'Water Co.',
-    30: 'Go to Jail', 38: 'Luxury Tax',
+    5: 'N. Station', 10: 'Jail / Visit', 12: 'Power Co.', 15: 'W. Station',
+    25: 'S. Station', 28: 'Water Co.', 30: 'Go to Jail', 35: 'E. Station',
+    38: 'Luxury Tax',
   },
 )
