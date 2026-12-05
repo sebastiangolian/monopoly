@@ -4197,3 +4197,25 @@ fieldset:disabled > legend {
   writing-mode: vertical-lr;
   text-orientation: sideways;
 }
+
+
+/* Stage 47 follow-up: side-space content is absolutely positioned. Give its
+   interactive wrapper a real cell-sized containing block; otherwise the
+   button's auto height collapses to zero and every rotated child is clipped. */
+.board .space--left > .space__details-trigger,
+.board .space--right > .space__details-trigger {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+
+.board .space--left .space__name,
+.board .space--right .space__name {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
