@@ -76,8 +76,8 @@ Open items:
 | 48 | [Readable property auction dialog](https://github.com/sebastiangolian/monopoly/issues/144) | J | Planned |
 | 49 | [Game notifications keep pace with the game](https://github.com/sebastiangolian/monopoly/issues/145) | J | Planned |
 | 50 | [Open the trade form on demand in a dialog](https://github.com/sebastiangolian/monopoly/issues/146) | J | Planned |
-| 51 | [Hide computer-player controls when no computer plays](https://github.com/sebastiangolian/monopoly/issues/147) | J | Planned |
-| 52 | [Show the current player's name with the colour dot in the panel](https://github.com/sebastiangolian/monopoly/issues/148) | J | Planned |
+| 51 | [Hide computer-player controls when no computer plays](https://github.com/sebastiangolian/monopoly/issues/147) | J | #164 |
+| 52 | [Show the current player's name with the colour dot in the panel](https://github.com/sebastiangolian/monopoly/issues/148) | J | #164 |
 | 53 | [Move *Keep screen awake* into a settings menu](https://github.com/sebastiangolian/monopoly/issues/149) | J | Planned |
 | 54 | [Board fits a desktop screen; zoom controls only where useful](https://github.com/sebastiangolian/monopoly/issues/150) | J | Planned |
 | 55 | [Board centre with dice and a clear turn status](https://github.com/sebastiangolian/monopoly/issues/151) | J | Planned |

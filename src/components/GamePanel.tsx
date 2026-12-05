@@ -115,6 +115,8 @@ export default function GamePanel({
   const computerActorId = getComputerActorId(game)
   const computerActor = game.players.find((player) => player.id === computerActorId)
   const computerIsThinking = Boolean(computerActor && !computerActor.bankrupt && computerActor.controller === 'computer' && !computerActionsPaused)
+  // Computer speed and pause matter only while a computer player is still in the game.
+  const hasComputerPlayer = game.players.some((player) => player.controller === 'computer' && !player.bankrupt)
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
   const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
@@ -349,20 +351,22 @@ export default function GamePanel({
           {computerActionsPaused ? dictionary.game.computerPaused : dictionary.game.computerThinking.replace('{player}', computerActor.name)}
         </p>
       )}
-      <div className="panel__computer-speed" role="group" aria-label={dictionary.game.computerSpeed}>
-        <label htmlFor="computer-turn-speed">{dictionary.game.computerSpeed}</label>
-        <select id="computer-turn-speed" value={computerTurnSpeed} onChange={(event) => onComputerTurnSpeedChange?.(event.target.value as ComputerTurnSpeed)}>
-          <option value="slow">{dictionary.game.speedSlow}</option>
-          <option value="normal">{dictionary.game.speedNormal}</option>
-          <option value="fast">{dictionary.game.speedFast}</option>
-          <option value="instant">{dictionary.game.speedInstant}</option>
-        </select>
-        <button type="button" className="panel__computer-pause" aria-pressed={computerActionsPaused} onClick={onToggleComputerActionsPaused}>
-          {computerActionsPaused ? dictionary.game.resumeComputer : dictionary.game.pauseComputer}
-        </button>
-        {computerActionsPaused && <p className="panel__computer-paused" role="status">{dictionary.game.computerPaused}</p>}
-        {canSkipToHumanTurn && <button type="button" className="panel__skip-to-human" onClick={onSkipToHumanTurn}>{dictionary.game.skipToHuman}</button>}
-      </div>
+      {hasComputerPlayer && (
+        <div className="panel__computer-speed" role="group" aria-label={dictionary.game.computerSpeed}>
+          <label htmlFor="computer-turn-speed">{dictionary.game.computerSpeed}</label>
+          <select id="computer-turn-speed" value={computerTurnSpeed} onChange={(event) => onComputerTurnSpeedChange?.(event.target.value as ComputerTurnSpeed)}>
+            <option value="slow">{dictionary.game.speedSlow}</option>
+            <option value="normal">{dictionary.game.speedNormal}</option>
+            <option value="fast">{dictionary.game.speedFast}</option>
+            <option value="instant">{dictionary.game.speedInstant}</option>
+          </select>
+          <button type="button" className="panel__computer-pause" aria-pressed={computerActionsPaused} onClick={onToggleComputerActionsPaused}>
+            {computerActionsPaused ? dictionary.game.resumeComputer : dictionary.game.pauseComputer}
+          </button>
+          {computerActionsPaused && <p className="panel__computer-paused" role="status">{dictionary.game.computerPaused}</p>}
+          {canSkipToHumanTurn && <button type="button" className="panel__skip-to-human" onClick={onSkipToHumanTurn}>{dictionary.game.skipToHuman}</button>}
+        </div>
+      )}
       <div className="panel__navigation-actions" aria-label={language === 'pl' ? 'Dodatkowe akcje gry' : language === 'es' ? 'Acciones adicionales del juego' : 'Additional game actions'}>
         {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
           <button type="button" className="panel__navigation-trade" onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event?.currentTarget ?? null; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
@@ -376,7 +380,8 @@ export default function GamePanel({
       <div className="panel__game-summary" data-mobile-tab="game" id="mobile-game-panel" role="tabpanel" aria-labelledby="mobile-tab-game" tabIndex={0}>
       <p className="panel__turn" aria-label={interpolate(dictionary.accessibility.currentTurn, { player: game.players[game.current].name })}>
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
-        <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>
+        <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>{' '}
+        <span className="panel__turn-cash">{money(game.players[game.current].cash)}</span>
         {game.dice && (
           <span className="panel__dice" role="img" aria-label={interpolate(dictionary.accessibility.dice, { first: game.dice[0], second: game.dice[1], total: game.dice[0] + game.dice[1], suffix: game.dice[0] === game.dice[1] ? ui.panel.doublesSuffix : '' })}>
             <span className="panel__die" aria-hidden="true">{game.dice[0]}</span>
