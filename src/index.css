@@ -878,10 +878,11 @@ body {
   position: absolute;
   top: 50%;
   left: 50%;
-  /* Side cells are 1.6fr wide by 1fr tall. Before rotation, the content
-     box uses the cell's short axis as its width and long axis as its height. */
-  width: 62.5%;
-  height: 160%;
+  /* Lay out text along the cell's long axis before rotating it. The
+     content width therefore matches the 1.6fr cell width; its height
+     matches the 1fr cell height. */
+  width: 160%;
+  height: 62.5%;
   min-height: 0;
   flex: none;
   padding: 0;
