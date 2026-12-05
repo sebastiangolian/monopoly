@@ -878,10 +878,10 @@ body {
   position: absolute;
   top: 50%;
   left: 50%;
-  /* Rotate a box whose untransformed axes match the cell's short and long axes.
-     Side cells are 1.6fr wide by 1fr tall, so swap 62.5% / 160% before rotation. */
-  width: 62.5%;
-  height: 160%;
+  /* Side cells are 1fr wide by 1.6fr tall. Before rotation, the content
+     box must match that long axis as its width and the short axis as its height. */
+  width: 160%;
+  height: 62.5%;
   min-height: 0;
   flex: none;
   padding: 0;
