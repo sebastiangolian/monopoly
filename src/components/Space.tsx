@@ -268,14 +268,20 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       {purchasable ? (
         <button ref={triggerRef} className="space__details-trigger" type="button" onClick={() => setDialogOpen(true)} aria-haspopup="dialog" aria-label={interpolate(t.showDetails, { name: space.name })}>
           <span className="space__content">
-            <span className="space__name"><span className="space__name-full">{space.name}</span><span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span></span>
-            {icon && <span className="space__icon"><SpaceIcon name={icon} /></span>}
+            <span className="space__name">
+              <span className="space__name-full">{space.name}</span>
+              <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
+            </span>
+            {icon && <span className="space__icon" aria-hidden="true"><SpaceIcon name={icon} /></span>}
             {note && <span className="space__note">{note}</span>}
           </span>
         </button>
       ) : (
         <span className="space__content">
-          <span className="space__name"><span className="space__name-full">{space.name}</span><span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span></span>
+          <span className="space__name">
+            <span className="space__name-full">{space.name}</span>
+            <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
+          </span>
           {icon && <span className="space__icon" aria-hidden="true">{icon}</span>}
           {note && <span className="space__note">{note}</span>}
         </span>
