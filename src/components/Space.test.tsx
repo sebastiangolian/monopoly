@@ -170,6 +170,16 @@ describe('Board property indicators and details', () => {
     )
     expect(usaMarkup).toContain('Reading Railroad')
     expect(usaMarkup).toContain('Reading RR')
+    expect(renderToStaticMarkup(
+      <Space space={usa.spaces[15].space} index={15} side="bottom" style={{}} game={state()} />,
+    )).toContain('Penn. RR')
+
+    const europe = getEdition('europe')
+    const europeMarkup = renderToStaticMarkup(
+      <Space space={europe.spaces[15].space} index={15} side="bottom" style={{}} game={state({ editionId: 'europe' })} />,
+    )
+    expect(europeMarkup).toContain('West Station')
+    expect(europeMarkup).toContain('W. Station')
   })
 
   it('formats board prices using the selected edition currency', () => {
