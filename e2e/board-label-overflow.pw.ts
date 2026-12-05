@@ -38,7 +38,10 @@ test('all 40 board labels fit every language, edition and required viewport', as
       for (const viewport of viewports) {
         await page.setViewportSize(viewport)
         await expect(page.locator('.board .space')).toHaveCount(40)
-        await expect(page.locator('.board .space__name:visible')).toHaveCount(40)
+        // Count the complete DOM set, not Playwright's `:visible` subset: rotated
+        // side labels can be visually represented by their abbreviation child.
+        // `measureLabels` below checks the actual rendered label and its bounds.
+        await expect(page.locator('.board .space__name')).toHaveCount(40)
 
         const measurements = await measureLabels(page)
         expect(measurements, `${language}/${edition} at ${viewport.width}x${viewport.height}: all 40 labels are rendered`)
