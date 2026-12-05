@@ -72,10 +72,10 @@ Open items:
 | 44 | [Fix the Manage properties panel layout](https://github.com/sebastiangolian/monopoly/issues/137) | I | #141 (implementation and EN/PL/ES × USA/Europe/Poland responsive coverage committed; local execution unavailable in this environment; CI running) |
 | 45 | [Make player tokens clearly visible on the board](https://github.com/sebastiangolian/monopoly/issues/138) | I | Planned |
 | 46 | [Shared visual style for buttons, inputs, cards and dialogs](https://github.com/sebastiangolian/monopoly/issues/142) | J | #159 (implementation submitted; CI pending) |
+| 47 | [Board space names without broken or clipped text](https://github.com/sebastiangolian/monopoly/issues/143) | J | #160 (implementation submitted; unit tests and build pass, Playwright overflow and mobile typography failures remain) |
 
 Before Stage 1: project scaffold and Pages deployment (#1, #4), board UI (#3), turn loop and doubles (#7, #10), purchases and rent (#8), Jail (#12) and Chance / Community Chest (#14).
 
-| 47 | [Board space names without broken or clipped text](https://github.com/sebastiangolian/monopoly/issues/143) | J | #160 (implementation submitted; unit tests and build pass, Playwright overflow and mobile typography failures remain) |
 
 ## Milestones
 
