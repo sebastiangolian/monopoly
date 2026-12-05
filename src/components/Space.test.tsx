@@ -53,6 +53,118 @@ function renderSpace(game: GameState, index = propertyIndex, language: Language 
   )
 }
 
+describe('Board player token identity', () => {
+  beforeEach(() => {
+    vi.mocked(useState).mockReturnValue([false, vi.fn()])
+  })
+
+  it('renders distinct shape and number identities with a compact computer badge and accessible names', () => {
+    const base = state()
+    const game = {
+      ...base,
+      players: base.players.map((player, index) => ({
+        ...player,
+        controller: index === 1 ? 'computer' as const : 'human' as const,
+      })),
+    }
+    const markup = renderToStaticMarkup(
+      <Space
+        space={SPACES[propertyIndex]}
+        index={propertyIndex}
+        side="bottom"
+        style={{}}
+        game={game}
+        tokens={[game.players[0], game.players[1]]}
+        activePlayerId={game.players[0].id}
+      />,
+    )
+
+    expect(markup).toContain('token--shape-0')
+    expect(markup).toContain('token--shape-1')
+    expect(markup).toContain('token__shape')
+    expect(markup).toContain('token__number')
+    expect(markup).toContain('data-player-number="1"')
+    expect(markup).toContain('data-player-number="2"')
+    expect(markup).toContain('aria-label="Alice&#x27;s token, player 1"')
+    expect(markup).toContain('aria-label="Bob&#x27;s token, player 2, Computer"')
+    expect(markup).toContain('space__token-controller')
+    expect(markup).toContain('aria-hidden="true">🤖</span>')
+    expect(markup).not.toContain('🤖 Computer')
+  })
+
+  it('keeps four players in the token grid and assigns dedicated jail corner layouts', () => {
+    const game = createGame(['Alice', 'Bob', 'Carol', 'Dave'])
+    const tokens = [...game.players]
+    const propertyMarkup = renderToStaticMarkup(
+      <Space space={SPACES[propertyIndex]} index={propertyIndex} side="bottom" style={{}} game={game} tokens={tokens} />,
+    )
+    expect(propertyMarkup.match(/class="token token--shape-/g)).toHaveLength(4)
+    expect(propertyMarkup).toContain('class="space__tokens"')
+
+    const jailIndex = SPACES.findIndex((space) => space.type === 'corner' && space.kind === 'jail')
+    const goToJailIndex = SPACES.findIndex((space) => space.type === 'corner' && space.kind === 'goToJail')
+    const jailMarkup = renderToStaticMarkup(
+      <Space space={SPACES[jailIndex]} index={jailIndex} side="corner" style={{}} game={game} tokens={tokens} />,
+    )
+    const goToJailMarkup = renderToStaticMarkup(
+      <Space space={SPACES[goToJailIndex]} index={goToJailIndex} side="corner" style={{}} game={game} tokens={tokens} />,
+    )
+
+    expect(jailMarkup).toContain('space--corner-jail')
+    expect(goToJailMarkup).toContain('space--corner-goToJail')
+  })
+
+  it('renders four distinct player identities together, including computer badges', () => {
+    const base = createGame(['Alice', 'Bob', 'Carol', 'Dave'])
+    const game = {
+      ...base,
+      players: base.players.map((player, index) => ({
+        ...player,
+        controller: index === 1 || index === 3 ? 'computer' as const : 'human' as const,
+      })),
+    }
+    const markup = renderToStaticMarkup(
+      <Space space={SPACES[propertyIndex]} index={propertyIndex} side="bottom" style={{}} game={game} tokens={[...game.players]} />,
+    )
+
+    expect(markup.match(/class="token token--shape-/g)).toHaveLength(4)
+    for (let number = 1; number <= 4; number++) {
+      expect(markup).toContain(`data-player-number="${number}"`)
+      expect(markup).toContain(`token--shape-${number - 1}`)
+    }
+    expect(markup.match(/space__token-controller/g)).toHaveLength(2)
+    expect(markup).not.toContain('Computer</span>')
+  })
+
+  it.each(['brown', 'lightBlue', 'pink', 'orange', 'red', 'yellow', 'green', 'darkBlue'] as const)(
+    'keeps token identity and ownership markers distinct on the %s colour group',
+    (group) => {
+      const index = SPACES.findIndex((space) => space.type === 'property' && space.group === group)
+      const base = createGame(['Alice', 'Bob', 'Carol', 'Dave'])
+      const game = { ...base, owners: { [index]: 2 } }
+      const markup = renderToStaticMarkup(
+        <Space space={SPACES[index]} index={index} side="bottom" style={{}} game={game} tokens={[...game.players]} />,
+      )
+
+      expect(markup.match(/class="token token--shape-/g)).toHaveLength(4)
+      expect(markup).toContain('space__ownership--shape-2')
+      expect(markup).toContain('data-owner-number="3"')
+      expect(markup.indexOf('space__indicators')).toBeLessThan(markup.indexOf('space__content'))
+      expect(markup.indexOf('space__content')).toBeLessThan(markup.indexOf('space__tokens'))
+    },
+  )
+
+  it('includes jail status in the token accessible name', () => {
+    const base = state()
+    const game = { ...base, players: base.players.map((player, index) => index === 0 ? { ...player, inJail: true } : player) }
+    const markup = renderToStaticMarkup(
+      <Space space={SPACES[propertyIndex]} index={propertyIndex} side="bottom" style={{}} game={game} tokens={[game.players[0]]} />,
+    )
+
+    expect(markup).toContain('aria-label="Alice&#x27;s token, player 1, in Jail"')
+  })
+})
+
 describe('Board property indicators and details', () => {
   beforeEach(() => {
     vi.mocked(useState).mockReset()
@@ -65,6 +177,10 @@ describe('Board property indicators and details', () => {
 
     expect(markup).toContain('--owner-color:#e53935')
     expect(markup).toContain('space__ownership')
+    expect(markup).toContain('space__ownership--shape-0')
+    expect(markup).toContain('data-owner-number="1"')
+    expect(markup).toContain('aria-hidden="true">●</span>')
+    expect(markup).toContain('aria-hidden="true">1</span>')
     expect(markup).toContain('Owner: Alice')
     expect(markup).toContain('Owned by Alice')
   })
@@ -122,7 +238,7 @@ describe('Board property indicators and details', () => {
     expect(markup).toContain('space__buildings')
     expect(markup).toContain('space__mortgage')
     expect(markup).toContain('space__tokens')
-    expect(markup).toContain('token is-active')
+    expect(markup).toMatch(/class="token token--shape-\d+ is-active"/)
     expect(markup.indexOf('space__indicators')).toBeLessThan(markup.indexOf('space__content'))
     expect(markup.indexOf('space__content')).toBeLessThan(markup.indexOf('space__tokens'))
   })

@@ -244,7 +244,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
   const development = game.buildings[index]
   const mortgaged = game.mortgaged.includes(index)
   const purchasable = isPurchasable(space)
-  const classes = ['space', `space--${space.type}`, `space--${side}`]
+  const classes = ['space', `space--${space.type}`, `space--${side}`, ...(space.type === 'corner' ? [`space--corner-${space.kind}`] : [])]
   if (group) classes.push(`space--group-${group}`)
   if (owner) classes.push('space--owned')
   if (mortgaged) classes.push('space--mortgaged')
@@ -260,7 +260,11 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       {group && <span className="space__band" aria-hidden="true" />}
       {(owner || development || mortgaged) && (
         <span className="space__indicators">
-          {owner && <span className="space__ownership" title={interpolate(t.ownedBy, { owner: owner.name })} aria-label={interpolate(t.ownerLabel, { owner: owner.name })}>{owner.name.slice(0, 1).toUpperCase()}</span>}
+          {owner && (() => {
+            const ownerNumber = game.players.findIndex((player) => player.id === owner.id) + 1
+            const ownerShape = ['●', '▲', '■', '◆', '★', '⬟'][(ownerNumber - 1) % 6]
+            return <span className={`space__ownership space__ownership--shape-${(ownerNumber - 1) % 6}`} data-owner-number={ownerNumber} title={interpolate(t.ownedBy, { owner: owner.name })} role="img" aria-label={interpolate(t.ownerLabel, { owner: owner.name })}><span aria-hidden="true">{ownerShape}</span><span className="space__ownership-number" aria-hidden="true">{ownerNumber}</span></span>
+          })()}
           {development && <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development, language)} title={buildingLabel(development, language)}>{development === 'hotel' ? '★' : '■'.repeat(development)}</span>}
           {mortgaged && <span className="space__mortgage" title={t.mortgaged} aria-label={t.mortgaged}>M</span>}
         </span>
@@ -287,17 +291,29 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
         </span>
       )}
       {tokens.length > 0 && (
-        <span className="space__tokens" aria-label={tokens.map((player) => player.name).join(', ')}>
-          {tokens.map((p) => (
-            <span
-              key={p.id}
-              className={['token', p.id === activePlayerId && 'is-active', p.id === movingPlayerId && 'token--moving'].filter(Boolean).join(' ')}
-              style={{ background: p.color }}
-              title={p.inJail ? `${p.name} (${t.inJail})` : p.name}
-              role="img"
-              aria-label={interpolate(t.playerToken, { player: p.name, number: game.players.findIndex((player) => player.id === p.id) + 1 }) + (p.controller === 'computer' ? ', ' + t.computerPlayer : '') + (p.inJail ? ', ' + t.inJail : '')}
-             >{game.players.findIndex((player) => player.id === p.id) + 1}{p.controller === 'computer' && <span className="space__token-controller"><span aria-hidden="true">🤖</span> {t.computerPlayer}</span>}</span>
-          ))}
+        <span className="space__tokens" role="group" aria-label={tokens.map((player) => player.name).join(', ')}>
+          {tokens.map((p) => {
+            const playerNumber = game.players.findIndex((player) => player.id === p.id) + 1
+            const shape = ['●', '▲', '■', '◆', '★', '⬟'][Math.max(0, playerNumber - 1) % 6]
+            const accessibleName = interpolate(t.playerToken, { player: p.name, number: playerNumber })
+              + (p.controller === 'computer' ? ', ' + t.computerPlayer : '')
+              + (p.inJail ? ', ' + t.inJail : '')
+            return (
+              <span
+                key={p.id}
+                className={['token', `token--shape-${(playerNumber - 1) % 6}`, p.id === activePlayerId && 'is-active', p.id === movingPlayerId && 'token--moving'].filter(Boolean).join(' ')}
+                style={{ background: p.color }}
+                title={p.inJail ? `${p.name} (${t.inJail})` : p.name}
+                role="img"
+                aria-label={accessibleName}
+                data-player-number={playerNumber}
+              >
+                <span className="token__shape" aria-hidden="true">{shape}</span>
+                <span className="token__number" aria-hidden="true">{playerNumber}</span>
+                {p.controller === 'computer' && <span className="space__token-controller" aria-hidden="true">🤖</span>}
+              </span>
+            )
+          })}
         </span>
       )}
       {dialogOpen && purchasable && (typeof document === 'undefined'
