@@ -46,7 +46,7 @@ test('board labels fit every edition, language and required viewport', async ({ 
           const labelRect = element.getBoundingClientRect()
           const spaceRect = space.getBoundingClientRect()
           return {
-            name: element.textContent?.trim().replace(/\\s+/g, ' '),
+            name: element.textContent?.trim().replace(/\s+/g, ' '),
             scrollWidth: element.scrollWidth,
             clientWidth: element.clientWidth,
             scrollHeight: element.scrollHeight,
@@ -56,6 +56,10 @@ test('board labels fit every edition, language and required viewport', async ({ 
             contentScrollHeight: content.scrollHeight,
             contentClientHeight: content.clientHeight,
             fontSize: Number.parseFloat(style.fontSize),
+            lang: element.lang,
+            hyphens: style.hyphens,
+            wordBreak: style.wordBreak,
+            overflowWrap: style.overflowWrap,
             outsideSpace: labelRect.left < spaceRect.left - 1 ||
               labelRect.right > spaceRect.right + 1 ||
               labelRect.top < spaceRect.top - 1 ||
@@ -68,7 +72,11 @@ test('board labels fit every edition, language and required viewport', async ({ 
           item.scrollHeight > item.clientHeight + 1 ||
           item.contentScrollWidth > item.contentClientWidth + 1 ||
           item.contentScrollHeight > item.contentClientHeight + 1 ||
-          item.outsideSpace,
+          item.outsideSpace ||
+          item.lang !== language ||
+          item.hyphens !== 'auto' ||
+          item.wordBreak !== 'normal' ||
+          item.overflowWrap !== 'normal',
         )
         expect(overflowing, `${language}/${edition} at ${viewport.width}x${viewport.height}: ${JSON.stringify(overflowing)}`).toEqual([])
 
