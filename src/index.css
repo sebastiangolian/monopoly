@@ -479,9 +479,6 @@ body {
 
 /* Keep prices wherever the individual space still has room for them. */
 @container (max-width: 420px) {
-  .space__note {
-    display: none;
-  }
   .space__icon {
     font-size: 1.8em;
   }
@@ -3972,7 +3969,6 @@ fieldset:disabled > legend {
   .board .space__name-abbreviation { display: inline; }
   .board .space__content { gap: 1px; padding: 1px 0; }
   .board .space__icon { font-size: 10px; }
-  .board .space__note { display: none; }
 }
 .board[data-zoom-detail] .space__name {
   display: block;
@@ -4132,9 +4128,6 @@ fieldset:disabled > legend {
 }
 
 @container (max-width: 420px) {
-  .space__note {
-    display: none;
-  }
 }
  
 
@@ -4153,6 +4146,5 @@ fieldset:disabled > legend {
   .board .space__icon { font-size: 10px; }
 }
 @container (max-width: 420px) {
-  .board .space__note { display: none; }
   .board .space__content { gap: 1px; padding-inline: 0; }
 }
