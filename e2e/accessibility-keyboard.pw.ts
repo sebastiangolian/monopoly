@@ -87,5 +87,5 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
 
   await page.keyboard.press('Escape')
   await expect(restartDialog).toBeHidden()
-  await expect(page.getByRole('button', { name: 'Restart' })).toBeFocused()
+  await expect(page.locator('.panel__navigation-actions').getByRole('button', { name: 'Restart' })).toBeFocused()
 })
