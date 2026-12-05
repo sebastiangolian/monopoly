@@ -1,8 +1,8 @@
-import type { SVGProps } from 'react'
+import type { ReactNode, SVGProps } from 'react'
 
 export type SpaceIconName = 'go' | 'jail' | 'parking' | 'police' | 'train' | 'utility' | 'tax' | 'chance' | 'community'
 
-const paths: Record<SpaceIconName, React.ReactNode> = {
+const paths: Record<SpaceIconName, ReactNode> = {
   go: <><path d="M4 12h15" /><path d="m13 5 7 7-7 7" /><path d="M4 5v14" /></>,
   jail: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 3v18M15 3v18M4 8h16M4 16h16" /></>,
   parking: <><path d="M7 21V3h6a6 6 0 0 1 0 12H7" /><path d="M7 9h6a0 0 0 0 0 0 0" /></>,
