@@ -60,6 +60,7 @@ type LabelMeasurement = Awaited<ReturnType<typeof measureLabels>>[number]
 
 function expectLabelsFit(measurements: LabelMeasurement[], language: string, context: string) {
   const overflowing = measurements.filter((item) =>
+    !item.visible ||
     item.scrollWidth > item.clientWidth + 1 ||
     item.scrollHeight > item.clientHeight + 1 ||
     item.contentScrollWidth > item.contentClientWidth + 1 ||
@@ -83,7 +84,6 @@ function measureLabels(page: Page) {
     const style = getComputedStyle(element)
     const labelRect = element.getBoundingClientRect()
     const spaceRect = space.getBoundingClientRect()
-    const contentStyle = getComputedStyle(content)
     const sectionRects = Array.from(content.children)
       .filter((section) => getComputedStyle(section).display !== 'none')
       .map((section) => (section as HTMLElement).getBoundingClientRect())
@@ -113,7 +113,6 @@ function measureLabels(page: Page) {
         labelRect.right > spaceRect.right + 1 ||
         labelRect.top < spaceRect.top - 1 ||
         labelRect.bottom > spaceRect.bottom + 1,
-      contentOverflow: contentStyle.overflowX !== 'visible' || contentStyle.overflowY !== 'visible',
     }
   }))
 }
