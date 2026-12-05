@@ -3963,13 +3963,16 @@ fieldset:disabled > legend {
   font-size: 1.1em;
 }
 
-/* Phone-sized boards: a space is only ~27px wide, too narrow for any readable name.
-   At the default zoom spaces show colour, icon and price; the name stays in the
-   space's accessible label and details dialog. Zooming in to 2× or more shows the
-   abbreviations again, sized so they read at 10px after scaling. */
+/* Keep the edition's compact label visible at the default phone zoom.
+   The 10px floor is a CSS-pixel minimum; zoom-detail compensates for the board
+   transform so the rendered text remains at least 10px when magnified. */
 @container (max-width: 460px) {
-  .board .space__name { display: none; }
-  .board .space__note { display: block; font-size: 0.9em; }
+  .board .space__name { display: block; font-size: 10px; }
+  .board .space__name-full { display: none; }
+  .board .space__name-abbreviation { display: inline; }
+  .board .space__content { gap: 1px; padding: 1px 0; }
+  .board .space__icon { font-size: 10px; }
+  .board .space__note { display: none; }
 }
 .board[data-zoom-detail] .space__name {
   display: block;
@@ -4041,15 +4044,24 @@ fieldset:disabled > legend {
 }
 
 
-/* Stage 47: keep the label, icon and price in distinct, predictable rows. */
-.space__content {
+/* Stage 47: responsive board typography and compact, separate content rows. */
+.board .space {
+  font-size: clamp(10px, 1.75cqw, 14px);
+}
+.board .space__content {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto;
   align-content: center;
   justify-items: center;
   align-items: center;
-  gap: 2px;
+  gap: clamp(1px, 0.2cqw, 3px);
+  min-width: 0;
   min-height: 0;
+  padding: clamp(1px, 0.25cqw, 4px) 0;
+}
+.board .space__name {
+  font-size: clamp(10px, 1.75cqw, 14px);
+  line-height: 1.05;
 }
 
 .space__name {
@@ -4123,4 +4135,24 @@ fieldset:disabled > legend {
   .space__note {
     display: none;
   }
+}
+ 
+
+/* Stage 47: tune board cell spacing at the four supported viewport classes. */
+@container (min-width: 1100px) {
+  .board .space__content { gap: 3px; }
+  .board .space__icon { font-size: 1.15em; }
+}
+@container (min-width: 600px) and (max-width: 1099px) {
+  .board .space__content { gap: 2px; padding-block: 2px; }
+  .board .space__icon { font-size: 1.05em; }
+}
+@container (max-width: 599px) {
+  .board .space__content { gap: 1px; padding-block: 1px; }
+  .board .space__name { font-size: 10px; }
+  .board .space__icon { font-size: 10px; }
+}
+@container (max-width: 420px) {
+  .board .space__note { display: none; }
+  .board .space__content { gap: 1px; padding-inline: 0; }
 }
