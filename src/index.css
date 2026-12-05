@@ -871,39 +871,6 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* Side spaces use the long axis of each cell, like a physical Monopoly board.
-   Center the rotated content in the cell so its visual bounds stay inside it. */
-.space--left .space__content,
-.space--right .space__content {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  /* Side cells are 1.6× wider than tall. Before the 90° rotation the content box
-     takes the cell's height as its width (62.5% = 1 / 1.6) and the cell's width as
-     its height (160%), so after rotating it covers exactly the cell. */
-  width: 62.5%;
-  height: 160%;
-  min-height: 0;
-  flex: none;
-  padding: 0;
-  transform-origin: center;
-}
-
-/* Property cells keep their 24% colour band on the inner edge free of text. */
-.space--left.space--property .space__content,
-.space--right.space--property .space__content {
-  height: calc(160% * 0.76);
-}
-.space--left.space--property .space__content { left: 38%; }
-.space--right.space--property .space__content { left: 62%; }
-
-.space--left .space__content {
-  transform: translate(-50%, -50%) rotate(90deg);
-}
-
-.space--right .space__content {
-  transform: translate(-50%, -50%) rotate(-90deg);
-}
 .space__tokens {
   position: absolute;
   z-index: 3;
@@ -3893,4 +3860,35 @@ fieldset:disabled > legend {
 
 .board .space--corner {
   font-size: clamp(11px, 1.9cqw, 13px);
+}
+
+/* Side cells are 1.6× wider than tall: percentage padding (relative to width) would eat
+   most of their height. Use the same reserve as the bottom row, measured on the cell
+   height (8.2cqw = one 1fr track of the 12.2fr board), and a smaller icon. */
+.space--left .space__content,
+.space--right .space__content {
+  padding: 1.15cqw 0 1.56cqw;
+}
+.space--left .space__icon,
+.space--right .space__icon {
+  font-size: 1.1em;
+}
+
+/* Phone-sized boards: a space is only ~27px wide, too narrow for any readable name.
+   At the default zoom spaces show colour, icon and price; the name stays in the
+   space's accessible label and details dialog. Zooming in to 2× or more shows the
+   abbreviations again, sized so they read at 10px after scaling. */
+@container (max-width: 520px) {
+  .board .space__name { display: none; }
+  .board .space__note { display: block; font-size: 0.9em; }
+}
+.board[data-zoom-detail] .space__name {
+  display: block;
+  font-size: calc(10px / var(--board-zoom, 1));
+}
+.board[data-zoom-detail] .space__icon {
+  font-size: calc(12px / var(--board-zoom, 1));
+}
+.board[data-zoom-detail] .space__note {
+  font-size: calc(9px / var(--board-zoom, 1));
 }

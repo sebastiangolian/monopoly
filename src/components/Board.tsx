@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type CSSProperties } from 'react'
 import { SPACES } from '../board/spaces'
 import { getEdition } from '../editions'
 import type { GameEvent } from '../game/events'
@@ -291,7 +291,11 @@ export default function Board({ children, game, language = 'en', onMovementChang
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
       >
-        <div className="board" style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})` }}>
+        <div
+          className="board"
+          data-zoom-detail={zoom.scale >= 2 ? '' : undefined}
+          style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`, '--board-zoom': zoom.scale } as CSSProperties}
+        >
       {spaces.map((space, index) => {
         const { row, col, side } = place(index)
         return (

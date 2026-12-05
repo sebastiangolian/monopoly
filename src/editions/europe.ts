@@ -27,6 +27,6 @@ export const europeEdition = createEdition(
     20: 'Park', 21: 'Rome', 22: 'Chance', 23: 'Milan', 24: 'Ven.',
     25: 'S.Stn.', 26: 'Madrid', 27: 'Barc.', 28: 'Water', 29: 'Lisb.',
     30: 'Go Jail', 31: 'Vien.', 32: 'Prag.', 33: 'Chest', 34: 'Buda.',
-    35: 'E.Stn.', 36: 'Chance', 37: 'Lond.', 38: 'Lux.Tax', 39: 'Zurich',
+    35: 'E.Stn.', 36: 'Chance', 37: 'Lond.', 38: 'Lux. Tax', 39: 'Zurich',
   },
 )

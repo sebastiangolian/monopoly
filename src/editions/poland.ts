@@ -20,13 +20,13 @@ export const polandEdition = createEdition(
     communityChest: ["Przejdź na START. Otrzymujesz 200 zł.","Błąd banku na Twoją korzyść. Otrzymujesz 200 zł.","Opłata lekarska. Zapłać 50 zł.","Ze sprzedaży akcji otrzymujesz 50 zł.","Wyjdź bezpłatnie z więzienia. Zachowaj tę kartę.","Idziesz do więzienia. Nie przechodzisz przez START i nie otrzymujesz 200 zł.","Fundusz wakacyjny dojrzewa. Otrzymujesz 100 zł.","Zwrot podatku dochodowego. Otrzymujesz 20 zł.","Masz urodziny. Otrzymujesz 10 zł od każdego gracza.","Polisa ubezpieczeniowa dojrzewa. Otrzymujesz 100 zł.","Opłata szpitalna. Zapłać 100 zł.","Czesne. Zapłać 50 zł.","Otrzymujesz 25 zł za konsultację.","Zdobywasz drugą nagrodę w konkursie piękności. Otrzymujesz 10 zł.","Otrzymujesz spadek w wysokości 100 zł.","Opłata za remont ulic: zapłać 40 zł za każdy dom i 115 zł za każdy hotel."],
   },
   {
-    0: 'START', 1: 'Gdańsk', 2: 'Kasa', 3: 'Szcz.', 4: 'Pod.doch',
+    0: 'START', 1: 'Gdańsk', 2: 'Kasa', 3: 'Szcz.', 4: 'Pod. doch.',
     5: 'Dw.Płn', 6: 'Bydg.', 7: 'Szansa', 8: 'Toruń', 9: 'Olszt.',
     10: 'Więz.', 11: 'Pozn.', 12: 'Elekt.', 13: 'Łódź', 14: 'Lublin',
     15: 'Dw.Zach', 16: 'Wroc.', 17: 'Kasa', 18: 'Katow.', 19: 'Opole',
     20: 'Park.', 21: 'Krak.', 22: 'Szansa', 23: 'Rzesz.', 24: 'Kielce',
     25: 'Dw.Płd', 26: 'Biał.', 27: 'Gdynia', 28: 'Wod.', 29: 'Częst.',
     30: 'Idź więz', 31: 'Warsz.', 32: 'Gorzów', 33: 'Kasa', 34: 'Ziel.G',
-    35: 'Dw.Wsch', 36: 'Szansa', 37: 'Zakop.', 38: 'Pod.luks', 39: 'Sopot',
+    35: 'Dw.Wsch', 36: 'Szansa', 37: 'Zakop.', 38: 'Pod. luks.', 39: 'Sopot',
   },
 )
