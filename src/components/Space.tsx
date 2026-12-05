@@ -189,7 +189,7 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
       >
         <span className="space-dialog__grabber" aria-hidden="true" />
         <button className="space-dialog__close" type="button" onClick={onClose} aria-label={t.closeDetails}>×</button>
-        <h2 id={`space-dialog-title-${index}`}>{space.name}</h2>
+        <h2 id={`space-dialog-title-${index}`} lang={language}>{space.name}</h2>
         <p id={`space-dialog-description-${index}`} className="space-dialog__sr-only">{t.propertyDescription}</p>
         <dl className="space-dialog__facts">
           <div><dt>{t.purchasePrice}</dt><dd>{money(price)}</dd></div>
@@ -268,7 +268,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       {purchasable ? (
         <button ref={triggerRef} className="space__details-trigger" type="button" onClick={() => setDialogOpen(true)} aria-haspopup="dialog" aria-label={interpolate(t.showDetails, { name: space.name })}>
           <span className="space__content">
-            <span className="space__name">
+            <span className="space__name" lang={language}>
               <span className="space__name-full">{space.name}</span>
               <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
             </span>
