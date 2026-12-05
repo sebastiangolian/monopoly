@@ -23,7 +23,7 @@ export const polandEdition = createEdition(
     1: 'Gdańsk', 3: 'Szczecin', 6: 'Bydgoszcz', 8: 'Toruń', 9: 'Olsztyn',
     11: 'Poznań', 13: 'Łódź', 14: 'Lublin', 16: 'Wrocław',
     18: 'Katowice', 19: 'Opole', 21: 'Kraków', 23: 'Rzeszów', 24: 'Kielce',
-    26: 'Białystok', 27: 'Gdynia', 29: 'Częst.', 31: 'Warszawa', 34: 'Ziel. Góra', 37: 'Zakopane', 39: 'Sopot', 39: 'Sopot',
+    26: 'Białystok', 27: 'Gdynia', 29: 'Częst.', 31: 'Warszawa', 34: 'Ziel. Góra', 37: 'Zakopane', 39: 'Sopot',
     4: 'Podatek doch.', 5: 'Dworzec Płn.', 7: 'Szansa', 10: 'Więzienie',
     12: 'Elektro.', 15: 'Dworzec Zach.', 17: 'Kasa Społ.', 20: 'Park.',
     22: 'Szansa', 25: 'Dworzec Płd.', 28: 'Wodociągi', 30: 'Idź do więz.',
