@@ -193,7 +193,7 @@ describe('Board property indicators and details', () => {
       <Space space={europe.spaces[15].space} index={15} side="bottom" style={{}} game={state({ editionId: 'europe' })} />,
     )
     expect(europeMarkup).toContain('West Station')
-    expect(europeMarkup).toContain('W. Station')
+    expect(europeMarkup).toContain('W. Stn.')
   })
 
   it('formats board prices using the selected edition currency', () => {
