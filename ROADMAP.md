@@ -74,7 +74,7 @@ Open items:
 | 46 | [Shared visual style for buttons, inputs, cards and dialogs](https://github.com/sebastiangolian/monopoly/issues/142) | J | #159 |
 | 47 | [Board space names without broken or clipped text](https://github.com/sebastiangolian/monopoly/issues/143) | J | #160 |
 | 48 | [Readable property auction dialog](https://github.com/sebastiangolian/monopoly/issues/144) | J | Planned |
-| 49 | [Game notifications keep pace with the game](https://github.com/sebastiangolian/monopoly/issues/145) | J | Planned |
+| 49 | [Game notifications keep pace with the game](https://github.com/sebastiangolian/monopoly/issues/145) | J | #165 |
 | 50 | [Open the trade form on demand in a dialog](https://github.com/sebastiangolian/monopoly/issues/146) | J | Planned |
 | 51 | [Hide computer-player controls when no computer plays](https://github.com/sebastiangolian/monopoly/issues/147) | J | #164 |
 | 52 | [Show the current player's name with the colour dot in the panel](https://github.com/sebastiangolian/monopoly/issues/148) | J | #164 |

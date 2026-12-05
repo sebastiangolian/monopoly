@@ -3,6 +3,7 @@ import type { GameEvent } from '../game/events'
 import {
   GAME_NOTIFICATION_DURATION_MS,
   canPresentNotification,
+  collapseNotifications,
   getUnseenNotifiableEvents,
   isNotifiableGameEvent,
 } from './GameNotifications'
@@ -54,15 +55,34 @@ describe('ordered notification queue policy', () => {
     expect(getUnseenNotifiableEvents(events, 6)).toEqual([])
   })
 
-  it('does not present or announce a queued event while any token movement is pending', () => {
-    expect(canPresentNotification(true, null, 2)).toBe(false)
-    expect(canPresentNotification(false, null, 2)).toBe(true)
+  it('does not present or announce a pending event while any token movement is pending', () => {
+    const pending = { eventId: 3, message: 'Card drawn', skipped: 0 }
+    expect(canPresentNotification(true, pending)).toBe(false)
+    expect(canPresentNotification(false, pending)).toBe(true)
+    expect(canPresentNotification(false, null)).toBe(false)
+  })
+})
+
+describe('latest-only notification policy', () => {
+  it('keeps only the newest event of a batch and counts the older ones', () => {
+    const collapsed = collapseNotifications(null, [
+      { eventId: 3, message: 'Ann paid rent' },
+      { eventId: 5, message: 'Ann collected $200' },
+      { eventId: 6, message: 'Turn ended. Bob is next.' },
+    ])
+    expect(collapsed).toEqual({ eventId: 6, message: 'Turn ended. Bob is next.', skipped: 2 })
   })
 
-  it('presents only one notification at a time', () => {
-    const current = { eventId: 3, message: 'Card drawn' }
-    expect(canPresentNotification(false, current, 1)).toBe(false)
-    expect(canPresentNotification(false, null, 0)).toBe(false)
+  it('counts a pending notification that is replaced before it was shown', () => {
+    const pending = { eventId: 6, message: 'Turn ended. Bob is next.', skipped: 2 }
+    expect(collapseNotifications(pending, [{ eventId: 9, message: 'Bob bought Oriental Avenue' }]))
+      .toEqual({ eventId: 9, message: 'Bob bought Oriental Avenue', skipped: 3 })
+  })
+
+  it('keeps the pending notification when no new notifiable event arrives', () => {
+    const pending = { eventId: 6, message: 'Turn ended. Bob is next.', skipped: 0 }
+    expect(collapseNotifications(pending, [])).toBe(pending)
+    expect(collapseNotifications(null, [])).toBeNull()
   })
 })
 

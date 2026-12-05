@@ -50,7 +50,11 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       await expect(notification).toBeHidden()
       await expect(token).toHaveCount(0, { timeout: 8_000 })
       await expect(notification).toBeVisible()
-      await expect(notification).toContainText('drew Chance: “Go back 3 spaces.”', { timeout: 10_000 })
+      // Stage 49: only the latest event is shown (the tax after moving back); the card that
+      // moved the token is counted in "+1 more" and stays in the game log.
+      await expect(notification).toContainText('paid $200 in income tax', { timeout: 10_000 })
+      await expect(notification).toContainText('+1 more — see Game log')
+      await expect(page.locator('.game-log__entries')).toContainText('drew Chance: “Go back 3 spaces.”')
       await expect(page.locator('.space--active-player')).toHaveAttribute('aria-label', /Income Tax/)
     })
   })

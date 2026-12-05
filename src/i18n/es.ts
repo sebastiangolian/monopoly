@@ -16,7 +16,7 @@ const es = {
   header: { language: "Idioma", english: "Inglés", polish: "Polaco", spanish: "Español" },
   pwa: { keepScreenAwake: "Mantener la pantalla activa durante la partida", wakeLockDescription: "Evita que la pantalla se apague mientras juegas. Se pausa al salir de la aplicación.", wakeLockUnavailable: "Screen Wake Lock no está disponible en este navegador o contexto.", applicationUpdate: "Actualización de la aplicación", updateAvailable: "Hay una nueva versión lista. La partida se guardará antes de actualizar la aplicación.", updatedToVersion: "Monopoly se ha actualizado a la versión v{version}.", reloadToUpdate: "Actualizar ahora", saveFailed: "No se pudo guardar la partida actual. No se aplicó la actualización." },
   game: {
-    computerThinking: "{player} está pensando…", computerActionAnnouncement: "Acción de la computadora: {player}.",
+    computerThinking: "{player} está pensando…", computerActionAnnouncement: "Acción de la computadora: {player}.", notificationMore: "+{count} más — ver {log}",
     skipToHuman: "Saltar a mi turno",
     pauseComputer: "Pausar computadora", resumeComputer: "Reanudar computadora", computerPaused: "Las acciones de la computadora están pausadas. Reanuda para continuar.",
     computerSpeed: "Velocidad de los turnos de la computadora", speedSlow: "Lenta", speedNormal: "Normal", speedFast: "Rápida", speedInstant: "Instantánea",

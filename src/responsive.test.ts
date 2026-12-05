@@ -116,9 +116,10 @@ describe('Stage 41 contextual decisions and notifications', () => {
     expect(css).toMatch(/\.contextual-decision button:focus-visible\s*\{[^}]*outline:\s*3px solid/)
   })
 
-  it('keeps informational notifications non-blocking and above the board', () => {
-    expect(css).toMatch(/\.game-notification\s*\{[^}]*position:\s*fixed/)
-    expect(css).toMatch(/\.game-notification\s*\{[^}]*pointer-events:\s*none/)
+  it('places informational notifications over the board centre, dismissible by tap', () => {
+    expect(css).toMatch(/\.game-notification\s*\{[^}]*position:\s*absolute/)
+    expect(css).toMatch(/\.game-notification\s*\{[^}]*top:\s*16%/)
+    expect(css).toMatch(/\.game-notification\s*\{[^}]*cursor:\s*pointer/)
     expect(css).toMatch(/\.game-notification\s*\{[^}]*z-index:\s*900/)
   })
 })

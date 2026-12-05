@@ -16,7 +16,7 @@ const pl = {
   header: { language: "Język", english: "Angielski", polish: "Polski", spanish: "Hiszpański" },
   pwa: { keepScreenAwake: "Nie wygaszaj ekranu podczas gry", wakeLockDescription: "Zapobiega wygaszeniu ekranu podczas gry. Blokada jest wstrzymywana po opuszczeniu aplikacji.", wakeLockUnavailable: "Screen Wake Lock nie jest dostępny w tej przeglądarce lub kontekście.", applicationUpdate: "Aktualizacja aplikacji", updateAvailable: "Nowa wersja jest gotowa. Przed odświeżeniem aplikacji gra zostanie zapisana.", updatedToVersion: "Zaktualizowano Monopoly do wersji v{version}.", reloadToUpdate: "Odśwież teraz", saveFailed: "Nie udało się zapisać bieżącej gry. Aktualizacja nie została zastosowana." },
   game: {
-    computerThinking: "{player} zastanawia się…", computerActionAnnouncement: "Działanie komputera: {player}.",
+    computerThinking: "{player} zastanawia się…", computerActionAnnouncement: "Działanie komputera: {player}.", notificationMore: "+{count} więcej — zobacz {log}",
     skipToHuman: "Przejdź do mojej tury",
     pauseComputer: "Wstrzymaj komputer", resumeComputer: "Wznów komputer", computerPaused: "Działania komputera są wstrzymane. Wznów, aby kontynuować.",
     computerSpeed: "Szybkość tur komputerów", speedSlow: "Wolno", speedNormal: "Normalnie", speedFast: "Szybko", speedInstant: "Natychmiast",
