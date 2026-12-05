@@ -271,7 +271,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       )}
       {purchasable ? (
         <button ref={triggerRef} className="space__details-trigger" type="button" onClick={() => setDialogOpen(true)} aria-haspopup="dialog" aria-label={interpolate(t.showDetails, { name: space.name })}>
-          <span className="space__content">
+          <span className={`space__content${side === 'left' || side === 'right' ? ' space__content--side' : ''}`}>
             <span className="space__name" lang={language}>
               <span className="space__name-full">{space.name}</span>
               <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
@@ -281,7 +281,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
           </span>
         </button>
       ) : (
-        <span className="space__content">
+        <span className={`space__content${side === 'left' || side === 'right' ? ' space__content--side' : ''}`}>
           <span className="space__name" lang={language}>
             <span className="space__name-full">{space.name}</span>
             <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
