@@ -19,6 +19,8 @@ concurrency:
 jobs:
   quality-and-e2e:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write # failure screenshots go to the ci-screenshots branch
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -38,6 +40,14 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run full-game browser tests
         run: npx playwright test
+      - name: Publish failure screenshots for ChatGPT
+        # Public links to the failed tests' screenshots (see scripts/publish-failure-screenshots.sh).
+        if: failure()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: scripts/publish-failure-screenshots.sh full-game-e2e
       - name: Upload Stage 44 property layout screenshots
         if: always()
         uses: actions/upload-artifact@v4

@@ -14,6 +14,8 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write # failure screenshots go to the ci-screenshots branch
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,3 +31,11 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run real-browser keyboard accessibility test
         run: npx playwright test
+      - name: Publish failure screenshots for ChatGPT
+        # Public links to the failed tests' screenshots (see scripts/publish-failure-screenshots.sh).
+        if: failure()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: scripts/publish-failure-screenshots.sh accessibility
