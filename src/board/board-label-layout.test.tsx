@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { getEdition } from '../editions'
 import { createGame } from '../game/rules'
 import Board from '../components/Board'
-import type { Language } from './i18n/types'
+import type { Language } from '../i18n/types'
 
 describe('board label rendering contract', () => {
   it.each(['usa', 'europe', 'poland'] as const)('renders all 40 labels with full names and edition abbreviations for %s', (editionId) => {
