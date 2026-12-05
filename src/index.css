@@ -4139,11 +4139,11 @@ fieldset:disabled > legend {
  
 
 /* Stage 47: tune board cell spacing at the four supported viewport classes. */
-@container (min-width: 1100px) {
-  .board .space__content { gap: 3px; }
+@container (min-width: 780px) {
+  .board .space__content { gap: 3px; padding-block: 3px; }
   .board .space__icon { font-size: 1.15em; }
 }
-@container (min-width: 600px) and (max-width: 1099px) {
+@container (min-width: 600px) and (max-width: 779px) {
   .board .space__content { gap: 2px; padding-block: 2px; }
   .board .space__icon { font-size: 1.05em; }
 }
