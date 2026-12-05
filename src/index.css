@@ -3412,3 +3412,35 @@ label:has(> input[type='radio']),
     color: inherit;
   }
 }
+
+
+/* Keep the player cluster in a dedicated strip at the outside edge of each
+   space. The previous in-flow grid could be pushed into the name/price when
+   the space's flex content wrapped, especially on narrow board cells. */
+.space__tokens {
+  position: absolute;
+  z-index: 4;
+  right: 2px;
+  bottom: 2px;
+  left: 2px;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  grid-auto-rows: max-content;
+  justify-content: center;
+  justify-items: center;
+  align-content: end;
+  gap: 2px;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 2px;
+  transform: none;
+}
+
+.space__content {
+  padding-bottom: max(24px, 3.2cqw);
+}
+
+.space--corner .space__content {
+  padding-bottom: max(24px, 3.2cqw);
+}
