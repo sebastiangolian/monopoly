@@ -10,7 +10,7 @@ Built with React, TypeScript and Vite; live at <https://sebastiangolian.github.i
 
 ## Current status
 
-**Stages 1–47 are delivered** (Milestones A–I and the first stages of Milestone J; issues closed, pull requests merged). The app version is set automatically from Conventional Commits and shown in the header. **Next: Milestone J – visual polish (Stages 48–60).**
+**Stages 1–46 are delivered. Stage 47 has an initial implementation in #160; its follow-up audit and corrective work are in progress in #162.** Stage 47 will be marked complete again only after its full language/edition/viewport acceptance matrix and browser checks pass. The app version is set automatically from Conventional Commits and shown in the header. **Next: complete Stage 47, then continue Milestone J – visual polish (Stages 48–60).**
 
 Open items:
 
@@ -72,7 +72,7 @@ Open items:
 | 44 | [Fix the Manage properties panel layout](https://github.com/sebastiangolian/monopoly/issues/137) | I | #141 |
 | 45 | [Make player tokens clearly visible on the board](https://github.com/sebastiangolian/monopoly/issues/138) | I | #158 |
 | 46 | [Shared visual style for buttons, inputs, cards and dialogs](https://github.com/sebastiangolian/monopoly/issues/142) | J | #159 |
-| 47 | [Board space names without broken or clipped text](https://github.com/sebastiangolian/monopoly/issues/143) | J | #160 |
+| 47 | [Board space names without broken or clipped text](https://github.com/sebastiangolian/monopoly/issues/143) | J | #160 (initial); #162 (corrective follow-up in progress) |
 | 48 | [Readable property auction dialog](https://github.com/sebastiangolian/monopoly/issues/144) | J | Planned |
 | 49 | [Game notifications keep pace with the game](https://github.com/sebastiangolian/monopoly/issues/145) | J | Planned |
 | 50 | [Open the trade form on demand in a dialog](https://github.com/sebastiangolian/monopoly/issues/146) | J | Planned |
@@ -130,7 +130,7 @@ Issues found while playing the deployed app: decisions and notifications wait un
 
 ### J – Visual polish (Stages 46–60)
 
-Findings of a visual review of v1.14.1 on desktop and phone: one shared style for controls and dialogs; complete, unclipped space names; a readable auction dialog; notifications that keep pace with the game; the trade form and device settings moved out of the main view; computer controls only in games with computer players; a board that fits a laptop screen with dice in its centre; a cleaner phone action bar, panel tabs, Players tab, header and new game screen. Stage 46 delivered CSS design tokens, the shared button / form-control / card / dialog styles and SVG board-space icons; Stage 47 made board labels fit without rotation and shows colour, icon and price on phone boards, with names at 2× zoom.
+Findings of a visual review of v1.14.1 on desktop and phone: one shared style for controls and dialogs; complete, unclipped space names; a readable auction dialog; notifications that keep pace with the game; the trade form and device settings moved out of the main view; computer controls only in games with computer players; a board that fits a laptop screen with dice in its centre; a cleaner phone action bar, panel tabs, Players tab, header and new game screen. Stage 46 delivered CSS design tokens, the shared button / form-control / card / dialog styles and SVG board-space icons. Stage 47's initial delivery is recorded in #160; the follow-up in #162 corrects side-label orientation, preserves complete names and visible compact phone labels, and adds a full 3-language × 3-edition × 4-viewport overflow test matrix. Stage 47 remains in progress until those browser checks pass.
 
 ## Definition of done (version 1.0)
 
