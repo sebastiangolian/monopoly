@@ -67,7 +67,7 @@
   --state-pressed-overlay: rgb(16 24 20 / 12%);
   --state-focus-ring: 0 0 0 3px rgb(37 99 235 / 28%);
   --state-disabled-opacity: 1;
-  --control-min-height: 2.5rem;
+  --control-min-height: 2.75rem;
   --control-padding-block: 0.5rem;
   --control-padding-inline: 0.75rem;
 
@@ -3673,6 +3673,7 @@ button.button--danger {
 
 fieldset {
   min-width: 0;
+  color: var(--color-text-strong);
   margin: 0;
   padding: var(--space-3);
   border: var(--border-width) solid var(--color-border);
