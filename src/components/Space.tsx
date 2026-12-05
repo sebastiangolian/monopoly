@@ -278,7 +278,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
         </button>
       ) : (
         <span className="space__content">
-          <span className="space__name">
+          <span className="space__name" lang={language}>
             <span className="space__name-full">{space.name}</span>
             <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
           </span>
