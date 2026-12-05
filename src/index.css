@@ -4093,7 +4093,7 @@ fieldset:disabled > legend {
   overflow-wrap: normal;
   word-break: normal;
   white-space: nowrap;
-  font-size: clamp(6px, 0.8em, 9px);
+  font-size: clamp(8px, 0.8em, 9px);
   text-align: center;
 }
 
@@ -4127,9 +4127,6 @@ fieldset:disabled > legend {
   line-height: 1;
 }
 
-@container (max-width: 420px) {
-}
- 
 
 /* Stage 47: tune board cell spacing at the four supported viewport classes. */
 @container (min-width: 780px) {
