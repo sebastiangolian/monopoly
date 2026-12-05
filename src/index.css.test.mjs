@@ -71,3 +71,19 @@ describe('shared visual system', () => {
     }
   })
 })
+
+describe('Stage 47 board label responsiveness', () => {
+  it('keeps phone labels visible at a 10px minimum and uses compact edition names', () => {
+    expect(css).toMatch(/@container\s*\(max-width:\s*460px\)\s*\{[^}]*\.board \.space__name\s*\{\s*display:\s*block;\s*font-size:\s*10px;/s)
+    expect(css).toContain('.board .space__name-full { display: none; }')
+    expect(css).toContain('.board .space__name-abbreviation { display: inline; }')
+    expect(css).not.toMatch(/@container\s*\(max-width:\s*460px\)\s*\{\s*\.board \.space__name\s*\{\s*display:\s*none;/s)
+  })
+
+  it('defines container-responsive spacing for desktop, tablet and phone boards', () => {
+    expect(css).toMatch(/@container\s*\(min-width:\s*780px\)/)
+    expect(css).toMatch(/@container\s*\(min-width:\s*600px\)\s*and\s*\(max-width:\s*779px\)/)
+    expect(css).toMatch(/@container\s*\(max-width:\s*599px\)/)
+    expect(css).toMatch(/@container\s*\(max-width:\s*420px\)/)
+  })
+})
