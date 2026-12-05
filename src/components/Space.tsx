@@ -8,6 +8,7 @@ import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS 
 import { calculateRent } from '../game/rules'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
+import { SpaceIcon, type SpaceIconName } from './SpaceIcon'
 
 export type BoardSide = 'bottom' | 'left' | 'top' | 'right' | 'corner'
 
@@ -25,9 +26,9 @@ type SpaceProps = {
   language?: Language
 }
 
-const CORNER_ICONS = { go: '➡️', jail: '🔒', freeParking: '🅿️', goToJail: '👮' } as const
+const CORNER_ICONS: Record<BoardSpace extends { type: 'corner'; kind: infer K } ? K : never, SpaceIconName> = { go: 'go', jail: 'jail', freeParking: 'parking', goToJail: 'police' }
 
-function details(space: BoardSpace, index: number, language: Language, game: GameState): { icon?: string; note?: string } {
+function details(space: BoardSpace, index: number, language: Language, game: GameState): { icon?: SpaceIconName; note?: string } {
   const edition = getEdition(game.editionId)
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const id = edition.spaces[index]?.id
@@ -36,10 +37,10 @@ function details(space: BoardSpace, index: number, language: Language, game: Gam
   switch (space.type) {
     case 'corner': return { icon: CORNER_ICONS[space.kind] }
     case 'property': return { note: money(price) }
-    case 'railroad': return { icon: '🚂', note: money(price) }
-    case 'utility': return { icon: space.icon, note: money(price) }
-    case 'tax': return { icon: '💰', note: `${t.pay} ${money(index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax)}` }
-    case 'card': return { icon: space.deck === 'chance' ? '❓' : '📦' }
+    case 'railroad': return { icon: 'train', note: money(price) }
+    case 'utility': return { icon: 'utility', note: money(price) }
+    case 'tax': return { icon: 'tax', note: `${t.pay} ${money(index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax)}` }
+    case 'card': return { icon: space.deck === 'chance' ? 'chance' : 'community' }
   }
 }
 
@@ -268,7 +269,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
         <button ref={triggerRef} className="space__details-trigger" type="button" onClick={() => setDialogOpen(true)} aria-haspopup="dialog" aria-label={interpolate(t.showDetails, { name: space.name })}>
           <span className="space__content">
             <span className="space__name"><span className="space__name-full">{space.name}</span><span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span></span>
-            {icon && <span className="space__icon" aria-hidden="true">{icon}</span>}
+            {icon && <span className="space__icon"><SpaceIcon name={icon} /></span>}
             {note && <span className="space__note">{note}</span>}
           </span>
         </button>
