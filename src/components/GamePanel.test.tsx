@@ -1853,7 +1853,8 @@ describe('mobile action bar phase coverage', () => {
     ['jail', ''],
     ['decision', ''],
     ['endTurn', 'End turn'],
-    ['auction', 'Raise offer'],
+    // Stage 48: the auction sheet holds the bid controls; the bar does not repeat them.
+    ['auction', ''],
     ['debt', 'Settle debt'],
     ['trade', ''],
     ['gameOver', ''],
@@ -2654,7 +2655,8 @@ describe('mobile action bar phase coverage', () => {
     ['jail', ''],
     ['decision', ''],
     ['endTurn', 'End turn'],
-    ['auction', 'Raise offer'],
+    // Stage 48: the auction sheet holds the bid controls; the bar does not repeat them.
+    ['auction', ''],
     ['debt', 'Settle debt'],
     ['trade', ''],
     ['gameOver', ''],

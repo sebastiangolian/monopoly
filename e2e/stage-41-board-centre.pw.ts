@@ -71,8 +71,9 @@ test.describe('Stage 41 board-centre auction', () => {
 
     const auction = selectors.auction(page)
     await expect(auction).toBeVisible()
-    await expect(boardCentre.getByRole('button', { name: 'Raise offer' })).toBeVisible()
-    await expect(boardCentre.getByRole('button', { name: 'Drop out' })).toBeVisible()
+    // Stage 48: the bid controls live only in the auction dialog, not in the centre behind it.
+    await expect(boardCentre.getByRole('button', { name: 'Raise offer' })).toHaveCount(0)
+    await expect(boardCentre).toContainText('Property auction')
     await auction.getByLabel(/Your offer/).fill('100')
     await auction.getByRole('button', { name: 'Raise offer' }).click()
     await expect(auction).toContainText('$100')
