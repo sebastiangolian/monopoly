@@ -162,7 +162,7 @@ describe('Board property indicators and details', () => {
       <Space space={poland.spaces[32].space} index={32} side="bottom" style={{}} game={state({ editionId: 'poland' })} />,
     )
     expect(polishMarkup).toContain('Gorzów Wielkopolski')
-    expect(polishMarkup).toContain('Gorzów Wlkp.')
+    expect(polishMarkup).toContain('<span class="space__name-abbreviation" aria-hidden="true">Gorzów</span>')
     for (const language of ['en', 'pl', 'es'] as const) {
       const localizedMarkup = renderToStaticMarkup(
         <Space space={poland.spaces[32].space} index={32} side="bottom" style={{}} game={state({ editionId: 'poland' })} language={language} />,
@@ -183,17 +183,17 @@ describe('Board property indicators and details', () => {
       <Space space={usa.spaces[5].space} index={5} side="bottom" style={{}} game={state()} />,
     )
     expect(usaMarkup).toContain('Reading Railroad')
-    expect(usaMarkup).toContain('Reading RR')
+    expect(usaMarkup).toContain('Read. RR')
     expect(renderToStaticMarkup(
       <Space space={usa.spaces[15].space} index={15} side="bottom" style={{}} game={state()} />,
-    )).toContain('Penn. RR')
+    )).toContain('Penn RR')
 
     const europe = getEdition('europe')
     const europeMarkup = renderToStaticMarkup(
       <Space space={europe.spaces[15].space} index={15} side="bottom" style={{}} game={state({ editionId: 'europe' })} />,
     )
     expect(europeMarkup).toContain('West Station')
-    expect(europeMarkup).toContain('W. Stn.')
+    expect(europeMarkup).toContain('W.Stn.')
   })
 
   it('formats board prices using the selected edition currency', () => {
@@ -442,4 +442,3 @@ describe('Property dialog mobile sheet gestures', () => {
     expect(markup).toContain('aria-modal="true"')
   })
 })
-
