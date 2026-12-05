@@ -16,6 +16,8 @@ type E2EControls = {
   playerCash?: number[]
   buildings?: Record<number, PropertyDevelopment>
   mortgagedProperties?: number[]
+  /** Test-only starting board positions, indexed by player order. */
+  playerPositions?: number[]
 }
 
 declare global {
@@ -87,6 +89,7 @@ export function createAppGame(names: readonly string[], editionId = DEFAULT_EDIT
     mortgaged: controls?.mortgagedProperties ?? configuredGame.mortgaged,
     players: configuredGame.players.map((player, index) => ({
       ...player,
+      position: controls?.playerPositions?.[index] !== undefined && Number.isInteger(controls.playerPositions[index]) && controls.playerPositions[index] >= 0 && controls.playerPositions[index] < edition.spaces.length ? controls.playerPositions[index] : player.position,
       difficulty: controllers?.[index] === 'computer' ? difficulties?.[index] ?? 'normal' : null,
       cash: hasCashFixture
         ? controls!.playerCash![index]
