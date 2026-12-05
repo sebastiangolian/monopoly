@@ -324,17 +324,24 @@ body {
   border: 1px solid var(--board-border);
   background: var(--board-paper);
   text-align: center;
-  font-size: 11px;
+  font-size: clamp(10px, 1.15cqw, 14px);
   line-height: 1.1;
 }
 
 .space__name {
   display: block;
+  flex: 0 1 auto;
   width: 100%;
-  font-size: max(11px, 1em);
+  min-width: 0;
+  margin: 0;
+  font-size: max(10px, 1em);
   font-weight: 600;
-  overflow-wrap: anywhere;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: normal;
+  word-break: normal;
   hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .space__name-abbreviation {
@@ -363,7 +370,7 @@ body {
 
 /* Corners are larger: bigger text and icons. */
 .space--corner {
-  font-size: clamp(6px, 1.7cqw, 13px);
+  font-size: clamp(10px, 1.7cqw, 13px);
   font-weight: 700;
   background: #f4e8b8;
 }
@@ -465,7 +472,7 @@ body {
 }
 
 /* Compact edition labels preserve legibility on phone-sized boards. */
-@container (max-width: 520px) {
+@container (max-width: 920px) {
   .space__name-full { display: none; }
   .space__name-abbreviation { display: inline; }
 }
@@ -846,8 +853,48 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: inherit;
+  gap: 0.12em;
   padding: 14% 0 19%;
+  text-align: center;
+}
+.space__icon {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin: 0;
+}
+.space__note {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin: 0;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Side spaces use the long axis of each cell, like a physical Monopoly board.
+   Center the rotated content in the cell so its visual bounds stay inside it. */
+.space--left .space__content,
+.space--right .space__content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* Lay out text along the cell's long axis before rotating it. The
+     content width therefore matches the 1.6fr cell width; its height
+     matches the 1fr cell height. */
+  width: 160%;
+  height: 62.5%;
+  min-height: 0;
+  flex: none;
+  padding: 0;
+  transform-origin: center;
+}
+
+.space--left .space__content {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.space--right .space__content {
+  transform: translate(-50%, -50%) rotate(-90deg);
 }
 .space__tokens {
   position: absolute;
@@ -1663,12 +1710,16 @@ label:has(> input[type='radio']),
   outline-offset: -3px;
 }
 
-.space {
-  font-size: clamp(7.5px, 1.8cqw, 11px);
+ .space {
+  font-size: clamp(11px, 1.8cqw, 14px);
+}
+
+.space__name {
+  font-size: max(11px, 1em);
 }
 
 .space--corner {
-  font-size: clamp(8.5px, 1.9cqw, 13px);
+  font-size: clamp(11px, 1.9cqw, 13px);
 }
 
 @media (max-width: 520px) {
@@ -3805,3 +3856,22 @@ fieldset:disabled > legend {
 }
 
 .game-log__entry { border-color: var(--color-border); }
+
+
+/* Stage 47: keep board labels readable without forcing long names outside a cell. */
+.board .space {
+  font-size: clamp(11px, 1.8cqw, 14px);
+}
+
+.board .space__name {
+  max-width: 100%;
+  min-width: 0;
+  font-size: 1em;
+  line-height: 1;
+  white-space: normal;
+  text-align: center;
+}
+
+.board .space--corner {
+  font-size: clamp(11px, 1.9cqw, 13px);
+}
