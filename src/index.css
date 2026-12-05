@@ -3867,7 +3867,7 @@ fieldset:disabled > legend {
   max-width: 100%;
   min-width: 0;
   font-size: 1em;
-  line-height: 1.05;
+  line-height: 1;
   white-space: normal;
   text-align: center;
 }
