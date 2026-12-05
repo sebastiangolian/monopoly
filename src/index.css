@@ -3805,3 +3805,63 @@ fieldset:disabled > legend {
 }
 
 .game-log__entry { border-color: var(--color-border); }
+
+
+/* Stage 48: auction dialog typography and property card use the shared
+   Stage 46 surface, text and card tokens rather than legacy fixed greys. */
+.panel__auction {
+  color: var(--color-text-strong);
+}
+
+.panel__auction-property-card {
+  display: grid;
+  grid-template-columns: 0.65rem minmax(0, 1fr);
+  min-width: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel__auction-property-band {
+  background: var(--group-color, var(--color-border-strong));
+}
+
+.panel__auction-property-card--special .panel__auction-property-band {
+  background: var(--color-primary);
+}
+
+.panel__auction-property-details {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  color: var(--color-text-strong);
+}
+
+.panel__auction-property-details strong {
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-lg);
+}
+
+.panel__auction-property-details span {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.panel__auction-summary dt,
+.panel__auction-hint {
+  color: var(--color-text-muted);
+}
+
+.panel__auction-summary dd {
+  color: var(--color-text-strong);
+}
+
+.panel__auction-summary > div {
+  background: var(--color-surface-raised);
+}
