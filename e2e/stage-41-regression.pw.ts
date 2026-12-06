@@ -1,8 +1,8 @@
 import { test, expect } from './fixtures'
 const locales = {
-  en: { language: 'Language', navigation: 'Game panel navigation', game: 'Game', players: 'Players', properties: 'Properties', log: 'Game log' },
-  pl: { language: 'Język', navigation: 'Nawigacja panelu gry', game: 'Gra', players: 'Gracze', properties: 'Nieruchomości', log: 'Dziennik gry' },
-  es: { language: 'Idioma', navigation: 'Navegación del panel de juego', game: 'Juego', players: 'Jugadores', properties: 'Propiedades', log: 'Registro de la partida' },
+  en: { language: 'Language', navigation: 'Game panel navigation', game: 'Game', players: 'Players', properties: 'Properties', log: 'Log' },
+  pl: { language: 'Język', navigation: 'Nawigacja panelu gry', game: 'Gra', players: 'Gracze', properties: 'Nieruchomości', log: 'Dziennik' },
+  es: { language: 'Idioma', navigation: 'Navegación del panel de juego', game: 'Juego', players: 'Jugadores', properties: 'Propiedades', log: 'Registro' },
 } as const
 
 const viewports = [

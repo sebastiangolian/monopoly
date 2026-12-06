@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import GamePanel from './GamePanel'
-import { getDictionary } from '../i18n'
+import { getUi } from '../i18n/ui'
 import Setup from './Setup'
 import { SPACES, unmortgageCost } from '../board/spaces'
 import { getEdition } from '../editions'
@@ -2076,14 +2076,15 @@ describe('Stage 41 localized navigation semantics', () => {
     ['pl', 'Nawigacja panelu gry', 'Gra'],
     ['es', 'Navegación del panel de juego', 'Juego'],
   ] as const)('renders translated tab names and accessible relationships in %s', (language, navigationLabel, gameLabel) => {
-    const dictionary = getDictionary(language)
     const markup = renderPanel(createGame(['Ann', 'Bob']), false, false, language)
 
     expect(markup).toContain(`aria-label="${navigationLabel}"`)
     expect(markup).toContain(`>${gameLabel}</button>`)
-    expect(markup).toContain(`>${dictionary.common.players}</button>`)
-    expect(markup).toContain(`>${dictionary.common.properties}</button>`)
-    expect(markup).toContain(`>${dictionary.log.title}</button>`)
+    // Stage 57: short tab labels that fit on one line in every language.
+    const tabs = getUi(language).panel
+    expect(markup).toContain(`>${tabs.tabPlayers}</button>`)
+    expect(markup).toContain(`>${tabs.tabProperties}</button>`)
+    expect(markup).toContain(`>${tabs.tabLog}</button>`)
     expect(markup).toContain('aria-controls="mobile-game-panel"')
     expect(markup).toContain('aria-controls="mobile-players-panel"')
     expect(markup).toContain('aria-controls="mobile-properties-panel"')
@@ -2865,14 +2866,15 @@ describe('Stage 41 localized navigation semantics', () => {
     ['pl', 'Nawigacja panelu gry', 'Gra'],
     ['es', 'Navegación del panel de juego', 'Juego'],
   ] as const)('renders translated tab names and accessible relationships in %s', (language, navigationLabel, gameLabel) => {
-    const dictionary = getDictionary(language)
     const markup = renderPanel(createGame(['Ann', 'Bob']), false, false, language)
 
     expect(markup).toContain(`aria-label="${navigationLabel}"`)
     expect(markup).toContain(`>${gameLabel}</button>`)
-    expect(markup).toContain(`>${dictionary.common.players}</button>`)
-    expect(markup).toContain(`>${dictionary.common.properties}</button>`)
-    expect(markup).toContain(`>${dictionary.log.title}</button>`)
+    // Stage 57: short tab labels that fit on one line in every language.
+    const tabs = getUi(language).panel
+    expect(markup).toContain(`>${tabs.tabPlayers}</button>`)
+    expect(markup).toContain(`>${tabs.tabProperties}</button>`)
+    expect(markup).toContain(`>${tabs.tabLog}</button>`)
     expect(markup).toContain('aria-controls="mobile-game-panel"')
     expect(markup).toContain('aria-controls="mobile-players-panel"')
     expect(markup).toContain('aria-controls="mobile-properties-panel"')

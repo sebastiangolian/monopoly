@@ -334,10 +334,10 @@ export default function GamePanel({
         setMobileTab(tab.id.replace('mobile-tab-', '') as 'game' | 'players' | 'properties' | 'log')
         tab.focus()
       }}>
-        <button id="mobile-tab-game" type="button" role="tab" aria-selected={mobileTab === 'game'} aria-controls="mobile-game-panel" tabIndex={mobileTab === 'game' ? 0 : -1} onClick={() => setMobileTab('game')}>{language === 'pl' ? 'Gra' : language === 'es' ? 'Juego' : 'Game'}</button>
-        <button id="mobile-tab-players" type="button" role="tab" aria-selected={mobileTab === 'players'} aria-controls="mobile-players-panel" tabIndex={mobileTab === 'players' ? 0 : -1} onClick={() => setMobileTab('players')}>{dictionary.common.players}</button>
-        <button id="mobile-tab-properties" type="button" role="tab" aria-selected={mobileTab === 'properties'} aria-controls="mobile-properties-panel" tabIndex={mobileTab === 'properties' ? 0 : -1} onClick={() => setMobileTab('properties')}>{dictionary.common.properties}</button>
-        <button id="mobile-tab-log" type="button" role="tab" aria-selected={mobileTab === 'log'} aria-controls="mobile-log-panel" tabIndex={mobileTab === 'log' ? 0 : -1} onClick={() => setMobileTab('log')}>{dictionary.log.title}</button>
+        <button id="mobile-tab-game" type="button" role="tab" aria-selected={mobileTab === 'game'} aria-controls="mobile-game-panel" tabIndex={mobileTab === 'game' ? 0 : -1} onClick={() => setMobileTab('game')}>{ui.panel.tabGame}</button>
+        <button id="mobile-tab-players" type="button" role="tab" aria-selected={mobileTab === 'players'} aria-controls="mobile-players-panel" tabIndex={mobileTab === 'players' ? 0 : -1} onClick={() => setMobileTab('players')}>{ui.panel.tabPlayers}</button>
+        <button id="mobile-tab-properties" type="button" role="tab" aria-selected={mobileTab === 'properties'} aria-controls="mobile-properties-panel" tabIndex={mobileTab === 'properties' ? 0 : -1} onClick={() => setMobileTab('properties')}>{ui.panel.tabProperties}</button>
+        <button id="mobile-tab-log" type="button" role="tab" aria-selected={mobileTab === 'log'} aria-controls="mobile-log-panel" tabIndex={mobileTab === 'log' ? 0 : -1} onClick={() => setMobileTab('log')}>{ui.panel.tabLog}</button>
       </nav>
       {computerActor?.controller === 'computer' && !computerActor.bankrupt && (
         <p className="panel__computer-thinking" role="status" aria-live="polite" aria-atomic="true" data-paused={computerActionsPaused}>
