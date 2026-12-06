@@ -85,7 +85,7 @@ Open items:
 | 57 | [Panel tab labels never break inside a word](https://github.com/sebastiangolian/monopoly/issues/153) | J | #168 |
 | 58 | [Players tab: readable jail status and property colour groups](https://github.com/sebastiangolian/monopoly/issues/154) | J | Planned |
 | 59 | [New game screen redesign](https://github.com/sebastiangolian/monopoly/issues/155) | J | Planned |
-| 60 | [Header layout: title, version and language aligned](https://github.com/sebastiangolian/monopoly/issues/156) | J | Planned |
+| 60 | [Header layout: title, version and language aligned](https://github.com/sebastiangolian/monopoly/issues/156) | J | #173 |
 
 Before Stage 1: project scaffold and Pages deployment (#1, #4), board UI (#3), turn loop and doubles (#7, #10), purchases and rent (#8), Jail (#12) and Chance / Community Chest (#14).
 

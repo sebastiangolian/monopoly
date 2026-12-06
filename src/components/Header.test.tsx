@@ -28,7 +28,7 @@ describe('language selector', () => {
   it('reports the selected language to the application', () => {
     const onLanguageChange = vi.fn()
     const element = Header({ title: 'Monopoly', language: 'en', onLanguageChange })
-    const select = element.props.children[1].props.children[1]
+    const select = element.props.children[1].props.children[0].props.children[1]
     select.props.onChange({ target: { value: 'es' } })
 
     expect(onLanguageChange).toHaveBeenCalledWith('es')

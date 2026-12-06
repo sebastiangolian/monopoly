@@ -20,15 +20,17 @@ export default function Header({ title, language = 'en', onLanguageChange, setti
           v{__APP_VERSION__}
         </span>
       </h1>
-      <label className="header__language">
-        <span>{t.header.language}</span>
-        <select aria-label={t.header.language} value={language} onChange={(event) => onLanguageChange?.(event.target.value as Language)}>
-          <option value="en">{t.header.english}</option>
-          <option value="pl">{t.header.polish}</option>
-          <option value="es">{t.header.spanish}</option>
-        </select>
-      </label>
-      {settings && <SettingsMenu label={t.header.settings}>{settings}</SettingsMenu>}
+      <div className="header__controls">
+        <label className="header__language">
+          <span>{t.header.language}</span>
+          <select aria-label={t.header.language} value={language} onChange={(event) => onLanguageChange?.(event.target.value as Language)}>
+            <option value="en">{t.header.english}</option>
+            <option value="pl">{t.header.polish}</option>
+            <option value="es">{t.header.spanish}</option>
+          </select>
+        </label>
+        {settings && <SettingsMenu label={t.header.settings}>{settings}</SettingsMenu>}
+      </div>
     </header>
   )
 }
