@@ -1387,6 +1387,23 @@ body {
 .panel__trade-actions button:first-child, .panel__trade form > button { background: #0b6e4f; color: white; }
 .panel__trade-actions .panel__trade-reject { background: white; color: #991b1b; border: 1px solid #991b1b; }
 .panel__trade :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+/* Stage 50: trade form dialog. Sheets are display: block, so sections are spaced with margins. */
+.trade-form > * + * { margin-top: .75rem; }
+.trade-form__header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.trade-form__group-title { margin: .5rem 0 0; font-size: .95rem; }
+.trade-form__empty { color: #4b5563; font-size: .9rem; }
+.panel__trade-sides ul.trade-form__chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.trade-form__chip {
+  gap: .4rem; min-height: 2.25rem; padding: .2rem .65rem .2rem .45rem;
+  border: 1px solid #9ca3af; border-radius: 999px; background: #fff; cursor: pointer;
+}
+.trade-form__chip:has(input:checked) { border-color: #0b6e4f; background: #ecfdf5; }
+.trade-form__chip input[type='checkbox'] { width: 1.15rem; height: 1.15rem; min-width: 1.15rem; min-height: 1.15rem; }
+.trade-form__swatch {
+  flex: 0 0 .75rem; width: .75rem; height: .75rem; border-radius: 2px;
+  background: var(--group-color, #6b7280);
+}
+.trade-form__swatch--plain { border: 1px solid #6b7280; background: transparent; }
 @media (max-width: 520px) {
   .panel__trade { padding: .7rem; }
   .panel__trade-sides { grid-template-columns: minmax(0, 1fr); }
@@ -2858,18 +2875,13 @@ label:has(> input[type='radio']),
   }
 }
 
+/* Optional sheets (the trade form) can be closed on every layout. */
 .mobile-game-sheet__close {
-  display: none;
-}
-
-@media (max-width: 599px) {
-  .mobile-game-sheet__close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.75rem;
-    margin: 0.25rem 0 0.75rem;
-  }
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  margin: 0;
 }
 
 @media (max-width: 599px) {

@@ -10,7 +10,7 @@ Built with React, TypeScript and Vite; live at <https://sebastiangolian.github.i
 
 ## Current status
 
-**Stages 1–47 are delivered** (Milestones A–I and the first stages of Milestone J; issues closed, pull requests merged). The app version is set automatically from Conventional Commits and shown in the header. **Next: Milestone J – visual polish (Stages 48–60).**
+**Stages 1–52 are delivered** (Milestones A–I and the first stages of Milestone J; issues closed, pull requests merged). The app version is set automatically from Conventional Commits and shown in the header. **Next: Milestone J – visual polish (Stages 53–60).**
 
 Open items:
 
@@ -75,7 +75,7 @@ Open items:
 | 47 | [Board space names without broken or clipped text](https://github.com/sebastiangolian/monopoly/issues/143) | J | #160 |
 | 48 | [Readable property auction dialog](https://github.com/sebastiangolian/monopoly/issues/144) | J | #166 |
 | 49 | [Game notifications keep pace with the game](https://github.com/sebastiangolian/monopoly/issues/145) | J | #165 |
-| 50 | [Open the trade form on demand in a dialog](https://github.com/sebastiangolian/monopoly/issues/146) | J | Planned |
+| 50 | [Open the trade form on demand in a dialog](https://github.com/sebastiangolian/monopoly/issues/146) | J | #167 |
 | 51 | [Hide computer-player controls when no computer plays](https://github.com/sebastiangolian/monopoly/issues/147) | J | #164 |
 | 52 | [Show the current player's name with the colour dot in the panel](https://github.com/sebastiangolian/monopoly/issues/148) | J | #164 |
 | 53 | [Move *Keep screen awake* into a settings menu](https://github.com/sebastiangolian/monopoly/issues/149) | J | Planned |
@@ -130,7 +130,7 @@ Issues found while playing the deployed app: decisions and notifications wait un
 
 ### J – Visual polish (Stages 46–60)
 
-Findings of a visual review of v1.14.1 on desktop and phone: one shared style for controls and dialogs; complete, unclipped space names; a readable auction dialog; notifications that keep pace with the game; the trade form and device settings moved out of the main view; computer controls only in games with computer players; a board that fits a laptop screen with dice in its centre; a cleaner phone action bar, panel tabs, Players tab, header and new game screen. Stage 46 delivered CSS design tokens, the shared button / form-control / card / dialog styles and SVG board-space icons; Stage 47 made board labels fit without rotation and shows colour, icon and price on phone boards, with names at 2× zoom.
+Findings of a visual review of v1.14.1 on desktop and phone: one shared style for controls and dialogs; complete, unclipped space names; a readable auction dialog; notifications that keep pace with the game; the trade form and device settings moved out of the main view; computer controls only in games with computer players; a board that fits a laptop screen with dice in its centre; a cleaner phone action bar, panel tabs, Players tab, header and new game screen. Stage 46 delivered CSS design tokens, the shared button / form-control / card / dialog styles and SVG board-space icons; Stage 47 made board labels fit without rotation and shows colour, icon and price on phone boards, with names at 2× zoom. Stages 48–52 made modal dialogs dim and block the page (readable auction dialog with one set of bid controls), reduced notifications to the latest event over the board centre, moved the trade form into an on-demand dialog, showed computer controls only when a computer plays and named the current player next to the colour dot.
 
 ## Definition of done (version 1.0)
 

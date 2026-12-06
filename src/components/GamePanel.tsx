@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import GameLog from './GameLog'
+import TradeProposalForm from './TradeProposalForm'
 import { getEdition } from '../editions'
 import { formatCurrency, formatCardCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { CARDS } from '../game/cards'
 import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
-import type { Debt, GameState, TradeAssets, DeckName } from '../game/state'
+import type { Debt, GameState, TradeAssets } from '../game/state'
 import type { ComputerTurnSpeed } from '../game/ai/turn-preferences'
 import { getComputerActorId } from '../game/ai/driver'
 import type { Language } from '../i18n/types'
@@ -145,13 +146,6 @@ export default function GamePanel({
   const gameOverDialogRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [auctionBid, setAuctionBid] = useState('')
-  const [tradeRecipient, setTradeRecipient] = useState('')
-  const [tradeOfferCash, setTradeOfferCash] = useState('0')
-  const [tradeRequestCash, setTradeRequestCash] = useState('0')
-  const [tradeOfferProperties, setTradeOfferProperties] = useState<number[]>([])
-  const [tradeRequestProperties, setTradeRequestProperties] = useState<number[]>([])
-  const [tradeOfferCards, setTradeOfferCards] = useState<DeckName[]>([])
-  const [tradeRequestCards, setTradeRequestCards] = useState<DeckName[]>([])
   const tradeRevealed = Boolean(game.trade && (revealedTrade === game.trade || computerTradeRecipient))
   const auction = game.phase === 'auction' ? game.auction : null
   const auctionProperty = auction ? board[auction.propertyIndex] : null
@@ -665,74 +659,18 @@ export default function GamePanel({
       {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
         <button type="button" className="panel__trade-launch" onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event.currentTarget; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
       )}
-      {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
-        <section ref={tradeCreateDialogRef} className="panel__trade mobile-game-sheet" role={tradeSheetOpen ? "dialog" : "region"} aria-modal={tradeSheetOpen ? true : undefined} aria-labelledby="trade-create-heading" tabIndex={-1} data-game-sheet="trade-create" data-sheet-open={tradeSheetOpen}>
-          <h2 id="trade-create-heading">{dictionary.dialogs.proposeTrade}</h2>
-          <button type="button" className="mobile-game-sheet__close" onClick={() => setTradeSheetOpen(false)}>{dictionary.common.close}</button>
-          <p>{ui.panel.tradeDescription}</p>
-          <form onSubmit={(event) => {
-            event.preventDefault()
-            const proposer = game.phase === 'debt'
-              ? game.players.find((candidate) => candidate.id === game.debt?.debtorId)
-              : game.players[game.current]
-            const cashOffer = Number(tradeOfferCash)
-            const cashRequest = Number(tradeRequestCash)
-            if (!proposer || !Number.isSafeInteger(cashOffer) || !Number.isSafeInteger(cashRequest) ||
-              cashOffer < 0 || cashRequest < 0) return
-            onProposeTrade?.(Number(tradeRecipient), {
-              cash: cashOffer, properties: tradeOfferProperties, jailFreeCards: tradeOfferCards,
-            }, {
-              cash: cashRequest, properties: tradeRequestProperties, jailFreeCards: tradeRequestCards,
-            })
-            setTradeOfferCash('0'); setTradeRequestCash('0')
-            setTradeOfferProperties([]); setTradeRequestProperties([])
-            setTradeOfferCards([]); setTradeRequestCards([])
+      {tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && tradeProposer && (
+        <TradeProposalForm
+          game={game}
+          language={language}
+          proposerId={tradeProposer.id}
+          sectionRef={tradeCreateDialogRef}
+          onClose={() => setTradeSheetOpen(false)}
+          onSubmit={(recipientId, offer, request) => {
+            onProposeTrade?.(recipientId, offer, request)
             setTradeSheetOpen(false)
-          }}>
-            <label htmlFor="trade-recipient">{ui.panel.tradeWith}</label>
-            <select id="trade-recipient" required value={tradeRecipient} onChange={(event) => setTradeRecipient(event.target.value)}>
-              <option value="">{ui.panel.choosePlayer}</option>
-              {game.players.filter((candidate) => !candidate.bankrupt &&
-                candidate.id !== (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))
-                .map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-            </select>
-            <div className="panel__trade-sides">
-              <fieldset><legend>{ui.panel.youGive}</legend>
-                <label htmlFor="trade-offer-cash">{interpolate(ui.panel.cashAvailable, { amount: money(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.cash ?? 0, language) })}</label>
-                <input id="trade-offer-cash" type="number" min="0" step="1" inputMode="numeric" required value={tradeOfferCash} onChange={(event) => setTradeOfferCash(event.target.value)} />
-                <span>{ui.panel.properties}</span>
-                {ownedBy(game.owners, game.phase === 'debt' ? game.debt?.debtorId ?? -1 : game.players[game.current].id).map((index) => (
-                  <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeOfferProperties.includes(index)}
-                    onChange={(event) => setTradeOfferProperties((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />{board[index].name}{game.mortgaged.includes(index) ? ui.panel.mortgagedSuffix : ''}</label>
-                ))}
-                <span>{ui.panel.jailCards}</span>
-                {(game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.jailFreeCards ?? []).map((deck, index) => (
-                  <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeOfferCards.filter((card) => card === deck).length > (game.players.find((candidate) => candidate.id === (game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id))?.jailFreeCards.slice(0, index + 1).filter((card) => card === deck).length ?? 0) - 1}
-                    onChange={(event) => setTradeOfferCards((current) => event.target.checked ? [...current, deck] : current.filter((_, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck)))} />{deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}</label>
-                ))}
-              </fieldset>
-              <fieldset><legend>{ui.panel.youReceive}</legend>
-                <label htmlFor="trade-request-cash">{ui.panel.cashRequested}</label>
-                <input id="trade-request-cash" type="number" min="0" step="1" inputMode="numeric" required value={tradeRequestCash} onChange={(event) => setTradeRequestCash(event.target.value)} />
-                <span>{ui.panel.propertiesRequested}</span>
-                {tradeRecipient !== '' && ownedBy(game.owners, Number(tradeRecipient)).map((index) => (
-                  <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeRequestProperties.includes(index)}
-                    onChange={(event) => setTradeRequestProperties((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />{board[index].name}{game.mortgaged.includes(index) ? ui.panel.mortgagedSuffix : ''}</label>
-                ))}
-                <span>{ui.panel.jailCardsRequested}</span>
-                {(game.players.find((candidate) => candidate.id === Number(tradeRecipient))?.jailFreeCards ?? []).map((deck, index) => (
-                  <label className="panel__trade-check" key={index}><input type="checkbox" checked={tradeRequestCards.filter((card) => card === deck).length > (game.players.find((candidate) => candidate.id === Number(tradeRecipient))?.jailFreeCards.slice(0, index + 1).filter((card) => card === deck).length ?? 0) - 1}
-                    onChange={(event) => setTradeRequestCards((current) => event.target.checked ? [...current, deck] : current.filter((_, cardIndex) => cardIndex !== current.findIndex((candidate) => candidate === deck)))} />{deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}</label>
-                ))}
-              </fieldset>
-            </div>
-            <p className="panel__trade-hint">{ui.panel.tradeRestriction}</p>
-            <button type="submit" disabled={!tradeRecipient || (!Number(tradeOfferCash) && !Number(tradeRequestCash) &&
-              !tradeOfferProperties.length && !tradeRequestProperties.length && !tradeOfferCards.length && !tradeRequestCards.length)}>
-              {ui.panel.reviewSendOffer}
-            </button>
-          </form>
-        </section>
+          }}
+        />
       )}
       <div className={`mobile-action-bar${computerActor?.controller === 'computer' && !computerActor.bankrupt ? ' mobile-action-bar--computer' : ''}`} role="region" aria-label={ui.panel.availableActions}>
         <div className="mobile-action-bar__status">
