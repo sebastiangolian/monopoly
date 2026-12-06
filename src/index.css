@@ -2570,9 +2570,6 @@ label:has(> input[type='radio']),
   font: inherit;
   font-weight: 650;
 }
-.board-viewport__controls button:disabled {
-  opacity: 0.45;
-}
 .board-viewport__controls button:focus-visible,
 .board-viewport__stage:focus-visible {
   outline: 3px solid #1d4ed8;
@@ -3475,22 +3472,39 @@ label:has(> input[type='radio']),
   }
 }
 
+/* Stage 54: on desktop the board takes the height left below the header (about 6.5rem)
+   and the page margins, so the board and the panel fit without page scrolling. With a mouse
+   the zoom bar is hidden (keyboard + / − / 0 and the wheel still work on the focused board);
+   touch screens keep it and reserve its height. */
 @media (min-width: 1100px) and (orientation: landscape) {
   .game-layout {
-    grid-template-columns: minmax(0, min(72dvh, 68vw, 900px)) minmax(20rem, 26rem);
+    --board-size: min(calc(100dvh - 9rem), 68vw, 900px);
+    grid-template-columns: minmax(0, var(--board-size)) minmax(20rem, 26rem);
     gap: clamp(0.75rem, 1.5vw, 1.25rem);
     align-items: start;
   }
 
   .game-layout > .board-viewport {
     width: 100%;
-    max-width: min(72dvh, 68vw, 900px);
+    max-width: var(--board-size);
     min-width: 0;
   }
 
   .game-layout__panel {
-    max-height: calc(100dvh - 2rem);
+    max-height: calc(100dvh - 9rem);
     overscroll-behavior: contain;
+  }
+}
+
+@media (min-width: 1100px) and (orientation: landscape) and (hover: hover) and (pointer: fine) {
+  .board-viewport__controls {
+    display: none;
+  }
+}
+
+@media (min-width: 1100px) and (orientation: landscape) and (not ((hover: hover) and (pointer: fine))) {
+  .game-layout {
+    --board-size: min(calc(100dvh - 12.5rem), 68vw, 900px);
   }
 }
 
