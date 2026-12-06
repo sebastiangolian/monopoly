@@ -335,6 +335,33 @@ export default function GamePanel({
     return order[a.type] - order[b.type]
   })
 
+  // Stage 58: Players tab helpers – plural-aware jail status and owned properties by colour group.
+  const jailPlural = new Intl.PluralRules(language)
+  const jailStatusText = (remaining: number) => {
+    const category = jailPlural.select(remaining)
+    const template = category === 'one' ? ui.panel.inJailOne
+      : category === 'few' ? ui.panel.inJailFew
+        : category === 'many' ? ui.panel.inJailMany : ui.panel.inJailOther
+    return interpolate(template, { remaining })
+  }
+  const groupOwned = (indexes: number[]) => {
+    const typeOrder = { property: 0, railroad: 1, utility: 2 } as const
+    const groups: Array<{ key: string; order: number; first: number; indexes: number[] }> = []
+    for (const index of indexes) {
+      const space = board[index]
+      if (!space || (space.type !== 'property' && space.type !== 'railroad' && space.type !== 'utility')) continue
+      const key = space.type === 'property' ? space.group : space.type
+      const group = groups.find((candidate) => candidate.key === key)
+      if (group) group.indexes.push(index)
+      else groups.push({ key, order: typeOrder[space.type], first: index, indexes: [index] })
+    }
+    for (const group of groups) {
+      group.indexes.sort((a, b) => a - b)
+      group.first = group.indexes[0]
+    }
+    return groups.sort((a, b) => a.order - b.order || a.first - b.first)
+  }
+
   return (
     <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1}>
       <nav className="mobile-panel-tabs" role="tablist" aria-label={language === 'pl' ? 'Nawigacja panelu gry' : language === 'es' ? 'Navegación del panel de juego' : 'Game panel navigation'} onKeyDown={(event) => {
@@ -933,24 +960,46 @@ export default function GamePanel({
             .filter((payment) => payment.debtorId === p.id)
             .reduce((total, payment) => total + payment.amount, 0)
           return (
-            <li key={p.id} className={p.id === game.current ? 'is-current' : undefined} aria-current={p.id === game.current ? 'true' : undefined}>
+            <li key={p.id} className={[playerIndex === game.current ? 'is-current' : '', p.bankrupt ? 'is-bankrupt' : ''].filter(Boolean).join(' ') || undefined} aria-current={playerIndex === game.current ? 'true' : undefined}>
               <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 }) + (p.controller === 'computer' ? `, ${ui.computerPlayer}, ${p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal}` : '')}>{playerIndex + 1}</span>{' '}
-              <strong>{p.name}</strong>{p.controller === 'computer' && <span className="panel__computer-label"> <span aria-hidden="true">🤖</span> ({ui.computerPlayer} · {p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal})</span>} — {money(p.cash, language)}{p.bankrupt && <span className="panel__debt"> {ui.panel.bankrupt}</span>}
+              <strong>{p.name}</strong>{p.controller === 'computer' && <span className="panel__computer-label"> <span aria-hidden="true">🤖</span> ({ui.computerPlayer} · {p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal})</span>} — {money(p.cash, language)}{p.bankrupt && <span className="panel__badge panel__badge--bankrupt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
-                <span className="panel__jail">
-                  {' '}{interpolate(ui.panel.inJail, { remaining: jailAttemptsLeft(p) })}
+                <span className="panel__badge panel__badge--jail">
+                  <span aria-hidden="true">🔒 </span>{jailStatusText(jailAttemptsLeft(p))}
                 </span>
               )}
               {!(game.phase === 'trade' && game.trade && !tradeRevealed) && p.jailFreeCards.length > 0 && (
                 <span title={ui.panel.jailFreeCards}> 🎟️ ×{p.jailFreeCards.length}</span>
               )}
-              {owed > 0 && <span className="panel__debt"> {interpolate(ui.panel.owesQueued, { amount: money(owed, language) })}</span>}
-              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__next-action"> {ui.panel.mustActNow}</span>}
+              {owed > 0 && <span className="panel__badge panel__badge--debt"> {interpolate(ui.panel.owesQueued, { amount: money(owed, language) })}</span>}
+              {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__badge panel__badge--debt"> {ui.panel.mustActNow}</span>}
               {game.phase === 'trade' && game.trade && !tradeRevealed ? (
                 <div className="panel__owned">{ui.panel.reviewTrade}</div>
+              ) : owned.length === 0 ? (
+                <div className="panel__owned">{ui.panel.noProperties}</div>
               ) : (
                 <div className="panel__owned">
-                  {owned.length === 0 ? ui.panel.noProperties : owned.map((i) => board[i].name).join(', ')}
+                  {groupOwned(owned).map((group) => (
+                    <ul key={group.key} className="panel__owned-group" data-group={group.key}>
+                      {group.indexes.map((index) => {
+                        const space = board[index]
+                        const building = game.buildings[index]
+                        const mortgaged = game.mortgaged.includes(index)
+                        return (
+                          <li key={index} className={`panel__owned-chip${mortgaged ? ' is-mortgaged' : ''}`}>
+                            <span className={space?.type === 'property' ? `panel__owned-swatch space--group-${space.group}` : 'panel__owned-swatch panel__owned-swatch--plain'} aria-hidden="true" />
+                            {space?.name}
+                            {mortgaged && <span className="panel__owned-marker">{ui.panel.mortgagedShort}</span>}
+                            {building === 'hotel'
+                              ? <span className="panel__owned-marker">{ui.panel.hotelsShort}</span>
+                              : typeof building === 'number' && building > 0
+                                ? <span className="panel__owned-marker">{building === 1 ? ui.panel.houseShort : interpolate(ui.panel.housesShort, { count: building })}</span>
+                                : null}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  ))}
                 </div>
               )}
             </li>

@@ -2725,3 +2725,57 @@ describe('Stage 41 localized navigation semantics', () => {
     expect(markup).toContain('aria-controls="mobile-log-panel"')
   })
 })
+
+describe('Stage 58 Players tab', () => {
+  const jailed = (attempts: number): GameState => {
+    const base = createGame(['Ann', 'Bob'])
+    return { ...base, players: base.players.map((player) => player.id === 1 ? { ...player, inJail: true, jailAttempts: attempts } : player) }
+  }
+
+  it.each([
+    ['en', 2, 'In Jail · 1 attempt left'],
+    ['en', 1, 'In Jail · 2 attempts left'],
+    ['pl', 2, 'W więzieniu · pozostała 1 próba'],
+    ['pl', 1, 'W więzieniu · pozostały 2 próby'],
+    ['pl', 0, 'W więzieniu · pozostały 3 próby'],
+    ['es', 2, 'En la cárcel · queda 1 intento'],
+    ['es', 1, 'En la cárcel · quedan 2 intentos'],
+  ] as const)('shows the jail badge in %s after %i attempts as "%s"', (language, attempts, text) => {
+    const markup = renderPanel(jailed(attempts), false, false, language)
+    expect(markup).toContain('class="panel__badge panel__badge--jail"')
+    expect(markup).toContain(text)
+  })
+
+  it('groups owned properties as colour chips with mortgage and building markers', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const index = (name: string) => SPACES.findIndex((space) => space.name === name)
+    const game: GameState = {
+      ...base,
+      owners: { [index('Reading Railroad')]: 0, [index('Baltic Avenue')]: 0, [index('Mediterranean Avenue')]: 0 },
+      buildings: { [index('Mediterranean Avenue')]: 2, [index('Baltic Avenue')]: 'hotel' },
+      mortgaged: [index('Reading Railroad')],
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('data-group="brown"')
+    expect(markup).toContain('data-group="railroad"')
+    expect(markup.indexOf('data-group="brown"')).toBeLessThan(markup.indexOf('data-group="railroad"'))
+    expect(markup).toContain('panel__owned-swatch space--group-brown')
+    expect(markup).toContain('>2 houses</span>')
+    expect(markup).toContain('>hotel</span>')
+    expect(markup).toContain('class="panel__owned-chip is-mortgaged"')
+    expect(markup).toContain('>mortgaged</span>')
+  })
+
+  it('highlights the current player by turn position and marks bankrupt players', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      current: 1,
+      players: base.players.map((player, index) => index === 0 ? { ...player, bankrupt: true } : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toMatch(/<li class="is-bankrupt">[\s\S]*?Ann/)
+    expect(markup).toMatch(/<li class="is-current" aria-current="true">[\s\S]*?Bob/)
+    expect(markup).toContain('class="panel__badge panel__badge--bankrupt"')
+  })
+})

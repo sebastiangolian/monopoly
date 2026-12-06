@@ -583,9 +583,78 @@ body {
   border-color: #1d4ed8;
   background: rgba(29, 78, 216, 0.08);
 }
+/* Stage 58: owned properties as colour-group chips with mortgage and building markers. */
 .panel__owned {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+  margin-top: 0.35rem;
   font-size: 0.75rem;
-  opacity: 0.8;
+}
+.panel__owned-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panel__owned-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.45rem 0.1rem 0.3rem;
+  border: 1px solid #9ca3af;
+  border-radius: 999px;
+  background: #fff;
+  color: #17231d;
+}
+.panel__owned-chip.is-mortgaged {
+  border-style: dashed;
+  background: #f3f4f6;
+}
+.panel__owned-swatch {
+  flex: 0 0 0.65rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 2px;
+  background: var(--group-color, #6b7280);
+}
+.panel__owned-swatch--plain {
+  border: 1px solid #6b7280;
+  background: transparent;
+}
+.panel__owned-marker {
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: #e5e7eb;
+  color: #1f2937;
+  font-size: 0.9em;
+  font-weight: 650;
+}
+/* Status badges in the Players tab: readable on the light player cards. */
+.panel__badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.8em;
+  font-weight: 700;
+}
+.panel__badge--jail {
+  background: #fef3c7;
+  color: #78350f;
+}
+.panel__badge--bankrupt,
+.panel__badge--debt {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.panel__players li.is-bankrupt {
+  opacity: 0.75;
+}
+.panel__players li.is-bankrupt > strong {
+  text-decoration: line-through;
 }
 .panel__debt {
   color: #fff;
@@ -599,10 +668,6 @@ body {
 
 /* The app shell is dark green; keep the turn summary readable on that surface. */
 .panel__turn { color: #fff; }
-.panel__jail {
-  color: #f5f5f5;
-  font-weight: 650;
-}
 .setup {
   max-width: 28rem;
   margin: 2rem auto;

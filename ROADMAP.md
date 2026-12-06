@@ -83,7 +83,7 @@ Open items:
 | 55 | [Board centre with dice and a clear turn status](https://github.com/sebastiangolian/monopoly/issues/151) | J | #171 |
 | 56 | [Phone action bar: one styled primary action and dice shown once](https://github.com/sebastiangolian/monopoly/issues/152) | J | #172 |
 | 57 | [Panel tab labels never break inside a word](https://github.com/sebastiangolian/monopoly/issues/153) | J | #168 |
-| 58 | [Players tab: readable jail status and property colour groups](https://github.com/sebastiangolian/monopoly/issues/154) | J | Planned |
+| 58 | [Players tab: readable jail status and property colour groups](https://github.com/sebastiangolian/monopoly/issues/154) | J | #174 |
 | 59 | [New game screen redesign](https://github.com/sebastiangolian/monopoly/issues/155) | J | Planned |
 | 60 | [Header layout: title, version and language aligned](https://github.com/sebastiangolian/monopoly/issues/156) | J | #173 |
 
