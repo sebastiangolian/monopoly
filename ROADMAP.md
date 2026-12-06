@@ -80,7 +80,7 @@ Open items:
 | 52 | [Show the current player's name with the colour dot in the panel](https://github.com/sebastiangolian/monopoly/issues/148) | J | #164 |
 | 53 | [Move *Keep screen awake* into a settings menu](https://github.com/sebastiangolian/monopoly/issues/149) | J | #169 |
 | 54 | [Board fits a desktop screen; zoom controls only where useful](https://github.com/sebastiangolian/monopoly/issues/150) | J | #170 |
-| 55 | [Board centre with dice and a clear turn status](https://github.com/sebastiangolian/monopoly/issues/151) | J | Planned |
+| 55 | [Board centre with dice and a clear turn status](https://github.com/sebastiangolian/monopoly/issues/151) | J | #171 |
 | 56 | [Phone action bar: one styled primary action and dice shown once](https://github.com/sebastiangolian/monopoly/issues/152) | J | Planned |
 | 57 | [Panel tab labels never break inside a word](https://github.com/sebastiangolian/monopoly/issues/153) | J | #168 |
 | 58 | [Players tab: readable jail status and property colour groups](https://github.com/sebastiangolian/monopoly/issues/154) | J | Planned |

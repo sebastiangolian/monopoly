@@ -4,6 +4,8 @@ import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
+import Dice from './Dice'
+import { GAME_TITLE } from '../brand'
 
 type BoardCenterActionsProps = {
   game: GameState
@@ -51,26 +53,35 @@ export default function BoardCenterActions({
   const player = game.phase === 'debt' ? debtPlayer : game.phase === 'auction' ? auctionBidder : game.players[game.current]
   const computerTurn = player?.controller === 'computer'
   const auctionProperty = auction ? edition.spaces[auction.propertyIndex]?.space : undefined
+  const lastRollId = [...(game.events ?? [])].reverse().find((event) => event.type === 'diceRolled')?.id ?? 0
 
   return (
     <div className="board-center-actions" role="group" aria-label={ui.panel.availableActions}>
+      <p className="board-center-actions__brand">
+        <span className="board-center-actions__logo">{GAME_TITLE}</span>
+        <span className="board-center-actions__edition">{edition.name}</span>
+      </p>
       <p className="board-center-actions__player">
+        {player && <span className="board-center-actions__token" style={{ background: player.color }} aria-hidden="true" />}
         <strong>{player?.name}</strong>
-        {player && <span>{money(player.cash)}</span>}
+        {player && <span className="board-center-actions__cash">{money(player.cash)}</span>}
       </p>
       <p className="board-center-actions__location">
         {game.phase === 'auction' && auctionProperty ? auctionProperty.name : spaceName}
       </p>
-      {game.dice && (
-        <span className="board-center-actions__dice" aria-label={interpolate(dictionary.accessibility.dice, {
-          first: game.dice[0],
-          second: game.dice[1],
-          total: game.dice[0] + game.dice[1],
-          suffix: game.dice[0] === game.dice[1] ? ui.panel.doublesSuffix : '',
-        })}>
-          <span>{game.dice[0]}</span><span>{game.dice[1]}</span>
-        </span>
-      )}
+      <Dice
+        className="board-center-actions__dice"
+        dice={game.dice}
+        rollId={lastRollId}
+        label={game.dice
+          ? interpolate(dictionary.accessibility.dice, {
+            first: game.dice[0],
+            second: game.dice[1],
+            total: game.dice[0] + game.dice[1],
+            suffix: game.dice[0] === game.dice[1] ? ui.panel.doublesSuffix : '',
+          })
+          : ui.panel.diceNotRolled}
+      />
       {computerTurn ? (
         <p className="board-center-actions__waiting" role="status">{ui.computerPlayer}</p>
       ) : (

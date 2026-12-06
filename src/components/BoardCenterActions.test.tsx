@@ -174,3 +174,28 @@ describe('compact board-centre actions', () => {
     }
   })
 })
+
+describe('Stage 55 game table', () => {
+  it.each([
+    ['usa', 'USA'],
+    ['poland', 'Polska'],
+  ] as const)('shows the brand with the %s edition name and the player token', (editionId, editionName) => {
+    const markup = render({ ...createGame(['Ann', 'Bob'], { editionId }) })
+    expect(markup).toContain('<span class="board-center-actions__logo">Monopoly</span>')
+    expect(markup).toContain(`<span class="board-center-actions__edition">${editionName}</span>`)
+    expect(markup).toContain('class="board-center-actions__token"')
+  })
+
+  it('shows two blank dice before the first roll', () => {
+    const markup = render({ ...baseGame(), dice: null })
+    expect(markup).toContain('role="img" aria-label="Dice not rolled yet" data-rolled="false"')
+    expect(markup.match(/class="die"/g)).toHaveLength(2)
+    expect(markup).not.toContain('die__pip')
+  })
+
+  it('draws the rolled values as pips', () => {
+    const markup = render({ ...baseGame(), dice: [2, 5] })
+    expect(markup).toContain('data-rolled="true"')
+    expect(markup.match(/class="die__pip"/g)).toHaveLength(7)
+  })
+})
