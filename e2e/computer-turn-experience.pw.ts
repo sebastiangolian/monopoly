@@ -35,7 +35,7 @@ test.describe('Stage 40 computer turn experience', () => {
   test.use({ e2eConfig: { dice: [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2] } })
   test('runs one human turn followed by three computer turns at Fast speed without further input', async ({ game, page }) => {
     await page.goto('/')
-    await page.getByLabel('Players').selectOption('4')
+    for (let added = 2; added < 4; added++) await page.getByRole('button', { name: 'Add player' }).click()
     await configureControllers(page, 3)
     await selectors.button(page, 'Start game').click()
     await page.locator('#computer-turn-speed').selectOption('fast')
@@ -75,7 +75,7 @@ test.describe('Stage 40 computer turn experience', () => {
   test('skip resolves all computer turns to the next human and is reachable on mobile', async ({ game, page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
-    await page.getByLabel('Players').selectOption('4')
+    for (let added = 2; added < 4; added++) await page.getByRole('button', { name: 'Add player' }).click()
     await configureControllers(page, 3)
     await selectors.button(page, 'Start game').click()
     await finishHumanRoll(page)

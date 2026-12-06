@@ -44,20 +44,35 @@ describe('Setup board edition selection', () => {
     const markup = renderToStaticMarkup(
       <Setup initialNames={['Alice', 'Bob', 'Cara']} initialCount={3} onStart={vi.fn()} />,
     )
-    expect(markup).toContain('<option value="3" selected="">3</option>')
+    expect(markup).toContain('3 of 4 players')
+    expect(markup).toContain('Remove Cara')
     expect(markup).toContain('value="Alice"')
     expect(markup).toContain('value="Bob"')
     expect(markup).toContain('value="Cara"')
   })
 
   it.each([
-    ['en', 'Player 1 name'],
-    ['pl', 'Imię gracza 1'],
-    ['es', 'Nombre del jugador 1'],
-  ] as const)('uses localized default player names for %s', (language, playerName) => {
+    ['en', 'Player 1 name', 'Player 1'],
+    ['pl', 'Imię gracza 1', 'Gracz 1'],
+    ['es', 'Nombre del jugador 1', 'Jugador 1'],
+  ] as const)('uses localized labels and short default player names for %s', (language, label, defaultName) => {
     const markup = renderToStaticMarkup(<Setup language={language} onStart={vi.fn()} />)
-    expect(markup).toContain(`aria-label="${playerName}"`)
-    expect(markup).toContain(`value="${playerName}"`)
+    expect(markup).toContain(`aria-label="${label}"`)
+    expect(markup).toContain(`value="${defaultName}"`)
+  })
+
+  it('uses Add player / Remove instead of a player-count select and a primary Start game button', () => {
+    const markup = renderToStaticMarkup(<Setup onStart={vi.fn()} />)
+    expect(markup).not.toContain('<select')
+    expect(markup).toContain('Add player</button>')
+    expect(markup).not.toContain('class="setup__remove-player"')
+    expect(markup).toContain('class="setup__start">Start game</button>')
+    expect(markup).toContain('class="setup__edition-strip"')
+    expect(markup).toContain('role="radiogroup" aria-label="Player type"')
+
+    const full = renderToStaticMarkup(<Setup initialNames={['A', 'B', 'C', 'D']} initialCount={4} onStart={vi.fn()} />)
+    expect(full).not.toContain('Add player</button>')
+    expect(full).toContain('Remove D</button>')
   })
 })
 

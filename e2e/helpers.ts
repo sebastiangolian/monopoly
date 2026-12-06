@@ -17,7 +17,8 @@ export class GameDriver {
     await selectors.textbox(this.page, 'Player 1 name').fill(players[0])
     await selectors.textbox(this.page, 'Player 2 name').fill(players[1])
     if (players.length > 2) {
-      await selectors.select(this.page, 'Players').selectOption(String(players.length))
+      // Stage 59: the player count is set with Add player.
+      for (let index = 2; index < players.length; index++) await selectors.button(this.page, 'Add player').click()
       for (let index = 2; index < players.length; index++) {
         await selectors.textbox(this.page, `Player ${index + 1} name`).fill(players[index])
       }
