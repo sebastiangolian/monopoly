@@ -17,10 +17,11 @@ function contrastRatio(foreground: string, background: string): number {
 }
 
 describe('Stage 32 visual regressions', () => {
-  it('keeps the wake-lock hint at WCAG AA contrast against the app background', () => {
+  it('keeps the wake-lock hint at WCAG AA contrast against the Settings menu (Stage 53)', () => {
     const hintRule = css.match(/\.pwa-wake-lock__hint\s*\{([^}]+)\}/)?.[1]
     const foreground = hintRule?.match(/color:\s*(#[\da-f]{6})/i)?.[1]
-    const background = css.match(/--color-primary:\s*(#[\da-f]{6})/i)?.[1]
+    const menuRule = css.match(/\.header__settings-menu\s*\{([^}]+)\}/)?.[1]
+    const background = menuRule?.match(/background:\s*var\(--color-surface,\s*(#[\da-f]{3,6})\)/i)?.[1]?.replace(/^#([\da-f])([\da-f])([\da-f])$/i, '#$1$1$2$2$3$3')
 
     expect(foreground).toBeDefined()
     expect(background).toBeDefined()

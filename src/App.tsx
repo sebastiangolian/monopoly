@@ -178,10 +178,9 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header title="Monopoly" language={language} onLanguageChange={setLanguage} />
+      <Header title="Monopoly" language={language} onLanguageChange={setLanguage} settings={<PwaWakeLockControl language={language} />} />
       <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
-        <PwaWakeLockControl language={language} />
         <div className="game-layout">
           <Board game={game} language={language} overlay={<GameNotifications game={game} language={language} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
             setIsTokenMoving(moving)

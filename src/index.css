@@ -2071,6 +2071,48 @@ label:has(> input[type='radio']),
   box-shadow: 0 0 0 5px #171717;
 }
 
+/* Stage 53: Settings menu in the header (device and game preferences). */
+.header__settings {
+  position: relative;
+}
+
+.header__settings-button {
+  gap: 0.4rem;
+}
+
+/* Phones: an icon button keeps the header on one row; the label stays as its accessible name. */
+@media (max-width: 599px) {
+  .header__settings-button {
+    padding-inline: 0.6rem;
+  }
+
+  .header__settings-button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+.header__settings-menu {
+  position: absolute;
+  z-index: 950;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  display: grid;
+  gap: 0.75rem;
+  width: min(20rem, calc(100vw - 1.5rem));
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: var(--radius-lg, 10px);
+  background: var(--color-surface, #fff);
+  color: var(--color-text-strong, #171717);
+  box-shadow: var(--shadow-lg, 0 1rem 2rem rgb(0 0 0 / 20%));
+  text-align: start;
+}
+
 @media (max-width: 360px) {
   .header {
     flex-direction: column;
@@ -3161,16 +3203,14 @@ label:has(> input[type='radio']),
 }
 
 
+/* Stage 53: the wake-lock preference lives in the header's Settings menu (light surface). */
 .pwa-wake-lock {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem 0.75rem;
-  width: min(100% - 2rem, 56rem);
-  margin: 0.35rem auto;
-  color: var(--color-text);
-  font-size: 0.85rem;
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  color: var(--color-text-strong, #171717);
+  font-size: 0.9rem;
+  text-align: start;
 }
 
 .pwa-wake-lock label {
@@ -3193,16 +3233,8 @@ label:has(> input[type='radio']),
 }
 
 .pwa-wake-lock__hint {
-  color: #f5f5f5;
-  text-align: center;
-}
-
-@media (max-width: 599px) {
-  .pwa-wake-lock {
-    width: 100%;
-    margin: 0.25rem auto;
-    font-size: 0.78rem;
-  }
+  color: #4b5563;
+  font-size: 0.8rem;
 }
 
 

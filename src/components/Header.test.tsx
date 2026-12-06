@@ -34,3 +34,21 @@ describe('language selector', () => {
     expect(onLanguageChange).toHaveBeenCalledWith('es')
   })
 })
+
+describe('settings menu', () => {
+  it('is absent without settings content', () => {
+    const markup = renderToStaticMarkup(<Header title="Monopoly" language="en" />)
+    expect(markup).not.toContain('header__settings')
+  })
+
+  it.each([
+    ['en', 'Settings'],
+    ['pl', 'Ustawienia'],
+    ['es', 'Ajustes'],
+  ] as const)('renders a collapsed %s menu that keeps its content mounted', (language, label) => {
+    const markup = renderToStaticMarkup(<Header title="Monopoly" language={language} settings={<p>Preference</p>} />)
+    expect(markup).toContain(`aria-expanded="false"`)
+    expect(markup).toContain(`<span>${label}</span>`)
+    expect(markup).toMatch(new RegExp(`role="group" aria-label="${label}" hidden="">\\s*<p>Preference</p>`))
+  })
+})

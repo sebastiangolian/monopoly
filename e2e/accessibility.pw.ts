@@ -31,6 +31,8 @@ test('setup and active game have no axe-core accessibility violations', async ({
 
 test('wake-lock hint meets WCAG AA text contrast in an active game', async ({ game, page }) => {
   await game.startGame({ players: ['Alice', 'Bob'] })
+  // Stage 53: the preference lives in the header's Settings menu.
+  await page.locator('.header__settings-button').click()
 
   const contrast = await page.locator('.pwa-wake-lock__hint').evaluate((hint) => {
     const parse = (value: string) => value.match(/[\d.]+/g)!.slice(0, 3).map(Number)
@@ -42,7 +44,8 @@ test('wake-lock hint meets WCAG AA text contrast in an active game', async ({ ga
       return 0.2126 * red + 0.7152 * green + 0.0722 * blue
     }
     const foreground = getComputedStyle(hint).color
-    const background = getComputedStyle(document.body).backgroundColor
+    const menu = hint.closest('.header__settings-menu') ?? document.body
+    const background = getComputedStyle(menu).backgroundColor
     const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a)
     return {
       ratio: (values[0] + 0.05) / (values[1] + 0.05),
