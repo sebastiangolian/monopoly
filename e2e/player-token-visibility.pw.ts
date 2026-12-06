@@ -11,7 +11,7 @@ declare global {
 }
 async function startFourPlayers(page: import('@playwright/test').Page) {
   await page.goto('/')
-  await page.getByLabel('Players').selectOption('4')
+  for (let added = 2; added < 4; added++) await page.getByRole('button', { name: 'Add player' }).click()
   for (const [index, name] of ['Alice', 'Bob', 'Carol', 'Dave'].entries()) {
     await page.getByLabel(`Player ${index + 1} name`, { exact: true }).fill(name)
   }

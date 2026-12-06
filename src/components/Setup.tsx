@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import { LANGUAGES } from '../i18n/types'
@@ -6,6 +6,9 @@ import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS } from '../game/rules'
 import type { ComputerDifficulty, PlayerController } from '../game/state'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import type { Edition } from '../editions/types'
+
+/** Colour groups in board order, shown as the edition card's colour strip. */
+const GROUP_ORDER = ['brown', 'lightBlue', 'pink', 'orange', 'red', 'yellow', 'green', 'darkBlue'] as const
 
 export function hasHumanPlayer(controllers: readonly PlayerController[]): boolean {
   return controllers.includes('human')
@@ -40,18 +43,19 @@ export default function Setup({
     Array.from({ length: MAX_PLAYERS }, (_, i) => initialDifficulties?.[i] ?? 'normal'),
   )
   const [validationError, setValidationError] = useState(false)
+  const canRemovePlayer = count > MIN_PLAYERS
   const [names, setNames] = useState<string[]>(() =>
-    Array.from({ length: MAX_PLAYERS }, (_, i) => initialNames?.[i] ?? interpolate(initialControllers?.[i] === 'computer' ? t.computerName : t.playerName, { number: i + 1 })),
+    Array.from({ length: MAX_PLAYERS }, (_, i) => initialNames?.[i] ?? interpolate(initialControllers?.[i] === 'computer' ? t.computerName : t.defaultPlayerName, { number: i + 1 })),
   )
 
   useEffect(() => {
     setNames((current) => current.map((name, index) => {
       const number = index + 1
-      const isDefault = LANGUAGES.some((candidate) => name === interpolate(getUi(candidate).playerName, { number }))
+      const isDefault = LANGUAGES.some((candidate) => name === interpolate(getUi(candidate).defaultPlayerName, { number }))
       const isComputerDefault = LANGUAGES.some((candidate) => name === interpolate(getUi(candidate).computerName, { number }))
-      return isDefault ? interpolate(t.playerName, { number }) : isComputerDefault ? interpolate(t.computerName, { number }) : name
+      return isDefault ? interpolate(t.defaultPlayerName, { number }) : isComputerDefault ? interpolate(t.computerName, { number }) : name
     }))
-  }, [language, t.playerName, t.computerName])
+  }, [language, t.defaultPlayerName, t.computerName])
 
   return (
     <form
@@ -72,54 +76,65 @@ export default function Setup({
         {Object.values(EDITIONS).map((edition: Edition) => (
           <label key={edition.id} className="setup__edition">
             <input type="radio" name="board-edition" value={edition.id} checked={editionId === edition.id} onChange={() => setEditionId(edition.id)} />
-            <span>
+            <span className="setup__edition-strip" aria-hidden="true">
+              {GROUP_ORDER.map((group) => <span key={group} className={`space--group-${group}`} />)}
+            </span>
+            <span className="setup__edition-text">
               <strong>{edition.name}</strong>
               <span className="setup__edition-description">{edition.description.short}</span>
             </span>
           </label>
         ))}
       </fieldset>
-      <label>
-        {t.players}
-        <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
-          {Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i).map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
-      </label>
-      {names.slice(0, count).map((name, i) => (
-        <fieldset key={i} className="setup__player">
-          <legend><span className="token" style={{ background: PLAYER_COLORS[i] }} aria-hidden="true" /> {interpolate(t.playerName, { number: i + 1 })}</legend>
-          <label>
-            <input type="radio" name={`player-controller-${i}`} value="human" checked={controllers[i] === 'human'} onChange={() => {
-              setControllers((current) => current.map((controller, index) => index === i ? 'human' : controller))
-              setNames((current) => current.map((currentName, index) => index === i && currentName === interpolate(t.computerName, { number: i + 1 }) ? interpolate(t.playerName, { number: i + 1 }) : currentName))
-              setValidationError(false)
-            }} /> {t.humanPlayer}
-          </label>
-          <label>
-            <input type="radio" name={`player-controller-${i}`} value="computer" checked={controllers[i] === 'computer'} onChange={() => {
-              setControllers((current) => current.map((controller, index) => index === i ? 'computer' : controller))
-              setNames((current) => current.map((currentName, index) => index === i ? interpolate(t.computerName, { number: i + 1 }) : currentName))
-              setValidationError(false)
-            }} /> {t.computerPlayer}
-          </label>
-          {controllers[i] === 'computer' && (
-            <label>
-              {t.computerDifficulty}
-              <select aria-label={interpolate(t.computerDifficultyForPlayer, { number: i + 1 })} value={difficulties[i] ?? 'normal'} onChange={(e) => setDifficulties((current) => current.map((difficulty, index) => index === i ? e.target.value as ComputerDifficulty : difficulty))}>
-                <option value="easy">{t.difficultyEasy}</option>
-                <option value="normal">{t.difficultyNormal}</option>
-                <option value="hard">{t.difficultyHard}</option>
-              </select>
-            </label>
-          )}
-          <label>
-            <input type="text" value={name} aria-label={interpolate(t.playerName, { number: i + 1 })} maxLength={20}
+      <fieldset className="setup__players">
+        <legend>{t.playersTitle}</legend>
+        <p className="setup__player-count" aria-live="polite">{interpolate(t.playerCount, { count, max: MAX_PLAYERS })}</p>
+        {names.slice(0, count).map((name, i) => (
+          <fieldset key={i} className="setup__player" style={{ '--player-color': PLAYER_COLORS[i] } as CSSProperties}>
+            <legend className="setup__player-legend"><span className="setup__player-token" aria-hidden="true">{i + 1}</span> {interpolate(t.playerName, { number: i + 1 })}</legend>
+            <input type="text" className="setup__player-name" value={name} aria-label={interpolate(t.playerName, { number: i + 1 })} maxLength={20}
               onChange={(e) => setNames((current) => current.map((currentName, index) => index === i ? e.target.value : currentName))} />
-          </label>
-        </fieldset>
-      ))}
+            <div className="setup__segmented" role="radiogroup" aria-label={t.playerType}>
+              <label>
+                <input type="radio" name={`player-controller-${i}`} value="human" checked={controllers[i] === 'human'} onChange={() => {
+                  setControllers((current) => current.map((controller, index) => index === i ? 'human' : controller))
+                  setNames((current) => current.map((currentName, index) => index === i && currentName === interpolate(t.computerName, { number: i + 1 }) ? interpolate(t.defaultPlayerName, { number: i + 1 }) : currentName))
+                  setValidationError(false)
+                }} /> <span>{t.humanPlayer}</span>
+              </label>
+              <label>
+                <input type="radio" name={`player-controller-${i}`} value="computer" checked={controllers[i] === 'computer'} onChange={() => {
+                  setControllers((current) => current.map((controller, index) => index === i ? 'computer' : controller))
+                  setNames((current) => current.map((currentName, index) => index === i ? interpolate(t.computerName, { number: i + 1 }) : currentName))
+                  setValidationError(false)
+                }} /> <span>{t.computerPlayer}</span>
+              </label>
+            </div>
+            {controllers[i] === 'computer' && (
+              <label className="setup__difficulty">
+                {t.computerDifficulty}
+                <select aria-label={interpolate(t.computerDifficultyForPlayer, { number: i + 1 })} value={difficulties[i] ?? 'normal'} onChange={(e) => setDifficulties((current) => current.map((difficulty, index) => index === i ? e.target.value as ComputerDifficulty : difficulty))}>
+                  <option value="easy">{t.difficultyEasy}</option>
+                  <option value="normal">{t.difficultyNormal}</option>
+                  <option value="hard">{t.difficultyHard}</option>
+                </select>
+              </label>
+            )}
+            {canRemovePlayer && i === count - 1 && (
+              <button type="button" className="setup__remove-player" onClick={() => { setCount(count - 1); setValidationError(false) }}>
+                {interpolate(t.removePlayer, { player: name || interpolate(t.defaultPlayerName, { number: i + 1 }) })}
+              </button>
+            )}
+          </fieldset>
+        ))}
+        {count < MAX_PLAYERS && (
+          <button type="button" className="setup__add-player" onClick={() => setCount(count + 1)}>
+            <span aria-hidden="true">+ </span>{t.addPlayer}
+          </button>
+        )}
+      </fieldset>
       {validationError && <p role="alert">{t.requireHumanPlayer}</p>}
-      <button type="submit">{t.startGame}</button>
+      <button type="submit" className="setup__start">{t.startGame}</button>
     </form>
   )
 }

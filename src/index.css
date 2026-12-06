@@ -668,12 +668,22 @@ body {
 
 /* The app shell is dark green; keep the turn summary readable on that surface. */
 .panel__turn { color: #fff; }
+/* Stage 59: the new game screen is a light card with edition cards, player cards and a large
+   Start game button, built from the shared control styles. */
 .setup {
-  max-width: 28rem;
-  margin: 2rem auto;
-  padding: 0 1rem;
+  max-width: 34rem;
+  margin: 1.5rem auto;
+  padding: 1.25rem;
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
+  border-radius: var(--radius-xl, 14px);
+  background: var(--color-surface, #fff);
+  color: var(--color-text-strong, #171717);
+  box-shadow: var(--shadow-lg, 0 1rem 2rem rgb(0 0 0 / 20%));
+}
+.setup h2 {
+  margin: 0;
+  font-size: 1.5rem;
 }
 .setup label {
   display: flex;
@@ -683,6 +693,129 @@ body {
 .setup input[type='text'] {
   flex: 1;
   min-width: 0;
+}
+.setup__players {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.setup__players > legend,
+.setup__editions > legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 750;
+}
+.setup__player-count {
+  margin: 0;
+  color: #4b5563;
+  font-size: 0.85rem;
+}
+.setup__player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-left: 0.4rem solid var(--player-color);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface-raised, #f8faf9);
+}
+.setup__player-legend {
+  float: left;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.setup__player-token {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--player-color);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 35%);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.setup__player > :not(legend, .setup__segmented, .setup__player-name) {
+  grid-column: 1 / -1;
+}
+.setup__player-name {
+  grid-column: 1;
+  grid-row: 2;
+}
+/* Human / Computer as a segmented control; the radios stay in the form for assistive tech. */
+.setup__segmented {
+  display: inline-flex;
+  grid-column: 2;
+  grid-row: 2;
+  padding: 0.15rem;
+  border: 1px solid var(--color-border-strong, #9ca3af);
+  border-radius: 999px;
+  background: #fff;
+}
+.setup__segmented label {
+  position: relative;
+  gap: 0;
+  min-height: 2.5rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.setup__segmented input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.setup__segmented label:has(input:checked) {
+  background: var(--color-primary, #0b6e4f);
+  color: var(--color-text-on-primary, #fff);
+}
+.setup__segmented label:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus, #1d4ed8);
+  outline-offset: 2px;
+}
+.setup__difficulty {
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+.setup__remove-player {
+  justify-self: end;
+}
+.setup__start {
+  min-height: 3.25rem;
+  font-size: 1.1rem;
+}
+@media (max-width: 420px) {
+  .setup__player {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .setup__segmented {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: start;
+  }
 }
 
 .card-draw {
@@ -2246,40 +2379,65 @@ label:has(> input[type='radio']),
 
 .setup__editions {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: 0.5rem;
   min-width: 0;
   margin: 0;
-  padding: 0.75rem;
-  border: 1px solid currentColor;
-  border-radius: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
-.setup__editions legend {
-  padding: 0 0.25rem;
-  font-weight: 700;
+.setup__editions > legend {
+  grid-column: 1 / -1;
 }
+/* Edition cards: a colour strip previews the board's colour groups. */
 .setup__edition {
-  align-items: flex-start !important;
-  padding: 0.4rem;
-  border-radius: 4px;
+  position: relative;
+  display: grid !important;
+  align-content: start;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface-raised, #f8faf9);
   cursor: pointer;
 }
 .setup__edition:has(input:checked) {
-  outline: 2px solid currentColor;
-  outline-offset: -2px;
+  border-color: var(--color-primary, #0b6e4f);
+  box-shadow: inset 0 0 0 2px var(--color-primary, #0b6e4f);
+  background: var(--color-primary-subtle, #ecfdf5);
 }
 .setup__edition input {
-  margin-top: 0.2rem;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
-.setup__edition > span {
+.setup__edition:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus, #1d4ed8);
+  outline-offset: 2px;
+}
+.setup__edition-strip {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.setup__edition-strip > span {
+  background: var(--group-color);
+}
+.setup__edition-text {
   display: grid;
   gap: 0.15rem;
 }
 .setup__edition-description {
-  font-size: 0.85rem;
-}
-.setup__edition input:focus-visible {
-  outline: 3px solid #fbbf24;
-  outline-offset: 3px;
+  color: #4b5563;
+  font-size: 0.8rem;
 }
 
 
@@ -3814,7 +3972,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 }
 
 /* Primary: decisive actions and form submissions. */
-.setup button,
+.setup .setup__start,
 .board-center-actions button:not(.board-center-actions__secondary),
 .panel__auction-form button[type='submit'],
 .panel__trade-actions button:first-child,
@@ -3831,7 +3989,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 }
 
 @media (hover: hover) {
-  .setup button:not(:disabled):hover,
+  .setup .setup__start:not(:disabled):hover,
   .board-center-actions button:not(:disabled):not(.board-center-actions__secondary):hover,
   .panel__auction-form button[type='submit']:not(:disabled):hover,
   .panel__trade-actions button:first-child:not(:disabled):hover,
@@ -3850,6 +4008,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 
 /* Secondary: neutral actions. */
 .board-center-actions .board-center-actions__secondary,
+.setup button:not(.setup__start),
 .mobile-action-bar__actions > .mobile-action-bar__secondary,
 .panel__trade-actions .panel__trade-reject,
 .app-error__actions button + button {

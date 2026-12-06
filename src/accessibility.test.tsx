@@ -279,9 +279,10 @@ describe('accessibility audit', () => {
     expect(markup).toContain('aria-label="Monopoly board with 40 spaces arranged clockwise"')
   })
 
-  it('labels the player-count selector and player-name inputs', () => {
+  it('labels the player list, the Add player control and the player-name inputs', () => {
     const markup = renderToStaticMarkup(<Setup onStart={() => {}} />)
-    expect(markup).toContain('<label>Players')
+    expect(markup).toContain('<legend>Players</legend>')
+    expect(markup).toContain('Add player</button>')
     expect(markup).toContain('aria-label="Player 1 name"')
     expect(markup).toContain('aria-label="Player 2 name"')
   })

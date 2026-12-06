@@ -149,7 +149,7 @@ export default function App() {
             <section className="setup" aria-labelledby="saved-game-title">
               <h2 id="saved-game-title">{ui.savedGameFound}</h2>
               <p>{ui.savedGameQuestion}</p>
-              <button type="button" onClick={() => {
+              <button type="button" className="setup__start" onClick={() => {
                 setGame(savedGame)
                 setSavedGame(null)
               }}>{ui.resumeGame}</button>
