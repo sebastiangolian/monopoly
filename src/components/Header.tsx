@@ -70,7 +70,10 @@ function SettingsMenu({ label, children }: { label: string; children: ReactNode 
         </svg>
         <span>{label}</span>
       </button>
-      <div id={menuId} className="header__settings-menu" role="group" aria-label={label} hidden={!open}>
+      <div id={menuId} className="header__settings-menu" role="group" aria-label={label} hidden={!open} onClick={(event) => {
+        // Actions that open their own dialog (e.g. Restart) close the menu first.
+        if ((event.target as HTMLElement).closest('[data-closes-menu]')) setOpen(false)
+      }}>
         {children}
       </div>
     </div>

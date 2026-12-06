@@ -40,6 +40,7 @@ import type { ComputerDifficulty, GameState, PlayerController } from './game/sta
 import { createAppGame, rollAppDice, rollAppRandom } from './game/e2eControls'
 import type { Language } from './i18n/types'
 import { getUi } from './i18n/ui'
+import { getDictionary } from './i18n'
 import { getInitialLanguage, persistLanguagePreference } from './i18n/preferences'
 import { getInitialComputerTurnSpeed, persistComputerTurnSpeed, getComputerTurnDelay, shouldWaitForBoardMovement } from './game/ai/turn-preferences'
 import { skipComputerActionsUntilHuman } from './game/ai/skip-to-human'
@@ -70,6 +71,8 @@ export default function App() {
     }
   })()
   const [setup, setSetup] = useState({ names: [] as string[], controllers: [] as PlayerController[], difficulties: [] as (ComputerDifficulty | null)[], count: 2, editionId: 'usa' })
+  // Incremented by Restart in the header's Settings menu; the panel opens its confirmation.
+  const [restartRequest, setRestartRequest] = useState(0)
 
   useEffect(() => {
     persistComputerTurnSpeed(computerTurnSpeed)
@@ -179,7 +182,14 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} settings={<PwaWakeLockControl language={language} />} />
+      <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} settings={<>
+        <PwaWakeLockControl language={language} />
+        {game.phase !== 'gameOver' && (
+          <button type="button" className="header__restart" data-closes-menu onClick={() => setRestartRequest((count) => count + 1)}>
+            {getDictionary(language).game.restart}
+          </button>
+        )}
+      </>} />
       <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
         <div className="game-layout">
@@ -227,6 +237,7 @@ export default function App() {
               })()}
               spaceName={space.name}
               isBankAuction={displayGame.bankAuctionQueue !== null}
+              restartRequest={restartRequest}
               onNewGame={() => {
                 removeGameSave()
                 setGame(null)

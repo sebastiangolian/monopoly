@@ -318,9 +318,6 @@ export default function Board({ children, overlay, game, language = 'en', onMove
       <div className="board__center" role="group" aria-label={t.boardStatus}>
         <div className="board__mobile-status">
           <strong className="board__mobile-player">{activePlayer?.name ?? t.boardStatus}</strong>
-          {game.dice && <span className="board__mobile-dice" aria-label={`Dice: ${game.dice[0]} and ${game.dice[1]}`}>
-            <span>{game.dice[0]}</span><span>{game.dice[1]}</span>
-          </span>}
           {game.events?.length ? (
             <p className="board__mobile-message">{describeGameEvent(game.events[game.events.length - 1], game, language)}</p>
           ) : <p className="board__mobile-message">{t.boardStatus}</p>}

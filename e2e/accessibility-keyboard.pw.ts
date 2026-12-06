@@ -72,6 +72,9 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await expect(page.locator('.panel__turn')).toContainText("Bob's turn")
   await expect(page.getByRole('status')).toContainText('Turn ended. Bob is next.')
 
+  // Stage 56: Restart lives in the header's Settings menu.
+  await tabToButton('Settings')
+  await page.keyboard.press('Enter')
   await tabToButton('Restart')
   await page.keyboard.press('Enter')
   const restartDialog = page.getByRole('alertdialog', { name: 'Restart game?' })
@@ -87,5 +90,5 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
 
   await page.keyboard.press('Escape')
   await expect(restartDialog).toBeHidden()
-  await expect(page.locator('.panel__navigation-actions').getByRole('button', { name: 'Restart' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Settings' })).toBeFocused()
 })

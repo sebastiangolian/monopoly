@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import GameLog from './GameLog'
 import TradeProposalForm from './TradeProposalForm'
+import Dice from './Dice'
 import { getEdition } from '../editions'
 import { formatCurrency, formatCardCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
@@ -49,6 +50,8 @@ type GamePanelProps = {
   onRejectTrade?: () => void
   onNewGame: () => void
   onRestart: () => void
+  /** Increments when Restart is chosen in the header's Settings menu (Stage 56). */
+  restartRequest?: number
 }
 
 export default function GamePanel({
@@ -87,6 +90,7 @@ export default function GamePanel({
   onRejectTrade,
   onNewGame,
   onRestart,
+  restartRequest = 0,
 }: GamePanelProps) {
   const edition = getEdition(game.editionId)
   const board = edition.spaces.map(({ space }) => space)
@@ -130,6 +134,7 @@ export default function GamePanel({
       event.proposerId === game.trade?.proposerId && event.recipientId === game.trade?.recipientId))
     : game.events
   const [confirmRestart, setConfirmRestart] = useState(false)
+  const lastRollId = [...(game.events ?? [])].reverse().find((event) => event.type === 'diceRolled')?.id ?? 0
   const restartOpenerRef = useRef<HTMLElement | null>(null)
   const restartDialogRef = useRef<HTMLElement>(null)
   const bankruptcyTriggerRef = useRef<HTMLButtonElement>(null)
@@ -271,6 +276,17 @@ export default function GamePanel({
   useEffect(() => {
     if (game.phase === 'trade' && tradeRevealed && !computerTradeRecipient) tradeAcceptRef.current?.focus()
   }, [game.phase, game.trade, tradeRevealed, computerTradeRecipient])
+  // Only a new request opens the confirmation; a panel mounted for a new game ignores old ones.
+  const handledRestartRequest = useRef(restartRequest)
+  useEffect(() => {
+    if (handledRestartRequest.current == null) handledRestartRequest.current = restartRequest
+    if (restartRequest === handledRestartRequest.current) return
+    handledRestartRequest.current = restartRequest
+    setMobileTab('game')
+    // Focus returns to the Settings button that holds the Restart action.
+    restartOpenerRef.current = document.querySelector<HTMLElement>('.header__settings-button')
+    setConfirmRestart(true)
+  }, [restartRequest])
   useEffect(() => {
     setAuctionBid(String((auction?.currentBid ?? 0) + 1))
   }, [auction?.currentBid, auction?.currentBidderId])
@@ -365,10 +381,9 @@ export default function GamePanel({
         {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
           <button type="button" className="panel__navigation-trade" onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event?.currentTarget ?? null; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
         )}
-        {game.phase === 'gameOver' ? (
+        {/* Stage 56: Restart lives in the header's Settings menu. */}
+        {game.phase === 'gameOver' && (
           <button type="button" onClick={() => { setMobileTab('game'); onNewGame() }}>{dictionary.game.newGame}</button>
-        ) : (
-          <button type="button" onClick={(event) => { setMobileTab('game'); restartOpenerRef.current = event?.currentTarget ?? null; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
         )}
       </div>
       <div className="panel__game-summary" data-mobile-tab="game" id="mobile-game-panel" role="tabpanel" aria-labelledby="mobile-tab-game" tabIndex={0}>
@@ -376,13 +391,7 @@ export default function GamePanel({
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
         <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>{' '}
         <span className="panel__turn-cash">{money(game.players[game.current].cash)}</span>
-        {game.dice && (
-          <span className="panel__dice" role="img" aria-label={interpolate(dictionary.accessibility.dice, { first: game.dice[0], second: game.dice[1], total: game.dice[0] + game.dice[1], suffix: game.dice[0] === game.dice[1] ? ui.panel.doublesSuffix : '' })}>
-            <span className="panel__die" aria-hidden="true">{game.dice[0]}</span>
-            <span className="panel__die" aria-hidden="true">{game.dice[1]}</span>
-            <span className="panel__dice-total">= {game.dice[0] + game.dice[1]}{game.dice[0] === game.dice[1] ? ` (${dictionary.game.doubles})` : ''}</span>
-          </span>
-        )}
+        {/* Stage 56: the dice are shown once, in the board centre (desktop) or the action bar (phones). */}
       </p>
       </div>
       <section className="mobile-panel-tab-content" data-mobile-tab="log" id="mobile-log-panel" role="tabpanel" aria-labelledby="mobile-tab-log" tabIndex={0}>
@@ -398,7 +407,6 @@ export default function GamePanel({
               <button type="button" onClick={() => setConfirmRestart(false)} data-dialog-initial-focus>{dictionary.common.cancel}</button>
             </section>
           )}
-          <button type="button" hidden={confirmRestart} onClick={(event) => { restartOpenerRef.current = event.currentTarget; setConfirmRestart(true) }}>{dictionary.game.restart}</button>
         </div>
       )}
       {game.phase === 'gameOver' && (
@@ -676,9 +684,8 @@ export default function GamePanel({
         <div className="mobile-action-bar__status">
           <span className="token" style={{ background: game.players.find((player) => player.id === (game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id))?.color }} aria-hidden="true" />
           <strong>{playerName(game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id)}</strong>
-          {game.dice && <span className="panel__dice" aria-label={interpolate(dictionary.accessibility.dice, { first: game.dice[0], second: game.dice[1], total: game.dice[0] + game.dice[1], suffix: game.dice[0] === game.dice[1] ? ui.panel.doublesSuffix : '' })}>
-            <span className="panel__die">{game.dice[0]}</span><span className="panel__die">{game.dice[1]}</span>
-          </span>}
+          {game.dice && <Dice className="mobile-action-bar__dice" dice={game.dice} rollId={lastRollId}
+            label={interpolate(dictionary.accessibility.dice, { first: game.dice[0], second: game.dice[1], total: game.dice[0] + game.dice[1], suffix: game.dice[0] === game.dice[1] ? ui.panel.doublesSuffix : '' })} />}
         </div>
         <div className="mobile-action-bar__actions" role="group">
           {computerActor?.controller === 'computer' && !computerActor.bankrupt && (
@@ -689,21 +696,21 @@ export default function GamePanel({
                 <option value="fast">{dictionary.game.speedFast}</option>
                 <option value="instant">{dictionary.game.speedInstant}</option>
               </select>
-              <button type="button" aria-pressed={computerActionsPaused} onClick={onToggleComputerActionsPaused}>
+              <button type="button" className="mobile-action-bar__secondary" aria-pressed={computerActionsPaused} onClick={onToggleComputerActionsPaused}>
                 {computerActionsPaused ? dictionary.game.resumeComputer : dictionary.game.pauseComputer}
               </button>
-              {canSkipToHumanTurn && <button type="button" onClick={onSkipToHumanTurn}>{dictionary.game.skipToHuman}</button>}
+              {canSkipToHumanTurn && <button type="button" className="mobile-action-bar__secondary" onClick={onSkipToHumanTurn}>{dictionary.game.skipToHuman}</button>}
             </>
           )}
           {game.phase === 'roll' && <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>}
           {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
           {game.phase === 'debt' && game.debt && <>
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
-            {!canPayDebt && <button type="button" onClick={() => setConfirmBankruptcy(true)}>{ui.panel.declareBankruptcy}</button>}
+            {!canPayDebt && <button type="button" className="mobile-action-bar__secondary" onClick={() => setConfirmBankruptcy(true)}>{ui.panel.declareBankruptcy}</button>}
           </>}
           {game.phase === 'trade' && tradeRevealed && !computerTradeRecipient && <>
             <button type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
-            <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()}>{dictionary.dialogs.rejectTrade}</button>
+            <button type="button" className="panel__trade-reject mobile-action-bar__secondary" onClick={() => onRejectTrade?.()}>{dictionary.dialogs.rejectTrade}</button>
           </>}
         </div>
       </div>
