@@ -10,7 +10,7 @@ Built with React, TypeScript and Vite; live at <https://sebastiangolian.github.i
 
 ## Current status
 
-**Stages 1–52 are delivered** (Milestones A–I and the first stages of Milestone J; issues closed, pull requests merged). The app version is set automatically from Conventional Commits and shown in the header. **Next: Milestone J – visual polish (Stages 53–60).**
+**Stages 1–57 are delivered** (Milestones A–I and the first stages of Milestone J; issues closed, pull requests merged). The app version is set automatically from Conventional Commits and shown in the header. **Next: Milestone J – visual polish (Stages 58–60).**
 
 Open items:
 
@@ -81,7 +81,7 @@ Open items:
 | 53 | [Move *Keep screen awake* into a settings menu](https://github.com/sebastiangolian/monopoly/issues/149) | J | #169 |
 | 54 | [Board fits a desktop screen; zoom controls only where useful](https://github.com/sebastiangolian/monopoly/issues/150) | J | #170 |
 | 55 | [Board centre with dice and a clear turn status](https://github.com/sebastiangolian/monopoly/issues/151) | J | #171 |
-| 56 | [Phone action bar: one styled primary action and dice shown once](https://github.com/sebastiangolian/monopoly/issues/152) | J | Planned |
+| 56 | [Phone action bar: one styled primary action and dice shown once](https://github.com/sebastiangolian/monopoly/issues/152) | J | #172 |
 | 57 | [Panel tab labels never break inside a word](https://github.com/sebastiangolian/monopoly/issues/153) | J | #168 |
 | 58 | [Players tab: readable jail status and property colour groups](https://github.com/sebastiangolian/monopoly/issues/154) | J | Planned |
 | 59 | [New game screen redesign](https://github.com/sebastiangolian/monopoly/issues/155) | J | Planned |
@@ -130,7 +130,7 @@ Issues found while playing the deployed app: decisions and notifications wait un
 
 ### J – Visual polish (Stages 46–60)
 
-Findings of a visual review of v1.14.1 on desktop and phone: one shared style for controls and dialogs; complete, unclipped space names; a readable auction dialog; notifications that keep pace with the game; the trade form and device settings moved out of the main view; computer controls only in games with computer players; a board that fits a laptop screen with dice in its centre; a cleaner phone action bar, panel tabs, Players tab, header and new game screen. Stage 46 delivered CSS design tokens, the shared button / form-control / card / dialog styles and SVG board-space icons; Stage 47 made board labels fit without rotation and shows colour, icon and price on phone boards, with names at 2× zoom. Stages 48–52 made modal dialogs dim and block the page (readable auction dialog with one set of bid controls), reduced notifications to the latest event over the board centre, moved the trade form into an on-demand dialog, showed computer controls only when a computer plays and named the current player next to the colour dot.
+Findings of a visual review of v1.14.1 on desktop and phone: one shared style for controls and dialogs; complete, unclipped space names; a readable auction dialog; notifications that keep pace with the game; the trade form and device settings moved out of the main view; computer controls only in games with computer players; a board that fits a laptop screen with dice in its centre; a cleaner phone action bar, panel tabs, Players tab, header and new game screen. Stage 46 delivered CSS design tokens, the shared button / form-control / card / dialog styles and SVG board-space icons; Stage 47 made board labels fit without rotation and shows colour, icon and price on phone boards, with names at 2× zoom. Stages 48–52 made modal dialogs dim and block the page (readable auction dialog with one set of bid controls), reduced notifications to the latest event over the board centre, moved the trade form into an on-demand dialog, showed computer controls only when a computer plays and named the current player next to the colour dot. Stages 53–57 added a header Settings menu (keep screen awake, restart), sized the board to fit a desktop screen without a zoom bar, turned the board centre into a game table with dice in every phase, gave the phone action bar one primary action and the dice once, and kept panel tab labels on one line.
 
 ## Definition of done (version 1.0)
 

@@ -112,10 +112,9 @@ describe('Game log', () => {
       ],
     }
     const markup = renderPanel(game, false)
+    // Stage 56: the dice are shown once, in the phone action bar (pips, labelled for screen readers).
     expect(markup).toContain('aria-label="Dice rolled: 4 and 4, total 8, doubles"')
-    expect(markup).toContain('aria-hidden="true">4')
-    expect(markup).toContain('aria-hidden="true">4')
-    expect(markup).toContain('= 8 (doubles)')
+    expect(markup.match(/class="dice mobile-action-bar__dice"/g)).toHaveLength(1)
     expect(markup).toContain('Ann rolled 4 + 4 = 8 (doubles) (In Jail).')
   })
 
@@ -224,10 +223,10 @@ describe('Stage 41 shared game navigation', () => {
     expect(markup).toContain('role="tablist"')
   })
 
-  it('shows Trade only for an active human proposer and exposes Restart', () => {
+  it('shows Trade only for an active human proposer; Restart moved to Settings', () => {
     const humanMarkup = renderPanel(createGame(['Ann', 'Bob']), false)
     expect(humanMarkup).toContain('class="panel__navigation-trade"')
-    expect(humanMarkup).toContain('>Restart</button>')
+    expect(humanMarkup).not.toContain('>Restart</button>')
 
     const base = createGame(['Ann', 'Bot'])
     const computerGame: GameState = {
@@ -877,163 +876,12 @@ describe('GamePanel payment queue', () => {
     expect(markup).not.toContain('Declare bankruptcy…')
   })
 
-  it('opens the restart confirmation dialog when Restart is clicked', () => {
-    const game = createGame(['Ann', 'Bob'])
-    const originalUseState = vi.mocked(useState).getMockImplementation()!
-    const state: boolean[] = []
-    let stateIndex = 0
-    vi.mocked(useState).mockImplementation(((initial: unknown) => {
-      const index = stateIndex++
-      state[index] ??= initial as boolean
-      return [
-        state[index],
-        (next: boolean | ((previous: boolean) => boolean)) => {
-          state[index] = typeof next === 'function' ? next(state[index]) : next
-        },
-      ]
-    }) as unknown as typeof useState)
-
-    const render = () => {
-      stateIndex = 0
-      return GamePanel({
-        game,
-        spaceName: 'GO',
-        canBuy: false,
-        canPayBail: false,
-        canPayDebt: false,
-        canUseJailCard: false,
-        onRoll: vi.fn(),
-        onPayBail: vi.fn(),
-        onPayDebt: vi.fn(),
-        onDeclareBankruptcy: vi.fn(),
-        onUseJailCard: vi.fn(),
-        onRollForDoubles: vi.fn(),
-        onBuy: vi.fn(),
-        onPass: vi.fn(),
-        onAuctionBid: vi.fn(),
-        onAuctionDropOut: vi.fn(),
-        onEndTurn: vi.fn(),
-        onMortgage: vi.fn(),
-        onUnmortgage: vi.fn(),
-        onBuildHouse: vi.fn(),
-      onBuildHotel: vi.fn(),
-      onSellBuilding: vi.fn(),
-        onNewGame: vi.fn(),
-        onRestart: vi.fn(),
-      })
-    }
-
-    try {
-      const initialTree = render()
-      const restartButton = findElement(
-        initialTree,
-        (element) => element.type === 'button' && element.props.children === 'Restart',
-      )
-
-      expect(restartButton).toBeDefined()
-      restartButton?.props.onClick?.()
-
-      const updatedTree = render()
-      const dialog = findElement(
-        updatedTree,
-        (element) => element.type === 'section' && element.props.role === 'alertdialog',
-      )
-
-      expect(dialog).toBeDefined()
-      expect(renderToStaticMarkup(updatedTree)).toContain('Confirm restart')
-    } finally {
-      vi.mocked(useState).mockImplementation(originalUseState)
-    }
+  it('has no Restart trigger in the panel (Stage 56: Restart lives in the Settings menu)', () => {
+    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
+    expect(markup).not.toContain('>Restart</button>')
+    // The confirmation dialog itself stays in the panel and is covered by the Stage 56 e2e test.
+    expect(markup).not.toContain('role="alertdialog"')
   })
-
-  it('closes restart confirmation on Cancel without changing the current game', () => {
-    const game = createGame(['Ann', 'Bob'])
-    const originalGame = structuredClone(game)
-    const onRestart = vi.fn()
-    const originalUseState = vi.mocked(useState).getMockImplementation()!
-    const state: boolean[] = []
-    let stateIndex = 0
-    vi.mocked(useState).mockImplementation(((initial: unknown) => {
-      const index = stateIndex++
-      state[index] ??= initial as boolean
-      return [
-        state[index],
-        (next: boolean | ((previous: boolean) => boolean)) => {
-          state[index] = typeof next === 'function' ? next(state[index]) : next
-        },
-      ]
-    }) as unknown as typeof useState)
-
-    const render = () => {
-      stateIndex = 0
-      return GamePanel({
-        game,
-        spaceName: 'GO',
-        canBuy: false,
-        canPayBail: false,
-        canPayDebt: false,
-        canUseJailCard: false,
-        onRoll: vi.fn(),
-        onPayBail: vi.fn(),
-        onPayDebt: vi.fn(),
-        onDeclareBankruptcy: vi.fn(),
-        onUseJailCard: vi.fn(),
-        onRollForDoubles: vi.fn(),
-        onBuy: vi.fn(),
-        onMortgage: vi.fn(),
-        onUnmortgage: vi.fn(),
-        onBuildHouse: vi.fn(),
-      onBuildHotel: vi.fn(),
-      onSellBuilding: vi.fn(),
-        onPass: vi.fn(),
-        onAuctionBid: vi.fn(),
-        onAuctionDropOut: vi.fn(),
-        onEndTurn: vi.fn(),
-        onNewGame: vi.fn(),
-        onRestart,
-      })
-    }
-
-    try {
-      const initialTree = render()
-      const restartButton = findElement(
-        initialTree,
-        (element) => element.type === 'button' && element.props.children === 'Restart',
-      )
-
-      expect(restartButton).toBeDefined()
-      restartButton?.props.onClick?.()
-
-      const confirmationTree = render()
-      const cancelButton = findElement(
-        confirmationTree,
-        (element) => element.type === 'button' && element.props.children === 'Cancel',
-      )
-
-      expect(cancelButton).toBeDefined()
-      expect(findElement(
-        confirmationTree,
-        (element) => element.type === 'section' && element.props.role === 'alertdialog',
-      )).toBeDefined()
-
-      cancelButton?.props.onClick?.()
-
-      const cancelledTree = render()
-      const cancelledMarkup = renderToStaticMarkup(cancelledTree)
-
-      expect(findElement(
-        cancelledTree,
-        (element) => element.type === 'section' && element.props.role === 'alertdialog',
-      )).toBeUndefined()
-      expect(cancelledMarkup).toContain('>Restart</button>')
-      expect(cancelledMarkup).toContain("Ann")
-      expect(game).toEqual(originalGame)
-      expect(onRestart).not.toHaveBeenCalled()
-    } finally {
-      vi.mocked(useState).mockImplementation(originalUseState)
-    }
-  })
-
   it('confirms restart and returns to a clean setup with default player names', () => {
     const originalUseState = vi.mocked(useState).getMockImplementation()!
     const state: unknown[] = [
@@ -1358,8 +1206,7 @@ describe('Visible dice results', () => {
     const game = { ...createGame(['Ann', 'Bob']), dice: [2, 5] as const }
     const markup = renderPanel(game, false)
     expect(markup).toContain('aria-label="Dice rolled: 2 and 5, total 7"')
-    expect(markup).toContain('aria-hidden="true">5')
-    expect(markup).toContain('= 7')
+    expect(markup.match(/class="dice mobile-action-bar__dice"/g)).toHaveLength(1)
   })
 
   it('shows both dice for a failed Jail attempt', () => {
@@ -1370,8 +1217,7 @@ describe('Visible dice results', () => {
     }
     const markup = renderPanel(game, false)
     expect(markup).toContain('aria-label="Dice rolled: 1 and 4, total 5"')
-    expect(markup).toContain('aria-hidden="true">4')
-    expect(markup).toContain('= 5')
+    expect(markup.match(/class="dice mobile-action-bar__dice"/g)).toHaveLength(1)
   })
 })
 
@@ -2148,8 +1994,7 @@ describe('Visible dice results', () => {
     const game = { ...createGame(['Ann', 'Bob']), dice: [2, 5] as const }
     const markup = renderPanel(game, false)
     expect(markup).toContain('aria-label="Dice rolled: 2 and 5, total 7"')
-    expect(markup).toContain('aria-hidden="true">5')
-    expect(markup).toContain('= 7')
+    expect(markup.match(/class="dice mobile-action-bar__dice"/g)).toHaveLength(1)
   })
 
   it('shows both dice for a failed Jail attempt', () => {
@@ -2160,8 +2005,7 @@ describe('Visible dice results', () => {
     }
     const markup = renderPanel(game, false)
     expect(markup).toContain('aria-label="Dice rolled: 1 and 4, total 5"')
-    expect(markup).toContain('aria-hidden="true">4')
-    expect(markup).toContain('= 5')
+    expect(markup.match(/class="dice mobile-action-bar__dice"/g)).toHaveLength(1)
   })
 })
 

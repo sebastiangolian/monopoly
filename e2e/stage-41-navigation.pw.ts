@@ -47,16 +47,18 @@ test.describe('Stage 41 desktop game navigation', () => {
     await expect(trade.getByLabel('Trade with')).toBeVisible()
   })
 
-  test('opens the existing restart confirmation from navigation and restores focus on cancel', async ({ game, page }) => {
+  test('opens the existing restart confirmation from the Settings menu and restores focus on cancel', async ({ game, page }) => {
     await game.startGame()
-    const restart = page.locator('.panel__navigation-actions').getByRole('button', { name: 'Restart' })
-    await restart.click()
+    // Stage 56: Restart moved from the panel navigation into the header's Settings menu.
+    const settings = page.getByRole('button', { name: 'Settings' })
+    await settings.click()
+    await page.getByRole('button', { name: 'Restart' }).click()
 
     const confirmation = page.getByRole('alertdialog')
     await expect(confirmation).toBeVisible()
     await confirmation.getByRole('button', { name: 'Cancel' }).click()
     await expect(confirmation).toHaveCount(0)
-    await expect(restart).toBeFocused()
+    await expect(settings).toBeFocused()
   })
 
   test('keeps desktop navigation usable by keyboard', async ({ game, page }) => {

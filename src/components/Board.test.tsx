@@ -82,7 +82,8 @@ describe('compact board status', () => {
 
     expect(markup).toContain('class="board__mobile-status"')
     expect(markup).toContain('class="board__mobile-player">Ann</strong>')
-    expect(markup).toContain('aria-label="Dice: 2 and 5"')
+    // Stage 56: on phones the dice are shown once, in the action bar, not in the board status.
+    expect(markup).not.toContain('Dice: 2 and 5')
     expect(markup).toContain('Game started with Ann, Bob.')
     expect(markup).toContain('class="board__mobile-message"')
   })

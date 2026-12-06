@@ -211,8 +211,13 @@ describe('accessibility audit', () => {
     const root = createRoot(container)
     const game = createGame(['Ann', 'Bob'])
     const noop = () => {}
-    await act(async () => {
-      root.render(
+    // Stage 56: Restart is chosen in the header's Settings menu, which bumps restartRequest.
+    const trigger = dom.window.document.createElement('button')
+    trigger.className = 'header__settings-button'
+    trigger.textContent = 'Settings'
+    dom.window.document.body.prepend(trigger)
+    trigger.focus()
+    const panel = (restartRequest: number) => (
         <GamePanel
           game={game}
           spaceName="GO"
@@ -238,11 +243,11 @@ describe('accessibility audit', () => {
           onSellBuilding={noop}
           onNewGame={noop}
           onRestart={noop}
-        />,
-      )
-    })
-    const trigger = (Array.from(container.querySelectorAll('button')) as HTMLButtonElement[]).find((button) => button.textContent === 'Restart')!
-    await act(async () => { trigger.click() })
+          restartRequest={restartRequest}
+        />
+    )
+    await act(async () => { root.render(panel(0)) })
+    await act(async () => { root.render(panel(1)) })
     expect(container.querySelector('[role="alertdialog"]')).not.toBeNull()
     expect(document.activeElement?.textContent).toBe('Cancel')
     await act(async () => {
