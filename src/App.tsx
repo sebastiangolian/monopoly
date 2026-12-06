@@ -6,6 +6,7 @@ import BoardCenterActions from './components/BoardCenterActions'
 import GamePanel from './components/GamePanel'
 import GameNotifications from './components/GameNotifications'
 import Header from './components/Header'
+import { GAME_TITLE } from './brand'
 import PwaUpdatePrompt from './components/PwaUpdatePrompt'
 import PwaWakeLockControl from './components/PwaWakeLockControl'
 import Setup from './components/Setup'
@@ -138,7 +139,7 @@ export default function App() {
   if (!game) {
     return (
       <div className="app">
-        <Header title="Monopoly" language={language} onLanguageChange={setLanguage} />
+        <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} />
         <PwaUpdatePrompt game={game} language={language} />
         <main className="app__main">
           {savedGame ? (
@@ -178,7 +179,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header title="Monopoly" language={language} onLanguageChange={setLanguage} settings={<PwaWakeLockControl language={language} />} />
+      <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} settings={<PwaWakeLockControl language={language} />} />
       <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
         <div className="game-layout">
