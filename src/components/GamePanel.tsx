@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import GameLog from './GameLog'
 import TradeProposalForm from './TradeProposalForm'
 import Dice from './Dice'
+import { getDiceRoll, type DiceRoll } from './diceRoll'
 import { getEdition } from '../editions'
 import { formatCurrency, formatCardCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
@@ -52,6 +53,8 @@ type GamePanelProps = {
   onRestart: () => void
   /** Increments when Restart is chosen in the header's Settings menu (Stage 56). */
   restartRequest?: number
+  /** The roll to show; defaults to `game`'s. The app passes the live roll while a token is still moving. */
+  diceRoll?: DiceRoll
 }
 
 export default function GamePanel({
@@ -91,6 +94,7 @@ export default function GamePanel({
   onNewGame,
   onRestart,
   restartRequest = 0,
+  diceRoll = getDiceRoll(game),
 }: GamePanelProps) {
   const edition = getEdition(game.editionId)
   const board = edition.spaces.map(({ space }) => space)
@@ -134,7 +138,7 @@ export default function GamePanel({
       event.proposerId === game.trade?.proposerId && event.recipientId === game.trade?.recipientId))
     : game.events
   const [confirmRestart, setConfirmRestart] = useState(false)
-  const lastRollId = [...(game.events ?? [])].reverse().find((event) => event.type === 'diceRolled')?.id ?? 0
+  const { dice, rollId } = diceRoll
   const restartOpenerRef = useRef<HTMLElement | null>(null)
   const restartDialogRef = useRef<HTMLElement>(null)
   const bankruptcyTriggerRef = useRef<HTMLButtonElement>(null)
@@ -711,8 +715,8 @@ export default function GamePanel({
         <div className="mobile-action-bar__status">
           <span className="token" style={{ background: game.players.find((player) => player.id === (game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id))?.color }} aria-hidden="true" />
           <strong>{playerName(game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id)}</strong>
-          {game.dice && <Dice className="mobile-action-bar__dice" dice={game.dice} rollId={lastRollId}
-            label={interpolate(dictionary.accessibility.dice, { first: game.dice[0], second: game.dice[1], total: game.dice[0] + game.dice[1], suffix: game.dice[0] === game.dice[1] ? ui.panel.doublesSuffix : '' })} />}
+          {dice && <Dice className="mobile-action-bar__dice" dice={dice} rollId={rollId}
+            label={interpolate(dictionary.accessibility.dice, { first: dice[0], second: dice[1], total: dice[0] + dice[1], suffix: dice[0] === dice[1] ? ui.panel.doublesSuffix : '' })} />}
         </div>
         <div className="mobile-action-bar__actions" role="group">
           {computerActor?.controller === 'computer' && !computerActor.bankrupt && (

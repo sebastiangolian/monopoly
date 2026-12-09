@@ -5,6 +5,7 @@ import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
 import Dice from './Dice'
+import { getDiceRoll, type DiceRoll } from './diceRoll'
 import { GAME_TITLE } from '../brand'
 
 type BoardCenterActionsProps = {
@@ -23,6 +24,8 @@ type BoardCenterActionsProps = {
   onUseJailCard: () => void
   onRollForDoubles: () => void
   onPayDebt: () => void
+  /** The roll to show; defaults to `game`'s. The app passes the live roll while a token is still moving. */
+  diceRoll?: DiceRoll
 }
 
 export default function BoardCenterActions({
@@ -38,6 +41,7 @@ export default function BoardCenterActions({
   onUseJailCard,
   onRollForDoubles,
   onPayDebt,
+  diceRoll = getDiceRoll(game),
 }: BoardCenterActionsProps) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
@@ -53,7 +57,7 @@ export default function BoardCenterActions({
   const player = game.phase === 'debt' ? debtPlayer : game.phase === 'auction' ? auctionBidder : game.players[game.current]
   const computerTurn = player?.controller === 'computer'
   const auctionProperty = auction ? edition.spaces[auction.propertyIndex]?.space : undefined
-  const lastRollId = [...(game.events ?? [])].reverse().find((event) => event.type === 'diceRolled')?.id ?? 0
+  const { dice, rollId } = diceRoll
 
   return (
     <div className="board-center-actions" role="group" aria-label={ui.panel.availableActions}>
@@ -71,14 +75,14 @@ export default function BoardCenterActions({
       </p>
       <Dice
         className="board-center-actions__dice"
-        dice={game.dice}
-        rollId={lastRollId}
-        label={game.dice
+        dice={dice}
+        rollId={rollId}
+        label={dice
           ? interpolate(dictionary.accessibility.dice, {
-            first: game.dice[0],
-            second: game.dice[1],
-            total: game.dice[0] + game.dice[1],
-            suffix: game.dice[0] === game.dice[1] ? ui.panel.doublesSuffix : '',
+            first: dice[0],
+            second: dice[1],
+            total: dice[0] + dice[1],
+            suffix: dice[0] === dice[1] ? ui.panel.doublesSuffix : '',
           })
           : ui.panel.diceNotRolled}
       />

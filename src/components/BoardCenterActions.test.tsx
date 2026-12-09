@@ -6,6 +6,7 @@ import type { GameState } from '../game/state'
 import { getUi } from '../i18n/ui'
 import { getDictionary } from '../i18n'
 import BoardCenterActions from './BoardCenterActions'
+import { getDiceRoll } from './diceRoll'
 
 const callbacks = () => ({
   onRoll: vi.fn(),
@@ -197,5 +198,28 @@ describe('Stage 55 game table', () => {
     const markup = render({ ...baseGame(), dice: [2, 5] })
     expect(markup).toContain('data-rolled="true"')
     expect(markup.match(/class="die__pip"/g)).toHaveLength(7)
+  })
+})
+
+describe('dice roll shown while the token moves', () => {
+  it('shows the roll passed in instead of the presented game state', () => {
+    const presented = { ...baseGame(), dice: [1, 1] as const }
+    const html = render(presented, { diceRoll: { dice: [5, 6], rollId: 7 } })
+    expect(html).toContain('data-value="5"')
+    expect(html).toContain('data-value="6"')
+    expect(html).not.toContain('data-value="1"')
+  })
+
+  it('reads the latest roll and its event id from a game state', () => {
+    const game = {
+      ...baseGame(),
+      dice: [3, 4] as const,
+      events: [
+        { id: 2, type: 'diceRolled', playerId: 0, dice: [1, 2] },
+        { id: 5, type: 'diceRolled', playerId: 1, dice: [3, 4] },
+      ],
+    } as unknown as GameState
+    expect(getDiceRoll(game)).toEqual({ dice: [3, 4], rollId: 5 })
+    expect(getDiceRoll(baseGame())).toEqual({ dice: null, rollId: 0 })
   })
 })

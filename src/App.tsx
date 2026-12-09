@@ -3,6 +3,7 @@ import { getEdition } from './editions'
 import { advanceComputerState, getComputerActorId } from './game/ai/driver'
 import Board from './components/Board'
 import BoardCenterActions from './components/BoardCenterActions'
+import { getDiceRoll } from './components/diceRoll'
 import GamePanel from './components/GamePanel'
 import GameNotifications from './components/GameNotifications'
 import Header from './components/Header'
@@ -179,6 +180,8 @@ export default function App() {
   const edition = getEdition(displayGame.editionId)
   const space = edition.spaces[player.position]?.space ?? edition.spaces[0].space
   const update = (fn: (g: GameState) => GameState) => setGame((g) => (g ? fn(g) : g))
+  // The board catches up with the token, but the dice show the roll at once.
+  const diceRoll = getDiceRoll(game)
 
   return (
     <div className="app">
@@ -202,6 +205,7 @@ export default function App() {
           }}>
             <BoardCenterActions
               game={displayGame}
+              diceRoll={diceRoll}
               language={language}
               spaceName={space.name}
               canBuy={canBuy(displayGame)}
@@ -238,6 +242,7 @@ export default function App() {
               spaceName={space.name}
               isBankAuction={displayGame.bankAuctionQueue !== null}
               restartRequest={restartRequest}
+              diceRoll={diceRoll}
               onNewGame={() => {
                 removeGameSave()
                 setGame(null)
