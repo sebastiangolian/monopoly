@@ -420,10 +420,22 @@ export default function GamePanel({
       <div className="panel__game-summary" data-mobile-tab="game" id="mobile-game-panel" role="tabpanel" aria-labelledby="mobile-tab-game" tabIndex={0}>
       <p className="panel__turn" aria-label={interpolate(dictionary.accessibility.currentTurn, { player: game.players[game.current].name })}>
         <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
-        <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>{' '}
-        <span className="panel__turn-cash">{money(game.players[game.current].cash)}</span>
+        <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>
         {/* Stage 56: the dice are shown once, in the board centre (desktop) or the action bar (phones). */}
       </p>
+      <ul className="panel__cash-list" aria-label={ui.panel.playersCash}>
+        {game.players.map((cashPlayer, index) => (
+          <li
+            key={cashPlayer.id}
+            className={[index === game.current && 'is-current', cashPlayer.bankrupt && 'is-bankrupt'].filter(Boolean).join(' ') || undefined}
+            aria-current={index === game.current ? 'true' : undefined}
+          >
+            <span className="panel__cash-token" style={{ background: cashPlayer.color }} aria-hidden="true" />
+            <span className="panel__cash-name">{cashPlayer.name}</span>
+            <span className="panel__cash-amount">{cashPlayer.bankrupt ? ui.panel.bankrupt : money(cashPlayer.cash)}</span>
+          </li>
+        ))}
+      </ul>
       </div>
       <section className="mobile-panel-tab-content" data-mobile-tab="log" id="mobile-log-panel" role="tabpanel" aria-labelledby="mobile-tab-log" tabIndex={0}>
         <GameLog game={visibleEvents === game.events ? game : { ...game, events: visibleEvents }} language={language} />
