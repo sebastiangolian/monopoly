@@ -37,7 +37,7 @@ const pl = {
     buildingBuiltHotel: "buduje hotel na", buildingSold: "sprzedaje budynek na",
     bankruptcyToBank: "majątek wraca do banku", bankruptcyToPlayer: "majątek przekazany graczowi {player}",
     title: "Dziennik gry", empty: "Brak zarejestrowanych działań.", event: "zdarzenie", events: "zdarzeń",
-    chronological: "Zdarzenia gry w kolejności chronologicznej", gameStarted: "Rozpoczęto grę. Gracze: {players}.",
+    newestFirst: "Zdarzenia gry, od najnowszych", gameStarted: "Rozpoczęto grę. Gracze: {players}.",
     diceRolled: "{player} wyrzuca {dice} = {total}{suffix}.",
     playerMoved: "{player} przechodzi z pola {from} na {to}{detail}{salary}.",
     propertyPurchased: "{player} kupuje {property} za {amount}.",

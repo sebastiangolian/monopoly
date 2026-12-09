@@ -73,7 +73,7 @@ function renderPanel(game: GameState, canPayDebt: boolean, isBankAuction = false
 }
 
 describe('Game log', () => {
-  it('shows every recorded action in chronological order with player names and amounts, independent of active turn', () => {
+  it('shows every recorded action newest first with player names and amounts, independent of active turn', () => {
     const base = createGame(['Ann', 'Bob'])
     const game: GameState = {
       ...base,
@@ -91,8 +91,9 @@ describe('Game log', () => {
     expect(markup).toContain('Ann rolled 2 + 3 = 5')
     expect(markup).toContain('Ann paid $50 rent to Bob for Baltic Avenue')
     expect(markup).toContain('Bob bought Boardwalk for $400')
-    expect(markup.indexOf('Game started with Ann, Bob')).toBeLessThan(markup.indexOf('Ann rolled 2 + 3 = 5'))
-    expect(markup.indexOf('Ann rolled 2 + 3 = 5')).toBeLessThan(markup.indexOf('Ann paid $50 rent to Bob'))
+    expect(markup.indexOf('Bob bought Boardwalk for $400')).toBeLessThan(markup.indexOf('Ann paid $50 rent to Bob'))
+    expect(markup.indexOf('Ann paid $50 rent to Bob')).toBeLessThan(markup.indexOf('Ann rolled 2 + 3 = 5'))
+    expect(markup.indexOf('Ann rolled 2 + 3 = 5')).toBeLessThan(markup.indexOf('Game started with Ann, Bob'))
     expect(markup).toContain('Turn 1 · #4')
   })
 
