@@ -668,6 +668,51 @@ body {
 
 /* The app shell is dark green; keep the turn summary readable on that surface. */
 .panel__turn { color: #fff; }
+
+/* Every player's cash on the Game tab: a light card that reads on the dark and the light panel. */
+.panel__cash-list {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.5rem 0 0;
+  padding: 0.35rem;
+  list-style: none;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #171717;
+}
+.panel__cash-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.4rem;
+}
+.panel__cash-list li.is-current {
+  background: #ecfdf5;
+  box-shadow: inset 3px 0 0 #0b6e4f;
+  font-weight: 700;
+}
+.panel__cash-token {
+  width: 0.85rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgb(0 0 0 / 35%);
+}
+.panel__cash-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel__cash-amount {
+  font-variant-numeric: tabular-nums;
+}
+.panel__cash-list li.is-bankrupt {
+  color: #57534e;
+}
+.panel__cash-list li.is-bankrupt .panel__cash-name {
+  text-decoration: line-through;
+}
 /* Stage 59: the new game screen is a light card with edition cards, player cards and a large
    Start game button, built from the shared control styles. */
 .setup {

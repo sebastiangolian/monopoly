@@ -2779,3 +2779,34 @@ describe('Stage 58 Players tab', () => {
     expect(markup).toContain('class="panel__badge panel__badge--bankrupt"')
   })
 })
+
+describe('cash of every player on the Game tab', () => {
+  const cashList = (markup: string) => markup.match(/<ul class="panel__cash-list"[\s\S]*?<\/ul>/)?.[0] ?? ''
+
+  it('lists every player with their cash and marks the current one', () => {
+    const base = createGame(['Ann', 'Bob', 'Cid'])
+    const game: GameState = {
+      ...base,
+      current: 1,
+      players: base.players.map((player, index) => ({ ...player, cash: [1200, 875, 40][index] })),
+    }
+    const list = cashList(renderPanel(game, false))
+    expect(list).toContain('aria-label="Players’ cash"')
+    expect(list.match(/<li/g)).toHaveLength(3)
+    for (const [name, cash] of [['Ann', '$1,200'], ['Bob', '$875'], ['Cid', '$40']]) {
+      expect(list).toMatch(new RegExp(`${name}</span><span class="panel__cash-amount">\\${cash}<`))
+    }
+    expect(list).toMatch(/<li class="is-current" aria-current="true">[^]*?Bob</)
+  })
+
+  it('marks a bankrupt player instead of showing cash, in every language', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = { ...base, players: base.players.map((player, index) => (index === 1 ? { ...player, bankrupt: true, cash: 0 } : player)) }
+    for (const language of ['en', 'pl', 'es'] as const) {
+      const list = cashList(renderPanel(game, false, false, language))
+      expect(list).toContain(`aria-label="${getUi(language).panel.playersCash}"`)
+      expect(list).toMatch(/<li class="is-bankrupt">[^]*?Bob<\/span>/)
+      expect(list).toContain(`Bob</span><span class="panel__cash-amount">${getUi(language).panel.bankrupt}</span>`)
+    }
+  })
+})
