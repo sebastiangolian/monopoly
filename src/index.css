@@ -2955,10 +2955,11 @@ label:has(> input[type='radio']),
     display: none;
   }
 
-  /* Tabs hide the other panel content, but an open game sheet (purchase, jail, auction, trade) shows on every tab. */
-  .panel[data-mobile-tab-active='players'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not([data-mobile-tab='players']):not(.mobile-game-sheet:not([data-sheet-open='false'])),
-  .panel[data-mobile-tab-active='properties'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not([data-mobile-tab='properties']):not(.mobile-game-sheet:not([data-sheet-open='false'])),
-  .panel[data-mobile-tab-active='log'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not([data-mobile-tab='log']):not(.mobile-game-sheet:not([data-sheet-open='false'])) {
+  /* Tabs hide the other panel content, but open game sheets (purchase, jail, auction, trade, debt)
+     and notices (card drawn, bankruptcy summary) show on every tab. */
+  .panel[data-mobile-tab-active='players'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not([data-mobile-tab='players']):not(.mobile-game-sheet:not([data-sheet-open='false'])):not(.panel__notice),
+  .panel[data-mobile-tab-active='properties'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not([data-mobile-tab='properties']):not(.mobile-game-sheet:not([data-sheet-open='false'])):not(.panel__notice),
+  .panel[data-mobile-tab-active='log'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not([data-mobile-tab='log']):not(.mobile-game-sheet:not([data-sheet-open='false'])):not(.panel__notice) {
     display: none !important;
   }
 
@@ -3048,9 +3049,9 @@ label:has(> input[type='radio']),
     display: none !important;
   }
 
-  .panel[data-mobile-tab-active='players'] > :not(.mobile-panel-tabs):not([data-mobile-tab='players']):not(.mobile-action-bar):not(.mobile-game-sheet:not([data-sheet-open='false'])),
-  .panel[data-mobile-tab-active='properties'] > :not(.mobile-panel-tabs):not([data-mobile-tab='properties']):not(.mobile-action-bar):not(.mobile-game-sheet:not([data-sheet-open='false'])),
-  .panel[data-mobile-tab-active='log'] > :not(.mobile-panel-tabs):not([data-mobile-tab='log']):not(.mobile-action-bar):not(.mobile-game-sheet:not([data-sheet-open='false'])) {
+  .panel[data-mobile-tab-active='players'] > :not(.mobile-panel-tabs):not([data-mobile-tab='players']):not(.mobile-action-bar):not(.mobile-game-sheet:not([data-sheet-open='false'])):not(.panel__notice),
+  .panel[data-mobile-tab-active='properties'] > :not(.mobile-panel-tabs):not([data-mobile-tab='properties']):not(.mobile-action-bar):not(.mobile-game-sheet:not([data-sheet-open='false'])):not(.panel__notice),
+  .panel[data-mobile-tab-active='log'] > :not(.mobile-panel-tabs):not([data-mobile-tab='log']):not(.mobile-action-bar):not(.mobile-game-sheet:not([data-sheet-open='false'])):not(.panel__notice) {
     display: none !important;
   }
 

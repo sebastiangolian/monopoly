@@ -129,6 +129,19 @@ export default function GamePanel({
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
   const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
+  // The debt dialog shows on every tab. Its Properties button sets this key to hide that one debt
+  // while the player mortgages or sells; the Game tab or a different debt shows the dialog again.
+  const [hiddenDebtKey, setHiddenDebtKey] = useState<string | null>(null)
+  const debtKey = game.phase === 'debt' && game.debt
+    ? `${game.debt.debtorId}:${game.debt.creditorId}:${game.debt.amount}`
+    : null
+  // Once the debt is settled, forget the hidden one so a later identical debt opens again.
+  if (debtKey === null && hiddenDebtKey !== null) setHiddenDebtKey(null)
+  const debtSheetOpen = debtKey !== null && debtKey !== hiddenDebtKey && !tradeSheetOpen
+  const selectTab = (tab: 'game' | 'players' | 'properties' | 'log') => {
+    if (tab === 'game') setHiddenDebtKey(null)
+    setMobileTab(tab)
+  }
   const [revealedTrade, setRevealedTrade] = useState<GameState['trade']>(null)
   const tradeRecipientPlayer = game.trade ? game.players.find((player) => player.id === game.trade?.recipientId) : undefined
   const computerTradeRecipient = tradeRecipientPlayer?.controller === 'computer'
@@ -188,7 +201,7 @@ export default function GamePanel({
         : game.phase === 'trade' && game.trade ? tradeDialogRef.current
           : game.phase === 'auction' ? auctionDialogRef.current
             : tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) ? tradeCreateDialogRef.current
-              : game.phase === 'debt' && mobileTab === 'game' ? debtDialogRef.current
+              : game.phase === 'debt' && debtSheetOpen ? debtDialogRef.current
                 : game.phase === 'decision' ? purchaseDialogRef.current
                   : game.phase === 'jail' ? jailDialogRef.current
                     : game.phase === 'gameOver' ? gameOverDialogRef.current : null
@@ -276,7 +289,7 @@ export default function GamePanel({
         else if (panelRef.current?.isConnected) panelRef.current.focus()
       }
     }
-  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, computerTradeRecipient, mobileTab, onRejectTrade])
+  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, computerTradeRecipient, mobileTab, debtSheetOpen, onRejectTrade])
   useEffect(() => {
     if (game.phase === 'trade' && tradeRevealed && !computerTradeRecipient) tradeAcceptRef.current?.focus()
   }, [game.phase, game.trade, tradeRevealed, computerTradeRecipient])
@@ -378,13 +391,13 @@ export default function GamePanel({
           : event.key === 'End' ? tabs.length - 1
             : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
         const tab = tabs[next]
-        setMobileTab(tab.id.replace('mobile-tab-', '') as 'game' | 'players' | 'properties' | 'log')
+        selectTab(tab.id.replace('mobile-tab-', '') as 'game' | 'players' | 'properties' | 'log')
         tab.focus()
       }}>
-        <button id="mobile-tab-game" type="button" role="tab" aria-selected={mobileTab === 'game'} aria-controls="mobile-game-panel" tabIndex={mobileTab === 'game' ? 0 : -1} onClick={() => setMobileTab('game')}>{ui.panel.tabGame}</button>
-        <button id="mobile-tab-players" type="button" role="tab" aria-selected={mobileTab === 'players'} aria-controls="mobile-players-panel" tabIndex={mobileTab === 'players' ? 0 : -1} onClick={() => setMobileTab('players')}>{ui.panel.tabPlayers}</button>
-        <button id="mobile-tab-properties" type="button" role="tab" aria-selected={mobileTab === 'properties'} aria-controls="mobile-properties-panel" tabIndex={mobileTab === 'properties' ? 0 : -1} onClick={() => setMobileTab('properties')}>{ui.panel.tabProperties}</button>
-        <button id="mobile-tab-log" type="button" role="tab" aria-selected={mobileTab === 'log'} aria-controls="mobile-log-panel" tabIndex={mobileTab === 'log' ? 0 : -1} onClick={() => setMobileTab('log')}>{ui.panel.tabLog}</button>
+        <button id="mobile-tab-game" type="button" role="tab" aria-selected={mobileTab === 'game'} aria-controls="mobile-game-panel" tabIndex={mobileTab === 'game' ? 0 : -1} onClick={() => selectTab('game')}>{ui.panel.tabGame}</button>
+        <button id="mobile-tab-players" type="button" role="tab" aria-selected={mobileTab === 'players'} aria-controls="mobile-players-panel" tabIndex={mobileTab === 'players' ? 0 : -1} onClick={() => selectTab('players')}>{ui.panel.tabPlayers}</button>
+        <button id="mobile-tab-properties" type="button" role="tab" aria-selected={mobileTab === 'properties'} aria-controls="mobile-properties-panel" tabIndex={mobileTab === 'properties' ? 0 : -1} onClick={() => selectTab('properties')}>{ui.panel.tabProperties}</button>
+        <button id="mobile-tab-log" type="button" role="tab" aria-selected={mobileTab === 'log'} aria-controls="mobile-log-panel" tabIndex={mobileTab === 'log' ? 0 : -1} onClick={() => selectTab('log')}>{ui.panel.tabLog}</button>
       </nav>
       {computerActor?.controller === 'computer' && !computerActor.bankrupt && (
         <p className="panel__computer-thinking" role="status" aria-live="polite" aria-atomic="true" data-paused={computerActionsPaused}>
@@ -488,7 +501,7 @@ export default function GamePanel({
         </section>
       )}
       {game.bankruptcySummary && (
-        <section className="panel__debt panel__bankruptcy" aria-labelledby="bankruptcy-summary-heading">
+        <section className="panel__debt panel__bankruptcy panel__notice" aria-labelledby="bankruptcy-summary-heading">
           <h2 id="bankruptcy-summary-heading">{interpolate(dictionary.dialogs.bankruptcyTitle, { player: game.bankruptcySummary.debtorName })}</h2>
           <p><strong>{dictionary.dialogs.creditor}:</strong> {game.bankruptcySummary.creditorName ?? dictionary.common.bank}</p>
           {game.bankruptcySummary.creditorName ? (
@@ -510,7 +523,7 @@ export default function GamePanel({
         </section>
       )}
       {game.lastCard && (
-        <div className={`card-draw card-draw--${game.lastCard.deck}`}>
+        <div className={`card-draw card-draw--${game.lastCard.deck} panel__notice`}>
           <strong className="card-draw__deck">
             {game.lastCard.deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}
           </strong>
@@ -607,7 +620,7 @@ export default function GamePanel({
         </section>
       )}
       {game.phase === 'debt' && game.debt && (
-        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role={mobileTab === 'game' && !tradeSheetOpen ? "dialog" : "region"} aria-modal={mobileTab === 'game' && !tradeSheetOpen ? true : undefined} aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={mobileTab === 'game' && !tradeSheetOpen}>
+        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role={debtSheetOpen ? "dialog" : "region"} aria-modal={debtSheetOpen ? true : undefined} aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={debtSheetOpen}>
           <h2 id="debt-heading">{ui.panel.paymentRequired}</h2>
           <div className="panel__next-action">
             <p><strong>{ui.panel.nextPlayerAction}</strong></p>
@@ -620,7 +633,7 @@ export default function GamePanel({
           <p><strong>{ui.panel.debtor}</strong> {playerName(game.debt.debtorId)}</p>
           <p><strong>{dictionary.dialogs.creditor}:</strong> {playerName(game.debt.creditorId)}</p>
           <p className="panel__debt-amount"><strong>{ui.panel.outstandingAmount}</strong> {money(game.debt.amount, language)}</p>
-          <button type="button" className="panel__debt-manage" onClick={() => setMobileTab('properties')} data-dialog-initial-focus>
+          <button type="button" className="panel__debt-manage" onClick={() => { setHiddenDebtKey(debtKey); setMobileTab('properties') }} data-dialog-initial-focus>
             {dictionary.common.properties}
           </button>
           <div className="panel__payment-queue" aria-label={ui.panel.paymentQueue}>
