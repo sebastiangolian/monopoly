@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import PwaUpdateNotice from './PwaUpdateNotice'
+import { getDictionary } from '../i18n/index'
 
 describe('PwaUpdateNotice', () => {
   it.each([
@@ -45,5 +46,28 @@ describe('PwaUpdateNotice', () => {
     expect(html).toContain('role="alert"')
     expect(html).toContain('The update could not be applied.')
     expect(html).toContain('Refresh now')
+  })
+
+  it.each([
+    ['en', 'Update anyway', 'the game will resume from its last save'],
+    ['pl', 'Zaktualizuj mimo to', 'gra wróci do ostatniego zapisu'],
+    ['es', 'Actualizar de todos modos', 'la partida volverá al último guardado'],
+  ] as const)('offers to update anyway after a failed save in %s', (language, action, explanation) => {
+    const error = getDictionary(language).pwa.saveFailed
+    const html = renderToStaticMarkup(
+      <PwaUpdateNotice error={error} language={language} onApply={() => {}} onApplyWithoutSave={() => {}} />,
+    )
+
+    expect(html).toContain('role="alert"')
+    expect(html).toContain(explanation)
+    expect(html).toContain(action)
+  })
+
+  it('offers update anyway only together with an error', () => {
+    const html = renderToStaticMarkup(
+      <PwaUpdateNotice error="" language="en" onApply={() => {}} onApplyWithoutSave={() => {}} />,
+    )
+
+    expect(html).not.toContain('Update anyway')
   })
 })

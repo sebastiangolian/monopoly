@@ -14,7 +14,7 @@ const pl = {
     playerCountHint: "Wybierz od 2 do 8 graczy",
   },
   header: { language: "Język", settings: "Ustawienia", english: "Angielski", polish: "Polski", spanish: "Hiszpański" },
-  pwa: { keepScreenAwake: "Nie wygaszaj ekranu podczas gry", wakeLockDescription: "Zapobiega wygaszeniu ekranu podczas gry. Blokada jest wstrzymywana po opuszczeniu aplikacji.", wakeLockUnavailable: "Screen Wake Lock nie jest dostępny w tej przeglądarce lub kontekście.", applicationUpdate: "Aktualizacja aplikacji", updateAvailable: "Nowa wersja jest gotowa. Przed odświeżeniem aplikacji gra zostanie zapisana.", updatedToVersion: "Zaktualizowano Monopoly do wersji v{version}.", reloadToUpdate: "Odśwież teraz", saveFailed: "Nie udało się zapisać bieżącej gry. Aktualizacja nie została zastosowana." },
+  pwa: { keepScreenAwake: "Nie wygaszaj ekranu podczas gry", wakeLockDescription: "Zapobiega wygaszeniu ekranu podczas gry. Blokada jest wstrzymywana po opuszczeniu aplikacji.", wakeLockUnavailable: "Screen Wake Lock nie jest dostępny w tej przeglądarce lub kontekście.", applicationUpdate: "Aktualizacja aplikacji", updateAvailable: "Nowa wersja jest gotowa. Przed odświeżeniem aplikacji gra zostanie zapisana.", updatedToVersion: "Zaktualizowano Monopoly do wersji v{version}.", reloadToUpdate: "Odśwież teraz", saveFailed: "Nie udało się zapisać bieżącej gry, więc aktualizacja nie została zastosowana. Możesz zaktualizować mimo to: gra wróci do ostatniego zapisu.", updateAnyway: "Zaktualizuj mimo to" },
   game: {
     computerThinking: "{player} zastanawia się…", computerActionAnnouncement: "Działanie komputera: {player}.", notificationMore: "+{count} więcej — zobacz {log}",
     skipToHuman: "Przejdź do mojej tury",

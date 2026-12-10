@@ -4016,7 +4016,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 .panel__trade-actions button:first-child,
 .panel__trade form > button,
 .panel__debt-actions > button:first-child,
-.pwa-update button,
+.pwa-update button:not(.pwa-update__anyway),
 .pwa-install button,
 .app-error__actions button:first-child,
 .contextual-decision button:first-child,
@@ -4033,7 +4033,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
   .panel__trade-actions button:first-child:not(:disabled):hover,
   .panel__trade form > button:not(:disabled):hover,
   .panel__debt-actions > button:first-child:not(:disabled):hover,
-  .pwa-update button:not(:disabled):hover,
+  .pwa-update button:not(.pwa-update__anyway):not(:disabled):hover,
   .pwa-install button:not(:disabled):hover,
   .app-error__actions button:first-child:not(:disabled):hover,
   .contextual-decision button:first-child:not(:disabled):hover,
@@ -4049,7 +4049,8 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 .setup button:not(.setup__start),
 .mobile-action-bar__actions > .mobile-action-bar__secondary,
 .panel__trade-actions .panel__trade-reject,
-.app-error__actions button + button {
+.app-error__actions button + button,
+.pwa-update .pwa-update__anyway {
   border-color: var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text-strong);

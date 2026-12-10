@@ -24,20 +24,28 @@ export default function PwaUpdatePrompt({ game, language }: Props) {
   gameRef.current = game
   languageRef.current = language
 
+  const reloadIntoUpdate = () => {
+    try {
+      window.sessionStorage.setItem(UPDATED_SESSION_KEY, '1')
+    } catch {
+      // A restricted session storage must not block an otherwise safe update.
+    }
+    window.location.reload()
+  }
+
   const requestSafeReload = () => {
     cancelPendingReload.current?.()
     cancelPendingReload.current = scheduleSafeReload(
       () => gameRef.current,
-      () => {
-        try {
-          window.sessionStorage.setItem(UPDATED_SESSION_KEY, '1')
-        } catch {
-          // A restricted session storage must not block an otherwise safe update.
-        }
-        window.location.reload()
-      },
+      reloadIntoUpdate,
       () => setError(getDictionary(languageRef.current).pwa.saveFailed),
     )
+  }
+
+  // The update may be the fix for the failing save, so the player can still take it.
+  const applyWithoutSave = () => {
+    cancelPendingReload.current?.()
+    reloadIntoUpdate()
   }
 
   useEffect(() => {
@@ -68,6 +76,7 @@ export default function PwaUpdatePrompt({ game, language }: Props) {
       language={language}
       updatedVersion={updatedVersion}
       onApply={requestSafeReload}
+      onApplyWithoutSave={applyWithoutSave}
     />
   )
 }
