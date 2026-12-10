@@ -7,9 +7,11 @@ type Props = {
   language: Language
   updatedVersion?: string
   onApply: () => void
+  /** Shown with a save error: reloads without saving, so a failing save never blocks an update that may fix it. */
+  onApplyWithoutSave?: () => void
 }
 
-export default function PwaUpdateNotice({ error, language, updatedVersion, onApply }: Props) {
+export default function PwaUpdateNotice({ error, language, updatedVersion, onApply, onApplyWithoutSave }: Props) {
   const t = getDictionary(language)
   const message = updatedVersion
     ? interpolate(t.pwa.updatedToVersion, { version: updatedVersion })
@@ -22,6 +24,9 @@ export default function PwaUpdateNotice({ error, language, updatedVersion, onApp
       </p>
       {error && <p role="alert">{error}</p>}
       {!updatedVersion && <button type="button" onClick={onApply}>{t.pwa.reloadToUpdate}</button>}
+      {!updatedVersion && error && onApplyWithoutSave && (
+        <button type="button" className="pwa-update__anyway" onClick={onApplyWithoutSave}>{t.pwa.updateAnyway}</button>
+      )}
     </aside>
   )
 }
