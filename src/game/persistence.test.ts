@@ -628,3 +628,89 @@ describe('per-player difficulty save compatibility', () => {
     }
   })
 })
+
+describe('every reachable snapshot can be saved', () => {
+  it('saves and restores a game after a backward card move (Go back 3 spaces)', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      players: base.players.map((player, index) => (index === 0 ? { ...player, position: 4 } : player)),
+      events: [
+        { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
+        { id: 2, turn: 1, actorId: 0, type: 'playerMoved', from: 7, to: 4, steps: -3, viaCard: true, passedGo: false, salary: 0 },
+      ],
+    }
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(true)
+    const restored = readGameSave(storage)
+    expect(restored.status).toBe('loaded')
+    expect(restored.status === 'loaded' && restored.game.events?.[1]).toMatchObject({ type: 'playerMoved', steps: -3 })
+  })
+
+  it('saves a game right after the third doubles sends the player to Jail', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      phase: 'endTurn',
+      doublesCount: 3,
+      players: base.players.map((player, index) => (index === 0 ? { ...player, position: 10, inJail: true } : player)),
+    }
+    const storage = memoryStorage()
+    expect(saveGame(game, storage)).toBe(true)
+    expect(readGameSave(storage)).toMatchObject({ status: 'loaded', game: { doublesCount: 3 } })
+  })
+
+  it('saves a Jail bail debt that resumes through its continuation', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: null, amount: 13 },
+      debtResumePhase: null,
+      debtContinuation: { type: 'jailBail', dice: [4, 5] },
+      players: base.players.map((player, index) => (index === 0 ? { ...player, cash: 0, position: 10, inJail: true, jailAttempts: 3 } : player)),
+    }
+    expect(saveGame(game, memoryStorage())).toBe(true)
+  })
+
+  it('saves a bank auction of a bankrupt player\'s mortgaged property, but not an unowned mortgage outside it', () => {
+    const base = createGame(['Ann', 'Bob', 'Cid'])
+    const auctioned: GameState = {
+      ...base,
+      phase: 'auction',
+      current: 1,
+      mortgaged: [5, 6],
+      bankAuctionQueue: { propertyIndices: [6], resumePhase: 'roll' },
+      auction: { propertyIndex: 5, participants: [{ playerId: 1, status: 'active' }, { playerId: 2, status: 'active' }], turnOrder: [1, 2], currentBidderId: 1, currentBid: 0, highestBidderId: null },
+      bankruptcyOrder: [0],
+      players: base.players.map((player, index) => (index === 0 ? { ...player, cash: 0, position: -1, bankrupt: true } : player)),
+    }
+    expect(saveGame(auctioned, memoryStorage())).toBe(true)
+    expect(saveGame({ ...auctioned, mortgaged: [5, 6, 8] }, memoryStorage())).toBe(false)
+  })
+
+  it('saves every snapshot of simulated computer games in all editions', () => {
+    const failures: string[] = []
+    // Serializes like real storage but keeps nothing, so thousands of snapshots stay cheap.
+    const discardingStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} }
+    for (const editionId of ['usa', 'europe', 'poland']) {
+      // Seeds 2, 3, 15 and 16 reach three doubles, a Jail bail debt and a bank auction of mortgaged property.
+      for (const seed of [1, 2, 3, 15, 16]) {
+        let state = seed
+        const random = () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 2 ** 32 }
+        const base = createGame(['A', 'B', 'C', 'D'], { editionId, seed })
+        let game: GameState = { ...base, players: base.players.map((player) => ({ ...player, controller: 'computer' as const, difficulty: 'normal' as const })) }
+        for (let step = 0; step < 1000 && game.phase !== 'gameOver'; step++) {
+          const next = advanceComputerState(game, random)
+          if (next === game) break
+          game = next
+          if (!saveGame(game, discardingStorage)) {
+            failures.push(`${editionId} seed ${seed} step ${step} phase ${game.phase} last event ${JSON.stringify(game.events?.at(-1))}`)
+            break
+          }
+        }
+      }
+    }
+    expect(failures).toEqual([])
+  }, 60_000)
+})
