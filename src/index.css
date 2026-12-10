@@ -1101,32 +1101,35 @@ body {
 .space--owned.space--right:not(.space--property) { padding-left: 24%; }
 .space__ownership {
   display: inline-grid;
-  grid-template-columns: 1fr auto;
   place-items: center;
   flex: 0 0 auto;
-  gap: 1px;
-  aspect-ratio: 1;
-  max-width: 24px;
-  max-height: 24px;
-  padding: 0;
-  border: 2px solid #fff;
-  border-radius: 5px;
+  box-sizing: border-box;
+  padding: 0 2px;
+  border: 1.5px solid #fff;
+  border-radius: 4px;
   background: var(--owner-color);
   color: #fff;
   box-shadow: 0 0 0 1px #171717, 0 1px 3px rgb(0 0 0 / 35%);
-  font-size: 10px;
   font-weight: 900;
   line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0 2px rgb(0 0 0 / 55%);
 }
+/* The badge fills the colour band's depth and grows along it to fit the owner's initials.
+   On small boards the band is thinner than the text, so the badge may extend past it. */
 .space--bottom .space__ownership,
-.space--top .space__ownership { height: calc(100% - 2px); }
+.space--top .space__ownership { height: calc(100% - 2px); min-height: 12px; max-height: 24px; }
+/* Side spaces keep the initials horizontal: the badge sits on the band's inner edge
+   and grows into the space, never off the board. */
 .space--left .space__ownership,
-.space--right .space__ownership { width: calc(100% - 2px); }
-/* The strip is too small for shape and number; the number identifies the owner without colour. */
+.space--right .space__ownership { min-width: calc(100% - 2px); height: clamp(12px, 2.6cqw, 22px); }
+.space--left .space__indicators { align-items: flex-end; }
+.space--right .space__indicators { align-items: flex-start; }
+/* The strip is too small for the shape; the initials identify the owner without colour. */
 .space__ownership > span:first-child { display: none; }
-.space__ownership-number {
-  font-size: clamp(8px, 1.1cqw, 12px);
-  font-variant-numeric: tabular-nums;
+.space__ownership-initials {
+  font-size: clamp(8px, 1.4cqw, 12px);
+  letter-spacing: -0.02em;
 }
 .space--owned .space__content { padding-top: 4px; }
 .space__content {
