@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { getOwnerInitials } from './ownerInitials'
 import { createPortal } from 'react-dom'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
@@ -263,7 +264,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
           {owner && (() => {
             const ownerNumber = game.players.findIndex((player) => player.id === owner.id) + 1
             const ownerShape = ['●', '▲', '■', '◆', '★', '⬟'][(ownerNumber - 1) % 6]
-            return <span className={`space__ownership space__ownership--shape-${(ownerNumber - 1) % 6}`} data-owner-number={ownerNumber} title={interpolate(t.ownedBy, { owner: owner.name })} role="img" aria-label={interpolate(t.ownerLabel, { owner: owner.name })}><span aria-hidden="true">{ownerShape}</span><span className="space__ownership-number" aria-hidden="true">{ownerNumber}</span></span>
+            return <span className={`space__ownership space__ownership--shape-${(ownerNumber - 1) % 6}`} data-owner-number={ownerNumber} title={interpolate(t.ownedBy, { owner: owner.name })} role="img" aria-label={interpolate(t.ownerLabel, { owner: owner.name })}><span aria-hidden="true">{ownerShape}</span><span className="space__ownership-initials" aria-hidden="true">{getOwnerInitials(game.players).get(owner.id)}</span></span>
           })()}
           {development && <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development, language)} title={buildingLabel(development, language)}>{development === 'hotel' ? '★' : '■'.repeat(development)}</span>}
           {mortgaged && <span className="space__mortgage" title={t.mortgaged} aria-label={t.mortgaged}>M</span>}
