@@ -140,7 +140,7 @@ describe('computer action highlighting', () => {
 })
 
 describe('persistent event history and announcement separation', () => {
-  it('keeps the complete chronological event list without creating a duplicate live region', () => {
+  it('keeps the complete event list, newest first, without creating a duplicate live region', () => {
     const game = createGame(['Ann', 'Bob'])
     const markup = renderToStaticMarkup(<GameLog game={game} language="en" />)
     expect(markup).toContain('game-log__entries')
