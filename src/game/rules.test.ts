@@ -2831,6 +2831,17 @@ describe('declined-property auctions', () => {
     expect(state.message).toContain('remains owned by the bank')
   })
 
+  it('clears the mortgage of a bank-auctioned property nobody bids on', () => {
+    // A bankrupt player's mortgaged street goes to auction still mortgaged.
+    let state = pass(auctionState())
+    state = { ...state, mortgaged: [idx('Baltic Avenue')] }
+    state = dropOutOfAuction(state, 0)
+    state = dropOutOfAuction(state, 1)
+
+    expect(state.owners[idx('Baltic Avenue')]).toBeUndefined()
+    expect(state.mortgaged).not.toContain(idx('Baltic Avenue'))
+  })
+
   it('automatically auctions a property when the active player cannot afford its listed price', () => {
     const base = setup({}, {
       players: createGame(['Ann', 'Bob']).players.map((player) =>

@@ -56,6 +56,8 @@ test.describe('notification placement', () => {
   test.use({ e2eConfig: { dice: Array.from({ length: 12 }, (_, index) => (index % 2 === 0 ? 2 : 3)) } })
 
 test('the notification covers neither the title nor the board controls nor the panel', async ({ game, page }) => {
+  // Leaving the page saves the game, so drop the save on every load to start fresh per viewport.
+  await page.addInitScript(() => localStorage.removeItem('monopoly.game.save'))
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport)
     await game.startGame({ players: ['Ann', 'Bob'] })
@@ -72,7 +74,6 @@ test('the notification covers neither the title nor the board controls nor the p
         toast.y < box.y + box.height && box.y < toast.y + toast.height
       expect(overlaps, `${viewport.width}x${viewport.height}: notification ${JSON.stringify(toast)} overlaps ${selector} ${JSON.stringify(box)}`).toBe(false)
     }
-    await page.evaluate(() => localStorage.clear())
   }
 })
 })

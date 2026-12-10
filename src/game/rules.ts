@@ -1709,6 +1709,8 @@ function finishAuction(state: GameState): GameState {
   const ended = recordEvent(settle({
     ...state,
     auction: null,
+    // The bank keeps the property free of any mortgage it carried from a bankrupt owner.
+    mortgaged: state.mortgaged.filter((index) => index !== auction.propertyIndex),
     message: `No valid bids for ${property.name}; it remains owned by the bank.`,
   }), { type: 'auction', action: 'endedWithoutSale', propertyIndex: auction.propertyIndex }, null)
   return startNextBankAuction(ended)

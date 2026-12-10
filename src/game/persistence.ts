@@ -191,7 +191,8 @@ function isGameEvent(value: unknown, players: readonly Player[]): value is GameE
     case 'playerMoved':
       return isInteger(value.from, 0, SPACES.length - 1) &&
         isInteger(value.to, 0, SPACES.length - 1) &&
-        isInteger(value.steps, 0, SPACES.length - 1) &&
+        // Negative steps record a backward card move (Go back 3 spaces).
+        isInteger(value.steps, -(SPACES.length - 1), SPACES.length - 1) &&
         typeof value.viaCard === 'boolean' && typeof value.passedGo === 'boolean' &&
         amount(value.salary)
     case 'propertyPurchased':
@@ -328,7 +329,8 @@ function isGameState(value: unknown): value is GameState {
       value.dice.length === 2 &&
       value.dice.every((die) => isInteger(die, 1, 6))
     )) ||
-    !isInteger(value.doublesCount, 0, 2) ||
+    // 3 is kept after the third doubles sends the player to Jail, until the turn ends.
+    !isInteger(value.doublesCount, 0, 3) ||
     typeof value.message !== 'string' ||
     (value.events !== undefined && !isGameEventHistory(value.events, players)) ||
     (value.computerTradeTracking !== undefined && !isComputerTradeTracking(value.computerTradeTracking, players))
@@ -362,10 +364,13 @@ function isGameState(value: unknown): value is GameState {
     ) return false
   }
 
+  // A bankrupt player's mortgaged property stays mortgaged while the bank auctions it.
+  const bankAuctioned = (index: number) => state.auction?.propertyIndex === index ||
+    (state.bankAuctionQueue?.propertyIndices.includes(index) ?? false)
   if (!state.mortgaged.every((index) => {
     const space = SPACES[index]
     return (space.type === 'property' || space.type === 'railroad' || space.type === 'utility') &&
-      state.owners[index] !== undefined
+      (state.owners[index] !== undefined || bankAuctioned(index))
   })) return false
 
   // Monopoly development is bounded by the physical bank supply.
@@ -395,7 +400,9 @@ function isGameState(value: unknown): value is GameState {
   if (state.debt === null) {
     if (state.debtResumePhase !== null || state.pendingPayments.length > 0 || state.debtContinuation !== null) return false
   } else {
-    if (state.debtResumePhase === null || state.phase !== 'debt' && state.phase !== 'trade') return false
+    // A debt for the bail after the third failed Jail roll resumes through its continuation instead.
+    if (state.debtResumePhase === null && state.debtContinuation?.type !== 'jailBail') return false
+    if (state.phase !== 'debt' && state.phase !== 'trade') return false
     if (players[state.debt.debtorId].bankrupt) return false
     if (state.debt.creditorId !== null && players[state.debt.creditorId].bankrupt) return false
     if (state.debtContinuation !== null && state.debtContinuation.type === 'jailBail' &&

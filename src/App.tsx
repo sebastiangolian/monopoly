@@ -91,6 +91,19 @@ export default function App() {
     if (game) saveGame(game)
   }, [game])
 
+  // Save again when the tab is hidden or the app is closed, so leaving never loses the latest snapshot.
+  useEffect(() => {
+    if (!game) return
+    const persist = () => { saveGame(game) }
+    const persistWhenHidden = () => { if (document.visibilityState === 'hidden') persist() }
+    document.addEventListener('visibilitychange', persistWhenHidden)
+    window.addEventListener('pagehide', persist)
+    return () => {
+      document.removeEventListener('visibilitychange', persistWhenHidden)
+      window.removeEventListener('pagehide', persist)
+    }
+  }, [game])
+
   // Keep landing-related UI on the last settled snapshot while the board animates.
   // Detect unseen movement events during render as well, so the new decision phase
   // cannot flash before Board's layout effect reports that animation has started.
