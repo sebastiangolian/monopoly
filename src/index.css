@@ -2935,9 +2935,9 @@ label:has(> input[type='radio']),
 
   /* Tabs hide the other panel content, but open game sheets (purchase, jail, auction, trade, debt)
      and notices (card drawn, bankruptcy summary) show on every tab. */
-  .panel[data-mobile-tab-active='players'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not([data-mobile-tab='players']):not(.mobile-game-sheet:not([data-sheet-open='false'])):not(.panel__notice),
-  .panel[data-mobile-tab-active='properties'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not([data-mobile-tab='properties']):not(.mobile-game-sheet:not([data-sheet-open='false'])):not(.panel__notice),
-  .panel[data-mobile-tab-active='log'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not([data-mobile-tab='log']):not(.mobile-game-sheet:not([data-sheet-open='false'])):not(.panel__notice) {
+  .panel[data-mobile-tab-active='players'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not(.mobile-action-bar):not([data-mobile-tab='players']):not(.mobile-game-sheet:not([data-sheet-open='false'])):not(.panel__notice),
+  .panel[data-mobile-tab-active='properties'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not(.mobile-action-bar):not([data-mobile-tab='properties']):not(.mobile-game-sheet:not([data-sheet-open='false'])):not(.panel__notice),
+  .panel[data-mobile-tab-active='log'] > :not(.mobile-panel-tabs):not(.panel__navigation-actions):not(.mobile-action-bar):not([data-mobile-tab='log']):not(.mobile-game-sheet:not([data-sheet-open='false'])):not(.panel__notice) {
     display: none !important;
   }
 
@@ -3194,8 +3194,9 @@ label:has(> input[type='radio']),
 }
 
 
-/* Stage 31: landscape gameplay keeps the board and active controls side by side. */
-@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
+/* Stage 31: tablets in landscape keep the board and active controls side by side.
+   Phones in landscape (up to 500px high) are in phone.css. */
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (min-height: 501px) and (max-height: 900px) {
   html,
   body,
   #root {
@@ -3332,37 +3333,6 @@ label:has(> input[type='radio']),
     display: none !important;
   }
 }
-
-/* Small landscape phones retain the fixed turn controls without page scrolling. */
-@media (orientation: landscape) and (min-width: 480px) and (max-width: 599px) and (max-height: 450px) {
-
-  .mobile-action-bar {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.2rem;
-    padding: 0.2rem max(0.4rem, env(safe-area-inset-left, 0px))
-      calc(0.2rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .mobile-action-bar__status {
-    display: none;
-  }
-
-  .mobile-action-bar__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.25rem;
-  }
-
-  .mobile-action-bar__actions > button,
-  .mobile-action-bar__actions > input {
-    min-height: 2.25rem;
-    padding: 0.2rem 0.5rem;
-    font-size: 0.72rem;
-  }
-}
-
 
 /* Stage 32: show the native browser install action only when it is available. */
 .pwa-install {
@@ -3757,7 +3727,7 @@ label:has(> input[type='radio']),
   }
 }
 
-@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (min-height: 501px) and (max-height: 900px) {
   .game-layout {
     grid-template-columns: minmax(0, min(68dvh, 52vw)) minmax(0, 1fr);
     gap: clamp(0.4rem, 1.5vw, 1rem);
@@ -3783,21 +3753,6 @@ label:has(> input[type='radio']),
     min-height: 2.75rem;
     padding-inline: 0.25rem;
     font-size: clamp(0.68rem, 1.6vw, 0.85rem);
-  }
-}
-
-@media (orientation: landscape) and (min-width: 480px) and (max-width: 599px) and (max-height: 450px) {
-  .game-layout__panel {
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .mobile-panel-tabs {
-    margin-bottom: 0.35rem;
-  }
-
-  .mobile-action-bar__actions button,
-  .mobile-action-bar__actions input {
-    min-height: 2.75rem;
   }
 }
 
@@ -3865,7 +3820,7 @@ label:has(> input[type='radio']),
 /* The computer-speed label sits on the dark green panel in portrait layouts. In
    landscape on phones and tablets, and on wide desktop screens, the panel is light,
    so the turn summary and the computer controls take the panel's dark text colour. */
-@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px),
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (min-height: 501px) and (max-height: 900px),
   (min-width: 1100px) and (orientation: landscape) {
   .game-layout__panel .panel__turn,
   .game-layout__panel .panel__round,
@@ -4358,8 +4313,9 @@ fieldset:disabled > legend {
    space's accessible label and details dialog. Zooming in to 2× or more shows the
    abbreviations again, sized so they read at 10px after scaling. */
 @container (max-width: 460px) {
-  .board .space__name { display: none; }
-  .board .space__note { display: block; font-size: 0.9em; }
+  .board .space__name,
+  .board .space__note-prefix { display: none; }
+  .board .space__note { display: block; font-size: 0.9em; letter-spacing: -0.03em; overflow-wrap: normal; }
 }
 .board[data-zoom-detail] .space__name {
   display: block;
