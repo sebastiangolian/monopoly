@@ -3574,6 +3574,22 @@ label:has(> input[type='radio']),
   text-align: start;
 }
 
+.header__preference {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+/* The button fills up while the turn is about to end by itself. */
+.mobile-action-bar__actions > button.is-ending {
+  background: linear-gradient(var(--color-primary-active), var(--color-primary-active)) left / 0% 100% no-repeat var(--color-primary);
+  animation: turn-ending 2s linear forwards;
+}
+@keyframes turn-ending {
+  to { background-size: 100% 100%; }
+}
+
+.header__preference label,
 .pwa-wake-lock label {
   display: inline-flex;
   align-items: center;
@@ -3593,6 +3609,7 @@ label:has(> input[type='radio']),
   outline-offset: 3px;
 }
 
+.header__preference-hint,
 .pwa-wake-lock__hint {
   color: #4b5563;
   font-size: 0.8rem;

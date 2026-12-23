@@ -3,6 +3,7 @@ import GameLog from './GameLog'
 import GameStatistics from './GameStatistics'
 import RentStrip from './RentStrip'
 import TradeProposalForm from './TradeProposalForm'
+import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import CashList from './CashList'
 import { getEdition } from '../editions'
 import { formatCurrency, formatCardCurrency } from '../editions/format'
@@ -62,6 +63,8 @@ type GamePanelProps = {
   onRestart: () => void
   /** Increments when Restart is chosen in the header's Settings menu (Stage 56). */
   restartRequest?: number
+  /** Ends a person's turn by itself once nothing has to be decided. */
+  autoEndTurn?: boolean
 }
 
 export default function GamePanel({
@@ -101,6 +104,7 @@ export default function GamePanel({
   onNewGame,
   onRestart,
   restartRequest = 0,
+  autoEndTurn = false,
 }: GamePanelProps) {
   const edition = getEdition(game.editionId)
   const board = edition.spaces.map(({ space }) => space)
@@ -321,6 +325,25 @@ export default function GamePanel({
     restartOpenerRef.current = document.querySelector<HTMLElement>('.header__settings-button')
     setConfirmRestart(true)
   }, [restartRequest])
+  // Automatic end of turn: any touch or key keeps the turn until the player ends it.
+  const [turnKept, setTurnKept] = useState(false)
+  if (turnKept && game.phase !== 'endTurn') setTurnKept(false)
+  const turnEndsItself = autoEndTurn && !turnKept && game.phase === 'endTurn' && !computerActs &&
+    mobileTab === 'game' && !tradeSheetOpen && !confirmRestart
+  const onEndTurnRef = useRef(onEndTurn)
+  useEffect(() => { onEndTurnRef.current = onEndTurn })
+  useEffect(() => {
+    if (!turnEndsItself) return
+    const keepTurn = () => setTurnKept(true)
+    const timeout = window.setTimeout(() => onEndTurnRef.current(), AUTO_END_TURN_DELAY_MS)
+    document.addEventListener('pointerdown', keepTurn)
+    document.addEventListener('keydown', keepTurn)
+    return () => {
+      window.clearTimeout(timeout)
+      document.removeEventListener('pointerdown', keepTurn)
+      document.removeEventListener('keydown', keepTurn)
+    }
+  }, [turnEndsItself, game.current])
   useEffect(() => {
     setAuctionBid(String((auction?.currentBid ?? 0) + 1))
   }, [auction?.currentBid, auction?.currentBidderId])
@@ -802,7 +825,7 @@ export default function GamePanel({
             </>
           )}
           {!computerActs && game.phase === 'roll' && <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>}
-          {!computerActs && game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
+          {!computerActs && game.phase === 'endTurn' && <button type="button" className={turnEndsItself ? 'is-ending' : undefined} onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
           {!computerActs && game.phase === 'debt' && game.debt && <>
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
             {!canPayDebt && <button type="button" className="mobile-action-bar__secondary" onClick={() => setConfirmBankruptcy(true)}>{ui.panel.declareBankruptcy}</button>}
