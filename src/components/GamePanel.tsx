@@ -18,7 +18,11 @@ import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
 
 /** Phones held upright, where the panel scrolls below the board (see phone.css). */
-const PHONE_PORTRAIT = '(max-width: 599px) and (orientation: portrait)'
+const isPhonePortrait = () => typeof window !== 'undefined' &&
+  Boolean(window.matchMedia?.('(max-width: 599px) and (orientation: portrait)').matches)
+
+/** One-tap raises offered in an auction. */
+const AUCTION_RAISES = [10, 50, 100] as const
 
 type GamePanelProps = {
   game: GameState
@@ -144,7 +148,7 @@ export default function GamePanel({
     if (tab === 'game') setHiddenDebtKey(null)
     setMobileTab(tab)
     // On phones the panel is below the board: bring the tab's content into view, or the board back for Game.
-    if (typeof window !== 'undefined' && window.matchMedia?.(PHONE_PORTRAIT).matches) {
+    if (isPhonePortrait()) {
       window.requestAnimationFrame(() => {
         if (tab === 'game') window.scrollTo({ top: 0 })
         else panelRef.current?.scrollIntoView({ block: 'start' })
@@ -182,6 +186,8 @@ export default function GamePanel({
   const auctionBidder = auction?.currentBidderId === null || !auction
     ? undefined
     : game.players.find((player) => player.id === auction.currentBidderId)
+  // A computer places its own bid; people wait with the controls in place, so nothing jumps.
+  const computerBids = auctionBidder?.controller === 'computer'
   const auctionLeader = auction?.highestBidderId === null || !auction
     ? undefined
     : game.players.find((player) => player.id === auction.highestBidderId)
@@ -586,6 +592,7 @@ export default function GamePanel({
           {auctionPropertyMortgaged && (
             <p className="panel__auction-mortgage">{interpolate(ui.panel.mortgageRetained, { amount: money(auctionMortgageInterest) })}</p>
           )}
+          <RentStrip game={game} index={auction.propertyIndex} language={language} />
           <dl className="panel__auction-summary">
             <div><dt>{ui.panel.currentOffer}</dt><dd>{money(auction.currentBid, language)}</dd></div>
             <div><dt>{ui.panel.leadingBidder}</dt><dd>{auctionLeader ? auctionLeader.name : ui.panel.noBids}</dd></div>
@@ -602,18 +609,34 @@ export default function GamePanel({
                   onAuctionBid(auctionBidder.id, amount)
                 }
               }}>
+                <div className="panel__auction-raises" role="group" aria-label={ui.panel.quickRaise}>
+                  {AUCTION_RAISES.map((raise, index) => (
+                    <button
+                      key={raise}
+                      type="button"
+                      onClick={() => onAuctionBid(auctionBidder.id, auction.currentBid + raise)}
+                      disabled={computerBids || auction.currentBid + raise > auctionBidder.cash}
+                      // Focusing the amount would open the on-screen keyboard over the auction.
+                      data-dialog-initial-focus={index === 0 && isPhonePortrait() ? true : undefined}
+                    >
+                      <strong>+{money(raise)}</strong> <small>{money(auction.currentBid + raise)}</small>
+                    </button>
+                  ))}
+                </div>
                 <label htmlFor="auction-bid">{interpolate(ui.panel.offerRange, { minimum: money(auction.currentBid + 1), maximum: money(auctionBidder.cash) })}</label>
-                <input id="auction-bid" name="bid" type="number" data-dialog-initial-focus inputMode="numeric" min={auction.currentBid + 1}
+                <input id="auction-bid" name="bid" type="number" data-dialog-initial-focus={isPhonePortrait() ? undefined : true} disabled={computerBids} inputMode="numeric" min={auction.currentBid + 1}
                   max={auctionBidder.cash} step="1" required value={auctionBid}
                   onChange={(event) => setAuctionBid(event.target.value)} />
-                <button type="submit" disabled={!Number.isSafeInteger(Number(auctionBid)) || Number(auctionBid) <= auction.currentBid || Number(auctionBid) > auctionBidder.cash}>
+                <button type="submit" disabled={computerBids || !Number.isSafeInteger(Number(auctionBid)) || Number(auctionBid) <= auction.currentBid || Number(auctionBid) > auctionBidder.cash}>
                   {ui.panel.raiseOffer}
                 </button>
-                <button type="button" className="panel__auction-drop" onClick={() => onAuctionDropOut(auctionBidder.id)}>
+                <button type="button" className="panel__auction-drop" disabled={computerBids} onClick={() => onAuctionDropOut(auctionBidder.id)}>
                   {ui.panel.dropOut}
                 </button>
               </form>
-              <p className="panel__auction-hint">{interpolate(ui.panel.passDeviceTo, { player: auctionBidder.name })}</p>
+              <p className="panel__auction-hint">{computerBids
+                ? interpolate(dictionary.game.computerThinking, { player: auctionBidder.name })
+                : interpolate(ui.panel.passDeviceTo, { player: auctionBidder.name })}</p>
             </>
           ) : (
             <p>{ui.panel.auctionNoActions}</p>
@@ -624,7 +647,7 @@ export default function GamePanel({
               {auction.participants.map((participant) => {
                 const participantPlayer = game.players.find((player) => player.id === participant.playerId)
                 if (!participantPlayer) return null
-                return <li key={participant.playerId} data-status={participant.status === 'dropped' ? 'dropped' : participant.playerId === auction.highestBidderId ? 'leading' : 'active'}>
+                return <li key={participant.playerId} aria-current={participant.playerId === auction.currentBidderId ? 'step' : undefined} data-status={participant.status === 'dropped' ? 'dropped' : participant.playerId === auction.highestBidderId ? 'leading' : 'active'}>
                   <span><span className="panel__auction-dot" style={{ background: participantPlayer.color }} aria-hidden="true" />{participantPlayer.name} — {money(participantPlayer.cash, language)}</span>
                   <strong>{participant.status === 'dropped' ? ui.panel.withdrawn : participant.playerId === auction.highestBidderId ? ui.panel.leading : ui.panel.inAuction}</strong>
                 </li>

@@ -1622,6 +1622,23 @@ body {
   gap: 0.5rem;
   align-items: end;
 }
+.panel__auction-raises {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.panel__auction-raises button {
+  display: grid;
+  justify-items: center;
+  line-height: 1.2;
+}
+.panel__auction-raises small {
+  font-weight: 500;
+}
+.panel__auction-participants li[aria-current] {
+  font-weight: 700;
+}
 .panel__auction-form label {
   grid-column: 1 / -1;
   font-weight: 650;
