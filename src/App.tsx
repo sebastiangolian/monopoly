@@ -44,6 +44,7 @@ import { createAppGame, rollAppDice, rollAppRandom } from './game/e2eControls'
 import type { Language } from './i18n/types'
 import { getUi } from './i18n/ui'
 import { getDictionary } from './i18n'
+import { persistAutoEndTurn, readAutoEndTurn } from './components/autoEndTurn'
 import { getInitialLanguage, persistLanguagePreference } from './i18n/preferences'
 import { getInitialComputerTurnSpeed, persistComputerTurnSpeed, getComputerTurnDelay, shouldWaitForBoardMovement } from './game/ai/turn-preferences'
 import { finishComputerOnlyAuction, isComputerOnlyAuction, skipComputerActionsUntilHuman } from './game/ai/skip-to-human'
@@ -77,6 +78,7 @@ export default function App() {
   const [setup, setSetup] = useState(readLastSetup)
   // Incremented by Restart in the header's Settings menu; the panel opens its confirmation.
   const [restartRequest, setRestartRequest] = useState(0)
+  const [autoEndTurn, setAutoEndTurn] = useState(readAutoEndTurn)
 
   useEffect(() => {
     persistComputerTurnSpeed(computerTurnSpeed)
@@ -207,6 +209,16 @@ export default function App() {
   return (
     <div className="app">
       <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} settings={<>
+        <div className="header__preference">
+          <label>
+            <input type="checkbox" checked={autoEndTurn} aria-describedby="auto-end-turn-hint" onChange={(event) => {
+              setAutoEndTurn(event.target.checked)
+              persistAutoEndTurn(event.target.checked)
+            }} />
+            <span>{ui.panel.autoEndTurn}</span>
+          </label>
+          <span id="auto-end-turn-hint" className="header__preference-hint">{ui.panel.autoEndTurnHint}</span>
+        </div>
         <PwaWakeLockControl language={language} />
         {game.phase !== 'gameOver' && (
           <button type="button" className="header__restart" data-closes-menu onClick={() => setRestartRequest((count) => count + 1)}>
@@ -264,6 +276,7 @@ export default function App() {
               spaceName={space.name}
               isBankAuction={displayGame.bankAuctionQueue !== null}
               restartRequest={restartRequest}
+              autoEndTurn={autoEndTurn}
               onNewGame={() => {
                 removeGameSave()
                 setGame(null)
