@@ -1551,9 +1551,10 @@ describe('player trade interface', () => {
     const baseGame = pendingTrade()
     const game = {
       ...baseGame,
-      players: baseGame.players.map((player) => player.id === 0
+      // A second person on the same device: Bob must not see the offer before taking it.
+      players: [...baseGame.players.map((player) => player.id === 0
         ? { ...player, controller: 'computer' as const }
-        : player),
+        : player), { ...baseGame.players[1], id: 2, name: 'Cid' }],
     }
     const markup = renderPanel(game, false)
     expect(markup).toContain('Trade offer — pass the device')
@@ -1561,6 +1562,20 @@ describe('player trade interface', () => {
     expect(markup).toContain('data-trade-private="true"')
     expect(markup).not.toContain('Cash: $125')
     expect(markup).not.toContain('Accept trade')
+  })
+
+  it('shows a bot-originated offer at once to the only person in the game', () => {
+    const baseGame = pendingTrade()
+    const game = {
+      ...baseGame,
+      players: baseGame.players.map((player) => player.id === 0
+        ? { ...player, controller: 'computer' as const }
+        : player),
+    }
+    const markup = renderPanel(game, false)
+    expect(markup).toContain('<h2 id="trade-handover-heading">Trade offer</h2>')
+    expect(markup).not.toContain('data-trade-private="true"')
+    expect(markup).toContain('Accept trade')
   })
 
   it('renders both sides only after the recipient handover state is revealed', () => {
@@ -2319,9 +2334,10 @@ describe('player trade interface', () => {
     const baseGame = pendingTrade()
     const game = {
       ...baseGame,
-      players: baseGame.players.map((player) => player.id === 0
+      // A second person on the same device: Bob must not see the offer before taking it.
+      players: [...baseGame.players.map((player) => player.id === 0
         ? { ...player, controller: 'computer' as const }
-        : player),
+        : player), { ...baseGame.players[1], id: 2, name: 'Cid' }],
     }
     const markup = renderPanel(game, false)
     expect(markup).toContain('Trade offer — pass the device')

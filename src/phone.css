@@ -303,6 +303,7 @@
   .panel > .mobile-game-sheet[data-game-sheet='purchase'],
   .panel > .mobile-game-sheet[data-game-sheet='jail'],
   .panel > .mobile-game-sheet[data-game-sheet='auction'],
+  .panel > .mobile-game-sheet[data-game-sheet='trade-confirmation'][data-revealed='true'],
   .panel > .mobile-game-sheet[data-game-sheet='debt'][role='dialog'] {
     display: grid !important;
     align-content: start;
@@ -316,7 +317,7 @@
     box-shadow: 0 0 0 100vmax rgb(16 24 20 / 22%), 0 -0.5rem 1.75rem rgb(16 24 20 / 35%);
   }
 
-  .panel > .mobile-game-sheet:is([data-game-sheet='purchase'], [data-game-sheet='jail'], [data-game-sheet='auction'], [data-game-sheet='debt'][role='dialog']) {
+  .panel > .mobile-game-sheet:is([data-game-sheet='purchase'], [data-game-sheet='jail'], [data-game-sheet='auction'], [data-game-sheet='trade-confirmation'][data-revealed='true'], [data-game-sheet='debt'][role='dialog']) {
     & > h2 {
       margin: 0;
       padding: 0;
@@ -768,5 +769,96 @@
     z-index: 2;
     margin: 0 0 calc(0.6rem + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 0 0 0.6rem var(--color-surface);
+  }
+
+  /* A trade offer: both sides next to each other above Accept and Reject. The hand-over screen
+     before it stays full height, so nobody sees the offer too early. */
+  .mobile-game-sheet[data-revealed='true'] .panel__trade-sides {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .mobile-game-sheet[data-revealed='true'] .panel__trade-sides > section {
+    padding: 0.5rem;
+  }
+
+  .mobile-game-sheet[data-revealed='true'] .panel__trade-sides ul {
+    margin: 0.3rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobile-game-sheet[data-revealed='true'] .panel__trade-actions {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .mobile-game-sheet[data-revealed='true'] .panel__trade-actions button {
+    position: static;
+    margin: 0;
+    font-size: 0.95rem;
+    box-shadow: none;
+  }
+
+  /* Game over: the winner first, tables without sideways scrolling, New game always in view. */
+  .panel__winner {
+    font-size: 1.35rem;
+  }
+
+  .panel__game-over .panel__standings {
+    min-width: 0;
+    table-layout: auto;
+    font-size: 0.78rem;
+  }
+
+  .panel__game-over .panel__standings caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .panel__game-over .panel__standings th,
+  .panel__game-over .panel__standings td {
+    padding: 0.35rem 0.15rem;
+    overflow-wrap: normal;
+    white-space: normal;
+  }
+
+  /* Amounts stay whole; only a long player name may break. */
+  .panel__game-over .panel__standings td {
+    white-space: nowrap;
+  }
+
+  .panel__game-over .panel__standings:not(.panel__statistics) tbody th,
+  .panel__game-over .panel__statistics thead th {
+    min-width: 3.4rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* The status repeats what the order and the net worth already say. */
+  .panel__game-over .panel__standings:not(.panel__statistics) :is(th, td):nth-child(6) {
+    display: none;
+  }
+
+  .panel > .panel__game-over.mobile-game-sheet[role='dialog'] {
+    padding-bottom: 0;
+  }
+
+  .panel__game-over .panel__new-game {
+    position: sticky;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    min-height: 3rem;
+    margin-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    border-color: var(--color-primary-hover);
+    background: var(--color-primary);
+    box-shadow: 0 0 0 0.75rem var(--color-surface);
+    color: var(--color-text-on-primary);
+    font-size: 1rem;
   }
 }

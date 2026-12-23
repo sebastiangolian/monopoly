@@ -159,7 +159,9 @@ export default function GamePanel({
   const [revealedTrade, setRevealedTrade] = useState<GameState['trade']>(null)
   const tradeRecipientPlayer = game.trade ? game.players.find((player) => player.id === game.trade?.recipientId) : undefined
   const computerTradeRecipient = tradeRecipientPlayer?.controller === 'computer'
-  const privateTradePending = game.phase === 'trade' && Boolean(game.trade) && !revealedTrade && !computerTradeRecipient
+  // Handing the device over makes sense only when at least two people play on it.
+  const sharedDevice = game.players.filter((player) => player.controller !== 'computer' && !player.bankrupt).length > 1
+  const privateTradePending = game.phase === 'trade' && Boolean(game.trade) && !revealedTrade && !computerTradeRecipient && sharedDevice
   const visibleEvents = privateTradePending
     ? game.events?.filter((event) => !(event.type === 'trade' && event.action === 'proposed' &&
       event.proposerId === game.trade?.proposerId && event.recipientId === game.trade?.recipientId))
@@ -181,7 +183,7 @@ export default function GamePanel({
   const gameOverDialogRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [auctionBid, setAuctionBid] = useState('')
-  const tradeRevealed = Boolean(game.trade && (revealedTrade === game.trade || computerTradeRecipient))
+  const tradeRevealed = Boolean(game.trade && (revealedTrade === game.trade || computerTradeRecipient || !sharedDevice))
   const auction = game.phase === 'auction' ? game.auction : null
   const auctionProperty = auction ? board[auction.propertyIndex] : null
   const auctionBidder = auction?.currentBidderId === null || !auction
@@ -642,7 +644,7 @@ export default function GamePanel({
               </form>
               <p className="panel__auction-hint">{computerBids
                 ? interpolate(dictionary.game.computerThinking, { player: auctionBidder.name })
-                : interpolate(ui.panel.passDeviceTo, { player: auctionBidder.name })}</p>
+                : interpolate(sharedDevice ? ui.panel.passDeviceTo : ui.panel.yourBid, { player: auctionBidder.name })}</p>
             </>
           ) : (
             <p>{ui.panel.auctionNoActions}</p>
@@ -731,8 +733,8 @@ export default function GamePanel({
           </ul>
         )
         return (
-          <section ref={tradeDialogRef} className="panel__trade panel__trade-handover mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" aria-describedby="trade-handover-instructions" tabIndex={-1} data-game-sheet="trade-confirmation">
-            <h2 id="trade-handover-heading">{computerTradeRecipient ? (language === 'pl' ? 'Oferta wymiany' : language === 'es' ? 'Oferta de intercambio' : 'Trade offer') : ui.panel.tradeOfferPass}</h2>
+          <section ref={tradeDialogRef} className="panel__trade panel__trade-handover mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" aria-describedby="trade-handover-instructions" tabIndex={-1} data-game-sheet="trade-confirmation" data-revealed={tradeRevealed}>
+            <h2 id="trade-handover-heading">{computerTradeRecipient || !sharedDevice ? ui.panel.tradeOffer : ui.panel.tradeOfferPass}</h2>
             {!tradeRevealed ? (
               <div className="panel__trade-handover-gate" data-trade-private="true">
                 <p id="trade-handover-instructions" className="panel__trade-hint">{ui.panel.giveDeviceTo} <strong>{recipient?.name ?? ui.panel.recipient}</strong>.</p>
