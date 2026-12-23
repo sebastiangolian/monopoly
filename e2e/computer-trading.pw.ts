@@ -32,7 +32,7 @@ test.describe('human offers a trade to a computer player', () => {
     await startHumanComputerGame(page)
 
     await page.locator('.panel__navigation-actions').getByRole('button', { name: 'Propose trade' }).click()
-    await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
+    await page.getByRole('radiogroup', { name: 'Trade with' }).getByRole('radio', { name: /Bob/ }).check()
     await page.getByLabel(/Cash \(available:/).fill('500')
     await page.getByLabel('Reading Railroad', { exact: true }).check()
     await selectors.button(page, 'Review and send offer').click()
@@ -58,7 +58,7 @@ test.describe('human offers a trade to a computer player', () => {
       await startHumanComputerGame(page)
 
       await page.locator('.panel__navigation-actions').getByRole('button', { name: 'Propose trade' }).click()
-      await selectors.select(page, 'Trade with').selectOption({ label: 'Bob' })
+      await page.getByRole('radiogroup', { name: 'Trade with' }).getByRole('radio', { name: /Bob/ }).check()
       await page.getByLabel(/Cash \(available:/).fill('20')
       await page.getByLabel('Reading Railroad', { exact: true }).check()
       await selectors.button(page, 'Review and send offer').click()

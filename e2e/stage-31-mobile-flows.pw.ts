@@ -57,7 +57,7 @@ test.describe('Stage 31 mobile game flows', () => {
     await expect(tradeSheet).toHaveAttribute('role', 'dialog')
     await expect(tradeSheet).toHaveAttribute('aria-modal', 'true')
     await expect(tradeSheet.locator('.mobile-game-sheet__close')).toBeFocused()
-    await form.locator('#trade-recipient').selectOption({ label: 'Bob' })
+    await form.getByRole('radio', { name: /Bob/ }).check()
     await form.locator('#trade-offer-cash').fill('100')
     await tradeSheet.locator('.mobile-game-sheet__close').focus()
     await page.keyboard.press('Shift+Tab')

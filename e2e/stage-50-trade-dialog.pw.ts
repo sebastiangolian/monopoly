@@ -62,9 +62,9 @@ for (const viewport of viewports) {
           await expect(form).toHaveAttribute('role', 'dialog')
           await expect(form).toHaveAttribute('aria-modal', 'true')
           expect(await gluedBlocks(page), `${label}: no partner chosen`).toEqual([])
-          await expect(form.locator('.trade-form__chip'), `${label}: Anna's property chips`).toHaveCount(2)
+          await expect(form.locator('.trade-form__chips .trade-form__chip'), `${label}: Anna's property chips`).toHaveCount(2)
 
-          await form.locator('#trade-recipient').selectOption({ label: 'Bartek' })
+          await form.getByRole('radio', { name: /Bartek/ }).check()
           expect(await gluedBlocks(page), `${label}: partner chosen`).toEqual([])
           await expect(form.locator('.trade-form__empty'), `${label}: Bartek has no properties`).toHaveCount(1)
 
