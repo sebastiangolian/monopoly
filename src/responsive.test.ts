@@ -2,12 +2,14 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
+/** Phones held upright (see AGENTS.md). */
+const phoneCss = readFileSync(new URL('./phone.css', import.meta.url), 'utf8')
 
 describe('responsive layout regression contract', () => {
   it.each([360, 768, 1280])('defines responsive layout coverage for %i px viewports', (width) => {
     if (width === 360) {
       expect(css).toMatch(/@media\s*\(max-width:\s*520px\)/)
-      expect(css).toMatch(/@media\s*\(max-width:\s*360px\)/)
+      expect(phoneCss).toMatch(/@media\s*\(max-width:\s*599px\)\s*and\s*\(orientation:\s*portrait\)/)
     }
     if (width === 768) expect(css).toMatch(/@media\s*\(min-width:\s*768px\)/)
     if (width === 1280) expect(css).toMatch(/@media\s*\(min-width:\s*1280px\)/)
@@ -64,7 +66,8 @@ describe('Stage 29 mobile viewport contract', () => {
   })
 
   it('reserves mobile action-bar space and accounts for device safe areas', () => {
-    expect(css).toMatch(/\.game-layout\s*\{[^}]*padding-bottom:\s*calc\(7\.25rem \+ env\(safe-area-inset-bottom, 0px\)\)/)
+    expect(phoneCss).toMatch(/--phone-bar-height:\s*calc\(3\.75rem \+ env\(safe-area-inset-bottom, 0px\)\)/)
+    expect(phoneCss).toMatch(/\.game-layout\s*\{[^}]*padding-bottom:\s*var\(--phone-bar-height\)/)
     expect(css).toMatch(/\.mobile-action-bar\s*\{[^}]*position:\s*fixed/)
     expect(css).toMatch(/\.mobile-action-bar\s*\{[^}]*bottom:\s*0/)
     expect(css).toMatch(/env\(safe-area-inset-left, 0px\)/)

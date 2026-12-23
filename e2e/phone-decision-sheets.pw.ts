@@ -105,6 +105,9 @@ for (const viewport of viewports) {
               return { background: getComputedStyle(button).backgroundColor, primary }
             })
             expect(colours.background, `${label}: disabled payment looks active`).not.toBe(colours.primary)
+
+            await sheet.locator('.panel__debt-manage').tap()
+            await expect.poll(() => page.locator('.mobile-panel-tabs').evaluate((tabs) => Math.abs(tabs.getBoundingClientRect().top)), { message: `${label}: Properties scrolled into view` }).toBeLessThanOrEqual(2)
           }
         })
       })

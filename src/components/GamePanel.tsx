@@ -701,7 +701,7 @@ export default function GamePanel({
           <p><strong>{ui.panel.debtor}</strong> {playerName(game.debt.debtorId)}</p>
           <p><strong>{dictionary.dialogs.creditor}:</strong> {playerName(game.debt.creditorId)}</p>
           <p className="panel__debt-amount"><strong>{ui.panel.outstandingAmount}</strong> {money(game.debt.amount, language)}</p>
-          <button type="button" className="panel__debt-manage" onClick={() => { setHiddenDebtKey(debtKey); setMobileTab('properties') }} data-dialog-initial-focus>
+          <button type="button" className="panel__debt-manage" onClick={() => { setHiddenDebtKey(debtKey); selectTab('properties') }} data-dialog-initial-focus>
             {dictionary.common.properties}
           </button>
           <div className="panel__payment-queue" aria-label={ui.panel.paymentQueue}>

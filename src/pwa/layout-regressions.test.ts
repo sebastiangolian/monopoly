@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
+const phoneCss = readFileSync(new URL('../phone.css', import.meta.url), 'utf8')
 
 function luminance(hex: string): number {
   const channels = hex.match(/[\da-f]{2}/gi)!.map((channel) => parseInt(channel, 16) / 255)
@@ -29,8 +30,7 @@ describe('Stage 32 visual regressions', () => {
     expect(contrastRatio(foreground!, background!)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('constrains the board only on short, narrow phone viewports', () => {
-    expect(css).toMatch(/@media\s*\(max-width:\s*380px\)\s*and\s*\(max-height:\s*700px\)\s*\{[\s\S]*?\.game-layout\s*>\s*\.board-viewport\s*\{\s*width:\s*min\(100%,\s*calc\(100dvh\s*-\s*20rem\)\)/)
-    expect(css).toMatch(/@media\s*\(max-width:\s*380px\)\s*\{/)
+  it('shrinks the board only on phones too short to show the tabs and the action bar below it', () => {
+    expect(phoneCss).toMatch(/\.game-layout\s*>\s*\.board-viewport\s*\{[^}]*width:\s*min\(100%,\s*calc\(100svh\s*-\s*11rem\)\)/)
   })
 })
