@@ -7,7 +7,7 @@ import { createGame } from '../game/rules'
 import { getEdition } from '../editions'
 import type { GameState, PropertyDevelopment } from '../game/state'
 import type { Language } from '../i18n/types'
-import Space, { handleDialogKeyDown, PropertyDialog, restoreDialogTriggerFocus, shouldDismissDialogOnSwipe } from './Space'
+import Space, { getNeighbourProperty, getSwipeStep, handleDialogKeyDown, PropertyDialog, restoreDialogTriggerFocus, shouldDismissDialogOnSwipe } from './Space'
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
@@ -535,6 +535,21 @@ describe('Property dialog pointer interactions', () => {
 
 
 describe('Property dialog mobile sheet gestures', () => {
+  it('moves to a neighbour on a deliberate sideways swipe only', () => {
+    expect(getSwipeStep(100, 200, 110, 100)).toBe(1)
+    expect(getSwipeStep(100, 100, 110, 200)).toBe(-1)
+    expect(getSwipeStep(100, 100, 110, 140)).toBeNull()
+    expect(getSwipeStep(100, 100, 190, 180)).toBeNull()
+  })
+
+  it('finds the nearest property in both directions and goes round the board', () => {
+    const spaces = getEdition('usa').spaces.map(({ space }) => space)
+    expect(getNeighbourProperty(spaces, 1, 1)).toBe(3)
+    expect(getNeighbourProperty(spaces, 1, -1)).toBe(39)
+    expect(getNeighbourProperty(spaces, 39, 1)).toBe(1)
+    expect(getNeighbourProperty(spaces, 11, -1)).toBe(9)
+  })
+
   it('dismisses on a deliberate downward swipe at the top of the sheet', () => {
     expect(shouldDismissDialogOnSwipe(100, 40, 210, 45, 0)).toBe(true)
   })
