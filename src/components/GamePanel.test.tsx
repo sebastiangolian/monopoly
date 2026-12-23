@@ -2625,6 +2625,20 @@ describe('Stage 41 mandatory contextual decisions', () => {
     expect(markup).not.toContain('class="panel__message"')
   })
 
+  it('explains that passing starts an auction and shows the cash left after buying', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      phase: 'decision',
+      players: base.players.map((player) => player.id === 0 ? { ...player, position: 5, cash: 450 } : player),
+    }
+    const markup = renderPanel(game, true)
+    expect(markup).toContain('Cash after purchase: <strong>$250</strong>')
+    expect(markup).toContain('Pass – start auction')
+    expect(markup).toContain('If you pass, the property is auctioned. You can bid too.')
+    expect(markup).toContain('aria-describedby="purchase-decision-description purchase-pass-hint"')
+  })
+
   it('presents jail choices as a mandatory dialog and removes duplicate inline actions', () => {
     const base = createGame(['Ann', 'Bob'])
     const game: GameState = {
