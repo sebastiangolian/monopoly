@@ -10,7 +10,7 @@ Built with React, TypeScript and Vite; live at <https://sebastiangolian.github.i
 
 ## Current status
 
-**Stages 1–60 are delivered** (Milestones A–J; issues closed, pull requests merged), followed by the improvements in Milestone K. The app version is set automatically from Conventional Commits and shown in the header.
+**Stages 1–60 are delivered** (Milestones A–J; issues closed, pull requests merged), followed by the improvements in Milestones K and L. The app version is set automatically from Conventional Commits and shown in the header.
 
 Open items:
 
@@ -148,6 +148,26 @@ Delivered directly as pull requests, without stage issues.
 | Next player stays in Jail after a bankruptcy | #187 |
 | Optional game length in rounds | #188 |
 | Game statistics on the game over screen | #189 |
+
+### L – A comfortable phone game (after Stage 60)
+
+Found by playing whole games on phone-sized screens (390×664 and 360×640, a phone browser with its address bar). Delivered directly as pull requests, without stage issues.
+
+| Improvement | Delivered in |
+|---|---|
+| A whole turn fits on one screen; zoom controls only while zoomed in | #191 |
+| Board centre shows the turn, dice, everyone's cash and the latest event | #192 |
+| Decisions rise from the bottom and keep the board in view; rents shown before buying | #193 |
+| Short, readable list of properties with only the available actions | #194 |
+| Auctions on one screen with one-tap raises | #195 |
+| Whole spaces open their details, with the neighbouring properties one tap away | #196 |
+| Trade form with both sides next to each other | #197 |
+| New game screen fits on one screen | #198 |
+| Calm computer turns; computer-only auctions settled at once | #199 |
+| Device hand-over only with two or more people; readable game over screen | #200 |
+| Optional automatic end of turn | #201 |
+| One home for phone styles (`src/phone.css`) | #202 |
+| Full-height board for phones in landscape | #203 |
 
 ## Definition of done (version 1.0)
 
