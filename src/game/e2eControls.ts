@@ -29,6 +29,11 @@ declare global {
 const E2E_MODE = import.meta.env.MODE === 'e2e'
 let diceIndex = 0
 
+/** A fresh unsigned 32-bit seed, so every new game shuffles its decks differently. */
+export function randomSeed(random: () => number = Math.random): number {
+  return Math.floor(random() * 0x100000000) >>> 0
+}
+
 function getControls(): E2EControls | undefined {
   return E2E_MODE ? window.__MONOPOLY_E2E__ : undefined
 }
@@ -46,7 +51,7 @@ function isPermutation(order: readonly number[] | undefined, length: number): or
 export function createAppGame(names: readonly string[], editionId = DEFAULT_EDITION_ID, controllers?: readonly PlayerController[], difficulties?: readonly (ComputerDifficulty | null)[]): GameState {
   diceIndex = 0
   if (!E2E_MODE) {
-    const game = createGame(names, { editionId })
+    const game = createGame(names, { editionId, seed: randomSeed() })
     return controllers ? { ...game, players: game.players.map((player, index) => ({ ...player, controller: controllers[index] ?? 'human', difficulty: controllers[index] === 'computer' ? difficulties?.[index] ?? 'normal' : null })) } : game
   }
 

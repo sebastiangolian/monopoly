@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createGame } from './rules'
-import { createAppGame } from './e2eControls'
+import { createAppGame, randomSeed } from './e2eControls'
 
 describe('new game state', () => {
   it('creates a clean game without carrying over previous gameplay data', () => {
@@ -72,5 +72,24 @@ describe('new game player controllers', () => {
       { controller: 'computer', difficulty: 'normal' },
       { controller: 'computer', difficulty: 'normal' },
     ])
+  })
+})
+
+describe('deck order of a new app game', () => {
+  afterEach(() => { vi.restoreAllMocks() })
+
+  it('shuffles both decks differently from game to game', () => {
+    vi.spyOn(Math, 'random').mockReturnValueOnce(0.1).mockReturnValueOnce(0.7)
+    const first = createAppGame(['Ann', 'Bob'])
+    const second = createAppGame(['Ann', 'Bob'])
+
+    expect(second.decks.chance.draw).not.toEqual(first.decks.chance.draw)
+    expect(second.decks.communityChest.draw).not.toEqual(first.decks.communityChest.draw)
+    expect([...second.decks.chance.draw].sort((a, b) => a - b)).toEqual([...first.decks.chance.draw].sort((a, b) => a - b))
+  })
+
+  it('creates seeds that a save accepts across the whole random range', () => {
+    expect(randomSeed(() => 0)).toBe(0)
+    expect(randomSeed(() => 1 - Number.EPSILON)).toBe(0xffffffff)
   })
 })
