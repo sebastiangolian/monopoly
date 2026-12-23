@@ -145,7 +145,7 @@ test.describe('Stage 41 board-centre trading', () => {
 
     const form = page.locator('.panel__trade').filter({ has: page.locator('form') })
     await expect(form).toBeVisible()
-    await form.getByLabel('Trade with').selectOption({ label: 'Bob' })
+    await form.getByRole('radio', { name: /Bob/ }).check()
     await form.getByLabel('Cash requested').fill('100')
     await form.getByLabel('Baltic Avenue', { exact: true }).check()
     await form.getByRole('button', { name: 'Review and send offer' }).click()
@@ -235,7 +235,7 @@ test.describe('Stage 41 safe dismissal and private trade focus', () => {
     await game.startGame()
     await page.locator('.panel__trade-launch').click()
     const form = page.locator('.panel__trade').filter({ has: page.locator('form') })
-    await form.getByLabel('Trade with').selectOption({ label: 'Bob' })
+    await form.getByRole('radio', { name: /Bob/ }).check()
     await form.getByLabel('Cash requested').fill('100')
     await form.getByLabel('Baltic Avenue', { exact: true }).check()
     await form.getByRole('button', { name: 'Review and send offer' }).click()

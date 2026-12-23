@@ -20,7 +20,7 @@ describe('trade proposal form', () => {
     expect(markup).toContain('role="dialog" aria-modal="true" aria-labelledby="trade-create-heading"')
     expect(markup).toContain('data-game-sheet="trade-create"')
     expect(markup).toContain('class="mobile-game-sheet__close"')
-    expect(markup).toContain('for="trade-recipient"')
+    expect(markup).toContain('role="radiogroup" aria-labelledby="trade-recipient-label"')
     expect(markup).toContain('for="trade-offer-cash"')
     expect(markup).toContain('for="trade-request-cash"')
     expect(markup).toContain('You give')
@@ -33,7 +33,7 @@ describe('trade proposal form', () => {
     ['pl', 'Brak nieruchomości do zaoferowania.', 'Wybierz gracza, aby zobaczyć, o co możesz poprosić.'],
     ['es', 'No tienes propiedades para ofrecer.', 'Elige un jugador para ver qué puedes pedir.'],
   ] as const)('shows short empty-state sentences instead of empty headings in %s', (language, noOffer, choosePlayer) => {
-    const markup = render(createGame(['Ann', 'Bob']), 0, language)
+    const markup = render(createGame(['Ann', 'Bob', 'Cid']), 0, language)
     expect(markup).toContain(noOffer)
     expect(markup).toContain(choosePlayer)
     // Jail card groups appear only when the player has cards, so no heading is left empty.
@@ -71,8 +71,19 @@ describe('trade proposal form', () => {
     const markup = render(game, 1)
     expect(markup).toContain('Cash (available: $40)')
     expect(markup).toContain('Baltic Avenue')
-    expect(markup).not.toContain('Boardwalk')
+    // The creditor's street is on the other side of the offer.
+    expect(markup.slice(0, markup.indexOf('You receive'))).not.toContain('Boardwalk')
+    expect(markup.slice(markup.indexOf('You receive'))).toContain('Boardwalk')
     expect(markup).toContain('<h3 class="trade-form__group-title">Jail Free cards</h3>')
-    expect(markup).not.toContain('<option value="1">')
+    expect(markup).not.toMatch(/type="radio"[^>]*value="1"/)
+  })
+
+  it('chooses the only possible partner and lists every other player who is still in the game', () => {
+    expect(render(createGame(['Ann', 'Bob']))).toMatch(/type="radio"[^>]*checked=""[^>]*value="1"|value="1"[^>]*checked=""/)
+
+    const base = createGame(['Ann', 'Bob', 'Cid', 'Dee'])
+    const markup = render({ ...base, players: base.players.map((player) => player.id === 3 ? { ...player, bankrupt: true } : player) })
+    expect(markup.match(/type="radio"/g)).toHaveLength(2)
+    expect(markup).not.toContain('checked=""')
   })
 })

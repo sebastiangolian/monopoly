@@ -26,7 +26,9 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
   const edition = getEdition(game.editionId)
   const board = edition.spaces.map(({ space }) => space)
   const money = (amount: number) => formatCurrency(amount, edition, language)
-  const [recipient, setRecipient] = useState('')
+  const partners = game.players.filter((candidate) => !candidate.bankrupt && candidate.id !== proposerId)
+  // With a single possible partner there is nothing to choose.
+  const [recipient, setRecipient] = useState(partners.length === 1 ? String(partners[0].id) : '')
   const [offerCash, setOfferCash] = useState('0')
   const [requestCash, setRequestCash] = useState('0')
   const [offerProperties, setOfferProperties] = useState<number[]>([])
@@ -87,7 +89,7 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
         <h2 id="trade-create-heading">{dictionary.dialogs.proposeTrade}</h2>
         <button type="button" className="mobile-game-sheet__close" onClick={onClose}>{dictionary.common.close}</button>
       </div>
-      <p>{ui.panel.tradeDescription}</p>
+      <p className="trade-form__description">{ui.panel.tradeDescription}</p>
       <form onSubmit={(event) => {
         event.preventDefault()
         const cashOffer = Number(offerCash)
@@ -97,20 +99,25 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
           { cash: cashOffer, properties: offerProperties, jailFreeCards: offerCards },
           { cash: cashRequest, properties: requestProperties, jailFreeCards: requestCards })
       }}>
-        <label htmlFor="trade-recipient">{ui.panel.tradeWith}</label>
-        <select id="trade-recipient" required value={recipient} onChange={(event) => {
-          setRecipient(event.target.value)
-          setRequestProperties([])
-          setRequestCards([])
-        }}>
-          <option value="">{ui.panel.choosePlayer}</option>
-          {game.players.filter((candidate) => !candidate.bankrupt && candidate.id !== proposerId)
-            .map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-        </select>
+        <div role="radiogroup" aria-labelledby="trade-recipient-label" className="trade-form__partners">
+          <span id="trade-recipient-label" className="trade-form__partners-label">{ui.panel.tradeWith}</span>
+          {partners.map((partner) => (
+            <label key={partner.id} className="trade-form__chip trade-form__partner">
+              <input type="radio" name="trade-recipient" required value={partner.id} checked={recipient === String(partner.id)}
+                onChange={() => {
+                  setRecipient(String(partner.id))
+                  setRequestProperties([])
+                  setRequestCards([])
+                }} />
+              <span className="trade-form__partner-token" style={{ background: partner.color }} aria-hidden="true" />
+              <span className="trade-form__partner-name">{partner.name}</span> <small>{money(partner.cash)}</small>
+            </label>
+          ))}
+        </div>
         <div className="panel__trade-sides trade-form__sides">
           <fieldset><legend>{ui.panel.youGive}</legend>
             <label htmlFor="trade-offer-cash">{interpolate(ui.panel.cashAvailable, { amount: money(proposer?.cash ?? 0) })}</label>
-            <input id="trade-offer-cash" type="number" min="0" step="1" inputMode="numeric" required value={offerCash} onChange={(event) => setOfferCash(event.target.value)} />
+            <input id="trade-offer-cash" type="number" min="0" step="1" inputMode="numeric" required value={offerCash} onFocus={(event) => event.target.select()} onChange={(event) => setOfferCash(event.target.value)} />
             <h3 className="trade-form__group-title">{ui.panel.properties}</h3>
             {offerList.length
               ? propertyChips(offerList, offerProperties, setOfferProperties)
@@ -122,7 +129,7 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
           </fieldset>
           <fieldset><legend>{ui.panel.youReceive}</legend>
             <label htmlFor="trade-request-cash">{ui.panel.cashRequested}</label>
-            <input id="trade-request-cash" type="number" min="0" step="1" inputMode="numeric" required value={requestCash} onChange={(event) => setRequestCash(event.target.value)} />
+            <input id="trade-request-cash" type="number" min="0" step="1" inputMode="numeric" required value={requestCash} onFocus={(event) => event.target.select()} onChange={(event) => setRequestCash(event.target.value)} />
             <h3 className="trade-form__group-title">{ui.panel.propertiesRequested}</h3>
             {!recipientPlayer
               ? <p className="trade-form__empty">{ui.panel.choosePlayerFirst}</p>

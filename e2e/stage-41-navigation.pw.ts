@@ -44,7 +44,7 @@ test.describe('Stage 41 desktop game navigation', () => {
     await expect(trade).toBeVisible()
     await expect(trade).toHaveAttribute('role', 'dialog')
     await expect(trade.getByRole('heading', { name: 'Propose trade' })).toBeVisible()
-    await expect(trade.getByLabel('Trade with')).toBeVisible()
+    await expect(trade.getByRole('radiogroup', { name: 'Trade with' })).toBeVisible()
   })
 
   test('opens the existing restart confirmation from the Settings menu and restores focus on cancel', async ({ game, page }) => {

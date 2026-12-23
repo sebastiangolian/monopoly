@@ -1818,6 +1818,14 @@ body {
 }
 .trade-form__chip:has(input:checked) { border-color: #0b6e4f; background: #ecfdf5; }
 .trade-form__chip input[type='checkbox'] { width: 1.15rem; height: 1.15rem; min-width: 1.15rem; min-height: 1.15rem; }
+.trade-form__partners { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.trade-form__partners-label { flex: 1 1 100%; font-weight: 650; }
+.trade-form__partner { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 0; }
+.trade-form__partner-token {
+  flex: 0 0 .85rem; width: .85rem; height: .85rem; border: 1px solid rgb(0 0 0 / 40%); border-radius: 50%;
+}
+.trade-form__partner-name { min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
+.trade-form__partner small { color: #374151; font-variant-numeric: tabular-nums; }
 .trade-form__swatch {
   flex: 0 0 .75rem; width: .75rem; height: .75rem; border-radius: 2px;
   background: var(--group-color, #6b7280);
