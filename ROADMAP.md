@@ -10,7 +10,7 @@ Built with React, TypeScript and Vite; live at <https://sebastiangolian.github.i
 
 ## Current status
 
-**Stages 1–60 are delivered** (Milestones A–J; issues closed, pull requests merged). The app version is set automatically from Conventional Commits and shown in the header.
+**Stages 1–60 are delivered** (Milestones A–J; issues closed, pull requests merged), followed by the improvements in Milestone K. The app version is set automatically from Conventional Commits and shown in the header.
 
 Open items:
 
@@ -132,6 +132,23 @@ Issues found while playing the deployed app: decisions and notifications wait un
 
 Findings of a visual review of v1.14.1 on desktop and phone: one shared style for controls and dialogs; complete, unclipped space names; a readable auction dialog; notifications that keep pace with the game; the trade form and device settings moved out of the main view; computer controls only in games with computer players; a board that fits a laptop screen with dice in its centre; a cleaner phone action bar, panel tabs, Players tab, header and new game screen. Stage 46 delivered CSS design tokens, the shared button / form-control / card / dialog styles and SVG board-space icons; Stage 47 made board labels fit without rotation and shows colour, icon and price on phone boards, with names at 2× zoom. Stages 48–52 made modal dialogs dim and block the page (readable auction dialog with one set of bid controls), reduced notifications to the latest event over the board centre, moved the trade form into an on-demand dialog, showed computer controls only when a computer plays and named the current player next to the colour dot. Stages 53–57 added a header Settings menu (keep screen awake, restart), sized the board to fit a desktop screen without a zoom bar, turned the board centre into a game table with dice in every phase, gave the phone action bar one primary action and the dice once, and kept panel tab labels on one line.
 
+### K – Playtesting improvements (after Stage 60)
+
+Delivered directly as pull requests, without stage issues.
+
+| Improvement | Delivered in |
+|---|---|
+| Dice shown at once, dialogs and notices on every tab | #176, #182 |
+| Everyone's cash on the Game tab, newest log entries first, owner initials on the board | #177, #178, #181 |
+| Reliable saving, also when leaving the app, and updates that a failed save cannot block | #179, #180 |
+| Different card order in every game | #183 |
+| New game screen remembers the last setup | #184 |
+| Purchase dialog explains passing and shows the cash left | #185 |
+| Net worth of every player | #186 |
+| Next player stays in Jail after a bankruptcy | #187 |
+| Optional game length in rounds | #188 |
+| Game statistics on the game over screen | #189 |
+
 ## Definition of done (version 1.0)
 
 - [x] A new game can be started with 2–4 players and played through to a declared winner.
@@ -147,7 +164,7 @@ Findings of a visual review of v1.14.1 on desktop and phone: one shared style fo
 
 - Online multiplayer and matchmaking.
 - Accounts, cloud saves and multiple save slots.
-- House rules such as a Free Parking jackpot.
+- House rules other than the round limit, such as a Free Parking jackpot.
 - Advanced animations and sound.
 - Further languages and board editions (the edition registry and dictionaries make them possible later).
 
