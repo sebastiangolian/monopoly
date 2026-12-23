@@ -1293,8 +1293,9 @@ export function declareBankruptcy(state: GameState): GameState {
         (state.current + offset + 1) % players.length,
       ).find((index) => !players[index].bankrupt) ?? state.current
     : state.current
+  // The next player starts their turn here instead of through endTurn, so Jail applies here too.
   const resumePhase = bankruptingActivePlayer
-    ? 'roll' as const
+    ? players[nextCurrent].inJail ? 'jail' as const : 'roll' as const
     : state.debtResumePhase ?? 'endTurn'
   const bankAuctionResumePhase: NonNullable<GameState['bankAuctionQueue']>['resumePhase'] =
     state.bankAuctionQueue?.resumePhase ?? (resumePhase === 'gameOver' ? 'endTurn' : resumePhase)
