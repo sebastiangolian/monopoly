@@ -1,0 +1,66 @@
+import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
+import { MAX_PLAYERS, MIN_PLAYERS } from './rules'
+import type { ComputerDifficulty, PlayerController } from './state'
+
+export const LAST_SETUP_STORAGE_KEY = 'monopoly-last-setup'
+
+/** Same limit as the name field on the new game screen. */
+const MAX_NAME_LENGTH = 20
+
+/** The choices made on the new game screen, one array entry per seat. */
+export type GameSetup = {
+  names: string[]
+  controllers: PlayerController[]
+  difficulties: (ComputerDifficulty | null)[]
+  count: number
+  editionId: string
+}
+
+type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem'>
+
+export function defaultSetup(): GameSetup {
+  return { names: [], controllers: [], difficulties: [], count: MIN_PLAYERS, editionId: DEFAULT_EDITION_ID }
+}
+
+function isSeatArray(value: unknown): value is unknown[] {
+  return Array.isArray(value) && value.length >= MIN_PLAYERS && value.length <= MAX_PLAYERS
+}
+
+/** Accept only a complete setup that the new game screen could have produced. */
+function parseSetup(value: unknown): GameSetup | null {
+  if (typeof value !== 'object' || value === null) return null
+  const { names, controllers, difficulties, editionId } = value as Record<string, unknown>
+  if (!isSeatArray(names) || !isSeatArray(controllers) || !isSeatArray(difficulties)) return null
+  if (controllers.length !== names.length || difficulties.length !== names.length) return null
+  if (!names.every((name) => typeof name === 'string' && name.length <= MAX_NAME_LENGTH)) return null
+  if (!controllers.every((controller) => controller === 'human' || controller === 'computer')) return null
+  if (!difficulties.every((difficulty) => difficulty === null || difficulty === 'easy' || difficulty === 'normal' || difficulty === 'hard')) return null
+  if (typeof editionId !== 'string' || !Object.hasOwn(EDITIONS, editionId)) return null
+  return {
+    names: names as string[],
+    controllers: controllers as PlayerController[],
+    difficulties: difficulties as (ComputerDifficulty | null)[],
+    count: names.length,
+    editionId,
+  }
+}
+
+/** The last started setup on this device, or the defaults when there is none or it is unusable. */
+export function readLastSetup(storage?: PreferenceStorage): GameSetup {
+  try {
+    const target = storage ?? (typeof window === 'undefined' ? undefined : window.localStorage)
+    const raw = target?.getItem(LAST_SETUP_STORAGE_KEY)
+    return (raw ? parseSetup(JSON.parse(raw)) : null) ?? defaultSetup()
+  } catch {
+    return defaultSetup()
+  }
+}
+
+export function persistLastSetup(setup: GameSetup, storage?: PreferenceStorage): void {
+  try {
+    const target = storage ?? (typeof window === 'undefined' ? undefined : window.localStorage)
+    target?.setItem(LAST_SETUP_STORAGE_KEY, JSON.stringify(setup))
+  } catch {
+    // The new game screen stays usable when browser storage is disabled.
+  }
+}

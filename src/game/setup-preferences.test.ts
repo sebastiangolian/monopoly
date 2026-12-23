@@ -1,0 +1,46 @@
+import { describe, expect, it, vi } from 'vitest'
+import { defaultSetup, LAST_SETUP_STORAGE_KEY, persistLastSetup, readLastSetup, type GameSetup } from './setup-preferences'
+
+function storageWith(value: string | null) {
+  return { getItem: vi.fn(() => value), setItem: vi.fn() }
+}
+
+const setup: GameSetup = {
+  names: ['Ann', 'Computer 2', 'Bob'],
+  controllers: ['human', 'computer', 'human'],
+  difficulties: [null, 'hard', null],
+  count: 3,
+  editionId: 'poland',
+}
+
+describe('last game setup', () => {
+  it('restores the setup that was stored', () => {
+    const storage = storageWith(null)
+    persistLastSetup(setup, storage)
+    expect(storage.setItem).toHaveBeenCalledWith(LAST_SETUP_STORAGE_KEY, JSON.stringify(setup))
+    expect(readLastSetup(storageWith(JSON.stringify(setup)))).toEqual(setup)
+  })
+
+  it.each([
+    ['nothing stored', null],
+    ['broken JSON', '{'],
+    ['a value of another type', '3'],
+    ['too few players', JSON.stringify({ ...setup, names: ['Ann'], controllers: ['human'], difficulties: [null] })],
+    ['lists of different lengths', JSON.stringify({ ...setup, controllers: ['human', 'human'] })],
+    ['a name that is too long', JSON.stringify({ ...setup, names: ['A'.repeat(21), 'B', 'C'] })],
+    ['an unknown controller', JSON.stringify({ ...setup, controllers: ['human', 'robot', 'human'] })],
+    ['an unknown difficulty', JSON.stringify({ ...setup, difficulties: [null, 'extreme', null] })],
+    ['an unknown edition', JSON.stringify({ ...setup, editionId: 'mars' })],
+  ])('falls back to the defaults for %s', (_, raw) => {
+    expect(readLastSetup(storageWith(raw))).toEqual(defaultSetup())
+  })
+
+  it('stays usable when storage throws', () => {
+    const blocked = {
+      getItem: () => { throw new Error('blocked') },
+      setItem: () => { throw new Error('blocked') },
+    }
+    expect(readLastSetup(blocked)).toEqual(defaultSetup())
+    expect(() => persistLastSetup(setup, blocked)).not.toThrow()
+  })
+})

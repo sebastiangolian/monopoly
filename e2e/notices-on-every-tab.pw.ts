@@ -8,7 +8,7 @@ const editions = ['usa', 'europe', 'poland'] as const
 const viewports = [{ width: 1440, height: 900 }, { width: 390, height: 844 }] as const
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.removeItem('monopoly.game.save'))
+  await page.addInitScript(() => { localStorage.removeItem('monopoly.game.save'); localStorage.removeItem('monopoly-last-setup') })
 })
 
 function rollButton(page: import('@playwright/test').Page, width: number) {
