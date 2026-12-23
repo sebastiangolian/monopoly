@@ -94,7 +94,7 @@ export default function Setup({
         <p className="setup__player-count" aria-live="polite">{interpolate(t.playerCount, { count, max: MAX_PLAYERS })}</p>
         {names.slice(0, count).map((name, i) => (
           <fieldset key={i} className="setup__player" style={{ '--player-color': PLAYER_COLORS[i] } as CSSProperties}>
-            <legend className="setup__player-legend"><span className="setup__player-token" aria-hidden="true">{i + 1}</span> {interpolate(t.playerName, { number: i + 1 })}</legend>
+            <legend className="setup__player-legend"><span className="setup__player-token" aria-hidden="true">{i + 1}</span> <span className="setup__player-legend-text">{interpolate(t.playerName, { number: i + 1 })}</span></legend>
             <input type="text" className="setup__player-name" value={name} aria-label={interpolate(t.playerName, { number: i + 1 })} maxLength={20}
               onChange={(e) => setNames((current) => current.map((currentName, index) => index === i ? e.target.value : currentName))} />
             <div className="setup__segmented" role="radiogroup" aria-label={t.playerType}>
