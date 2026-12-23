@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures'
 
 // Stage 56: the phone action bar has one primary action in the primary style, the dice appear
-// once, and Restart is in the Settings menu instead of the Game tab.
+// once (in the board centre), and Restart is in the Settings menu instead of the Game tab.
 
 const locales = [
   { code: 'en', settings: 'Settings', restart: 'Restart' },
@@ -45,7 +45,7 @@ test.describe('390x844 phone action bar', () => {
             return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== 'hidden'
           }
           const dice = Array.from(document.querySelectorAll('[aria-label^="Dice"], [aria-label^="Kości"], [aria-label^="Dados"], .dice'))
-            .filter(visible).map((element) => element.closest('.mobile-action-bar') ? 'bar' : element.className || element.getAttribute('aria-label'))
+            .filter(visible).map((element) => element.closest('.phone-status') ? 'board centre' : element.className || element.getAttribute('aria-label'))
           const buttons = Array.from(document.querySelectorAll('.mobile-action-bar__actions > button')).filter(visible)
           const primary = buttons.filter((button) => !button.classList.contains('mobile-action-bar__secondary'))
           const probe = document.createElement('span')
@@ -59,7 +59,7 @@ test.describe('390x844 phone action bar', () => {
             primaryColour,
           }
         })
-        expect(summary.dice, `${label}: dice shown in ${JSON.stringify(summary.dice)}`).toEqual(['bar'])
+        expect(summary.dice, `${label}: dice shown in ${JSON.stringify(summary.dice)}`).toEqual(['board centre'])
         expect(summary.primary, `${label}: primary buttons ${JSON.stringify(summary)}`).toHaveLength(1)
         expect(summary.primary[0].background, `${label}: primary style ${JSON.stringify(summary)}`).toBe(summary.primaryColour)
 

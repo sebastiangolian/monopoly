@@ -6,7 +6,6 @@ import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getUi } from '../i18n/ui'
 import Space, { type BoardSide } from './Space'
-import { describeGameEvent } from './GameLog'
 
 type BoardProps = {
   children?: ReactNode
@@ -318,12 +317,6 @@ export default function Board({ children, overlay, game, language = 'en', onMove
         )
       })}
       <div className="board__center" role="group" aria-label={t.boardStatus}>
-        <div className="board__mobile-status">
-          <strong className="board__mobile-player">{activePlayer?.name ?? t.boardStatus}</strong>
-          {game.events?.length ? (
-            <p className="board__mobile-message">{describeGameEvent(game.events[game.events.length - 1], game, language)}</p>
-          ) : <p className="board__mobile-message">{t.boardStatus}</p>}
-        </div>
         {children}
       </div>
         </div>

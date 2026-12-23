@@ -8,6 +8,7 @@ import GamePanel from './components/GamePanel'
 import GameNotifications from './components/GameNotifications'
 import Header from './components/Header'
 import { GAME_TITLE } from './brand'
+import PhoneStatus from './components/PhoneStatus'
 import PwaUpdatePrompt from './components/PwaUpdatePrompt'
 import PwaWakeLockControl from './components/PwaWakeLockControl'
 import Setup from './components/Setup'
@@ -220,6 +221,7 @@ export default function App() {
               setMovementRevision((revision) => revision + 1)
             }
           }}>
+            <PhoneStatus game={displayGame} language={language} spaceName={space.name} diceRoll={diceRoll} />
             <BoardCenterActions
               game={displayGame}
               diceRoll={diceRoll}
@@ -259,7 +261,6 @@ export default function App() {
               spaceName={space.name}
               isBankAuction={displayGame.bankAuctionQueue !== null}
               restartRequest={restartRequest}
-              diceRoll={diceRoll}
               onNewGame={() => {
                 removeGameSave()
                 setGame(null)

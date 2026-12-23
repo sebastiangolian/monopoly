@@ -59,10 +59,12 @@ for (const viewport of viewports) {
         await expect(page.locator('#mobile-computer-turn-speed'), `${label}: humans-only game shows the phone speed select`).toHaveCount(0)
         await expect(page.locator('.panel__computer-pause'), `${label}: humans-only game shows Pause computer`).toHaveCount(0)
 
-        const turn = page.locator('.panel__turn')
+        // On phones the board centre names the player.
+        const turnSelector = viewport.name === 'phone' ? '.phone-status__turn' : '.panel__turn'
+        const turn = page.locator(turnSelector)
         await expect(turn, `${label}: turn line`).toBeVisible()
         await expect(turn.locator('strong'), `${label}: turn line names the player`).toContainText('Anna')
-        const name = await textContrast(page, '.panel__turn strong')
+        const name = await textContrast(page, `${turnSelector} strong`)
         expect(name.ratio, `${label}: turn name "${name.text}" is ${name.color} on ${name.background}`).toBeGreaterThanOrEqual(4.5)
 
         await startGame(page, locale, edition, true)

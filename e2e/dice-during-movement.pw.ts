@@ -7,7 +7,7 @@ const locales = ['en', 'pl', 'es'] as const
 const editions = ['usa', 'europe', 'poland'] as const
 const viewports = [
   { width: 1440, height: 900, dice: '.board-center-actions .dice' },
-  { width: 390, height: 844, dice: '.mobile-action-bar__dice' },
+  { width: 390, height: 844, dice: '.phone-status__dice' },
 ] as const
 
 /** Reads the visible dice faces at the first frame the token is moving. */

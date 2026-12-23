@@ -73,22 +73,6 @@ describe('localized board accessibility labels', () => {
   })
 })
 
-describe('compact board status', () => {
-  it('renders the active player and a dedicated latest-message status area', () => {
-    const game = createGame(['Ann', 'Bob'])
-    game.dice = [2, 5]
-    game.events = [{ id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] }]
-    const markup = renderToStaticMarkup(<Board game={game} language="en" />)
-
-    expect(markup).toContain('class="board__mobile-status"')
-    expect(markup).toContain('class="board__mobile-player">Ann</strong>')
-    // Stage 56: on phones the dice are shown once, in the action bar, not in the board status.
-    expect(markup).not.toContain('Dice: 2 and 5')
-    expect(markup).toContain('Game started with Ann, Bob.')
-    expect(markup).toContain('class="board__mobile-message"')
-  })
-})
-
 describe('board edition', () => {
   it.each(['usa', 'europe', 'poland'] as const)('renders every space name of the %s edition', (editionId) => {
     const game = createGame(['Ann', 'Bob'], { editionId })
@@ -212,7 +196,7 @@ describe('computer token presentation', () => {
       const baseGame = createGame(['Human', 'Bot'], { editionId })
       const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
       const markup = renderToStaticMarkup(<Board game={game} language={language} />)
-      expect(markup).toContain(`Bot 🤖`)
+      expect(markup).toContain('class="space__token-controller"')
       expect(markup).toContain(label)
     }
   })
