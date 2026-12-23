@@ -113,9 +113,6 @@ describe('Game log', () => {
       ],
     }
     const markup = renderPanel(game, false)
-    // Stage 56: the dice are shown once, in the phone action bar (pips, labelled for screen readers).
-    expect(markup).toContain('aria-label="Dice rolled: 4 and 4, total 8, doubles"')
-    expect(markup.match(/class="dice mobile-action-bar__dice"/g)).toHaveLength(1)
     expect(markup).toContain('Ann rolled 4 + 4 = 8 (doubles) (In Jail).')
   })
 
@@ -1202,26 +1199,6 @@ describe('Debt building sale actions', () => {
 })
 
 
-describe('Visible dice results', () => {
-  it('shows both individual dice and their total after a normal roll', () => {
-    const game = { ...createGame(['Ann', 'Bob']), dice: [2, 5] as const }
-    const markup = renderPanel(game, false)
-    expect(markup).toContain('aria-label="Dice rolled: 2 and 5, total 7"')
-    expect(markup.match(/class="dice mobile-action-bar__dice"/g)).toHaveLength(1)
-  })
-
-  it('shows both dice for a failed Jail attempt', () => {
-    const game = {
-      ...createGame(['Ann', 'Bob']),
-      phase: 'jail' as const,
-      dice: [1, 4] as const,
-    }
-    const markup = renderPanel(game, false)
-    expect(markup).toContain('aria-label="Dice rolled: 1 and 4, total 5"')
-    expect(markup.match(/class="dice mobile-action-bar__dice"/g)).toHaveLength(1)
-  })
-})
-
 describe('GamePanel property auction', () => {
   const auctionGame = (currentBidderId: number | null = 0, currentBid = 0): GameState => {
     const base = createGame(['Ann', 'Bob', 'Cara'])
@@ -1989,26 +1966,6 @@ describe('Debt building sale actions', () => {
   })
 })
 
-
-describe('Visible dice results', () => {
-  it('shows both individual dice and their total after a normal roll', () => {
-    const game = { ...createGame(['Ann', 'Bob']), dice: [2, 5] as const }
-    const markup = renderPanel(game, false)
-    expect(markup).toContain('aria-label="Dice rolled: 2 and 5, total 7"')
-    expect(markup.match(/class="dice mobile-action-bar__dice"/g)).toHaveLength(1)
-  })
-
-  it('shows both dice for a failed Jail attempt', () => {
-    const game = {
-      ...createGame(['Ann', 'Bob']),
-      phase: 'jail' as const,
-      dice: [1, 4] as const,
-    }
-    const markup = renderPanel(game, false)
-    expect(markup).toContain('aria-label="Dice rolled: 1 and 4, total 5"')
-    expect(markup.match(/class="dice mobile-action-bar__dice"/g)).toHaveLength(1)
-  })
-})
 
 describe('GamePanel property auction', () => {
   const auctionGame = (currentBidderId: number | null = 0, currentBid = 0): GameState => {

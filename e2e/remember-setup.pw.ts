@@ -26,7 +26,7 @@ for (const viewport of viewports) {
         await page.locator('.setup__difficulty select').selectOption('hard')
         const computerName = await page.locator('.setup__player-name').nth(1).inputValue()
         await page.locator('.setup__start').click()
-        await expect(page.locator('.panel__turn'), `${label}: game started`).toBeVisible()
+        await expect(page.locator('.mobile-panel-tabs'), `${label}: game started`).toBeVisible()
 
         // Reload, then decline the saved game to reach the new game screen.
         await page.reload()

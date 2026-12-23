@@ -2586,11 +2586,6 @@ label:has(> input[type='radio']),
     overflow-wrap: anywhere;
   }
 
-  /* Stage 56: on phones the dice appear once, here, next to the current player. */
-  .mobile-action-bar__dice {
-    font-size: 0.72rem;
-  }
-
   .mobile-action-bar__actions {
     display: flex;
     justify-content: flex-end;
@@ -2674,44 +2669,10 @@ label:has(> input[type='radio']),
 }
 
 
-/* Stage 29: the board center becomes a concise status surface on phones. */
-.board__mobile-status {
-  display: none;
-}
-
 @media (max-width: 599px) {
   .board__center {
     padding: 1.5cqw;
     overflow: hidden;
-  }
-
-  .board__mobile-status {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 0.45rem;
-    width: 100%;
-    max-height: 100%;
-    min-width: 0;
-    color: #17251d;
-    line-height: 1.2;
-  }
-
-  .board__mobile-player {
-    max-width: 100%;
-    font-size: clamp(0.7rem, 3cqw, 1rem);
-    overflow-wrap: anywhere;
-  }
-
-  .board__mobile-message {
-    display: -webkit-box;
-    max-width: 100%;
-    margin: 0;
-    overflow: hidden;
-    font-size: clamp(0.55rem, 2cqw, 0.75rem);
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
   }
 
   .header {

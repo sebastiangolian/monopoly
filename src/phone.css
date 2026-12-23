@@ -1,3 +1,120 @@
+/* The board centre on phones: turn, space, dice, cash and the latest event (PhoneStatus.tsx).
+   It replaces the desktop centre card wherever that card is hidden. Tokens overlap the centre's
+   edge, so the content keeps clear of it. */
+.phone-status {
+  display: none;
+}
+
+@media (max-width: 599px),
+  (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
+  .phone-status {
+    display: grid;
+    align-content: start;
+    gap: 1.8cqw;
+    box-sizing: border-box;
+    width: calc(100% - 15cqw);
+    height: calc(100% - 15cqw);
+    min-width: 0;
+    color: #17231d;
+    line-height: 1.15;
+  }
+
+  .phone-status p {
+    max-width: 100%;
+    margin: 0;
+  }
+
+  /* Name and space on the left, dice on the right. */
+  .phone-status__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.5rem;
+    text-align: start;
+  }
+
+  .phone-status__dice {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+
+  .phone-status__turn {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: clamp(0.9rem, 4.4cqw, 1.2rem);
+  }
+
+  .phone-status__turn strong,
+  .phone-status__space {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .phone-status__token {
+    flex: none;
+    width: 0.9em;
+    height: 0.9em;
+    border: 1px solid rgb(0 0 0 / 40%);
+    border-radius: 50%;
+  }
+
+  .phone-status__space {
+    font-size: clamp(0.75rem, 3.4cqw, 0.95rem);
+  }
+
+  .phone-status__dice {
+    font-size: clamp(0.8rem, 3.8cqw, 1.05rem);
+  }
+
+  .phone-status .panel__cash-list {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0.2rem;
+    font-size: clamp(0.75rem, 3.4cqw, 0.95rem);
+  }
+
+  .phone-status .panel__cash-list li {
+    min-height: 0;
+    padding-block: 0.12rem;
+    text-align: start;
+  }
+
+  .phone-status .panel__cash-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .phone-status__event {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: clamp(0.7rem, 3cqw, 0.85rem);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* The notification takes the place of the latest event, so the cash stays readable. */
+  .game-notification {
+    top: auto;
+    bottom: 17%;
+    width: 62%;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.78rem;
+  }
+}
+
+/* Beside the board in landscape, the Game tab already lists the cash. */
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
+  .phone-status .panel__cash-list {
+    display: none;
+  }
+}
+
 /* Phones held upright. Loaded after index.css, so these rules win without extra specificity.
    The whole turn fits on one screen: header, board, tabs and the action bar. */
 @media (max-width: 599px) and (orientation: portrait) {
@@ -66,6 +183,12 @@
   /* Tall enough that every tab can scroll its content up to the tabs. */
   .panel:not([data-mobile-tab-active='game']) {
     min-height: calc(100svh - var(--phone-bar-height));
+  }
+
+  /* The board centre shows the turn and the cash. */
+  .panel__game-summary .panel__turn,
+  .panel__game-summary .panel__cash-list {
+    display: none;
   }
 
   /* One row: whose turn it is on the left, the action on the right. */
