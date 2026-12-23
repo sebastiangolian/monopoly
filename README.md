@@ -1,6 +1,6 @@
 # Monopoly
 
-A classic-rules, local multiplayer Monopoly game for 2–4 players sharing one device. Built with React, TypeScript and Vite.
+A classic-rules Monopoly game for 2–4 players on one device: people taking turns, computer players, or both. Available in English, Polish and Spanish. Built with React, TypeScript and Vite.
 
 **Live game:** [https://sebastiangolian.github.io/monopoly/](https://sebastiangolian.github.io/monopoly/)
 
@@ -11,15 +11,19 @@ A classic-rules, local multiplayer Monopoly game for 2–4 players sharing one d
 ### Start a game
 
 1. Open the [live game](https://sebastiangolian.github.io/monopoly/).
-2. Choose 2, 3 or 4 players and enter a name for each player.
-3. Select **Start game**. Each player starts on GO with $1,500.
-4. Share the device and pass it to the player whose turn is shown.
+2. Choose the board edition: USA, Europe or Poland.
+3. Add 2–4 players. Set each one to **Human** or **Computer** (easy, normal or hard); at least one must be human.
+4. Choose the game length: no limit, or 10, 20 or 30 rounds.
+5. Select **Start game**. Each player starts on GO with $1,500 (or the same amount in the edition's currency).
+6. Share the device and pass it to the player whose turn is shown. Computer players act on their own; you can change their speed, pause them or skip to your turn.
+
+The new game screen remembers the players, edition and length of the last game started on the device.
 
 ### Take a turn
 
 1. Select **Roll** and move clockwise by the total of the two dice. Passing or landing on GO pays $200.
 2. Follow the instruction for the space:
-   - Buy an unowned property, railroad or utility, or pass. A passed or unaffordable purchase goes to auction.
+   - Buy an unowned property, railroad or utility, or pass. A passed or unaffordable purchase goes to auction, where every player can bid, including the one who passed.
    - Pay rent to the owner, or pay the listed tax.
    - Draw and resolve a Chance or Community Chest card.
    - Follow the Jail instructions when sent there.
@@ -27,7 +31,11 @@ A classic-rules, local multiplayer Monopoly game for 2–4 players sharing one d
 4. Use **Trade** to offer another player cash, properties or Get Out of Jail Free cards. The other player must accept the offer.
 5. When all actions are resolved, select **End turn**. Rolling doubles grants another roll, except when doubles are used to leave Jail.
 
-If you cannot pay a required amount, the game pauses on the debt screen. Raise funds by selling buildings or mortgaging eligible properties, then settle the debt. If you cannot pay, declare bankruptcy. The game ends when only one player remains solvent.
+If you cannot pay a required amount, the game pauses on the debt screen. Raise funds by selling buildings or mortgaging eligible properties, then settle the debt. If you cannot pay, declare bankruptcy.
+
+### Win
+
+The game ends when only one player remains solvent. With a round limit it also ends after the last round, and the highest net worth wins. Net worth is cash, plus the price of owned spaces (the mortgage value while mortgaged), plus the building cost of houses and hotels. Ties go to the player with more cash. The Players tab shows everyone's net worth during the game, and the game over screen shows the final standings and game statistics.
 
 ### Jail
 
@@ -35,13 +43,13 @@ When sent to Jail, you can pay the $50 bail, use a Get Out of Jail Free card, or
 
 ### Save and resume
 
-The game saves automatically in this browser. Reloading the page resumes the saved game, including an in-progress turn, debt, auction or trade. The save is local to the browser and device; it is not synced between devices. Use **Restart** only when you want to discard the current game and return to setup.
+The game saves automatically in this browser after every action and when you leave the app. Reloading the page resumes the saved game, including an in-progress turn, debt, auction or trade. The save is local to the browser and device; it is not synced between devices. Use **Restart** only when you want to discard the current game and return to setup.
 
-## Rules supported in version 1.0
+## Supported rules
 
-The game implements the classic 40-space US Monopoly board and these rules:
+The game implements the classic 40-space board and these rules. Amounts are for the USA edition:
 
-- **Players and turns:** 2–4 local hot-seat players, two six-sided dice, clockwise movement, $200 GO salary, extra turns for doubles and Jail after three consecutive doubles.
+- **Players and turns:** 2–4 human or computer players on one device, two six-sided dice, clockwise movement, $200 GO salary, extra turns for doubles and Jail after three consecutive doubles.
 - **Board spaces:** GO, Jail / Just Visiting, Go To Jail, Free Parking, Income Tax ($200), Luxury Tax ($100), all 22 streets, four railroads, two utilities, Chance and Community Chest.
 - **Buying and rent:** purchase streets, railroads and utilities; complete colour groups; classic rent schedules for undeveloped streets, one to four houses and hotels; railroad and utility rent based on ownership; no rent on mortgaged properties.
 - **Buildings:** even building within a complete, unmortgaged colour group; four houses per street before a hotel; finite bank supplies of 32 houses and 12 hotels; selling buildings back to the bank under the even-building rules.
@@ -49,14 +57,14 @@ The game implements the classic 40-space US Monopoly board and these rules:
 - **Auctions:** auction a property when its landing player declines or cannot afford to buy it; auction properties returned to the bank after bankruptcy.
 - **Cards and Jail:** Chance and Community Chest cards, including movement, payments, repairs, collecting from or paying other players, Jail and Get Out of Jail Free; Jail bail and doubles attempts.
 - **Payments and bankruptcy:** rent and other mandatory payments, partial payments and debt resolution; raise funds by selling buildings and mortgaging properties; bankruptcy to the bank or another player, transfer of assets and elimination.
-- **Trading and finish:** player-to-player trades of cash, properties and Get Out of Jail Free cards; winner and final standings when all but one player are bankrupt.
+- **Trading and finish:** player-to-player trades of cash, properties and Get Out of Jail Free cards; winner and final standings when all but one player are bankrupt, or by net worth after an optional round limit.
 - **Persistence:** automatic local save and resume after reload, with validation and recovery for invalid or unsupported saves.
 
-## Version 1.0 scope and limitations
+## Scope and limitations
 
-- **One device, local multiplayer only.** Players take turns on the same screen. There is no online multiplayer, matchmaking, accounts or computer-controlled opponent.
-- **One classic US board and English interface.** Alternate boards, editions, currencies and translations are not included.
-- **No optional house rules.** Free Parking does not collect a jackpot; there is no Speed Die or other optional variant.
+- **One device only.** Players take turns on the same screen. There is no online multiplayer, matchmaking or accounts.
+- **Three editions and three languages.** USA, Europe and Poland boards; English, Polish and Spanish interface. Space names belong to the edition and are not translated.
+- **No optional house rules** apart from the round limit. Free Parking does not collect a jackpot; there is no Speed Die or other optional variant.
 - **Income Tax is a fixed $200 payment.** The alternative percentage-based tax rule found in some editions is not offered.
 - **Saves stay in the current browser.** They are not cloud-backed up or shared across devices; clearing browser storage can remove a save.
 - **PWA support depends on the browser and device.** Where supported, install the app using the browser's native installation option (for example, Chrome's install control or menu). The app does not display its own install banner or button. Offline availability is provided after the app's assets have been cached by a successful visit; installation and offline support vary by browser and device.
