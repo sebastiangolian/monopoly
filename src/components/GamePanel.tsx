@@ -439,7 +439,7 @@ export default function GamePanel({
         {/* Stage 56: the dice are shown once, in the board centre (desktop) or the action bar (phones). */}
       </p>
       {game.roundLimit && game.phase !== 'gameOver' && (
-        <p className="panel__round">{interpolate(ui.roundOf, { round: game.round ?? 1, limit: game.roundLimit })}</p>
+        <p className="panel__round">{interpolate(ui.roundOf, { round: Math.min(game.round ?? 1, game.roundLimit), limit: game.roundLimit })}</p>
       )}
       <ul className="panel__cash-list" aria-label={ui.panel.playersCash}>
         {game.players.map((cashPlayer, index) => (

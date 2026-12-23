@@ -1081,12 +1081,30 @@ function finishGame(state: GameState, winner: Player, message: string): GameStat
   }, { type: 'gameWon', winnerId: winner.id }, winner.id)
 }
 
+/** End the game when a turn would start after the last round; the highest net worth wins. */
+function finishIfRoundLimitPassed(state: GameState): GameState {
+  if (!state.roundLimit || (state.round ?? 1) <= state.roundLimit) return state
+  if (state.phase !== 'roll' && state.phase !== 'jail') return state
+  const winner = rankByNetWorth(state)[0]
+  return finishGame(
+    { ...state, round: state.roundLimit },
+    winner,
+    `${winner.name} wins with the highest net worth after ${state.roundLimit} rounds.`,
+  )
+}
+
+/** The round of the next turn: the turn passing back to an earlier seat completes a round. */
+function roundAfterTurn(state: GameState, next: number): number {
+  return (state.round ?? 1) + (next <= state.current ? 1 : 0)
+}
+
 /** Start the first queued bank auction only after all blocking payments clear. */
 function startNextBankAuction(state: GameState): GameState {
   const queue = state.bankAuctionQueue
-  if (!queue || state.debt || state.phase === 'gameOver' || state.phase === 'auction') return state
+  if (state.debt || state.phase === 'gameOver' || state.phase === 'auction') return state
+  if (!queue) return finishIfRoundLimitPassed(state)
   if (queue.propertyIndices.length === 0) {
-    return { ...state, bankAuctionQueue: null, phase: queue.resumePhase }
+    return finishIfRoundLimitPassed({ ...state, bankAuctionQueue: null, phase: queue.resumePhase })
   }
   const propertyIndex = queue.propertyIndices[0]
   const space = getSpaces(state)[propertyIndex]
@@ -1283,6 +1301,7 @@ export function declareBankruptcy(state: GameState): GameState {
   const bankruptState: GameState = {
     ...state,
     current: nextCurrent,
+    round: bankruptingActivePlayer ? roundAfterTurn(state, nextCurrent) : state.round ?? 1,
     dice: bankruptingActivePlayer ? null : state.dice,
     doublesCount: bankruptingActivePlayer ? 0 : state.doublesCount,
     debtResumePhase: resumePhase, 
@@ -1862,16 +1881,12 @@ export function endTurn(state: GameState): GameState {
     current = (current + 1) % state.players.length
   } while (state.players[current].bankrupt)
   const next = state.players[current]
-  // The turn passing back to an earlier seat completes a round.
-  const round = state.round ?? 1
-  const roundCompleted = current <= state.current
-  if (roundCompleted && state.roundLimit && round >= state.roundLimit) {
-    const winner = rankByNetWorth(state)[0]
-    return finishGame(state, winner, `${winner.name} wins with the highest net worth after ${state.roundLimit} rounds.`)
-  }
+  const round = roundAfterTurn(state, current)
+  const ended = finishIfRoundLimitPassed({ ...state, round, phase: 'roll' })
+  if (ended.phase === 'gameOver') return ended
   return recordEvent({
     ...state,
-    round: roundCompleted ? round + 1 : round,
+    round,
     current,
     computerTradeTracking: { turnPlayerId: next.id, proposalsThisTurn: 0, rejectedOffers: [] },
     phase: next.inJail ? 'jail' : 'roll',
