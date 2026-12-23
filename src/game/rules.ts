@@ -92,9 +92,33 @@ export function createGame(
 }
 
 /**
+ * Value of everything a player owns except cash: the printed price of each space
+ * (its mortgage value while mortgaged) plus what its buildings cost to build.
+ */
+export function calculatePropertyValue(state: GameState, playerId: number): number {
+  const spaces = getSpaces(state)
+  return ownedBy(state.owners, playerId).reduce((total, index) => {
+    const space = spaces[index]
+    if (!isPurchasable(space)) return total
+    const landValue = state.mortgaged.includes(index) ? mortgageValueFor(state, space, index) : space.price
+    const development = state.buildings[index]
+    // A hotel replaces four houses, so it cost five building steps.
+    const buildingSteps = development === 'hotel' ? 5 : development ?? 0
+    const buildingValue = space.type === 'property' ? buildingSteps * getHouseCost(state, space.group) : 0
+    return total + landValue + buildingValue
+  }, 0)
+}
+
+/** Cash plus the value of owned spaces and buildings. */
+export function calculateNetWorth(state: GameState, playerId: number): number {
+  const player = state.players.find((candidate) => candidate.id === playerId)
+  return player ? player.cash + calculatePropertyValue(state, playerId) : 0
+}
+
+/**
  * Calculate deterministic final standings. The winner is always first; eliminated
  * players follow in reverse elimination order (most recently bankrupt first).
- * Net worth is remaining cash plus the printed purchase price of owned spaces.
+ * Net worth is remaining cash plus the value of owned spaces and buildings.
  */
 export function calculateFinalStandings(state: GameState): FinalStanding[] {
   const winner = state.players.find((player) => player.id === state.winnerId && !player.bankrupt)
@@ -113,10 +137,7 @@ export function calculateFinalStandings(state: GameState): FinalStanding[] {
     .filter((player) => player.bankrupt && !included.has(player.id))
     .sort((a, b) => b.id - a.id)
   return [...ordered, ...remaining].map((player) => {
-    const propertyValue = ownedBy(state.owners, player.id).reduce((total, index) => {
-      const space = getSpaces(state)[index]
-      return total + (isPurchasable(space) ? getPrice(state, index) : 0)
-    }, 0)
+    const propertyValue = calculatePropertyValue(state, player.id)
     return {
       playerId: player.id,
       playerName: player.name,

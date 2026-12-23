@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SPACES } from '../board/spaces'
-import { calculateFinalStandings, createGame, declareBankruptcy } from './rules'
+import { calculateFinalStandings, calculateNetWorth, createGame, declareBankruptcy } from './rules'
 import type { GameState } from './state'
 
 const index = (name: string) => SPACES.findIndex((space) => space.name === name)
@@ -93,5 +93,31 @@ describe('final standings', () => {
     }
 
     expect(calculateFinalStandings(state).map(({ playerId }) => playerId)).toEqual([0, 2, 1])
+  })
+})
+
+describe('net worth', () => {
+  const base = createGame(['Ann', 'Bob'])
+  const worth = (patch: Partial<GameState>) => calculateNetWorth({ ...base, ...patch }, 0)
+
+  it('starts as the starting cash', () => {
+    expect(worth({})).toBe(1500)
+  })
+
+  it('counts an unmortgaged space at its price and a mortgaged one at its mortgage value', () => {
+    const owners = { [index('Boardwalk')]: 0, [index('Reading Railroad')]: 0 }
+    expect(worth({ owners })).toBe(1500 + 400 + 200)
+    expect(worth({ owners, mortgaged: [index('Boardwalk')] })).toBe(1500 + 200 + 200)
+  })
+
+  it('counts houses at cost and a hotel as five building steps', () => {
+    const owners = { [index('Mediterranean Avenue')]: 0, [index('Baltic Avenue')]: 0 }
+    expect(worth({ owners, buildings: { [index('Mediterranean Avenue')]: 4, [index('Baltic Avenue')]: 'hotel' } }))
+      .toBe(1500 + 60 + 60 + 4 * 50 + 5 * 50)
+  })
+
+  it('does not change when a property is bought at its price and ignores other players', () => {
+    const players = base.players.map((player) => player.id === 0 ? { ...player, cash: 1100 } : player)
+    expect(worth({ players, owners: { [index('Boardwalk')]: 0, [index('Park Place')]: 1 } })).toBe(1500)
   })
 })

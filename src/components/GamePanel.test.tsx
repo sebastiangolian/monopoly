@@ -2811,3 +2811,20 @@ describe('cash of every player on the Game tab', () => {
     }
   })
 })
+
+describe('net worth on the Players tab', () => {
+  it('shows cash, spaces and buildings together, and nothing for a bankrupt player', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const markup = renderPanel({
+      ...base,
+      owners: { 1: 0, 3: 0, 5: 1 },
+      buildings: { 1: 2 },
+      mortgaged: [5],
+      players: base.players.map((player) => player.id === 2 ? { ...player, bankrupt: true, cash: 0 } : player),
+    }, false)
+    expect(markup.match(/Net worth: <strong>[^<]*<\/strong>/g)).toEqual([
+      'Net worth: <strong>$1,720</strong>',
+      'Net worth: <strong>$1,600</strong>',
+    ])
+  })
+})
