@@ -947,6 +947,9 @@ body {
 .panel__game-over h2 {
   margin-bottom: 0.25rem;
 }
+.panel__game-over .panel__best-space {
+  margin: 0.5rem 0;
+}
 
 .panel__debt-amount {
   font-size: 1.1rem;
@@ -1955,6 +1958,14 @@ body {
   border-collapse: collapse;
 }
 
+/* As wide as its text needs: two players fit a phone, longer names scroll. */
+.panel__statistics {
+  min-width: max-content;
+}
+.panel__standings caption,
+.panel__standings th {
+  text-align: start;
+}
 .panel__standings th,
 .panel__standings td {
   padding: 0.35rem;
