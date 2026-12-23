@@ -18,9 +18,9 @@ async function showPlayers(page: Page) {
 }
 
 const locale = {
-  en: { heading: 'Trade offer — pass the device', continue: /Alice.*Continue/, accept: 'Accept trade', reject: 'Reject trade', botGives: 'Bob gives', humanGives: 'Alice gives', cash: 'Cash: $66' },
-  pl: { heading: 'Oferta wymiany — przekaż urządzenie', continue: /Alice.*Dalej/, accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę', botGives: 'Bob przekazuje', humanGives: 'Alice przekazuje', cash: 'Gotówka: $66' },
-  es: { heading: 'Oferta de intercambio — pasa el dispositivo', continue: /Alice.*Continuar/, accept: 'Aceptar intercambio', reject: 'Rechazar intercambio', botGives: 'Bob entrega', humanGives: 'Alice entrega', cash: 'Efectivo: $66' },
+  en: { heading: 'Trade offer', accept: 'Accept trade', reject: 'Reject trade', botGives: 'Bob gives', humanGives: 'Alice gives', cash: 'Cash: $66' },
+  pl: { heading: 'Oferta wymiany', accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę', botGives: 'Bob przekazuje', humanGives: 'Alice przekazuje', cash: 'Gotówka: $66' },
+  es: { heading: 'Oferta de intercambio', accept: 'Aceptar intercambio', reject: 'Rechazar intercambio', botGives: 'Bob entrega', humanGives: 'Alice entrega', cash: 'Efectivo: $66' },
 } as const
 
 test.describe('human offers a trade to a computer player', () => {
@@ -102,11 +102,17 @@ test.describe('computer proposes a trade to a human player', () => {
       const offer = selectors.dialog(page, copy.heading)
       await expect(offer).toBeVisible({ timeout: 15_000 })
       await expect(offer).toHaveAttribute('data-game-sheet', 'trade-confirmation')
-      await offer.getByRole('button', { name: copy.continue }).click()
+      // Alice is the only person, so nobody has to hand the device over.
       await expect(offer).toContainText(copy.botGives)
       await expect(offer).toContainText('Mediterranean Avenue')
       await expect(offer).toContainText(copy.humanGives)
       await expect(offer).toContainText(copy.cash)
+      const layout = await offer.evaluate((sheet) => ({
+        scrolls: sheet.scrollHeight > sheet.clientHeight + 1,
+        cashInView: sheet.getBoundingClientRect().top >= document.querySelector('.phone-status .panel__cash-list')!.getBoundingClientRect().bottom,
+      }))
+      expect(layout, 'the offer leaves the board centre in view').toEqual({ scrolls: false, cashInView: true })
+      await page.screenshot({ path: `test-results/trade-offer-${language}.png` })
       await offer.getByRole('button', { name: copy.accept }).click()
 
       await page.locator('#mobile-tab-players').click()
@@ -149,7 +155,6 @@ test.describe('computer proposes a trade to a human player', () => {
 
     const offer = selectors.dialog(page, locale.en.heading)
     await expect(offer).toBeVisible({ timeout: 15_000 })
-    await offer.getByRole('button', { name: locale.en.continue }).click()
     await expect(offer).toContainText('Mediterranean Avenue')
     await offer.getByRole('button', { name: locale.en.reject }).click()
 

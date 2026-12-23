@@ -58,6 +58,7 @@ export default function BoardCenterActions({
   const computerTurn = player?.controller === 'computer'
   const auctionProperty = auction ? edition.spaces[auction.propertyIndex]?.space : undefined
   const { dice, rollId } = diceRoll
+  const sharedDevice = game.players.filter((candidate) => candidate.controller !== 'computer' && !candidate.bankrupt).length > 1
 
   return (
     <div className="board-center-actions" role="group" aria-label={ui.panel.availableActions}>
@@ -118,7 +119,7 @@ export default function BoardCenterActions({
             <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>
           )}
           {game.phase === 'trade' && (
-            <p className="board-center-actions__waiting" role="status">{ui.panel.tradePassDevice}</p>
+            <p className="board-center-actions__waiting" role="status">{sharedDevice ? ui.panel.tradePassDevice : ui.panel.tradeOffer}</p>
           )}
           {game.phase === 'gameOver' && (
             <p className="board-center-actions__waiting" role="status">{dictionary.game.gameOver}</p>
