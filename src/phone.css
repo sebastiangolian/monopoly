@@ -176,8 +176,13 @@
   }
 
   .mobile-panel-tabs {
+    top: env(safe-area-inset-top, 0px);
     margin: 0 0 0.5rem;
     padding: 0.2rem;
+  }
+
+  .game-layout__panel > .panel {
+    scroll-margin-top: env(safe-area-inset-top, 0px);
   }
 
   /* Tall enough that every tab can scroll its content up to the tabs. */
@@ -690,7 +695,12 @@
   /* New game: editions in one row, a player per row and Start game always in view. */
   .setup {
     margin-block: 0.25rem 0;
-    padding: 0.75rem 0.75rem 0;
+    padding: 0.75rem;
+  }
+
+  /* The sticky Start game brings its own space below. */
+  form.setup {
+    padding-bottom: 0;
   }
 
   .setup > h2 {

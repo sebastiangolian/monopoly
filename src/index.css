@@ -878,9 +878,6 @@ body {
   font-size: 1.1rem;
 }
 @media (max-width: 420px) {
-  .setup__player {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .setup__segmented {
     grid-column: 1;
     grid-row: 3;
@@ -1489,10 +1486,8 @@ body {
 @media (max-width: 520px) {
   .space-dialog__backdrop {
     display: flex;
-    align-items: flex-end;
     justify-content: center;
     padding: 0;
-    padding-bottom: env(safe-area-inset-bottom);
   }
   .space-dialog {
     width: 100%;
@@ -1758,22 +1753,6 @@ body {
   outline: 3px solid #1d4ed8;
   outline-offset: 3px;
 }
-@media (max-width: 360px) {
-  .panel__auction {
-    padding: 0.65rem;
-  }
-  .panel__auction-summary {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .panel__auction-form {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .panel__auction-form button,
-  .panel__auction-form .panel__auction-drop {
-    grid-column: 1;
-    width: 100%;
-  }
-}
 
 /* Player trading: compact offer builder and private hot-seat handover. */
 .panel__trade {
@@ -1831,12 +1810,6 @@ body {
   background: var(--group-color, #6b7280);
 }
 .trade-form__swatch--plain { border: 1px solid #6b7280; background: transparent; }
-@media (max-width: 520px) {
-  .panel__trade { padding: .7rem; }
-  .panel__trade-sides { grid-template-columns: minmax(0, 1fr); }
-  .panel__trade-actions { display: grid; grid-template-columns: 1fr; }
-  .panel__trade-actions button { width: 100%; }
-}
 
 /* Shared chronological history, visible regardless of whose turn is active. */
 .game-log {
@@ -2074,23 +2047,14 @@ body {
   .game-layout {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    width: 100%;
   }
 
   .game-layout .board {
     width: min(100%, calc(100dvh - 5.5rem));
-    margin: 0 auto;
   }
 
   .game-layout__panel {
     position: static;
-    inset: auto;
-    overflow: visible;
-  }
-
-  .game-layout__panel > .panel {
-    max-height: none;
   }
 }
 
@@ -2103,18 +2067,10 @@ body {
     width: min(100%, calc(100dvh - 5.5rem));
   }
 
-  .board__center {
-    padding: 1cqw;
-  }
-
   .panel {
     padding: 0.35rem;
     gap: 0.35rem;
     font-size: clamp(0.7rem, 2.6cqw, 0.85rem);
-  }
-
-  .panel__auction {
-    padding: 0.65rem;
   }
 
   .panel__auction-summary,
@@ -2125,11 +2081,6 @@ body {
   .panel__auction-form button,
   .panel__auction-form .panel__auction-drop {
     grid-column: 1;
-    width: 100%;
-  }
-
-  .panel__game-over {
-    padding: 0.5rem;
   }
 
   .space-dialog__backdrop {
@@ -2149,7 +2100,6 @@ body {
   }
 
   .setup {
-    width: 100%;
     margin: 1rem auto;
     padding-inline: 0.75rem;
   }
@@ -2276,14 +2226,12 @@ label:has(> input[type='radio']),
 
 @media (max-width: 520px) {
   .panel__actions {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .panel__actions button {
     width: 100%;
     min-width: 0;
-    padding-inline: 0.4rem;
   }
 
   .panel__debt-actions {
@@ -2293,11 +2241,6 @@ label:has(> input[type='radio']),
 
   .panel__debt-actions button {
     width: 100%;
-  }
-
-  .panel__trade-check {
-    align-items: flex-start;
-    overflow-wrap: anywhere;
   }
 
   .space-dialog__facts > div {
@@ -2516,9 +2459,6 @@ label:has(> input[type='radio']),
 
 /* Phones: an icon button keeps the header on one row; the label stays as its accessible name. */
 @media (max-width: 599px) {
-  .header__settings-button {
-    padding-inline: 0.6rem;
-  }
 
   .header__settings-button > span {
     position: absolute;
@@ -2668,10 +2608,6 @@ label:has(> input[type='radio']),
     overflow: hidden;
   }
 
-  .mobile-action-bar__status strong {
-    overflow-wrap: anywhere;
-  }
-
   .mobile-action-bar__actions {
     display: flex;
     justify-content: flex-end;
@@ -2722,17 +2658,6 @@ label:has(> input[type='radio']),
   .panel > .panel__actions {
     display: none;
   }
-
-  .game-layout {
-    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
-  }
-}
-
-@media (max-width: 380px) and (max-height: 700px) {
-  .game-layout > .board-viewport {
-    width: min(100%, 320px);
-    max-width: 320px;
-  }
 }
 
 @media (max-width: 380px) {
@@ -2758,7 +2683,6 @@ label:has(> input[type='radio']),
 @media (max-width: 599px) {
   .board__center {
     padding: 1.5cqw;
-    overflow: hidden;
   }
 
   .header {
@@ -2768,7 +2692,6 @@ label:has(> input[type='radio']),
 
   .header__title {
     gap: 0.3rem;
-    font-size: clamp(1.1rem, 5vw, 1.45rem);
   }
 
   .header__version {
@@ -2798,9 +2721,7 @@ label:has(> input[type='radio']),
   html,
   body,
   #root {
-    width: 100%;
     max-width: 100%;
-    min-width: 0;
     overflow-x: clip;
   }
 
@@ -2812,31 +2733,12 @@ label:has(> input[type='radio']),
   }
 
   .app__main {
-    width: 100%;
-    min-width: 0;
     padding-inline: max(0.25rem, env(safe-area-inset-left, 0px))
       max(0.25rem, env(safe-area-inset-right, 0px));
-    overflow-x: clip;
-  }
-
-  .game-layout {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    gap: 0.5rem;
-    padding-bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px));
   }
 
   .game-layout .board {
     width: min(100%, calc(100dvh - 5.5rem));
-    max-width: 100%;
-  }
-
-  .game-layout__panel,
-  .game-layout__panel > .panel {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
   }
 
   .mobile-action-bar {
@@ -2891,9 +2793,6 @@ label:has(> input[type='radio']),
 }
 
 @media (max-width: 380px) {
-  .game-layout {
-    padding-bottom: calc(7.75rem + env(safe-area-inset-bottom, 0px));
-  }
 
   .mobile-action-bar {
     gap: 0.3rem;
@@ -2912,11 +2811,6 @@ label:has(> input[type='radio']),
 }
 
 /* On short, narrow phones, reserve enough vertical room for the fixed action bar. */
-@media (max-width: 380px) and (max-height: 700px) {
-  .game-layout > .board-viewport {
-    width: min(100%, calc(100dvh - 20rem));
-  }
-}
 
 /* Stage 30: board-only zoom and panning; page scrolling remains available outside this surface. */
 .board-viewport {
@@ -3104,22 +2998,11 @@ label:has(> input[type='radio']),
   }
 
   .mobile-panel-tabs button {
-    min-width: 0;
-    min-height: 2.75rem;
-    padding: 0.35rem 0.2rem;
-    border: 1px solid #9ca3af;
-    border-radius: 0.45rem;
-    background: #f3f4f6;
-    color: #171717;
     font: inherit;
-    font-size: clamp(0.68rem, 2.8vw, 0.85rem);
-    font-weight: 650;
   }
 
   .mobile-panel-tabs button[aria-selected='true'] {
     border: 2px solid #0b6e4f;
-    background: #ecfdf5;
-    color: #14532d;
   }
 
   .mobile-panel-tabs button:focus-visible {
@@ -3144,12 +3027,6 @@ label:has(> input[type='radio']),
   .panel > [data-mobile-tab='log'] {
     min-width: 0;
     margin-top: 0.25rem;
-  }
-
-  .panel[data-mobile-tab-active='players'] > [data-mobile-tab='players'],
-  .panel[data-mobile-tab-active='properties'] > [data-mobile-tab='properties'],
-  .panel[data-mobile-tab-active='log'] > [data-mobile-tab='log'] {
-    display: block;
   }
 
   .panel[data-mobile-tab-active='log'] .game-log__entries {
@@ -3271,16 +3148,6 @@ label:has(> input[type='radio']),
 }
 
 @media (max-width: 599px) {
-  .panel__debt-manage {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 2.75rem;
-    margin: 0.5rem 0;
-  }
-}
-
-@media (max-width: 599px) {
   .panel > .mobile-game-sheet[data-sheet-open='false'] {
     display: none !important;
   }
@@ -3319,8 +3186,6 @@ label:has(> input[type='radio']),
 
   .panel__trade-reveal {
     width: 100%;
-    min-height: 3.5rem;
-    font-size: 1.05rem;
   }
 
   .panel__trade-handover .panel__trade-actions {
@@ -3470,13 +3335,6 @@ label:has(> input[type='radio']),
 
 /* Small landscape phones retain the fixed turn controls without page scrolling. */
 @media (orientation: landscape) and (min-width: 480px) and (max-width: 599px) and (max-height: 450px) {
-  .game-layout {
-    grid-template-columns: minmax(0, 42vw) minmax(0, 1fr);
-  }
-
-  .game-layout__panel {
-    padding-bottom: 5.5rem;
-  }
 
   .mobile-action-bar {
     display: grid !important;
@@ -3709,21 +3567,11 @@ label:has(> input[type='radio']),
 
 @media (max-width: 599px) {
   .panel > .mobile-game-sheet[role='dialog'] {
-    top: 0;
-    left: 0;
     width: 100vw;
     height: 100dvh;
     max-height: 100dvh;
-    transform: none;
     padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1rem calc(env(safe-area-inset-bottom, 0px) + 1rem);
     border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  .game-notification {
-    padding: 0.4rem 0.6rem;
-    font-size: 0.8rem;
   }
 }
 
@@ -3891,15 +3739,6 @@ label:has(> input[type='radio']),
 }
 
 @media (max-width: 599px) and (orientation: portrait) {
-  .game-layout {
-    gap: 0.5rem;
-    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .game-layout > .board-viewport {
-    width: min(100%, calc(100svh - 5.5rem));
-    max-width: 100%;
-  }
 
   .board-viewport__controls {
     justify-content: center;
@@ -3915,8 +3754,6 @@ label:has(> input[type='radio']),
 
   .panel[data-mobile-tab-active='log'] .game-log__entries {
     max-height: min(52svh, 28rem);
-    overflow: auto;
-    overscroll-behavior: contain;
   }
 }
 
@@ -3967,12 +3804,6 @@ label:has(> input[type='radio']),
 @media (max-width: 380px) {
   .mobile-panel-tabs {
     gap: 0.15rem;
-    padding-inline: 0.2rem;
-  }
-
-  .mobile-panel-tabs button {
-    padding-inline: 0.1rem;
-    font-size: 0.68rem;
   }
 
   .panel__navigation-actions button {
@@ -3999,12 +3830,6 @@ label:has(> input[type='radio']),
 /* The portrait phone rule above sizes the board by height only; on short, narrow phones keep the
    earlier cap so the board stays above the fixed action bar (360x640: it reached 352px and
    overlapped the bar). */
-@media (max-width: 380px) and (max-height: 700px) and (orientation: portrait) {
-  .game-layout > .board-viewport {
-    width: min(100%, 320px, calc(100dvh - 20rem));
-    max-width: 320px;
-  }
-}
 
 /* Computer controls (shown only when a computer plays): label, speed select and
    pause share one row, and a long label wraps instead of pushing the controls down.
