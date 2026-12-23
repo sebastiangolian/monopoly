@@ -811,7 +811,7 @@
   .panel__game-over .panel__standings {
     min-width: 0;
     table-layout: auto;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
   }
 
   .panel__game-over .panel__standings caption {
@@ -824,7 +824,7 @@
 
   .panel__game-over .panel__standings th,
   .panel__game-over .panel__standings td {
-    padding: 0.35rem 0.25rem;
+    padding: 0.35rem 0.15rem;
     overflow-wrap: normal;
     white-space: normal;
   }
