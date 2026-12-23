@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import GameLog from './GameLog'
 import GameStatistics from './GameStatistics'
+import RentStrip from './RentStrip'
 import TradeProposalForm from './TradeProposalForm'
 import CashList from './CashList'
 import { getEdition } from '../editions'
@@ -314,6 +315,7 @@ export default function GamePanel({
     setAuctionBid(String((auction?.currentBid ?? 0) + 1))
   }, [auction?.currentBid, auction?.currentBidderId])
   const price = priceFor(game.players[game.current].position)
+  const purchaseSpace = board[game.players[game.current].position]
   const playerName = (id: number | null) => id === null
     ? dictionary.common.bank
     : game.players.find((player) => player.id === id)?.name ?? ui.panel.unknownPlayer
@@ -545,7 +547,15 @@ export default function GamePanel({
       {game.phase === 'decision' && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
         <section ref={purchaseDialogRef} className="contextual-decision mobile-game-sheet panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" aria-describedby="purchase-decision-description purchase-pass-hint" tabIndex={-1} data-game-sheet="purchase">
           <h2 id="purchase-decision-heading">{ui.panel.buyProperty}</h2>
-          <p id="purchase-decision-description"><strong>{spaceName}</strong> — {ui.panel.purchasePrice} {money(price, language)}</p>
+          <p id="purchase-decision-description" className="panel__auction-property">
+            <span
+              className={purchaseSpace.type === 'property' ? `panel__auction-band space--group-${purchaseSpace.group}` : 'panel__auction-band panel__auction-band--plain'}
+              aria-hidden="true"
+            />
+            <strong className="panel__auction-property-name">{spaceName}</strong>
+            <span className="panel__auction-price">{ui.panel.purchasePrice} {money(price, language)}</span>
+          </p>
+          <RentStrip game={game} index={game.players[game.current].position} language={language} />
           {game.players[game.current].cash >= price && <p className="panel__purchase-cash">{ui.panel.cashAfterPurchase} <strong>{money(game.players[game.current].cash - price, language)}</strong></p>}
           <p id="purchase-pass-hint" className="panel__purchase-hint">{ui.panel.passHint}</p>
           <div className="panel__debt-actions">
@@ -623,7 +633,7 @@ export default function GamePanel({
         </section>
       )}
       {game.phase === 'debt' && game.debt && (
-        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role={debtSheetOpen ? "dialog" : "region"} aria-modal={debtSheetOpen ? true : undefined} aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={debtSheetOpen}>
+        <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role={debtSheetOpen ? "dialog" : "region"} aria-modal={debtSheetOpen ? true : undefined} aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={debtSheetOpen} data-single-payment={paymentQueue.length === 1}>
           <h2 id="debt-heading">{ui.panel.paymentRequired}</h2>
           <div className="panel__next-action">
             <p><strong>{ui.panel.nextPlayerAction}</strong></p>
@@ -632,7 +642,7 @@ export default function GamePanel({
               <strong>{playerName(game.debt.debtorId)}</strong> {ui.panel.resolvePayment}
             </p>
           </div>
-          <p><strong>{ui.panel.interruptedTurn}</strong> {playerName(game.players[game.current].id)} {ui.panel.resumesAfterQueue}</p>
+          <p className="panel__debt-context"><strong>{ui.panel.interruptedTurn}</strong> {playerName(game.players[game.current].id)} {ui.panel.resumesAfterQueue}</p>
           <p><strong>{ui.panel.debtor}</strong> {playerName(game.debt.debtorId)}</p>
           <p><strong>{dictionary.dialogs.creditor}:</strong> {playerName(game.debt.creditorId)}</p>
           <p className="panel__debt-amount"><strong>{ui.panel.outstandingAmount}</strong> {money(game.debt.amount, language)}</p>

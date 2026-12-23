@@ -1645,6 +1645,35 @@ body {
   border: 1px solid #991b1b;
 }
 .panel__auction-hint,
+/* Rents of every level in one row (RentStrip.tsx). */
+.rent-strip {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+  background: #d1d5db;
+  text-align: center;
+}
+.rent-strip > div {
+  padding: 0.3rem 0.1rem;
+  background: #fff;
+}
+.rent-strip dt {
+  color: #374151;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.rent-strip dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
 .panel__purchase-hint {
   font-size: 0.9rem;
   color: #374151;
@@ -4027,6 +4056,17 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
   border-color: var(--color-primary-hover);
   background: var(--color-primary);
   color: var(--color-text-on-primary);
+}
+
+/* A primary action that is not available yet must not look ready to press. */
+.board-center-actions button:not(.board-center-actions__secondary):disabled,
+.panel__auction-form button[type='submit']:disabled,
+.panel__debt-actions > button:first-child:disabled,
+.contextual-decision button:first-child:disabled,
+.mobile-action-bar__actions > button:not(.mobile-action-bar__secondary):disabled {
+  border-color: var(--color-disabled-border);
+  background: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
 }
 
 @media (hover: hover) {
