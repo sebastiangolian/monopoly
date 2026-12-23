@@ -314,6 +314,8 @@ export default function GamePanel({
   const paymentQueue: Debt[] = game.debt
     ? [game.debt, ...game.pendingPayments]
     : []
+  // More than one player left at the end means that the round limit decided the game.
+  const endedByRoundLimit = game.phase === 'gameOver' && game.players.filter((player) => !player.bankrupt).length > 1
   const finalStandings = game.phase === 'gameOver' ? calculateFinalStandings(game) : []
   const transferredMortgages = game.bankruptcySummary?.creditorName
     ? game.bankruptcySummary.properties.map((name) => edition.spaces.findIndex((candidate) => candidate.space.name === name))
@@ -436,6 +438,9 @@ export default function GamePanel({
         <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>
         {/* Stage 56: the dice are shown once, in the board centre (desktop) or the action bar (phones). */}
       </p>
+      {game.roundLimit && game.phase !== 'gameOver' && (
+        <p className="panel__round">{interpolate(ui.roundOf, { round: Math.min(game.round ?? 1, game.roundLimit), limit: game.roundLimit })}</p>
+      )}
       <ul className="panel__cash-list" aria-label={ui.panel.playersCash}>
         {game.players.map((cashPlayer, index) => (
           <li
@@ -469,18 +474,19 @@ export default function GamePanel({
         <section ref={gameOverDialogRef} className="panel__game-over contextual-decision mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="winner-heading" tabIndex={-1}>
           <h2 id="winner-heading">{dictionary.game.gameOver}</h2>
           <p className="panel__winner"><strong>{interpolate(dictionary.game.winner, { player: playerName(game.winnerId) })}</strong></p>
+          {endedByRoundLimit && <p className="panel__round-limit-reached">{ui.roundLimitReached}</p>}
           <h3>{dictionary.game.finalStandings}</h3>
-          <div className="panel__standings-scroll">
+          <div className="panel__standings-scroll" role="region" aria-label={dictionary.accessibility.standings} tabIndex={0}>
             <table className="panel__standings">
               <caption>{dictionary.accessibility.standings}</caption>
               <thead>
                 <tr>
                   <th scope="col">#</th>
                   <th scope="col">{dictionary.common.player}</th>
-                  <th scope="col">{dictionary.game.status}</th>
+                  <th scope="col">{dictionary.game.netWorth}</th>
                   <th scope="col">{dictionary.common.cash}</th>
                   <th scope="col">{dictionary.game.propertyValue}</th>
-                  <th scope="col">{dictionary.game.netWorth}</th>
+                  <th scope="col">{dictionary.game.status}</th>
                 </tr>
               </thead>
               <tbody>
@@ -488,16 +494,16 @@ export default function GamePanel({
                   <tr key={standing.playerId} className={standing.playerId === game.winnerId ? 'is-winner' : undefined}>
                     <td>{index + 1}</td>
                     <th scope="row">{standing.playerName}</th>
-                    <td>{standing.bankrupt ? dictionary.game.bankrupt : dictionary.game.winnerStatus}</td>
+                    <td><strong>{money(standing.netWorth, language)}</strong></td>
                     <td>{money(standing.cash, language)}</td>
                     <td>{money(standing.propertyValue, language)}</td>
-                    <td><strong>{money(standing.netWorth, language)}</strong></td>
+                    <td>{standing.bankrupt ? dictionary.game.bankrupt : standing.playerId === game.winnerId ? dictionary.game.winnerStatus : ui.stillInGame}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <button type="button" className="panel__new-game" onClick={onNewGame}>{dictionary.game.newGame}</button>
+          <button type="button" className="panel__new-game" onClick={onNewGame} data-dialog-initial-focus>{dictionary.game.newGame}</button>
         </section>
       )}
       {game.bankruptcySummary && (

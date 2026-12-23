@@ -18,6 +18,8 @@ type E2EControls = {
   mortgagedProperties?: number[]
   /** Test-only starting board positions, indexed by player order. */
   playerPositions?: number[]
+  /** Test-only round to start in, to reach a round limit quickly. */
+  round?: number
 }
 
 declare global {
@@ -48,10 +50,10 @@ function isPermutation(order: readonly number[] | undefined, length: number): or
 }
 
 /** Start a game, optionally applying deterministic E2E-only deck and ownership fixtures. */
-export function createAppGame(names: readonly string[], editionId = DEFAULT_EDITION_ID, controllers?: readonly PlayerController[], difficulties?: readonly (ComputerDifficulty | null)[]): GameState {
+export function createAppGame(names: readonly string[], editionId = DEFAULT_EDITION_ID, controllers?: readonly PlayerController[], difficulties?: readonly (ComputerDifficulty | null)[], roundLimit: number | null = null): GameState {
   diceIndex = 0
   if (!E2E_MODE) {
-    const game = createGame(names, { editionId, seed: randomSeed() })
+    const game = createGame(names, { editionId, seed: randomSeed(), roundLimit })
     return controllers ? { ...game, players: game.players.map((player, index) => ({ ...player, controller: controllers[index] ?? 'human', difficulty: controllers[index] === 'computer' ? difficulties?.[index] ?? 'normal' : null })) } : game
   }
 
@@ -59,6 +61,7 @@ export function createAppGame(names: readonly string[], editionId = DEFAULT_EDIT
   const edition = getEdition(editionId)
   const game = createGame(names, {
     editionId,
+    roundLimit,
     shuffle: (items) => {
       const deck: DeckName = deckIndex++ === 0 ? 'chance' : 'communityChest'
       const order = getControls()?.cardOrder?.[deck]
@@ -89,6 +92,7 @@ export function createAppGame(names: readonly string[], editionId = DEFAULT_EDIT
     controls.playerCash.every((cash) => Number.isSafeInteger(cash) && cash >= 0)
   return {
     ...configuredGame,
+    round: controls?.round ?? configuredGame.round,
     owners,
     buildings: controls?.buildings ?? configuredGame.buildings,
     mortgaged: controls?.mortgagedProperties ?? configuredGame.mortgaged,

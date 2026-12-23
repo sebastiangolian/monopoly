@@ -11,6 +11,7 @@ const setup: GameSetup = {
   difficulties: [null, 'hard', null],
   count: 3,
   editionId: 'poland',
+  roundLimit: 20,
 }
 
 describe('last game setup', () => {
@@ -30,9 +31,15 @@ describe('last game setup', () => {
     ['a name that is too long', JSON.stringify({ ...setup, names: ['A'.repeat(21), 'B', 'C'] })],
     ['an unknown controller', JSON.stringify({ ...setup, controllers: ['human', 'robot', 'human'] })],
     ['an unknown difficulty', JSON.stringify({ ...setup, difficulties: [null, 'extreme', null] })],
+    ['an unknown game length', JSON.stringify({ ...setup, roundLimit: 7 })],
     ['an unknown edition', JSON.stringify({ ...setup, editionId: 'mars' })],
   ])('falls back to the defaults for %s', (_, raw) => {
     expect(readLastSetup(storageWith(raw))).toEqual(defaultSetup())
+  })
+
+  it('reads a setup stored before game length existed as having no limit', () => {
+    const { roundLimit: _, ...older } = setup
+    expect(readLastSetup(storageWith(JSON.stringify(older)))).toEqual({ ...setup, roundLimit: null })
   })
 
   it('stays usable when storage throws', () => {

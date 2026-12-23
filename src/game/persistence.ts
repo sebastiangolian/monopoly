@@ -318,6 +318,8 @@ function isGameState(value: unknown): value is GameState {
     !isDeck(value.decks.chance, 'chance', players) ||
     !isDeck(value.decks.communityChest, 'communityChest', players) ||
     !isInteger(value.randomState, 0, 0xffffffff) ||
+    (value.round !== undefined && !isInteger(value.round, 1)) ||
+    (value.roundLimit !== undefined && value.roundLimit !== null && !isInteger(value.roundLimit, 1)) ||
     !(value.lastCard === null || (
       isRecord(value.lastCard) &&
       isDeckName(value.lastCard.deck) &&
@@ -438,7 +440,9 @@ function isGameState(value: unknown): value is GameState {
       state.auction !== null && state.auction.propertyIndex === index)) return false
   }
   if (state.phase === 'gameOver') {
-    if (players.filter((player) => !player.bankrupt).length !== 1 ||
+    // Several players may remain only when the round limit ended the game.
+    const endedByRoundLimit = Boolean(state.roundLimit) && state.round === state.roundLimit
+    if ((players.filter((player) => !player.bankrupt).length !== 1 && !endedByRoundLimit) ||
       players[state.winnerId as number].bankrupt) return false
   } else if (state.winnerId !== null) return false
   if (state.bankruptcySummary !== null && !(

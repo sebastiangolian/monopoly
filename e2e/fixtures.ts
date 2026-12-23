@@ -13,6 +13,7 @@ export type E2EConfig = {
   buildings?: Record<number, number | 'hotel'>
   mortgagedProperties?: number[]
   playerPositions?: number[]
+  round?: number
 }
 
 type Fixtures = {

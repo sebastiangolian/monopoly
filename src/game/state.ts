@@ -200,6 +200,10 @@ export type GameState = {
   bankruptcyOrder?: readonly number[]
   /** Most recent bankruptcy, retained for a clear post-resolution UI summary. */
   bankruptcySummary: BankruptcySummary | null
+  /** Current round, from 1: it advances when the turn passes back to the first remaining player. Optional for older saves. */
+  round?: number
+  /** Last round of the game, after which the highest net worth wins; null or absent means no limit. */
+  roundLimit?: number | null
   /** Stable player id of the winner; null until the game ends. */
   winnerId: number | null
   /** Current auction snapshot; null outside the auction phase. */
