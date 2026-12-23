@@ -19,7 +19,9 @@ for (const viewport of phoneViewports) {
       // colour, icon and price, and names return at 2× zoom, reading at 10px or more.
       await expect(page.locator('.space__name').first()).toBeHidden()
       await expect(page.locator('.space__note').first()).toBeVisible()
-      for (let step = 0; step < 4; step++) await page.getByRole('button', { name: 'Zoom in' }).click()
+      // The zoom controls show only while the board is zoomed in; the plus key works on the focused board.
+      await stage.focus()
+      for (let step = 0; step < 4; step++) await page.keyboard.press('+')
       await expect(page.locator('.board-viewport__zoom')).toHaveText('200%')
       await expect(page.locator('.space__name').first()).toBeVisible()
       const nameSize = await page.locator('.space__name').first().evaluate((element) => parseFloat(getComputedStyle(element).fontSize))

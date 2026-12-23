@@ -1,0 +1,116 @@
+/* Phones held upright. Loaded after index.css, so these rules win without extra specificity.
+   The whole turn fits on one screen: header, board, tabs and the action bar. */
+@media (max-width: 599px) and (orientation: portrait) {
+  .app {
+    --phone-bar-height: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .header {
+    padding-block: 0.15rem;
+  }
+
+  .app__main {
+    padding-top: 0;
+  }
+
+  .game-layout {
+    gap: 0.35rem;
+    padding-bottom: var(--phone-bar-height);
+  }
+
+  /* The board takes the full width; only very short screens shrink it to keep the tabs visible. */
+  .game-layout > .board-viewport {
+    position: relative;
+    width: min(100%, calc(100svh - 11rem));
+    max-width: 100%;
+    margin-block: 0;
+  }
+
+  /* Pinch or double-tap to zoom. The controls appear over the board only while it is zoomed in
+     (or when they get keyboard focus), so they take no space from the board. */
+  .board-viewport__controls {
+    position: absolute;
+    z-index: 910;
+    inset-inline: 0;
+    bottom: 0.5rem;
+    width: fit-content;
+    margin-inline: auto;
+    padding: 0.25rem;
+    border-radius: var(--radius-lg);
+    background: rgb(16 24 20 / 78%);
+    color: #fff;
+  }
+
+  .board-viewport__controls[data-zoomed='false']:not(:focus-within) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .board-viewport__zoom {
+    min-width: 3rem;
+    padding-inline-end: 0.35rem;
+  }
+
+  /* Tabs stay at the top while a long tab scrolls under them. */
+  .game-layout__panel,
+  .game-layout__panel > .panel {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .mobile-panel-tabs {
+    margin: 0 0 0.5rem;
+    padding: 0.2rem;
+  }
+
+  /* Tall enough that every tab can scroll its content up to the tabs. */
+  .panel:not([data-mobile-tab-active='game']) {
+    min-height: calc(100svh - var(--phone-bar-height));
+  }
+
+  /* One row: whose turn it is on the left, the action on the right. */
+  .mobile-action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.6rem;
+    padding-top: 0.45rem;
+    padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-action-bar__status {
+    flex: 0 1 auto;
+    min-height: 0;
+    font-size: 0.85rem;
+  }
+
+  .mobile-action-bar__status strong {
+    max-width: 7rem;
+  }
+
+  .mobile-action-bar__actions {
+    flex: 1 1 9rem;
+    width: auto;
+  }
+
+  .mobile-action-bar__actions:empty {
+    display: none;
+  }
+
+  .mobile-action-bar__actions > button {
+    min-height: 2.85rem;
+    font-size: 0.95rem;
+  }
+
+  /* Two or more controls get their own row under the player's name. */
+  .mobile-action-bar__actions:has(> :nth-child(2)) {
+    flex-basis: 100%;
+  }
+
+  .mobile-action-bar__actions:has(> :nth-child(2)) > button {
+    font-size: 0.85rem;
+  }
+
+  .game-layout:has(.mobile-action-bar__actions > :nth-child(2)) {
+    padding-bottom: calc(var(--phone-bar-height) + 2rem);
+  }
+}

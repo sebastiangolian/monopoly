@@ -92,7 +92,8 @@ test('short narrow phone keeps the board clear of the fixed action bar', async (
   })
 
   expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewportWidth)
-  expect(metrics.boardWidth).toBeLessThanOrEqual(320)
+  // The zoom controls no longer take a row above the board, so it can use the full width.
+  expect(metrics.boardWidth).toBeGreaterThanOrEqual(340)
   expect(metrics.boardBottom).toBeLessThanOrEqual(metrics.actionBarTop)
   expect(metrics.actionBarBottom).toBeLessThanOrEqual(metrics.viewportHeight)
 })

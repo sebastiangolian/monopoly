@@ -46,10 +46,8 @@ test('board labels fit every edition, language and required viewport', async ({ 
 
         if (viewport.width === 390) {
           // Zooming in to 2× shows abbreviations that fit and read at 10px or more after scaling.
-          await page.getByRole('button', { name: zoomIn[language] }).click()
-          await page.getByRole('button', { name: zoomIn[language] }).click()
-          await page.getByRole('button', { name: zoomIn[language] }).click()
-          await page.getByRole('button', { name: zoomIn[language] }).click()
+          await page.locator('.board-viewport__stage').focus()
+          for (let step = 0; step < 4; step++) await page.keyboard.press('+')
           await expect(page.locator('.board[data-zoom-detail] .space__name').first()).toBeVisible()
           const zoomed = await measureLabels(page)
           expect(zoomed, `${language}/${edition}: every name is shown at 2× zoom`).toHaveLength(40)
@@ -65,7 +63,6 @@ test('board labels fit every edition, language and required viewport', async ({ 
   }
 })
 
-const zoomIn = { en: 'Zoom in', pl: 'Powiększ planszę', es: 'Ampliar tablero' } as const
 const fitBoard = { en: 'Fit board', pl: 'Dopasuj planszę', es: 'Ajustar tablero' } as const
 
 type LabelMeasurement = Awaited<ReturnType<typeof measureLabels>>[number]

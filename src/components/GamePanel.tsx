@@ -16,6 +16,9 @@ import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
 
+/** Phones held upright, where the panel scrolls below the board (see phone.css). */
+const PHONE_PORTRAIT = '(max-width: 599px) and (orientation: portrait)'
+
 type GamePanelProps = {
   game: GameState
   language?: Language
@@ -142,6 +145,13 @@ export default function GamePanel({
   const selectTab = (tab: 'game' | 'players' | 'properties' | 'log') => {
     if (tab === 'game') setHiddenDebtKey(null)
     setMobileTab(tab)
+    // On phones the panel is below the board: bring the tab's content into view, or the board back for Game.
+    if (typeof window !== 'undefined' && window.matchMedia?.(PHONE_PORTRAIT).matches) {
+      window.requestAnimationFrame(() => {
+        if (tab === 'game') window.scrollTo({ top: 0 })
+        else panelRef.current?.scrollIntoView({ block: 'start' })
+      })
+    }
   }
   const [revealedTrade, setRevealedTrade] = useState<GameState['trade']>(null)
   const tradeRecipientPlayer = game.trade ? game.players.find((player) => player.id === game.trade?.recipientId) : undefined

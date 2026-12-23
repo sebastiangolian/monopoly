@@ -134,8 +134,10 @@ export default function Board({ children, overlay, game, language = 'en', onMove
     const point = { x: event.clientX, y: event.clientY }
     pointers.current.set(event.pointerId, point)
     if (pointers.current.size === 1) {
-      const now = Date.now()
-      if (now - lastTap.current < DOUBLE_TAP_DELAY) {
+      // A tap on a space opens its details, so only taps outside the spaces count towards a double-tap.
+      const onSpace = event.target instanceof Element && event.target.closest('.space__details-trigger') !== null
+      const now = onSpace ? 0 : Date.now()
+      if (!onSpace && now - lastTap.current < DOUBLE_TAP_DELAY) {
         const rect = event.currentTarget.getBoundingClientRect()
         const local = { x: event.clientX - rect.left, y: event.clientY - rect.top }
         setZoom((current) => {
@@ -276,7 +278,7 @@ export default function Board({ children, overlay, game, language = 'en', onMove
   const spaces = getEdition(game.editionId).spaces.map(({ space }) => space)
   return (
     <section className="board-viewport" aria-label={t.boardLabel}>
-      <div className="board-viewport__controls" role="group" aria-label={labels.instructions}>
+      <div className="board-viewport__controls" data-zoomed={zoom.scale > MIN_ZOOM} role="group" aria-label={labels.instructions}>
         <button type="button" onClick={() => changeZoom(ZOOM_STEP)} aria-label={labels.zoomIn} disabled={zoom.scale >= MAX_ZOOM}>+</button>
         <button type="button" onClick={() => changeZoom(-ZOOM_STEP)} aria-label={labels.zoomOut} disabled={zoom.scale <= MIN_ZOOM}>−</button>
         <button type="button" onClick={fitBoard}>{labels.fit}</button>
