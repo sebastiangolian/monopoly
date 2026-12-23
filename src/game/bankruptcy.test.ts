@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { INCOME_TAX_AMOUNT, SPACES, mortgageInterest, unmortgageCost } from '../board/spaces'
 import { CARDS } from './cards'
+import { validateGameState } from './persistence'
 import {
   JAIL_BAIL,
   JAIL_POSITION,
@@ -546,5 +547,34 @@ describe('active-player bankruptcy turn transition', () => {
     expect(completed.current).toBe(1)
     expect(completed.players[0].bankrupt).toBe(true)
     expect(completed.bankAuctionQueue).toBeNull()
+  })
+})
+
+describe('next player after the active player goes bankrupt', () => {
+  const bankruptAnn = (owners: GameState['owners'], inJail: boolean) => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    return declareBankruptcy({
+      ...base,
+      owners,
+      phase: 'debt',
+      debt: { debtorId: 0, creditorId: null, amount: 10 },
+      debtResumePhase: 'endTurn',
+      players: base.players.map((player) => player.id === 0
+        ? { ...player, cash: 0 }
+        : player.id === 1 ? { ...player, inJail, position: inJail ? 10 : 0 } : player),
+    })
+  }
+
+  it('starts in the Jail phase when they are in Jail, and in the roll phase otherwise', () => {
+    expect(bankruptAnn({}, true)).toMatchObject({ current: 1, phase: 'jail' })
+    expect(bankruptAnn({}, false)).toMatchObject({ current: 1, phase: 'roll' })
+  })
+
+  it('resumes in the Jail phase after the bankrupt player’s properties were auctioned', () => {
+    let state = bankruptAnn({ 1: 0 }, true)
+    expect(state.phase).toBe('auction')
+    while (state.phase === 'auction') state = dropOutOfAuction(state, state.auction!.currentBidderId!)
+    expect(state).toMatchObject({ current: 1, phase: 'jail', bankAuctionQueue: null })
+    expect(validateGameState(state)).toBe(true)
   })
 })
