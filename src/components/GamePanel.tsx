@@ -9,6 +9,7 @@ import { formatCurrency, formatCardCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { CARDS } from '../game/cards'
 import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, calculateNetWorth, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
+import type { PropertyGroup } from '../board/types'
 import type { Debt, GameState, TradeAssets } from '../game/state'
 import type { ComputerTurnSpeed } from '../game/ai/turn-preferences'
 import { getComputerActorId } from '../game/ai/driver'
@@ -789,8 +790,10 @@ export default function GamePanel({
       {propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
         <section className="panel__properties" data-mobile-tab="properties" id="mobile-properties-panel" role="tabpanel" aria-labelledby="mobile-tab-properties" tabIndex={0}>
           <h2 id="manage-properties-heading">{interpolate(ui.panel.manageProperties, { player: propertyManager.name })}</h2>
-          <p>{interpolate(ui.panel.bankHouseSupply, { available: availableHouseSupply(game), total: MAX_HOUSES })}</p>
-          <p>{interpolate(ui.panel.bankHotelSupply, { available: availableHotelSupply(game), total: MAX_HOTELS })}</p>
+          <div className="panel__bank-supply">
+            <p>{interpolate(ui.panel.bankHouseSupply, { available: availableHouseSupply(game), total: MAX_HOUSES })}</p>
+            <p>{interpolate(ui.panel.bankHotelSupply, { available: availableHotelSupply(game), total: MAX_HOTELS })}</p>
+          </div>
           {manageableProperties.length === 0 ? (
             <p>{ui.panel.noProperties}</p>
           ) : (
@@ -801,12 +804,15 @@ export default function GamePanel({
                   className={`panel__property-group panel__property-group--${group.type}`}
                   data-property-group={group.key}
                   aria-label={group.type === 'property'
-                    ? group.key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase())
+                    ? ui.colourGroups[group.key as PropertyGroup]
                     : group.type === 'railroad' ? dictionary.property.railroadCount : dictionary.property.utilityCount}
                 >
                   {group.type === 'property' && (
                     <h3 className="panel__property-group-title">
-                      {group.key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase())}
+                      {ui.colourGroups[group.key as PropertyGroup]}{' '}
+                      <span className="panel__property-group-count">
+                        {group.indexes.length}/{board.filter((space) => space.type === 'property' && space.group === group.key).length}
+                      </span>
                     </h3>
                   )}
                   <ul className="panel__property-list">
@@ -899,11 +905,6 @@ export default function GamePanel({
                     : interpolate(ui.panel.housesOf, { count: development })
                   : null
                 const notMortgagedStatus = ui.panel.notMortgaged || (language === 'pl' ? 'Bez hipoteki' : language === 'es' ? 'Sin hipoteca' : 'Not mortgaged')
-                const status = mortgaged
-                  ? ui.panel.mortgaged
-                  : developmentStatus
-                    ? `${notMortgagedStatus} · ${developmentStatus}`
-                    : notMortgagedStatus
                 return (
                   <li
                     key={index}
@@ -919,7 +920,10 @@ export default function GamePanel({
                           aria-hidden="true"
                         />
                         <strong className="panel__property-name">{space.name}</strong>
-                        <span className="panel__property-status">{ui.panel.status} {status}</span>
+                        <span className="panel__property-status">
+                          <span className="panel__property-status-plain">{ui.panel.status} {!mortgaged && notMortgagedStatus}{!mortgaged && developmentStatus && ' · '}</span>
+                          {mortgaged ? ui.panel.mortgaged : developmentStatus}
+                        </span>
                       </header>
                       <dl className="panel__property-details">
                         <div>
@@ -978,7 +982,7 @@ export default function GamePanel({
                             {interpolate(ui.panel.unmortgageAction, { amount: money(releaseCost, language) })}
                           </button>
                         ) : (
-                          <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{ui.panel.mortgage}</button>
+                          <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{`${ui.panel.mortgage} — ${money(mortgageValueFor(index))}`}</button>
                         )}
                       </div>
                     </article>

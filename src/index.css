@@ -1003,6 +1003,11 @@ body {
   font-size: 0.82rem;
   font-weight: 700;
 }
+.panel__property-group-count {
+  color: #4b5563;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
 .panel__property-list {
   display: grid;
   gap: 0.45rem;
@@ -4353,8 +4358,8 @@ fieldset:disabled > legend {
 }
 
 .panel__property-item {
-  border-color: rgb(255 255 255 / 42%);
-  background-color: var(--color-surface-green-raised);
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
   box-shadow: var(--shadow-sm);
 }
 

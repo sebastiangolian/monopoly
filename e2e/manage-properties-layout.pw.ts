@@ -64,7 +64,10 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
             const panelRect = element.getBoundingClientRect()
             const cards = [...element.querySelectorAll<HTMLElement>('.panel__property-card')]
             const actions = [...element.querySelectorAll<HTMLElement>('.panel__property-actions')]
+            // Phones held upright list only the actions available now, side by side.
+            const phone = window.matchMedia('(max-width: 599px) and (orientation: portrait)').matches
             const buttons = [...element.querySelectorAll<HTMLButtonElement>('.panel__property-actions button')]
+              .filter((button) => !phone || !button.disabled)
             return {
               clientWidth: element.clientWidth,
               scrollWidth: element.scrollWidth,
@@ -97,7 +100,7 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
                 const longestWordWidth = Math.max(...words.map((word) => context.measureText(word).width))
                 return rect.width + 1 >= longestWordWidth
               }),
-              narrowActionsAreStacked: panelRect.width > 0 && panelRect.width <= 544
+              narrowActionsAreStacked: !phone && panelRect.width > 0 && panelRect.width <= 544
                 ? actions.every((action) => getComputedStyle(action).display === 'grid' &&
                     [...action.querySelectorAll('button')].every((button) => button.getBoundingClientRect().width >= action.clientWidth - 1))
                 : true,
