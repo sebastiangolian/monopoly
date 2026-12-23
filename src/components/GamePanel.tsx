@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import GameLog from './GameLog'
+import GameStatistics from './GameStatistics'
 import TradeProposalForm from './TradeProposalForm'
 import Dice from './Dice'
 import { getDiceRoll, type DiceRoll } from './diceRoll'
@@ -503,6 +504,7 @@ export default function GamePanel({
               </tbody>
             </table>
           </div>
+          <GameStatistics game={game} language={language} />
           <button type="button" className="panel__new-game" onClick={onNewGame} data-dialog-initial-focus>{dictionary.game.newGame}</button>
         </section>
       )}
