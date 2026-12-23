@@ -405,18 +405,13 @@ describe('responsive gameplay layout regressions', () => {
   })
 
   it('places board left and panel right in landscape and constrains document scrolling', () => {
-    expect(css).toContain('@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px)')
+    expect(css).toContain('@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (min-height: 501px) and (max-height: 900px)')
     expect(css).toMatch(/\.game-layout\s*\{[\s\S]*?grid-template-columns: minmax\(0, min\(68dvh, 52vw\)\) minmax\(0, 1fr\)/)
     expect(css).toMatch(/html,\s*body,\s*#root\s*\{[\s\S]*?height: 100%;[\s\S]*?overflow: hidden/)
     expect(css).toMatch(/\.game-layout__panel\s*\{[\s\S]*?overflow-x: hidden;[\s\S]*?overflow-y: auto/)
     expect(css).toMatch(/\.board-viewport__stage\s*\{[\s\S]*?min-height: 0/)
   })
 
-  it('keeps a compact action bar on short landscape phones while avoiding document scroll', () => {
-    expect(css).toContain('@media (orientation: landscape) and (min-width: 480px) and (max-width: 599px) and (max-height: 450px)')
-    expect(css).toMatch(/\.mobile-action-bar\s*\{[\s\S]*?display: grid !important/)
-    expect(css).toMatch(/\.mobile-action-bar__actions\s*\{[\s\S]*?flex-wrap: wrap/)
-  })
 })
 
 describe('Manage properties panel', () => {

@@ -19,8 +19,9 @@ import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
 
 /** Phones held upright, where the panel scrolls below the board (see phone.css). */
-const isPhonePortrait = () => typeof window !== 'undefined' &&
-  Boolean(window.matchMedia?.('(max-width: 599px) and (orientation: portrait)').matches)
+const matchesMedia = (query: string) => typeof window !== 'undefined' && Boolean(window.matchMedia?.(query).matches)
+const isPhonePortrait = () => matchesMedia('(max-width: 599px) and (orientation: portrait)')
+const isPhone = () => isPhonePortrait() || matchesMedia('(orientation: landscape) and (max-width: 1024px) and (max-height: 500px)')
 
 /** One-tap raises offered in an auction. */
 const AUCTION_RAISES = [10, 50, 100] as const
@@ -648,14 +649,14 @@ export default function GamePanel({
                       onClick={() => onAuctionBid(auctionBidder.id, auction.currentBid + raise)}
                       disabled={computerBids || auction.currentBid + raise > auctionBidder.cash}
                       // Focusing the amount would open the on-screen keyboard over the auction.
-                      data-dialog-initial-focus={index === 0 && isPhonePortrait() ? true : undefined}
+                      data-dialog-initial-focus={index === 0 && isPhone() ? true : undefined}
                     >
                       <strong>+{money(raise)}</strong> <small>{money(auction.currentBid + raise)}</small>
                     </button>
                   ))}
                 </div>
                 <label htmlFor="auction-bid">{interpolate(ui.panel.offerRange, { minimum: money(auction.currentBid + 1), maximum: money(auctionBidder.cash) })}</label>
-                <input id="auction-bid" name="bid" type="number" data-dialog-initial-focus={isPhonePortrait() ? undefined : true} disabled={computerBids} inputMode="numeric" min={auction.currentBid + 1}
+                <input id="auction-bid" name="bid" type="number" data-dialog-initial-focus={isPhone() ? undefined : true} disabled={computerBids} inputMode="numeric" min={auction.currentBid + 1}
                   max={auctionBidder.cash} step="1" required value={auctionBid}
                   onChange={(event) => setAuctionBid(event.target.value)} />
                 <button type="submit" disabled={computerBids || !Number.isSafeInteger(Number(auctionBid)) || Number(auctionBid) <= auction.currentBid || Number(auctionBid) > auctionBidder.cash}>

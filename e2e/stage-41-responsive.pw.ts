@@ -72,7 +72,7 @@ test.describe('Stage 41 responsive phone landscape', () => {
     expect(panelBox).not.toBeNull()
     expect(boardBox!.x + boardBox!.width).toBeLessThanOrEqual(panelBox!.x)
     await expect(page.getByRole('tablist', { name: 'Game panel navigation' })).toBeVisible()
-    await expect(page.locator('.panel__actions')).toBeVisible()
+    await expect(page.locator('.mobile-action-bar').getByRole('button', { name: 'Roll dice' })).toBeInViewport({ ratio: 1 })
     const dimensions = await page.evaluate(() => ({
       width: document.documentElement.scrollWidth,
       height: document.documentElement.scrollHeight,

@@ -29,7 +29,7 @@ type SpaceProps = {
 
 const CORNER_ICONS: Record<'go' | 'jail' | 'freeParking' | 'goToJail', SpaceIconName> = { go: 'go', jail: 'jail', freeParking: 'parking', goToJail: 'police' }
 
-function details(space: BoardSpace, index: number, language: Language, game: GameState): { icon?: SpaceIconName; note?: string } {
+function details(space: BoardSpace, index: number, language: Language, game: GameState): { icon?: SpaceIconName; note?: string; notePrefix?: string } {
   const edition = getEdition(game.editionId)
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const id = edition.spaces[index]?.id
@@ -40,7 +40,7 @@ function details(space: BoardSpace, index: number, language: Language, game: Gam
     case 'property': return { note: money(price) }
     case 'railroad': return { icon: 'train', note: money(price) }
     case 'utility': return { icon: 'utility', note: money(price) }
-    case 'tax': return { icon: 'tax', note: `${t.pay} ${money(index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax)}` }
+    case 'tax': return { icon: 'tax', notePrefix: t.pay, note: money(index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax) }
     case 'card': return { icon: space.deck === 'chance' ? 'chance' : 'community' }
   }
 }
@@ -276,7 +276,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       restoreDialogTriggerFocus(triggerRef.current)
     }
   }, [dialogOpen])
-  const { icon, note } = details(space, index, language, game)
+  const { icon, note, notePrefix } = details(space, index, language, game)
   const abbreviation = getEdition(game.editionId).spaces[index]?.abbreviation ?? space.name
   const group = space.type === 'property' ? space.group : undefined
   const ownerId = game.owners[index]
@@ -317,7 +317,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
               <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
             </span>
             {icon && <span className="space__icon" aria-hidden="true"><SpaceIcon name={icon} /></span>}
-            {note && <span className="space__note">{note}</span>}
+            {note && <span className="space__note">{notePrefix && <span className="space__note-prefix">{notePrefix} </span>}{note}</span>}
           </span>
         </button>
       ) : (
@@ -327,7 +327,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
             <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
           </span>
           {icon && <span className="space__icon" aria-hidden="true"><SpaceIcon name={icon} /></span>}
-          {note && <span className="space__note">{note}</span>}
+          {note && <span className="space__note">{notePrefix && <span className="space__note-prefix">{notePrefix} </span>}{note}</span>}
         </span>
       )}
       {tokens.length > 0 && (
