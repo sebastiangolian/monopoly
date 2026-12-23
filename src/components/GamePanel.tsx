@@ -7,7 +7,7 @@ import { getEdition } from '../editions'
 import { formatCurrency, formatCardCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { CARDS } from '../game/cards'
-import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
+import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, calculateNetWorth, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
 import type { Debt, GameState, TradeAssets } from '../game/state'
 import type { ComputerTurnSpeed } from '../game/ai/turn-preferences'
 import { getComputerActorId } from '../game/ai/driver'
@@ -1004,6 +1004,9 @@ export default function GamePanel({
               )}
               {owed > 0 && <span className="panel__badge panel__badge--debt"> {interpolate(ui.panel.owesQueued, { amount: money(owed, language) })}</span>}
               {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__badge panel__badge--debt"> {ui.panel.mustActNow}</span>}
+              {!p.bankrupt && (
+                <div className="panel__net-worth">{dictionary.game.netWorth}: <strong>{money(calculateNetWorth(game, p.id), language)}</strong></div>
+              )}
               {game.phase === 'trade' && game.trade && !tradeRevealed ? (
                 <div className="panel__owned">{ui.panel.reviewTrade}</div>
               ) : owned.length === 0 ? (
