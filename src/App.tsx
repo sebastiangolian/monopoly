@@ -177,11 +177,11 @@ export default function App() {
           ) : (
             <>
               {saveMessage && <p role="status" className="setup__message">{saveMessage}</p>}
-              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} onStart={(names, controllers, difficulties, editionId) => {
-                const nextSetup = { names, controllers, difficulties, count: names.length, editionId }
+              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialRoundLimit={setup.roundLimit} onStart={(names, controllers, difficulties, editionId, roundLimit) => {
+                const nextSetup = { names, controllers, difficulties, count: names.length, editionId, roundLimit }
                 setSetup(nextSetup)
                 persistLastSetup(nextSetup)
-                setGame(createAppGame(names, editionId, controllers, difficulties))
+                setGame(createAppGame(names, editionId, controllers, difficulties, roundLimit))
               }} />
             </>
           )}

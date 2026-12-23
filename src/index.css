@@ -672,6 +672,11 @@ body {
 
 /* The app shell is dark green; keep the turn summary readable on that surface. */
 .panel__turn { color: #fff; }
+.panel__round {
+  margin: 0.25rem 0 0;
+  color: #fff;
+  font-size: 0.9rem;
+}
 
 /* Every player's cash on the Game tab: a light card that reads on the dark and the light panel. */
 .panel__cash-list {
@@ -743,7 +748,8 @@ body {
   flex: 1;
   min-width: 0;
 }
-.setup__players {
+.setup__players,
+.setup__length {
   display: grid;
   gap: 0.6rem;
   min-width: 0;
@@ -754,12 +760,14 @@ body {
   box-shadow: none;
 }
 .setup__players > legend,
+.setup__length > legend,
 .setup__editions > legend {
   margin-bottom: 0.5rem;
   padding: 0;
   font-weight: 750;
 }
-.setup__player-count {
+.setup__player-count,
+.setup__length-hint {
   margin: 0;
   color: #4b5563;
   font-size: 0.85rem;
@@ -844,6 +852,19 @@ body {
 .setup__segmented label:has(input:focus-visible) {
   outline: 3px solid var(--color-focus, #1d4ed8);
   outline-offset: 2px;
+}
+/* Four equal choices across the form, so the labels fit on a phone too. */
+.setup__length .setup__segmented {
+  display: grid;
+  grid-column: 1;
+  grid-row: auto;
+  justify-self: stretch;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.setup__length .setup__segmented label {
+  justify-content: center;
+  padding: 0 0.25rem;
+  text-align: center;
 }
 .setup__difficulty {
   justify-content: space-between;
@@ -3947,6 +3968,7 @@ label:has(> input[type='radio']),
 @media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px),
   (min-width: 1100px) and (orientation: landscape) {
   .game-layout__panel .panel__turn,
+  .game-layout__panel .panel__round,
   .game-layout__panel .panel__computer-speed label,
   .game-layout__panel .panel__computer-paused {
     color: inherit;

@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import { LANGUAGES } from '../i18n/types'
-import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS } from '../game/rules'
+import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS, ROUND_LIMITS, type RoundLimit } from '../game/rules'
 import type { ComputerDifficulty, PlayerController } from '../game/state'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import type { Edition } from '../editions/types'
@@ -21,7 +21,8 @@ type SetupProps = {
   initialEditionId?: string
   initialControllers?: PlayerController[]
   initialDifficulties?: (ComputerDifficulty | null)[]
-  onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string) => void
+  initialRoundLimit?: RoundLimit
+  onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string, roundLimit: RoundLimit) => void
 }
 
 export default function Setup({
@@ -30,6 +31,7 @@ export default function Setup({
   initialEditionId = DEFAULT_EDITION_ID,
   initialControllers,
   initialDifficulties,
+  initialRoundLimit = null,
   onStart,
   language = 'en',
 }: SetupProps) {
@@ -42,6 +44,7 @@ export default function Setup({
   const [difficulties, setDifficulties] = useState<(ComputerDifficulty | null)[]>(() =>
     Array.from({ length: MAX_PLAYERS }, (_, i) => initialDifficulties?.[i] ?? 'normal'),
   )
+  const [roundLimit, setRoundLimit] = useState<RoundLimit>(initialRoundLimit)
   const [validationError, setValidationError] = useState(false)
   const canRemovePlayer = count > MIN_PLAYERS
   const [names, setNames] = useState<string[]>(() =>
@@ -67,7 +70,7 @@ export default function Setup({
           setValidationError(true)
           return
         }
-        onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId)
+        onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit)
       }}
     >
       <h2 id="setup-heading">{t.setupTitle}</h2>
@@ -132,6 +135,18 @@ export default function Setup({
             <span aria-hidden="true">+ </span>{t.addPlayer}
           </button>
         )}
+      </fieldset>
+      <fieldset className="setup__length">
+        <legend>{t.gameLength}</legend>
+        <div className="setup__segmented">
+          {ROUND_LIMITS.map((limit) => (
+            <label key={limit ?? 'none'}>
+              <input type="radio" name="round-limit" value={limit ?? ''} checked={roundLimit === limit} aria-describedby="round-limit-hint" onChange={() => setRoundLimit(limit)} />
+              {' '}<span>{limit === null ? t.noRoundLimit : interpolate(t.roundCount, { count: limit })}</span>
+            </label>
+          ))}
+        </div>
+        <p id="round-limit-hint" className="setup__length-hint">{roundLimit === null ? t.noRoundLimitHint : t.roundLimitHint}</p>
       </fieldset>
       {validationError && <p role="alert">{t.requireHumanPlayer}</p>}
       <button type="submit" className="setup__start">{t.startGame}</button>

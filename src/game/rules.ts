@@ -12,6 +12,9 @@ export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 4
 export const MAX_HOUSES = 32
 export const MAX_HOTELS = 12
+/** Game lengths offered on the new game screen, in rounds; null plays until one player is left. */
+export const ROUND_LIMITS = [null, 10, 20, 30] as const
+export type RoundLimit = (typeof ROUND_LIMITS)[number]
 export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835'] as const
 /** Board index of the Jail / Just Visiting corner. */
 export const JAIL_POSITION = DEFAULT_EDITION.spaces.findIndex((s) => s.space.type === 'corner' && s.space.kind === 'jail')
@@ -32,7 +35,7 @@ export type Shuffle = <T>(items: readonly T[]) => T[]
 
 export function createGame(
   names: readonly string[],
-  options: { seed?: number; shuffle?: Shuffle; editionId?: string } = {},
+  options: { seed?: number; shuffle?: Shuffle; editionId?: string; roundLimit?: number | null } = {},
 ): GameState {
   const edition = getEdition(options.editionId ?? DEFAULT_EDITION_ID)
   const seed = options.seed ?? 0x6d2b79f5
@@ -65,6 +68,8 @@ export function createGame(
     events: [],
     bankruptcyOrder: [],
     bankruptcySummary: null,
+    round: 1,
+    roundLimit: options.roundLimit ?? null,
     winnerId: null,
     auction: null,
     bankAuctionQueue: null,
@@ -115,9 +120,19 @@ export function calculateNetWorth(state: GameState, playerId: number): number {
   return player ? player.cash + calculatePropertyValue(state, playerId) : 0
 }
 
+/** Players still in the game, richest first. Ties go to more cash, then to the earlier seat. */
+function rankByNetWorth(state: GameState): Player[] {
+  return state.players
+    .filter((player) => !player.bankrupt)
+    .map((player) => ({ player, worth: calculateNetWorth(state, player.id) }))
+    .sort((a, b) => b.worth - a.worth || b.player.cash - a.player.cash || a.player.id - b.player.id)
+    .map(({ player }) => player)
+}
+
 /**
- * Calculate deterministic final standings. The winner is always first; eliminated
- * players follow in reverse elimination order (most recently bankrupt first).
+ * Calculate deterministic final standings. The winner is always first, then the
+ * other players still in the game when the round limit ended it, by net worth;
+ * eliminated players follow in reverse elimination order (most recently bankrupt first).
  * Net worth is remaining cash plus the value of owned spaces and buildings.
  */
 export function calculateFinalStandings(state: GameState): FinalStanding[] {
@@ -127,7 +142,7 @@ export function calculateFinalStandings(state: GameState): FinalStanding[] {
     .map((id) => state.players.find((player) => player.id === id))
     .filter((player): player is Player => Boolean(player?.bankrupt))
   const ordered = winner
-    ? [winner, ...eliminated]
+    ? [winner, ...rankByNetWorth(state).filter((player) => player.id !== winner.id), ...eliminated]
     : eliminated
 
   // Keep the result deterministic even for legacy or externally constructed states
@@ -1043,7 +1058,11 @@ export function canPayDebt(state: GameState): boolean {
 function finishIfOnePlayerRemains(state: GameState): GameState {
   const survivors = state.players.filter((player) => !player.bankrupt)
   if (survivors.length !== 1) return { ...state, winnerId: null }
-  const winner = survivors[0]
+  return finishGame(state, survivors[0], `${survivors[0].name} wins! All other players are bankrupt.`)
+}
+
+/** Enter the terminal phase with the given winner and clear everything still pending. */
+function finishGame(state: GameState, winner: Player, message: string): GameState {
   return recordEvent({
     ...state,
     current: state.players.findIndex((player) => player.id === winner.id),
@@ -1058,7 +1077,7 @@ function finishIfOnePlayerRemains(state: GameState): GameState {
     dice: null,
     lastCard: null,
     doublesCount: 0,
-    message: `${winner.name} wins! All other players are bankrupt.`,
+    message,
   }, { type: 'gameWon', winnerId: winner.id }, winner.id)
 }
 
@@ -1843,8 +1862,16 @@ export function endTurn(state: GameState): GameState {
     current = (current + 1) % state.players.length
   } while (state.players[current].bankrupt)
   const next = state.players[current]
+  // The turn passing back to an earlier seat completes a round.
+  const round = state.round ?? 1
+  const roundCompleted = current <= state.current
+  if (roundCompleted && state.roundLimit && round >= state.roundLimit) {
+    const winner = rankByNetWorth(state)[0]
+    return finishGame(state, winner, `${winner.name} wins with the highest net worth after ${state.roundLimit} rounds.`)
+  }
   return recordEvent({
     ...state,
+    round: roundCompleted ? round + 1 : round,
     current,
     computerTradeTracking: { turnPlayerId: next.id, proposalsThisTurn: 0, rejectedOffers: [] },
     phase: next.inJail ? 'jail' : 'roll',
