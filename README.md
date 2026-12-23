@@ -33,6 +33,16 @@ The new game screen remembers the players, edition and length of the last game s
 
 If you cannot pay a required amount, the game pauses on the debt screen. Raise funds by selling buildings or mortgaging eligible properties, then settle the debt. If you cannot pay, declare bankruptcy.
 
+**End turns automatically** in Settings ends a turn two seconds after its last move; touch the screen to keep the turn, for example to build or trade.
+
+### Play on a phone
+
+A whole turn fits on one screen. The board centre shows whose turn it is, the dice, everyone's cash and the latest event; the button at the bottom is always the next action. On its side, the phone shows the board at full height with everything else next to it.
+
+- Purchases, auctions, Jail, debts and trade offers open from the bottom and leave the board in view. In an auction, raise the offer by 10, 50 or 100 with one tap.
+- Tap any space to see its price, owner and rents; swipe sideways or use the buttons to move to the next property.
+- Pinch or double-tap the board to zoom in and read the names on the spaces.
+
 ### Win
 
 The game ends when only one player remains solvent. With a round limit it also ends after the last round, and the highest net worth wins. Net worth is cash, plus the price of owned spaces (the mortgage value while mortgaged), plus the building cost of houses and hotels. Ties go to the player with more cash. The Players tab shows everyone's net worth during the game, and the game over screen shows the final standings and game statistics.
