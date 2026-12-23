@@ -46,7 +46,7 @@ import { getUi } from './i18n/ui'
 import { getDictionary } from './i18n'
 import { getInitialLanguage, persistLanguagePreference } from './i18n/preferences'
 import { getInitialComputerTurnSpeed, persistComputerTurnSpeed, getComputerTurnDelay, shouldWaitForBoardMovement } from './game/ai/turn-preferences'
-import { skipComputerActionsUntilHuman } from './game/ai/skip-to-human'
+import { finishComputerOnlyAuction, isComputerOnlyAuction, skipComputerActionsUntilHuman } from './game/ai/skip-to-human'
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage)
@@ -140,7 +140,10 @@ export default function App() {
       if (processedComputerStates.current.has(game)) return
       processedComputerStates.current.add(game)
 
-      const next = advanceComputerState(game, rollAppRandom)
+      // Nobody has to watch computers bid against each other in steps.
+      const next = isComputerOnlyAuction(game)
+        ? finishComputerOnlyAuction(game, rollAppRandom)
+        : advanceComputerState(game, rollAppRandom)
       // Commit only if this exact snapshot is still current and the game has
       // not ended while the delayed action was waiting. Ignore no-op results.
       setGame((current) => current === game && current.phase !== 'gameOver' && next !== game

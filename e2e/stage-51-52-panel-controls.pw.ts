@@ -56,7 +56,6 @@ for (const viewport of viewports) {
 
         await startGame(page, locale, edition, false)
         await expect(page.locator('#computer-turn-speed'), `${label}: humans-only game shows the speed select`).toHaveCount(0)
-        await expect(page.locator('#mobile-computer-turn-speed'), `${label}: humans-only game shows the phone speed select`).toHaveCount(0)
         await expect(page.locator('.panel__computer-pause'), `${label}: humans-only game shows Pause computer`).toHaveCount(0)
 
         // On phones the board centre names the player.
@@ -72,7 +71,8 @@ for (const viewport of viewports) {
         const speed = page.locator('#computer-turn-speed')
         await expect(speedLabel, `${label}: speed label`).toBeVisible()
         await expect(speed, `${label}: speed select`).toBeVisible()
-        await expect(page.locator('.panel__computer-pause'), `${label}: pause button`).toBeVisible()
+        // On phones the pause button is in the action bar while a computer plays.
+        if (viewport.name !== 'phone') await expect(page.locator('.panel__computer-pause'), `${label}: pause button`).toBeVisible()
         const labelContrast = await textContrast(page, '.panel__computer-speed label')
         expect(labelContrast.ratio, `${label}: speed label "${labelContrast.text}" is ${labelContrast.color} on ${labelContrast.background}`).toBeGreaterThanOrEqual(4.5)
         const [labelBox, speedBox] = [await speedLabel.boundingBox(), await speed.boundingBox()]

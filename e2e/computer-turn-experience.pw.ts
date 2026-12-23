@@ -80,7 +80,7 @@ test.describe('Stage 40 computer turn experience', () => {
     await selectors.button(page, 'Start game').click()
     await finishHumanRoll(page)
 
-    await expect(page.locator('.panel__computer-thinking')).toBeVisible()
+    await expect(page.locator('.mobile-action-bar__status')).toContainText('is thinking')
     const skip = page.locator('.mobile-action-bar').getByRole('button', { name: 'Skip to my turn' })
     await expect(skip).toBeVisible()
     await skip.click()
@@ -96,7 +96,7 @@ test.describe('Stage 40 computer turn experience', () => {
     await selectors.button(page, 'Start game').click()
     await finishHumanRoll(page)
 
-    const speed = page.locator('#mobile-computer-turn-speed')
+    const speed = page.locator('#computer-turn-speed')
     await expect(speed).toBeVisible()
     await speed.focus()
     await page.keyboard.press('ArrowDown')
