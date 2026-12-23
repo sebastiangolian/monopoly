@@ -2625,6 +2625,20 @@ describe('Stage 41 mandatory contextual decisions', () => {
     expect(markup).not.toContain('class="panel__message"')
   })
 
+  it('explains that passing starts an auction and shows the cash left after buying', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base,
+      phase: 'decision',
+      players: base.players.map((player) => player.id === 0 ? { ...player, position: 5, cash: 450 } : player),
+    }
+    const markup = renderPanel(game, true)
+    expect(markup).toContain('Cash after purchase: <strong>$250</strong>')
+    expect(markup).toContain('Pass – start auction')
+    expect(markup).toContain('If you pass, the property is auctioned. You can bid too.')
+    expect(markup).toContain('aria-describedby="purchase-decision-description purchase-pass-hint"')
+  })
+
   it('presents jail choices as a mandatory dialog and removes duplicate inline actions', () => {
     const base = createGame(['Ann', 'Bob'])
     const game: GameState = {
@@ -2809,5 +2823,22 @@ describe('cash of every player on the Game tab', () => {
       expect(list).toMatch(/<li class="is-bankrupt">[^]*?Bob<\/span>/)
       expect(list).toContain(`Bob</span><span class="panel__cash-amount">${getUi(language).panel.bankrupt}</span>`)
     }
+  })
+})
+
+describe('net worth on the Players tab', () => {
+  it('shows cash, spaces and buildings together, and nothing for a bankrupt player', () => {
+    const base = createGame(['Ann', 'Bob', 'Cara'])
+    const markup = renderPanel({
+      ...base,
+      owners: { 1: 0, 3: 0, 5: 1 },
+      buildings: { 1: 2 },
+      mortgaged: [5],
+      players: base.players.map((player) => player.id === 2 ? { ...player, bankrupt: true, cash: 0 } : player),
+    }, false)
+    expect(markup.match(/Net worth: <strong>[^<]*<\/strong>/g)).toEqual([
+      'Net worth: <strong>$1,720</strong>',
+      'Net worth: <strong>$1,600</strong>',
+    ])
   })
 })

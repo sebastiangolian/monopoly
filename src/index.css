@@ -583,6 +583,10 @@ body {
   border-color: #1d4ed8;
   background: rgba(29, 78, 216, 0.08);
 }
+.panel__net-worth {
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+}
 /* Stage 58: owned properties as colour-group chips with mortgage and building markers. */
 .panel__owned {
   display: flex;
@@ -1616,7 +1620,8 @@ body {
   color: #991b1b;
   border: 1px solid #991b1b;
 }
-.panel__auction-hint {
+.panel__auction-hint,
+.panel__purchase-hint {
   font-size: 0.9rem;
   color: #374151;
 }

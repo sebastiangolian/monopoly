@@ -7,7 +7,7 @@ import { getEdition } from '../editions'
 import { formatCurrency, formatCardCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { CARDS } from '../game/cards'
-import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
+import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, calculateNetWorth, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
 import type { Debt, GameState, TradeAssets } from '../game/state'
 import type { ComputerTurnSpeed } from '../game/ai/turn-preferences'
 import { getComputerActorId } from '../game/ai/driver'
@@ -542,9 +542,11 @@ export default function GamePanel({
         </section>
       )}
       {game.phase === 'decision' && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
-        <section ref={purchaseDialogRef} className="contextual-decision mobile-game-sheet panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" aria-describedby="purchase-decision-description" tabIndex={-1} data-game-sheet="purchase">
+        <section ref={purchaseDialogRef} className="contextual-decision mobile-game-sheet panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" aria-describedby="purchase-decision-description purchase-pass-hint" tabIndex={-1} data-game-sheet="purchase">
           <h2 id="purchase-decision-heading">{ui.panel.buyProperty}</h2>
           <p id="purchase-decision-description"><strong>{spaceName}</strong> — {ui.panel.purchasePrice} {money(price, language)}</p>
+          {game.players[game.current].cash >= price && <p className="panel__purchase-cash">{ui.panel.cashAfterPurchase} <strong>{money(game.players[game.current].cash - price, language)}</strong></p>}
+          <p id="purchase-pass-hint" className="panel__purchase-hint">{ui.panel.passHint}</p>
           <div className="panel__debt-actions">
             <button type="button" onClick={onBuy} disabled={!canBuy} data-dialog-initial-focus>{ui.panel.buyProperty}</button>
             <button type="button" className="board-center-actions__secondary" onClick={onPass}>{ui.panel.pass}</button>
@@ -1002,6 +1004,9 @@ export default function GamePanel({
               )}
               {owed > 0 && <span className="panel__badge panel__badge--debt"> {interpolate(ui.panel.owesQueued, { amount: money(owed, language) })}</span>}
               {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__badge panel__badge--debt"> {ui.panel.mustActNow}</span>}
+              {!p.bankrupt && (
+                <div className="panel__net-worth">{dictionary.game.netWorth}: <strong>{money(calculateNetWorth(game, p.id), language)}</strong></div>
+              )}
               {game.phase === 'trade' && game.trade && !tradeRevealed ? (
                 <div className="panel__owned">{ui.panel.reviewTrade}</div>
               ) : owned.length === 0 ? (
