@@ -43,7 +43,7 @@ function setupStyles(page: Page) {
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   test(`${viewport.width}x${viewport.height}: styled setup in every language and edition, started with one tap`, async ({ page }) => {
     await page.setViewportSize(viewport)
-    await page.addInitScript(() => localStorage.removeItem('monopoly.game.save'))
+    await page.addInitScript(() => { localStorage.removeItem('monopoly.game.save'); localStorage.removeItem('monopoly-last-setup') })
     for (const locale of locales) {
       for (const edition of editions) {
         const label = `${viewport.width} ${locale.code}/${edition}`

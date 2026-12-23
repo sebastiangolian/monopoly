@@ -11,7 +11,7 @@ const locales = [
 const editions = ['usa', 'europe', 'poland'] as const
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.removeItem('monopoly.game.save'))
+  await page.addInitScript(() => { localStorage.removeItem('monopoly.game.save'); localStorage.removeItem('monopoly-last-setup') })
 })
 
 test.describe('390x844 phone action bar', () => {

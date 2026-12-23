@@ -57,7 +57,7 @@ test.describe('notification placement', () => {
 
 test('the notification covers neither the title nor the board controls nor the panel', async ({ game, page }) => {
   // Leaving the page saves the game, so drop the save on every load to start fresh per viewport.
-  await page.addInitScript(() => localStorage.removeItem('monopoly.game.save'))
+  await page.addInitScript(() => { localStorage.removeItem('monopoly.game.save'); localStorage.removeItem('monopoly-last-setup') })
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport)
     await game.startGame({ players: ['Ann', 'Bob'] })

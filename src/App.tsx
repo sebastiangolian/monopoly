@@ -37,7 +37,8 @@ import {
   rejectTrade,
 } from './game/rules'
 import { readGameSave, removeGameSave, saveGame } from './game/persistence'
-import type { ComputerDifficulty, GameState, PlayerController } from './game/state'
+import { persistLastSetup, readLastSetup } from './game/setup-preferences'
+import type { GameState } from './game/state'
 import { createAppGame, rollAppDice, rollAppRandom } from './game/e2eControls'
 import type { Language } from './i18n/types'
 import { getUi } from './i18n/ui'
@@ -71,7 +72,8 @@ export default function App() {
         return ''
     }
   })()
-  const [setup, setSetup] = useState({ names: [] as string[], controllers: [] as PlayerController[], difficulties: [] as (ComputerDifficulty | null)[], count: 2, editionId: 'usa' })
+  // Prefilled from the last game started on this device; kept after New game and Restart.
+  const [setup, setSetup] = useState(readLastSetup)
   // Incremented by Restart in the header's Settings menu; the panel opens its confirmation.
   const [restartRequest, setRestartRequest] = useState(0)
 
@@ -176,7 +178,9 @@ export default function App() {
             <>
               {saveMessage && <p role="status" className="setup__message">{saveMessage}</p>}
               <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} onStart={(names, controllers, difficulties, editionId) => {
-                setSetup({ names, controllers, difficulties, count: names.length, editionId })
+                const nextSetup = { names, controllers, difficulties, count: names.length, editionId }
+                setSetup(nextSetup)
+                persistLastSetup(nextSetup)
                 setGame(createAppGame(names, editionId, controllers, difficulties))
               }} />
             </>
@@ -262,7 +266,6 @@ export default function App() {
               }}
               onRestart={() => {
                 removeGameSave()
-                setSetup({ names: [], controllers: [], difficulties: [], count: 2, editionId: 'usa' })
                 setGame(null)
               }}
               canBuy={canBuy(displayGame)}

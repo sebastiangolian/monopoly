@@ -38,7 +38,7 @@ function gluedBlocks(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.removeItem('monopoly.game.save'))
+  await page.addInitScript(() => { localStorage.removeItem('monopoly.game.save'); localStorage.removeItem('monopoly-last-setup') })
 })
 
 for (const viewport of viewports) {
