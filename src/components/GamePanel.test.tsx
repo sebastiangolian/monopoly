@@ -170,7 +170,7 @@ describe('skip to human turn control', () => {
 })
 
 describe('mobile computer turn controls', () => {
-  it('keeps speed, pause and skip controls reachable in the fixed phone action bar', () => {
+  it('keeps the pause and skip controls in the fixed phone action bar and offers no move for the computer', () => {
     const base = createGame(['Bot', 'Ann'])
     const game: GameState = {
       ...base,
@@ -180,10 +180,11 @@ describe('mobile computer turn controls', () => {
     }
     const markup = renderPanel(game, false)
     expect(markup).toContain('class="mobile-action-bar mobile-action-bar--computer"')
-    expect(markup).toContain('id="mobile-computer-turn-speed"')
-    expect(markup).toContain('aria-label="Computer turn speed"')
-    expect(markup).toContain('Pause computer</button>')
-    expect(markup).toContain('Skip to my turn</button>')
+    const actionBar = markup.slice(markup.indexOf('class="mobile-action-bar mobile-action-bar--computer"'))
+    expect(actionBar).toContain('Bot is thinking…')
+    expect(actionBar).toContain('aria-label="Pause computer"')
+    expect(actionBar).toContain('Skip to my turn</button>')
+    expect(actionBar).not.toContain('Roll dice')
   })
 })
 

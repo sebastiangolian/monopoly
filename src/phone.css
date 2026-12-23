@@ -225,7 +225,7 @@
   }
 
   /* Two or more controls get their own row under the player's name. */
-  .mobile-action-bar__actions:has(> :nth-child(2)) {
+  .mobile-action-bar:not(.mobile-action-bar--computer) .mobile-action-bar__actions:has(> :nth-child(2)) {
     flex-basis: 100%;
   }
 
@@ -233,8 +233,65 @@
     font-size: 0.85rem;
   }
 
-  .game-layout:has(.mobile-action-bar__actions > :nth-child(2)) {
+  .game-layout:has(.mobile-action-bar:not(.mobile-action-bar--computer) .mobile-action-bar__actions > :nth-child(2)) {
     padding-bottom: calc(var(--phone-bar-height) + 2rem);
+  }
+
+  /* A computer's turn: the same single row, so the board and the tabs do not jump. */
+  .mobile-action-bar--computer {
+    flex-wrap: nowrap;
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__status {
+    flex: 1 1 0;
+    justify-content: start;
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__status strong {
+    max-width: none;
+    white-space: normal;
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__actions {
+    display: flex;
+    flex: 0 0 auto;
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__actions > button {
+    flex: 0 0 auto;
+    width: auto;
+    padding-inline: 0.7rem;
+    white-space: nowrap;
+  }
+
+  /* The action bar shows who is thinking and holds pause and skip. */
+  .panel > .panel__computer-thinking,
+  .panel__computer-speed > :not(label, select) {
+    display: none;
+  }
+
+  .panel__computer-speed {
+    grid-template-columns: minmax(0, 1fr) minmax(8rem, auto);
+    margin: 0;
+  }
+
+  .panel > .panel__trade-launch {
+    margin: 0;
+  }
+
+  .panel__restart:empty,
+  .panel__game-summary:not(:has(.panel__round)) {
+    display: none;
+  }
+
+  /* A drawn card or a bankruptcy summary comes first, right under the tabs. */
+  .mobile-panel-tabs {
+    order: -2;
+  }
+
+  .panel > .panel__notice {
+    order: -1;
+    margin: 0;
   }
 
   /* An open sheet holds its own buttons, so the action bar behind it goes away. */

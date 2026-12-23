@@ -129,7 +129,8 @@ export default function GamePanel({
   const dictionary = getDictionary(language)
   const computerActorId = getComputerActorId(game)
   const computerActor = game.players.find((player) => player.id === computerActorId)
-  const computerIsThinking = Boolean(computerActor && !computerActor.bankrupt && computerActor.controller === 'computer' && !computerActionsPaused)
+  const computerActs = Boolean(computerActor && !computerActor.bankrupt && computerActor.controller === 'computer')
+  const computerIsThinking = computerActs && !computerActionsPaused
   // Computer speed and pause matter only while a computer player is still in the game.
   const hasComputerPlayer = game.players.some((player) => player.controller === 'computer' && !player.bankrupt)
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
@@ -368,6 +369,11 @@ export default function GamePanel({
     const order = { property: 0, railroad: 1, utility: 2 }
     return order[a.type] - order[b.type]
   })
+
+  // The player whose decision the game waits for.
+  const actionPlayer = game.phase === 'debt' && game.debt
+    ? game.players.find((player) => player.id === game.debt?.debtorId)
+    : game.phase === 'auction' && auctionBidder ? auctionBidder : game.players[game.current]
 
   // Stage 58: Players tab helpers – plural-aware jail status and owned properties by colour group.
   const jailPlural = new Intl.PluralRules(language)
@@ -773,29 +779,29 @@ export default function GamePanel({
           }}
         />
       )}
-      <div className={`mobile-action-bar${computerActor?.controller === 'computer' && !computerActor.bankrupt ? ' mobile-action-bar--computer' : ''}`} role="region" aria-label={ui.panel.availableActions}>
+      <div className={`mobile-action-bar${computerActs ? ' mobile-action-bar--computer' : ''}`} role="region" aria-label={ui.panel.availableActions}>
         <div className="mobile-action-bar__status">
-          <span className="token" style={{ background: game.players.find((player) => player.id === (game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id))?.color }} aria-hidden="true" />
-          <strong>{playerName(game.phase === 'debt' && game.debt ? game.debt.debtorId : game.phase === 'auction' && auctionBidder ? auctionBidder.id : game.players[game.current].id)}</strong>
+          <span className="token" style={{ background: actionPlayer?.color }} aria-hidden="true" />
+          <strong>{computerActs && !computerActionsPaused
+            ? interpolate(dictionary.game.computerThinking, { player: actionPlayer?.name ?? '' })
+            : actionPlayer?.name}</strong>
         </div>
         <div className="mobile-action-bar__actions" role="group">
-          {computerActor?.controller === 'computer' && !computerActor.bankrupt && (
+          {/* The speed is set in the Game tab; here are only the controls needed during the turn. */}
+          {computerActs && (
             <>
-              <select id="mobile-computer-turn-speed" aria-label={dictionary.game.computerSpeed} value={computerTurnSpeed} onChange={(event) => onComputerTurnSpeedChange?.(event.target.value as ComputerTurnSpeed)}>
-                <option value="slow">{dictionary.game.speedSlow}</option>
-                <option value="normal">{dictionary.game.speedNormal}</option>
-                <option value="fast">{dictionary.game.speedFast}</option>
-                <option value="instant">{dictionary.game.speedInstant}</option>
-              </select>
-              <button type="button" className="mobile-action-bar__secondary" aria-pressed={computerActionsPaused} onClick={onToggleComputerActionsPaused}>
-                {computerActionsPaused ? dictionary.game.resumeComputer : dictionary.game.pauseComputer}
+              <button type="button" className="mobile-action-bar__secondary mobile-action-bar__pause" aria-pressed={computerActionsPaused} onClick={onToggleComputerActionsPaused}
+                aria-label={computerActionsPaused ? dictionary.game.resumeComputer : dictionary.game.pauseComputer}>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  {computerActionsPaused ? <path d="M7 4v16l13-8z" /> : <path d="M6 4h4v16H6zM14 4h4v16h-4z" />}
+                </svg>
               </button>
               {canSkipToHumanTurn && <button type="button" className="mobile-action-bar__secondary" onClick={onSkipToHumanTurn}>{dictionary.game.skipToHuman}</button>}
             </>
           )}
-          {game.phase === 'roll' && <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>}
-          {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
-          {game.phase === 'debt' && game.debt && <>
+          {!computerActs && game.phase === 'roll' && <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>}
+          {!computerActs && game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
+          {!computerActs && game.phase === 'debt' && game.debt && <>
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
             {!canPayDebt && <button type="button" className="mobile-action-bar__secondary" onClick={() => setConfirmBankruptcy(true)}>{ui.panel.declareBankruptcy}</button>}
           </>}
@@ -805,10 +811,11 @@ export default function GamePanel({
           </>}
         </div>
       </div>
-      <div className="panel__actions" role="group" aria-label={ui.panel.availableActions}>        {game.phase === 'roll' && (
+      <div className="panel__actions" role="group" aria-label={ui.panel.availableActions}>
+        {!computerActs && game.phase === 'roll' && (
           <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>
         )}
-        {game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
+        {!computerActs && game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
       </div>
       {propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
         <section className="panel__properties" data-mobile-tab="properties" id="mobile-properties-panel" role="tabpanel" aria-labelledby="mobile-tab-properties" tabIndex={0}>
