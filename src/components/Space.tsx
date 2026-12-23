@@ -60,6 +60,21 @@ export function shouldDismissDialogOnSwipe(startY: number, startX: number, endY:
   return scrollTop <= 0 && deltaY > 80 && deltaY > deltaX * 1.25
 }
 
+/** A deliberate sideways swipe moves to the next (left) or previous (right) property. */
+export function getSwipeStep(startY: number, startX: number, endY: number, endX: number): 1 | -1 | null {
+  const deltaX = endX - startX
+  if (Math.abs(deltaX) < 60 || Math.abs(deltaX) < Math.abs(endY - startY) * 1.5) return null
+  return deltaX < 0 ? 1 : -1
+}
+
+/** The nearest space that can be bought, going round the board in the given direction. */
+export function getNeighbourProperty(spaces: readonly BoardSpace[], index: number, direction: 1 | -1): number {
+  let next = index
+  do next = (next + direction + spaces.length) % spaces.length
+  while (!isPurchasable(spaces[next]) && next !== index)
+  return next
+}
+
 export function restoreDialogTriggerFocus(trigger: Pick<HTMLElement, 'focus'> | null): void {
   trigger?.focus()
 }
@@ -128,11 +143,13 @@ function RentTable({ space, index, edition, language = 'en' }: { space: Purchasa
   )
 }
 
-export function PropertyDialog({ space, index, game, onClose, dialogRef, language = 'en' }: {
+export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef, language = 'en' }: {
   space: PurchasableSpace
   index: number
   game: GameState
   onClose: () => void
+  /** Shows another property in the same dialog; without it the neighbour buttons are left out. */
+  onShow?: (index: number) => void
   dialogRef: RefObject<HTMLElement | null>
   language?: Language
 }) {
@@ -155,6 +172,9 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
   const mortgage = mortgageOverride ?? (edition.mortgage.rounding === 'floor'
     ? Math.floor(mortgageAmount)
     : edition.mortgage.rounding === 'ceil' ? Math.ceil(mortgageAmount) : Math.round(mortgageAmount))
+  const boardSpaces = edition.spaces.map((entry) => entry.space)
+  const previous = getNeighbourProperty(boardSpaces, index, -1)
+  const next = getNeighbourProperty(boardSpaces, index, 1)
   const currentRentLabel = ownerId === undefined
     ? money(0) + ' (' + t.noOwner + ')'
     : mortgaged
@@ -186,10 +206,15 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
           touchStartX.current = null
           if (startY === null || startX === null || !end) return
           if (shouldDismissDialogOnSwipe(startY, startX, end.clientY, end.clientX, event.currentTarget.scrollTop)) onClose()
+          else {
+            const step = getSwipeStep(startY, startX, end.clientY, end.clientX)
+            if (step) onShow?.(step === 1 ? next : previous)
+          }
         }}
       >
         <span className="space-dialog__grabber" aria-hidden="true" />
         <button className="space-dialog__close" type="button" onClick={onClose} aria-label={t.closeDetails}>×</button>
+        {space.type === 'property' && <span className={`space-dialog__band space--group-${space.group}`} aria-hidden="true" />}
         <h2 id={`space-dialog-title-${index}`} lang={language}>{space.name}</h2>
         <p id={`space-dialog-description-${index}`} className="space-dialog__sr-only">{t.propertyDescription}</p>
         <dl className="space-dialog__facts">
@@ -211,6 +236,16 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
         {space.type === 'property' && !game.buildings[index] && owner && (
           <p className="space-dialog__hint">{t.monopolyHint}</p>
         )}
+        {onShow && (
+          <nav className="space-dialog__neighbours" aria-label={t.neighbourProperties}>
+            <button type="button" onClick={() => onShow(previous)} aria-label={`${t.previousProperty}: ${boardSpaces[previous].name}`}>
+              <span aria-hidden="true">‹</span> <span className="space-dialog__neighbour-name">{boardSpaces[previous].name}</span>
+            </button>
+            <button type="button" onClick={() => onShow(next)} aria-label={`${t.nextProperty}: ${boardSpaces[next].name}`}>
+              <span className="space-dialog__neighbour-name">{boardSpaces[next].name}</span> <span aria-hidden="true">›</span>
+            </button>
+          </nav>
+        )}
       </section>
     </div>
   )
@@ -219,6 +254,10 @@ export function PropertyDialog({ space, index, game, onClose, dialogRef, languag
 export default function Space({ space, index, side, style, game, tokens = [], activePlayerId, movingPlayerId, language = 'en' }: SpaceProps) {
   const t = getUi(language)
   const [dialogOpen, setDialogOpen] = useState(false)
+  // A neighbour chosen inside the dialog; null shows this space.
+  const [neighbourIndex, setNeighbourIndex] = useState<number | null>(null)
+  const neighbour = neighbourIndex === null ? undefined : getEdition(game.editionId).spaces[neighbourIndex]?.space
+  const closeDialog = () => { setDialogOpen(false); setNeighbourIndex(null) }
   const triggerRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -228,7 +267,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
     dialog?.focus()
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (dialog) handleDialogKeyDown(event, dialog, document.activeElement, () => setDialogOpen(false))
+      if (dialog) handleDialogKeyDown(event, dialog, document.activeElement, closeDialog)
     }
 
     document.addEventListener('keydown', handleKeyDown)
@@ -317,12 +356,11 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
           })}
         </span>
       )}
-      {dialogOpen && purchasable && (typeof document === 'undefined'
-        ? <PropertyDialog space={space} index={index} game={game} onClose={() => setDialogOpen(false)} dialogRef={dialogRef} language={language} />
-        : createPortal(
-          <PropertyDialog space={space} index={index} game={game} onClose={() => setDialogOpen(false)} dialogRef={dialogRef} language={language} />,
-          document.body,
-        ))}
+      {dialogOpen && purchasable && (() => {
+        const shown = neighbourIndex !== null && neighbour && isPurchasable(neighbour) ? { space: neighbour, index: neighbourIndex } : { space, index }
+        const dialog = <PropertyDialog {...shown} game={game} onClose={closeDialog} onShow={setNeighbourIndex} dialogRef={dialogRef} language={language} />
+        return typeof document === 'undefined' ? dialog : createPortal(dialog, document.body)
+      })()}
     </div>
   )
 }

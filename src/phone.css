@@ -482,4 +482,69 @@
     background: var(--color-primary-subtle);
     box-shadow: inset 3px 0 0 var(--color-primary);
   }
+
+  /* The whole space opens its details, not only the price in the middle of it. */
+  .space__details-trigger {
+    position: static;
+  }
+
+  .space__details-trigger::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Space details: short enough to leave part of the board in view, above the action bar. */
+  .space-dialog__backdrop {
+    z-index: 1100;
+    align-items: flex-end;
+    padding: 0;
+    background: rgb(16 24 20 / 40%);
+  }
+
+  .space-dialog {
+    max-height: 90dvh;
+    padding: 0.6rem 0.9rem calc(0.8rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .space-dialog h2 {
+    margin-bottom: 0.4rem;
+    font-size: 1.15rem;
+  }
+
+  .space-dialog h3 {
+    margin: 0.5rem 0 0.25rem;
+    font-size: 0.9rem;
+  }
+
+  .space-dialog__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem 0.75rem;
+  }
+
+  .space-dialog__facts > div {
+    display: block;
+    padding-bottom: 0.2rem;
+  }
+
+  .space-dialog__facts dt {
+    color: #4b5563;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .space-dialog__facts dd {
+    font-size: 0.95rem;
+    font-weight: 650;
+  }
+
+  .space-dialog__rent-table th,
+  .space-dialog__rent-table td {
+    padding: 0.2rem 0.5rem;
+  }
+
+  .space-dialog__hint {
+    margin: 0.4rem 0 0;
+    font-size: 0.78rem;
+  }
 }
