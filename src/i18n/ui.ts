@@ -1,3 +1,4 @@
+import type { PropertyGroup } from '../board/types'
 import type { Language } from './types'
 
 export const ui = {
@@ -25,6 +26,7 @@ export const ui = {
     spaceLabel: 'Space {number} of 40: {name}{owner}{building}{mortgage}', buildingHouse: '{count} {building}',
     hotel: 'Hotel', house: 'house', houses: 'houses', inJail: 'in Jail', playerToken: "{player}'s token, player {number}",
     showDetails: 'Show details: {name}', propertyRentLevels: ['Unimproved', '1 house', '2 houses', '3 houses', '4 houses', 'Hotel'],
+    colourGroups: { brown: 'Brown', lightBlue: 'Light blue', pink: 'Pink', orange: 'Orange', red: 'Red', yellow: 'Yellow', green: 'Green', darkBlue: 'Dark blue' },
     cards: {
       chance: [
         'Advance to GO. Collect $200.', 'Advance to Illinois Avenue.', 'Advance to St. Charles Place.',
@@ -71,6 +73,7 @@ export const ui = {
     spaceLabel: 'Pole {number} z 40: {name}{owner}{building}{mortgage}', buildingHouse: '{count} {building}',
     hotel: 'Hotel', house: 'dom', houses: 'domy', inJail: 'w więzieniu', playerToken: 'Pionek gracza {player}, numer {number}',
     showDetails: 'Pokaż szczegóły: {name}', propertyRentLevels: ['Bez zabudowy', '1 dom', '2 domy', '3 domy', '4 domy', 'Hotel'],
+    colourGroups: { brown: 'Brązowe', lightBlue: 'Błękitne', pink: 'Różowe', orange: 'Pomarańczowe', red: 'Czerwone', yellow: 'Żółte', green: 'Zielone', darkBlue: 'Granatowe' },
     cards: {
       chance: [
         'Przejdź na START. Pobierz $200.', 'Przejdź na Aleję Illinois.', 'Przejdź na Plac św. Karola.',
@@ -120,6 +123,7 @@ export const ui = {
     spaceLabel: 'Casilla {number} de 40: {name}{owner}{building}{mortgage}', buildingHouse: '{count} {building}',
     hotel: 'Hotel', house: 'casa', houses: 'casas', inJail: 'en la cárcel', playerToken: 'Ficha de {player}, jugador {number}',
     showDetails: 'Mostrar detalles: {name}', propertyRentLevels: ['Sin construir', '1 casa', '2 casas', '3 casas', '4 casas', 'Hotel'],
+    colourGroups: { brown: 'Marrón', lightBlue: 'Azul claro', pink: 'Rosa', orange: 'Naranja', red: 'Rojo', yellow: 'Amarillo', green: 'Verde', darkBlue: 'Azul oscuro' },
     cards: {
       chance: [
         'Avanza hasta la SALIDA. Cobra $200.', 'Avanza hasta Avenida Illinois.', 'Avanza hasta Plaza de San Carlos.',
@@ -153,7 +157,7 @@ export const ui = {
   railroadCount: string; utilityCount: string; diceMultiplier: string; rentDependsDice: string; utilityHint: string;
   railroadHint: string; monopolyHint: string; houseCost: string; pay: string; ownerLabel: string; ownedBy: string;
   spaceLabel: string; buildingHouse: string; hotel: string; house: string; houses: string; inJail: string;
-  playerToken: string; showDetails: string; propertyRentLevels: readonly string[];
+  playerToken: string; showDetails: string; propertyRentLevels: readonly string[]; colourGroups: Record<PropertyGroup, string>;
   saveDamaged: string; saveIncompatible: string; saveUnavailable: string; savedGameFound: string; savedGameQuestion: string; resumeGame: string;
   panel: Record<string, string>;
   cards: { chance: readonly string[]; communityChest: readonly string[] };

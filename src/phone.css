@@ -307,4 +307,86 @@
   [data-game-sheet='debt'][data-single-payment='true'] > .panel__payment-queue {
     display: none;
   }
+
+  /* Properties: one short row per property with only the actions available now. Prices and rents
+     are in the space details on the board. */
+  .panel__properties h2 {
+    margin-bottom: 0.15rem;
+  }
+
+  .panel__bank-supply {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    margin-bottom: 0.5rem;
+    color: #4b5563;
+    font-size: 0.75rem;
+  }
+
+  .panel__bank-supply p {
+    margin: 0;
+  }
+
+  .panel__property-groups {
+    gap: 0.6rem;
+  }
+
+  .panel__property-group-title {
+    margin-bottom: 0.2rem;
+  }
+
+  .panel__property-list {
+    gap: 0.3rem;
+  }
+
+  .panel__property-item {
+    padding: 0.3rem 0.4rem 0.3rem 0.55rem;
+  }
+
+  .panel__property-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.5rem;
+    min-height: 2.75rem;
+  }
+
+  .panel__property-header {
+    flex: 1 1 7.5rem;
+    gap: 0 0.45rem;
+  }
+
+  .panel__property-name {
+    flex: 1 1 5rem;
+    font-size: 0.9rem;
+    line-height: 1.2;
+  }
+
+  .panel__property-status {
+    padding-inline-start: 1.25rem;
+    color: #4b5563;
+    font-size: 0.78rem;
+  }
+
+  .panel__property-details,
+  .panel__property-status-plain,
+  .panel__property-actions button:disabled {
+    display: none;
+  }
+
+  .panel__property-actions {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 0.3rem;
+    margin-inline-start: auto;
+  }
+
+  .panel__property-actions button {
+    flex: 0 1 auto;
+    width: auto;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.8rem;
+  }
 }

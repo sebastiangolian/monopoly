@@ -429,7 +429,7 @@ describe('Manage properties panel', () => {
     expect(markup).toContain('Baltic Avenue')
     expect(markup).toContain('<dt>Purchase price:</dt><dd>$60</dd>')
     expect(markup).toContain('<dt>Mortgage value:</dt><dd>$30</dd>')
-    expect(markup).toContain('Status: Not mortgaged · 0 of 4 houses')
+    expect(markup).toContain('Status: Not mortgaged · </span>0 of 4 houses')
     expect(markup).toContain('Mortgaged')
   })
 
@@ -480,7 +480,7 @@ describe('Manage properties panel', () => {
     const propertiesPanel = markup.slice(markup.indexOf('Manage properties — Ann'), markup.indexOf('</section>', markup.indexOf('Manage properties — Ann')))
     expect(propertiesPanel).toContain('Baltic Avenue')
     expect(propertiesPanel).not.toContain('Oriental Avenue')
-    expect(propertiesPanel).toContain('Mortgage</button>')
+    expect(propertiesPanel).toMatch(/>Mortgage — \$\d+<\/button>/)
   })
 })
 
@@ -799,7 +799,7 @@ describe('Manage properties mortgage actions', () => {
       })
       const mortgageButton = findElement(
         tree,
-        (element) => element.type === 'button' && element.props.children === 'Mortgage',
+        (element) => element.type === 'button' && String(element.props.children).startsWith('Mortgage —'),
       )
       expect(mortgageButton).toBeDefined()
       mortgageButton?.props.onClick?.()
@@ -816,7 +816,7 @@ describe('Manage properties mortgage actions', () => {
     const game: GameState = { ...base, phase: 'decision', owners: { [index]: 0 } }
     const markup = renderPanel(game, false)
     expect(markup).toContain('Manage properties — Ann')
-    expect(markup).toMatch(/<button type="button" disabled=""[^>]*>Mortgage<\/button>/)
+    expect(markup).toMatch(/<button type="button" disabled=""[^>]*>Mortgage — \$\d+<\/button>/)
   })
 
   it('shows an empty state when the active player owns no purchasable spaces', () => {
@@ -1050,7 +1050,7 @@ describe('Manage properties unmortgage actions', () => {
       players: base.players.map((player) => player.id === 0 ? { ...player, cash: 32 } : player),
     }
     const markup = renderPanel(game, false)
-    expect(markup).toContain('Status: Mortgaged')
+    expect(markup).toContain('Status: </span>Mortgaged')
     expect(markup).toContain('<dt>Unmortgage cost:</dt><dd>')
     expect(markup).toContain('disabled=""')
   })
@@ -1169,7 +1169,7 @@ describe('Debt building sale controls', () => {
     const saleButton = markup.slice(saleButtonStart, saleButtonEnd)
     expect(saleButton).toBeDefined()
     expect(saleButton).not.toContain("disabled")
-    expect(markup).toContain('Mortgage</button>')
+    expect(markup).toMatch(/>Mortgage — \$\d+<\/button>/)
     expect(markup).toContain('Settle debt — $100')
   })
 })
@@ -1937,7 +1937,7 @@ describe('Debt building sale controls', () => {
     const saleButton = markup.slice(saleButtonStart, saleButtonEnd)
     expect(saleButton).toBeDefined()
     expect(saleButton).not.toContain("disabled")
-    expect(markup).toContain('Mortgage</button>')
+    expect(markup).toMatch(/>Mortgage — \$\d+<\/button>/)
     expect(markup).toContain('Settle debt — $100')
   })
 })
