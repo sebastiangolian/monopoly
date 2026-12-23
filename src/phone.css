@@ -242,9 +242,10 @@
     display: none;
   }
 
-  /* Purchase, Jail and debt rise from the bottom and keep the board and the cash in view. */
+  /* Purchase, Jail, auction and debt rise from the bottom and keep the board and the cash in view. */
   .panel > .mobile-game-sheet[data-game-sheet='purchase'],
   .panel > .mobile-game-sheet[data-game-sheet='jail'],
+  .panel > .mobile-game-sheet[data-game-sheet='auction'],
   .panel > .mobile-game-sheet[data-game-sheet='debt'][role='dialog'] {
     display: grid !important;
     align-content: start;
@@ -258,7 +259,7 @@
     box-shadow: 0 0 0 100vmax rgb(16 24 20 / 22%), 0 -0.5rem 1.75rem rgb(16 24 20 / 35%);
   }
 
-  .panel > .mobile-game-sheet:is([data-game-sheet='purchase'], [data-game-sheet='jail'], [data-game-sheet='debt'][role='dialog']) {
+  .panel > .mobile-game-sheet:is([data-game-sheet='purchase'], [data-game-sheet='jail'], [data-game-sheet='auction'], [data-game-sheet='debt'][role='dialog']) {
     & > h2 {
       margin: 0;
       padding: 0;
@@ -388,5 +389,97 @@
     width: auto;
     padding: 0.3rem 0.5rem;
     font-size: 0.8rem;
+  }
+
+  /* Auction: the offer, one-tap raises and everyone's cash on one screen. The turn order and the
+     bidder's cash are in the list of participants. */
+  .panel > .mobile-game-sheet[data-game-sheet='auction'] {
+    max-height: 94dvh;
+  }
+
+  .panel__auction > * + * {
+    margin-top: 0;
+  }
+
+  .panel__auction-property-name,
+  .panel__auction-price {
+    padding-block: 0.25rem 0.35rem;
+  }
+
+  .panel__auction-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .panel__auction-summary > div {
+    padding: 0.35rem 0.6rem;
+  }
+
+  .panel__auction-summary > div:nth-child(n + 3),
+  .panel__auction-participants h3 {
+    display: none;
+  }
+
+  .panel__auction-summary dd {
+    margin: 0;
+  }
+
+  .panel__auction-hint {
+    order: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 650;
+    text-align: start;
+  }
+
+  .panel__auction-form {
+    order: 2;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.4rem 0.5rem;
+  }
+
+  .panel__auction-participants {
+    order: 3;
+  }
+
+  .panel__auction-form label {
+    font-size: 0.8rem;
+  }
+
+  .mobile-game-sheet .panel__auction-form button,
+  .mobile-game-sheet .panel__auction-form > button[type='submit'] {
+    grid-column: auto;
+    position: static;
+    width: 100%;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.3rem 0.5rem;
+    box-shadow: none;
+  }
+
+  .mobile-game-sheet .panel__auction-form .panel__auction-drop {
+    grid-column: 1 / -1;
+  }
+
+  .panel__auction-raises button strong {
+    font-size: 1.05rem;
+  }
+
+  .panel__auction-participants ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+  }
+
+  .panel__auction-participants li {
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.4rem;
+  }
+
+  .panel__auction-participants li[aria-current] {
+    background: var(--color-primary-subtle);
+    box-shadow: inset 3px 0 0 var(--color-primary);
   }
 }
