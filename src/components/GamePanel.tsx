@@ -147,11 +147,11 @@ export default function GamePanel({
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
   const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
-  // Phones show a drawn card and a bankruptcy summary over the board; a closed one stays closed.
-  const [closedNotice, setClosedNotice] = useState<object | null>(null)
+  // Phones show a drawn card and a bankruptcy summary over the board; each stays closed, also when both are there.
+  const [closedNotices, setClosedNotices] = useState<readonly object[]>([])
   function noticeClose(notice: object) {
     if (!phone) return null
-    return <button type="button" className="panel__notice-close" onClick={() => setClosedNotice(notice)}>{getDictionary(language).common.continue}</button>
+    return <button type="button" className="panel__notice-close" onClick={() => setClosedNotices((closed) => [...closed, notice])}>{getDictionary(language).common.continue}</button>
   }
   // The debt dialog shows on every tab. Its Properties button sets this key to hide that one debt
   // while the player mortgages or sells; the Game tab or a different debt shows the dialog again.
@@ -564,7 +564,7 @@ export default function GamePanel({
           <button type="button" className="panel__new-game" onClick={onNewGame} data-dialog-initial-focus>{dictionary.game.newGame}</button>
         </section>
       )}
-      {game.bankruptcySummary && game.bankruptcySummary !== closedNotice && (
+      {game.bankruptcySummary && !closedNotices.includes(game.bankruptcySummary) && (
         <section className="panel__debt panel__bankruptcy panel__notice" aria-labelledby="bankruptcy-summary-heading">
           <h2 id="bankruptcy-summary-heading">{interpolate(dictionary.dialogs.bankruptcyTitle, { player: game.bankruptcySummary.debtorName })}</h2>
           <p><strong>{dictionary.dialogs.creditor}:</strong> {game.bankruptcySummary.creditorName ?? dictionary.common.bank}</p>
@@ -587,7 +587,7 @@ export default function GamePanel({
           {noticeClose(game.bankruptcySummary)}
         </section>
       )}
-      {game.lastCard && game.lastCard !== closedNotice && (
+      {game.lastCard && !closedNotices.includes(game.lastCard) && (
         <div className={`card-draw card-draw--${game.lastCard.deck} panel__notice`}>
           <span className="card-draw__figure" aria-hidden="true"><SpaceIcon name={game.lastCard.deck === 'chance' ? 'chance' : 'community'} /></span>
           <strong className="card-draw__deck">
