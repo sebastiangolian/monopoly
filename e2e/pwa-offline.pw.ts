@@ -2,7 +2,7 @@ import { test, expect } from './fixtures'
 
 test('the saved game resumes and remains playable after an offline reload on mobile', async ({ game, page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('http://127.0.0.1:4173/monopoly/')
+  await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Monopoly' })).toBeVisible()
   await page.evaluate(async () => {
     if (!('serviceWorker' in navigator)) throw new Error('Service workers are unavailable')
