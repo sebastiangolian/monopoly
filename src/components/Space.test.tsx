@@ -82,7 +82,7 @@ describe('Board player token identity', () => {
     expect(markup).toContain('token--shape-0')
     expect(markup).toContain('token--shape-1')
     expect(markup).toContain('token__shape')
-    expect(markup).toContain('token__number')
+    expect(markup).toContain('data-player-number="1"')
     expect(markup).toContain('data-player-number="1"')
     expect(markup).toContain('data-player-number="2"')
     expect(markup).toContain('aria-label="Alice&#x27;s token, player 1"')

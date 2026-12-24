@@ -93,6 +93,12 @@
   }
 }
 
+@keyframes phone-token-pulse {
+  50% {
+    box-shadow: 0 0 0 2px #171717, 0 0 0 8px rgb(255 210 63 / 75%), 0 3px 8px 6px rgb(0 0 0 / 30%);
+  }
+}
+
 /* Phones. Loaded after index.css, so these rules win without extra specificity.
    First what differs by orientation, then what both share. */
 
@@ -418,6 +424,91 @@
     right: calc(0.5rem + 1px);
   }
 
+  /* The playing pieces stand on the inner edge of their space, half on the table: the name stays
+     readable. Players who share a space stand close behind each other. */
+  .space .space__tokens {
+    display: flex;
+    gap: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .space__tokens .token {
+    flex: none;
+    width: clamp(24px, 6.8cqw, 30px);
+    height: clamp(24px, 6.8cqw, 30px);
+  }
+
+  .space__tokens .token + .token {
+    margin-left: -9px;
+  }
+
+  .space--bottom .space__tokens { bottom: calc(100% - 0.7rem); }
+  .space--top .space__tokens { top: calc(100% - 0.7rem); }
+  .space--left .space__tokens { left: calc(100% - 0.7rem); }
+  .space--right .space__tokens { right: calc(100% - 0.7rem); }
+
+  /* Spaces without a colour band have their name closer to the edge. */
+  .space--bottom:not(.space--property) .space__tokens { bottom: calc(100% - 0.3rem); }
+  .space--top:not(.space--property) .space__tokens { top: calc(100% - 0.3rem); }
+  .space--left:not(.space--property) .space__tokens { left: calc(100% - 0.3rem); }
+  .space--right:not(.space--property) .space__tokens { right: calc(100% - 0.3rem); }
+
+  /* The corners are large enough to hold everybody; their name moves down. */
+  .space--corner .space__tokens {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    inset: 3px auto auto 50%;
+    translate: -50%;
+  }
+
+  .space--corner .space__tokens .token:nth-child(even) {
+    margin-left: -7px;
+  }
+
+  .space--corner .space__tokens .token:nth-child(odd) {
+    margin-left: 0;
+  }
+
+  .space--corner .space__tokens .token:nth-child(n + 3) {
+    margin-top: -9px;
+  }
+
+  .space--corner:has(> .space__tokens) {
+    justify-content: flex-end;
+    padding-bottom: 0.3rem;
+  }
+
+  .board .space--corner:has(> .space__tokens) .space__icon {
+    display: none;
+  }
+
+  .token.is-active {
+    z-index: 2;
+    outline: 0;
+    box-shadow: 0 0 0 2px #171717, 0 0 0 5px #ffd23f, 0 3px 8px 4px rgb(0 0 0 / 35%);
+  }
+
+  .space__tokens .token.is-active:not(.token--moving) {
+    animation-name: phone-token-pulse;
+  }
+
+  /* The current player's space is framed in gold, around its own borders. */
+  .board .space--active-player {
+    outline: 0;
+    background-image: none;
+  }
+
+  .space--active-player::after {
+    content: '';
+    position: absolute;
+    z-index: 4;
+    inset: -2px;
+    border: 3px solid #ffc400;
+    box-shadow: 0 0 0 1.5px #171717;
+    pointer-events: none;
+  }
+
   /* Without room for everything, the name matters more than the price or the icon. */
   @container (max-height: 500px) {
     .board .space:not(.space--corner, .space--owned) {
@@ -725,9 +816,11 @@
   }
 
   .player-hud__token {
+    display: grid;
     flex: none;
-    width: 0.7rem;
-    height: 0.7rem;
+    place-items: center;
+    width: 1.1rem;
+    height: 1.1rem;
     border: 1.5px solid #fff;
     border-radius: 50%;
     background: var(--player-color);

@@ -1216,14 +1216,25 @@ body {
   box-shadow: 0 0 0 1px #171717, 0 1px 3px rgb(0 0 0 / 35%);
 }
 .token__shape {
-  font-size: 0.68em;
-  line-height: 0.85;
-  text-shadow: 0 0 2px #fff;
+  display: grid;
+  grid-area: 1 / 1 / -1 / -1;
+  place-items: center;
+  width: 100%;
+  height: 100%;
 }
-.token__number {
-  font-size: 0.42em;
-  font-variant-numeric: tabular-nums;
-  line-height: 0.9;
+.token-figure {
+  display: block;
+  width: 86%;
+  height: 86%;
+  color: #fff;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 70%));
+}
+/* White does not read on the fourth player's yellow. */
+[data-player-number='4'] .token-figure,
+.space__ownership[data-owner-number='4'] {
+  color: #1f1f1f;
+  filter: none;
+  text-shadow: none;
 }
 .space__token-controller {
   position: absolute;

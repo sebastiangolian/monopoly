@@ -4,6 +4,7 @@ import { formatCurrency } from '../editions/format'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getUi } from '../i18n/ui'
+import TokenFigure from './TokenFigure'
 
 /** Phones: a card for every player at the top of the screen, with the current player lit up. */
 export default function PlayerHud({ game, language }: { game: GameState; language: Language }) {
@@ -19,7 +20,7 @@ export default function PlayerHud({ game, language }: { game: GameState; languag
           aria-current={index === game.current ? 'true' : undefined}
         >
           <span className="player-hud__name">
-            <span className="player-hud__token" aria-hidden="true" />
+            <span className="player-hud__token" data-player-number={index + 1} aria-hidden="true"><TokenFigure index={index} /></span>
             <span className="player-hud__name-text">{player.name}</span>
             {player.inJail && <span className="player-hud__jail" role="img" aria-label={ui.inJail}>🔒</span>}
           </span>
