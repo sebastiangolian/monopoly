@@ -1124,7 +1124,7 @@ body {
 .space--left .space__indicators { top: 0; bottom: 0; right: 0; width: 22%; flex-direction: column; }
 .space--right .space__indicators { top: 0; bottom: 0; left: 0; width: 22%; flex-direction: column; }
 .space--left .space__buildings,
-.space--right .space__buildings { writing-mode: vertical-rl; }
+.space--right .space__buildings { flex-direction: column; }
 /* Owned railroads and utilities have no band: reserve the same strip for the marker. */
 .space--owned.space--bottom:not(.space--property) { padding-top: 24%; }
 .space--owned.space--top:not(.space--property) { padding-bottom: 24%; }
@@ -1268,16 +1268,28 @@ body {
   gap: 1px;
   min-width: 0;
   color: #087a35;
-  font-size: clamp(5px, 1.05cqw, 9px);
+  font-size: clamp(6px, 1.25cqw, 11px);
   line-height: 1;
-  letter-spacing: -0.12em;
-  text-shadow: 0 0 1px #fff, 0 0 2px #fff;
-  white-space: nowrap;
 }
 .space__buildings--hotel {
-  color: #b91c1c;
-  font-size: clamp(7px, 1.5cqw, 12px);
-  letter-spacing: 0;
+  color: #c81e1e;
+}
+.building {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  fill: currentColor;
+  stroke: #fff;
+  stroke-width: 1;
+  paint-order: stroke;
+}
+.building--hotel {
+  width: 1.6em;
+}
+.building__windows {
+  fill: #fff;
+  stroke: none;
 }
 .space__mortgage {
   display: grid;
