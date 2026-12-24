@@ -43,7 +43,7 @@ for (const viewport of viewports) {
             const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
             const centre = rect('.board__center')
             const status = document.querySelector('.phone-status')!
-            const parts = Array.from(status.children).map((child) => child.getBoundingClientRect())
+            const parts = Array.from(status.children).map((child) => child.getBoundingClientRect()).filter((part) => part.width > 0)
             return {
               inside: parts.every((part) => part.left >= centre.left && part.right <= centre.right && part.top >= centre.top && part.bottom <= centre.bottom),
               diceCovered: rect('.game-notification').top < rect('.phone-status .dice').bottom,

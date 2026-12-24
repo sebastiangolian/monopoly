@@ -61,6 +61,9 @@
   transform: rotateX(-14deg) rotateY(-14deg) rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg));
 }
 
+/* Waiting for the first roll. */
+.die--solid[data-value='0'] { --face-y: -90deg; }
+.die--solid + .die--solid[data-value='0'] { --face-y: 180deg; }
 .die--solid[data-value='2'] { --face-y: -90deg; }
 .die--solid[data-value='3'] { --face-x: -90deg; }
 .die--solid[data-value='4'] { --face-x: 90deg; }
@@ -122,7 +125,7 @@
   (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
   .phone-status {
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     justify-items: center;
     gap: 1.6cqw;
     box-sizing: border-box;
@@ -290,7 +293,12 @@
     box-shadow: 0 0 0 2px rgb(11 110 79 / 55%);
   }
 
+  .phone-status__decks {
+    display: none;
+  }
+
   .phone-status__event {
+    grid-row: 5;
     display: -webkit-box;
     overflow: hidden;
     font-size: clamp(0.75rem, 3.2cqw, 0.88rem);
@@ -382,7 +390,7 @@
 }
 
 @keyframes phone-card-turn {
-  from { opacity: 0; transform: perspective(60rem) translateY(2rem) rotateY(110deg) scale(0.6); }
+  from { opacity: 0; transform: perspective(60rem) translate(var(--from-pile, -4rem), 9rem) rotateY(110deg) scale(0.35); }
 }
 
 /* Not a transform: it would shrink the layer that keeps taps off the board to the sheet itself. */
@@ -741,6 +749,36 @@
   }
 }
 
+/* The card piles lie on the free part of a tall table. */
+@container (min-height: 540px) {
+  .phone-status > .phone-status__decks {
+    display: flex;
+    align-self: center;
+    gap: 12cqw;
+  }
+}
+
+.card-pile {
+  display: grid;
+  place-items: center;
+  width: 3.9rem;
+  height: 5.2rem;
+  border: 0.3rem solid #fffdf6;
+  border-radius: 0.5rem;
+  background: var(--pile-color);
+  box-shadow: 0 0 0 1px #26332c, 2px 3px 0 0 #fffdf6, 2px 3px 0 1px #26332c, 4px 6px 0 0 #fffdf6, 4px 6px 0 1px #26332c, 6px 10px 12px rgb(23 35 29 / 35%);
+  color: #fff;
+  font-size: 2.2rem;
+  rotate: -9deg;
+}
+
+.card-pile--chance { --pile-color: #c75300; }
+
+.card-pile--communityChest {
+  --pile-color: #1a5fb4;
+  rotate: 8deg;
+}
+
 /* Upright: one fixed screen that never scrolls. The players' cards are on top, the board takes
    all the room in the middle, the action and the navigation stay at the bottom; the other tabs
    open as sheets over the board. */
@@ -1082,6 +1120,10 @@
   .phone-status__head,
   .phone-status__event {
     grid-column: 1 / -1;
+  }
+
+  .phone-status__event {
+    grid-row: 3;
   }
 
   .phone-status__roll {
@@ -1603,6 +1645,7 @@
   }
 
   .panel > .card-draw--communityChest {
+    --from-pile: 4rem;
     --card-colour: #1e6fc2;
   }
 

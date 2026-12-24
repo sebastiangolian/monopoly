@@ -9,7 +9,7 @@ const PIPS: Record<number, ReadonlyArray<readonly [number, number]>> = {
 }
 
 type DiceProps = {
-  /** The last roll, or null before the first roll (blank faces). */
+  /** The last roll, or null before the first roll (blank flat faces; cubes lie on any side). */
   dice: readonly [number, number] | null
   label: string
   /** Changes on every roll; remounting the faces replays the roll animation. */
@@ -34,7 +34,7 @@ export default function Dice({ dice, label, rollId = 0, className = '', solid = 
         return (
           <span key={`${rollId}-${index}`} className={solid ? 'die die--solid' : 'die'} data-value={value} aria-hidden="true">
             {solid
-              ? <span className="die__cube">{[1, 2, 3, 4, 5, 6].map((face) => <span key={face} className={`die__face die__face--${face}`}>{value > 0 && <Pips value={face} />}</span>)}</span>
+              ? <span className="die__cube">{[1, 2, 3, 4, 5, 6].map((face) => <span key={face} className={`die__face die__face--${face}`}><Pips value={face} /></span>)}</span>
               : <Pips value={value} />}
           </span>
         )

@@ -71,6 +71,11 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
         {/* A shortcut for fingers. Keyboards and screen readers use the same action in the action bar. */}
         {canRoll && <button type="button" className="phone-status__roll-target" tabIndex={-1} aria-hidden="true" onClick={onRoll} />}
       </div>
+      {/* The two card piles, where the table has room for them. */}
+      <div className="phone-status__decks" aria-hidden="true">
+        <span className="card-pile card-pile--chance"><SpaceIcon name="chance" /></span>
+        <span className="card-pile card-pile--communityChest"><SpaceIcon name="community" /></span>
+      </div>
       {latestEvent && <p className="phone-status__event">{describeGameEvent(latestEvent, game, language)}</p>}
     </div>
   )
