@@ -601,7 +601,21 @@ export default function GamePanel({
         <section ref={jailDialogRef} className="contextual-decision mobile-game-sheet panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" tabIndex={-1} data-game-sheet="jail">
           <h2 id="jail-decision-heading">{dictionary.game.jail}</h2>
           {phone && <span className="panel__jail-figure" aria-hidden="true"><SpaceIcon name="jail" /></span>}
-          <p>🔒 {interpolate(ui.panel.jailStatus, { bail: money(edition.economy.jailBail), remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</p>
+          {phone ? (
+            <div className="panel__jail-tries">
+              <span className="panel__jail-dice" aria-hidden="true">
+                {Array.from({ length: MAX_JAIL_ATTEMPTS }, (_, index) => (
+                  <svg key={index} className={index < jailAttemptsLeft(game.players[game.current]) ? undefined : 'is-used'} viewBox="0 0 34 20" focusable="false">
+                    <path d="M4 3h11v11H4zM19 6h11v11H19z" /><path className="panel__jail-pips" d="M6.500 5.500h2v2h-2zM10.500 9.500h2v2h-2zM21.500 8.500h2v2h-2zM25.500 12.500h2v2h-2z" />
+                  </svg>
+                ))}
+              </span>
+              <strong>{interpolate(ui.panel.jailTries, { remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</strong>
+              <p>{interpolate(ui.panel.jailRule, { bail: money(edition.economy.jailBail) })}</p>
+            </div>
+          ) : (
+            <p>🔒 {interpolate(ui.panel.jailStatus, { bail: money(edition.economy.jailBail), remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</p>
+          )}
           <div className="panel__debt-actions">
             <button type="button" onClick={onPayBail} disabled={!canPayBail} data-dialog-initial-focus>{ui.panel.payBail} {money(edition.economy.jailBail)}</button>
             {canUseJailCard && <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>}
@@ -696,6 +710,7 @@ export default function GamePanel({
               </form>
               <p className="panel__auction-hint">{computerBids
                 ? interpolate(dictionary.game.computerThinking, { player: auctionBidder.name })
+                : phone ? interpolate(ui.panel.biddingNow, { player: auctionBidder.name })
                 : interpolate(sharedDevice ? ui.panel.passDeviceTo : ui.panel.yourBid, { player: auctionBidder.name })}</p>
             </>
           ) : (
@@ -707,8 +722,17 @@ export default function GamePanel({
               {auction.participants.map((participant) => {
                 const participantPlayer = game.players.find((player) => player.id === participant.playerId)
                 if (!participantPlayer) return null
-                return <li key={participant.playerId} aria-current={participant.playerId === auction.currentBidderId ? 'step' : undefined} data-status={participant.status === 'dropped' ? 'dropped' : participant.playerId === auction.highestBidderId ? 'leading' : 'active'}>
-                  <span><span className="panel__auction-dot" style={{ background: participantPlayer.color }} aria-hidden="true" />{participantPlayer.name} — {money(participantPlayer.cash, language)}</span>
+                const number = game.players.indexOf(participantPlayer) + 1
+                return <li key={participant.playerId} style={{ '--player-color': participantPlayer.color } as CSSProperties} aria-current={participant.playerId === auction.currentBidderId ? 'step' : undefined} data-status={participant.status === 'dropped' ? 'dropped' : participant.playerId === auction.highestBidderId ? 'leading' : 'active'}>
+                  {phone ? (
+                    <>
+                      <span className="panel__auction-token" data-player-number={number} aria-hidden="true"><TokenFigure index={number - 1} /></span>
+                      <span className="panel__auction-name">{participantPlayer.name}</span>
+                      <span className="panel__auction-cash">{money(participantPlayer.cash, language)}</span>
+                    </>
+                  ) : (
+                    <span><span className="panel__auction-dot" style={{ background: participantPlayer.color }} aria-hidden="true" />{participantPlayer.name} — {money(participantPlayer.cash, language)}</span>
+                  )}
                   <strong>{participant.status === 'dropped' ? ui.panel.withdrawn : participant.playerId === auction.highestBidderId ? ui.panel.leading : ui.panel.inAuction}</strong>
                 </li>
               })}
