@@ -11,7 +11,7 @@ const languages = {
   },
   pl: {
     setup: 'Nowa gra', start: 'Rozpocznij grę', roll: 'Rzuć kośćmi', buy: 'Kup nieruchomość',
-    endTurn: 'Zakończ turę', card: 'Przejdź na START. Pobierz $200.',
+    endTurn: 'Zakończ turę', card: 'Przejdź na pole GO. Pobierz $200.',
     board: 'Plansza Monopoly z 40 polami ułożonymi zgodnie z ruchem wskazówek zegara',
     player1Label: 'Imię gracza 1', player2Label: 'Imię gracza 2',
     player1: 'Alicja', player2: 'Bartek', purchaseLog: 'kupuje', cardLog: 'dobiera kartę',
@@ -19,7 +19,7 @@ const languages = {
   },
   es: {
     setup: 'Nueva partida', start: 'Iniciar partida', roll: 'Tirar los dados', buy: 'Comprar propiedad',
-    endTurn: 'Terminar turno', card: 'Avanza hasta la SALIDA. Cobra $200.',
+    endTurn: 'Terminar turno', card: 'Avanza hasta GO. Cobra $200.',
     board: 'Tablero de Monopoly con 40 casillas en sentido horario',
     player1Label: 'Nombre del jugador 1', player2Label: 'Nombre del jugador 2',
     player1: 'Alicia', player2: 'Beatriz', purchaseLog: 'compra', cardLog: 'roba',

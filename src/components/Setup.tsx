@@ -7,7 +7,7 @@ import type { ComputerDifficulty, PlayerController } from '../game/state'
 import type { GameSetup } from '../game/setup-preferences'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import type { Edition } from '../editions/types'
-import { getComputerName, isGeneratedComputerName, withDistinctComputerNames } from './computerNames'
+import { getComputerName, isGeneratedComputerName } from './computerNames'
 import TokenFigure from './TokenFigure'
 
 /** Colour groups in board order, shown as the edition card's colour strip. */
@@ -81,7 +81,7 @@ export default function Setup({
           setValidationError(true)
           return
         }
-        onStart(withDistinctComputerNames(names.slice(0, count), controllers), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit)
+        onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit)
       }}
     >
       <h2 id="setup-heading">{t.setupTitle}</h2>
