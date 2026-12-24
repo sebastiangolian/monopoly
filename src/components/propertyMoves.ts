@@ -10,6 +10,23 @@ export type ChangeGame = (change: (game: GameState) => GameState) => void
 
 type PropertyMove = { key: string; label: string; change: (game: GameState) => GameState }
 
+/** Streets do not change hands while their colour group has buildings. */
+export function isGroupBuiltUp(game: GameState, index: number): boolean {
+  const board = getEdition(game.editionId).spaces
+  const street = board[index]?.space
+  return street?.type === 'property' && board.some(({ space }, other) =>
+    space.type === 'property' && space.group === street.group && Object.hasOwn(game.buildings, other))
+}
+
+/** True when the acting person can offer another player a trade for this property. */
+export function canAskForProperty(game: GameState, index: number): boolean {
+  if (!['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) || game.trade) return false
+  const actorId = game.phase === 'debt' ? game.debt?.debtorId : game.players[game.current]?.id
+  const actor = game.players.find((player) => player.id === actorId)
+  const owner = game.players.find((player) => player.id === game.owners[index])
+  return actor?.controller === 'human' && owner !== undefined && owner.id !== actor.id && !owner.bankrupt && !isGroupBuiltUp(game, index)
+}
+
 /** What the acting person may do with a property now. The rules decide: a move they refuse returns the same game. */
 export function getPropertyMoves(game: GameState, index: number, language: Language): PropertyMove[] {
   const ui = getUi(language)

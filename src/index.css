@@ -1513,6 +1513,22 @@ body {
   border-radius: 999px;
   background: var(--group-color);
 }
+/* Asks the owner for the property: opens the trade form with it chosen. */
+.space-dialog__trade {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0.75rem 0;
+}
+
+.space-dialog__trade svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
 /* Previous and next property: the spaces are small, so a near miss is one tap away. */
 .space-dialog__actions {
   display: flex;
@@ -2680,7 +2696,8 @@ label:has(> input[type='radio']),
 .tab-icon {
   display: none;
 }
-.mobile-action-bar__trade .tab-icon {
+.mobile-action-bar__trade .tab-icon,
+.space-dialog__trade .tab-icon {
   display: block;
 }
 

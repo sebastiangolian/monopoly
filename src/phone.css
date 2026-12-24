@@ -2995,6 +2995,29 @@
     display: none;
   }
 
+  /* The sign from the action bar, beside the cross: a row of its own would hide the board. */
+  .space-dialog .space-dialog__trade {
+    position: absolute;
+    top: 0.65rem;
+    right: 3.9rem;
+    width: 2.75rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .space-dialog__trade > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .space-dialog:has(.space-dialog__trade) h2 {
+    margin-right: 6.8rem;
+  }
+
   .space-dialog h3 {
     margin: 0.5rem 0 0.25rem;
     font-size: 0.9rem;
@@ -3729,6 +3752,11 @@
 
   .space-dialog .space-dialog__close {
     right: calc(0.75rem + env(safe-area-inset-right, 0px));
+  }
+
+  .space-dialog .space-dialog__trade {
+    top: 0.5rem;
+    right: calc(3.9rem + env(safe-area-inset-right, 0px));
   }
 
   /* The hand-over screen: one message in the middle, as upright. */

@@ -10,11 +10,13 @@ import type { GameState, Player, PropertyDevelopment } from '../game/state'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from '../game/rents'
 import { calculateRent } from '../game/rules'
 import type { Language } from '../i18n/types'
+import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
 import BackToClose from './BackToClose'
 import PropertyActions from './PropertyActions'
-import type { ChangeGame } from './propertyMoves'
+import TabIcon from './TabIcon'
+import { canAskForProperty, type ChangeGame } from './propertyMoves'
 import { getSpaceArt } from './spaceIcons'
 import TokenFigure from './TokenFigure'
 import { SpaceArt, type SpaceArtName } from './SpaceArt'
@@ -35,6 +37,8 @@ type SpaceProps = {
   language?: Language
   /** Lets the acting person build and mortgage from the details; left out while the board is moving. */
   onChangeGame?: ChangeGame
+  /** Opens the trade form for a property of another player. */
+  onAskForProperty?: (index: number) => void
 }
 
 function details(space: BoardSpace, index: number, language: Language, game: GameState): { art?: SpaceArtName; note?: string; notePrefix?: string } {
@@ -151,7 +155,7 @@ function RentTable({ space, index, edition, language = 'en', currentLevel }: { s
   )
 }
 
-export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef, language = 'en', onChangeGame }: {
+export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef, language = 'en', onChangeGame, onAskForProperty }: {
   space: PurchasableSpace
   index: number
   game: GameState
@@ -161,6 +165,8 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
   dialogRef: RefObject<HTMLElement | null>
   language?: Language
   onChangeGame?: ChangeGame
+  /** Opens the trade form for a property of another player. */
+  onAskForProperty?: (index: number) => void
 }) {
   const t = getUi(language)
   const touchStartY = useRef<number | null>(null)
@@ -241,6 +247,11 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
           {space.type === 'property' && <div><dt>{t.houseCost}</dt><dd>{money(edition.pricing.mode === 'custom' ? edition.pricing.houseCosts[space.group] : HOUSE_COST_BY_GROUP[space.group])}</dd></div>}
         </dl>
         {onChangeGame && <PropertyActions game={game} index={index} language={language} onChange={onChangeGame} dialogRef={dialogRef} />}
+        {onAskForProperty && canAskForProperty(game, index) && (
+          <button type="button" className="space-dialog__trade" onClick={() => { onClose(); onAskForProperty(index) }}>
+            <TabIcon name="trade" /> <span>{getDictionary(language).dialogs.proposeTrade}</span>
+          </button>
+        )}
         <h3>{t.rentTable}</h3>
         <RentTable space={space} index={index} edition={edition} language={language} currentLevel={currentLevel} />
         {space.type === 'utility' && owner && !mortgaged && diceTotal === null && (
@@ -267,7 +278,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
   )
 }
 
-export default function Space({ space, index, side, style, game, tokens = [], activePlayerId, movingPlayerId, language = 'en', onChangeGame }: SpaceProps) {
+export default function Space({ space, index, side, style, game, tokens = [], activePlayerId, movingPlayerId, language = 'en', onChangeGame, onAskForProperty }: SpaceProps) {
   const t = getUi(language)
   const [dialogOpen, setDialogOpen] = useState(false)
   // A neighbour chosen inside the dialog; null shows this space.
@@ -378,7 +389,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       )}
       {dialogOpen && purchasable && (() => {
         const shown = neighbourIndex !== null && neighbour && isPurchasable(neighbour) ? { space: neighbour, index: neighbourIndex } : { space, index }
-        const dialog = <PropertyDialog {...shown} game={game} onClose={closeDialog} onShow={setNeighbourIndex} dialogRef={dialogRef} language={language} onChangeGame={onChangeGame} />
+        const dialog = <PropertyDialog {...shown} game={game} onClose={closeDialog} onShow={setNeighbourIndex} dialogRef={dialogRef} language={language} onChangeGame={onChangeGame} onAskForProperty={onAskForProperty} />
         return typeof document === 'undefined' ? dialog : createPortal(dialog, document.body)
       })()}
     </div>
