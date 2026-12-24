@@ -5,7 +5,7 @@ import { test, expect } from './fixtures'
 
 const SAVE_KEY = 'monopoly.game.save'
 const savedEvents = (page: Page) => page.evaluate((key) => (JSON.parse(localStorage.getItem(key)!).game.events as unknown[]).length, SAVE_KEY)
-const DICE = [1, 3, 1, 3, 1, 3]
+const DICE = [1, 3, 1, 3, 1, 3, 1, 3]
 const roll = '.mobile-action-bar__actions > button:first-child'
 
 /** Another window of the same browser, with the same dice. */
@@ -65,6 +65,91 @@ test('a new game form stays open while another window plays', async ({ game, pag
   await other.locator('.setup__start').click()
   await expect(page.locator('.setup__saved-note')).toBeVisible()
   await expect(page.locator('.setup__player-name').first()).toHaveValue('Zuzanna')
+})
+
+test('going back to the saved game after another window has played on', async ({ game, page, context }) => {
+  await game.startGame()
+  await page.locator(roll).click()
+  await page.getByRole('button', { name: 'End turn' }).click({ timeout: 10_000 })
+  await page.reload()
+  await page.getByRole('button', { name: 'Resume game' }).click()
+  const app = await openWindow(context)
+  await app.getByRole('button', { name: 'Resume game' }).click()
+  // The first window drops the game and stops at the form of a new one.
+  await page.locator('.header__settings-button').click()
+  await page.locator('.header__restart').click()
+  await page.getByRole('alertdialog').getByRole('button').first().click()
+  await expect(page.locator('form.setup')).toBeVisible()
+  await app.locator(roll).click()
+  await app.getByRole('button', { name: 'End turn' }).click({ timeout: 10_000 })
+
+  await page.locator('.setup__saved-note button').click()
+  await page.getByRole('button', { name: 'Resume game' }).click()
+  await expect(page.locator('.mobile-action-bar__status')).toContainText('Alice')
+  await page.locator(roll).click()
+  // From space 4 to Vermont Avenue: the game goes on.
+  await expect(page.locator('[data-game-sheet="purchase"]')).toBeVisible({ timeout: 10_000 })
+})
+
+test('a game that was given up in another window stays gone', async ({ game, page, context }) => {
+  await game.startGame()
+  const app = await openWindow(context)
+  await app.getByRole('button', { name: 'Resume game' }).click()
+  await app.locator('.header__settings-button').click()
+  await app.locator('.header__restart').click()
+  await app.getByRole('alertdialog').getByRole('button').first().click()
+  await expect(app.locator('form.setup')).toBeVisible()
+  await page.waitForTimeout(200)
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
+  expect(await page.evaluate((key) => localStorage.getItem(key), SAVE_KEY)).toBeNull()
+})
+
+test('a tab with an older version of the app cannot bring an old game back', async ({ game, page, context }) => {
+  await game.startGame()
+  const old = await context.newPage()
+  await old.goto('/monopoly/build.txt')
+  const oldSave = await old.evaluate((key) => localStorage.getItem(key)!, SAVE_KEY)
+  await page.locator(roll).click()
+  await page.getByRole('button', { name: 'End turn' }).click({ timeout: 10_000 })
+  const events = await savedEvents(page)
+  // What earlier versions did whenever their tab was left.
+  await old.evaluate(([key, save]) => localStorage.setItem(key, save), [SAVE_KEY, oldSave])
+  await expect.poll(() => savedEvents(page)).toBe(events)
+  await expect(page.locator('.mobile-action-bar__status')).toContainText('Bob')
+})
+
+test('coming back shows the board as it is now, without the moves in between', async ({ game, page, context }) => {
+  await game.startGame()
+  await page.evaluate(() => window.addEventListener('storage', (event) => event.stopImmediatePropagation(), true))
+  await show(page, 'hidden')
+  const app = await openWindow(context)
+  await app.getByRole('button', { name: 'Resume game' }).click()
+  const end = app.getByRole('button', { name: 'End turn' })
+  // Both pay the tax on space 4, then Alice buys Vermont Avenue and Bob pays rent there.
+  for (const buys of [false, false, true, false]) {
+    await app.locator(roll).click()
+    if (buys) await app.locator('[data-game-sheet="purchase"]').getByRole('button', { name: /^Buy/ }).click({ timeout: 10_000 })
+    await end.click({ timeout: 10_000 })
+  }
+  await show(page, 'visible')
+  await expect(page.locator('.token--moving')).toHaveCount(0, { timeout: 500 })
+  const spaces = (window: Page) => window.locator('.board .space').evaluateAll((all) => all.map((space) => space.querySelectorAll('.token[data-player-number]').length))
+  await expect(app.locator('.token--moving')).toHaveCount(0)
+  expect(await spaces(page)).toEqual(await spaces(app))
+  await expect(page.locator(roll)).not.toHaveAttribute('aria-disabled', 'true')
+})
+
+test('only one of two visible windows plays for the computers', async ({ page, context }) => {
+  await page.goto('/monopoly/')
+  await page.locator('input[name="player-controller-1"][value="computer"]').check()
+  await page.locator('.setup__start').click()
+  const second = await context.newPage()
+  await second.goto('/monopoly/')
+  await second.getByRole('button', { name: 'Resume game' }).click()
+  const held = () => page.evaluate(async () => (await navigator.locks.query()))
+  await expect.poll(async () => { const { held: h, pending } = await held(); return [h?.length, pending?.length] }).toEqual([1, 1])
+  await page.close()
+  await expect.poll(() => second.evaluate(async () => (await navigator.locks.query()).held?.length)).toBe(1)
 })
 
 test.describe('computers', () => {

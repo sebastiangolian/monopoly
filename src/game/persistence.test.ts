@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createGame } from './rules'
+import { createGame, rollAndMove } from './rules'
 import { advanceComputerState, getComputerActorId } from './ai/driver'
 import { DEFAULT_EDITION_ID, getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import {
+  adoptSaveFromElsewhere,
   GAME_SAVE_KEY,
   GAME_SAVE_VERSION,
+  isEarlierMoment,
+  keepGameSave,
   readGameSave,
   removeGameSave,
   saveGame,
@@ -713,4 +716,48 @@ describe('every reachable snapshot can be saved', () => {
     }
     expect(failures).toEqual([])
   }, 60_000)
+})
+
+describe('a save written by another window', () => {
+  const start = createGame(['Ann', 'Bob'], { seed: 7 })
+  const later = rollAndMove(start, [1, 2])
+  function stubStorage(raw: string | null) {
+    const store = { value: raw }
+    vi.stubGlobal('window', { localStorage: {
+      getItem: () => store.value,
+      setItem: (_key: string, next: string) => { store.value = next },
+      removeItem: () => { store.value = null },
+    } })
+    return store
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('tells an earlier moment of the same game from another game', () => {
+    expect(isEarlierMoment(start, later)).toBe(true)
+    expect(isEarlierMoment(later, start)).toBe(false)
+    expect(isEarlierMoment(createGame(['Ann', 'Bob'], { seed: 8 }), later)).toBe(false)
+    expect(isEarlierMoment(createGame(['Ann', 'Cid'], { seed: 7 }), later)).toBe(false)
+  })
+
+  it('leaves a save alone that this version cannot read', () => {
+    const store = stubStorage(null)
+    saveGame(later)
+    store.value = '{"version":99,"game":{}}'
+    expect(adoptSaveFromElsewhere(later)).toBeNull()
+    expect(keepGameSave(later)).toBe(true)
+    expect(store.value).toBe('{"version":99,"game":{}}')
+  })
+
+  it('takes over a newer game and replaces an older one', () => {
+    const store = stubStorage(null)
+    saveGame(later)
+    const newer = store.value!
+    saveGame(start)
+    const older = store.value!
+    store.value = newer
+    expect(adoptSaveFromElsewhere(start)?.events).toHaveLength(later.events!.length)
+    store.value = older
+    expect(adoptSaveFromElsewhere(later)).toBeNull()
+    expect(JSON.parse(store.value!).game.events).toHaveLength(later.events!.length)
+  })
 })

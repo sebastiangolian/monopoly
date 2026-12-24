@@ -21,7 +21,7 @@ import Setup from './components/Setup'
 import StartHero from './components/StartHero'
 import VibrationControl from './components/VibrationControl'
 import { usePhoneLayout } from './components/usePhoneLayout'
-import { useWindowVisible } from './components/useWindowVisible'
+import { useLeadingWindow, useWindowVisible } from './components/useWindowVisible'
 import {
   buy,
   canBuy,
@@ -47,7 +47,7 @@ import {
   acceptTrade,
   rejectTrade,
 } from './game/rules'
-import { adoptSaveFromElsewhere, keepGameSave, readGameSave, removeGameSave, saveGame } from './game/persistence'
+import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, keepGameSave, readGameSave, removeGameSave, saveGame } from './game/persistence'
 import { persistLastSetup, readLastSetup } from './game/setup-preferences'
 import type { GameState } from './game/state'
 import { createAppGame, rollAppDice, rollAppRandom } from './game/e2eControls'
@@ -98,8 +98,14 @@ export default function App() {
   const [cardStop, setCardStop] = useState<CardStop | null>(null)
   const [readCardId, setReadCardId] = useState(0)
   // Events are numbered from the start in every game, so an earlier game's card must not count as read.
+  // The board starts afresh with it: it shows where the pieces are, not the way they came.
+  const [openedGames, setOpenedGames] = useState(0)
+  const gameRef = useRef(game)
+  gameRef.current = game
   const openGame = (next: GameState | null) => {
     setReadCardId(0)
+    setOpenedGames((count) => count + 1)
+    presentedGameRef.current = next
     setGame(next)
   }
   const handleCardStop = (stop: CardStop | null) => {
@@ -144,11 +150,12 @@ export default function App() {
 
   // The app and a browser tab can both be open. Whoever comes back goes on with the latest game.
   const windowVisible = useWindowVisible()
+  const leadsComputers = useLeadingWindow()
   const hasGame = Boolean(game)
   const hasSavedGame = Boolean(savedGame)
   useEffect(() => {
     const catchUp = () => {
-      const latest = adoptSaveFromElsewhere()
+      const latest = adoptSaveFromElsewhere(gameRef.current)
       if (!latest) return
       if (hasGame) {
         openGame(latest)
@@ -159,10 +166,14 @@ export default function App() {
       setSavedGame(latest)
     }
     if (windowVisible) catchUp()
-    window.addEventListener('storage', catchUp)
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === GAME_SAVE_KEY && event.newValue === null) forgetGameSave()
+      else catchUp()
+    }
+    window.addEventListener('storage', onStorage)
     window.addEventListener('pageshow', catchUp)
     return () => {
-      window.removeEventListener('storage', catchUp)
+      window.removeEventListener('storage', onStorage)
       window.removeEventListener('pageshow', catchUp)
     }
   }, [windowVisible, hasGame, hasSavedGame])
@@ -190,7 +201,7 @@ export default function App() {
   // The domain snapshot is never modified by pausing, preserving pending decisions.
   useEffect(() => {
     // Computers play only where they can be watched, and never in two windows at once.
-    if (!windowVisible) return
+    if (!leadsComputers) return
     if (!game || game.phase === 'gameOver' || computerActionsPaused || (shouldWaitForBoardMovement(computerTurnSpeed) && (isTokenMoving || hasUnpresentedMovement))) return
 
     const actorId = getComputerActorId(game)
@@ -213,7 +224,7 @@ export default function App() {
         : current)
     }, getComputerTurnDelay(computerTurnSpeed))
     return () => window.clearTimeout(timeout)
-  }, [game, computerTurnSpeed, computerActionsPaused, isTokenMoving, hasUnpresentedMovement, windowVisible])
+  }, [game, computerTurnSpeed, computerActionsPaused, isTokenMoving, hasUnpresentedMovement, leadsComputers])
 
   // Starting or resuming a game removes the setup form, and New game opens it; discard any scroll
   // position the browser introduced while focusing its submit button.
@@ -306,10 +317,11 @@ export default function App() {
       <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
         <div className="game-layout">
-          <Board game={game} language={language} onCardStop={handleCardStop} stopsAtCards={phone} computerCards={computerActionsPaused ? 'hold' : computerTurnSpeed === 'instant' ? 'skip' : 'show'} onChangeGame={still ? update : undefined} onAskForProperty={still ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} phone={phone} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
+          <Board key={openedGames} game={game} language={language} onCardStop={handleCardStop} stopsAtCards={phone} computerCards={computerActionsPaused ? 'hold' : computerTurnSpeed === 'instant' ? 'skip' : 'show'} onChangeGame={still ? update : undefined} onAskForProperty={still ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} phone={phone} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
             setIsTokenMoving(moving)
             if (!moving) {
-              presentedGameRef.current = game
+              // The latest game: a board that makes room for another game reports this as well.
+              presentedGameRef.current = gameRef.current
               setMovementRevision((revision) => revision + 1)
             }
           }}>
