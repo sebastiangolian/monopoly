@@ -125,7 +125,7 @@ for (const viewport of phoneViewports) {
 
 test('tablet and desktop board geometry stays within the established centered panel', async ({ game, page }) => {
   await game.startGame()
-  for (const viewport of [{ width: 768, height: 1024 }, { width: 1280, height: 900 }]) {
+  for (const viewport of [{ width: 1024, height: 1366 }, { width: 1280, height: 900 }]) {
     await page.setViewportSize(viewport)
     await expect(page.locator('.mobile-action-bar')).toBeHidden()
     const geometry = await page.locator('.game-layout__panel').evaluate((panel) => {

@@ -11,7 +11,7 @@ const editions = ['usa', 'europe', 'poland'] as const
 const viewports = [
   { width: 1440, height: 900 },
   { width: 1280, height: 800 },
-  { width: 820, height: 1180 },
+  { width: 1024, height: 1366 },
 ] as const
 
 async function startBoard(page: Page, language: keyof typeof languages, edition: typeof editions[number]) {

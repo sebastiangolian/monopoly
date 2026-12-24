@@ -210,9 +210,9 @@ describe('computer token presentation', () => {
 
 describe('Stage 41 responsive and accessibility contracts', () => {
   it('defines dedicated desktop, tablet and phone layout breakpoints', () => {
-    expect(responsiveStyles).toContain('@media (min-width: 600px) and (max-width: 1099px)')
+    expect(responsiveStyles).toContain('@media (min-width: 900px) and (max-width: 1099px), (min-width: 600px) and (max-width: 1099px) and (orientation: landscape)')
     expect(responsiveStyles).toContain('@media (min-width: 1100px) and (orientation: landscape)')
-    expect(responsiveStyles).toContain('@media (max-width: 599px) and (orientation: portrait)')
+    expect(responsiveStyles).toContain('@media (max-width: 899px) and (orientation: portrait)')
     expect(responsiveStyles).toContain('@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px)')
   })
 

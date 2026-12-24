@@ -9,9 +9,9 @@ describe('responsive layout regression contract', () => {
   it.each([360, 768, 1280])('defines responsive layout coverage for %i px viewports', (width) => {
     if (width === 360) {
       expect(css).toMatch(/@media\s*\(max-width:\s*520px\)/)
-      expect(phoneCss).toMatch(/@media\s*\(max-width:\s*599px\)\s*and\s*\(orientation:\s*portrait\)/)
+      expect(phoneCss).toMatch(/@media\s*\(max-width:\s*899px\)\s*and\s*\(orientation:\s*portrait\)/)
     }
-    if (width === 768) expect(css).toMatch(/@media\s*\(min-width:\s*768px\)/)
+    if (width === 768) expect(css).toMatch(/@media \(min-width: 900px\), \(min-width: 768px\) and \(orientation: landscape\)/)
     if (width === 1280) expect(css).toMatch(/@media\s*\(min-width:\s*1280px\)/)
   })
 
@@ -76,7 +76,7 @@ describe('Stage 29 mobile viewport contract', () => {
     expect(css).toMatch(/\.mobile-action-bar\s*\{[^}]*display:\s*none/)
     expect(css).toMatch(/\.game-layout__panel\s*\{[^}]*position:\s*relative/)
     expect(css).toMatch(/\.board-center-actions\s*\{[^}]*display:\s*grid/)
-    expect(css).toMatch(/@media\s*\(min-width:\s*768px\)/)
+    expect(css).toMatch(/@media \(min-width: 900px\), \(min-width: 768px\) and \(orientation: landscape\)/)
     expect(css).toMatch(/@media\s*\(min-width:\s*1280px\)/)
   })
 })
@@ -84,7 +84,7 @@ describe('Stage 29 mobile viewport contract', () => {
 
 describe('Stage 41 desktop navigation layout contract', () => {
   it('shows shared navigation on desktop and hides it on phones', () => {
-    expect(css).toMatch(/@media \(min-width: 600px\)[\s\S]*?\.mobile-panel-tabs\s*\{[^}]*display:\s*grid/)
+    expect(css).toMatch(/@media \(min-width: 900px\), \(min-width: 600px\) and \(orientation: landscape\)[\s\S]*?\.mobile-panel-tabs\s*\{[^}]*display:\s*grid/)
     expect(css).toMatch(/@media \(max-width: 599px\)[\s\S]*?\.mobile-panel-tabs\s*\{[^}]*display:\s*grid/)
     expect(css).toMatch(/\.panel__navigation-actions\s*\{[^}]*display:\s*none/)
   })
@@ -98,7 +98,7 @@ describe('Stage 41 desktop navigation layout contract', () => {
 describe('Stage 41 board-first layout contract', () => {
   it('keeps compact centre actions on desktop and hides them on phone layouts', () => {
     expect(css).toMatch(/\.board-center-actions\s*\{[^}]*display:\s*grid/)
-    expect(css).toMatch(/@media\s*\(max-width:\s*599px\)\s*\{[\s\S]*?\.board-center-actions\s*\{[^}]*display:\s*none/)
+    expect(css).toMatch(/@media\s*\(max-width:\s*599px\), \(max-width:\s*899px\)\s*and\s*\(orientation:\s*portrait\)\s*\{[\s\S]*?\.board-center-actions\s*\{[^}]*display:\s*none/)
   })
 
   it('preserves Stage 31 landscape controls in the right-hand panel', () => {

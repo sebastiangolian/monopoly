@@ -53,7 +53,7 @@ for (const viewport of mobileViewports) {
 }
 
 for (const viewport of [
-  { width: 768, height: 1024, name: 'tablet' },
+  { width: 1024, height: 1366, name: 'tablet' },
   { width: 1280, height: 900, name: 'desktop' },
 ]) {
   test(`${viewport.name} layout preserves the centered panel and hides the mobile action bar`, async ({ game, page }) => {
