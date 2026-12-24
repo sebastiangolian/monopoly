@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import BackToClose from './BackToClose'
 import GameLog from './GameLog'
 import GameStatistics from './GameStatistics'
 import GroupProgress from './GroupProgress'
@@ -445,6 +446,11 @@ export default function GamePanel({
 
   return (
     <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1}>
+      {/* An offer or a decision is never answered by a back gesture; only what the player opened closes. */}
+      {phone && mobileTab !== 'game' && <BackToClose onClose={() => selectTab('game')} />}
+      {tradeSheetOpen && <BackToClose onClose={() => setTradeSheetOpen(false)} />}
+      {confirmRestart && <BackToClose onClose={() => setConfirmRestart(false)} />}
+      {confirmBankruptcy && <BackToClose onClose={() => setConfirmBankruptcy(false)} />}
       <nav className="mobile-panel-tabs" role="tablist" aria-label={language === 'pl' ? 'Nawigacja panelu gry' : language === 'es' ? 'Navegación del panel de juego' : 'Game panel navigation'} onKeyDown={(event) => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
         const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
