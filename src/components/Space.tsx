@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { getOwnerInitials } from './ownerInitials'
 import { getPhoneSpaceLabel } from './phoneSpaceLabel'
+import { useSpaceMotion } from './spaceMotion'
 import { createPortal } from 'react-dom'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
@@ -292,6 +293,8 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
   const development = game.buildings[index]
   const mortgaged = game.mortgaged.includes(index)
   const purchasable = isPurchasable(space)
+  const rootRef = useRef<HTMLDivElement>(null)
+  useSpaceMotion(rootRef, ownerId, development)
   const classes = ['space', `space--${space.type}`, `space--${side}`, ...(space.type === 'corner' ? [`space--corner-${space.kind}`] : [])]
   if (group) classes.push(`space--group-${group}`)
   if (owner) classes.push('space--owned')
@@ -300,6 +303,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
 
   return (
     <div
+      ref={rootRef}
       className={classes.join(' ')}
       style={{ ...style, '--name-width': phoneLabel.width, '--name-lines': phoneLabel.lines, ...(owner ? { '--owner-color': owner.color } : {}) } as CSSProperties}
       role="group"

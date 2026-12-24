@@ -5,6 +5,7 @@ import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getUi } from '../i18n/ui'
 import { getCashChanges } from './moneyMove'
+import { SpaceIcon } from './SpaceIcon'
 import TokenFigure from './TokenFigure'
 
 /** How long a gain or loss stays on a player's card. */
@@ -42,7 +43,7 @@ export default function PlayerHud({ game, language }: { game: GameState; languag
           <span className="player-hud__name">
             <span className="player-hud__token" data-player-number={index + 1} aria-hidden="true"><TokenFigure index={index} /></span>
             <span className="player-hud__name-text">{player.name}</span>
-            {player.inJail && <span className="player-hud__jail" role="img" aria-label={ui.inJail}>🔒</span>}
+            {player.inJail && <span className="player-hud__jail" role="img" aria-label={ui.inJail}><SpaceIcon name="jail" /></span>}
           </span>
           <span className="player-hud__cash">{player.bankrupt ? ui.panel.bankrupt.replace(/[()]/g, '') : formatCurrency(player.cash, edition, language)}</span>
           {/* The notification says the same in words. */}

@@ -1,9 +1,12 @@
+import type { ReactNode } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import { PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from '../game/rents'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getUi } from '../i18n/ui'
+import BuildingIcon from './BuildingIcon'
+import { SpaceIcon } from './SpaceIcon'
 
 /** The rent of a space at every level in one compact row, for the purchase and auction dialogs. */
 export default function RentStrip({ game, index, language }: { game: GameState; index: number; language: Language }) {
@@ -12,23 +15,23 @@ export default function RentStrip({ game, index, language }: { game: GameState; 
   const { pricing } = edition
   const definition = edition.spaces[index]
   const money = (amount: number) => formatCurrency(amount, edition, language)
-  const cells: Array<{ label: string; symbol: string; value: string }> = (() => {
+  const cells: Array<{ label: string; symbol: ReactNode; value: string }> = (() => {
     switch (definition?.space.type) {
       case 'property': {
         const rents = pricing.mode === 'custom' ? pricing.propertyRents[definition.id] : PROPERTY_RENT[index]
         return (rents ?? []).map((rent, level) => ({
           label: ui.propertyRentLevels[level],
-          symbol: level === 0 ? '—' : level === 5 ? '🏨' : `${level} 🏠`,
+          symbol: level === 0 ? '—' : level === 5 ? <BuildingIcon kind="hotel" /> : <>{level} <BuildingIcon kind="house" /></>,
           value: money(rent),
         }))
       }
       case 'railroad':
         return (pricing.mode === 'custom' ? pricing.railroadRents : RAILROAD_RENT).map((rent, count) => ({
-          label: `${ui.railroadCount}: ${count + 1}`, symbol: `${count + 1} 🚂`, value: money(rent),
+          label: `${ui.railroadCount}: ${count + 1}`, symbol: <>{count + 1} <SpaceIcon name="train" /></>, value: money(rent),
         }))
       case 'utility':
         return (pricing.mode === 'custom' ? pricing.utilityMultipliers : UTILITY_MULTIPLIERS).map((multiplier, count) => ({
-          label: `${ui.utilityCount}: ${count + 1}`, symbol: `${count + 1} 💡`, value: `×${multiplier} 🎲`,
+          label: `${ui.utilityCount}: ${count + 1}`, symbol: <>{count + 1} <SpaceIcon name="utility" /></>, value: `×${multiplier} 🎲`,
         }))
       default:
         return []
