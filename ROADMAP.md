@@ -213,6 +213,10 @@ Phones showed a small board without names above a form. The board now fills the 
 | Unfolded phones and small tablets get the phone layout | #247 |
 | Whole amounts and names on phones 280 to 360 px wide | #248 |
 | Payments stay below the dice on low screens | #249 |
+| The phone layout on unfolded phones and small tablets on their side | #251 |
+| A long name no longer squeezes the space card | #252 |
+| Computers have short names: Ada, Leo, Mia and Tom | #253 |
+| A more compact new game form with computers | #254 |
 
 ## Definition of done (version 1.0)
 
