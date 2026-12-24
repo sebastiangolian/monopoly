@@ -44,7 +44,7 @@ for (const viewport of viewports) {
         const layout = await page.evaluate(() => {
           const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
           return {
-            tabsCovered: rect('.mobile-panel-tabs').bottom > rect('.mobile-action-bar').top,
+            tabsCovered: rect('.mobile-panel-tabs').top < rect('.mobile-action-bar').bottom - 1,
             cut: Array.from(document.querySelectorAll('.mobile-action-bar__actions > button')).some((button) => button.scrollWidth > button.clientWidth + 1),
             overflow: document.documentElement.scrollWidth > window.innerWidth,
           }
@@ -74,16 +74,18 @@ test.describe('a drawn card', () => {
   // 3 + 4 lands on Chance.
   test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, e2eConfig: { dice: [3, 4] } })
 
-  test('is shown right under the tabs, above the action bar', async ({ game, page }) => {
+  test('lies on the board above the action bar and can be put away', async ({ game, page }) => {
     void game
     await startAgainstComputers(page, 'en', 1)
     await page.locator('.mobile-action-bar__actions > button').first().tap()
     await expect(page.locator('.card-draw')).toBeVisible()
     const layout = await page.evaluate(() => {
       const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
-      return { tabs: rect('.mobile-panel-tabs').bottom, top: rect('.card-draw__text').top, bottom: rect('.card-draw__text').bottom, bar: rect('.mobile-action-bar').top }
+      return { cards: rect('.player-hud').bottom, top: rect('.card-draw__text').top, bottom: rect('.card-draw__text').bottom, bar: rect('.mobile-action-bar').top }
     })
-    expect(layout.top, JSON.stringify(layout)).toBeGreaterThanOrEqual(layout.tabs)
+    expect(layout.top, JSON.stringify(layout)).toBeGreaterThanOrEqual(layout.cards)
     expect(layout.bottom, JSON.stringify(layout)).toBeLessThanOrEqual(layout.bar)
+    await page.locator('.card-draw .panel__notice-close').tap()
+    await expect(page.locator('.card-draw')).toHaveCount(0)
   })
 })

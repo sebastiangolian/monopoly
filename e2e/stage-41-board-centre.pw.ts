@@ -221,7 +221,7 @@ test.describe('Stage 41 safe dismissal and private trade focus', () => {
 
   test('dismisses the optional trade-creation sheet with Escape and restores its opener', async ({ game, page }) => {
     await game.startGame()
-    const launch = page.locator('.panel__trade-launch')
+    const launch = page.locator('.mobile-action-bar__trade')
     await launch.click()
     const form = page.locator('[data-game-sheet="trade-create"]')
     await expect(form).toBeVisible()
@@ -233,7 +233,7 @@ test.describe('Stage 41 safe dismissal and private trade focus', () => {
 
   test('allows Escape to reject a revealed hot-seat offer but never reveals it before handover', async ({ game, page }) => {
     await game.startGame()
-    await page.locator('.panel__trade-launch').click()
+    await page.locator('.mobile-action-bar__trade').click()
     const form = page.locator('.panel__trade').filter({ has: page.locator('form') })
     await form.getByRole('radio', { name: /Bob/ }).check()
     await form.getByLabel('Cash requested').fill('100')

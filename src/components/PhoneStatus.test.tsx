@@ -7,16 +7,13 @@ import PhoneStatus from './PhoneStatus'
 const render = (game: GameState) => renderToStaticMarkup(<PhoneStatus game={game} language="en" spaceName="Baltic Avenue" />)
 
 describe('PhoneStatus', () => {
-  it('shows the current player, their space, the dice and the cash of every player', () => {
+  it('shows the current player, their space and the dice', () => {
     const game = { ...createGame(['Ann', 'Bob']), dice: [2, 5] as const }
-    game.players[1].cash = 730
     const markup = render(game)
 
     expect(markup).toContain('<strong>Ann</strong>')
     expect(markup).toContain('Baltic Avenue')
     expect(markup).toContain('aria-label="Dice rolled: 2 and 5, total 7"')
-    expect(markup).toContain('$1,500')
-    expect(markup).toContain('$730')
   })
 
   it('names doubles and shows blank dice before the first roll', () => {

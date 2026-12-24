@@ -13,6 +13,7 @@ import { getEdition } from '../editions'
 import { createGame, MAX_HOTELS } from '../game/rules'
 import type { GameState } from '../game/state'
 
+vi.mock('./usePhoneLayout', () => ({ usePhoneLayout: () => false }))
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
   return { ...actual, useState: vi.fn((initial: unknown) => [initial, vi.fn()]), useEffect: vi.fn(), useLayoutEffect: vi.fn(), useRef: vi.fn(() => ({ current: null })) }
@@ -1914,12 +1915,12 @@ describe('Stage 41 localized navigation semantics', () => {
     const markup = renderPanel(createGame(['Ann', 'Bob']), false, false, language)
 
     expect(markup).toContain(`aria-label="${navigationLabel}"`)
-    expect(markup).toContain(`>${gameLabel}</button>`)
+    expect(markup).toContain(`<span>${gameLabel}</span></button>`)
     // Stage 57: short tab labels that fit on one line in every language.
     const tabs = getUi(language).panel
-    expect(markup).toContain(`>${tabs.tabPlayers}</button>`)
-    expect(markup).toContain(`>${tabs.tabProperties}</button>`)
-    expect(markup).toContain(`>${tabs.tabLog}</button>`)
+    expect(markup).toContain(`<span>${tabs.tabPlayers}</span></button>`)
+    expect(markup).toContain(`<span>${tabs.tabProperties}</span></button>`)
+    expect(markup).toContain(`<span>${tabs.tabLog}</span></button>`)
     expect(markup).toContain('aria-controls="mobile-game-panel"')
     expect(markup).toContain('aria-controls="mobile-players-panel"')
     expect(markup).toContain('aria-controls="mobile-properties-panel"')
@@ -2697,12 +2698,12 @@ describe('Stage 41 localized navigation semantics', () => {
     const markup = renderPanel(createGame(['Ann', 'Bob']), false, false, language)
 
     expect(markup).toContain(`aria-label="${navigationLabel}"`)
-    expect(markup).toContain(`>${gameLabel}</button>`)
+    expect(markup).toContain(`<span>${gameLabel}</span></button>`)
     // Stage 57: short tab labels that fit on one line in every language.
     const tabs = getUi(language).panel
-    expect(markup).toContain(`>${tabs.tabPlayers}</button>`)
-    expect(markup).toContain(`>${tabs.tabProperties}</button>`)
-    expect(markup).toContain(`>${tabs.tabLog}</button>`)
+    expect(markup).toContain(`<span>${tabs.tabPlayers}</span></button>`)
+    expect(markup).toContain(`<span>${tabs.tabProperties}</span></button>`)
+    expect(markup).toContain(`<span>${tabs.tabLog}</span></button>`)
     expect(markup).toContain('aria-controls="mobile-game-panel"')
     expect(markup).toContain('aria-controls="mobile-players-panel"')
     expect(markup).toContain('aria-controls="mobile-properties-panel"')

@@ -125,7 +125,9 @@ test('English, Polish and Spanish game layouts fit mobile, tablet and desktop vi
     ]) {
       await page.setViewportSize(viewport)
       await expect(page.getByRole('group', { name: copy.board })).toBeVisible()
-      await expect(page.getByLabel(copy.languageLabel)).toBeVisible()
+      // On a phone the language is in the Settings menu, which stays mounted while closed.
+      await expect(page.locator(viewport.width < 600 ? '.header__settings-button' : '.header__language select')).toBeVisible()
+      await expect(page.locator('.header__language select')).toHaveAttribute('aria-label', copy.languageLabel)
       const dimensions = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
         document: document.documentElement.scrollWidth,

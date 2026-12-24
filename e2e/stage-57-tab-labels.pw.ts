@@ -31,7 +31,7 @@ for (const viewport of viewports) {
 
         const tabs = await page.getByRole('tab').evaluateAll((buttons) => buttons.map((button) => {
           const range = document.createRange()
-          range.selectNodeContents(button)
+          range.selectNodeContents(button.querySelector('span')!)
           const lines = new Set(Array.from(range.getClientRects()).map((rect) => Math.round(rect.top))).size
           return { text: button.textContent ?? '', lines, scrollWidth: button.scrollWidth, clientWidth: button.clientWidth }
         }))

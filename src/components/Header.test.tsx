@@ -28,10 +28,22 @@ describe('language selector', () => {
   it('reports the selected language to the application', () => {
     const onLanguageChange = vi.fn()
     const element = Header({ title: 'Monopoly', language: 'en', onLanguageChange })
-    const select = element.props.children[1].props.children[0].props.children[1]
+    const select = element.props.children[2].props.children[0].props.children[1]
     select.props.onChange({ target: { value: 'es' } })
 
     expect(onLanguageChange).toHaveBeenCalledWith('es')
+  })
+})
+
+describe('phone game header', () => {
+  it('shows the players in place of the title row and keeps language and version in the Settings menu', () => {
+    const markup = renderToStaticMarkup(<Header title="Monopoly" language="en" hud={<p>Players</p>} settings={<p>Preference</p>} />)
+    const menu = markup.slice(markup.indexOf('header__settings-menu'))
+
+    expect(markup).toContain('<p>Players</p>')
+    expect(markup.match(/aria-label="Language"/g)).toHaveLength(1)
+    expect(menu).toContain('aria-label="Language"')
+    expect(menu).toMatch(/v\d+\.\d+\.\d+/)
   })
 })
 

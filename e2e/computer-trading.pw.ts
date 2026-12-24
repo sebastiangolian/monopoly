@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures'
+import { selectLanguage } from './helpers'
 import { selectors } from './selectors'
 import type { Page } from '@playwright/test'
 
@@ -96,7 +97,7 @@ test.describe('computer proposes a trade to a human player', () => {
       await game.roll()
       await game.buy()
       await game.endTurn()
-      await page.locator('.header__language select').selectOption(language)
+      await selectLanguage(page, language)
 
       const copy = locale[language]
       const offer = selectors.dialog(page, copy.heading)
@@ -109,9 +110,9 @@ test.describe('computer proposes a trade to a human player', () => {
       await expect(offer).toContainText(copy.cash)
       const layout = await offer.evaluate((sheet) => ({
         scrolls: sheet.scrollHeight > sheet.clientHeight + 1,
-        cashInView: sheet.getBoundingClientRect().top >= document.querySelector('.phone-status .panel__cash-list')!.getBoundingClientRect().bottom,
+        cashInView: sheet.getBoundingClientRect().top >= document.querySelector('.player-hud')!.getBoundingClientRect().bottom,
       }))
-      expect(layout, 'the offer leaves the board centre in view').toEqual({ scrolls: false, cashInView: true })
+      expect(layout, 'the offer leaves the players’ cash in view').toEqual({ scrolls: false, cashInView: true })
       await page.screenshot({ path: `test-results/trade-offer-${language}.png` })
       await offer.getByRole('button', { name: copy.accept }).click()
 

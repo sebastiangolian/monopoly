@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 
 // On phones the purchase, Jail and debt decisions rise from the bottom: the board centre with the
-// dice and everyone's cash stays in view, and nothing in the sheet needs scrolling.
+// dice and the players' cards stay in view, and nothing in the sheet needs scrolling.
 
 type AxeWindow = {
   axe: { run: (context: string) => Promise<{ violations: Array<{ id: string }> }> }
@@ -33,7 +33,8 @@ async function expectSheetBelowCash(page: Page, kind: string, label: string) {
     const sheet = document.querySelector<HTMLElement>(`[data-game-sheet="${name}"]`)!
     const box = sheet.getBoundingClientRect()
     return {
-      cashBottom: document.querySelector('.phone-status .panel__cash-list')!.getBoundingClientRect().bottom,
+      cashBottom: document.querySelector('.player-hud')!.getBoundingClientRect().bottom,
+      diceBottom: document.querySelector('.phone-status .dice')!.getBoundingClientRect().bottom,
       top: box.top,
       gapBelow: window.innerHeight - box.bottom,
       scrolls: sheet.scrollHeight > sheet.clientHeight + 1 || sheet.scrollWidth > sheet.clientWidth + 1,
@@ -43,6 +44,7 @@ async function expectSheetBelowCash(page: Page, kind: string, label: string) {
   }, kind)
   const context = `${label}: ${kind} ${JSON.stringify(layout)}`
   expect(layout.top, context).toBeGreaterThanOrEqual(layout.cashBottom)
+  expect(layout.top, context).toBeGreaterThanOrEqual(layout.diceBottom)
   expect(Math.abs(layout.gapBelow), context).toBeLessThanOrEqual(1)
   expect(layout, context).toMatchObject({ scrolls: false, smallButtons: 0, cutButtons: 0 })
   await expect(page.locator('.mobile-action-bar'), `${label}: action bar behind the sheet`).toBeHidden()
@@ -107,7 +109,7 @@ for (const viewport of viewports) {
             expect(colours.background, `${label}: disabled payment looks active`).not.toBe(colours.primary)
 
             await sheet.locator('.panel__debt-manage').tap()
-            await expect.poll(() => page.locator('.mobile-panel-tabs').evaluate((tabs) => Math.abs(tabs.getBoundingClientRect().top)), { message: `${label}: Properties scrolled into view` }).toBeLessThanOrEqual(2)
+            await expect(page.locator('.panel__property-item'), `${label}: the properties to mortgage or sell`).toBeInViewport({ ratio: 1 })
           }
         })
       })

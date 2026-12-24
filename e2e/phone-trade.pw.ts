@@ -30,7 +30,7 @@ for (const viewport of viewports) {
           await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
           await page.locator('.setup__add-player').click()
           await page.locator('form.setup').evaluate((form: HTMLFormElement) => form.requestSubmit())
-          await page.locator('.panel__trade-launch').tap()
+          await page.locator('.mobile-action-bar__trade').tap()
 
           const form = page.locator('[data-game-sheet="trade-create"]')
           const send = form.locator('button[type="submit"]')

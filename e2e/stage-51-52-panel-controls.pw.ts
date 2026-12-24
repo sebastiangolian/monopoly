@@ -67,12 +67,17 @@ for (const viewport of viewports) {
         expect(name.ratio, `${label}: turn name "${name.text}" is ${name.color} on ${name.background}`).toBeGreaterThanOrEqual(4.5)
 
         await startGame(page, locale, edition, true)
+        // On phones the speed is in the Settings menu and the pause button in the action bar.
+        if (viewport.name === 'phone') {
+          await page.locator('.header__settings-button').click()
+          await expect(page.locator('.header__computer-speed select'), `${label}: speed select`).toBeVisible()
+          continue
+        }
         const speedLabel = page.locator('.panel__computer-speed label')
         const speed = page.locator('#computer-turn-speed')
         await expect(speedLabel, `${label}: speed label`).toBeVisible()
         await expect(speed, `${label}: speed select`).toBeVisible()
-        // On phones the pause button is in the action bar while a computer plays.
-        if (viewport.name !== 'phone') await expect(page.locator('.panel__computer-pause'), `${label}: pause button`).toBeVisible()
+        await expect(page.locator('.panel__computer-pause'), `${label}: pause button`).toBeVisible()
         const labelContrast = await textContrast(page, '.panel__computer-speed label')
         expect(labelContrast.ratio, `${label}: speed label "${labelContrast.text}" is ${labelContrast.color} on ${labelContrast.background}`).toBeGreaterThanOrEqual(4.5)
         const [labelBox, speedBox] = [await speedLabel.boundingBox(), await speed.boundingBox()]

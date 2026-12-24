@@ -49,7 +49,7 @@ test.describe('Stage 31 mobile game flows', () => {
 
   test('proposes and accepts a trade after the full-screen hand-over', async ({ game, page }) => {
     await game.startGame()
-    await page.locator('.panel__trade-launch').click()
+    await page.locator('.mobile-action-bar__trade').click()
 
     const form = page.locator('.panel__trade').filter({ has: page.locator('form') })
     await expect(form).toBeVisible()

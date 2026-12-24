@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures'
 
-// The Game tab lists every player's cash, with the current player highlighted.
+// Every player's cash is on screen, with the current player highlighted: in the Game tab, or in the cards above the board on phones.
 
 type AxeWindow = {
   axe: {
@@ -28,7 +28,7 @@ for (const viewport of viewports) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport })
 
-    test('the Game tab shows the cash of all players in every language and edition', async ({ page }) => {
+    test('the game shows the cash of all players in every language and edition', async ({ page }) => {
       for (const locale of locales) {
         for (const edition of editions) {
           const label = `${viewport.width} ${locale.code}/${edition}`
@@ -44,12 +44,12 @@ for (const viewport of viewports) {
           const rows = list.getByRole('listitem')
           await expect(rows, `${label}: one row per player`).toHaveCount(3)
           for (let index = 0; index < 3; index++) {
-            await expect(rows.nth(index).locator('.panel__cash-amount'), `${label}: player ${index + 1} cash`).toHaveText(startingCash)
+            await expect(rows.nth(index).locator('.panel__cash-amount, .player-hud__cash'), `${label}: player ${index + 1} cash`).toHaveText(startingCash)
           }
           await expect(rows.nth(0), `${label}: current player`).toHaveAttribute('aria-current', 'true')
 
           await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
-          const audit = await page.evaluate(() => (window as unknown as AxeWindow).axe.run('.panel__cash-list'))
+          const audit = await page.evaluate(() => (window as unknown as AxeWindow).axe.run(document.querySelector('.player-hud') ? '.player-hud' : '.panel__cash-list'))
           const violations = audit.violations.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target.join(' ')) }))
           expect(violations, `${label}: ${JSON.stringify(violations)}`).toEqual([])
         }

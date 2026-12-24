@@ -96,11 +96,14 @@ test.describe('Stage 40 computer turn experience', () => {
     await selectors.button(page, 'Start game').click()
     await finishHumanRoll(page)
 
-    const speed = page.locator('#computer-turn-speed')
+    // On a phone the speed is in the Settings menu.
+    await page.getByRole('button', { name: 'Settings' }).click()
+    const speed = page.getByLabel('Computer turn speed')
     await expect(speed).toBeVisible()
     await speed.focus()
     await page.keyboard.press('ArrowDown')
     await expect(speed).toBeFocused()
+    await page.keyboard.press('Escape')
     const pause = page.locator('.mobile-action-bar').getByRole('button', { name: 'Pause computer' })
     await pause.focus()
     await expect(pause).toBeFocused()

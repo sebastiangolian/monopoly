@@ -8,28 +8,37 @@ type HeaderProps = {
   onLanguageChange?: (language: Language) => void
   /** Device and game preferences shown in the header's Settings menu (Stage 53). */
   settings?: ReactNode
+  /** Phones during a game: takes the place of the title; language and version move to the Settings menu. */
+  hud?: ReactNode
 }
 
-export default function Header({ title, language = 'en', onLanguageChange, settings }: HeaderProps) {
+export default function Header({ title, language = 'en', onLanguageChange, settings, hud }: HeaderProps) {
   const t = getDictionary(language)
+  const version = (
+    <span className="header__version" title={`Commit: ${__APP_COMMIT_SHA__}`} aria-label={`Version ${__APP_VERSION__}, commit ${__APP_COMMIT_SHA__}`}>
+      v{__APP_VERSION__}
+    </span>
+  )
+  const languageSelect = (
+    <label className="header__language">
+      <span>{t.header.language}</span>
+      <select aria-label={t.header.language} value={language} onChange={(event) => onLanguageChange?.(event.target.value as Language)}>
+        <option value="en">{t.header.english}</option>
+        <option value="pl">{t.header.polish}</option>
+        <option value="es">{t.header.spanish}</option>
+      </select>
+    </label>
+  )
   return (
-    <header className="header">
+    <header className={hud ? 'header header--hud' : 'header'}>
       <h1 className="header__title">
         {title}
-        <span className="header__version" title={`Commit: ${__APP_COMMIT_SHA__}`} aria-label={`Version ${__APP_VERSION__}, commit ${__APP_COMMIT_SHA__}`}>
-          v{__APP_VERSION__}
-        </span>
+        {!hud && version}
       </h1>
+      {hud}
       <div className="header__controls">
-        <label className="header__language">
-          <span>{t.header.language}</span>
-          <select aria-label={t.header.language} value={language} onChange={(event) => onLanguageChange?.(event.target.value as Language)}>
-            <option value="en">{t.header.english}</option>
-            <option value="pl">{t.header.polish}</option>
-            <option value="es">{t.header.spanish}</option>
-          </select>
-        </label>
-        {settings && <SettingsMenu label={t.header.settings}>{settings}</SettingsMenu>}
+        {!hud && languageSelect}
+        {settings && <SettingsMenu label={t.header.settings}>{hud && languageSelect}{settings}{hud && version}</SettingsMenu>}
       </div>
     </header>
   )
