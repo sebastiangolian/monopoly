@@ -4,11 +4,16 @@ import { test, expect } from './fixtures'
 
 test.use({ hasTouch: true, isMobile: true })
 
-for (const { width, height, piles } of [{ width: 412, height: 780, piles: 2 }, { width: 360, height: 640, piles: 0 }, { width: 844, height: 390, piles: 0 }]) {
+for (const { width, height, piles } of [{ width: 430, height: 932, piles: 2 }, { width: 412, height: 780, piles: 2 }, { width: 390, height: 745, piles: 0 }, { width: 360, height: 640, piles: 0 }, { width: 844, height: 390, piles: 0 }]) {
   test.describe(`${width}x${height}`, () => {
     test.use({ viewport: { width, height } })
     test('dice show pips before the first roll and nothing on the table overlaps', async ({ game, page }) => {
-      await game.startGame()
+      void game // installs the deterministic state before the app loads
+      await page.goto('/')
+      // Four long names make the first message two lines long.
+      for (let player = 2; player < 4; player++) await page.locator('.setup__add-player').tap()
+      for (const [index, name] of ['Aleksandra', 'Maksymilian', 'Konstancja', 'Bartholomew'].entries()) await page.locator('.setup__player-name').nth(index).fill(name)
+      await page.locator('.setup__start').tap()
       const dice = page.locator('.phone-status__dice')
       await expect(dice).toHaveAttribute('data-rolled', 'false')
       await expect(dice.locator('.die').first().locator('.die__pip')).toHaveCount(21)
