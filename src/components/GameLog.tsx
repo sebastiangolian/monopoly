@@ -1,8 +1,9 @@
 import { getEdition } from '../editions'
-import { formatCurrency, formatCardCurrency } from '../editions/format'
+import { formatCurrency } from '../editions/format'
 import type { GameEvent } from '../game/events'
 import type { GameState, TradeAssets } from '../game/state'
 import { getDictionary, type Language } from '../i18n'
+import { getCardText } from '../i18n/cardText'
 import { getUi } from '../i18n/ui'
 import TokenFigure from './TokenFigure'
 
@@ -63,12 +64,7 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
     case 'cashCollected': return render('cashCollected', { player: actor, amount: amount(event.amount), reason: event.reason === 'card' ? labels.cardSource : '' })
     case 'payment': return render('payment', { debtor: name(event.debtorId), toCreditor: toCreditor(event.creditorId), amount: amount(event.paid), reason: event.reason === 'card' ? labels.paymentCard : labels[event.reason], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
     case 'taxPaid': return render('taxPaid', { player: actor, amount: amount(event.paid), tax: labels[event.tax], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
-    case 'cardDrawn': {
-      const cardText = edition.id === 'poland'
-        ? edition.decks[event.deck][event.cardId]?.text ?? ''
-        : ui.cards[event.deck][event.cardId] ?? edition.decks[event.deck][event.cardId]?.text ?? ''
-      return render('cardDrawn', { player: actor, deck: event.deck === 'chance' ? getDictionary(language).cards.chance : getDictionary(language).cards.communityChest, card: formatCardCurrency(cardText, edition, language) })
-    }
+    case 'cardDrawn': return render('cardDrawn', { player: actor, deck: event.deck === 'chance' ? getDictionary(language).cards.chance : getDictionary(language).cards.communityChest, card: getCardText(edition, event.deck, event.cardId, language) })
     case 'jail':
       if (event.action === 'sent') return render('jailSent', { player: actor, reason: labels[event.reason] })
       if (event.action === 'attemptFailed') return render('jailAttemptFailed', { player: actor, attempt: event.attempt ?? '' })

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { getDictionary } from '../i18n'
 import PwaWakeLockControl from './PwaWakeLockControl'
 
 describe('PwaWakeLockControl', () => {
@@ -12,6 +13,6 @@ describe('PwaWakeLockControl', () => {
     const html = renderToStaticMarkup(<PwaWakeLockControl language={language} /> as ReactElement)
     expect(html).toContain(label)
     expect(html).toContain('type="checkbox"')
-    expect(html).toContain('Screen Wake Lock')
+    expect(html).toContain(getDictionary(language).pwa.wakeLockUnavailable)
   })
 })

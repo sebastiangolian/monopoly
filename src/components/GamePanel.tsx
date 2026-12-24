@@ -16,9 +16,8 @@ import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import BuildingIcon from './BuildingIcon'
 import CashList from './CashList'
 import { getEdition } from '../editions'
-import { formatCurrency, formatCardCurrency } from '../editions/format'
+import { formatCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
-import { CARDS } from '../game/cards'
 import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, calculateNetWorth, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
 import type { PropertyGroup } from '../board/types'
 import type { Debt, DeckName, GameState, TradeAssets } from '../game/state'
@@ -26,6 +25,7 @@ import type { ComputerTurnSpeed } from '../game/ai/turn-preferences'
 import { getComputerActorId } from '../game/ai/driver'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
+import { getCardText } from '../i18n/cardText'
 import { getUi, interpolate } from '../i18n/ui'
 
 /** One-tap raises offered in an auction. */
@@ -174,7 +174,7 @@ export default function GamePanel({
     <div className={`card-draw card-draw--${deck} panel__notice`}>
       <span className="card-draw__figure" aria-hidden="true"><SpaceIcon name={deck === 'chance' ? 'chance' : 'community'} /></span>
       <strong className="card-draw__deck">{deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}</strong>
-      <p className="card-draw__text">{formatCardCurrency(ui.cards[deck][CARDS[deck].findIndex((card) => card.text === text)] ?? text, edition, language)}</p>
+      <p className="card-draw__text">{getCardText(edition, deck, edition.decks[deck].findIndex((card) => card.text === text), language) || text}</p>
       {close}
     </div>
   )
