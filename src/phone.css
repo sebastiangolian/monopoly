@@ -407,46 +407,10 @@
 /* Phones. Loaded after index.css, so these rules win without extra specificity.
    First what differs by orientation, then what both share. */
 
-/* Upright: one fixed screen that never scrolls. The players' cards are on top, the board takes
-   all the room in the middle, the action and the navigation stay at the bottom; the other tabs
-   open as sheets over the board. */
-@media (max-width: 599px) and (orientation: portrait) {
-  :root {
-    --phone-tabs-height: 3.4rem;
-    --phone-actions-height: 3.9rem;
-  }
-
-  .app:has(.game-layout) {
-    height: 100dvh;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .app:has(.game-layout) > .app__main {
-    display: flex;
-    min-height: 0;
-    padding-block: 0;
-  }
-
-  .game-layout {
-    flex: 1;
-    gap: 0;
-    width: 100%;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-  }
-
-  /* The board is as tall as the room between the cards and the action bar, so every space is
-     large enough for its name. */
-  .game-layout > .board-viewport {
-    flex: 1;
-    width: 100%;
-    max-width: none;
-    min-height: 0;
-    padding-bottom: 0.25rem;
-  }
-
+/* The board: every space with its name, owner, houses and pieces. Its proportions and the room
+   for the names follow below for each orientation. */
+@media (max-width: 599px) and (orientation: portrait),
+  (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
   .board-viewport__stage {
     height: 100%;
     aspect-ratio: auto;
@@ -456,8 +420,6 @@
   .board-viewport__stage .board {
     height: 100%;
     aspect-ratio: auto;
-    grid-template-columns: 1.95fr repeat(9, minmax(0, 1fr)) 1.95fr;
-    grid-template-rows: 1.9fr repeat(9, minmax(0, 1fr)) 1.9fr;
     overflow: hidden;
     border-radius: 0.5rem;
     container-type: size;
@@ -489,27 +451,6 @@
 
   /* The font follows the longest word and the number of lines, so a name always fits its space
      and never breaks in the wrong place. The room is measured along and across the lines. */
-  .board .space {
-    --note-room: 0.7rem;
-    --name-along: calc(15.1cqw - 5px);
-    --name-across: calc(7.8cqh - var(--note-room) - 4px);
-  }
-
-  .board .space--property {
-    --name-along: calc(15.1cqw - 0.6rem - 4px);
-  }
-
-  .board :is(.space--top, .space--bottom) {
-    --name-along: calc(14.8cqh - 1.45rem - var(--note-room));
-    --name-across: calc(7.75cqw - 4px);
-  }
-
-  @container (min-height: 500.1px) {
-    .board :is(.space--top, .space--bottom):is(.space--railroad, .space--utility):not(.space--owned) {
-      --note-room: 1.6rem;
-    }
-  }
-
   .board .space--corner {
     --name-across: 2.5rem;
   }
@@ -533,13 +474,6 @@
   .board .space__name-phone {
     display: inline;
     letter-spacing: inherit;
-  }
-
-  /* Names in the narrow top and bottom rows run along the space, as on the table. */
-  .space--top .space__name,
-  .space--bottom .space__name {
-    writing-mode: vertical-rl;
-    rotate: 180deg;
   }
 
   .board .space__note,
@@ -596,10 +530,6 @@
     box-shadow: none;
   }
 
-  .board .space--owned:is(.space--top, .space--bottom) {
-    --name-along: calc(14.8cqh - 1.1rem - var(--note-room));
-  }
-
   .board .space--owned :is(.space__note, .space__icon) {
     display: none;
   }
@@ -646,10 +576,6 @@
 
   .board .space--owned.space--top {
     padding-top: 0.75rem;
-  }
-
-  .board .space--owned:is(.space--left, .space--right):not(.space--property) {
-    padding-inline: 1px;
   }
 
   .board .space--owned.space--bottom:not(.space--property) {
@@ -813,6 +739,88 @@
     box-shadow: 0 0 0 1.5px #171717;
     pointer-events: none;
   }
+}
+
+/* Upright: one fixed screen that never scrolls. The players' cards are on top, the board takes
+   all the room in the middle, the action and the navigation stay at the bottom; the other tabs
+   open as sheets over the board. */
+@media (max-width: 599px) and (orientation: portrait) {
+  :root {
+    --phone-tabs-height: 3.4rem;
+    --phone-actions-height: 3.9rem;
+  }
+
+  .app:has(.game-layout) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app:has(.game-layout) > .app__main {
+    display: flex;
+    min-height: 0;
+    padding-block: 0;
+  }
+
+  .game-layout {
+    flex: 1;
+    gap: 0;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* The board is as tall as the room between the cards and the action bar, so every space is
+     large enough for its name. */
+  .game-layout > .board-viewport {
+    flex: 1;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    padding-bottom: 0.25rem;
+  }
+
+  .board-viewport__stage .board {
+    grid-template-columns: 1.95fr repeat(9, minmax(0, 1fr)) 1.95fr;
+    grid-template-rows: 1.9fr repeat(9, minmax(0, 1fr)) 1.9fr;
+  }
+
+  .board .space {
+    --note-room: 0.7rem;
+    --name-along: calc(15.1cqw - 5px);
+    --name-across: calc(7.8cqh - var(--note-room) - 4px);
+  }
+
+  .board .space--property {
+    --name-along: calc(15.1cqw - 0.6rem - 4px);
+  }
+
+  .board :is(.space--top, .space--bottom) {
+    --name-along: calc(14.8cqh - 1.45rem - var(--note-room));
+    --name-across: calc(7.75cqw - 4px);
+  }
+
+  @container (min-height: 500.1px) {
+    .board :is(.space--top, .space--bottom):is(.space--railroad, .space--utility):not(.space--owned) {
+      --note-room: 1.6rem;
+    }
+  }
+
+  /* Names in the narrow top and bottom rows run along the space, as on the table. */
+  .space--top .space__name,
+  .space--bottom .space__name {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+
+  .board .space--owned:is(.space--left, .space--right):not(.space--property) {
+    padding-inline: 1px;
+  }
+
+  .board .space--owned:is(.space--top, .space--bottom) {
+    --name-along: calc(14.8cqh - 1.1rem - var(--note-room));
+  }
 
   /* Without room for everything, the name matters more than the price or the icon. */
   @container (max-height: 500px) {
@@ -906,8 +914,9 @@
     --phone-tabs-height: 3.2rem;
     --phone-actions-height: 3.75rem;
     --phone-header-height: 3.4rem;
-    --phone-board-size: min(100dvh - 0.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 52vw);
-    --phone-column-start: calc(var(--phone-board-size) + 0.75rem + env(safe-area-inset-left, 0px));
+    --phone-board-width: calc(100vw - max(13.5rem, 34vw) - 0.75rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    --phone-column-start: calc(var(--phone-board-width) + 0.75rem + env(safe-area-inset-left, 0px));
+    --phone-sheet-start: min(var(--phone-column-start), 100vw - 22rem - env(safe-area-inset-right, 0px));
   }
 
   .app:has(.game-layout) {
@@ -938,7 +947,7 @@
 
   .game-layout {
     display: grid;
-    grid-template-columns: var(--phone-board-size) minmax(0, 1fr);
+    grid-template-columns: var(--phone-board-width) minmax(0, 1fr);
     align-items: start;
     gap: 0.5rem;
     width: 100%;
@@ -951,6 +960,77 @@
   .game-layout > .board-viewport {
     width: 100%;
     max-width: none;
+    height: 100%;
+  }
+
+  /* Wide and low: names run across every space, and the tags of the owners stand at the outer
+     edge of the side spaces, where the row is too low for them. */
+  .board-viewport__stage .board {
+    grid-template-columns: 1.85fr repeat(9, minmax(0, 1fr)) 1.85fr;
+    grid-template-rows: 1.85fr repeat(9, minmax(0, 1fr)) 1.85fr;
+  }
+
+  .space--corner .space__tokens {
+    grid-template-columns: repeat(4, max-content);
+  }
+
+  .space--corner .space__tokens .token:nth-child(n + 2) {
+    margin: 0 0 0 -11px;
+  }
+
+  .board .space {
+    --note-room: 0.7rem;
+    --name-along: calc(14.5cqw - 6px);
+    --name-across: calc(7.75cqh - 4px);
+  }
+
+  .board .space--property {
+    --name-along: calc(14.5cqw - 0.5rem - 6px);
+  }
+
+  .board :is(.space--top, .space--bottom) {
+    --name-along: calc(7.8cqw - 4px);
+    --name-across: calc(14.3cqh - 0.8rem - var(--note-room) - 5px);
+  }
+
+  .board .space:is(.space--left, .space--right):not(.space--owned) :is(.space__note, .space__icon),
+  .board .space:is(.space--top, .space--bottom) .space__icon {
+    display: none;
+  }
+
+  .board .space--owned:is(.space--left, .space--right) {
+    --name-along: calc(14.5cqw - 1.8rem - 11px);
+    padding-block: 1px;
+  }
+
+  .board .space--owned.space--left { padding-left: 1.35rem; }
+  .board .space--owned.space--right { padding-right: 1.35rem; }
+  .board .space--owned.space--left:not(.space--property) { padding-right: 1px; }
+  .board .space--owned.space--right:not(.space--property) { padding-left: 1px; }
+
+  /* Card spaces have only a name, too long for the narrow top and bottom spaces: it runs upwards. */
+  .board :is(.space--top, .space--bottom).space--card {
+    --name-along: calc(14.3cqh - 8px);
+    --name-across: calc(7.8cqw - 6px);
+  }
+
+  :is(.space--top, .space--bottom).space--card .space__name {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+
+  .space--left .space__ownership,
+  .space--left.space--property .space__ownership {
+    inset: 1px auto 1px 1px;
+    width: 1.25rem;
+    height: auto;
+  }
+
+  .space--right .space__ownership,
+  .space--right.space--property .space__ownership {
+    inset: 1px 1px 1px auto;
+    width: 1.25rem;
+    height: auto;
   }
 
   .game-layout__panel {
@@ -986,9 +1066,130 @@
     inset: 0 0 calc(var(--phone-tabs-height) + var(--phone-actions-height));
     border-radius: 0.75rem 0.75rem 0 0;
   }
+}
 
-  .panel > .panel__notice {
-    inset: 0.25rem 0.25rem auto;
+/* On its side the table in the middle is wide and low: the space card beside the dice. */
+@media (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
+  .phone-status {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.75rem;
+    width: calc(100% - 8cqw);
+    height: calc(100% - 14cqh);
+  }
+
+  .phone-status__head,
+  .phone-status__event {
+    grid-column: 1 / -1;
+  }
+
+  .phone-status__roll {
+    align-self: center;
+    margin-top: 0;
+    padding-inline: 0.6rem;
+  }
+
+  .phone-status__dice .die--solid {
+    --die: clamp(2.1rem, min(8.5cqw, 13cqh), 3.4rem);
+  }
+
+  .phone-status__space {
+    font-size: clamp(0.9rem, 3cqw, 1.15rem);
+  }
+
+  /* Below about 850 px the tax spaces are named, not priced. */
+  @container (max-width: 600px) {
+    .board :is(.space--top, .space--bottom).space--tax {
+      --name-along: calc(14.3cqh - 8px);
+      --name-across: calc(7.8cqw - 6px);
+    }
+
+    :is(.space--top, .space--bottom).space--tax .space__name {
+      writing-mode: vertical-rl;
+      rotate: 180deg;
+    }
+
+    .board :is(.space--top, .space--bottom).space--tax .space__note {
+      display: none;
+    }
+  }
+
+  /* Small phones: tighter letters, smaller tags and short names in the narrow top and bottom rows. */
+  @container (max-width: 520px) {
+    .board .space:not(.space--corner) .space__name {
+      font-size: clamp(5.8px, min(var(--name-along) / var(--name-width), var(--name-across) / (var(--name-lines) * 1.05)), 11px);
+      letter-spacing: -0.06em;
+    }
+
+    .board .space {
+      padding-inline: 0;
+    }
+
+    .space .space__ownership-initials {
+      font-size: 0.52rem;
+    }
+
+    .board .space--owned:is(.space--left, .space--right) { --name-along: calc(14.5cqw - 1.55rem - 9px); }
+    .board .space--owned.space--left { padding-left: 1.05rem; }
+    .board .space--owned.space--right { padding-right: 1.05rem; }
+    :is(.space--left, .space--right) .space__ownership,
+    :is(.space--left, .space--right).space--property .space__ownership { width: 1rem; }
+  }
+
+  @container (max-width: 460px) {
+    .board :is(.space--top, .space--bottom):not(.space--card, .space--tax) .space__name-phone { display: none; }
+    .board :is(.space--top, .space--bottom):not(.space--card, .space--tax) .space__name-abbreviation { display: inline; }
+    .board :is(.space--top, .space--bottom):not(.space--card, .space--tax) .space__name { font-size: 7.5px; }
+  }
+
+  /* The smallest screens have room for the short names only. */
+  @container (max-width: 400px) {
+    .board .space:not(.space--corner) .space__name-phone { display: none; }
+    .board .space:not(.space--corner) .space__name-abbreviation { display: inline; }
+    .board .space--corner .space__icon { display: none; }
+  }
+
+  /* On the board tab the players' cards take the room of the column, one below the other. */
+  .app:has(.panel[data-mobile-tab-active='game']) > .header--hud {
+    align-items: flex-start;
+    height: calc(100% - 0.4rem - var(--phone-tabs-height) - var(--phone-actions-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud {
+    grid-auto-columns: auto;
+    grid-auto-flow: row;
+    grid-auto-rows: minmax(2.6rem, 4.25rem);
+    align-content: start;
+    gap: 0.35rem;
+    height: 100%;
+  }
+
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud__card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-inline: 0.5rem;
+  }
+
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud__name {
+    gap: 0.45rem;
+    font-size: 1rem;
+  }
+
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud__token {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+
+  /* The lit card already says whose turn it is; the button needs the width. */
+  .mobile-action-bar:not(.mobile-action-bar--computer) > .mobile-action-bar__status strong {
+    display: none;
+  }
+
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud__change {
+    top: 50%;
+    right: 0.3rem;
+    left: auto;
+    translate: 0 -50%;
   }
 }
 
@@ -2591,11 +2792,11 @@
   }
 }
 
-/* Phone in landscape: decisions, the trade form and space details fill the right column and leave
-   the whole board in view. The hand-over screen and game over take the full screen. */
+/* Phone in landscape: decisions, the trade form and space details open from the right and leave
+   the middle of the board in view. The hand-over screen and game over take the full screen. */
 @media (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
   .panel > .mobile-game-sheet[role='dialog'][data-game-sheet] {
-    inset: 0 0 0 var(--phone-column-start);
+    inset: 0 0 0 var(--phone-sheet-start);
     width: auto;
     height: 100dvh;
     max-height: none;
@@ -2622,7 +2823,7 @@
   }
 
   .space-dialog {
-    width: calc(100vw - var(--phone-column-start));
+    width: calc(100vw - var(--phone-sheet-start));
     max-width: none;
     max-height: none;
     border: 0;
@@ -2662,6 +2863,29 @@
     min-height: 3rem;
   }
 
+  /* A drawn card lies in the middle of the board, as upright. */
+  .panel > .panel__notice {
+    position: fixed;
+    z-index: 960;
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: calc(env(safe-area-inset-left, 0px) + 0.25rem + var(--phone-board-width) / 2);
+    width: min(17rem, var(--phone-board-width) * 0.68);
+    max-height: calc(100dvh - 1rem);
+    translate: -50% -50%;
+  }
+
+  /* Tabs as wide as their labels need in the narrow column. */
+  .mobile-panel-tabs {
+    grid-template-columns: repeat(4, auto);
+    gap: 0;
+  }
+
+  .mobile-panel-tabs button {
+    padding-inline: 0.15rem;
+  }
+
   /* Bidding needs the height more than the rents, which are in the space details. */
   [data-game-sheet='auction'] .rent-strip {
     display: none;
@@ -2675,13 +2899,42 @@
     border-radius: 0;
   }
 
-  .mobile-panel-tabs {
-    grid-template-columns: repeat(4, auto);
-    gap: 0;
+  /* Next to an open tab the cards share one short row: the piece and the cash are enough. */
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud__name-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud__cash {
+    font-size: 0.72rem;
+  }
+
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(4)) .player-hud__cash {
+    font-size: 0.6rem;
+  }
+
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud__name {
+    gap: 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud__token {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud__card {
+    column-gap: 0.25rem;
+    padding-inline: 0.3rem;
+  }
+
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud__cash {
+    font-size: 1rem;
   }
 
   .mobile-panel-tabs button {
-    padding-inline: 0.15rem;
     font-size: 0.7rem;
   }
 
