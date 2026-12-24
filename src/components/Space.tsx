@@ -11,6 +11,7 @@ import { calculateRent } from '../game/rules'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
+import { getSpaceIcon } from './spaceIcons'
 import TokenFigure from './TokenFigure'
 import { SpaceIcon, type SpaceIconName } from './SpaceIcon'
 
@@ -30,21 +31,19 @@ type SpaceProps = {
   language?: Language
 }
 
-const CORNER_ICONS: Record<'go' | 'jail' | 'freeParking' | 'goToJail', SpaceIconName> = { go: 'go', jail: 'jail', freeParking: 'parking', goToJail: 'police' }
-
 function details(space: BoardSpace, index: number, language: Language, game: GameState): { icon?: SpaceIconName; note?: string; notePrefix?: string } {
   const edition = getEdition(game.editionId)
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const id = edition.spaces[index]?.id
   const price = edition.pricing.mode === 'custom' && id && edition.pricing.prices?.[id] !== undefined ? edition.pricing.prices[id] : 'price' in space ? space.price : 0
   const t = getUi(language)
+  const icon = getSpaceIcon(space)
   switch (space.type) {
-    case 'corner': return { icon: CORNER_ICONS[space.kind] }
-    case 'property': return { note: money(price) }
-    case 'railroad': return { icon: 'train', note: money(price) }
-    case 'utility': return { icon: 'utility', note: money(price) }
-    case 'tax': return { icon: 'tax', notePrefix: t.pay, note: money(index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax) }
-    case 'card': return { icon: space.deck === 'chance' ? 'chance' : 'community' }
+    case 'property':
+    case 'railroad':
+    case 'utility': return { icon, note: money(price) }
+    case 'tax': return { icon, notePrefix: t.pay, note: money(index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax) }
+    default: return { icon }
   }
 }
 

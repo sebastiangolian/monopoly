@@ -16,7 +16,7 @@ async function diceWhileMoving(page: Page, selector: string) {
   return page.evaluate((diceSelector) => ({
     moving: Boolean(document.querySelector('.token--moving')),
     values: Array.from(document.querySelectorAll(`${diceSelector} .die`)).map((die) => die.getAttribute('data-value')),
-    pips: Array.from(document.querySelectorAll(`${diceSelector} .die`)).map((die) => die.querySelectorAll('.die__pip').length),
+    pips: Array.from(document.querySelectorAll(`${diceSelector} .die`)).map((die) => (die.querySelector(`.die__face--${die.getAttribute('data-value')}`) ?? die).querySelectorAll('.die__pip').length),
   }), selector)
 }
 
