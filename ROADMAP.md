@@ -190,23 +190,25 @@ Phones showed a small board without names above a form. The board now fills the 
 | Card piles on the table and dice with pips from the start | #218 |
 | A ribbon announces whose turn it is | #219 |
 | Purchases and new houses move on the board | #220 |
-| Bidders side by side; Jail tries shown as dice | #221 |
-| Cash of a trade set by tapping | #222 |
-| Vibration for dice, payments and a new turn | #223 |
-| Auctions fit a phone on its side; trade offers show deeds | #224 |
-| An available update waits in one low row | #225 |
-| Players' cards always show the whole cash | #227 |
-| Crowded and mortgaged spaces stay readable | #228 |
-| Deeds with houses in the Players tab | #229 |
-| A fuller table with nothing cut on it | #230 |
-| Small flaws found by random play | #231 |
-| Large text fits the phone game | #232 |
-| The table tells what the others did since your last turn | #234, #236 |
-| Coloured drawings on corners and special spaces | #235 |
-| The update notice leaves the game free | #237 |
-| Trade offers follow the rules while they are put together | #238 |
-| The phone layout works in Safari | #239 |
-| A long owner's name stays inside the space card | #240 |
+| Bidders side by side; Jail tries shown as dice | #222 |
+| Cash of a trade set by tapping | #223 |
+| Vibration for dice, payments and a new turn | #224 |
+| Auctions fit a phone on its side; trade offers show deeds | #225 |
+| An available update waits in one low row | #226 |
+| Players' cards always show the whole cash | #228 |
+| Crowded and mortgaged spaces stay readable | #229 |
+| Deeds with houses in the Players tab | #230 |
+| A fuller table with nothing cut on it | #231 |
+| Small flaws found by random play | #232 |
+| Large text fits the phone game | #233 |
+| The table tells what the others did since your last turn | #235, #237 |
+| Coloured drawings on corners and special spaces | #236 |
+| The update notice leaves the game free | #238 |
+| Trade offers follow the rules while they are put together | #239 |
+| The phone layout works in Safari | #240 |
+| A long owner's name stays inside the space card | #241 |
+| Build and mortgage from the details of a space | #243 |
+| A saved game stays until a new one starts | #244 |
 
 ## Definition of done (version 1.0)
 
