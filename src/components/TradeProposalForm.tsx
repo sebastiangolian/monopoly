@@ -1,4 +1,4 @@
-import { useState, type Ref } from 'react'
+import { useState, type ReactNode, type Ref } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import { ownedBy } from '../game/rules'
@@ -17,6 +17,9 @@ type Props = {
   onSubmit: (recipientId: number, offer: TradeAssets, request: TradeAssets) => void
   onClose: () => void
 }
+
+/** What one tap adds to or takes off the cash of an offer. */
+const CASH_STEP = 50
 
 const TYPE_ORDER = { property: 0, railroad: 1, utility: 2 } as const
 
@@ -79,6 +82,19 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
     </ul>
   )
 
+  // Common amounts without the on-screen keyboard; the field between the buttons still takes any amount.
+  const cashStepper = (side: string, value: string, setValue: (value: string) => void, maximum: number, input: ReactNode) => {
+    const amount = Number(value) || 0
+    const step = (change: number) => (
+      <button type="button" className="trade-form__step" aria-label={`${side}: ${change > 0 ? '+' : '−'}${money(CASH_STEP)}`}
+        disabled={change > 0 ? amount >= maximum : amount <= 0}
+        onClick={() => setValue(String(Math.min(maximum, Math.max(0, amount + change))))}>
+        {change > 0 ? '+' : '−'}
+      </button>
+    )
+    return <div className="trade-form__cash">{step(-CASH_STEP)}{input}{step(CASH_STEP)}</div>
+  }
+
   const offerList = sortedProperties(proposerId)
   const requestList = recipientPlayer ? sortedProperties(recipientPlayer.id) : []
   const nothingSelected = !Number(offerCash) && !Number(requestCash) &&
@@ -118,7 +134,8 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
         <div className="panel__trade-sides trade-form__sides">
           <fieldset><legend>{ui.panel.youGive}</legend>
             <label htmlFor="trade-offer-cash">{interpolate(ui.panel.cashAvailable, { amount: money(proposer?.cash ?? 0) })}</label>
-            <input id="trade-offer-cash" type="number" min="0" step="1" inputMode="numeric" required value={offerCash} onFocus={(event) => event.target.select()} onChange={(event) => setOfferCash(event.target.value)} />
+            {cashStepper(ui.panel.youGive, offerCash, setOfferCash, proposer?.cash ?? 0,
+              <input id="trade-offer-cash" type="number" min="0" step="1" inputMode="numeric" required value={offerCash} onFocus={(event) => event.target.select()} onChange={(event) => setOfferCash(event.target.value)} />)}
             <h3 className="trade-form__group-title">{ui.panel.properties}</h3>
             {offerList.length
               ? propertyChips(offerList, offerProperties, setOfferProperties)
@@ -130,7 +147,8 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
           </fieldset>
           <fieldset><legend>{ui.panel.youReceive}</legend>
             <label htmlFor="trade-request-cash">{ui.panel.cashRequested}</label>
-            <input id="trade-request-cash" type="number" min="0" step="1" inputMode="numeric" required value={requestCash} onFocus={(event) => event.target.select()} onChange={(event) => setRequestCash(event.target.value)} />
+            {cashStepper(ui.panel.youReceive, requestCash, setRequestCash, recipientPlayer?.cash ?? 0,
+              <input id="trade-request-cash" type="number" min="0" step="1" inputMode="numeric" required value={requestCash} onFocus={(event) => event.target.select()} onChange={(event) => setRequestCash(event.target.value)} />)}
             <h3 className="trade-form__group-title">{ui.panel.propertiesRequested}</h3>
             {!recipientPlayer
               ? <p className="trade-form__empty">{ui.panel.choosePlayerFirst}</p>
