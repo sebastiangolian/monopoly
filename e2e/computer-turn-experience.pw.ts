@@ -110,6 +110,9 @@ test.describe('Stage 40 computer turn experience', () => {
     await page.keyboard.press('Enter')
     await expect(page.locator('.panel__computer-thinking')).toHaveAttribute('data-paused', 'true')
 
+    // Half-faded notices have too little contrast: wait until everything stands still.
+    await expect(page.locator('.game-notification')).toHaveCount(0, { timeout: 10_000 })
+    await expect.poll(() => page.evaluate(() => document.getAnimations().filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity).length)).toBe(0)
     await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
     const audit = await page.evaluate(() => window.axe.run(document))
     expect(audit.violations, JSON.stringify(audit.violations, null, 2)).toEqual([])
