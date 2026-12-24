@@ -40,9 +40,10 @@ If you cannot pay a required amount, the game pauses on the debt screen. Raise f
 A whole turn fits on one screen that never scrolls. The cards at the top show every player's piece and cash, with the current player lit up. The board fills the middle: every space shows its name, its owner's colour and its houses. The button at the bottom is always the next action.
 
 - Tap the dice, or **Roll dice**, to roll. The piece hops to its space, and every payment shows who pays whom.
+- When your turn starts, the table shows in one line for each player what the others did since your last turn.
 - Purchases, auctions, Jail, debts and trade offers open from the bottom and leave part of the board in view. In an auction, raise the offer by 10, 50 or 100 with one tap.
 - **Players**, **Properties** and **Log** open over the board; the next action stays below them. Players shows everything a person owns as small deeds with their houses.
-- In a trade, tap the deeds to choose them and set the cash with − and +. The hand-over screen shows whose turn it is to look at the offer.
+- In a trade, tap the deeds to choose them and set the cash with − and +. Streets of a colour group with buildings are locked, because the rules do not let them change hands. The hand-over screen shows whose turn it is to look at the offer.
 - Tap any space to see its price, owner and rents; swipe sideways or use the buttons to move to the next property.
 - Pinch or double-tap the board to zoom in.
 - On its side, the phone shows a wide board with the players beside it. Decisions open from the right.

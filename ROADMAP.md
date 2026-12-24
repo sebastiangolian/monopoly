@@ -201,6 +201,12 @@ Phones showed a small board without names above a form. The board now fills the 
 | A fuller table with nothing cut on it | #230 |
 | Small flaws found by random play | #231 |
 | Large text fits the phone game | #232 |
+| The table tells what the others did since your last turn | #234, #236 |
+| Coloured drawings on corners and special spaces | #235 |
+| The update notice leaves the game free | #237 |
+| Trade offers follow the rules while they are put together | #238 |
+| The phone layout works in Safari | #239 |
+| A long owner's name stays inside the space card | #240 |
 
 ## Definition of done (version 1.0)
 
