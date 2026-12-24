@@ -2,7 +2,6 @@ import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
-import CashList from './CashList'
 import Dice from './Dice'
 import { getDiceRoll, type DiceRoll } from './diceRoll'
 import { describeGameEvent } from './GameLog'
@@ -16,8 +15,8 @@ type PhoneStatusProps = {
 }
 
 /**
- * The board centre on phones: whose turn it is, where they stand, the dice, everyone's cash and
- * the latest event. The actions themselves are in the action bar below the board.
+ * The board centre on phones: whose turn it is, where they stand, the dice and the latest event.
+ * Everyone's cash is in the cards above the board and the actions are in the bar below it.
  */
 export default function PhoneStatus({ game, language, spaceName, diceRoll = getDiceRoll(game) }: PhoneStatusProps) {
   const ui = getUi(language)
@@ -51,7 +50,9 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
             : ui.panel.diceNotRolled}
         />
       </div>
-      <CashList game={game} language={language} />
+      {game.roundLimit && game.phase !== 'gameOver' && (
+        <p className="phone-status__round">{interpolate(ui.roundOf, { round: Math.min(game.round ?? 1, game.roundLimit), limit: game.roundLimit })}</p>
+      )}
       {latestEvent && <p className="phone-status__event">{describeGameEvent(latestEvent, game, language)}</p>}
     </div>
   )

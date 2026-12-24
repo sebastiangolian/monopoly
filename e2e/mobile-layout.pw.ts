@@ -35,22 +35,20 @@ for (const viewport of mobileViewports) {
         boardBottom: boardRect.bottom,
         actionBarTop: barRect.top,
         actionBarBottom: barRect.bottom,
-        actionBarPosition: barStyle.position,
         actionBarPaddingBottom: parseFloat(barStyle.paddingBottom),
         centerScrollHeight: centerElement.scrollHeight,
         centerClientHeight: centerElement.clientHeight,
-        pageScrollY: window.scrollY,
+        pageScrolls: document.documentElement.scrollHeight > window.innerHeight,
       }
     })
 
     expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewportWidth)
     expect(metrics.bodyWidth).toBeLessThanOrEqual(metrics.viewportWidth)
     expect(metrics.boardBottom).toBeLessThanOrEqual(metrics.actionBarTop)
-    expect(metrics.actionBarPosition).toBe('fixed')
     expect(metrics.actionBarBottom).toBeLessThanOrEqual(viewport.height)
     expect(metrics.actionBarPaddingBottom).toBeGreaterThan(0)
     expect(metrics.centerScrollHeight).toBeLessThanOrEqual(metrics.centerClientHeight + 1)
-    expect(metrics.pageScrollY).toBe(0)
+    expect(metrics.pageScrolls).toBe(false)
   })
 }
 

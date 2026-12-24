@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures'
 
-// A whole turn fits on one phone screen: header, full-width board, tabs and the action bar.
-// Opening another tab brings its content up to the tabs; the Game tab brings the board back.
+// The phone game is one fixed screen: the players' cards, the board, the action bar and the navigation.
+// The page never scrolls. The other tabs open as sheets over the board and scroll on their own.
 
 const locales = [
   { code: 'en', properties: 'Properties', players: 'Players', log: 'Log', game: 'Game' },
@@ -21,7 +21,7 @@ for (const viewport of viewports) {
     test.use({ viewport, hasTouch: true, isMobile: true })
 
     for (const locale of locales) {
-      test(`the board uses the full width and the tabs and action stay on screen (${locale.code})`, async ({ page }) => {
+      test(`the players, the board, the action and the navigation share one fixed screen (${locale.code})`, async ({ page }) => {
         for (const edition of editions) {
           const label = `${viewport.width}x${viewport.height} ${locale.code}/${edition}`
           await page.goto('/')
@@ -33,27 +33,40 @@ for (const viewport of viewports) {
           const box = () => page.evaluate(() => {
             const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
             return {
-              boardTop: rect('.board').top, boardBottom: rect('.board').bottom, boardWidth: rect('.board').width,
+              cardsBottom: rect('.player-hud').bottom, boardTop: rect('.board').top, boardBottom: rect('.board').bottom, boardWidth: rect('.board').width,
+              barTop: rect('.mobile-action-bar').top, barBottom: rect('.mobile-action-bar').bottom,
               tabsTop: rect('.mobile-panel-tabs').top, tabsBottom: rect('.mobile-panel-tabs').bottom,
-              barTop: rect('.mobile-action-bar').top, buttonHeight: rect('.mobile-action-bar__actions > button').height,
-              overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              buttonHeight: rect('.mobile-action-bar__actions > button').height, screen: window.innerHeight,
+              overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              overflowY: document.documentElement.scrollHeight - document.documentElement.clientHeight,
             }
           })
           const start = await box()
-          expect(start.boardTop, `${label}: ${JSON.stringify(start)}`).toBeLessThanOrEqual(56)
-          expect(start.boardWidth, `${label}: ${JSON.stringify(start)}`).toBeGreaterThanOrEqual(viewport.width - 16)
-          expect(start.tabsTop, `${label}: ${JSON.stringify(start)}`).toBeGreaterThanOrEqual(start.boardBottom)
-          expect(start.tabsBottom, `${label}: ${JSON.stringify(start)}`).toBeLessThanOrEqual(start.barTop)
-          expect(start.buttonHeight, label).toBeGreaterThanOrEqual(44)
-          expect(start.overflow, label).toBeLessThanOrEqual(0)
+          const context = `${label}: ${JSON.stringify(start)}`
+          expect(start.cardsBottom, context).toBeLessThanOrEqual(64)
+          expect(start.boardTop, context).toBeGreaterThanOrEqual(start.cardsBottom)
+          expect(start.boardWidth, context).toBeGreaterThanOrEqual(viewport.width - 16)
+          expect(start.barTop, context).toBeGreaterThanOrEqual(start.boardBottom)
+          expect(start.tabsTop, context).toBeGreaterThanOrEqual(start.barBottom - 1)
+          expect(Math.abs(start.tabsBottom - start.screen), context).toBeLessThanOrEqual(1)
+          expect(start.buttonHeight, context).toBeGreaterThanOrEqual(44)
+          expect(start.overflowX, context).toBeLessThanOrEqual(0)
+          expect(start.overflowY, context).toBeLessThanOrEqual(0)
           await expect(page.locator('.board-viewport__controls'), `${label}: zoom controls at rest`).toHaveCSS('opacity', '0')
 
-          for (const name of [locale.properties, locale.players, locale.log]) {
+          for (const [name, id] of [[locale.properties, 'properties'], [locale.players, 'players'], [locale.log, 'log']] as const) {
             await page.getByRole('tab', { name }).click()
-            await expect.poll(async () => Math.abs((await box()).tabsTop), { message: `${label}: ${name} scrolled into view` }).toBeLessThanOrEqual(2)
+            const sheet = page.locator(`#mobile-${id}-panel`)
+            await expect(sheet, `${label}: ${name}`).toBeInViewport({ ratio: 1 })
+            const open = await sheet.evaluate((element) => ({ top: element.getBoundingClientRect().top, bottom: element.getBoundingClientRect().bottom }))
+            expect(open.top, `${label}: ${name} covers the players' cards ${JSON.stringify(open)}`).toBeGreaterThanOrEqual(start.cardsBottom - 1)
+            expect(open.bottom, `${label}: ${name} covers the action bar ${JSON.stringify(open)}`).toBeLessThanOrEqual(start.barTop + 1)
+            expect(await box(), `${label}: ${name} moved the board`).toEqual(start)
           }
-          await page.getByRole('tab', { name: locale.game, exact: true }).click()
-          await expect.poll(async () => (await box()).boardTop, { message: `${label}: board back` }).toBe(start.boardTop)
+          // A second tap on the open tab closes its sheet.
+          await page.getByRole('tab', { name: locale.log }).click()
+          await expect(page.locator('#mobile-log-panel'), `${label}: log closed`).toBeHidden()
+          await expect(page.getByRole('tab', { name: locale.game, exact: true })).toHaveAttribute('aria-selected', 'true')
         }
       })
     }

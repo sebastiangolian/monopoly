@@ -48,14 +48,14 @@ for (const viewport of viewports) {
           expect(start.besideLeft, context).toBeGreaterThanOrEqual(start.boardRight)
           expect(start.besideRight, context).toBeLessThanOrEqual(start.width)
           expect(start.pageOverflow, context).toBe(false)
-          for (const selector of ['.header__settings-button', '.header__language select', '#mobile-tab-log']) {
+          for (const selector of ['.header__settings-button', '.player-hud', '#mobile-tab-log']) {
             await expect(page.locator(selector), `${label}: ${selector}`).toBeInViewport({ ratio: 1 })
           }
           await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
           const audit = await page.evaluate(() => (window as unknown as AxeWindow).axe.run(document))
           expect(audit.violations.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target.join(' ')) })), label).toEqual([])
 
-          await page.locator('.mobile-action-bar__actions > button').tap()
+          await page.locator('.mobile-action-bar__actions > button').first().tap()
           const sheet = page.locator('[data-game-sheet="purchase"]')
           await expect(sheet, label).toBeVisible()
           const decision = await measure(page, '[data-game-sheet="purchase"]')
@@ -65,7 +65,7 @@ for (const viewport of viewports) {
 
           await page.locator('#mobile-tab-properties').tap()
           await expect(page.locator('.panel__property-item'), `${label}: Properties`).toHaveCount(1)
-          await expect(page.locator('.mobile-action-bar__actions > button'), `${label}: action on every tab`).toBeInViewport({ ratio: 1 })
+          await expect(page.locator('.mobile-action-bar__actions > button').first(), `${label}: action on every tab`).toBeInViewport({ ratio: 1 })
         }
       })
     })

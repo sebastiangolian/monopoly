@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import GameLog from './GameLog'
 import GameStatistics from './GameStatistics'
 import RentStrip from './RentStrip'
+import TabIcon from './TabIcon'
 import TradeProposalForm from './TradeProposalForm'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import CashList from './CashList'
@@ -18,17 +19,14 @@ import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
 
-/** Phones held upright, where the panel scrolls below the board (see phone.css). */
-const matchesMedia = (query: string) => typeof window !== 'undefined' && Boolean(window.matchMedia?.(query).matches)
-const isPhonePortrait = () => matchesMedia('(max-width: 599px) and (orientation: portrait)')
-const isPhone = () => isPhonePortrait() || matchesMedia('(orientation: landscape) and (max-width: 1024px) and (max-height: 500px)')
-
 /** One-tap raises offered in an auction. */
 const AUCTION_RAISES = [10, 50, 100] as const
 
 type GamePanelProps = {
   game: GameState
   language?: Language
+  /** The phone layout: tabs open as sheets over the board, and the action bar holds Propose trade. */
+  phone?: boolean
   computerTurnSpeed?: ComputerTurnSpeed
   onComputerTurnSpeedChange?: (speed: ComputerTurnSpeed) => void
   computerActionsPaused?: boolean
@@ -71,6 +69,7 @@ type GamePanelProps = {
 export default function GamePanel({
   game,
   language = 'en',
+  phone = false,
   computerTurnSpeed = 'normal',
   onComputerTurnSpeedChange,
   computerActionsPaused = false,
@@ -141,6 +140,12 @@ export default function GamePanel({
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
   const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
+  // Phones show a drawn card and a bankruptcy summary over the board; a closed one stays closed.
+  const [closedNotice, setClosedNotice] = useState<object | null>(null)
+  function noticeClose(notice: object) {
+    if (!phone) return null
+    return <button type="button" className="panel__notice-close" onClick={() => setClosedNotice(notice)}>{getDictionary(language).common.continue}</button>
+  }
   // The debt dialog shows on every tab. Its Properties button sets this key to hide that one debt
   // while the player mortgages or sells; the Game tab or a different debt shows the dialog again.
   const [hiddenDebtKey, setHiddenDebtKey] = useState<string | null>(null)
@@ -153,13 +158,6 @@ export default function GamePanel({
   const selectTab = (tab: 'game' | 'players' | 'properties' | 'log') => {
     if (tab === 'game') setHiddenDebtKey(null)
     setMobileTab(tab)
-    // On phones the panel is below the board: bring the tab's content into view, or the board back for Game.
-    if (isPhonePortrait()) {
-      window.requestAnimationFrame(() => {
-        if (tab === 'game') window.scrollTo({ top: 0 })
-        else panelRef.current?.scrollIntoView({ block: 'start' })
-      })
-    }
   }
   const [revealedTrade, setRevealedTrade] = useState<GameState['trade']>(null)
   const tradeRecipientPlayer = game.trade ? game.players.find((player) => player.id === game.trade?.recipientId) : undefined
@@ -443,10 +441,10 @@ export default function GamePanel({
         selectTab(tab.id.replace('mobile-tab-', '') as 'game' | 'players' | 'properties' | 'log')
         tab.focus()
       }}>
-        <button id="mobile-tab-game" type="button" role="tab" aria-selected={mobileTab === 'game'} aria-controls="mobile-game-panel" tabIndex={mobileTab === 'game' ? 0 : -1} onClick={() => selectTab('game')}>{ui.panel.tabGame}</button>
-        <button id="mobile-tab-players" type="button" role="tab" aria-selected={mobileTab === 'players'} aria-controls="mobile-players-panel" tabIndex={mobileTab === 'players' ? 0 : -1} onClick={() => selectTab('players')}>{ui.panel.tabPlayers}</button>
-        <button id="mobile-tab-properties" type="button" role="tab" aria-selected={mobileTab === 'properties'} aria-controls="mobile-properties-panel" tabIndex={mobileTab === 'properties' ? 0 : -1} onClick={() => selectTab('properties')}>{ui.panel.tabProperties}</button>
-        <button id="mobile-tab-log" type="button" role="tab" aria-selected={mobileTab === 'log'} aria-controls="mobile-log-panel" tabIndex={mobileTab === 'log' ? 0 : -1} onClick={() => selectTab('log')}>{ui.panel.tabLog}</button>
+        <button id="mobile-tab-game" type="button" role="tab" aria-selected={mobileTab === 'game'} aria-controls="mobile-game-panel" tabIndex={mobileTab === 'game' ? 0 : -1} onClick={() => selectTab('game')}><TabIcon name="game" /><span>{ui.panel.tabGame}</span></button>
+        <button id="mobile-tab-players" type="button" role="tab" aria-selected={mobileTab === 'players'} aria-controls="mobile-players-panel" tabIndex={mobileTab === 'players' ? 0 : -1} onClick={() => selectTab(phone && mobileTab === 'players' ? 'game' : 'players')}><TabIcon name="players" /><span>{ui.panel.tabPlayers}</span></button>
+        <button id="mobile-tab-properties" type="button" role="tab" aria-selected={mobileTab === 'properties'} aria-controls="mobile-properties-panel" tabIndex={mobileTab === 'properties' ? 0 : -1} onClick={() => selectTab(phone && mobileTab === 'properties' ? 'game' : 'properties')}><TabIcon name="properties" /><span>{ui.panel.tabProperties}</span></button>
+        <button id="mobile-tab-log" type="button" role="tab" aria-selected={mobileTab === 'log'} aria-controls="mobile-log-panel" tabIndex={mobileTab === 'log' ? 0 : -1} onClick={() => selectTab(phone && mobileTab === 'log' ? 'game' : 'log')}><TabIcon name="log" /><span>{ui.panel.tabLog}</span></button>
       </nav>
       {computerActor?.controller === 'computer' && !computerActor.bankrupt && (
         <p className="panel__computer-thinking" role="status" aria-live="polite" aria-atomic="true" data-paused={computerActionsPaused}>
@@ -454,7 +452,8 @@ export default function GamePanel({
           {computerActionsPaused ? dictionary.game.computerPaused : dictionary.game.computerThinking.replace('{player}', computerActor.name)}
         </p>
       )}
-      {hasComputerPlayer && (
+      {/* On phones the speed is in the Settings menu; pause and skip are in the action bar. */}
+      {hasComputerPlayer && !phone && (
         <div className="panel__computer-speed" role="group" aria-label={dictionary.game.computerSpeed}>
           <label htmlFor="computer-turn-speed">{dictionary.game.computerSpeed}</label>
           <select id="computer-turn-speed" value={computerTurnSpeed} onChange={(event) => onComputerTurnSpeedChange?.(event.target.value as ComputerTurnSpeed)}>
@@ -542,7 +541,7 @@ export default function GamePanel({
           <button type="button" className="panel__new-game" onClick={onNewGame} data-dialog-initial-focus>{dictionary.game.newGame}</button>
         </section>
       )}
-      {game.bankruptcySummary && (
+      {game.bankruptcySummary && game.bankruptcySummary !== closedNotice && (
         <section className="panel__debt panel__bankruptcy panel__notice" aria-labelledby="bankruptcy-summary-heading">
           <h2 id="bankruptcy-summary-heading">{interpolate(dictionary.dialogs.bankruptcyTitle, { player: game.bankruptcySummary.debtorName })}</h2>
           <p><strong>{dictionary.dialogs.creditor}:</strong> {game.bankruptcySummary.creditorName ?? dictionary.common.bank}</p>
@@ -562,14 +561,16 @@ export default function GamePanel({
               <p>{ui.panel.assetsReturned}</p>
             </>
           )}
+          {noticeClose(game.bankruptcySummary)}
         </section>
       )}
-      {game.lastCard && (
+      {game.lastCard && game.lastCard !== closedNotice && (
         <div className={`card-draw card-draw--${game.lastCard.deck} panel__notice`}>
           <strong className="card-draw__deck">
             {game.lastCard.deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}
           </strong>
           <p className="card-draw__text">{formatCardCurrency(ui.cards[game.lastCard.deck][CARDS[game.lastCard.deck].findIndex((card) => card.text === game.lastCard?.text)] ?? game.lastCard.text, edition, language)}</p>
+          {noticeClose(game.lastCard)}
         </div>
       )}
       {game.phase === 'jail' && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
@@ -649,14 +650,14 @@ export default function GamePanel({
                       onClick={() => onAuctionBid(auctionBidder.id, auction.currentBid + raise)}
                       disabled={computerBids || auction.currentBid + raise > auctionBidder.cash}
                       // Focusing the amount would open the on-screen keyboard over the auction.
-                      data-dialog-initial-focus={index === 0 && isPhone() ? true : undefined}
+                      data-dialog-initial-focus={index === 0 && phone ? true : undefined}
                     >
                       <strong>+{money(raise)}</strong> <small>{money(auction.currentBid + raise)}</small>
                     </button>
                   ))}
                 </div>
                 <label htmlFor="auction-bid">{interpolate(ui.panel.offerRange, { minimum: money(auction.currentBid + 1), maximum: money(auctionBidder.cash) })}</label>
-                <input id="auction-bid" name="bid" type="number" data-dialog-initial-focus={isPhone() ? undefined : true} disabled={computerBids} inputMode="numeric" min={auction.currentBid + 1}
+                <input id="auction-bid" name="bid" type="number" data-dialog-initial-focus={phone ? undefined : true} disabled={computerBids} inputMode="numeric" min={auction.currentBid + 1}
                   max={auctionBidder.cash} step="1" required value={auctionBid}
                   onChange={(event) => setAuctionBid(event.target.value)} />
                 <button type="submit" disabled={computerBids || !Number.isSafeInteger(Number(auctionBid)) || Number(auctionBid) <= auction.currentBid || Number(auctionBid) > auctionBidder.cash}>
@@ -789,7 +790,7 @@ export default function GamePanel({
           </section>
         )
       })()}
-      {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
+      {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && !phone && (
         <button type="button" className="panel__trade-launch" onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event.currentTarget; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
       )}
       {tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && tradeProposer && (
@@ -831,6 +832,10 @@ export default function GamePanel({
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
             {!canPayDebt && <button type="button" className="mobile-action-bar__secondary" onClick={() => setConfirmBankruptcy(true)}>{ui.panel.declareBankruptcy}</button>}
           </>}
+          {phone && !computerActs && ['roll', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
+            <button type="button" className="mobile-action-bar__secondary mobile-action-bar__trade" aria-label={dictionary.dialogs.proposeTrade} title={dictionary.dialogs.proposeTrade}
+              onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event.currentTarget; setTradeSheetOpen(true) }}><TabIcon name="trade" /></button>
+          )}
           {game.phase === 'trade' && tradeRevealed && !computerTradeRecipient && <>
             <button type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
             <button type="button" className="panel__trade-reject mobile-action-bar__secondary" onClick={() => onRejectTrade?.()}>{dictionary.dialogs.rejectTrade}</button>

@@ -6,12 +6,15 @@ import BoardCenterActions from './components/BoardCenterActions'
 import { getDiceRoll } from './components/diceRoll'
 import GamePanel from './components/GamePanel'
 import GameNotifications from './components/GameNotifications'
+import ComputerSpeedSelect from './components/ComputerSpeedSelect'
 import Header from './components/Header'
 import { GAME_TITLE } from './brand'
 import PhoneStatus from './components/PhoneStatus'
+import PlayerHud from './components/PlayerHud'
 import PwaUpdatePrompt from './components/PwaUpdatePrompt'
 import PwaWakeLockControl from './components/PwaWakeLockControl'
 import Setup from './components/Setup'
+import { usePhoneLayout } from './components/usePhoneLayout'
 import {
   buy,
   canBuy,
@@ -54,6 +57,7 @@ export default function App() {
   const [computerTurnSpeed, setComputerTurnSpeed] = useState(getInitialComputerTurnSpeed)
   const [computerActionsPaused, setComputerActionsPaused] = useState(false)
   const ui = getUi(language)
+  const phone = usePhoneLayout()
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
   const [isTokenMoving, setIsTokenMoving] = useState(false)
@@ -208,7 +212,10 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} settings={<>
+      <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} hud={phone ? <PlayerHud game={displayGame} language={language} /> : undefined} settings={<>
+        {phone && game.phase !== 'gameOver' && game.players.some((candidate) => candidate.controller === 'computer' && !candidate.bankrupt) && (
+          <ComputerSpeedSelect speed={computerTurnSpeed} language={language} onChange={setComputerTurnSpeed} />
+        )}
         <div className="header__preference">
           <label>
             <input type="checkbox" checked={autoEndTurn} aria-describedby="auto-end-turn-hint" onChange={(event) => {
@@ -260,6 +267,7 @@ export default function App() {
             <GamePanel
               game={displayGame}
               language={language}
+              phone={phone}
               computerTurnSpeed={computerTurnSpeed}
               onComputerTurnSpeedChange={setComputerTurnSpeed}
               computerActionsPaused={computerActionsPaused}

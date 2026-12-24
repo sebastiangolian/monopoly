@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures'
+import { selectLanguage } from './helpers'
 import { selectors } from './selectors'
 
 const locales = [
@@ -34,11 +35,8 @@ for (const viewport of [
       await expect(players).toContainText('Computer 2')
       await expect(players).toContainText('Computer 3')
 
-      // The language select is labelled in the language shown before the switch.
-      let languageLabel = 'Language'
       for (const locale of locales) {
-        await page.getByLabel(languageLabel, { exact: true }).selectOption(locale.code)
-        languageLabel = locale.language
+        await selectLanguage(page, locale.code)
         await expect(players).toContainText(`${locale.computer} · ${locale.easy}`)
         await expect(players).toContainText(`${locale.computer} · ${locale.hard}`)
       }

@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures'
+import { selectLanguage } from './helpers'
 
 const editions = [
   { id: 'usa', startingCash: '$1,500' },
@@ -28,10 +29,10 @@ test.describe('mobile PWA game persistence', () => {
       await expect.poll(readSavedEdition).toBe(edition.id)
       await expect(page.locator('.panel__players')).toContainText(edition.startingCash)
 
-      await page.getByLabel('Język').selectOption('es')
+      await selectLanguage(page, 'es')
       await expect(page.locator('html')).toHaveAttribute('lang', 'es')
       await expect.poll(readSavedEdition).toBe(edition.id)
-      await page.getByLabel('Idioma').selectOption('en')
+      await selectLanguage(page, 'en')
       await expect(page.locator('html')).toHaveAttribute('lang', 'en')
       await expect.poll(readSavedEdition).toBe(edition.id)
 
@@ -43,7 +44,7 @@ test.describe('mobile PWA game persistence', () => {
     })
   }
 
-  test('keeps portrait gameplay scrollable and landscape gameplay within the viewport', async ({ game, page }) => {
+  test('keeps portrait and landscape gameplay within the viewport, without page scrolling', async ({ game, page }) => {
     await game.startGame()
     for (const viewport of [
       { width: 390, height: 844 },
@@ -61,14 +62,8 @@ test.describe('mobile PWA game persistence', () => {
       expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.width)
       expect(dimensions.scrollY).toBe(0)
 
-      if (viewport.height > viewport.width) {
-        expect(dimensions.scrollHeight).toBeGreaterThanOrEqual(dimensions.height)
-        await page.locator('.game-layout__panel').scrollIntoViewIfNeeded()
-        await expect(page.locator('.game-layout__panel')).toBeInViewport()
-        await page.evaluate(() => window.scrollTo(0, 0))
-      } else {
-        expect(dimensions.scrollHeight).toBeLessThanOrEqual(dimensions.height)
-      }
+      expect(dimensions.scrollHeight).toBeLessThanOrEqual(dimensions.height)
+      await expect(page.locator('.game-layout__panel')).toBeInViewport()
     }
   })
 })

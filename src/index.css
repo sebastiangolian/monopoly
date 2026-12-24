@@ -2561,6 +2561,14 @@ label:has(> input[type='radio']),
 }
 
 /* Small muted text on the title's baseline instead of a pill (Stage 60). */
+/* Icons are for the phone navigation; wider layouts keep plain text tabs. */
+.tab-icon {
+  display: none;
+}
+.mobile-action-bar__trade .tab-icon {
+  display: block;
+}
+
 .header__version {
   font-size: 0.42em;
   font-weight: 500;

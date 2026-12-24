@@ -10,6 +10,9 @@ vi.mock('react', async (importOriginal) => {
   return { ...actual, useState: vi.fn(actual.useState), useEffect: vi.fn(), useLayoutEffect: vi.fn(), useRef: vi.fn((initial) => ({ current: initial })) }
 })
 
+// App is called as a plain function here, so hooks that are not mocked above cannot run.
+vi.mock('./components/usePhoneLayout', () => ({ usePhoneLayout: () => false }))
+
 vi.mock('./components/Setup', async () => {
   const React = await import('react')
   return {

@@ -1,6 +1,15 @@
 import type { Page } from '@playwright/test'
 import { selectors } from './selectors'
 
+/** Changes the language: in the header, or in the Settings menu during a game on a phone. */
+export async function selectLanguage(page: Page, code: 'en' | 'pl' | 'es') {
+  const select = page.locator('.header__language select')
+  const inMenu = !(await select.isVisible())
+  if (inMenu) await page.locator('.header__settings-button').click()
+  await select.selectOption(code)
+  if (inMenu) await page.keyboard.press('Escape')
+}
+
 export type GameSetup = {
   players?: string[]
 }

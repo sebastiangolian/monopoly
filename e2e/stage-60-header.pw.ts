@@ -1,12 +1,12 @@
 import { test, expect } from './fixtures'
 
 // Stage 60: one compact, aligned header row with the version still visible.
+// During a game on a phone the players' cards take the title's place (phone-one-screen).
 
 const locales = ['en', 'pl', 'es'] as const
 const editions = ['usa', 'europe', 'poland'] as const
 const viewports = [
   { width: 1440, height: 900, maxHeight: 72 },
-  { width: 390, height: 844, maxHeight: 56 },
 ] as const
 
 test.beforeEach(async ({ page }) => {
