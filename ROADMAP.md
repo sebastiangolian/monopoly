@@ -226,6 +226,10 @@ Phones showed a small board without names above a form. The board now fills the 
 | The piece goes to Jail in one leap, not round the board | #264 |
 | Debts to the bank and the printed price in plain words | #265 |
 | Cards name the space that is on the board of the edition | #266 |
+| Larger browser text fits on the table and in auctions | #268 |
+| The whole game waits while a card is read | #269 |
+| START on the cards of boards that say START, computers keep their names | #270 |
+| An old window no longer overwrites a newer game | #271 |
 
 ## Definition of done (version 1.0)
 

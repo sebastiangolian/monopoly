@@ -63,7 +63,7 @@ When sent to Jail, you can pay the $50 bail, use a Get Out of Jail Free card, or
 
 ### Save and resume
 
-The game saves automatically in this browser after every action and when you leave the app. Reloading the page resumes the saved game, including an in-progress turn, debt, auction or trade. The save is local to the browser and device; it is not synced between devices. Use **Restart** only when you want to discard the current game and return to setup.
+The game saves automatically in this browser after every action and when you leave the app. Reloading the page resumes the saved game, including an in-progress turn, debt, auction or trade. The save is local to the browser and device; it is not synced between devices. Use **Restart** only when you want to discard the current game and return to setup. When the app and a browser tab are both open, they show the same game: a window you return to goes on with the latest state. Computer players wait while the app is in the background.
 
 ## Supported rules
 
