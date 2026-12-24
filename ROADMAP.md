@@ -195,6 +195,12 @@ Phones showed a small board without names above a form. The board now fills the 
 | Vibration for dice, payments and a new turn | #223 |
 | Auctions fit a phone on its side; trade offers show deeds | #224 |
 | An available update waits in one low row | #225 |
+| Players' cards always show the whole cash | #227 |
+| Crowded and mortgaged spaces stay readable | #228 |
+| Deeds with houses in the Players tab | #229 |
+| A fuller table with nothing cut on it | #230 |
+| Small flaws found by random play | #231 |
+| Large text fits the phone game | #232 |
 
 ## Definition of done (version 1.0)
 
