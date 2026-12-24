@@ -11,6 +11,11 @@ const LONG_WORDS: Readonly<Record<string, string>> = {
   Południowy: 'Połud|niowy',
 }
 
+/** The name with soft hyphens in its long words, so that every browser breaks them in the same places. */
+export function hyphenateSpaceName(name: string): string {
+  return name.split(' ').map((word) => (LONG_WORDS[word] ?? word).replace('|', SOFT_HYPHEN)).join(' ')
+}
+
 /** Letter widths in em of a bold sans-serif font, with a little room for wider system fonts. */
 function letterWidth(letter: string): number {
   if (/[ijlI.'\-]/.test(letter)) return 0.36

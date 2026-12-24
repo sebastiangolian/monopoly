@@ -796,9 +796,9 @@ body {
   border-left: 0.4rem solid var(--player-color);
   border-radius: var(--radius-md, 8px);
   background: var(--color-surface-raised, #f8faf9);
+  color: var(--color-text-strong);
 }
 .setup__player-legend {
-  float: left;
   grid-row: 1;
   grid-column: 1 / -1;
   display: flex;
@@ -862,7 +862,7 @@ body {
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
-.setup__player > :not(legend, .setup__segmented, .setup__player-name) {
+.setup__player > :not(.setup__player-legend, .setup__segmented, .setup__player-name) {
   grid-column: 1 / -1;
 }
 .setup__player-name {
