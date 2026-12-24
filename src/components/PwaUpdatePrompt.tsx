@@ -7,6 +7,8 @@ import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 
 const UPDATED_SESSION_KEY = 'monopoly:pwa-updated'
+/** "Updated to version…" is only good to know, so it leaves the screen to the game again. */
+const UPDATED_NOTICE_MS = 8000
 
 type Props = {
   game: GameState | null
@@ -60,6 +62,8 @@ export default function PwaUpdatePrompt({ game, language }: Props) {
 
     registerPwaUpdate(() => {
       setUpdateAvailable(true)
+      // The next version matters more than the news about the last one.
+      setUpdatedVersion(undefined)
       requestSafeReload()
     })
 
@@ -67,6 +71,12 @@ export default function PwaUpdatePrompt({ game, language }: Props) {
       cancelPendingReload.current?.()
     }
   }, [])
+
+  useEffect(() => {
+    if (!updatedVersion) return
+    const timeout = window.setTimeout(() => setUpdatedVersion(undefined), UPDATED_NOTICE_MS)
+    return () => window.clearTimeout(timeout)
+  }, [updatedVersion])
 
   if (!updateAvailable && !updatedVersion) return null
 
