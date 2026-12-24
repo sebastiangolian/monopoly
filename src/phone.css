@@ -870,32 +870,6 @@
   }
 }
 
-/* A low table: the icon stands beside the name, so that nothing of the space card is cut. */
-@container (max-height: 450px) and (max-width: 599px) {
-  .phone-space-card:not(.phone-space-card--property) {
-    grid-template-columns: auto auto;
-    align-items: center;
-    justify-content: center;
-    column-gap: 0.4rem;
-  }
-
-  .phone-space-card > .phone-space-card__icon {
-    font-size: 1.2rem;
-  }
-
-  .phone-space-card > .phone-space-card__detail {
-    grid-column: 1 / -1;
-  }
-
-  .phone-status > .phone-space-card {
-    padding-block: 0.3rem;
-  }
-
-  .phone-status > .phone-space-card--property {
-    padding-top: 0.85rem;
-  }
-}
-
 .card-pile {
   display: grid;
   place-items: center;
@@ -1047,6 +1021,32 @@
 
     .space .space__ownership-initials {
       font-size: 0.5rem;
+    }
+  }
+
+  /* A low table: the icon stands beside the name, so that nothing of the space card is cut. */
+  @container (max-height: 450px) {
+    .phone-space-card:not(.phone-space-card--property) {
+      grid-template-columns: auto auto;
+      align-items: center;
+      justify-content: center;
+      column-gap: 0.4rem;
+    }
+
+    .phone-space-card > .phone-space-card__icon {
+      font-size: 1.2rem;
+    }
+
+    .phone-space-card > .phone-space-card__detail {
+      grid-column: 1 / -1;
+    }
+
+    .phone-status > .phone-space-card {
+      padding-block: 0.3rem;
+    }
+
+    .phone-status > .phone-space-card--property {
+      padding-top: 0.85rem;
     }
   }
 
@@ -1284,7 +1284,7 @@
 /* On its side the table in the middle is wide and low: the space card beside the dice. */
 @media (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
   .phone-status {
-    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(min-content, 0.87fr);
     align-items: center;
     column-gap: 0.75rem;
     width: calc(100% - 8cqw);
@@ -1300,18 +1300,36 @@
     grid-row: 3;
   }
 
+  /* Sized by the table, not by the text: with large text both still fit side by side. */
   .phone-status__roll {
     align-self: center;
     margin-top: 0;
-    padding-inline: 0.6rem;
+    padding: min(0.6rem, 2.2cqh) min(0.6rem, 2.2cqw);
+  }
+
+  .phone-status__dice {
+    gap: min(1.4rem, 5cqw);
   }
 
   .phone-status__dice .die--solid {
-    --die: clamp(2.1rem, min(8.5cqw, 13cqh), 3.4rem);
+    --die: clamp(30px, min(8.5cqw, 13cqh), 3.4rem);
   }
 
   .phone-status__space {
-    font-size: clamp(0.9rem, 3cqw, 1.15rem);
+    font-size: clamp(13px, 3cqw, 1.15rem);
+  }
+
+  .phone-space-card {
+    padding: 0.3rem 0.35rem;
+  }
+
+  .phone-space-card--property {
+    padding-top: 0.9rem;
+  }
+
+  .phone-space-card__detail,
+  .phone-status .phone-status__roll-hint {
+    font-size: clamp(11px, 2.6cqw, 0.85rem);
   }
 
   /* Low and wide: what was paid beside the words, below the space card and the dice. */
@@ -1417,7 +1435,7 @@
   .app:has(.panel[data-mobile-tab-active='game']) .player-hud {
     grid-auto-columns: auto;
     grid-auto-flow: row;
-    grid-auto-rows: minmax(2.6rem, 4.25rem);
+    grid-auto-rows: minmax(1.9rem, 4.25rem);
     align-content: start;
     gap: 0.35rem;
     height: 100%;
@@ -1426,6 +1444,7 @@
   .app:has(.panel[data-mobile-tab-active='game']) .player-hud__card {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+    min-height: 0;
     padding-inline: 0.5rem;
   }
 
@@ -3186,6 +3205,22 @@
     min-height: 2.75rem;
     padding-inline: 0.35rem;
     font-size: 0.8rem;
+  }
+
+  /* Large text: the name needs the whole row, person or computer goes below it. */
+  .setup__players {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 18rem) {
+    .setup__player-name {
+      grid-column: 2 / -1;
+    }
+
+    .setup__player .setup__segmented {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
   }
 
   .setup__length .setup__segmented label {
