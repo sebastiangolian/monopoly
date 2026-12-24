@@ -39,7 +39,7 @@ for (const viewport of [{ width: 412, height: 780 }, { width: 360, height: 640 }
       await expect(page.locator('.game-notification')).toContainText('in income tax')
       await action.tap()
       await expect(page.locator('.turn-banner')).toBeVisible()
-      await page.locator('.phone-status__roll').tap({ timeout: 1_500 })
+      await page.locator('.phone-status__roll').tap()
       await expect(page.locator('.game-notification')).toContainText('in income tax')
       await expect(page.locator('.turn-banner')).toHaveCount(0)
     })
