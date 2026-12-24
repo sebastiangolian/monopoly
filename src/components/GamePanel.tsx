@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import GameLog from './GameLog'
 import GameStatistics from './GameStatistics'
 import GroupProgress from './GroupProgress'
@@ -26,6 +26,8 @@ import { getUi, interpolate } from '../i18n/ui'
 
 /** One-tap raises offered in an auction. */
 const AUCTION_RAISES = [10, 50, 100] as const
+/** Pieces of confetti over the winner; each takes its place, colour and delay from its index. */
+const CONFETTI_COUNT = 18
 
 type GamePanelProps = {
   game: GameState
@@ -361,6 +363,15 @@ export default function GamePanel({
     : []
   // More than one player left at the end means that the round limit decided the game.
   const endedByRoundLimit = game.phase === 'gameOver' && game.players.filter((player) => !player.bankrupt).length > 1
+  const standingToken = (playerId: number) => {
+    const index = game.players.findIndex((player) => player.id === playerId)
+    return (
+      <span className="panel__standings-token" data-player-number={index + 1} style={{ '--player-color': game.players[index]?.color } as CSSProperties} aria-hidden="true">
+        <TokenFigure index={index} />
+      </span>
+    )
+  }
+  const winnerIndex = game.players.findIndex((player) => player.id === game.winnerId)
   const finalStandings = game.phase === 'gameOver' ? calculateFinalStandings(game) : []
   const transferredMortgages = game.bankruptcySummary?.creditorName
     ? game.bankruptcySummary.properties.map((name) => edition.spaces.findIndex((candidate) => candidate.space.name === name))
@@ -511,6 +522,13 @@ export default function GamePanel({
       )}
       {game.phase === 'gameOver' && (
         <section ref={gameOverDialogRef} className="panel__game-over contextual-decision mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="winner-heading" tabIndex={-1}>
+          {phone && winnerIndex >= 0 && (
+            <div className="game-over-hero" aria-hidden="true" style={{ '--player-color': game.players[winnerIndex].color } as CSSProperties}>
+              {Array.from({ length: CONFETTI_COUNT }, (_, index) => <i key={index} style={{ '--i': index } as CSSProperties} />)}
+              <svg className="game-over-hero__crown" viewBox="0 0 48 30" focusable="false"><path d="M4 27 1 6l12 9L24 1l11 14 12-9-3 21z" /></svg>
+              <span className="game-over-hero__piece" data-player-number={winnerIndex + 1}><TokenFigure index={winnerIndex} /></span>
+            </div>
+          )}
           <h2 id="winner-heading">{dictionary.game.gameOver}</h2>
           <p className="panel__winner"><strong>{interpolate(dictionary.game.winner, { player: playerName(game.winnerId) })}</strong></p>
           {endedByRoundLimit && <p className="panel__round-limit-reached">{ui.roundLimitReached}</p>}
@@ -531,7 +549,7 @@ export default function GamePanel({
               <tbody>
                 {finalStandings.map((standing, index) => (
                   <tr key={standing.playerId} className={standing.playerId === game.winnerId ? 'is-winner' : undefined}>
-                    <td>{index + 1}</td>
+                    <td>{index + 1}{phone && standingToken(standing.playerId)}</td>
                     <th scope="row">{standing.playerName}</th>
                     <td><strong>{money(standing.netWorth, language)}</strong></td>
                     <td>{money(standing.cash, language)}</td>

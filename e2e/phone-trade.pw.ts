@@ -23,6 +23,8 @@ for (const viewport of viewports) {
 
       test('a trade is put together with taps and reaches the other player', async ({ game, page }) => {
         void game // installs the deterministic state before the app loads
+        // Without the opening animation: a tap must not hit a sheet that is still moving.
+        await page.emulateMedia({ reducedMotion: 'reduce' })
         for (const edition of editions) {
           const label = `${viewport.width} ${locale}/${edition}`
           await page.goto('/')

@@ -13,7 +13,9 @@ import PhoneStatus from './components/PhoneStatus'
 import PlayerHud from './components/PlayerHud'
 import PwaUpdatePrompt from './components/PwaUpdatePrompt'
 import PwaWakeLockControl from './components/PwaWakeLockControl'
+import SavedGame from './components/SavedGame'
 import Setup from './components/Setup'
+import StartHero from './components/StartHero'
 import { usePhoneLayout } from './components/usePhoneLayout'
 import {
   buy,
@@ -170,11 +172,13 @@ export default function App() {
       <div className="app">
         <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} />
         <PwaUpdatePrompt game={game} language={language} />
-        <main className="app__main">
+        <main className="app__main app__main--start">
+          {phone && <StartHero />}
           {savedGame ? (
-            <section className="setup" aria-labelledby="saved-game-title">
+            <section className="setup setup--saved" aria-labelledby="saved-game-title">
               <h2 id="saved-game-title">{ui.savedGameFound}</h2>
               <p>{ui.savedGameQuestion}</p>
+              <SavedGame game={savedGame} language={language} />
               <button type="button" className="setup__start" onClick={() => {
                 setGame(savedGame)
                 setSavedGame(null)

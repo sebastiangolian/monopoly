@@ -37,7 +37,7 @@ for (const viewport of [{ width: 390, height: 664 }, { width: 360, height: 640 }
           await expect(dialog, label).toBeVisible()
           const tables = await dialog.locator('.panel__standings-scroll').evaluateAll((regions) => regions.map((region) => region.scrollWidth - region.clientWidth))
           expect(tables, `${label}: hidden width of the tables`).toEqual([0, 0])
-          const lines = await dialog.locator('.panel__standings td').evaluateAll((cells) => cells.filter((cell) => {
+          const lines = await dialog.locator('.panel__standings td:not(:has(.panel__standings-token))').evaluateAll((cells) => cells.filter((cell) => {
             const range = document.createRange()
             range.selectNodeContents(cell)
             return new Set(Array.from(range.getClientRects()).map((rect) => Math.round(rect.top))).size > 1

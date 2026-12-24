@@ -6,6 +6,7 @@ import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS, ROUND_LIMITS, type RoundLimit 
 import type { ComputerDifficulty, PlayerController } from '../game/state'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import type { Edition } from '../editions/types'
+import TokenFigure from './TokenFigure'
 
 /** Colour groups in board order, shown as the edition card's colour strip. */
 const GROUP_ORDER = ['brown', 'lightBlue', 'pink', 'orange', 'red', 'yellow', 'green', 'darkBlue'] as const
@@ -94,7 +95,7 @@ export default function Setup({
         <p className="setup__player-count" aria-live="polite">{interpolate(t.playerCount, { count, max: MAX_PLAYERS })}</p>
         {names.slice(0, count).map((name, i) => (
           <fieldset key={i} className="setup__player" style={{ '--player-color': PLAYER_COLORS[i] } as CSSProperties}>
-            <legend className="setup__player-legend"><span className="setup__player-token" aria-hidden="true">{i + 1}</span> <span className="setup__player-legend-text">{interpolate(t.playerName, { number: i + 1 })}</span></legend>
+            <legend className="setup__player-legend"><span className="setup__player-token" data-player-number={i + 1} aria-hidden="true"><TokenFigure index={i} /></span> <span className="setup__player-legend-text">{interpolate(t.playerName, { number: i + 1 })}</span></legend>
             <input type="text" className="setup__player-name" value={name} aria-label={interpolate(t.playerName, { number: i + 1 })} maxLength={20}
               onChange={(e) => setNames((current) => current.map((currentName, index) => index === i ? e.target.value : currentName))} />
             <div className="setup__segmented" role="radiogroup" aria-label={t.playerType}>
