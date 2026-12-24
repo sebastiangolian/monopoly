@@ -729,13 +729,27 @@
     font-size: 0.55rem;
   }
 
-  .space--top .space__mortgage {
-    top: 1px;
-    bottom: auto;
+  /* A mortgaged street has no houses, so the mark stands on its colour band, clear of the owner's initials. */
+  .space--property .space__mortgage,
+  :is(.space--top, .space--bottom) .space__mortgage {
+    inset: 1px 0 auto;
+    margin-inline: auto;
   }
 
-  .space--left.space--property .space__mortgage {
-    right: calc(0.5rem + 1px);
+  .space--top .space__mortgage {
+    inset: auto 0 1px;
+  }
+
+  :is(.space--left, .space--right).space--property .space__mortgage {
+    inset: 0 0 0 auto;
+    width: 0.5rem;
+    margin-block: auto;
+    border-inline-width: 0;
+    font-size: 0.5rem;
+  }
+
+  .space--right.space--property .space__mortgage {
+    inset: 0 auto 0 0;
   }
 
   /* The playing pieces stand on the inner edge of their space, half on the table: the name stays
@@ -785,7 +799,26 @@
   }
 
   .space--corner .space__tokens .token:nth-child(n + 3) {
-    margin-top: -9px;
+    margin-top: -6px;
+  }
+
+  /* Three or four pieces are smaller, so that they leave the name of the corner free. */
+  .space--corner .space__tokens:has(> :nth-child(3)) {
+    inset-block-start: 2px;
+  }
+
+  .space--corner .space__tokens:has(> :nth-child(3)) .token {
+    width: 20px;
+    height: 20px;
+  }
+
+  .space--corner .space__tokens:has(> :nth-child(3)) .token:nth-child(even) {
+    margin-left: -2px;
+  }
+
+  .space--corner .space__tokens:has(> :nth-child(3)) .token.is-active {
+    box-shadow: 0 0 0 1px #171717, 0 0 0 3px #ffd23f;
+    animation: none;
   }
 
   .space--corner:has(> .space__tokens) {
@@ -934,6 +967,10 @@
   .board .space--owned:is(.space--top, .space--bottom) {
     --name-along: calc(14.8cqh - 1.1rem - var(--note-room));
   }
+
+  /* Without a colour band the mortgage mark stands above the name. */
+  .board .space--bottom.space--mortgaged:not(.space--property) { padding-top: 0.75rem; }
+  .board .space--top.space--mortgaged:not(.space--property) { padding-bottom: 0.75rem; }
 
   /* Without room for everything, the name matters more than the price or the icon. */
   @container (max-height: 500px) {
@@ -1091,6 +1128,10 @@
     margin: 0 0 0 -11px;
   }
 
+  .space--corner .space__tokens:has(> :nth-child(3)) .token:nth-child(n + 2) {
+    margin: 0 0 0 -8px;
+  }
+
   .board .space {
     --note-room: 0.7rem;
     --name-along: calc(14.5cqw - 6px);
@@ -1120,6 +1161,33 @@
   .board .space--owned.space--right { padding-right: 1.35rem; }
   .board .space--owned.space--left:not(.space--property) { padding-right: 1px; }
   .board .space--owned.space--right:not(.space--property) { padding-left: 1px; }
+
+  /* Railroads and utilities have no colour band: the mortgage mark shares the tag with the initials. */
+  .space--mortgaged:not(.space--property) .space__mortgage {
+    inset: auto 1px 1px auto;
+    margin: 0;
+  }
+
+  .space--top.space--mortgaged:not(.space--property) .space__mortgage {
+    inset: 1px 1px auto auto;
+  }
+
+  :is(.space--top, .space--bottom).space--mortgaged:not(.space--property) .space__ownership {
+    padding-right: 0.7rem;
+  }
+
+  :is(.space--left, .space--right).space--mortgaged:not(.space--property) .space__ownership {
+    padding-bottom: 0.7rem;
+  }
+
+  .space--left.space--mortgaged:not(.space--property) .space__mortgage {
+    inset: auto auto 1px 1px;
+    width: 1.25rem;
+  }
+
+  .space--right.space--mortgaged:not(.space--property) .space__mortgage {
+    width: 1.25rem;
+  }
 
   /* Card spaces have only a name, too long for the narrow top and bottom spaces: it runs upwards. */
   .board :is(.space--top, .space--bottom).space--card {
