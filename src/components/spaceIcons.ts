@@ -1,16 +1,17 @@
 import type { BoardSpace } from '../board/types'
-import type { SpaceIconName } from './SpaceIcon'
+import type { SpaceArtName } from './SpaceArt'
 
-const CORNER_ICONS: Record<'go' | 'jail' | 'freeParking' | 'goToJail', SpaceIconName> = { go: 'go', jail: 'jail', freeParking: 'parking', goToJail: 'police' }
+const CORNERS: Record<Extract<BoardSpace, { type: 'corner' }>['kind'], SpaceArtName> = { go: 'go', jail: 'jail', freeParking: 'car', goToJail: 'siren' }
 
-/** The picture of a space; streets are recognised by their colour instead. */
-export function getSpaceIcon(space: BoardSpace): SpaceIconName | undefined {
+/** The drawing of a space; streets are recognised by their colour instead. */
+export function getSpaceArt(space: BoardSpace, index: number): SpaceArtName | undefined {
   switch (space.type) {
-    case 'corner': return CORNER_ICONS[space.kind]
+    case 'corner': return CORNERS[space.kind]
     case 'railroad': return 'train'
-    case 'utility': return 'utility'
-    case 'tax': return 'tax'
-    case 'card': return space.deck === 'chance' ? 'chance' : 'community'
+    // On the same places in every edition: power before water, income before luxury.
+    case 'utility': return index < 20 ? 'bulb' : 'tap'
+    case 'tax': return index < 20 ? 'coins' : 'gem'
+    case 'card': return space.deck === 'chance' ? 'question' : 'chest'
     case 'property': return undefined
   }
 }
