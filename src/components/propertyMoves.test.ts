@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest'
+import { createGame } from '../game/rules'
+import type { GameState } from '../game/state'
+import { getPropertyMoves } from './propertyMoves'
+
+// Ann owns both brown streets (1 and 3) and a railroad (5); Bob owns 6.
+const game = (change: Partial<GameState> = {}): GameState => ({ ...createGame(['Ann', 'Bob']), owners: { 1: 0, 3: 0, 5: 0, 6: 1 }, ...change })
+const keys = (state: GameState, index: number) => getPropertyMoves(state, index, 'en').map(({ key }) => key)
+
+describe('getPropertyMoves', () => {
+  it('offers building on a whole colour group, with the real price', () => {
+    const [build, mortgage] = getPropertyMoves(game(), 1, 'en')
+    expect([build.key, build.label]).toEqual(['build-house', 'Build house — $50'])
+    expect([mortgage.key, mortgage.label]).toEqual(['mortgage', 'Mortgage — $30'])
+    expect(build.change(game()).buildings).toEqual({ 1: 1 })
+  })
+
+  it('follows the rules: even building, hotels, and no mortgage under buildings', () => {
+    expect(keys(game({ buildings: { 1: 1 } }), 1)).toEqual([])
+    expect(keys(game({ buildings: { 1: 1 } }), 3)).toEqual(['build-house'])
+    expect(keys(game({ buildings: { 1: 4, 3: 4 } }), 1)).toEqual(['build-hotel'])
+    expect(keys(game({ mortgaged: [5] }), 5)).toEqual(['unmortgage'])
+  })
+
+  it('offers nothing on the property of others and in a computer\'s turn', () => {
+    expect(keys(game(), 6)).toEqual([])
+    const computer = game()
+    computer.players = computer.players.map((player, index) => (index === 0 ? { ...player, controller: 'computer' } : player))
+    expect(keys(computer, 1)).toEqual([])
+  })
+
+  it('sells buildings only to pay a debt', () => {
+    const debt = game({ phase: 'debt', buildings: { 1: 1 }, debt: { debtorId: 0, creditorId: null, amount: 2000, reason: 'tax' } as GameState['debt'] })
+    expect(keys(debt, 1)).toEqual(['sell'])
+    expect(keys(game({ buildings: { 1: 1 } }), 1)).toEqual([])
+  })
+})
