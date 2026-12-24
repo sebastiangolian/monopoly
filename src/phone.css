@@ -3246,6 +3246,25 @@
     min-height: 2.75rem;
   }
 
+  /* The lit card says who bids now; only a computer's turn needs the words. */
+  [data-game-sheet='auction']:has(.panel__auction-drop:not(:disabled)) > .panel__auction-hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .panel__auction-summary > div {
+    padding-block: 0.2rem;
+  }
+
+  .mobile-game-sheet .panel__auction-form button {
+    padding-inline: 0.25rem;
+    font-size: 0.85rem;
+    line-height: 1.15;
+  }
+
   .mobile-game-sheet .panel__auction-form .panel__auction-drop {
     grid-column: auto;
   }
