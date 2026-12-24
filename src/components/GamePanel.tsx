@@ -825,7 +825,7 @@ export default function GamePanel({
         const describeAssets = phone ? drawAssets : listAssets
         return (
           <section ref={tradeDialogRef} className="panel__trade panel__trade-handover mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" aria-describedby="trade-handover-instructions" tabIndex={-1} data-game-sheet="trade-confirmation" data-revealed={tradeRevealed}>
-            <h2 id="trade-handover-heading">{computerTradeRecipient || !sharedDevice ? ui.panel.tradeOffer : ui.panel.tradeOfferPass}</h2>
+            <h2 id="trade-handover-heading">{computerTradeRecipient || !sharedDevice || (phone && tradeRevealed) ? ui.panel.tradeOffer : ui.panel.tradeOfferPass}</h2>
             {!tradeRevealed ? (
               <div className="panel__trade-handover-gate" data-trade-private="true">
                 {phone && recipient && (

@@ -248,9 +248,11 @@ test.describe('Stage 41 safe dismissal and private trade focus', () => {
     await expect(handover).not.toContainText('Cash: $100')
 
     await handover.getByRole('button', { name: /Bob.*Continue/i }).click()
-    await expect(handover.getByRole('button', { name: 'Accept trade' })).toBeFocused()
+    // On a phone the opened offer no longer asks to pass the device.
+    const offer = page.locator('[data-game-sheet="trade-confirmation"]')
+    await expect(offer.getByRole('button', { name: 'Accept trade' })).toBeFocused()
     await page.keyboard.press('Escape')
-    await expect(handover).toHaveCount(0)
+    await expect(offer).toHaveCount(0)
     await expect(selectors.events(page)).toContainText('trade')
   })
 })
