@@ -44,12 +44,19 @@ export class GameDriver {
     await this.page.getByRole('dialog', { name: /Jail/ }).getByRole('button', { name: 'Roll for doubles' }).click()
   }
 
+  /** A click on a sheet that still slides in can land beside its button. */
+  private async purchaseSheet() {
+    const sheet = this.page.getByRole('dialog', { name: 'Buy property' })
+    await sheet.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished.catch(() => undefined))))
+    return sheet
+  }
+
   async buy() {
-    await this.page.getByRole('dialog', { name: 'Buy property' }).getByRole('button', { name: 'Buy property' }).click()
+    await (await this.purchaseSheet()).getByRole('button', { name: 'Buy property' }).click()
   }
 
   async pass() {
-    await this.page.getByRole('dialog', { name: 'Buy property' }).getByRole('button', { name: 'Pass' }).click()
+    await (await this.purchaseSheet()).getByRole('button', { name: 'Pass' }).click()
   }
 
   async endTurn() {
