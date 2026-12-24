@@ -806,7 +806,7 @@ export default function GamePanel({
         // Phones: the cash and the deeds that change hands, as they look elsewhere in the game.
         const drawAssets = (assets: TradeAssets) => (
           <ul className="trade-assets">
-            {assets.cash > 0 && <li className="trade-assets__cash">{money(assets.cash, language)}</li>}
+            {assets.cash > 0 && <li className="trade-assets__cash"><span className="sr-only">{ui.panel.tradeCash} </span>{money(assets.cash, language)}</li>}
             {assets.properties.map((index) => {
               const property = board[index]
               return <li key={index} className={`trade-assets__deed${property?.type === 'property' ? ` space--group-${property.group}` : ''}`}>{property?.name ?? dictionary.common.unknownProperty}{game.mortgaged.includes(index) && <small> ({ui.panel.mortgaged})</small>}</li>
