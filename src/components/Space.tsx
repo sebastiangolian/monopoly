@@ -12,6 +12,8 @@ import { calculateRent } from '../game/rules'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
+import PropertyActions from './PropertyActions'
+import type { ChangeGame } from './propertyMoves'
 import { getSpaceArt } from './spaceIcons'
 import TokenFigure from './TokenFigure'
 import { SpaceArt, type SpaceArtName } from './SpaceArt'
@@ -30,6 +32,8 @@ type SpaceProps = {
   activePlayerId?: number
   movingPlayerId?: number | null
   language?: Language
+  /** Lets the acting person build and mortgage from the details; left out while the board is moving. */
+  onChangeGame?: ChangeGame
 }
 
 function details(space: BoardSpace, index: number, language: Language, game: GameState): { art?: SpaceArtName; note?: string; notePrefix?: string } {
@@ -146,7 +150,7 @@ function RentTable({ space, index, edition, language = 'en', currentLevel }: { s
   )
 }
 
-export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef, language = 'en' }: {
+export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef, language = 'en', onChangeGame }: {
   space: PurchasableSpace
   index: number
   game: GameState
@@ -155,6 +159,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
   onShow?: (index: number) => void
   dialogRef: RefObject<HTMLElement | null>
   language?: Language
+  onChangeGame?: ChangeGame
 }) {
   const t = getUi(language)
   const touchStartY = useRef<number | null>(null)
@@ -233,6 +238,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
           <div><dt>{t.currentRent}</dt><dd>{currentRentLabel}</dd></div>
           {space.type === 'property' && <div><dt>{t.houseCost}</dt><dd>{money(edition.pricing.mode === 'custom' ? edition.pricing.houseCosts[space.group] : HOUSE_COST_BY_GROUP[space.group])}</dd></div>}
         </dl>
+        {onChangeGame && <PropertyActions game={game} index={index} language={language} onChange={onChangeGame} dialogRef={dialogRef} />}
         <h3>{t.rentTable}</h3>
         <RentTable space={space} index={index} edition={edition} language={language} currentLevel={currentLevel} />
         {space.type === 'utility' && owner && !mortgaged && diceTotal === null && (
@@ -259,7 +265,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
   )
 }
 
-export default function Space({ space, index, side, style, game, tokens = [], activePlayerId, movingPlayerId, language = 'en' }: SpaceProps) {
+export default function Space({ space, index, side, style, game, tokens = [], activePlayerId, movingPlayerId, language = 'en', onChangeGame }: SpaceProps) {
   const t = getUi(language)
   const [dialogOpen, setDialogOpen] = useState(false)
   // A neighbour chosen inside the dialog; null shows this space.
@@ -370,7 +376,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       )}
       {dialogOpen && purchasable && (() => {
         const shown = neighbourIndex !== null && neighbour && isPurchasable(neighbour) ? { space: neighbour, index: neighbourIndex } : { space, index }
-        const dialog = <PropertyDialog {...shown} game={game} onClose={closeDialog} onShow={setNeighbourIndex} dialogRef={dialogRef} language={language} />
+        const dialog = <PropertyDialog {...shown} game={game} onClose={closeDialog} onShow={setNeighbourIndex} dialogRef={dialogRef} language={language} onChangeGame={onChangeGame} />
         return typeof document === 'undefined' ? dialog : createPortal(dialog, document.body)
       })()}
     </div>

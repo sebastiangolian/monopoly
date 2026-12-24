@@ -1500,6 +1500,24 @@ body {
   background: var(--group-color);
 }
 /* Previous and next property: the spaces are small, so a near miss is one tap away. */
+.space-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.space-dialog__actions button {
+  flex: 1 1 8rem;
+  min-height: 2.75rem;
+}
+
+.space-dialog__actions [data-action^='build'] {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary);
+  color: #fff;
+}
+
 .space-dialog__neighbours {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

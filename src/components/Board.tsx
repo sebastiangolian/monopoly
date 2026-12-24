@@ -5,6 +5,7 @@ import type { GameEvent } from '../game/events'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getUi } from '../i18n/ui'
+import type { ChangeGame } from './propertyMoves'
 import Space, { type BoardSide } from './Space'
 import { useTokenMotion } from './tokenMotion'
 
@@ -15,6 +16,8 @@ type BoardProps = {
   game: GameState
   language?: Language
   onMovementChange?: (moving: boolean) => void
+  /** Lets a person build and mortgage from the details of a space. */
+  onChangeGame?: ChangeGame
 }
 
 const SIZE = 11
@@ -98,7 +101,7 @@ export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' 
   return Array.from({ length: Math.abs(event.steps) }, (_, index) => (event.from + direction * (index + 1) + SPACES.length) % SPACES.length)
 }
 
-export default function Board({ children, overlay, game, language = 'en', onMovementChange }: BoardProps) {
+export default function Board({ children, overlay, game, language = 'en', onMovementChange, onChangeGame }: BoardProps) {
   const t = getUi(language)
   const activePlayer = game.players[game.current]
   const [tokenPositions, setTokenPositions] = useState<Record<number, number>>(
@@ -328,6 +331,7 @@ export default function Board({ children, overlay, game, language = 'en', onMove
             tokens={game.players.filter((p) => !p.bankrupt && (tokenPositions[p.id] ?? p.position) === index)}
             activePlayerId={activePlayer?.id}
             movingPlayerId={movingPlayerId}
+            onChangeGame={onChangeGame}
           />
         )
       })}
