@@ -6,6 +6,7 @@ import MoneyTransfer from './MoneyTransfer'
 import RentStrip from './RentStrip'
 import { SpaceIcon } from './SpaceIcon'
 import TabIcon from './TabIcon'
+import { hyphenateSpaceName } from './phoneSpaceLabel'
 import TokenFigure from './TokenFigure'
 import TradeProposalForm from './TradeProposalForm'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
@@ -1189,7 +1190,7 @@ export default function GamePanel({
                         return (
                           <li key={index} className={`panel__owned-chip${mortgaged ? ' is-mortgaged' : ''}`}>
                             <span className={space?.type === 'property' ? `panel__owned-swatch space--group-${space.group}` : 'panel__owned-swatch panel__owned-swatch--plain'} aria-hidden="true" />
-                            <span className="panel__owned-name">{space?.name}</span>
+                            <span className="panel__owned-name">{phone && space ? hyphenateSpaceName(space.name) : space?.name}</span>
                             {mortgaged && <span className="panel__owned-marker panel__owned-marker--mortgage">{ui.panel.mortgagedShort}</span>}
                             {phone && building ? (
                               <span className="panel__owned-buildings" aria-hidden="true">

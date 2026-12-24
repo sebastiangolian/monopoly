@@ -1568,6 +1568,14 @@
 /* Both orientations. */
 @media (max-width: 599px) and (orientation: portrait),
   (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
+  /* Safari zooms the page into a field with letters below 16 px, and the game then no longer fits the screen. */
+  .panel .panel__auction-form input,
+  .panel .panel__trade input[type='number'],
+  .header .header__language select,
+  .setup .setup__difficulty select {
+    font-size: max(16px, 1rem);
+  }
+
   .app:has(.game-layout) {
     overscroll-behavior: none;
     -webkit-user-select: none;
@@ -2601,7 +2609,6 @@
     gap: 0.35rem;
     font-size: clamp(0.66rem, 3vw, 0.8rem);
     overflow-wrap: anywhere;
-    hyphens: auto;
   }
 
   .panel__owned:not(:has(> ul)) {
