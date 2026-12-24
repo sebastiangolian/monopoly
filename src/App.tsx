@@ -231,6 +231,9 @@ export default function App() {
   const edition = getEdition(displayGame.editionId)
   const space = edition.spaces[player.position]?.space ?? edition.spaces[0].space
   const update = (fn: (g: GameState) => GameState) => setGame((g) => (g ? fn(g) : g))
+  // While a piece moves the controls still show the state before the roll. After doubles the rules
+  // would allow the next roll at once, so a second quick tap must not count as one.
+  const updateWhenStill = (fn: (g: GameState) => GameState) => { if (game === displayGame) update(fn) }
   // The board catches up with the token, but the dice show the roll at once.
   const diceRoll = getDiceRoll(game)
 
@@ -279,13 +282,13 @@ export default function App() {
               canPayBail={canPayBail(displayGame)}
               canPayDebt={canPayDebt(displayGame)}
               canUseJailCard={canUseJailCard(displayGame)}
-              onRoll={() => update((g) => rollAndMove(g, rollAppDice()))}
+              onRoll={() => updateWhenStill((g) => rollAndMove(g, rollAppDice()))}
               onEndTurn={() => update(endTurn)}
               onBuy={() => update(buy)}
               onPass={() => update(pass)}
               onPayBail={() => update(payBail)}
               onUseJailCard={() => update(useJailCard)}
-              onRollForDoubles={() => update((g) => rollForDoubles(g, rollAppDice()))}
+              onRollForDoubles={() => updateWhenStill((g) => rollForDoubles(g, rollAppDice()))}
               onPayDebt={() => update(payDebt)}
             />
           </Board>
@@ -294,6 +297,7 @@ export default function App() {
               game={displayGame}
               language={language}
               phone={phone}
+              moving={game !== displayGame}
               computerTurnSpeed={computerTurnSpeed}
               onComputerTurnSpeedChange={setComputerTurnSpeed}
               computerActionsPaused={computerActionsPaused}
@@ -324,12 +328,12 @@ export default function App() {
               canPayBail={canPayBail(displayGame)}
               canPayDebt={canPayDebt(displayGame)}
               canUseJailCard={canUseJailCard(displayGame)}
-              onRoll={() => update((g) => rollAndMove(g, rollAppDice()))}
+              onRoll={() => updateWhenStill((g) => rollAndMove(g, rollAppDice()))}
               onPayBail={() => update(payBail)}
               onPayDebt={() => update(payDebt)}
               onDeclareBankruptcy={() => update(declareBankruptcy)}
               onUseJailCard={() => update(useJailCard)}
-              onRollForDoubles={() => update((g) => rollForDoubles(g, rollAppDice()))}
+              onRollForDoubles={() => updateWhenStill((g) => rollForDoubles(g, rollAppDice()))}
               onBuy={() => update(buy)}
               onPass={() => update(pass)}
               onAuctionBid={(playerId, amount) => update((g) => placeAuctionBid(g, playerId, amount))}
