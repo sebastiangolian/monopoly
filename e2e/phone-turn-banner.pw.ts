@@ -29,9 +29,19 @@ for (const viewport of [{ width: 412, height: 780 }, { width: 360, height: 640 }
       expect(layout.dice, JSON.stringify(layout)).toBeGreaterThanOrEqual(0)
       expect(layout.inside, JSON.stringify(layout)).toBe(true)
       await expect(banner).toHaveCount(0, { timeout: 4_000 })
-      // The dice work at once, also while the ribbon is there.
+    })
+
+    test('the dice work at once, also while the ribbon is there', async ({ game, page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await game.startGame()
+      const action = page.locator('.mobile-action-bar__actions > button').first()
       await action.tap()
       await expect(page.locator('.game-notification')).toContainText('in income tax')
+      await action.tap()
+      await expect(page.locator('.turn-banner')).toBeVisible()
+      await page.locator('.phone-status__roll').tap()
+      await expect(page.locator('.game-notification')).toContainText('in income tax')
+      await expect(page.locator('.turn-banner')).toHaveCount(0)
     })
   })
 }
