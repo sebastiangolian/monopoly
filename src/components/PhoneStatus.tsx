@@ -5,6 +5,7 @@ import { calculateRent } from '../game/rules'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
+import type { GameEvent } from '../game/events'
 import { getUi, interpolate } from '../i18n/ui'
 import Dice from './Dice'
 import { getDiceRoll, type DiceRoll } from './diceRoll'
@@ -12,6 +13,7 @@ import { describeGameEvent } from './GameLog'
 import { SpaceIcon } from './SpaceIcon'
 import { getSpaceIcon } from './spaceIcons'
 import TokenFigure from './TokenFigure'
+import { getTurnRecap } from './turnRecap'
 
 type PhoneStatusProps = {
   game: GameState
@@ -35,10 +37,11 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
   const player = game.players[game.current]
   const { dice, rollId } = diceRoll
   const canRoll = Boolean(onRoll) && game.phase === 'roll' && player.controller !== 'computer'
-  // A proposed trade stays private until its recipient opens it.
+  // A proposed trade stays private until its recipient opens it. The end of a turn needs no words: the head names the next player.
   const latestEvent = (game.events ?? [])
-    .filter((event) => !(game.phase === 'trade' && event.type === 'trade' && event.action === 'proposed'))
+    .filter((event) => event.type !== 'turnEnded' && !(event.type === 'trade' && event.action === 'proposed'))
     .at(-1)
+  const recap = getTurnRecap(game)
 
   return (
     <div className="phone-status">
@@ -76,9 +79,42 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
         <span className="card-pile card-pile--chance"><SpaceIcon name="chance" /></span>
         <span className="card-pile card-pile--communityChest"><SpaceIcon name="community" /></span>
       </div>
-      {/* The cards above the board already name the players, and the pieces show who is a computer. */}
-      {latestEvent && <p className="phone-status__event">{latestEvent.type === 'gameStarted' ? ui.panel.gameHasStarted : describeGameEvent(latestEvent, game, language).replaceAll(` 🤖 (${ui.computerPlayer})`, '')}</p>}
+      {recap.length > 0 ? (
+        <ul className="phone-status__recap" aria-label={ui.panel.recapTitle}>
+          {recap.map(({ playerId, event }) => <RecapRow key={event.id} game={game} playerId={playerId} event={event} language={language} />)}
+        </ul>
+      ) : latestEvent && (
+        // The cards above the board already name the players, and the pieces show who is a computer.
+        <p className="phone-status__event">{latestEvent.type === 'gameStarted' ? ui.panel.gameHasStarted : describeGameEvent(latestEvent, game, language).replaceAll(` 🤖 (${ui.computerPlayer})`, '')}</p>
+      )}
     </div>
+  )
+}
+
+/** One line of the recap: the player's piece and, in a few words, what they did. */
+function RecapRow({ game, playerId, event, language }: { game: GameState; playerId: number; event: GameEvent; language: Language }) {
+  const ui = getUi(language)
+  const dictionary = getDictionary(language)
+  const edition = getEdition(game.editionId)
+  const index = game.players.findIndex(({ id }) => id === playerId)
+  const player = game.players[index]
+  const money = (amount: number) => formatCurrency(amount, edition, language)
+  const text = (() => {
+    if (event.type === 'playerMoved') return interpolate(ui.panel.recapMoved, { space: edition.spaces[event.to].space.name })
+    if (event.type === 'rentPaid') return interpolate(ui.panel.recapRent, { amount: money(event.paid), player: game.players.find(({ id }) => id === event.creditorId)?.name ?? '' })
+    if (event.type === 'taxPaid' || (event.type === 'payment' && event.creditorId === null)) return interpolate(ui.panel.recapPaidBank, { amount: money(event.paid) })
+    if (event.type === 'cardDrawn') return interpolate(ui.panel.recapCard, { deck: event.deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest })
+    if (event.type === 'jail' && event.action === 'sent') return ui.panel.recapJail
+    if (event.type === 'bankruptcy') return ui.panel.recapBankrupt
+    // The log's sentence starts with the player, whom the piece shows here.
+    const sentence = describeGameEvent(event, game, language).replaceAll(` 🤖 (${ui.computerPlayer})`, '')
+    return sentence.startsWith(`${player.name} `) ? sentence.slice(player.name.length + 1).replace(/\.$/, '') : sentence
+  })()
+  return (
+    <li>
+      <span className="phone-status__token" style={{ background: player.color }} data-player-number={index + 1} aria-hidden="true"><TokenFigure index={index} /></span>
+      <span><span className="sr-only">{player.name} </span>{text}</span>
+    </li>
   )
 }
 

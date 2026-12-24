@@ -148,3 +148,14 @@ describe('persistent event history and announcement separation', () => {
     expect(markup).not.toContain('aria-live=')
   })
 })
+
+describe('wording of building events', () => {
+  it.each(['en', 'pl', 'es'] as const)('has no doubled words in %s', (language) => {
+    const game = createGame(['Ann', 'Bob'])
+    for (const action of ['builtHouse', 'builtHotel', 'soldBuilding'] as const) {
+      const text = describeGameEvent({ id: 2, turn: 1, actorId: 0, type: 'buildingChanged', action, propertyIndex: 3, previousLevel: 0, nextLevel: 1, amount: 50 }, game, language)
+      expect(text).toContain('Baltic Avenue')
+      expect(text).not.toMatch(/(^|\s)(\S+)\s\2(\s|$)/)
+    }
+  })
+})
