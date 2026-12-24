@@ -55,3 +55,20 @@ for (const viewport of [{ width: 390, height: 664 }, { width: 360, height: 640 }
     })
   }
 }
+
+for (const viewport of [{ width: 390, height: 740 }, { width: 360, height: 640 }, { width: 844, height: 390 }]) {
+  test.describe(`computers at ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true })
+    test('the difficulty stands beside its label in every language', async ({ page }) => {
+      await page.goto('/')
+      await page.locator('input[name="player-controller-1"][value="computer"]').check()
+      for (const language of ['en', 'pl', 'es']) {
+        await page.getByLabel(/^(Language|Język|Idioma)$/).selectOption(language)
+        const row = (await page.locator('.setup__difficulty').boundingBox())!
+        const select = (await page.locator('.setup__difficulty select').boundingBox())!
+        expect(row.height, `${language}: one row`).toBeLessThanOrEqual(select.height + 4)
+        expect(select.height, `${language}: large enough to tap`).toBeGreaterThanOrEqual(40)
+      }
+    })
+  })
+}

@@ -3369,6 +3369,18 @@
     font-size: 0.8rem;
   }
 
+  /* One row for the difficulty too, so that four players fit with fewer swipes. */
+  .setup .setup__player .setup__difficulty {
+    flex-wrap: nowrap;
+    padding-inline-start: 0.25rem;
+  }
+
+  .setup__player .setup__difficulty select {
+    flex: 0 1 11rem;
+    width: auto;
+    min-width: 0;
+  }
+
   /* Large text: the name needs the whole row, person or computer goes below it. */
   .setup__players {
     container-type: inline-size;
