@@ -24,13 +24,13 @@ describe('PhoneStatus', () => {
   it('shows the latest event, but not a trade offer that its recipient has not opened yet', () => {
     const game = createGame(['Ann', 'Bob'])
     game.events = [{ id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] }]
-    expect(render(game)).toContain('Game started with Ann, Bob.')
+    expect(render(game)).toContain('The game has started.')
 
     game.phase = 'trade'
     game.events = [...game.events, {
       id: 2, turn: 1, actorId: 0, type: 'trade', action: 'proposed', proposerId: 0, recipientId: 1,
       offer: { cash: 100, properties: [], jailFreeCards: [] }, request: { cash: 0, properties: [], jailFreeCards: [] },
     }]
-    expect(render(game)).toContain('Game started with Ann, Bob.')
+    expect(render(game)).toContain('The game has started.')
   })
 })

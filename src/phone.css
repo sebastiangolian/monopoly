@@ -858,7 +858,7 @@
 }
 
 /* The card piles lie on the free part of a tall table. */
-@container (min-height: 575px) {
+@container (min-height: 510px) {
   .phone-status > .phone-status__decks {
     display: flex;
     align-self: center;
@@ -866,17 +866,44 @@
   }
 }
 
+/* A low table: the icon stands beside the name, so that nothing of the space card is cut. */
+@container (max-height: 450px) and (max-width: 599px) {
+  .phone-space-card:not(.phone-space-card--property) {
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: center;
+    column-gap: 0.4rem;
+  }
+
+  .phone-space-card > .phone-space-card__icon {
+    font-size: 1.2rem;
+  }
+
+  .phone-space-card > .phone-space-card__detail {
+    grid-column: 1 / -1;
+  }
+
+  .phone-status > .phone-space-card {
+    padding-block: 0.3rem;
+  }
+
+  .phone-status > .phone-space-card--property {
+    padding-top: 0.85rem;
+  }
+}
+
 .card-pile {
   display: grid;
   place-items: center;
-  width: min(3.9rem, 10cqh);
-  height: min(5.2rem, 13.3cqh);
+  /* 3.1rem high on a 510px board, full size from about 610px. */
+  height: clamp(3.1rem, 34cqh - 7.9rem, 5.2rem);
+  aspect-ratio: 3 / 4;
   border: 0.3rem solid #fffdf6;
   border-radius: 0.5rem;
   background: var(--pile-color);
   box-shadow: 0 0 0 1px #26332c, 2px 3px 0 0 #fffdf6, 2px 3px 0 1px #26332c, 4px 6px 0 0 #fffdf6, 4px 6px 0 1px #26332c, 6px 10px 12px rgb(23 35 29 / 35%);
   color: #fff;
-  font-size: 2.2rem;
+  font-size: clamp(1.4rem, 14cqh - 3rem, 2.2rem);
   rotate: -9deg;
 }
 
