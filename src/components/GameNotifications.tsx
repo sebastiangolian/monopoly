@@ -1,18 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import { describeGameEvent } from './GameLog'
 import MoneyTransfer from './MoneyTransfer'
 import { getMoneyMove, type MoneyMove } from './moneyMove'
+import TokenFigure from './TokenFigure'
 import type { GameEvent } from '../game/events'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n'
 
 type Props = { game: GameState; language: Language; movementPending?: boolean; /** Phones: shows who pays whom as pictures above the text. */ phone?: boolean }
-export type GameNotification = { eventId: number; message: string; skipped: number; move?: MoneyMove | null }
+export type GameNotification = { eventId: number; message: string; skipped: number; move?: MoneyMove | null; /** The player whose turn begins. */ nextPlayerId?: number }
 
 export const GAME_NOTIFICATION_DURATION_MS = 4200
+/** The banner of a new turn needs only a glance. */
+export const TURN_BANNER_DURATION_MS = 1900
 
 const NOTIFIABLE_EVENTS = new Set<GameEvent['type']>([
   'propertyPurchased', 'rentPaid', 'cashCollected', 'payment',
@@ -75,7 +78,7 @@ export default function GameNotifications({ game, language, movementPending = fa
       const message = actor?.controller === 'computer'
         ? `${dictionary.game.computerActionAnnouncement.replace('{player}', actor.name)} ${description}`
         : description
-      return { eventId: event.id, message, move: getMoneyMove(event) }
+      return { eventId: event.id, message, move: getMoneyMove(event), nextPlayerId: event.type === 'turnEnded' ? event.nextPlayerId : undefined }
     })
     lastSeenId.current = latestId
     if (notifications.length > 0) {
@@ -92,11 +95,13 @@ export default function GameNotifications({ game, language, movementPending = fa
     setPending(null)
   }, [movementPending, pending])
 
+  const nextPlayer = phone && current?.nextPlayerId !== undefined ? game.players.find((player) => player.id === current.nextPlayerId) : undefined
+  const duration = nextPlayer ? TURN_BANNER_DURATION_MS : GAME_NOTIFICATION_DURATION_MS
   useEffect(() => {
     if (!current) return
-    const timeout = window.setTimeout(() => setCurrent(null), GAME_NOTIFICATION_DURATION_MS)
+    const timeout = window.setTimeout(() => setCurrent(null), duration)
     return () => window.clearTimeout(timeout)
-  }, [current])
+  }, [current, duration])
 
   const more = current && current.skipped > 0
     ? dictionary.game.notificationMore.replace('{count}', String(current.skipped)).replace('{log}', dictionary.log.title)
@@ -104,7 +109,8 @@ export default function GameNotifications({ game, language, movementPending = fa
 
   return (
     <div
-      className={current ? 'game-notification' : 'sr-only'}
+      className={!current ? 'sr-only' : nextPlayer ? 'game-notification game-notification--turn' : 'game-notification'}
+      style={nextPlayer ? { '--player-color': nextPlayer.color } as CSSProperties : undefined}
       role="status"
       aria-live="polite"
       aria-atomic="true"
@@ -114,8 +120,17 @@ export default function GameNotifications({ game, language, movementPending = fa
       onPointerDown={(event) => event.stopPropagation()}
       onClick={() => setCurrent(null)}
     >
-      {current?.message ?? ''}
-      {more && <span className="game-notification__more"> {more}</span>}
+      {nextPlayer ? <span className="sr-only">{current?.message}</span> : current?.message ?? ''}
+      {nextPlayer && (
+        <span key={current?.eventId} className="turn-banner" data-player-number={game.players.indexOf(nextPlayer) + 1} aria-hidden="true">
+          <span className="turn-banner__piece"><TokenFigure index={game.players.indexOf(nextPlayer)} /></span>
+          <span className="turn-banner__text">
+            <span className="turn-banner__label">{dictionary.common.turn}</span>
+            <strong>{nextPlayer.name}</strong>
+          </span>
+        </span>
+      )}
+      {more && !nextPlayer && <span className="game-notification__more"> {more}</span>}
       {phone && current?.move && <MoneyTransfer game={game} move={current.move} amount={formatCurrency(current.move.amount, getEdition(game.editionId), language)} />}
     </div>
   )

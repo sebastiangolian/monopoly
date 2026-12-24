@@ -52,6 +52,8 @@ for (const viewport of viewports) {
           })
           expect(layout, label).toEqual({ inside: true, diceCovered: false, amountsCut: false })
 
+          // A gain or loss fades out of its card; half faded text has no contrast to measure.
+          await expect(page.locator('.player-hud__change')).toHaveCount(0)
           await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
           for (const part of ['.phone-status', '.player-hud']) {
             const audit = await page.evaluate((selector) => (window as unknown as AxeWindow).axe.run(selector), part)
