@@ -271,17 +271,87 @@
   /* The notification takes the place of the latest event. */
   .game-notification {
     top: auto;
-    bottom: 17%;
-    width: 62%;
-    padding: 0.3rem 0.5rem;
-    font-size: 0.78rem;
+    bottom: 16.5%;
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    width: min(66%, 20rem);
+    padding: 0.5rem 0.6rem;
+    border: 1.5px solid #26332c;
+    border-radius: 0.8rem;
+    background: #fffdf6;
+    font-size: 0.8rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  /* Who pays whom: two pieces with the amount travelling between them. */
+  .money-transfer {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    order: -1;
+    gap: 0.4rem;
+    width: 100%;
+  }
+
+  .money-transfer__party {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
+  }
+
+  .money-transfer__party--bank {
+    border-radius: 0.5rem;
+    background: #3d4a43;
+    color: #fff;
+  }
+
+  .money-transfer__party svg {
+    width: 82%;
+    height: 82%;
+  }
+
+  .money-transfer__amount {
+    position: relative;
+    padding: 0.2rem 1rem 0.2rem 0.4rem;
+    background: #0b6e4f;
+    clip-path: polygon(0 18%, calc(100% - 0.9rem) 18%, calc(100% - 0.9rem) 0, 100% 50%, calc(100% - 0.9rem) 100%, calc(100% - 0.9rem) 82%, 0 82%);
+    color: #fff;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    line-height: 1.6;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .player-hud__change {
+    animation: phone-cash-change 2600ms ease-out both;
+  }
+
+  .money-transfer__amount {
+    animation: phone-money-move 520ms ease-out;
+  }
+
   .phone-status__roll[data-ready='true'] {
     animation: phone-dice-ready 1.6s ease-in-out infinite;
   }
+}
+
+@keyframes phone-cash-change {
+  0% { opacity: 0; transform: translateY(-0.9rem) scale(0.7); }
+  12% { opacity: 1; transform: translateY(0.15rem) scale(1.12); }
+  20%, 82% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-0.3rem); }
+}
+
+@keyframes phone-money-move {
+  from { opacity: 0; transform: translateX(-35%) scaleX(0.5); }
 }
 
 @keyframes phone-dice-ready {
@@ -964,6 +1034,7 @@
   }
 
   .player-hud__card {
+    position: relative;
     display: grid;
     align-content: center;
     gap: 0.05rem;
@@ -983,6 +1054,39 @@
     background: #fff;
     box-shadow: 0 0 0 2px #fff, 0 0.2rem 0.7rem rgb(0 0 0 / 35%);
     color: var(--color-text-strong);
+  }
+
+  /* What a player just gained or lost drops out of their card. */
+  .player-hud__change {
+    position: absolute;
+    z-index: 960;
+    top: calc(100% - 0.35rem);
+    left: 50%;
+    padding: 0.1rem 0.5rem;
+    border: 1.5px solid #fff;
+    border-radius: 999px;
+    box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 40%);
+    color: #fff;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    text-decoration: none;
+    translate: -50%;
+  }
+
+  .player-hud__change--gain {
+    background: #14733f;
+  }
+
+  .player-hud__change--loss {
+    background: #b42318;
+  }
+
+  .player-hud__card:first-child .player-hud__change {
+    left: 0;
+    translate: 0;
   }
 
   /* Four cards share the width of a small phone. */

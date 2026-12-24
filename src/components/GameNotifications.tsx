@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
+import { getEdition } from '../editions'
+import { formatCurrency } from '../editions/format'
 import { describeGameEvent } from './GameLog'
+import MoneyTransfer from './MoneyTransfer'
+import { getMoneyMove, type MoneyMove } from './moneyMove'
 import type { GameEvent } from '../game/events'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n'
 
-type Props = { game: GameState; language: Language; movementPending?: boolean }
-export type GameNotification = { eventId: number; message: string; skipped: number }
+type Props = { game: GameState; language: Language; movementPending?: boolean; /** Phones: shows who pays whom as pictures above the text. */ phone?: boolean }
+export type GameNotification = { eventId: number; message: string; skipped: number; move?: MoneyMove | null }
 
 export const GAME_NOTIFICATION_DURATION_MS = 4200
 
@@ -40,7 +44,7 @@ export function canPresentNotification(movementPending: boolean, pending: GameNo
   return !movementPending && pending !== null
 }
 
-export default function GameNotifications({ game, language, movementPending = false }: Props) {
+export default function GameNotifications({ game, language, movementPending = false, phone = false }: Props) {
   const latest = game.events?.[game.events.length - 1]
   const lastSeenId = useRef<number>(latest?.id ?? 0)
   const [pending, setPending] = useState<GameNotification | null>(null)
@@ -71,7 +75,7 @@ export default function GameNotifications({ game, language, movementPending = fa
       const message = actor?.controller === 'computer'
         ? `${dictionary.game.computerActionAnnouncement.replace('{player}', actor.name)} ${description}`
         : description
-      return { eventId: event.id, message }
+      return { eventId: event.id, message, move: getMoneyMove(event) }
     })
     lastSeenId.current = latestId
     if (notifications.length > 0) {
@@ -112,6 +116,7 @@ export default function GameNotifications({ game, language, movementPending = fa
     >
       {current?.message ?? ''}
       {more && <span className="game-notification__more"> {more}</span>}
+      {phone && current?.move && <MoneyTransfer game={game} move={current.move} amount={formatCurrency(current.move.amount, getEdition(game.editionId), language)} />}
     </div>
   )
 }

@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { getEdition } from '../editions'
 import { createGame } from '../game/rules'
 import Board from './Board'
-import { clampZoom, getMovementPath, getZoomKeyboardAction, getZoomOffset, getZoomScaleFromGesture } from './Board'
+import { clampZoom, getMovementPath, getStepDuration, getZoomKeyboardAction, getZoomOffset, getZoomScaleFromGesture } from './Board'
 import type { GameEvent } from '../game/events'
 
 describe('board token movement path', () => {
@@ -41,6 +41,11 @@ describe('board token movement path', () => {
 
   it('animates card movement backwards one space at a time', () => {
     expect(getMovementPath({ ...movement(7, -3, 4), viaCard: true })).toEqual([6, 5, 4])
+  })
+
+  it('walks at the usual pace and hurries only on long ways', () => {
+    expect(getStepDuration(12)).toBe(170)
+    expect(getStepDuration(33) * 33).toBeLessThanOrEqual(2450)
   })
 
   it('animates a card teleport to Jail along the board path without passing GO', () => {
