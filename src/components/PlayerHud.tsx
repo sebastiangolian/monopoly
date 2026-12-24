@@ -29,8 +29,14 @@ export default function PlayerHud({ game, language }: { game: GameState; languag
     const timeout = window.setTimeout(() => setChanges((current) => ({ ...current, byPlayer: new Map() })), CHANGE_DURATION_MS)
     return () => window.clearTimeout(timeout)
   }, [changes])
+  const amounts = players.map((player) => (player.bankrupt ? ui.panel.bankrupt.replace(/[()]/g, '') : formatCurrency(player.cash, edition, language)))
+  // CSS sizes the digits by their number, so that a rich player's cash is never cut.
+  const lengths = {
+    '--cash-total': amounts.reduce((sum, amount) => sum + amount.length, 0),
+    '--cash-longest': Math.max(...amounts.map((amount) => amount.length)),
+  } as CSSProperties
   return (
-    <ul className="player-hud" aria-label={ui.panel.playersCash}>
+    <ul className="player-hud" style={lengths} aria-label={ui.panel.playersCash}>
       {players.map((player, index) => {
         const change = changes.byPlayer.get(player.id)
         return (
@@ -45,7 +51,7 @@ export default function PlayerHud({ game, language }: { game: GameState; languag
             <span className="player-hud__name-text">{player.name}</span>
             {player.inJail && <span className="player-hud__jail" role="img" aria-label={ui.inJail}><SpaceIcon name="jail" /></span>}
           </span>
-          <span className="player-hud__cash">{player.bankrupt ? ui.panel.bankrupt.replace(/[()]/g, '') : formatCurrency(player.cash, edition, language)}</span>
+          <span className="player-hud__cash">{amounts[index]}</span>
           {/* The notification says the same in words. */}
           {change !== undefined && (
             <span key={changes.key} className={`player-hud__change player-hud__change--${change > 0 ? 'gain' : 'loss'}`} aria-hidden="true">
