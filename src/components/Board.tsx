@@ -6,6 +6,7 @@ import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getUi } from '../i18n/ui'
 import Space, { type BoardSide } from './Space'
+import { useTokenMotion } from './tokenMotion'
 
 type BoardProps = {
   children?: ReactNode
@@ -21,6 +22,8 @@ const MIN_ZOOM = 1
 const MAX_ZOOM = 3
 const ZOOM_STEP = 0.25
 const DOUBLE_TAP_DELAY = 320
+/** Time a token takes to hop to the next space. */
+const STEP_MS = 170
 
 type Point = { x: number; y: number }
 type ZoomState = { scale: number; x: number; y: number }
@@ -108,6 +111,8 @@ export default function Board({ children, overlay, game, language = 'en', onMove
   const lastTap = useRef(0)
   const [zoom, setZoom] = useState<ZoomState>({ scale: 1, x: 0, y: 0 })
   const labels = zoomLabels(language)
+  const boardRef = useRef<HTMLDivElement>(null)
+  useTokenMotion(boardRef, tokenPositions, movingPlayerId, STEP_MS)
 
   const fitBoard = () => setZoom({ scale: 1, x: 0, y: 0 })
   const changeZoom = (amount: number) => setZoom((current) => ({
@@ -255,7 +260,7 @@ export default function Board({ children, overlay, game, language = 'en', onMove
           } else {
             animateStep(index + 1)
           }
-        }, 170))
+        }, STEP_MS))
       }
       animateStep(0)
     }
@@ -295,6 +300,7 @@ export default function Board({ children, overlay, game, language = 'en', onMove
         onPointerCancel={handlePointerUp}
       >
         <div
+          ref={boardRef}
           className="board"
           data-zoom-detail={zoom.scale >= 2 ? '' : undefined}
           style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`, '--board-zoom': zoom.scale } as CSSProperties}

@@ -11,6 +11,7 @@ import { calculateRent } from '../game/rules'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
+import TokenFigure from './TokenFigure'
 import { SpaceIcon, type SpaceIconName } from './SpaceIcon'
 
 export type BoardSide = 'bottom' | 'left' | 'top' | 'right' | 'corner'
@@ -339,7 +340,6 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
         <span className="space__tokens" role="group" aria-label={tokens.map((player) => player.name).join(', ')}>
           {tokens.map((p) => {
             const playerNumber = game.players.findIndex((player) => player.id === p.id) + 1
-            const shape = ['●', '▲', '■', '◆', '★', '⬟'][Math.max(0, playerNumber - 1) % 6]
             const accessibleName = interpolate(t.playerToken, { player: p.name, number: playerNumber })
               + (p.controller === 'computer' ? ', ' + t.computerPlayer : '')
               + (p.inJail ? ', ' + t.inJail : '')
@@ -353,8 +353,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
                 aria-label={accessibleName}
                 data-player-number={playerNumber}
               >
-                <span className="token__shape" aria-hidden="true">{shape}</span>
-                <span className="token__number" aria-hidden="true">{playerNumber}</span>
+                <span className="token__shape" aria-hidden="true"><TokenFigure index={playerNumber - 1} /></span>
                 {p.controller === 'computer' && <span className="space__token-controller" aria-hidden="true">🤖</span>}
               </span>
             )

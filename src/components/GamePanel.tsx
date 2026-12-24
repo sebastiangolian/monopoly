@@ -3,6 +3,7 @@ import GameLog from './GameLog'
 import GameStatistics from './GameStatistics'
 import RentStrip from './RentStrip'
 import TabIcon from './TabIcon'
+import TokenFigure from './TokenFigure'
 import TradeProposalForm from './TradeProposalForm'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import CashList from './CashList'
@@ -808,7 +809,9 @@ export default function GamePanel({
       )}
       <div className={`mobile-action-bar${computerActs ? ' mobile-action-bar--computer' : ''}`} role="region" aria-label={ui.panel.availableActions}>
         <div className="mobile-action-bar__status">
-          <span className="token" style={{ background: actionPlayer?.color }} aria-hidden="true" />
+          <span className="token" style={{ background: actionPlayer?.color }} data-player-number={game.players.findIndex((player) => player.id === actionPlayer?.id) + 1} aria-hidden="true">
+            <TokenFigure index={game.players.findIndex((player) => player.id === actionPlayer?.id)} />
+          </span>
           <strong>{computerActs && !computerActionsPaused
             ? interpolate(dictionary.game.computerThinking, { player: actionPlayer?.name ?? '' })
             : actionPlayer?.name}</strong>
@@ -1066,7 +1069,7 @@ export default function GamePanel({
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={[playerIndex === game.current ? 'is-current' : '', p.bankrupt ? 'is-bankrupt' : ''].filter(Boolean).join(' ') || undefined} aria-current={playerIndex === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 }) + (p.controller === 'computer' ? `, ${ui.computerPlayer}, ${p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal}` : '')}>{playerIndex + 1}</span>{' '}
+              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 }) + (p.controller === 'computer' ? `, ${ui.computerPlayer}, ${p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal}` : '')} data-player-number={playerIndex + 1}><TokenFigure index={playerIndex} /></span>{' '}
               <strong>{p.name}</strong>{p.controller === 'computer' && <span className="panel__computer-label"> <span aria-hidden="true">🤖</span> ({ui.computerPlayer} · {p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal})</span>} — {money(p.cash, language)}{p.bankrupt && <span className="panel__badge panel__badge--bankrupt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__badge panel__badge--jail">
