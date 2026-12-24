@@ -324,7 +324,7 @@ body {
 }
 
 .board-center-actions button:focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -937,7 +937,7 @@ body {
   color: var(--color-text-on-primary, #fff);
 }
 .setup__segmented label:has(input:focus-visible) {
-  outline: 3px solid var(--color-focus, #1d4ed8);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 /* Four equal choices across the form, so the labels fit on a phone too. */
@@ -1413,7 +1413,7 @@ body {
   box-shadow: inset 0 0 0 2px var(--owner-color);
 }
 .space--active-player {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-focus);
   outline-offset: -4px;
   background-image: linear-gradient(rgba(29, 78, 216, 0.13), rgba(29, 78, 216, 0.13));
 }
@@ -1478,7 +1478,7 @@ body {
   cursor: pointer;
 }
 .space__details-trigger:focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 .space-dialog__backdrop {
@@ -1681,7 +1681,7 @@ body {
 
 .space-dialog:focus { outline: none; }
 .space-dialog__close:focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 .space-dialog__sr-only {
@@ -1913,7 +1913,7 @@ body {
   padding: 0.3rem 0;
 }
 .panel__auction :focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 
@@ -1947,7 +1947,7 @@ body {
 .panel__trade-actions button, .panel__trade form > button { min-height: 2.75rem; padding: .55rem .85rem; }
 .panel__trade-actions button:first-child, .panel__trade form > button { background: #0b6e4f; color: white; }
 .panel__trade-actions .panel__trade-reject { background: var(--color-surface); color: var(--color-danger); border: 1px solid var(--color-danger); }
-.panel__trade :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+.panel__trade :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 /* Stage 50: trade form dialog. Sheets are display: block, so sections are spaced with margins. */
 .trade-form > * + * { margin-top: .75rem; }
 .trade-form__header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
@@ -2065,7 +2065,7 @@ body {
 }
 .game-log__entry p { margin: .12rem 0 0; line-height: 1.4; }
 .game-log__empty { margin: 0; color: var(--color-text-muted); }
-.game-log__entries:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.game-log__entries:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 
 @keyframes token-hop {
   0% { transform: translateY(0) scale(.9); }
@@ -2364,7 +2364,7 @@ label:has(> input[type='radio']),
 }
 
 .space__details-trigger:focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-focus);
   outline-offset: -3px;
 }
 
@@ -2472,7 +2472,7 @@ label:has(> input[type='radio']),
   cursor: pointer;
 }
 .pwa-update button:focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 
@@ -2483,17 +2483,17 @@ label:has(> input[type='radio']),
   min-height: 100dvh;
   place-items: center;
   padding: 1.25rem;
-  background: #f3f4f6;
-  color: #171717;
+  background: var(--color-surface-muted);
+  color: var(--color-text-strong);
 }
 .app-error__content {
   display: grid;
   gap: 1rem;
   width: min(100%, 38rem);
   padding: clamp(1rem, 4vw, 2rem);
-  border: 2px solid #991b1b;
+  border: 2px solid var(--color-danger);
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-surface);
 }
 .app-error__content h1,
 .app-error__content p {
@@ -2527,12 +2527,12 @@ label:has(> input[type='radio']),
   cursor: pointer;
 }
 .app-error__actions button + button {
-  border-color: #4b5563;
-  background: #fff;
-  color: #171717;
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
 }
 .app-error :focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 @media (max-width: 520px), (max-width: 899px) and (orientation: portrait) {
@@ -2680,7 +2680,7 @@ label:has(> input[type='radio']),
   cursor: pointer;
 }
 .setup__edition:has(input:focus-visible) {
-  outline: 3px solid var(--color-focus, #1d4ed8);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 .setup__edition-strip {
@@ -2952,7 +2952,7 @@ label:has(> input[type='radio']),
 }
 .board-viewport__controls button:focus-visible,
 .board-viewport__stage:focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 .board-viewport__zoom {
@@ -3025,7 +3025,7 @@ label:has(> input[type='radio']),
 
   .mobile-panel-tabs button:focus-visible,
   .panel__navigation-actions button:focus-visible {
-    outline: 3px solid #1d4ed8;
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
 
@@ -3116,7 +3116,7 @@ label:has(> input[type='radio']),
   }
 
   .mobile-panel-tabs button:focus-visible {
-    outline: 3px solid #1d4ed8;
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
 
@@ -3194,7 +3194,7 @@ label:has(> input[type='radio']),
   .mobile-game-sheet button:focus-visible,
   .mobile-game-sheet input:focus-visible,
   .mobile-game-sheet select:focus-visible {
-    outline: 3px solid #1d4ed8;
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
 
@@ -3327,7 +3327,7 @@ label:has(> input[type='radio']),
 }
 
 .pwa-install button:focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 
@@ -3454,7 +3454,7 @@ label:has(> input[type='radio']),
 }
 
 .contextual-decision button:focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -3590,7 +3590,7 @@ label:has(> input[type='radio']),
 }
 
 :where(button, input, select, textarea, a, [tabindex]):focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 

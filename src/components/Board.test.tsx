@@ -218,7 +218,7 @@ describe('Stage 41 responsive and accessibility contracts', () => {
   it('keeps interactive targets at least 44px and gives keyboard focus a visible outline', () => {
     expect(responsiveStyles).toContain('min-height: 2.75rem')
     expect(responsiveStyles).toContain(':where(button, input, select, textarea, a, [tabindex]):focus-visible')
-    expect(responsiveStyles).toContain('outline: 3px solid #1d4ed8')
+    expect(responsiveStyles).toContain('outline: 3px solid var(--color-focus)')
   })
 
   it('supports reduced motion across transitions, animations and scrolling', () => {
