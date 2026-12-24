@@ -999,7 +999,7 @@
   }
 
   .board .space--owned:is(.space--left, .space--right) {
-    --name-along: calc(14.5cqw - 1.8rem - 4px);
+    --name-along: calc(14.5cqw - 1.8rem - 11px);
     padding-block: 1px;
   }
 
@@ -1129,7 +1129,7 @@
       font-size: 0.52rem;
     }
 
-    .board .space--owned:is(.space--left, .space--right) { --name-along: calc(14.5cqw - 1.55rem - 6px); }
+    .board .space--owned:is(.space--left, .space--right) { --name-along: calc(14.5cqw - 1.55rem - 9px); }
     .board .space--owned.space--left { padding-left: 1.05rem; }
     .board .space--owned.space--right { padding-right: 1.05rem; }
     :is(.space--left, .space--right) .space__ownership,
