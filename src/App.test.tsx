@@ -12,6 +12,7 @@ vi.mock('react', async (importOriginal) => {
 
 // App is called as a plain function here, so hooks that are not mocked above cannot run.
 vi.mock('./components/usePhoneLayout', () => ({ usePhoneLayout: () => false }))
+vi.mock('./components/useWindowVisible', () => ({ useWindowVisible: () => true }))
 
 vi.mock('./components/Setup', async () => {
   const React = await import('react')
@@ -149,7 +150,7 @@ describe('App language integration', () => {
     mockStateHooks()
     const setItem = vi.fn()
     vi.stubGlobal('document', { documentElement: { lang: 'en' } })
-    vi.stubGlobal('window', { localStorage: { setItem } })
+    vi.stubGlobal('window', { localStorage: { setItem }, addEventListener: vi.fn() })
     vi.mocked(React.useEffect).mockImplementation(((effect: () => void) => effect()) as never)
 
     App()

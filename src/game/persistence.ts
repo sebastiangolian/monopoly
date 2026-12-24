@@ -465,9 +465,42 @@ export function validateGameState(value: unknown): value is GameState {
   return isGameState(value)
 }
 
+/** The stored save as this window last wrote or read it, and the game it took over from another window. */
+let knownSave: string | null = null
+let adoptedGame: GameState | null = null
+
+/**
+ * True when another window of the game has saved since this one did. The app and a forgotten browser
+ * tab share one save, so a window that was left behind must not write its old game over a newer one.
+ */
+export function isSavedElsewhere(): boolean {
+  try {
+    const raw = window.localStorage.getItem(GAME_SAVE_KEY)
+    return typeof raw === 'string' && raw !== knownSave
+  } catch {
+    return false
+  }
+}
+
+/** The game another window has saved since, to go on with here; null when there is none. */
+export function adoptSaveFromElsewhere(): GameState | null {
+  if (!isSavedElsewhere()) return null
+  const result = readGameSave()
+  if (result.status !== 'loaded') return null
+  adoptedGame = result.game
+  return result.game
+}
+
+/** Saves again when the window is left or reloaded, unless another window is ahead. */
+export function keepGameSave(game: GameState): boolean {
+  return isSavedElsewhere() || saveGame(game)
+}
+
 /** Persist the complete game snapshot. Returns false if validation or storage fails. */
 export function saveGame(game: GameState, storage?: StorageLike): boolean {
   try {
+    // A game taken over from another window is stored already; writing it back would only echo.
+    if (!storage && game === adoptedGame && !isSavedElsewhere()) return true
     if (!validateGameState(game)) return false
     const target = storage ?? window.localStorage
     const envelope: SaveEnvelope = {
@@ -477,6 +510,7 @@ export function saveGame(game: GameState, storage?: StorageLike): boolean {
     }
     const serialized = JSON.stringify(envelope)
     target.setItem(GAME_SAVE_KEY, serialized)
+    if (!storage) knownSave = serialized
     return true
   } catch {
     // Includes unavailable localStorage getters, quota errors and serialization failures.
@@ -489,6 +523,7 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
   try {
     const target = storage ?? window.localStorage
     const raw = target.getItem(GAME_SAVE_KEY)
+    if (!storage) knownSave = raw
     if (raw === null) return { status: 'missing' }
 
     let parsed: unknown

@@ -21,6 +21,7 @@ import Setup from './components/Setup'
 import StartHero from './components/StartHero'
 import VibrationControl from './components/VibrationControl'
 import { usePhoneLayout } from './components/usePhoneLayout'
+import { useWindowVisible } from './components/useWindowVisible'
 import {
   buy,
   canBuy,
@@ -46,7 +47,7 @@ import {
   acceptTrade,
   rejectTrade,
 } from './game/rules'
-import { readGameSave, removeGameSave, saveGame } from './game/persistence'
+import { adoptSaveFromElsewhere, keepGameSave, readGameSave, removeGameSave, saveGame } from './game/persistence'
 import { persistLastSetup, readLastSetup } from './game/setup-preferences'
 import type { GameState } from './game/state'
 import { createAppGame, rollAppDice, rollAppRandom } from './game/e2eControls'
@@ -131,7 +132,7 @@ export default function App() {
   // Save again when the tab is hidden or the app is closed, so leaving never loses the latest snapshot.
   useEffect(() => {
     if (!game) return
-    const persist = () => { saveGame(game) }
+    const persist = () => { keepGameSave(game) }
     const persistWhenHidden = () => { if (document.visibilityState === 'hidden') persist() }
     document.addEventListener('visibilitychange', persistWhenHidden)
     window.addEventListener('pagehide', persist)
@@ -140,6 +141,31 @@ export default function App() {
       window.removeEventListener('pagehide', persist)
     }
   }, [game])
+
+  // The app and a browser tab can both be open. Whoever comes back goes on with the latest game.
+  const windowVisible = useWindowVisible()
+  const hasGame = Boolean(game)
+  const hasSavedGame = Boolean(savedGame)
+  useEffect(() => {
+    const catchUp = () => {
+      const latest = adoptSaveFromElsewhere()
+      if (!latest) return
+      if (hasGame) {
+        openGame(latest)
+        return
+      }
+      // A form that is being filled in stays; the game can be reached from it.
+      if (!hasSavedGame) setSettingUpNewGame(true)
+      setSavedGame(latest)
+    }
+    if (windowVisible) catchUp()
+    window.addEventListener('storage', catchUp)
+    window.addEventListener('pageshow', catchUp)
+    return () => {
+      window.removeEventListener('storage', catchUp)
+      window.removeEventListener('pageshow', catchUp)
+    }
+  }, [windowVisible, hasGame, hasSavedGame])
 
   // Keep landing-related UI on the last settled snapshot while the board animates.
   // Detect unseen movement events during render as well, so the new decision phase
@@ -163,6 +189,8 @@ export default function App() {
   // a cancelled snapshot is not marked processed, so Resume can safely schedule it again.
   // The domain snapshot is never modified by pausing, preserving pending decisions.
   useEffect(() => {
+    // Computers play only where they can be watched, and never in two windows at once.
+    if (!windowVisible) return
     if (!game || game.phase === 'gameOver' || computerActionsPaused || (shouldWaitForBoardMovement(computerTurnSpeed) && (isTokenMoving || hasUnpresentedMovement))) return
 
     const actorId = getComputerActorId(game)
@@ -185,7 +213,7 @@ export default function App() {
         : current)
     }, getComputerTurnDelay(computerTurnSpeed))
     return () => window.clearTimeout(timeout)
-  }, [game, computerTurnSpeed, computerActionsPaused, isTokenMoving, hasUnpresentedMovement])
+  }, [game, computerTurnSpeed, computerActionsPaused, isTokenMoving, hasUnpresentedMovement, windowVisible])
 
   // Starting or resuming a game removes the setup form, and New game opens it; discard any scroll
   // position the browser introduced while focusing its submit button.
