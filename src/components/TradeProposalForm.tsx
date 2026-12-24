@@ -1,11 +1,12 @@
 import { useState, type ReactNode, type Ref } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
-import { ownedBy } from '../game/rules'
+import { ownedBy, validateTrade } from '../game/rules'
 import type { DeckName, GameState, TradeAssets } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
+import BuildingIcon from './BuildingIcon'
 import TokenFigure from './TokenFigure'
 
 type Props = {
@@ -50,6 +51,13 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
     return orderA - orderB || a - b
   })
 
+  // The rules do not let a street change hands while its colour group has buildings.
+  const isBuiltUp = (index: number) => {
+    const street = board[index]
+    return street?.type === 'property' && board.some((other, otherIndex) =>
+      other.type === 'property' && other.group === street.group && Object.hasOwn(game.buildings, otherIndex))
+  }
+
   const propertyChips = (indexes: number[], selected: number[], setSelected: (update: (current: number[]) => number[]) => void) => (
     <ul className="trade-form__chips">
       {indexes.map((index) => {
@@ -57,10 +65,11 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
         return (
           <li key={index}>
             <label className="panel__trade-check trade-form__chip">
-              <input type="checkbox" checked={selected.includes(index)}
+              <input type="checkbox" checked={selected.includes(index)} disabled={isBuiltUp(index)}
                 onChange={(event) => setSelected((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />
               <span className={space?.type === 'property' ? `trade-form__swatch space--group-${space.group}` : 'trade-form__swatch trade-form__swatch--plain'} aria-hidden="true" />
               {space?.name}{game.mortgaged.includes(index) ? ui.panel.mortgagedSuffix : ''}
+              {isBuiltUp(index) && <span className="trade-form__built" role="img" aria-label={ui.panel.groupHasBuildings} title={ui.panel.groupHasBuildings}><BuildingIcon kind="house" /></span>}
             </label>
           </li>
         )
@@ -87,7 +96,8 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
     const amount = Number(value) || 0
     const step = (change: number) => (
       <button type="button" className="trade-form__step" aria-label={`${side}: ${change > 0 ? '+' : '−'}${money(CASH_STEP)}`}
-        disabled={change > 0 ? amount >= maximum : amount <= 0}
+        // Stays focusable at the limit, so that the keyboard does not lose its place.
+        aria-disabled={change > 0 ? amount >= maximum : amount <= 0}
         onClick={() => setValue(String(Math.min(maximum, Math.max(0, amount + change))))}>
         {change > 0 ? '+' : '−'}
       </button>
@@ -112,9 +122,11 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
         const cashOffer = Number(offerCash)
         const cashRequest = Number(requestCash)
         if (!proposer || !Number.isSafeInteger(cashOffer) || !Number.isSafeInteger(cashRequest) || cashOffer < 0 || cashRequest < 0) return
-        onSubmit(Number(recipient),
-          { cash: cashOffer, properties: offerProperties, jailFreeCards: offerCards },
-          { cash: cashRequest, properties: requestProperties, jailFreeCards: requestCards })
+        const offer = { cash: cashOffer, properties: offerProperties, jailFreeCards: offerCards }
+        const request = { cash: cashRequest, properties: requestProperties, jailFreeCards: requestCards }
+        // An offer against the rules would be dropped without a word; the form keeps it instead.
+        if (!validateTrade(game, proposerId, Number(recipient), offer, request)) return
+        onSubmit(Number(recipient), offer, request)
       }}>
         <div role="radiogroup" aria-labelledby="trade-recipient-label" className="trade-form__partners">
           <span id="trade-recipient-label" className="trade-form__partners-label">{ui.panel.tradeWith}</span>
@@ -125,6 +137,7 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
                   setRecipient(String(partner.id))
                   setRequestProperties([])
                   setRequestCards([])
+                  setRequestCash((cash) => String(Math.min(Number(cash) || 0, partner.cash)))
                 }} />
               <span className="trade-form__partner-token" style={{ background: partner.color }} data-player-number={game.players.indexOf(partner) + 1} aria-hidden="true"><TokenFigure index={game.players.indexOf(partner)} /></span>
               <span className="trade-form__partner-name">{partner.name}</span> <small>{money(partner.cash)}</small>
@@ -135,7 +148,7 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
           <fieldset><legend>{ui.panel.youGive}</legend>
             <label htmlFor="trade-offer-cash">{interpolate(ui.panel.cashAvailable, { amount: money(proposer?.cash ?? 0) })}</label>
             {cashStepper(ui.panel.youGive, offerCash, setOfferCash, proposer?.cash ?? 0,
-              <input id="trade-offer-cash" type="number" min="0" step="1" inputMode="numeric" required value={offerCash} onFocus={(event) => event.target.select()} onChange={(event) => setOfferCash(event.target.value)} />)}
+              <input id="trade-offer-cash" type="number" min="0" max={proposer?.cash} step="1" inputMode="numeric" required value={offerCash} onFocus={(event) => event.target.select()} onChange={(event) => setOfferCash(event.target.value)} />)}
             <h3 className="trade-form__group-title">{ui.panel.properties}</h3>
             {offerList.length
               ? propertyChips(offerList, offerProperties, setOfferProperties)
@@ -148,7 +161,7 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
           <fieldset><legend>{ui.panel.youReceive}</legend>
             <label htmlFor="trade-request-cash">{ui.panel.cashRequested}</label>
             {cashStepper(ui.panel.youReceive, requestCash, setRequestCash, recipientPlayer?.cash ?? 0,
-              <input id="trade-request-cash" type="number" min="0" step="1" inputMode="numeric" required value={requestCash} onFocus={(event) => event.target.select()} onChange={(event) => setRequestCash(event.target.value)} />)}
+              <input id="trade-request-cash" type="number" min="0" max={recipientPlayer?.cash} step="1" inputMode="numeric" required value={requestCash} onFocus={(event) => event.target.select()} onChange={(event) => setRequestCash(event.target.value)} />)}
             <h3 className="trade-form__group-title">{ui.panel.propertiesRequested}</h3>
             {!recipientPlayer
               ? <p className="trade-form__empty">{ui.panel.choosePlayerFirst}</p>

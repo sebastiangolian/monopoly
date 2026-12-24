@@ -120,7 +120,7 @@ export default function GameNotifications({ game, language, movementPending = fa
       onPointerDown={(event) => event.stopPropagation()}
       onClick={() => setCurrent(null)}
     >
-      {nextPlayer ? <span className="sr-only">{current?.message}</span> : current?.message ?? ''}
+      {nextPlayer ? <span className="sr-only">{current?.message}{more && ` ${more}`}</span> : current?.message ?? ''}
       {nextPlayer && (
         <span key={current?.eventId} className="turn-banner" data-player-number={game.players.indexOf(nextPlayer) + 1} aria-hidden="true">
           <span className="turn-banner__piece"><TokenFigure index={game.players.indexOf(nextPlayer)} /></span>

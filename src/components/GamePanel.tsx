@@ -171,7 +171,7 @@ export default function GamePanel({
   const computerTradeRecipient = tradeRecipientPlayer?.controller === 'computer'
   // Handing the device over makes sense only when at least two people play on it.
   const sharedDevice = game.players.filter((player) => player.controller !== 'computer' && !player.bankrupt).length > 1
-  const privateTradePending = game.phase === 'trade' && Boolean(game.trade) && !revealedTrade && !computerTradeRecipient && sharedDevice
+  const privateTradePending = game.phase === 'trade' && Boolean(game.trade) && revealedTrade !== game.trade && !computerTradeRecipient && sharedDevice
   const visibleEvents = privateTradePending
     ? game.events?.filter((event) => !(event.type === 'trade' && event.action === 'proposed' &&
       event.proposerId === game.trade?.proposerId && event.recipientId === game.trade?.recipientId))
@@ -811,7 +811,7 @@ export default function GamePanel({
               const property = board[index]
               return <li key={index} className={`trade-assets__deed${property?.type === 'property' ? ` space--group-${property.group}` : ''}`}>{property?.name ?? dictionary.common.unknownProperty}{game.mortgaged.includes(index) && <small> ({ui.panel.mortgaged})</small>}</li>
             })}
-            {assets.jailFreeCards.map((deck) => <li key={deck} className={`trade-assets__deed trade-assets__deed--${deck}`}>{ui.panel.jailCards}</li>)}
+            {assets.jailFreeCards.map((deck) => <li key={deck} className={`trade-assets__deed trade-assets__deed--${deck}`}>{interpolate(ui.panel.jailCard, { deck: deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest })}</li>)}
             {assets.cash === 0 && assets.properties.length === 0 && assets.jailFreeCards.length === 0 && <li>{dictionary.common.none}</li>}
           </ul>
         )
