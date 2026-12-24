@@ -78,10 +78,10 @@ describe('Setup board edition selection', () => {
 
 describe('Setup player controllers', () => {
   it.each([
-    ['en', 'Human', 'Computer', 'Computer 2'],
-    ['pl', 'Człowiek', 'Komputer', 'Komputer 2'],
-    ['es', 'Persona', 'Ordenador', 'Ordenador 2'],
-  ] as const)('localizes player controller options and generated computer names in %s', (language, human, computer, generatedName) => {
+    ['en', 'Human', 'Computer'],
+    ['pl', 'Człowiek', 'Komputer'],
+    ['es', 'Persona', 'Ordenador'],
+  ] as const)('localizes player controller options in %s', (language, human, computer) => {
     const markup = renderToStaticMarkup(<Setup language={language} initialCount={2} initialControllers={['human', 'computer']} onStart={vi.fn()} />)
     expect(markup).toContain(human)
     expect(markup).toContain(computer)
@@ -89,7 +89,7 @@ describe('Setup player controllers', () => {
     expect(markup).toContain('value="human"')
     expect(markup).toContain('value="computer"')
     expect(markup).toContain('type="radio"')
-    expect(markup).toContain(`value=\"${generatedName}\"`)
+    expect(markup).toContain('value="Leo"')
   })
 
   it.each(['usa', 'europe', 'poland'] as const)('keeps mixed seat controller selections independent on the %s edition', (editionId) => {
@@ -102,8 +102,8 @@ describe('Setup player controllers', () => {
       const selectedController = markup.match(/<input[^>]*type="radio"[^>]*>/g)?.find((input) => input.includes(`name="player-controller-${index}"`) && input.includes(`value="${controller}"`))
       expect(selectedController).toContain('checked=""')
     }
-    expect(markup).toContain('value="Computer 2"')
-    expect(markup).toContain('value="Computer 4"')
+    expect(markup).toContain('value="Leo"')
+    expect(markup).toContain('value="Tom"')
   })
 
   it('shows a per-seat difficulty selector only for computer players and defaults to Normal', () => {

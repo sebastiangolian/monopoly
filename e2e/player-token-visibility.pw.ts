@@ -174,7 +174,7 @@ test.describe('player token visibility', () => {
       await expect(space).toHaveClass(new RegExp(`space--group-${group}`))
       await expect(space.locator('.token')).toHaveCount(4)
       await expect(space.locator('.space__ownership')).toHaveAttribute('data-owner-number', '2')
-      await expect(space.locator('.space__ownership')).toHaveAttribute('aria-label', /Computer 2/)
+      await expect(space.locator('.space__ownership')).toHaveAttribute('aria-label', /Leo/)
       const tokenBoxes = await space.locator('.token').evaluateAll((elements) => elements.map((element) => {
         const rect = element.getBoundingClientRect()
         return { x: rect.x, y: rect.y, right: rect.right, bottom: rect.bottom }

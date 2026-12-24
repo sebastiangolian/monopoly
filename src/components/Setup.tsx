@@ -6,6 +6,7 @@ import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS, ROUND_LIMITS, type RoundLimit 
 import type { ComputerDifficulty, PlayerController } from '../game/state'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import type { Edition } from '../editions/types'
+import { getComputerName, isGeneratedComputerName } from './computerNames'
 import TokenFigure from './TokenFigure'
 
 /** Colour groups in board order, shown as the edition card's colour strip. */
@@ -49,17 +50,17 @@ export default function Setup({
   const [validationError, setValidationError] = useState(false)
   const canRemovePlayer = count > MIN_PLAYERS
   const [names, setNames] = useState<string[]>(() =>
-    Array.from({ length: MAX_PLAYERS }, (_, i) => initialNames?.[i] ?? interpolate(initialControllers?.[i] === 'computer' ? t.computerName : t.defaultPlayerName, { number: i + 1 })),
+    Array.from({ length: MAX_PLAYERS }, (_, i) => initialNames?.[i] ?? (initialControllers?.[i] === 'computer' ? getComputerName(i) : interpolate(t.defaultPlayerName, { number: i + 1 }))),
   )
 
   useEffect(() => {
     setNames((current) => current.map((name, index) => {
       const number = index + 1
       const isDefault = LANGUAGES.some((candidate) => name === interpolate(getUi(candidate).defaultPlayerName, { number }))
-      const isComputerDefault = LANGUAGES.some((candidate) => name === interpolate(getUi(candidate).computerName, { number }))
-      return isDefault ? interpolate(t.defaultPlayerName, { number }) : isComputerDefault ? interpolate(t.computerName, { number }) : name
+      return isDefault ? interpolate(t.defaultPlayerName, { number }) : isGeneratedComputerName(name, index) && controllers[index] === 'computer' ? getComputerName(index) : name
     }))
-  }, [language, t.defaultPlayerName, t.computerName])
+    // Only a new language renames; the controls below rename when a seat changes hands.
+  }, [language, t.defaultPlayerName])
 
   return (
     <form
@@ -102,14 +103,14 @@ export default function Setup({
               <label>
                 <input type="radio" name={`player-controller-${i}`} value="human" checked={controllers[i] === 'human'} onChange={() => {
                   setControllers((current) => current.map((controller, index) => index === i ? 'human' : controller))
-                  setNames((current) => current.map((currentName, index) => index === i && currentName === interpolate(t.computerName, { number: i + 1 }) ? interpolate(t.defaultPlayerName, { number: i + 1 }) : currentName))
+                  setNames((current) => current.map((currentName, index) => index === i && isGeneratedComputerName(currentName, i) ? interpolate(t.defaultPlayerName, { number: i + 1 }) : currentName))
                   setValidationError(false)
                 }} /> <span>{t.humanPlayer}</span>
               </label>
               <label>
                 <input type="radio" name={`player-controller-${i}`} value="computer" checked={controllers[i] === 'computer'} onChange={() => {
                   setControllers((current) => current.map((controller, index) => index === i ? 'computer' : controller))
-                  setNames((current) => current.map((currentName, index) => index === i ? interpolate(t.computerName, { number: i + 1 }) : currentName))
+                  setNames((current) => current.map((currentName, index) => index === i ? getComputerName(i) : currentName))
                   setValidationError(false)
                 }} /> <span>{t.computerPlayer}</span>
               </label>

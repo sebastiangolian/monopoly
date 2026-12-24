@@ -32,8 +32,8 @@ for (const viewport of [
       const playersTab = page.locator('#mobile-tab-players')
       if (await playersTab.isVisible()) await playersTab.click()
       const players = selectors.players(page)
-      await expect(players).toContainText('Computer 2')
-      await expect(players).toContainText('Computer 3')
+      await expect(players).toContainText('Leo')
+      await expect(players).toContainText('Mia')
 
       for (const locale of locales) {
         await selectLanguage(page, locale.code)
