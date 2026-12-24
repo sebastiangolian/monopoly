@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0b6e4f"/><text x="256" y="340" font-size="280" font-family="Georgia,serif" font-weight="bold" text-anchor="middle" fill="#f5f5f5">M</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0b6e4f"/>
+  <g transform="translate(-13 -4)">
+    <g stroke="#17231d" stroke-width="12" stroke-linejoin="round">
+      <path d="M262 208 366 116l104 92v154H262z" fill="#d62828"/>
+      <path d="M236 214 366 98l130 116" fill="none" stroke-linecap="round" stroke-width="30"/>
+      <path d="M236 214 366 98l130 116" fill="none" stroke="#f2b705" stroke-linecap="round" stroke-width="12"/>
+      <path d="M390 246h42v44h-42z" fill="#fff3c4"/>
+    </g>
+    <g transform="rotate(-10 178 306)">
+      <rect x="58" y="186" width="240" height="240" rx="48" fill="#fffdf6" stroke="#17231d" stroke-width="12"/>
+      <g fill="#17231d"><circle cx="118" cy="246" r="23"/><circle cx="238" cy="246" r="23"/><circle cx="118" cy="366" r="23"/><circle cx="238" cy="366" r="23"/></g>
+      <circle cx="178" cy="306" r="28" fill="#d62828"/>
+    </g>
+  </g>
+</svg>
