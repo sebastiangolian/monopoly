@@ -41,7 +41,7 @@ A whole turn fits on one screen that never scrolls. The cards at the top show ev
 
 - Tap the dice, or **Roll dice**, to roll. The piece hops to its space, and every payment shows who pays whom.
 - Purchases, auctions, Jail, debts and trade offers open from the bottom and leave part of the board in view. In an auction, raise the offer by 10, 50 or 100 with one tap.
-- **Players**, **Properties** and **Log** open over the board; the next action stays below them.
+- **Players**, **Properties** and **Log** open over the board; the next action stays below them. Players shows everything a person owns as small deeds with their houses.
 - In a trade, tap the deeds to choose them and set the cash with − and +. The hand-over screen shows whose turn it is to look at the offer.
 - Tap any space to see its price, owner and rents; swipe sideways or use the buttons to move to the next property.
 - Pinch or double-tap the board to zoom in.
