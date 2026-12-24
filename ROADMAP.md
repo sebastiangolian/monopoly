@@ -221,6 +221,8 @@ Phones showed a small board without names above a form. The board now fills the 
 | Propose a trade from the details of a space | #257 |
 | Restart and bankruptcy questions answered in every phone layout | #258 |
 | Double taps, the automatic end of a turn and a half-filled form | #259 |
+| A second quick tap no longer rolls while the piece moves | #261 |
+| A card is read before the piece moves on | #262 |
 
 ## Definition of done (version 1.0)
 
