@@ -7,11 +7,11 @@ const languages = {
 } as const
 
 const editions = ['usa', 'europe', 'poland'] as const
+// Phones have their own labels: see phone-board-names.
 const viewports = [
   { width: 1440, height: 900 },
   { width: 1280, height: 800 },
   { width: 820, height: 1180 },
-  { width: 390, height: 844 },
 ] as const
 
 async function startBoard(page: Page, language: keyof typeof languages, edition: typeof editions[number]) {
@@ -37,33 +37,14 @@ test('board labels fit every edition, language and required viewport', async ({ 
 
       for (const viewport of viewports) {
         await page.setViewportSize(viewport)
-        // Phone-sized boards hide names at the default zoom (colour, icon and price only).
-        if (viewport.width > 520) await expect(page.locator('.board .space__name').first()).toBeVisible()
-        else await expect(page.locator('.board .space__name').first()).toBeHidden()
+        await expect(page.locator('.board .space__name').first()).toBeVisible()
 
         const measurements = await measureLabels(page)
         expectLabelsFit(measurements, language, `${language}/${edition} at ${viewport.width}x${viewport.height}`)
-
-        if (viewport.width === 390) {
-          // Zooming in to 2× shows abbreviations that fit and read at 10px or more after scaling.
-          await page.locator('.board-viewport__stage').focus()
-          for (let step = 0; step < 4; step++) await page.keyboard.press('+')
-          await expect(page.locator('.board[data-zoom-detail] .space__name').first()).toBeVisible()
-          const zoomed = await measureLabels(page)
-          expect(zoomed, `${language}/${edition}: every name is shown at 2× zoom`).toHaveLength(40)
-          expectLabelsFit(zoomed, language, `${language}/${edition} at 390px, 2× zoom`)
-          expect(
-            zoomed.filter((item) => item.fontSize * 2 < 10),
-            `${language}/${edition}: zoomed board labels must read at least 10px on a 390px phone`,
-          ).toEqual([])
-          await page.getByRole('button', { name: fitBoard[language] }).click()
-        }
       }
     }
   }
 })
-
-const fitBoard = { en: 'Fit board', pl: 'Dopasuj planszę', es: 'Ajustar tablero' } as const
 
 type LabelMeasurement = Awaited<ReturnType<typeof measureLabels>>[number]
 

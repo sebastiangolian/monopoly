@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { getOwnerInitials } from './ownerInitials'
+import { getPhoneSpaceLabel } from './phoneSpaceLabel'
 import { createPortal } from 'react-dom'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
@@ -278,6 +279,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
   }, [dialogOpen])
   const { icon, note, notePrefix } = details(space, index, language, game)
   const abbreviation = getEdition(game.editionId).spaces[index]?.abbreviation ?? space.name
+  const phoneLabel = getPhoneSpaceLabel(space.name)
   const group = space.type === 'property' ? space.group : undefined
   const ownerId = game.owners[index]
   const owner = game.players.find((player) => player.id === ownerId)
@@ -293,7 +295,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
   return (
     <div
       className={classes.join(' ')}
-      style={{ ...style, ...(owner ? { '--owner-color': owner.color } as CSSProperties : {}) }}
+      style={{ ...style, '--name-width': phoneLabel.width, '--name-lines': phoneLabel.lines, ...(owner ? { '--owner-color': owner.color } : {}) } as CSSProperties}
       role="group"
       aria-label={interpolate(t.spaceLabel, { number: index + 1, name: space.name, owner: owner ? ', ' + interpolate(t.ownedBy, { owner: owner.name }) : '', building: development ? ', ' + buildingLabel(development, language) : '', mortgage: mortgaged ? ', ' + t.mortgaged : '' })}
     >
@@ -315,6 +317,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
             <span className="space__name" lang={language}>
               <span className="space__name-full">{space.name}</span>
               <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
+              <span className="space__name-phone" aria-hidden="true">{phoneLabel.text}</span>
             </span>
             {icon && <span className="space__icon" aria-hidden="true"><SpaceIcon name={icon} /></span>}
             {note && <span className="space__note">{notePrefix && <span className="space__note-prefix">{notePrefix} </span>}{note}</span>}
@@ -325,6 +328,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
           <span className="space__name" lang={language}>
             <span className="space__name-full">{space.name}</span>
             <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
+            <span className="space__name-phone" aria-hidden="true">{phoneLabel.text}</span>
           </span>
           {icon && <span className="space__icon" aria-hidden="true"><SpaceIcon name={icon} /></span>}
           {note && <span className="space__note">{notePrefix && <span className="space__note-prefix">{notePrefix} </span>}{note}</span>}

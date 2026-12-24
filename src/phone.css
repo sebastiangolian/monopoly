@@ -126,13 +126,163 @@
     padding: 0;
   }
 
+  /* The board is as tall as the room between the cards and the action bar, so every space is
+     large enough for its name. */
   .game-layout > .board-viewport {
-    display: grid;
     flex: 1;
-    align-content: center;
-    width: min(100%, calc(100dvh - var(--phone-tabs-height) - var(--phone-actions-height) - 4.5rem));
-    max-width: 100%;
+    width: 100%;
+    max-width: none;
     min-height: 0;
+    padding-bottom: 0.25rem;
+  }
+
+  .board-viewport__stage {
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0.5rem;
+  }
+
+  .board-viewport__stage .board {
+    height: 100%;
+    aspect-ratio: auto;
+    grid-template-columns: 1.95fr repeat(9, minmax(0, 1fr)) 1.95fr;
+    grid-template-rows: 1.9fr repeat(9, minmax(0, 1fr)) 1.9fr;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    container-type: size;
+  }
+
+  .board .space {
+    padding: 1px;
+  }
+
+  .board .space .space__content {
+    gap: 1px;
+    padding: 0;
+  }
+
+  .space--top .space__band,
+  .space--bottom .space__band {
+    height: 0.75rem;
+  }
+
+  .space--left .space__band,
+  .space--right .space__band {
+    width: 0.5rem;
+  }
+
+  .board .space--top.space--property { padding-bottom: 0.8rem; }
+  .board .space--bottom.space--property { padding-top: 0.8rem; }
+  .board .space--left.space--property { padding-right: 0.55rem; }
+  .board .space--right.space--property { padding-left: 0.55rem; }
+
+  /* The font follows the longest word and the number of lines, so a name always fits its space
+     and never breaks in the wrong place. The room is measured along and across the lines. */
+  .board .space {
+    --note-room: 0.7rem;
+    --name-along: calc(15.1cqw - 5px);
+    --name-across: calc(7.8cqh - var(--note-room) - 4px);
+  }
+
+  .board .space--property {
+    --name-along: calc(15.1cqw - 0.6rem - 4px);
+  }
+
+  .board :is(.space--top, .space--bottom) {
+    --name-along: calc(14.8cqh - 1.45rem - var(--note-room));
+    --name-across: calc(7.75cqw - 4px);
+  }
+
+  .board :is(.space--top, .space--bottom):is(.space--railroad, .space--utility) {
+    --note-room: 1.6rem;
+  }
+
+  .board .space--corner {
+    --name-across: 2.5rem;
+  }
+
+  .board .space__name,
+  .board[data-zoom-detail] .space__name {
+    display: block;
+    width: auto;
+    font-size: clamp(6.5px, min(var(--name-along) / var(--name-width), var(--name-across) / (var(--name-lines) * 1.05)), 11px);
+    font-weight: 650;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    hyphens: manual;
+    -webkit-hyphens: manual;
+  }
+
+  .board .space__name-abbreviation {
+    display: none;
+  }
+
+  .board .space__name-phone {
+    display: inline;
+    letter-spacing: inherit;
+  }
+
+  /* Names in the narrow top and bottom rows run along the space, as on the table. */
+  .space--top .space__name,
+  .space--bottom .space__name {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+
+  .board .space__note,
+  .board[data-zoom-detail] .space__note {
+    display: block;
+    font-size: clamp(8px, 2.35cqw, 10px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    opacity: 1;
+  }
+
+  .board .space__note-prefix {
+    display: none;
+  }
+
+  .board .space__icon,
+  .board[data-zoom-detail] .space__icon {
+    font-size: 1rem;
+  }
+
+  /* "Tax" is in the name; the amount needs the room more than an icon. */
+  .board .space--tax .space__icon {
+    display: none;
+  }
+
+  .board .space--corner .space__icon {
+    font-size: 1.6rem;
+  }
+
+  /* Side spaces are low: the icon stands beside the price. */
+  .space--property:is(.space--left, .space--right) {
+    justify-content: center;
+  }
+
+  :is(.space--left, .space--right) .space__content {
+    flex-flow: row wrap;
+    align-content: center;
+  }
+
+  :is(.space--left, .space--right) .space__name {
+    flex: 0 0 100%;
+  }
+
+  .board :is(.space--left, .space--right) .space__icon {
+    font-size: 0.7rem;
+  }
+
+  /* Without room for everything, the name matters more than the price or the icon. */
+  @container (max-height: 500px) {
+    .board .space:not(.space--corner) {
+      --note-room: 0px;
+    }
+
+    .board .space:not(.space--corner) :is(.space__note, .space__icon) {
+      display: none;
+    }
   }
 
   .game-layout__panel {

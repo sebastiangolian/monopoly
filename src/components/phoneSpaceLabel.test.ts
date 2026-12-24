@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest'
+import { getEdition } from '../editions'
+import { getPhoneSpaceLabel } from './phoneSpaceLabel'
+
+describe('getPhoneSpaceLabel', () => {
+  it('keeps the part of the name that identifies the space', () => {
+    expect(getPhoneSpaceLabel('Oriental Avenue')).toMatchObject({ text: 'Oriental', lines: 1 })
+    expect(getPhoneSpaceLabel('Jail / Just Visiting')).toMatchObject({ text: 'Jail', lines: 1 })
+    expect(getPhoneSpaceLabel('Community Chest')).toMatchObject({ text: 'Community Chest', lines: 2 })
+  })
+
+  it('lets long words break', () => {
+    expect(getPhoneSpaceLabel('Mediterranean Avenue')).toMatchObject({ text: 'Mediter\u00adranean', lines: 2 })
+  })
+
+  it('measures wide letters as wider than narrow ones', () => {
+    expect(getPhoneSpaceLabel('Warszawa').width).toBeGreaterThan(getPhoneSpaceLabel('Virginia').width * 1.2)
+  })
+
+  it.each(['usa', 'europe', 'poland'] as const)('has no word on the %s board that would force tiny letters', (edition) => {
+    for (const { space } of getEdition(edition).spaces) {
+      expect(getPhoneSpaceLabel(space.name).width, space.name).toBeLessThanOrEqual(6.4)
+    }
+  })
+})

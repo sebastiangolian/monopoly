@@ -15,10 +15,8 @@ for (const viewport of phoneViewports) {
       const board = page.locator('.board')
       const stage = page.locator('.board-viewport__stage')
       await expect(board).toBeVisible()
-      // Phone boards are too narrow for names at the default zoom (Stage 47): spaces show
-      // colour, icon and price, and names return at 2× zoom, reading at 10px or more.
-      await expect(page.locator('.space__name').first()).toBeHidden()
-      await expect(page.locator('.space__note').first()).toBeVisible()
+      // Names show at the default zoom (phone-board-names) and read at 10px or more when zoomed in.
+      await expect(page.locator('.space__name').first()).toBeVisible()
       // The zoom controls show only while the board is zoomed in; the plus key works on the focused board.
       await stage.focus()
       for (let step = 0; step < 4; step++) await page.keyboard.press('+')

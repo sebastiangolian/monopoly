@@ -410,7 +410,8 @@ body {
   -webkit-hyphens: auto;
 }
 
-.space__name-abbreviation {
+.space__name-abbreviation,
+.space__name-phone {
   display: none;
 }
 
@@ -2868,7 +2869,6 @@ label:has(> input[type='radio']),
   max-width: none;
   margin: 0;
   transform-origin: 0 0;
-  will-change: transform;
 }
 @media (prefers-reduced-motion: no-preference) {
   .board-viewport__stage .board {
