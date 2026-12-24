@@ -40,3 +40,19 @@ for (const { width, height, piles } of [{ width: 430, height: 932, piles: 2 }, {
     })
   })
 }
+
+for (const viewport of [{ width: 640, height: 360 }, { width: 844, height: 390 }, { width: 360, height: 560 }]) {
+  test.describe(`a long owner's name at ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport, e2eConfig: { propertyOwners: { 11: 1 }, playerPositions: [8, 3], dice: [1, 2] } })
+    test('does not push the space card out of its frame', async ({ game, page }) => {
+      void game // installs the deterministic state before the app loads
+      await page.goto('/')
+      await page.locator('.setup__player-name').nth(1).fill('Aleksandra Konstancja')
+      await page.locator('.setup__start').tap()
+      await page.locator('.mobile-action-bar__actions > button').first().tap()
+      const card = page.locator('.phone-space-card')
+      await expect(card.locator('.phone-space-card__owner')).toBeVisible({ timeout: 8_000 })
+      expect(await card.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0)
+    })
+  })
+}

@@ -184,6 +184,7 @@
   .phone-space-card {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 0.15rem;
     box-sizing: border-box;
@@ -231,7 +232,8 @@
   }
 
   .phone-space-card__owner {
-    max-width: 9rem;
+    max-width: min(9rem, 100%);
+    box-sizing: border-box;
     padding: 0.05rem 0.45rem;
     overflow: hidden;
     border-radius: 999px;
@@ -1075,7 +1077,7 @@
   /* A low table: the icon stands beside the name, so that nothing of the space card is cut. */
   @container (max-height: 450px) {
     .phone-space-card:not(.phone-space-card--property) {
-      grid-template-columns: auto auto;
+      grid-template-columns: auto minmax(0, max-content);
       align-items: center;
       justify-content: center;
       column-gap: 0.4rem;
