@@ -802,18 +802,35 @@ export default function GamePanel({
         const trade = game.trade
         const proposer = game.players.find((candidate) => candidate.id === trade.proposerId)
         const recipient = game.players.find((candidate) => candidate.id === trade.recipientId)
-        const describeAssets = (assets: TradeAssets) => (
+        const recipientIndex = game.players.findIndex((candidate) => candidate.id === trade.recipientId)
+        // Phones: the cash and the deeds that change hands, as they look elsewhere in the game.
+        const drawAssets = (assets: TradeAssets) => (
+          <ul className="trade-assets">
+            {assets.cash > 0 && <li className="trade-assets__cash">{money(assets.cash, language)}</li>}
+            {assets.properties.map((index) => {
+              const property = board[index]
+              return <li key={index} className={`trade-assets__deed${property?.type === 'property' ? ` space--group-${property.group}` : ''}`}>{property?.name ?? dictionary.common.unknownProperty}{game.mortgaged.includes(index) && <small> ({ui.panel.mortgaged})</small>}</li>
+            })}
+            {assets.jailFreeCards.map((deck) => <li key={deck} className={`trade-assets__deed trade-assets__deed--${deck}`}>{ui.panel.jailCards}</li>)}
+            {assets.cash === 0 && assets.properties.length === 0 && assets.jailFreeCards.length === 0 && <li>{dictionary.common.none}</li>}
+          </ul>
+        )
+        const listAssets = (assets: TradeAssets) => (
           <ul>
             <li>{ui.panel.tradeCash} {money(assets.cash, language)}</li>
             <li>{ui.panel.tradeProperties} {assets.properties.length ? assets.properties.map((index) => board[index]?.name ?? dictionary.common.unknownProperty).join(', ') : dictionary.common.none}</li>
             <li>{ui.panel.tradeJailCards} {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest).join(', ') : dictionary.common.none}</li>
           </ul>
         )
+        const describeAssets = phone ? drawAssets : listAssets
         return (
           <section ref={tradeDialogRef} className="panel__trade panel__trade-handover mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" aria-describedby="trade-handover-instructions" tabIndex={-1} data-game-sheet="trade-confirmation" data-revealed={tradeRevealed}>
             <h2 id="trade-handover-heading">{computerTradeRecipient || !sharedDevice ? ui.panel.tradeOffer : ui.panel.tradeOfferPass}</h2>
             {!tradeRevealed ? (
               <div className="panel__trade-handover-gate" data-trade-private="true">
+                {phone && recipient && (
+                  <span className="panel__trade-handover-piece" style={{ background: recipient.color }} data-player-number={recipientIndex + 1} aria-hidden="true"><TokenFigure index={recipientIndex} /></span>
+                )}
                 <p id="trade-handover-instructions" className="panel__trade-hint">{ui.panel.giveDeviceTo} <strong>{recipient?.name ?? ui.panel.recipient}</strong>.</p>
                 <p>{ui.panel.reviewTrade}</p>
                 <button type="button" className="panel__trade-reveal" onClick={() => setRevealedTrade(trade)} data-dialog-initial-focus>
