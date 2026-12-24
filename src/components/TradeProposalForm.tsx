@@ -7,6 +7,7 @@ import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
+import { hyphenateSpaceName } from './phoneSpaceLabel'
 import TokenFigure from './TokenFigure'
 
 type Props = {
@@ -68,7 +69,7 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
               <input type="checkbox" checked={selected.includes(index)} disabled={isBuiltUp(index)}
                 onChange={(event) => setSelected((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />
               <span className={space?.type === 'property' ? `trade-form__swatch space--group-${space.group}` : 'trade-form__swatch trade-form__swatch--plain'} aria-hidden="true" />
-              {space?.name}{game.mortgaged.includes(index) ? ui.panel.mortgagedSuffix : ''}
+              {space && hyphenateSpaceName(space.name)}{game.mortgaged.includes(index) ? ui.panel.mortgagedSuffix : ''}
               {isBuiltUp(index) && <span className="trade-form__built" role="img" aria-label={ui.panel.groupHasBuildings} title={ui.panel.groupHasBuildings}><BuildingIcon kind="house" /></span>}
             </label>
           </li>
