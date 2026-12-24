@@ -1329,6 +1329,7 @@
     .board .space--owned.space--right { padding-right: 1.05rem; }
     :is(.space--left, .space--right) .space__ownership,
     :is(.space--left, .space--right).space--property .space__ownership { width: 1rem; }
+    :is(.space--left, .space--right).space--mortgaged:not(.space--property) .space__mortgage { width: 1rem; }
   }
 
   @container (max-width: 460px) {
