@@ -891,7 +891,7 @@
   .mobile-panel-tabs {
     order: 2;
     height: calc(var(--phone-tabs-height) + env(safe-area-inset-bottom, 0px));
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
   }
 
   .panel > [data-mobile-tab]:not([data-mobile-tab='game']) {
@@ -1060,6 +1060,7 @@
   .mobile-panel-tabs {
     order: 2;
     height: var(--phone-tabs-height);
+    padding: 0;
   }
 
   .panel > [data-mobile-tab]:not([data-mobile-tab='game']) {
@@ -1420,7 +1421,6 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0;
     margin: 0;
-    padding: 0;
     border: 0;
     background: #fff;
   }
@@ -1693,6 +1693,11 @@
 
   .panel > .mobile-game-sheet {
     font-size: 0.95rem;
+  }
+
+  /* Six rents in a row, also with large text. */
+  .rent-strip dd {
+    font-size: min(0.85rem, 3.5vw);
   }
 
   /* A title deed: the street's name on its colour, the price below. */
@@ -2502,8 +2507,8 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 3rem;
-    height: 3rem;
+    width: min(3rem, 12vw);
+    height: min(3rem, 12vw);
     border: 3px solid #fff;
     border-radius: 50%;
     background: var(--player-color);
@@ -2518,12 +2523,12 @@
 
   .start-hero .dice {
     display: flex;
-    gap: 1.1rem;
-    margin-inline: 0.6rem;
+    gap: min(1.1rem, 4.4vw);
+    margin-inline: min(0.6rem, 2.4vw);
   }
 
   .start-hero .die--solid {
-    --die: 3rem;
+    --die: min(3rem, 12vw);
   }
 
   .start-hero .die--solid:first-child {
@@ -2801,6 +2806,7 @@
     height: 100dvh;
     max-height: none;
     margin: 0;
+    padding-right: calc(0.85rem + env(safe-area-inset-right, 0px));
     border: 0;
     border-radius: 1rem 0 0 1rem;
   }
@@ -2812,6 +2818,7 @@
     height: 100dvh;
     max-height: none;
     margin: 0;
+    padding-inline: calc(1rem + env(safe-area-inset-left, 0px)) calc(1rem + env(safe-area-inset-right, 0px));
     border: 0;
     border-radius: 0;
   }
@@ -2826,6 +2833,7 @@
     width: calc(100vw - var(--phone-sheet-start));
     max-width: none;
     max-height: none;
+    padding-right: calc(0.9rem + env(safe-area-inset-right, 0px));
     border: 0;
     border-radius: 1rem 0 0 1rem;
   }
@@ -2844,6 +2852,37 @@
 
   .panel > .panel__game-over.mobile-game-sheet[role='dialog'] {
     display: block;
+  }
+
+  /* The screen is low: a smaller winner, and New game in the corner instead of over the tables. */
+  .game-over-hero {
+    margin: 0;
+    padding-block: 0.25rem;
+  }
+
+  .game-over-hero__piece {
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+
+  .game-over-hero__crown {
+    width: 2.4rem;
+  }
+
+  .panel__game-over .panel__new-game {
+    position: fixed;
+    z-index: 2;
+    top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    right: calc(1rem + env(safe-area-inset-right, 0px));
+    bottom: auto;
+    width: auto;
+    margin: 0;
+    padding-inline: 1.25rem;
+    box-shadow: 0 0.2rem 0.7rem rgb(16 24 20 / 30%);
+  }
+
+  .space-dialog .space-dialog__close {
+    right: calc(0.75rem + env(safe-area-inset-right, 0px));
   }
 
   /* The hand-over screen: one message in the middle, as upright. */

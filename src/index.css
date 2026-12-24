@@ -78,6 +78,9 @@
 html {
   min-height: 100%;
   background: var(--color-primary);
+  /* Browsers enlarge text on their own when a phone is turned; the layout already does what it needs. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 * {

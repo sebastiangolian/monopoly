@@ -11,9 +11,11 @@ export const appBase = '/monopoly/'
 
 export const pwaOptions = {
   registerType: 'autoUpdate' as const,
-  includeAssets: ['icon.svg', 'icon-maskable.svg', 'icon-192.png', 'icon-512.png'],
+  includeAssets: ['icon.svg', 'icon-maskable.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'],
   workbox: {
     globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+    // Only the browser's install dialog shows them; the game does not need them offline.
+    globIgnores: ['screenshots/**'],
     navigateFallback: `${appBase}index.html`,
     skipWaiting: true,
     clientsClaim: true,
@@ -34,10 +36,13 @@ export const pwaOptions = {
     icons: [
       { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
       { src: 'icon-maskable.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
     ],
     screenshots: [
-      { src: 'screenshots/monopoly-narrow.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow' as const, label: 'Monopoly game on a phone' },
+      { src: 'screenshots/monopoly-narrow.png', sizes: '780x1688', type: 'image/png', form_factor: 'narrow' as const, label: 'The board with every street in view' },
+      { src: 'screenshots/monopoly-narrow-buy.png', sizes: '780x1688', type: 'image/png', form_factor: 'narrow' as const, label: 'Buying a street' },
+      { src: 'screenshots/monopoly-narrow-properties.png', sizes: '780x1688', type: 'image/png', form_factor: 'narrow' as const, label: 'Building houses' },
       { src: 'screenshots/monopoly-wide.png', sizes: '1280x900', type: 'image/png', form_factor: 'wide' as const, label: 'Monopoly game on a desktop screen' },
     ],
     shortcuts: [

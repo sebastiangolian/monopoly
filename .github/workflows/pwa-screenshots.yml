@@ -27,11 +27,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm install --no-save --package-lock=false playwright
+      - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
       - run: npx playwright install --with-deps chromium
       - name: Start Vite development server
         run: |
-          npm run dev -- --host 127.0.0.1 --port 5173 --strictPort > /tmp/monopoly-vite.log 2>&1 &
+          npm run dev -- --mode e2e --host 127.0.0.1 --port 5173 --strictPort > /tmp/monopoly-vite.log 2>&1 &
           for attempt in {1..30}; do
             if curl --fail http://127.0.0.1:5173/monopoly/ > /dev/null; then exit 0; fi
             sleep 1
@@ -49,7 +49,9 @@ jobs:
           import { existsSync, readFileSync, statSync } from 'node:fs'
           const manifest = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8'))
           const expected = [
-            { src: 'screenshots/monopoly-narrow.png', sizes: '390x844', form_factor: 'narrow' },
+            { src: 'screenshots/monopoly-narrow.png', sizes: '780x1688', form_factor: 'narrow' },
+            { src: 'screenshots/monopoly-narrow-buy.png', sizes: '780x1688', form_factor: 'narrow' },
+            { src: 'screenshots/monopoly-narrow-properties.png', sizes: '780x1688', form_factor: 'narrow' },
             { src: 'screenshots/monopoly-wide.png', sizes: '1280x900', form_factor: 'wide' },
           ]
           for (const item of expected) {
@@ -82,7 +84,6 @@ jobs:
         with:
           name: generated-pwa-install-screenshots
           path: |
-            public/screenshots/monopoly-narrow.png
-            public/screenshots/monopoly-wide.png
+            public/screenshots/*.png
           if-no-files-found: error
           retention-days: 14

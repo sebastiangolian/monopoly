@@ -21,9 +21,28 @@ test.describe('PWA install experience', () => {
     expect(manifest.icons).toEqual(expect.arrayContaining([
       expect.objectContaining({ sizes: '192x192', type: 'image/png' }),
       expect.objectContaining({ sizes: '512x512', type: 'image/png' }),
+      expect.objectContaining({ sizes: '512x512', type: 'image/png', purpose: 'maskable' }),
     ]))
+    // An icon is a picture, not one flat colour, and every picture has the size the manifest claims.
+    for (const { src, sizes } of [...manifest.icons, ...manifest.screenshots].filter(({ type }) => type === 'image/png')) {
+      const picture = await page.evaluate(async (url) => {
+        const image = new Image()
+        image.src = url
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = 32
+        const context = canvas.getContext('2d')!
+        context.drawImage(image, 0, 0, 32, 32)
+        const { data } = context.getImageData(0, 0, 32, 32)
+        const colours = new Set<string>()
+        for (let index = 0; index < data.length; index += 4) colours.add(`${data[index]},${data[index + 1]},${data[index + 2]}`)
+        return { sizes: `${image.naturalWidth}x${image.naturalHeight}`, colours: colours.size }
+      }, `/monopoly/${src}`)
+      expect(picture.sizes, src).toBe(sizes)
+      expect(picture.colours, `${src} is one flat colour`).toBeGreaterThan(10)
+    }
     expect(manifest.screenshots).toEqual(expect.arrayContaining([
-      expect.objectContaining({ src: 'screenshots/monopoly-narrow.png', sizes: '390x844', form_factor: 'narrow', type: 'image/png' }),
+      expect.objectContaining({ src: 'screenshots/monopoly-narrow.png', sizes: '780x1688', form_factor: 'narrow', type: 'image/png' }),
       expect.objectContaining({ src: 'screenshots/monopoly-wide.png', sizes: '1280x900', form_factor: 'wide', type: 'image/png' }),
     ]))
     expect(manifest.shortcuts).toEqual(expect.arrayContaining([

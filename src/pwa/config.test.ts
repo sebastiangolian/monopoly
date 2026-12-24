@@ -29,10 +29,12 @@ describe('PWA build configuration', () => {
       'icon-maskable.svg',
       'icon-192.png',
       'icon-512.png',
+      'icon-maskable-512.png',
     ]))
     expect(pwaOptions.manifest.icons).toEqual(expect.arrayContaining([
       expect.objectContaining({ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }),
       expect.objectContaining({ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }),
+      expect.objectContaining({ src: 'icon-maskable-512.png', sizes: '512x512', purpose: 'maskable' }),
       expect.objectContaining({ src: 'icon-maskable.svg', purpose: 'maskable' }),
     ]))
   })
