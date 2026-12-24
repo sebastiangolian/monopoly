@@ -209,6 +209,10 @@ Phones showed a small board without names above a form. The board now fills the 
 | A long owner's name stays inside the space card | #241 |
 | Build and mortgage from the details of a space | #243 |
 | A saved game stays until a new one starts | #244 |
+| Android's back gesture closes what is open and not the app | #246 |
+| Unfolded phones and small tablets get the phone layout | #247 |
+| Whole amounts and names on phones 280 to 360 px wide | #248 |
+| Payments stay below the dice on low screens | #249 |
 
 ## Definition of done (version 1.0)
 
