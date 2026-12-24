@@ -1,8 +1,39 @@
 /* The table in the middle of the board on phones (PhoneStatus.tsx). It replaces the desktop centre
    card wherever that card is hidden: whose turn it is, a card of the space, the dice and the
    latest event. */
-.phone-status {
+.phone-status,
+.start-hero {
   display: none;
+}
+
+/* The picture needs room above a two-player form that fits without scrolling. */
+@media (max-width: 599px) and (orientation: portrait) and (min-height: 740px) {
+  .start-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0.5rem 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .game-over-hero > i {
+    animation: confetti-fall 1.1s cubic-bezier(0.2, 0.6, 0.4, 1) backwards;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+
+  .game-over-hero__piece {
+    animation: winner-rise 600ms cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards;
+  }
+}
+
+@keyframes confetti-fall {
+  from { opacity: 0; transform: translateY(-9rem) rotate(-540deg); }
+}
+
+@keyframes winner-rise {
+  from { opacity: 0; transform: scale(0.3); }
 }
 
 .die--solid {
@@ -2212,15 +2243,94 @@
     box-shadow: 0 0 0 0.6rem var(--color-surface);
   }
 
-  /* New game: editions in one row, a player per row and Start game always in view. */
-  .setup {
-    margin-block: 0.25rem 0;
-    padding: 0.75rem;
+  /* New game and saved game: a sheet from the hero picture down to the bottom of the screen. */
+  .app__main--start {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
   }
 
-  /* The sticky Start game brings its own space below. */
+  .app__main--start > .setup {
+    box-sizing: border-box;
+    flex: 1;
+    align-content: start;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0.9rem 0.9rem 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+
+  /* Editions in one row, a player per row and Start game always in view. */
   form.setup {
-    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .setup__player-token {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  .setup--saved {
+    gap: 0.75rem;
+  }
+
+  .setup--saved > p {
+    margin: 0;
+  }
+
+  .setup--saved .saved-game__player {
+    padding-block: 0.6rem;
+    font-size: 1.05rem;
+  }
+
+  .setup--saved .saved-game__player.is-current {
+    border-color: #f2b705;
+    border-left-color: var(--player-color);
+    box-shadow: 0 0 0 1px #f2b705;
+  }
+
+  .setup--saved > button {
+    min-height: 3.25rem;
+  }
+
+  .start-hero__piece,
+  .game-over-hero__piece {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--player-color);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 45%), 0 4px 8px rgb(0 0 0 / 30%);
+  }
+
+  /* Outer pieces stand a little lower than the inner ones. */
+  .start-hero__piece:first-child,
+  .start-hero__piece:last-child {
+    translate: 0 0.6rem;
+  }
+
+  .start-hero .dice {
+    display: flex;
+    gap: 1.1rem;
+    margin-inline: 0.6rem;
+  }
+
+  .start-hero .die--solid {
+    --die: 3rem;
+  }
+
+  .start-hero .die--solid:first-child {
+    rotate: -8deg;
+  }
+
+  .start-hero .die--solid:last-child {
+    rotate: 7deg;
   }
 
   .setup > h2 {
@@ -2297,7 +2407,8 @@
     position: sticky;
     bottom: 0;
     z-index: 2;
-    margin: 0 0 calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    flex: none;
+    margin: auto 0 calc(0.6rem + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 0 0 0.6rem var(--color-surface);
   }
 
@@ -2335,9 +2446,89 @@
     box-shadow: none;
   }
 
+  /* The winner's piece under a crown, with confetti falling once. */
+  .game-over-hero {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    margin: -0.25rem 0 0.5rem;
+    padding-block: 0.5rem 0.25rem;
+    overflow: hidden;
+  }
+
+  .game-over-hero__piece {
+    z-index: 1;
+    width: 5rem;
+    height: 5rem;
+    border-width: 4px;
+    outline: 4px solid #f2b705;
+  }
+
+  .game-over-hero__crown {
+    z-index: 1;
+    width: 3.4rem;
+    margin-bottom: -0.35rem;
+    fill: #f2b705;
+    stroke: #7a5200;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+  }
+
+  .game-over-hero > i {
+    position: absolute;
+    top: calc(8% + mod(var(--i) * 37%, 80%));
+    left: calc(3% + mod(var(--i) * 29%, 94%));
+    width: 0.45rem;
+    height: 0.7rem;
+    border-radius: 1px;
+    background: #d62828;
+    rotate: calc(var(--i) * 47deg);
+  }
+
+  .game-over-hero > i:nth-of-type(4n + 1) { background: #1b4fd8; }
+  .game-over-hero > i:nth-of-type(4n + 2) { background: #f2b705; }
+  .game-over-hero > i:nth-of-type(4n + 3) { background: #1f9d55; }
+
+  .panel__game-over > h2,
+  .panel__game-over > .panel__winner,
+  .panel__game-over > .panel__round-limit-reached {
+    text-align: center;
+  }
+
+  .panel__game-over > h2 {
+    padding-bottom: 0;
+    border-bottom: 0;
+    color: var(--color-text-muted, #4b5563);
+    font-size: 0.95rem;
+  }
+
+  .panel__game-over .panel__standings tbody tr {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .panel__game-over .panel__standings .is-winner {
+    background: #fff3c4;
+  }
+
+  .panel__game-over .panel__standings td:has(> .panel__standings-token) {
+    padding-inline: 0;
+  }
+
+  .panel__standings-token {
+    display: inline-grid;
+    place-items: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-inline-start: 0.1rem;
+    border-radius: 50%;
+    background: var(--player-color);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
+    vertical-align: middle;
+  }
+
   /* Game over: the winner first, tables without sideways scrolling, New game always in view. */
   .panel__winner {
-    font-size: 1.35rem;
+    font-size: 1.6rem;
   }
 
   .panel__game-over .panel__standings {

@@ -814,9 +814,50 @@ body {
   border-radius: 50%;
   background: var(--player-color);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 35%);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 800;
+}
+/* A saved game: the edition and every player's piece and cash. */
+.saved-game {
+  display: grid;
+  gap: 0.6rem;
+}
+.saved-game__edition {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+.saved-game__players {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.saved-game__player {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-left: 0.4rem solid var(--player-color);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface-raised, #f8faf9);
+}
+.saved-game__player.is-current {
+  background: var(--color-primary-subtle, #ecfdf5);
+}
+.saved-game__player.is-bankrupt .saved-game__name {
+  text-decoration: line-through;
+}
+.saved-game__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.saved-game__cash {
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
 }
 .setup__player > :not(legend, .setup__segmented, .setup__player-name) {
   grid-column: 1 / -1;

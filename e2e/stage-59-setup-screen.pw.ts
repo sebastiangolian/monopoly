@@ -53,6 +53,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         await page.getByRole('button', { name: locale.add }).click()
         await page.locator('input[name="player-controller-2"][value="computer"]').check()
 
+        // The pointer may just have left the button, which fades back to its colour.
+        await expect.poll(async () => { const { start, primary } = await setupStyles(page); return start === primary }, label).toBe(true)
         const styles = await setupStyles(page)
         const detail = JSON.stringify(styles)
         expect(styles.start, `${label}: Start game is not primary (${detail})`).toBe(styles.primary)
