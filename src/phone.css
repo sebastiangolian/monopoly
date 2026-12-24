@@ -1299,7 +1299,41 @@
 
   .app:has(.panel[data-mobile-tab-active='game']) .player-hud__name {
     gap: 0.45rem;
+    width: auto;
+    min-width: 0;
     font-size: 1rem;
+    letter-spacing: normal;
+  }
+
+  /* Next to an open tab three or four cards stand in two rows: the piece and the whole cash. */
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) {
+    grid-template-columns: repeat(2, minmax(max-content, 1fr));
+    grid-auto-flow: row;
+    gap: 0.2rem 0.3rem;
+  }
+
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) .player-hud__card {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.3rem;
+    min-height: 1.35rem;
+    padding-block: 0;
+  }
+
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) .player-hud__name {
+    width: auto;
+    min-width: 0;
+  }
+
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) .player-hud__name-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) .player-hud__cash {
+    font-size: clamp(0.58rem, (max(13.5rem, 34vw) - 9rem) / (var(--cash-longest) * 1.32), 0.95rem);
   }
 
   .app:has(.panel[data-mobile-tab-active='game']) .player-hud__token {
@@ -1424,7 +1458,8 @@
   .player-hud {
     display: grid;
     flex: 1;
-    grid-auto-columns: minmax(0, 1fr);
+    /* A card is never narrower than its cash; the names share what is left. */
+    grid-auto-columns: minmax(max-content, 1fr);
     grid-auto-flow: column;
     gap: 0.3rem;
     min-width: 0;
@@ -1489,11 +1524,6 @@
     translate: 0;
   }
 
-  /* Four cards share the width of a small phone. */
-  .player-hud:has(> :nth-child(4)) .player-hud__cash {
-    font-size: clamp(0.72rem, 3.6vw, 1rem);
-  }
-
   .player-hud__card.is-bankrupt {
     opacity: 0.6;
     text-decoration: line-through;
@@ -1503,7 +1533,9 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    min-width: 0;
+    /* A long name does not widen the card. */
+    width: 0;
+    min-width: 100%;
     font-size: 0.72rem;
     font-weight: 600;
   }
@@ -1512,6 +1544,18 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Four names: the last letter fades, as dots would take the room of two more letters. */
+  .player-hud:has(> :nth-child(4)) .player-hud__name {
+    gap: 0.15rem;
+    letter-spacing: -0.02em;
+  }
+
+  .player-hud:has(> :nth-child(4)) .player-hud__name-text {
+    flex: 1;
+    text-overflow: clip;
+    mask-image: linear-gradient(to left, transparent, #000 0.5rem);
   }
 
   .player-hud__token {
@@ -1528,7 +1572,8 @@
 
   .player-hud__cash {
     overflow: hidden;
-    font-size: clamp(0.85rem, 4vw, 1.05rem);
+    /* The room for the digits of all cards, shared by their number. */
+    font-size: min(clamp(0.85rem, 4vw, 1.05rem), max(0.6rem, (100vw - 8.5rem) / (var(--cash-total) * 0.66)));
     font-variant-numeric: tabular-nums;
     font-weight: 800;
     letter-spacing: -0.03em;
@@ -3333,12 +3378,25 @@
     clip-path: inset(50%);
   }
 
-  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud__cash {
-    font-size: 0.72rem;
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) .player-hud__card {
+    column-gap: 0.15rem;
+    padding-inline: 0.1rem;
+    border-width: 1.5px;
   }
 
-  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(4)) .player-hud__cash {
-    font-size: 0.6rem;
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) .player-hud__token {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) .player-hud__cash {
+    font-size: clamp(0.58rem, (max(13.5rem, 34vw) - 7.6rem) / (var(--cash-longest) * 1.32), 0.95rem);
+  }
+
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .header__settings-button {
+    width: 2.1rem;
+    min-width: 0;
+    padding-inline: 0;
   }
 
   .app:has(.panel[data-mobile-tab-active='game']) .player-hud__name {
