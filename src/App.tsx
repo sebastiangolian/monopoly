@@ -7,6 +7,7 @@ import BoardCenterActions from './components/BoardCenterActions'
 import { withDistinctComputerNames } from './components/computerNames'
 import { getDiceRoll } from './components/diceRoll'
 import GamePanel from './components/GamePanel'
+import HowToPlay from './components/HowToPlay'
 import GameNotifications from './components/GameNotifications'
 import ComputerSpeedSelect from './components/ComputerSpeedSelect'
 import BackToClose from './components/BackToClose'
@@ -308,6 +309,7 @@ export default function App() {
         </div>
         {phone && <VibrationControl events={displayGame.events} rollId={diceRoll.rollId} language={language} />}
         <PwaWakeLockControl language={language} />
+        <HowToPlay language={language} />
         {game.phase !== 'gameOver' && (
           <button type="button" className="header__restart" data-closes-menu onClick={() => setRestartRequest((count) => count + 1)}>
             {getDictionary(language).game.restart}

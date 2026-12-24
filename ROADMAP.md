@@ -232,6 +232,8 @@ Phones showed a small board without names above a form. The board now fills the 
 | An old window no longer overwrites a newer game | #271 |
 | Long street names in readable letters on phones | #273 |
 | Dark panels on phones with a dark system setting | #274 |
+| The Jail sheet, focus lines and the error screen in the dark | #276 |
+| “How to play” inside the game | #277 |
 
 ## Definition of done (version 1.0)
 

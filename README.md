@@ -19,6 +19,8 @@ A classic-rules Monopoly game for 2–4 players on one device: people taking tur
 
 The new game screen remembers the players, edition and length of the last game started on the device.
 
+**How to play**, on this screen and in Settings during a game, explains a turn, the board and trades in a few sentences.
+
 ### Take a turn
 
 1. Select **Roll** and move clockwise by the total of the two dice. Passing or landing on GO pays $200.

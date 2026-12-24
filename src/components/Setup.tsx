@@ -8,6 +8,7 @@ import type { GameSetup } from '../game/setup-preferences'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import type { Edition } from '../editions/types'
 import { getComputerName, isGeneratedComputerName } from './computerNames'
+import HowToPlay from './HowToPlay'
 import TokenFigure from './TokenFigure'
 
 /** Colour groups in board order, shown as the edition card's colour strip. */
@@ -84,7 +85,10 @@ export default function Setup({
         onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit)
       }}
     >
-      <h2 id="setup-heading">{t.setupTitle}</h2>
+      <div className="setup__heading">
+        <h2 id="setup-heading">{t.setupTitle}</h2>
+        <HowToPlay language={language} />
+      </div>
       <fieldset className="setup__editions">
         <legend>{t.editionLabel}</legend>
         {Object.values(EDITIONS).map((edition: Edition) => (
