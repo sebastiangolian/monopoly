@@ -52,6 +52,12 @@ for (const viewport of viewports) {
           await raises.nth(2).tap()
           await expect(auction.locator('.panel__auction-summary dd').first(), label).toContainText('100')
           await expect(auction.locator('.panel__auction-participants li').nth(1), label).toHaveAttribute('aria-current', 'step')
+          await expect(auction.locator('.panel__auction-participants li').first(), label).toHaveAttribute('data-status', 'leading')
+          const cards = await auction.locator('.panel__auction-participants li').evaluateAll((items) => items.map((item) => ({
+            top: Math.round(item.getBoundingClientRect().top),
+            cut: Array.from(item.querySelectorAll('.panel__auction-cash')).some((cash) => cash.scrollWidth > cash.clientWidth + 1),
+          })))
+          expect(cards.every((card) => card.top === cards[0].top && !card.cut), `${label}: bidders side by side with whole amounts ${JSON.stringify(cards)}`).toBe(true)
           await raises.nth(2).tap()
           await expect(auction.locator('.panel__auction-summary dd').first(), label).toContainText('200')
           for (let player = 0; player < 3; player++) await auction.locator('.panel__auction-drop').tap()

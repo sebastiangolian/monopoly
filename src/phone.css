@@ -1944,6 +1944,39 @@
     grid-column: 1 / -1;
   }
 
+  /* One pair of dice for every try that is left. */
+  .panel__jail-tries {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.9rem;
+  }
+
+  .panel__jail-tries p {
+    margin: 0;
+  }
+
+  .panel__jail-dice {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .panel__jail-dice svg {
+    width: 3rem;
+    fill: #fffdf6;
+    stroke: #26332c;
+    stroke-linejoin: round;
+    stroke-width: 1.4;
+  }
+
+  .panel__jail-dice .panel__jail-pips {
+    fill: #26332c;
+    stroke: none;
+  }
+
+  .panel__jail-dice .is-used {
+    opacity: 0.28;
+  }
+
   /* A payment that is still owed. */
   .panel__debt .money-transfer__amount {
     background: #b42318;
@@ -2314,22 +2347,23 @@
   }
 
   .panel__auction-hint {
-    order: 1;
+    order: 2;
     padding: 0;
     border: 0;
     background: none;
-    font-weight: 650;
-    text-align: start;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
   }
 
   .panel__auction-form {
-    order: 2;
+    order: 3;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 0.4rem 0.5rem;
   }
 
   .panel__auction-participants {
-    order: 3;
+    order: 1;
   }
 
   .panel__auction-form label {
@@ -2355,21 +2389,103 @@
     font-size: 1.05rem;
   }
 
+  /* The bidders sit side by side; the one who decides now is lit in their colour. */
   .panel__auction-participants ol {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.35rem;
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
   }
 
   .panel__auction-participants li {
-    padding: 0.2rem 0.4rem;
-    border-radius: 0.4rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 0.35rem;
+    padding: 0.3rem 0.35rem;
+    border: 2px solid var(--color-border);
+    border-radius: 0.6rem;
+    line-height: 1.2;
   }
 
   .panel__auction-participants li[aria-current] {
-    background: var(--color-primary-subtle);
-    box-shadow: inset 3px 0 0 var(--color-primary);
+    border-color: var(--player-color);
+    background: color-mix(in srgb, var(--player-color) 14%, #fff);
+    box-shadow: 0 0 0 1px var(--player-color);
+  }
+
+  .panel__auction-participants li[data-status='dropped'] {
+    background: #ececec;
+    color: #4a4a4a;
+  }
+
+  .panel__auction-participants li[data-status='dropped'] .panel__auction-token {
+    filter: grayscale(1);
+  }
+
+  .panel__auction-token {
+    display: grid;
+    grid-row: 1 / 3;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--player-color);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
+  }
+
+  .panel__auction-name {
+    overflow: hidden;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .panel__auction-cash {
+    grid-column: 2;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .panel__auction-participants li > strong {
+    grid-column: 1 / -1;
+    margin-top: 0.15rem;
+    font-size: 0.72rem;
+    text-align: center;
+  }
+
+  /* Everybody bids until they lead or drop out; only that is worth a line. */
+  .panel__auction-participants li[data-status='active'] > strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .panel__auction-participants li[data-status='leading'] > strong {
+    border-radius: 999px;
+    background: #f2b705;
+    color: #1f1f1f;
+  }
+
+  .panel__auction-participants ol:has(> :nth-child(4)) .panel__auction-token {
+    display: none;
+  }
+
+  .panel__auction-participants ol:has(> :nth-child(4)) li {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+  }
+
+  .panel__auction-participants ol:has(> :nth-child(4)) .panel__auction-cash {
+    grid-column: 1;
+    font-size: 0.72rem;
   }
 
   /* The whole space opens its details, not only the price in the middle of it. */
