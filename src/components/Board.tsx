@@ -22,8 +22,13 @@ const MIN_ZOOM = 1
 const MAX_ZOOM = 3
 const ZOOM_STEP = 0.25
 const DOUBLE_TAP_DELAY = 320
-/** Time a token takes to hop to the next space. */
+/** Time a token takes to hop to the next space. A card can send it round the board, so long ways go faster. */
 const STEP_MS = 170
+const LONGEST_MOVE_MS = 2400
+
+export function getStepDuration(steps: number): number {
+  return Math.min(STEP_MS, Math.round(LONGEST_MOVE_MS / Math.max(1, steps)))
+}
 
 type Point = { x: number; y: number }
 type ZoomState = { scale: number; x: number; y: number }
@@ -112,7 +117,8 @@ export default function Board({ children, overlay, game, language = 'en', onMove
   const [zoom, setZoom] = useState<ZoomState>({ scale: 1, x: 0, y: 0 })
   const labels = zoomLabels(language)
   const boardRef = useRef<HTMLDivElement>(null)
-  useTokenMotion(boardRef, tokenPositions, movingPlayerId, STEP_MS)
+  const [stepMs, setStepMs] = useState(STEP_MS)
+  useTokenMotion(boardRef, tokenPositions, movingPlayerId, stepMs)
 
   const fitBoard = () => setZoom({ scale: 1, x: 0, y: 0 })
   const changeZoom = (amount: number) => setZoom((current) => ({
@@ -251,6 +257,8 @@ export default function Board({ children, overlay, game, language = 'en', onMove
       }
       setTokenPositions((current) => ({ ...current, [player.id]: movement.from }))
       setMovingPlayerId(player.id)
+      const duration = getStepDuration(path.length)
+      setStepMs(duration)
 
       const animateStep = (index: number) => {
         timers.current.push(setTimeout(() => {
@@ -260,7 +268,7 @@ export default function Board({ children, overlay, game, language = 'en', onMove
           } else {
             animateStep(index + 1)
           }
-        }, STEP_MS))
+        }, duration))
       }
       animateStep(0)
     }
