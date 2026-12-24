@@ -33,10 +33,43 @@ describe('getTurnRecap', () => {
     expect(summary(game)).toEqual([[2, 'auction']])
   })
 
+  const roll = (actorId: number): Draft => ({ actorId, type: 'diceRolled', dice: [1, 2], total: 3, doubles: false, context: 'turn' })
+  const bankrupt = (debtorId: number): Draft => ({ actorId: debtorId, type: 'bankruptcy', debtorId, creditorId: null, cashTransferred: 0, propertyIndices: [], jailFreeCardsReturned: [] })
+
+  it('starts the next turn after a bankruptcy, which has no turnEnded event', () => {
+    const beforeMine = [started, bought(0, 3), ended(0, 1), bought(1, 6), ended(1, 2), bankrupt(2)]
+    expect(summary(played(beforeMine))).toEqual([[1, 'propertyPurchased'], [2, 'bankruptcy']])
+    const nextRound = [...beforeMine, roll(0), moved(0, 5), ended(0, 1), moved(1, 8), ended(1, 0)]
+    expect(summary(played(nextRound))).toEqual([[1, 'playerMoved']])
+  })
+
+  it('keeps the turn of the player after a bankrupt one', () => {
+    const game = played([started, ended(0, 1), bankrupt(1), moved(2, 8), bought(2, 8), ended(2, 0)])
+    expect(summary(game)).toEqual([[1, 'bankruptcy'], [2, 'propertyPurchased']])
+  })
+
+  it('tells the whole rent when the player raised the money first', () => {
+    const short: Draft = { actorId: 1, type: 'rentPaid', propertyIndex: 1, debtorId: 1, creditorId: 0, amount: 50, paid: 10, unpaid: 40 }
+    const settled: Draft = { actorId: 1, type: 'debt', action: 'settled', debtorId: 1, creditorId: 0, amount: 40, paid: 40 }
+    expect(getTurnRecap(played([started, ended(0, 1), short, settled, ended(1, 0)]))[0].paid).toBe(50)
+    expect(getTurnRecap(played([started, ended(0, 1), rent(1, 0), ended(1, 0)]))[0].paid).toBe(20)
+  })
+
+  it('shows the card, not each payment, when the players pay each other', () => {
+    const pay = (debtorId: number): Draft => ({ actorId: debtorId, type: 'payment', reason: 'card', debtorId, creditorId: 1, amount: 10, paid: 10, unpaid: 0 })
+    const game = played([started, ended(0, 1), { actorId: 1, type: 'cardDrawn', deck: 'chance', cardId: 0 }, pay(0), pay(2), ended(1, 0)])
+    expect(summary(game)).toEqual([[1, 'cardDrawn']])
+  })
+
+  it('stays while the player builds or trades before the roll', () => {
+    const game = played([started, ended(0, 1), bought(1, 6), ended(1, 0), { actorId: 0, type: 'propertyFinancing', action: 'mortgaged', propertyIndex: 3, amount: 30 }])
+    expect(summary(game)).toEqual([[1, 'propertyPurchased']])
+  })
+
   it('is empty on the first turn, after the player acted and while a computer plays', () => {
     expect(getTurnRecap(played([started]))).toEqual([])
     const turns = [started, ended(0, 1), bought(1, 6), ended(1, 0)]
-    expect(getTurnRecap(played([...turns, moved(0, 4)]))).toEqual([])
+    expect(getTurnRecap(played([...turns, roll(0), moved(0, 4)]))).toEqual([])
     expect(getTurnRecap(played(turns, { phase: 'endTurn' }))).toEqual([])
     const computer = played(turns)
     computer.players = computer.players.map((player, index) => (index === 0 ? { ...player, controller: 'computer' } : player))

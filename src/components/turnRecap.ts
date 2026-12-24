@@ -1,21 +1,29 @@
 import type { GameEvent } from '../game/events'
 import type { GameState } from '../game/state'
 
-export type TurnRecapEntry = { playerId: number; event: GameEvent }
+export type TurnRecapEntry = {
+  playerId: number
+  event: GameEvent
+  /** What was paid in the end, also when the player had to raise the money first. */
+  paid?: number
+}
+
+type Turn = { playerId: number | null; events: GameEvent[] }
 
 /** How much an event tells about a turn; 0 is not worth a line. */
 function weight(event: GameEvent): number {
   switch (event.type) {
     case 'bankruptcy': return 9
-    case 'rentPaid':
-    case 'propertyPurchased': return 7
     case 'auction': return event.action === 'won' ? 8 : 0
     case 'trade': return event.action === 'accepted' ? 8 : 0
+    case 'rentPaid':
+    case 'propertyPurchased': return 7
     case 'buildingChanged': return 6
     case 'jail': return event.action === 'sent' ? 6 : 3
-    case 'taxPaid':
-    case 'payment': return 5
-    case 'propertyFinancing': return 4
+    case 'taxPaid': return 5
+    // A card that makes the players pay each other is one line: the card.
+    case 'payment': return event.creditorId === null ? 5 : 0
+    case 'propertyFinancing':
     case 'cardDrawn':
     case 'cashCollected': return 4
     case 'playerMoved': return 1
@@ -35,30 +43,50 @@ function subject(event: GameEvent): number | null {
   }
 }
 
+/** The history cut into turns. A bankruptcy passes the turn on without an event of its own. */
+function splitTurns(game: GameState, events: readonly GameEvent[]): Turn[] {
+  const seats = game.players.map((player) => player.id)
+  const bankrupt = new Set<number>()
+  const turns: Turn[] = [{ playerId: events[0]?.type === 'gameStarted' ? seats[0] : null, events: [] }]
+  for (const event of events) {
+    const turn = turns[turns.length - 1]
+    if (event.type === 'turnEnded') {
+      turns.push({ playerId: event.nextPlayerId, events: [] })
+      continue
+    }
+    turn.events.push(event)
+    if (event.type !== 'bankruptcy') continue
+    bankrupt.add(event.debtorId)
+    if (event.debtorId !== turn.playerId) continue
+    const seat = seats.indexOf(event.debtorId)
+    const next = seats.map((_, offset) => seats[(seat + offset + 1) % seats.length]).find((id) => !bankrupt.has(id))
+    turns.push({ playerId: next ?? null, events: [] })
+  }
+  return turns
+}
+
 /**
  * What the others did since the current player's last turn, one entry per turn, oldest first.
- * Only at the start of a person's turn: later their own moves matter more.
+ * Only until the person rolls: later their own moves matter more.
  */
 export function getTurnRecap(game: GameState): TurnRecapEntry[] {
-  const events = game.events ?? []
   const current = game.players[game.current]
   if (!current || current.controller === 'computer' || (game.phase !== 'roll' && game.phase !== 'jail')) return []
-  if (events.at(-1)?.type !== 'turnEnded') return []
+  const turns = splitTurns(game, game.events ?? [])
+  const own = turns.pop()
+  if (!own || own.playerId !== current.id || own.events.some((event) => event.type === 'diceRolled')) return []
 
   const recap: TurnRecapEntry[] = []
-  let best: GameEvent | null = null
-  for (let index = events.length - 2; index >= 0; index -= 1) {
-    const event = events[index]
-    if (event.type === 'turnEnded' || event.type === 'gameStarted') {
-      // This event opened the turn whose events were just read.
-      const turnOf = event.type === 'turnEnded' ? event.nextPlayerId : game.players[0].id
-      if (turnOf === current.id) break
-      const playerId = best && subject(best)
-      if (best && playerId !== null) recap.unshift({ playerId, event: best })
-      best = null
-    } else if (weight(event) > (best ? weight(best) : 0)) {
-      best = event
-    }
+  for (let index = turns.length - 1; index >= 0; index -= 1) {
+    const { playerId, events } = turns[index]
+    if (playerId === null || playerId === current.id) break
+    const best = events.reduce<GameEvent | null>((found, event) => (weight(event) > 0 && weight(event) >= (found ? weight(found) : 0) ? event : found), null)
+    const about = best && subject(best)
+    if (!best || about === null) continue
+    const paid = best.type === 'rentPaid' || best.type === 'taxPaid' || best.type === 'payment'
+      ? events.some((event) => event.type === 'debt' && event.action === 'settled' && event.id > best.id && event.debtorId === about) ? best.amount : best.paid
+      : undefined
+    recap.unshift({ playerId: about, event: best, paid })
   }
   return recap
 }

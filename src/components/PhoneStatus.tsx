@@ -5,7 +5,6 @@ import { calculateRent } from '../game/rules'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
-import type { GameEvent } from '../game/events'
 import { getUi, interpolate } from '../i18n/ui'
 import Dice from './Dice'
 import { getDiceRoll, type DiceRoll } from './diceRoll'
@@ -14,7 +13,7 @@ import { SpaceArt } from './SpaceArt'
 import { SpaceIcon } from './SpaceIcon'
 import { getSpaceArt } from './spaceIcons'
 import TokenFigure from './TokenFigure'
-import { getTurnRecap } from './turnRecap'
+import { getTurnRecap, type TurnRecapEntry } from './turnRecap'
 
 type PhoneStatusProps = {
   game: GameState
@@ -43,6 +42,8 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
     .filter((event) => event.type !== 'turnEnded' && !(event.type === 'trade' && event.action === 'proposed'))
     .at(-1)
   const recap = getTurnRecap(game)
+  // Between turns the dice lie as the last player left them.
+  const lastRoll = (game.events ?? []).findLast((event) => event.type === 'diceRolled')?.dice
 
   return (
     <div className="phone-status">
@@ -61,6 +62,7 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
           solid
           className="phone-status__dice"
           dice={dice}
+          resting={lastRoll}
           rollId={rollId}
           label={dice
             ? interpolate(dictionary.accessibility.dice, {
@@ -82,7 +84,7 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
       </div>
       {recap.length > 0 ? (
         <ul className="phone-status__recap" aria-label={ui.panel.recapTitle}>
-          {recap.map(({ playerId, event }) => <RecapRow key={event.id} game={game} playerId={playerId} event={event} language={language} />)}
+          {recap.map((entry) => <RecapRow key={entry.event.id} game={game} entry={entry} language={language} />)}
         </ul>
       ) : latestEvent && (
         // The cards above the board already name the players, and the pieces show who is a computer.
@@ -93,7 +95,7 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
 }
 
 /** One line of the recap: the player's piece and, in a few words, what they did. */
-function RecapRow({ game, playerId, event, language }: { game: GameState; playerId: number; event: GameEvent; language: Language }) {
+function RecapRow({ game, entry: { playerId, event, paid = 0 }, language }: { game: GameState; entry: TurnRecapEntry; language: Language }) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
   const edition = getEdition(game.editionId)
@@ -102,8 +104,8 @@ function RecapRow({ game, playerId, event, language }: { game: GameState; player
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const text = (() => {
     if (event.type === 'playerMoved') return interpolate(ui.panel.recapMoved, { space: edition.spaces[event.to].space.name })
-    if (event.type === 'rentPaid') return interpolate(ui.panel.recapRent, { amount: money(event.paid), player: game.players.find(({ id }) => id === event.creditorId)?.name ?? '' })
-    if (event.type === 'taxPaid' || (event.type === 'payment' && event.creditorId === null)) return interpolate(ui.panel.recapPaidBank, { amount: money(event.paid) })
+    if (event.type === 'rentPaid') return interpolate(ui.panel.recapRent, { amount: money(paid), player: game.players.find(({ id }) => id === event.creditorId)?.name ?? '' })
+    if (event.type === 'taxPaid' || (event.type === 'payment' && event.creditorId === null)) return interpolate(ui.panel.recapPaidBank, { amount: money(paid) })
     if (event.type === 'cardDrawn') return interpolate(ui.panel.recapCard, { deck: event.deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest })
     if (event.type === 'jail' && event.action === 'sent') return ui.panel.recapJail
     if (event.type === 'bankruptcy') return ui.panel.recapBankrupt
