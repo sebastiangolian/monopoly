@@ -896,6 +896,21 @@
   }
 }
 
+/* Tall spaces have room for larger drawings. */
+@container (min-height: 510px) {
+  .board .space--corner .space__icon {
+    font-size: 2.3rem;
+  }
+
+  .board :is(.space--left, .space--right).space--card .space__icon {
+    font-size: 1.1rem;
+  }
+
+  .phone-space-card > .phone-space-card__icon {
+    font-size: 2rem;
+  }
+}
+
 /* Two or three lines about the others need the room of the piles and of the hint. */
 @container (max-height: 640px) {
   .phone-status:has(> .phone-status__recap > :nth-child(2)) :is(.phone-status__decks, .phone-status__roll-hint) {

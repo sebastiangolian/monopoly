@@ -10,8 +10,9 @@ import { getUi, interpolate } from '../i18n/ui'
 import Dice from './Dice'
 import { getDiceRoll, type DiceRoll } from './diceRoll'
 import { describeGameEvent } from './GameLog'
+import { SpaceArt } from './SpaceArt'
 import { SpaceIcon } from './SpaceIcon'
-import { getSpaceIcon } from './spaceIcons'
+import { getSpaceArt } from './spaceIcons'
 import TokenFigure from './TokenFigure'
 import { getTurnRecap } from './turnRecap'
 
@@ -125,7 +126,7 @@ function SpaceCard({ game, index, name, language, money }: { game: GameState; in
   const definition = edition.spaces[index]
   const space = definition?.space
   if (!space) return null
-  const icon = getSpaceIcon(space)
+  const art = getSpaceArt(space, index)
   const purchasable = space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
   const ownerIndex = game.players.findIndex((player) => player.id === game.owners[index])
   const owner = game.players[ownerIndex]
@@ -146,7 +147,7 @@ function SpaceCard({ game, index, name, language, money }: { game: GameState; in
       className={`phone-space-card phone-space-card--${space.type}${space.type === 'property' ? ` space--group-${space.group}` : ''}`}
       style={owner ? { '--owner-color': owner.color } as CSSProperties : undefined}
     >
-      {icon && <span className="phone-space-card__icon" aria-hidden="true"><SpaceIcon name={icon} /></span>}
+      {art && <span className="phone-space-card__icon" aria-hidden="true"><SpaceArt name={art} /></span>}
       <p className="phone-status__space">{name}</p>
       {(owner || detail) && (
         <p className="phone-space-card__detail">

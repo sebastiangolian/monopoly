@@ -12,9 +12,9 @@ import { calculateRent } from '../game/rules'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
-import { getSpaceIcon } from './spaceIcons'
+import { getSpaceArt } from './spaceIcons'
 import TokenFigure from './TokenFigure'
-import { SpaceIcon, type SpaceIconName } from './SpaceIcon'
+import { SpaceArt, type SpaceArtName } from './SpaceArt'
 
 export type BoardSide = 'bottom' | 'left' | 'top' | 'right' | 'corner'
 
@@ -32,19 +32,19 @@ type SpaceProps = {
   language?: Language
 }
 
-function details(space: BoardSpace, index: number, language: Language, game: GameState): { icon?: SpaceIconName; note?: string; notePrefix?: string } {
+function details(space: BoardSpace, index: number, language: Language, game: GameState): { art?: SpaceArtName; note?: string; notePrefix?: string } {
   const edition = getEdition(game.editionId)
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const id = edition.spaces[index]?.id
   const price = edition.pricing.mode === 'custom' && id && edition.pricing.prices?.[id] !== undefined ? edition.pricing.prices[id] : 'price' in space ? space.price : 0
   const t = getUi(language)
-  const icon = getSpaceIcon(space)
+  const art = getSpaceArt(space, index)
   switch (space.type) {
     case 'property':
     case 'railroad':
-    case 'utility': return { icon, note: money(price) }
-    case 'tax': return { icon, notePrefix: t.pay, note: money(index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax) }
-    default: return { icon }
+    case 'utility': return { art, note: money(price) }
+    case 'tax': return { art, notePrefix: t.pay, note: money(index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax) }
+    default: return { art }
   }
 }
 
@@ -284,7 +284,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       restoreDialogTriggerFocus(triggerRef.current)
     }
   }, [dialogOpen])
-  const { icon, note, notePrefix } = details(space, index, language, game)
+  const { art, note, notePrefix } = details(space, index, language, game)
   const abbreviation = getEdition(game.editionId).spaces[index]?.abbreviation ?? space.name
   const phoneLabel = getPhoneSpaceLabel(space.name)
   const group = space.type === 'property' ? space.group : undefined
@@ -329,7 +329,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
               <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
               <span className="space__name-phone" aria-hidden="true">{phoneLabel.text}</span>
             </span>
-            {icon && <span className="space__icon" aria-hidden="true"><SpaceIcon name={icon} /></span>}
+            {art && <span className="space__icon" aria-hidden="true"><SpaceArt name={art} /></span>}
             {note && <span className="space__note">{notePrefix && <span className="space__note-prefix">{notePrefix} </span>}{note}</span>}
           </span>
         </button>
@@ -340,7 +340,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
             <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
             <span className="space__name-phone" aria-hidden="true">{phoneLabel.text}</span>
           </span>
-          {icon && <span className="space__icon" aria-hidden="true"><SpaceIcon name={icon} /></span>}
+          {art && <span className="space__icon" aria-hidden="true"><SpaceArt name={art} /></span>}
           {note && <span className="space__note">{notePrefix && <span className="space__note-prefix">{notePrefix} </span>}{note}</span>}
         </span>
       )}
