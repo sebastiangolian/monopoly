@@ -1624,7 +1624,8 @@
   /* Short screens keep the dice in view above the sheet. */
   @media (max-height: 720px) {
     .panel > .mobile-game-sheet:is([data-game-sheet='purchase'], [data-game-sheet='auction']) {
-      gap: 0.4rem;
+      gap: 0.3rem;
+      padding-top: 0.6rem;
     }
 
     .panel__auction-property {
