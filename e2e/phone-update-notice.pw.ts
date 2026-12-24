@@ -43,3 +43,32 @@ for (const viewport of [{ width: 390, height: 664 }, { width: 360, height: 640 }
     })
   })
 }
+
+test.describe('an open tab on its side', () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, e2eConfig: { propertyOwners: { 1: 0, 3: 0, 6: 0, 8: 0, 9: 0, 39: 0 } } })
+
+  test('scrolls its last buttons out from under the notice', async ({ game, page }) => {
+    await game.startGame()
+    await show(page, false)
+    await page.locator('#mobile-tab-properties').tap()
+    const last = page.locator('.panel__property-item').last().locator('button').filter({ visible: true }).last()
+    await last.scrollIntoViewIfNeeded()
+    await page.locator('#mobile-properties-panel').evaluate((panel) => { panel.scrollTop = panel.scrollHeight })
+    const covered = await last.evaluate((button) => {
+      const box = button.getBoundingClientRect()
+      return !button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
+    })
+    expect(covered).toBe(false)
+  })
+})
+
+test('the news about a finished update leaves the screen by itself', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/')
+  await page.evaluate(() => sessionStorage.setItem('monopoly:pwa-updated', '1'))
+  await page.reload()
+  const notice = page.locator('.pwa-update')
+  await expect(notice).toContainText('Monopoly updated to v')
+  await page.clock.runFor(9_000)
+  await expect(notice).toHaveCount(0)
+})

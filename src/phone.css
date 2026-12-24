@@ -3649,6 +3649,11 @@
     box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 30%);
   }
 
+  /* The end of an open tab can be scrolled out from under the notice. */
+  .app:has(> .pwa-update) .panel > [data-mobile-tab]:not([data-mobile-tab='game']) {
+    padding-bottom: 5rem;
+  }
+
   .app:has(> .pwa-update):has(.panel[data-mobile-tab-active='game']) > .header--hud {
     height: calc(100% - 4rem - var(--phone-tabs-height) - var(--phone-actions-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
