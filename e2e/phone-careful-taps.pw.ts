@@ -18,7 +18,7 @@ test.describe('a double tap', () => {
     await expect(page.locator('.space-dialog [data-action="unmortgage"]')).toBeVisible()
     await expect(cash).toContainText('$1,600')
     // A deliberate second tap still works.
-    await page.waitForTimeout(600); await tap()
+    await page.waitForTimeout(600); await page.locator('.space-dialog [data-action="unmortgage"]').tap()
     await expect(cash).toContainText('$1,490')
     await page.locator('.space-dialog__close').tap()
 
