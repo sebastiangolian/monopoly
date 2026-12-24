@@ -924,7 +924,12 @@ export default function GamePanel({
           {!computerActs && game.phase === 'endTurn' && <button type="button" className={turnEndsItself ? 'is-ending' : undefined} onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
           {!computerActs && game.phase === 'debt' && game.debt && <>
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
-            {!canPayDebt && <button type="button" className="mobile-action-bar__secondary" onClick={() => setConfirmBankruptcy(true)}>{ui.panel.declareBankruptcy}</button>}
+            {!canPayDebt && <button type="button" className="mobile-action-bar__secondary" onClick={(event) => {
+              // The question is in the debt sheet, which is hidden while the player looks at the properties.
+              setHiddenDebtKey(null)
+              bankruptcyOpenerRef.current = event.currentTarget
+              setConfirmBankruptcy(true)
+            }}>{ui.panel.declareBankruptcy}</button>}
           </>}
           {phone && !computerActs && ['roll', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
             <button type="button" className="mobile-action-bar__secondary mobile-action-bar__trade" aria-label={dictionary.dialogs.proposeTrade} title={dictionary.dialogs.proposeTrade}
