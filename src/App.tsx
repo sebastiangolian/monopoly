@@ -16,6 +16,7 @@ import PwaWakeLockControl from './components/PwaWakeLockControl'
 import SavedGame from './components/SavedGame'
 import Setup from './components/Setup'
 import StartHero from './components/StartHero'
+import VibrationControl from './components/VibrationControl'
 import { usePhoneLayout } from './components/usePhoneLayout'
 import {
   buy,
@@ -230,6 +231,7 @@ export default function App() {
           </label>
           <span id="auto-end-turn-hint" className="header__preference-hint">{ui.panel.autoEndTurnHint}</span>
         </div>
+        {phone && <VibrationControl events={displayGame.events} rollId={diceRoll.rollId} language={language} />}
         <PwaWakeLockControl language={language} />
         {game.phase !== 'gameOver' && (
           <button type="button" className="header__restart" data-closes-menu onClick={() => setRestartRequest((count) => count + 1)}>
