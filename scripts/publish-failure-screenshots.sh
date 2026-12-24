@@ -56,8 +56,8 @@ done
 
 git -C "$work" add -A
 git -C "$work" commit -q -m "ci: failure screenshots of ${sha:0:7} ($name)"
-# The other e2e workflow may push at the same time.
-for attempt in 1 2 3; do
+# The other e2e jobs may push at the same time.
+for attempt in 1 2 3 4 5 6; do
   if git -C "$work" push -q "$remote" "HEAD:$branch"; then
     for url in "${urls[@]}"; do echo "CI-SCREENSHOT: $url"; done
     exit 0
