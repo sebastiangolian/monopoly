@@ -5,7 +5,7 @@ import { test, expect } from './fixtures'
 
 const locales = ['en', 'pl', 'es'] as const
 const editions = ['usa', 'europe', 'poland'] as const
-const viewports = [{ width: 1440, height: 900 }, { width: 820, height: 1180 }] as const
+const viewports = [{ width: 1440, height: 900 }, { width: 1024, height: 1366 }] as const
 
 async function expectCentredCardWithDice(page: Page, label: string) {
   const metrics = await page.evaluate(() => {

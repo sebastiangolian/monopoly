@@ -121,12 +121,13 @@ test('English, Polish and Spanish game layouts fit mobile, tablet and desktop vi
     for (const viewport of [
       { width: 360, height: 800 },
       { width: 768, height: 1024 },
+      { width: 1024, height: 1366 },
       { width: 1440, height: 1000 },
     ]) {
       await page.setViewportSize(viewport)
       await expect(page.getByRole('group', { name: copy.board })).toBeVisible()
       // On a phone the language is in the Settings menu, which stays mounted while closed.
-      await expect(page.locator(viewport.width < 600 ? '.header__settings-button' : '.header__language select')).toBeVisible()
+      await expect(page.locator(viewport.width < 900 ? '.header__settings-button' : '.header__language select')).toBeVisible()
       await expect(page.locator('.header__language select')).toHaveAttribute('aria-label', copy.languageLabel)
       const dimensions = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,

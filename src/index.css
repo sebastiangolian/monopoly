@@ -338,7 +338,7 @@ body {
   overflow-wrap: anywhere;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 900px), (min-width: 600px) and (orientation: landscape) {
   .game-layout__panel .panel__actions {
     display: none;
   }
@@ -1597,7 +1597,7 @@ body {
 .space-dialog__grabber {
   display: none;
 }
-@media (max-width: 520px) {
+@media (max-width: 520px), (max-width: 899px) and (orientation: portrait) {
   .space-dialog__backdrop {
     display: flex;
     justify-content: center;
@@ -2181,7 +2181,7 @@ body {
   min-height: 1.25rem;
 }
 
-@media (max-width: 599px) {
+@media (max-width: 599px), (max-width: 899px) and (orientation: portrait) {
   .game-layout {
     display: flex;
     flex-direction: column;
@@ -2196,7 +2196,7 @@ body {
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 520px), (max-width: 899px) and (orientation: portrait) {
 
   .board {
     width: min(100%, calc(100dvh - 5.5rem));
@@ -2229,7 +2229,7 @@ body {
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 900px), (min-width: 768px) and (orientation: landscape) {
   .app__main {
     padding: 1rem;
   }
@@ -2344,7 +2344,7 @@ label:has(> input[type='radio']),
   font-size: clamp(11px, 1.9cqw, 13px);
 }
 
-@media (max-width: 520px) {
+@media (max-width: 520px), (max-width: 899px) and (orientation: portrait) {
   .panel__actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2499,7 +2499,7 @@ label:has(> input[type='radio']),
   outline: 3px solid #1d4ed8;
   outline-offset: 3px;
 }
-@media (max-width: 520px) {
+@media (max-width: 520px), (max-width: 899px) and (orientation: portrait) {
   .app-error__actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -2573,7 +2573,7 @@ label:has(> input[type='radio']),
 }
 
 /* Phones: an icon button keeps the header on one row; the label stays as its accessible name. */
-@media (max-width: 599px) {
+@media (max-width: 599px), (max-width: 899px) and (orientation: portrait) {
 
   .header__settings-button > span {
     position: absolute;
@@ -2704,7 +2704,7 @@ label:has(> input[type='radio']),
   display: none;
 }
 
-@media (max-width: 599px) {
+@media (max-width: 599px), (max-width: 899px) and (orientation: portrait) {
   .mobile-action-bar {
     position: fixed;
     z-index: 1000;
@@ -2776,7 +2776,7 @@ label:has(> input[type='radio']),
 }
 
 
-@media (max-width: 599px) {
+@media (max-width: 599px), (max-width: 899px) and (orientation: portrait) {
   .board__center {
     padding: 1.5cqw;
   }
@@ -2813,7 +2813,7 @@ label:has(> input[type='radio']),
 
 /* Stage 29: reserve real space for the mobile action bar and contain every
    control within the visual viewport, including devices with a bottom inset. */
-@media (max-width: 599px) {
+@media (max-width: 599px), (max-width: 899px) and (orientation: portrait) {
   html,
   body,
   #root {
@@ -2955,7 +2955,7 @@ label:has(> input[type='radio']),
   display: none;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 900px), (min-width: 600px) and (orientation: landscape) {
   .mobile-panel-tabs {
     display: grid;
     grid-template-columns: repeat(4, minmax(max-content, 1fr));
@@ -3060,7 +3060,7 @@ label:has(> input[type='radio']),
   }
 }
 
-@media (max-width: 599px) {
+@media (max-width: 599px), (max-width: 899px) and (orientation: portrait) {
   .mobile-panel-tabs {
     position: sticky;
     top: 0;
@@ -3118,7 +3118,7 @@ label:has(> input[type='radio']),
   margin: 0.5rem 0;
 }
 
-@media (max-width: 599px) {
+@media (max-width: 599px), (max-width: 899px) and (orientation: portrait) {
   .panel > .mobile-game-sheet {
     position: fixed;
     inset: 0;
@@ -3220,7 +3220,7 @@ label:has(> input[type='radio']),
   margin: 0.5rem 0;
 }
 
-@media (max-width: 599px) {
+@media (max-width: 599px), (max-width: 899px) and (orientation: portrait) {
   .panel > .mobile-game-sheet[data-sheet-open='false'] {
     display: none !important;
   }
@@ -3235,7 +3235,7 @@ label:has(> input[type='radio']),
   margin: 0;
 }
 
-@media (max-width: 599px) {
+@media (max-width: 599px), (max-width: 899px) and (orientation: portrait) {
   .panel > .panel__trade-handover {
     display: flex !important;
     flex-direction: column;
@@ -3603,7 +3603,7 @@ label:has(> input[type='radio']),
   font-weight: 500;
 }
 
-@media (max-width: 599px) {
+@media (max-width: 599px), (max-width: 899px) and (orientation: portrait) {
   .panel > .mobile-game-sheet[role='dialog'] {
     width: 100vw;
     height: 100dvh;
@@ -3713,7 +3713,7 @@ label:has(> input[type='radio']),
   color: #064e3b;
 }
 
-@media (min-width: 600px) and (max-width: 1099px) {
+@media (min-width: 900px) and (max-width: 1099px), (min-width: 600px) and (max-width: 1099px) and (orientation: landscape) {
   .game-layout {
     width: min(100%, 900px);
     gap: 0.75rem;
@@ -3776,7 +3776,7 @@ label:has(> input[type='radio']),
   }
 }
 
-@media (max-width: 599px) and (orientation: portrait) {
+@media (max-width: 899px) and (orientation: portrait) {
 
   .board-viewport__controls {
     justify-content: center;
@@ -4080,7 +4080,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
   white-space: nowrap;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 900px), (min-width: 600px) and (orientation: landscape) {
   .mobile-panel-tabs button {
     font-size: 0.9rem;
   }
@@ -4312,7 +4312,7 @@ fieldset:disabled > legend {
 
 .space-dialog__backdrop { color: var(--color-text-strong); }
 
-@media (max-width: 520px) {
+@media (max-width: 520px), (max-width: 899px) and (orientation: portrait) {
   .space-dialog {
     border-color: var(--color-border);
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
@@ -4320,7 +4320,7 @@ fieldset:disabled > legend {
   }
 }
 
-@media (max-width: 599px) {
+@media (max-width: 599px), (max-width: 899px) and (orientation: portrait) {
   .panel > .mobile-game-sheet {
     background-color: var(--color-surface);
     color: var(--color-text-strong);

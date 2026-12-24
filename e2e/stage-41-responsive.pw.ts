@@ -19,8 +19,8 @@ test.describe('Stage 41 responsive desktop', () => {
   })
 })
 
-test.describe('Stage 41 responsive tablet portrait', () => {
-  test.use({ viewport: { width: 820, height: 1180 } })
+test.describe('Stage 41 responsive large tablet portrait', () => {
+  test.use({ viewport: { width: 1024, height: 1366 } })
 
   test('keeps board actions visible and secondary panels reachable below the board', async ({ game, page }) => {
     await game.startGame()
@@ -31,7 +31,7 @@ test.describe('Stage 41 responsive tablet portrait', () => {
     await tabs.getByRole('tab', { name: 'Players' }).click()
     await expect(page.locator('#mobile-players-panel')).toBeVisible()
     await expect(page.locator('#mobile-players-panel')).toContainText('Alice')
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(820)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1024)
   })
 })
 

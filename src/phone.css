@@ -7,7 +7,7 @@
 }
 
 /* The picture needs room above a two-player form that fits without scrolling. */
-@media (max-width: 599px) and (orientation: portrait) and (min-height: 740px) {
+@media (max-width: 899px) and (orientation: portrait) and (min-height: 740px) {
   .start-hero {
     display: flex;
     align-items: center;
@@ -121,7 +121,7 @@
   from { transform: translate(3rem, -5rem) rotateX(520deg) rotateY(-600deg) rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg)); }
 }
 
-@media (max-width: 599px),
+@media (max-width: 599px), (max-width: 899px) and (orientation: portrait),
   (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
   .phone-status {
     display: grid;
@@ -524,7 +524,7 @@
 
 /* The board: every space with its name, owner, houses and pieces. Its proportions and the room
    for the names follow below for each orientation. */
-@media (max-width: 599px) and (orientation: portrait),
+@media (max-width: 899px) and (orientation: portrait),
   (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
   .board-viewport__stage {
     height: 100%;
@@ -945,7 +945,7 @@
 /* Upright: one fixed screen that never scrolls. The players' cards are on top, the board takes
    all the room in the middle, the action and the navigation stay at the bottom; the other tabs
    open as sheets over the board. */
-@media (max-width: 599px) and (orientation: portrait) {
+@media (max-width: 899px) and (orientation: portrait) {
   :root {
     --phone-tabs-height: 3.4rem;
     --phone-actions-height: 3.9rem;
@@ -1568,7 +1568,7 @@
 }
 
 /* Both orientations. */
-@media (max-width: 599px) and (orientation: portrait),
+@media (max-width: 899px) and (orientation: portrait),
   (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
   /* Safari zooms the page into a field with letters below 16 px, and the game then no longer fits the screen. */
   .panel .panel__auction-form input,

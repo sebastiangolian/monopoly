@@ -395,10 +395,10 @@ describe('responsive gameplay layout regressions', () => {
   const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
 
   it('preserves the portrait phone stack, four-tab navigation and fixed action bar', () => {
-    expect(css).toMatch(/@media \(max-width: 599px\)\s*\{[\s\S]*?\.game-layout\s*\{[\s\S]*?flex-direction: column/)
+    expect(css).toMatch(/@media \(max-width: 599px\), \(max-width: 899px\) and \(orientation: portrait\)\s*\{[\s\S]*?\.game-layout\s*\{[\s\S]*?flex-direction: column/)
     expect(css).toMatch(/\.mobile-panel-tabs\s*\{[\s\S]*?display: grid/)
     expect(css).toMatch(/\.mobile-action-bar\s*\{[\s\S]*?display: none/)
-    expect(css).toMatch(/@media \(max-width: 599px\)\s*\{[\s\S]*?\.mobile-action-bar\s*\{[\s\S]*?position: fixed/)
+    expect(css).toMatch(/@media \(max-width: 599px\), \(max-width: 899px\) and \(orientation: portrait\)\s*\{[\s\S]*?\.mobile-action-bar\s*\{[\s\S]*?position: fixed/)
     expect(css).toContain(".panel[data-mobile-tab-active='game'] > [data-mobile-tab='players']")
     expect(css).toContain(".panel[data-mobile-tab-active='players'] > :not(.mobile-panel-tabs):not([data-mobile-tab='players']):not(.mobile-action-bar)")
     expect(css).toContain(".panel[data-mobile-tab-active='properties'] > :not(.mobile-panel-tabs):not([data-mobile-tab='properties']):not(.mobile-action-bar)")

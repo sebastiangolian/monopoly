@@ -65,7 +65,7 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
             const cards = [...element.querySelectorAll<HTMLElement>('.panel__property-card')]
             const actions = [...element.querySelectorAll<HTMLElement>('.panel__property-actions')]
             // Phones held upright list only the actions available now, side by side.
-            const phone = window.matchMedia('(max-width: 599px) and (orientation: portrait)').matches
+            const phone = window.matchMedia('(max-width: 899px) and (orientation: portrait)').matches
             const buttons = [...element.querySelectorAll<HTMLButtonElement>('.panel__property-actions button')]
               .filter((button) => !phone || !button.disabled)
             return {

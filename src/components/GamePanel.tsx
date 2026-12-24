@@ -237,7 +237,7 @@ export default function GamePanel({
     if (!dialog) return
     const activeDialog = dialog
     const previousBodyOverflow = document.body.style.overflow
-    const lockPageScroll = window.matchMedia?.('(max-width: 599px)').matches ?? false
+    const lockPageScroll = window.matchMedia?.('(max-width: 599px), (max-width: 899px) and (orientation: portrait)').matches ?? false
     if (lockPageScroll) document.body.style.overflow = 'hidden'
     const trigger = confirmRestart ? restartOpenerRef.current
       : confirmBankruptcy ? bankruptcyOpenerRef.current
