@@ -51,7 +51,7 @@ function mockStateHooks() {
 
 describe('App saved-game startup', () => {
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.mocked(React.useEffect).mockReset() })
-  it('offers resume and start game, and restores the complete saved state', () => {
+  it('offers resume and a new game, and restores the complete saved state', () => {
     const game = createGame(['Ann', 'Bob'])
     vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'loaded', game })
     const setters = mockStateHooks()
@@ -60,22 +60,22 @@ describe('App saved-game startup', () => {
 
     expect(markup).toContain('Saved game found')
     expect(markup).toContain('Resume game')
-    expect(markup).toContain('Start game')
+    expect(markup).toContain('New game')
     findElement(tree, (element) => element.type === 'button' && element.props.children === 'Resume game')?.props.onClick()
     expect(setters[4]).toHaveBeenCalledWith(game)
     expect(setters[7]).toHaveBeenCalledWith(null)
   })
 
-  it('clears the previous save when Start game is selected', () => {
+  it('keeps the save when New game is selected, until the new game starts', () => {
     const game = createGame(['Ann', 'Bob'])
     const remove = vi.spyOn(persistence, 'removeGameSave').mockReturnValue(true)
     vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'loaded', game })
     const setters = mockStateHooks()
     const tree = App()
-    findElement(tree, (element) => element.type === 'button' && element.props.children === 'Start game')?.props.onClick()
-    expect(remove).toHaveBeenCalledOnce()
-    expect(setters[7]).toHaveBeenCalledWith(null)
-
+    findElement(tree, (element) => element.type === 'button' && element.props.children === 'New game')?.props.onClick()
+    expect(remove).not.toHaveBeenCalled()
+    expect(setters[7]).not.toHaveBeenCalled()
+    expect(setters[8]).toHaveBeenCalledWith(true)
   })
 
   it('starts a new game from the setup screen when no save exists', () => {
