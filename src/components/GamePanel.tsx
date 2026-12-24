@@ -921,10 +921,25 @@ export default function GamePanel({
       </div>
       {propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
         <section className="panel__properties" data-mobile-tab="properties" id="mobile-properties-panel" role="tabpanel" aria-labelledby="mobile-tab-properties" tabIndex={0}>
-          <h2 id="manage-properties-heading">{interpolate(ui.panel.manageProperties, { player: propertyManager.name })}</h2>
+          <h2 id="manage-properties-heading">
+            {phone ? (
+              <>
+                <span className="sr-only">{interpolate(ui.panel.manageProperties, { player: propertyManager.name })}</span>
+                <span className="panel__properties-owner" aria-hidden="true">
+                  <span className="token" style={{ background: propertyManager.color }}><TokenFigure index={game.players.indexOf(propertyManager)} /></span>
+                  <span>{propertyManager.name}</span>
+                </span>
+              </>
+            ) : interpolate(ui.panel.manageProperties, { player: propertyManager.name })}
+          </h2>
           <div className="panel__bank-supply">
-            <p>{interpolate(ui.panel.bankHouseSupply, { available: availableHouseSupply(game), total: MAX_HOUSES })}</p>
-            <p>{interpolate(ui.panel.bankHotelSupply, { available: availableHotelSupply(game), total: MAX_HOTELS })}</p>
+            {phone && <span aria-hidden="true">{ui.panel.bank}</span>}
+            {([['house', ui.panel.bankHouseSupply, availableHouseSupply(game), MAX_HOUSES], ['hotel', ui.panel.bankHotelSupply, availableHotelSupply(game), MAX_HOTELS]] as const).map(([kind, text, available, total]) => (
+              <p key={kind}>
+                {phone && <span aria-hidden="true"><BuildingIcon kind={kind} /> {available}</span>}
+                <span className={phone ? 'sr-only' : undefined}>{interpolate(text, { available, total })}</span>
+              </p>
+            ))}
           </div>
           {manageableProperties.length === 0 ? (
             <p>{ui.panel.noProperties}</p>
@@ -1145,7 +1160,7 @@ export default function GamePanel({
           return (
             <li key={p.id} className={[playerIndex === game.current ? 'is-current' : '', p.bankrupt ? 'is-bankrupt' : ''].filter(Boolean).join(' ') || undefined} aria-current={playerIndex === game.current ? 'true' : undefined}>
               <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 }) + (p.controller === 'computer' ? `, ${ui.computerPlayer}, ${p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal}` : '')} data-player-number={playerIndex + 1}><TokenFigure index={playerIndex} /></span>{' '}
-              <strong>{p.name}</strong>{p.controller === 'computer' && <span className="panel__computer-label"> <span aria-hidden="true">🤖</span> ({ui.computerPlayer} · {p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal})</span>} — {money(p.cash, language)}{p.bankrupt && <span className="panel__badge panel__badge--bankrupt"> {ui.panel.bankrupt}</span>}
+              <strong>{p.name}</strong>{p.controller === 'computer' && <span className="panel__computer-label"> <span aria-hidden="true">🤖</span> ({ui.computerPlayer} · {p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal})</span>}{phone ? <span className="panel__player-cash">{money(p.cash, language)}</span> : <> — {money(p.cash, language)}</>}{p.bankrupt && <span className="panel__badge panel__badge--bankrupt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__badge panel__badge--jail">
                   <span aria-hidden="true">🔒 </span>{jailStatusText(jailAttemptsLeft(p))}
@@ -1174,8 +1189,13 @@ export default function GamePanel({
                         return (
                           <li key={index} className={`panel__owned-chip${mortgaged ? ' is-mortgaged' : ''}`}>
                             <span className={space?.type === 'property' ? `panel__owned-swatch space--group-${space.group}` : 'panel__owned-swatch panel__owned-swatch--plain'} aria-hidden="true" />
-                            {space?.name}
-                            {mortgaged && <span className="panel__owned-marker">{ui.panel.mortgagedShort}</span>}
+                            <span className="panel__owned-name">{space?.name}</span>
+                            {mortgaged && <span className="panel__owned-marker panel__owned-marker--mortgage">{ui.panel.mortgagedShort}</span>}
+                            {phone && building ? (
+                              <span className="panel__owned-buildings" aria-hidden="true">
+                                {building === 'hotel' ? <BuildingIcon kind="hotel" /> : Array.from({ length: building }, (_, house) => <BuildingIcon key={house} kind="house" />)}
+                              </span>
+                            ) : null}
                             {building === 'hotel'
                               ? <span className="panel__owned-marker">{ui.panel.hotelsShort}</span>
                               : typeof building === 'number' && building > 0
