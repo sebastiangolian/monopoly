@@ -515,27 +515,35 @@ body {
 
 .space--group-brown {
   --group-color: #8b4f2a;
+  --group-ink: #fff;
 }
 .space--group-lightBlue {
   --group-color: #8fd3f4;
+  --group-ink: #17231d;
 }
 .space--group-pink {
   --group-color: #e0509c;
+  --group-ink: #17231d;
 }
 .space--group-orange {
   --group-color: #f28c28;
+  --group-ink: #17231d;
 }
 .space--group-red {
   --group-color: #d62828;
+  --group-ink: #fff;
 }
 .space--group-yellow {
   --group-color: #f7d51d;
+  --group-ink: #17231d;
 }
 .space--group-green {
   --group-color: #1f9d55;
+  --group-ink: #0d1a13;
 }
 .space--group-darkBlue {
   --group-color: #1d4ed8;
+  --group-ink: #fff;
 }
 
 /* Compact edition labels preserve legibility on phone-sized boards. */
@@ -894,6 +902,8 @@ body {
   background: #fff;
   color: #222;
 }
+/* The large picture belongs to the card on a phone table. */
+.card-draw__figure { display: none; }
 .card-draw--chance { border-color: #f57c00; }
 .card-draw--communityChest { border-color: #1e88e5; }
 .card-draw__deck { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
