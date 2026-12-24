@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 /** Phones, unfolded phones and small tablets, upright and on their side; the same conditions as in phone.css. */
-export const PHONE_QUERY = '(max-width: 899px) and (orientation: portrait), (orientation: landscape) and (max-width: 1024px) and (max-height: 900px)'
+export const PHONE_QUERY = '(max-width: 899px) and (orientation: portrait), (orientation: landscape) and (max-width: 1099px)'
 
 const phoneMedia = () => (typeof window === 'undefined' ? undefined : window.matchMedia?.(PHONE_QUERY))
 
