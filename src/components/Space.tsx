@@ -108,7 +108,7 @@ export function handleDialogKeyDown(
   }
 }
 
-function RentTable({ space, index, edition, language = 'en' }: { space: PurchasableSpace; index: number; edition: ReturnType<typeof getEdition>; language?: Language }) {
+function RentTable({ space, index, edition, language = 'en', currentLevel }: { space: PurchasableSpace; index: number; edition: ReturnType<typeof getEdition>; language?: Language; /** The row that applies now: houses built, or railroads and utilities owned. */ currentLevel?: number }) {
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const t = getUi(language)
   if (space.type === 'property') {
@@ -119,7 +119,7 @@ function RentTable({ space, index, edition, language = 'en' }: { space: Purchasa
         <thead><tr><th>{t.level}</th><th>{t.rent}</th></tr></thead>
         <tbody>
           {t.propertyRentLevels.map((level, index) => (
-            <tr key={level}><td>{level}</td><td>{money(rents[index])}</td></tr>
+            <tr key={level} className={index === currentLevel ? 'is-current' : undefined}><td>{level}</td><td>{money(rents[index])}</td></tr>
           ))}
         </tbody>
       </table>
@@ -130,7 +130,7 @@ function RentTable({ space, index, edition, language = 'en' }: { space: Purchasa
       <table className="space-dialog__rent-table">
         <thead><tr><th>{t.railroadCount}</th><th>{t.rent}</th></tr></thead>
         <tbody>{(edition.pricing.mode === 'custom' ? edition.pricing.railroadRents : RAILROAD_RENT).map((rent, index) => (
-          <tr key={rent}><td>{index + 1}</td><td>{money(rent)}</td></tr>
+          <tr key={rent} className={index === currentLevel ? 'is-current' : undefined}><td>{index + 1}</td><td>{money(rent)}</td></tr>
         ))}</tbody>
       </table>
     )
@@ -139,7 +139,7 @@ function RentTable({ space, index, edition, language = 'en' }: { space: Purchasa
     <table className="space-dialog__rent-table">
       <thead><tr><th>{t.utilityCount}</th><th>{t.diceMultiplier}</th></tr></thead>
       <tbody>{(edition.pricing.mode === 'custom' ? edition.pricing.utilityMultipliers : UTILITY_MULTIPLIERS).map((multiplier, index) => (
-        <tr key={multiplier}><td>{index + 1}</td><td>×{multiplier}</td></tr>
+        <tr key={multiplier} className={index === currentLevel ? 'is-current' : undefined}><td>{index + 1}</td><td>×{multiplier}</td></tr>
       ))}</tbody>
     </table>
   )
@@ -163,6 +163,11 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
   const ownerId = game.owners[index]
   const owner = game.players.find((player) => player.id === ownerId)
   const mortgaged = game.mortgaged.includes(index)
+  const development = game.buildings[index]
+  const sameKindOwned = Object.entries(game.owners).filter(([position, id]) => id === ownerId && getEdition(game.editionId).spaces[Number(position)]?.space.type === space.type).length
+  const currentLevel = ownerId === undefined || mortgaged ? undefined
+    : space.type === 'property' ? (development === 'hotel' ? 5 : development ?? 0)
+      : sameKindOwned - 1
   const diceTotal = game.dice ? game.dice[0] + game.dice[1] : null
   const currentRent = calculateRent(index, game.owners, diceTotal ?? 0, game.mortgaged, game.buildings, getEdition(game.editionId))
   const spaceId = edition.spaces[index]?.id
@@ -188,7 +193,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
   return (
     <div className="space-dialog__backdrop" onClick={onClose}>
       <section
-        className="space-dialog"
+        className={`space-dialog${space.type === 'property' ? ` space--group-${space.group}` : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={`space-dialog-title-${index}`}
@@ -228,7 +233,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
           {space.type === 'property' && <div><dt>{t.houseCost}</dt><dd>{money(edition.pricing.mode === 'custom' ? edition.pricing.houseCosts[space.group] : HOUSE_COST_BY_GROUP[space.group])}</dd></div>}
         </dl>
         <h3>{t.rentTable}</h3>
-        <RentTable space={space} index={index} edition={edition} language={language} />
+        <RentTable space={space} index={index} edition={edition} language={language} currentLevel={currentLevel} />
         {space.type === 'utility' && owner && !mortgaged && diceTotal === null && (
           <p className="space-dialog__hint">{t.utilityHint}</p>
         )}

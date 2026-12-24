@@ -9,6 +9,7 @@ import TabIcon from './TabIcon'
 import TokenFigure from './TokenFigure'
 import TradeProposalForm from './TradeProposalForm'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
+import BuildingIcon from './BuildingIcon'
 import CashList from './CashList'
 import { getEdition } from '../editions'
 import { formatCurrency, formatCardCurrency } from '../editions/format'
@@ -995,6 +996,13 @@ export default function GamePanel({
                         <span className="panel__property-status">
                           <span className="panel__property-status-plain">{ui.panel.status} {!mortgaged && notMortgagedStatus}{!mortgaged && developmentStatus && ' · '}</span>
                           {mortgaged ? ui.panel.mortgaged : developmentStatus}
+                          {phone && !mortgaged && space.type === 'property' && (
+                            <span className="panel__property-houses" aria-hidden="true">
+                              {development === 'hotel'
+                                ? <BuildingIcon kind="hotel" />
+                                : Array.from({ length: 4 }, (_, house) => <span key={house} className={house < development ? 'is-built' : undefined}><BuildingIcon kind="house" /></span>)}
+                            </span>
+                          )}
                         </span>
                       </header>
                       <dl className="panel__property-details">

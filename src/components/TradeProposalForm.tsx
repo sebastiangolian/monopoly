@@ -6,6 +6,7 @@ import type { DeckName, GameState, TradeAssets } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
+import TokenFigure from './TokenFigure'
 
 type Props = {
   game: GameState
@@ -109,7 +110,7 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
                   setRequestProperties([])
                   setRequestCards([])
                 }} />
-              <span className="trade-form__partner-token" style={{ background: partner.color }} aria-hidden="true" />
+              <span className="trade-form__partner-token" style={{ background: partner.color }} data-player-number={game.players.indexOf(partner) + 1} aria-hidden="true"><TokenFigure index={game.players.indexOf(partner)} /></span>
               <span className="trade-form__partner-name">{partner.name}</span> <small>{money(partner.cash)}</small>
             </label>
           ))}

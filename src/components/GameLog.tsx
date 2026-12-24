@@ -4,6 +4,7 @@ import type { GameEvent } from '../game/events'
 import type { GameState, TradeAssets } from '../game/state'
 import { getDictionary, type Language } from '../i18n'
 import { getUi } from '../i18n/ui'
+import TokenFigure from './TokenFigure'
 
 type GameLogProps = { game: GameState; language?: Language }
 
@@ -102,6 +103,13 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
   }
 }
 
+/** The piece of the player who acted, for the phone log; wider layouts keep plain text. */
+function LogToken({ game, actorId }: { game: GameState; actorId: number | null }) {
+  const index = game.players.findIndex((player) => player.id === actorId)
+  if (index < 0) return null
+  return <span className="game-log__token" style={{ background: game.players[index].color }} data-player-number={index + 1} aria-hidden="true"><TokenFigure index={index} /></span>
+}
+
 export default function GameLog({ game, language = 'en' }: GameLogProps) {
   const events = game.events ?? []
   const t = getDictionary(language).log
@@ -118,6 +126,7 @@ export default function GameLog({ game, language = 'en' }: GameLogProps) {
         <ol className="game-log__entries" aria-label={t.newestFirst} reversed>
           {[...events].reverse().map((event) => (
             <li className={`game-log__entry${event.actorId !== null && game.players.find((player) => player.id === event.actorId)?.controller === 'computer' ? ' game-log__entry--computer' : ''}`} key={event.id} data-actor={event.actorId ?? undefined}>
+              <LogToken game={game} actorId={event.actorId} />
               <span className="game-log__meta">{getDictionary(language).common.turn} {event.turn} · #{event.id}</span>
               <p>{describeGameEvent(event, game, language)}</p>
             </li>
