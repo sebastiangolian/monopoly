@@ -1709,7 +1709,46 @@
   }
 
   .panel__property-item {
-    padding: 0.3rem 0.4rem 0.3rem 0.55rem;
+    position: relative;
+    padding: 0.3rem 0.4rem 0.3rem 1rem;
+    overflow: hidden;
+    border: 1px solid #b9c4bd;
+    border-radius: 0.6rem;
+    background: #fffdf6;
+  }
+
+  /* The street's colour runs down the whole row, like the edge of its deed. */
+  .panel__property-header > .panel__property-swatch {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0.6rem;
+    height: auto;
+    border-radius: 0;
+  }
+
+  .panel__property-item[data-mortgaged='true'] {
+    background: repeating-linear-gradient(135deg, #ececec 0 6px, #fafafa 6px 12px);
+  }
+
+  .panel__property-houses {
+    display: inline-flex;
+    gap: 0.15rem;
+    margin-inline-start: 0.4rem;
+    color: #c4cec8;
+    font-size: 0.85rem;
+    vertical-align: -0.12rem;
+  }
+
+  .panel__property-houses .is-built {
+    color: #087a35;
+  }
+
+  .panel__property-houses > .building--hotel {
+    color: #c81e1e;
+  }
+
+  .panel__property-houses > span {
+    display: inline-flex;
   }
 
   .panel__property-card {
@@ -1732,7 +1771,6 @@
   }
 
   .panel__property-status {
-    padding-inline-start: 1.25rem;
     color: #4b5563;
     font-size: 0.78rem;
   }
@@ -1757,6 +1795,125 @@
     width: auto;
     padding: 0.3rem 0.5rem;
     font-size: 0.8rem;
+  }
+
+  /* Building is what the list is for; mortgaging is the way out. */
+  .panel__property-actions > button:not(:last-child):not(.space__details-trigger) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-subtle);
+    color: #064832;
+  }
+
+  .panel__properties {
+    border: 0;
+  }
+
+  .panel__properties h2 {
+    font-size: 1.15rem;
+  }
+
+  .panel__property-group-title {
+    font-size: 0.95rem;
+  }
+
+  /* Players: their piece and colour, then their streets as small deeds. */
+  .panel__players {
+    gap: 0.6rem;
+  }
+
+  .panel__players > li {
+    padding: 0.6rem 0.7rem;
+    border: 1px solid #b9c4bd;
+    border-radius: 0.8rem;
+    background: #fff;
+    font-size: 1rem;
+  }
+
+  .panel__players > li.is-current {
+    border: 2px solid #ffc400;
+    background: #fffbe9;
+    box-shadow: 0 0 0 1px #171717;
+  }
+
+  .panel__players > li > .token {
+    width: 2rem;
+    height: 2rem;
+    margin-inline-end: 0.3rem;
+  }
+
+  .panel__net-worth {
+    font-size: 0.9rem;
+  }
+
+  .panel__owned {
+    gap: 0.35rem;
+    font-size: 0.8rem;
+  }
+
+  .panel__owned-group {
+    gap: 0.35rem;
+  }
+
+  .panel__owned .panel__owned-chip {
+    position: relative;
+    padding: 0.3rem 0.5rem 0.3rem 0.85rem;
+    overflow: hidden;
+    border: 1px solid #9ca8a1;
+    border-radius: 0.4rem;
+    background: #fffdf6;
+  }
+
+  .panel__owned-chip > .panel__owned-swatch {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0.45rem;
+    height: auto;
+    border-radius: 0;
+  }
+
+  /* The log: who did it on the left, what happened on the right. */
+  .panel > [data-mobile-tab='log'] .game-log {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .panel[data-mobile-tab-active='log'] .game-log__entries {
+    display: grid;
+    gap: 0.4rem;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    list-style: none;
+  }
+
+  .game-log__entries > .game-log__entry {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: 0.6rem;
+    align-items: center;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #ccd6d0;
+    border-radius: 0.6rem;
+    background: #fff;
+    font-size: 0.9rem;
+  }
+
+  .game-log__entry > * {
+    grid-column: 2;
+  }
+
+  .game-log__entry > .game-log__token {
+    display: grid;
+    grid-row: 1 / 3;
+    grid-column: 1;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 50%);
   }
 
   /* Auction: the offer, one-tap raises and everyone's cash on one screen. The turn order and the
@@ -1876,8 +2033,18 @@
   }
 
   .space-dialog h2 {
-    margin-bottom: 0.4rem;
-    font-size: 1.15rem;
+    margin: 0 3.4rem 0.6rem 0;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid #26332c;
+    border-radius: 0.6rem;
+    background: var(--group-color, #d8dcd9);
+    color: var(--group-ink, #17231d);
+    font-size: 1.2rem;
+    line-height: 1.15;
+  }
+
+  .space-dialog__band {
+    display: none;
   }
 
   .space-dialog h3 {
@@ -1982,6 +2149,54 @@
     border-radius: 0.6rem;
     font-size: 0.82rem;
     line-height: 1.15;
+  }
+
+  /* Players and deeds are picked by tapping the card itself; the tick marks what is chosen. */
+  .trade-form__chip {
+    position: relative;
+    overflow: hidden;
+    border: 1.5px solid #9ca8a1;
+    background: #fffdf6;
+  }
+
+  .trade-form__chip > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .trade-form__chips .trade-form__chip {
+    padding-inline-start: 0.95rem;
+  }
+
+  .trade-form__chip > .trade-form__swatch {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0.5rem;
+    height: auto;
+    border-radius: 0;
+  }
+
+  .trade-form__chip:has(> input:checked) {
+    border-color: var(--color-primary);
+    background: #d9f0e4;
+    box-shadow: 0 0 0 1.5px var(--color-primary);
+  }
+
+  .trade-form__chip:has(> input:checked)::after {
+    content: '✓';
+    margin-inline-start: auto;
+    color: var(--color-primary-active);
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+
+  .trade-form__chip:has(> input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
   }
 
   .trade-form .panel__trade-hint {

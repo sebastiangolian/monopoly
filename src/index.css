@@ -1508,6 +1508,10 @@ body {
 .space-dialog__rent-table td:last-child {
   text-align: right;
 }
+.space-dialog__rent-table tr.is-current td {
+  background: #fff3c4;
+  font-weight: 700;
+}
 .space-dialog__hint {
   margin: 0.75rem 0 0;
   font-size: 0.85rem;
@@ -1835,7 +1839,8 @@ body {
 .trade-form__partners-label { flex: 1 1 100%; font-weight: 650; }
 .trade-form__partner { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 0; }
 .trade-form__partner-token {
-  flex: 0 0 .85rem; width: .85rem; height: .85rem; border: 1px solid rgb(0 0 0 / 40%); border-radius: 50%;
+  display: inline-grid; place-items: center;
+  flex: 0 0 1.35rem; width: 1.35rem; height: 1.35rem; border: 1px solid rgb(0 0 0 / 40%); border-radius: 50%;
 }
 .trade-form__partner-name { min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
 .trade-form__partner small { color: #374151; font-variant-numeric: tabular-nums; }
@@ -1917,6 +1922,8 @@ body {
 .panel__computer-thinking[data-paused='true'] .panel__computer-thinking-indicator { animation: none; color: #64748b; }
 @keyframes computer-thinking-pulse { 50% { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .panel__computer-thinking-indicator { animation: none; } }
+/* Players' pieces belong to the phone log. */
+.game-log__token { display: none; }
 .game-log__meta {
   display: block;
   color: #4b5563;
