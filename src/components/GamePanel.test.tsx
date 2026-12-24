@@ -405,14 +405,6 @@ describe('responsive gameplay layout regressions', () => {
     expect(css).toContain(".panel[data-mobile-tab-active='log'] > :not(.mobile-panel-tabs):not([data-mobile-tab='log']):not(.mobile-action-bar)")
   })
 
-  it('places board left and panel right in landscape and constrains document scrolling', () => {
-    expect(css).toContain('@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (min-height: 501px) and (max-height: 900px)')
-    expect(css).toMatch(/\.game-layout\s*\{[\s\S]*?grid-template-columns: minmax\(0, min\(68dvh, 52vw\)\) minmax\(0, 1fr\)/)
-    expect(css).toMatch(/html,\s*body,\s*#root\s*\{[\s\S]*?height: 100%;[\s\S]*?overflow: hidden/)
-    expect(css).toMatch(/\.game-layout__panel\s*\{[\s\S]*?overflow-x: hidden;[\s\S]*?overflow-y: auto/)
-    expect(css).toMatch(/\.board-viewport__stage\s*\{[\s\S]*?min-height: 0/)
-  })
-
 })
 
 describe('Manage properties panel', () => {

@@ -20,6 +20,8 @@ const viewports = [
   // An unfolded phone and a small tablet.
   { width: 673, height: 841, smallest: 8 },
   { width: 820, height: 1180, smallest: 8 },
+  { width: 841, height: 673, smallest: 7 },
+  { width: 1024, height: 768, smallest: 8 },
   { width: 932, height: 430, smallest: 7 },
   { width: 844, height: 390, smallest: 6.5 },
   // Small phones on their side show short names in the narrow top and bottom rows.

@@ -213,7 +213,6 @@ describe('Stage 41 responsive and accessibility contracts', () => {
     expect(responsiveStyles).toContain('@media (min-width: 900px) and (max-width: 1099px), (min-width: 600px) and (max-width: 1099px) and (orientation: landscape)')
     expect(responsiveStyles).toContain('@media (min-width: 1100px) and (orientation: landscape)')
     expect(responsiveStyles).toContain('@media (max-width: 899px) and (orientation: portrait)')
-    expect(responsiveStyles).toContain('@media (orientation: landscape) and (min-width: 480px) and (max-width: 1024px)')
   })
 
   it('keeps interactive targets at least 44px and gives keyboard focus a visible outline', () => {

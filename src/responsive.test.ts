@@ -98,12 +98,12 @@ describe('Stage 41 desktop navigation layout contract', () => {
 describe('Stage 41 board-first layout contract', () => {
   it('keeps compact centre actions on desktop and hides them on phone layouts', () => {
     expect(css).toMatch(/\.board-center-actions\s*\{[^}]*display:\s*grid/)
-    expect(css).toMatch(/@media\s*\(max-width:\s*599px\), \(max-width:\s*899px\)\s*and\s*\(orientation:\s*portrait\)\s*\{[\s\S]*?\.board-center-actions\s*\{[^}]*display:\s*none/)
+    expect(phoneCss).toMatch(/\.board-center-actions\s*\{[^}]*display:\s*none/)
   })
 
-  it('preserves Stage 31 landscape controls in the right-hand panel', () => {
-    expect(css).toMatch(/@media\s*\(orientation:\s*landscape\)[\s\S]*?\.game-layout__panel \.panel__actions\s*\{[^}]*display:\s*flex/)
-    expect(css).toMatch(/@media\s*\(orientation:\s*landscape\)[\s\S]*?\.board-center-actions\s*\{[^}]*display:\s*none/)
+  it('puts the action bar and the navigation beside the board on phones and small tablets on their side', () => {
+    expect(phoneCss).toMatch(/@media \(orientation: landscape\) and \(max-width: 1024px\) and \(max-height: 900px\)[\s\S]*?\.game-layout\s*\{[^}]*grid-template-columns:\s*var\(--phone-board-width\)/)
+    expect(phoneCss).toMatch(/@media \(orientation: landscape\) and \(max-width: 1024px\) and \(max-height: 900px\)[\s\S]*?\.mobile-panel-tabs\s*\{[^}]*order:\s*2/)
   })
 })
 

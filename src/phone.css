@@ -546,7 +546,7 @@
 /* The board: every space with its name, owner, houses and pieces. Its proportions and the room
    for the names follow below for each orientation. */
 @media (max-width: 899px) and (orientation: portrait),
-  (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
+  (orientation: landscape) and (max-width: 1024px) and (max-height: 900px) {
   .board-viewport__stage {
     height: 100%;
     aspect-ratio: auto;
@@ -934,9 +934,15 @@
   }
 }
 
-/* Two or three lines about the others need the room of the piles and of the hint. */
+/* Two or three lines about the others need the room of the piles, on a low table also of the hint. */
+@container (max-height: 730px) {
+  .phone-status:has(> .phone-status__recap > :nth-child(2)) .phone-status__decks {
+    display: none;
+  }
+}
+
 @container (max-height: 640px) {
-  .phone-status:has(> .phone-status__recap > :nth-child(2)) :is(.phone-status__decks, .phone-status__roll-hint) {
+  .phone-status:has(> .phone-status__recap > :nth-child(2)) .phone-status__roll-hint {
     display: none;
   }
 }
@@ -1002,7 +1008,11 @@
     min-height: 0;
     padding-bottom: 0.25rem;
   }
+}
 
+/* A tall board: upright, and on its side when the screen is high enough. */
+@media (max-width: 899px) and (orientation: portrait),
+  (orientation: landscape) and (max-width: 1024px) and (min-height: 501px) and (max-height: 900px) {
   .board-viewport__stage .board {
     grid-template-columns: 1.95fr repeat(9, minmax(0, 1fr)) 1.95fr;
     grid-template-rows: 1.9fr repeat(9, minmax(0, 1fr)) 1.9fr;
@@ -1159,9 +1169,10 @@
   }
 }
 
-/* On its side: the board fills the height on the left; the players' cards, the action bar, the
-   navigation and every decision share the column on the right. */
-@media (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
+/* On its side, also an unfolded phone or a small tablet: the board fills the height on the left;
+   the players' cards, the action bar, the navigation and every decision share the column on the
+   right. */
+@media (orientation: landscape) and (max-width: 1024px) and (max-height: 900px) {
   :root {
     --phone-tabs-height: 3.2rem;
     --phone-actions-height: 3.75rem;
@@ -1215,6 +1226,139 @@
     height: 100%;
   }
 
+  .game-layout__panel {
+    position: relative;
+    height: calc(100% - var(--phone-header-height));
+    max-height: none;
+    margin: var(--phone-header-height) 0 0;
+    overflow: visible;
+  }
+
+  .game-layout__panel > .panel {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0;
+    height: 100%;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .mobile-action-bar {
+    order: 1;
+    width: auto;
+    height: var(--phone-actions-height);
+    border-radius: 0.75rem 0.75rem 0 0;
+  }
+
+  .mobile-panel-tabs {
+    order: 2;
+    height: var(--phone-tabs-height);
+    padding: 0;
+  }
+
+  .panel > [data-mobile-tab]:not([data-mobile-tab='game']) {
+    inset: 0 0 calc(var(--phone-tabs-height) + var(--phone-actions-height));
+    border-radius: 0.75rem 0.75rem 0 0;
+  }
+}
+
+/* A phone on its side: the table in the middle is wide and low, the space card beside the dice. */
+@media (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
+  .phone-status {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(min-content, 0.87fr);
+    align-items: center;
+    column-gap: 0.75rem;
+    width: calc(100% - 8cqw);
+    height: calc(100% - 14cqh);
+  }
+
+  .phone-status__head,
+  .phone-status__event,
+  .phone-status__recap {
+    grid-column: 1 / -1;
+  }
+
+  .phone-status__event,
+  .phone-status__recap {
+    grid-row: 3;
+  }
+
+  /* Sized by the table, not by the text: with large text both still fit side by side. */
+  .phone-status__roll {
+    align-self: center;
+    margin-top: 0;
+    padding: min(0.6rem, 2.2cqh) min(0.6rem, 2.2cqw);
+  }
+
+  .phone-status__dice {
+    gap: min(1.4rem, 5cqw);
+  }
+
+  .phone-status__dice .die--solid {
+    --die: clamp(30px, min(8.5cqw, 13cqh), 3.4rem);
+  }
+
+  .phone-status__space {
+    font-size: clamp(13px, 3cqw, 1.15rem);
+  }
+
+  .phone-space-card {
+    padding: 0.3rem 0.35rem;
+  }
+
+  .phone-space-card--property {
+    padding-top: 0.9rem;
+  }
+
+  .phone-space-card__detail,
+  .phone-status .phone-status__roll-hint {
+    font-size: clamp(11px, 2.6cqw, 0.85rem);
+  }
+
+  /* Low and wide: what was paid beside the words, below the space card and the dice. */
+  .game-notification:not(.game-notification--turn) {
+    bottom: 15%;
+    grid-template-columns: minmax(0, 1fr);
+    width: 69%;
+    max-width: none;
+    padding: 0.25rem 0.4rem;
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+
+  .game-notification:has(> .money-transfer) {
+    grid-template-columns: 7.25rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.5rem;
+  }
+
+  .game-notification .money-transfer {
+    grid-row: 1 / span 2;
+    gap: 0.2rem;
+  }
+
+  .game-notification .money-transfer__party {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .game-notification .money-transfer__amount {
+    padding-inline: 0.2rem 0.9rem;
+    font-size: 0.85rem;
+  }
+
+  .turn-banner {
+    padding-block: 0.35rem;
+  }
+
+  .turn-banner__piece {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}
+
+/* The board of a phone on its side. */
+@media (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
   /* Wide and low: names run across every space, and the tags of the owners stand at the outer
      edge of the side spaces, where the row is too low for them. */
   .board-viewport__stage .board {
@@ -1316,136 +1460,6 @@
     height: auto;
   }
 
-  .game-layout__panel {
-    position: relative;
-    height: calc(100% - var(--phone-header-height));
-    max-height: none;
-    margin: var(--phone-header-height) 0 0;
-    overflow: visible;
-  }
-
-  .game-layout__panel > .panel {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0;
-    height: 100%;
-    padding: 0;
-    overflow: visible;
-  }
-
-  .mobile-action-bar {
-    order: 1;
-    width: auto;
-    height: var(--phone-actions-height);
-    border-radius: 0.75rem 0.75rem 0 0;
-  }
-
-  .mobile-panel-tabs {
-    order: 2;
-    height: var(--phone-tabs-height);
-    padding: 0;
-  }
-
-  .panel > [data-mobile-tab]:not([data-mobile-tab='game']) {
-    inset: 0 0 calc(var(--phone-tabs-height) + var(--phone-actions-height));
-    border-radius: 0.75rem 0.75rem 0 0;
-  }
-}
-
-/* On its side the table in the middle is wide and low: the space card beside the dice. */
-@media (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
-  .phone-status {
-    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(min-content, 0.87fr);
-    align-items: center;
-    column-gap: 0.75rem;
-    width: calc(100% - 8cqw);
-    height: calc(100% - 14cqh);
-  }
-
-  .phone-status__head,
-  .phone-status__event,
-  .phone-status__recap {
-    grid-column: 1 / -1;
-  }
-
-  .phone-status__event,
-  .phone-status__recap {
-    grid-row: 3;
-  }
-
-  /* Sized by the table, not by the text: with large text both still fit side by side. */
-  .phone-status__roll {
-    align-self: center;
-    margin-top: 0;
-    padding: min(0.6rem, 2.2cqh) min(0.6rem, 2.2cqw);
-  }
-
-  .phone-status__dice {
-    gap: min(1.4rem, 5cqw);
-  }
-
-  .phone-status__dice .die--solid {
-    --die: clamp(30px, min(8.5cqw, 13cqh), 3.4rem);
-  }
-
-  .phone-status__space {
-    font-size: clamp(13px, 3cqw, 1.15rem);
-  }
-
-  .phone-space-card {
-    padding: 0.3rem 0.35rem;
-  }
-
-  .phone-space-card--property {
-    padding-top: 0.9rem;
-  }
-
-  .phone-space-card__detail,
-  .phone-status .phone-status__roll-hint {
-    font-size: clamp(11px, 2.6cqw, 0.85rem);
-  }
-
-  /* Low and wide: what was paid beside the words, below the space card and the dice. */
-  .game-notification:not(.game-notification--turn) {
-    bottom: 15%;
-    grid-template-columns: minmax(0, 1fr);
-    width: 69%;
-    max-width: none;
-    padding: 0.25rem 0.4rem;
-    font-size: 0.75rem;
-    line-height: 1.15;
-  }
-
-  .game-notification:has(> .money-transfer) {
-    grid-template-columns: 7.25rem minmax(0, 1fr);
-    align-items: center;
-    column-gap: 0.5rem;
-  }
-
-  .game-notification .money-transfer {
-    grid-row: 1 / span 2;
-    gap: 0.2rem;
-  }
-
-  .game-notification .money-transfer__party {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-
-  .game-notification .money-transfer__amount {
-    padding-inline: 0.2rem 0.9rem;
-    font-size: 0.85rem;
-  }
-
-  .turn-banner {
-    padding-block: 0.35rem;
-  }
-
-  .turn-banner__piece {
-    width: 2.4rem;
-    height: 2.4rem;
-  }
-
   /* Below about 850 px the tax spaces are named, not priced. */
   @container (max-width: 600px) {
     .board :is(.space--top, .space--bottom).space--tax {
@@ -1498,7 +1512,10 @@
     .board .space:not(.space--corner) .space__name-abbreviation { display: inline; }
     .board .space--corner .space__icon { display: none; }
   }
+}
 
+/* The players' cards beside the board, on every screen on its side. */
+@media (orientation: landscape) and (max-width: 1024px) and (max-height: 900px) {
   /* On the board tab the players' cards take the room of the column, one below the other. */
   .app:has(.panel[data-mobile-tab-active='game']) > .header--hud {
     align-items: flex-start;
@@ -1590,7 +1607,7 @@
 
 /* Both orientations. */
 @media (max-width: 899px) and (orientation: portrait),
-  (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
+  (orientation: landscape) and (max-width: 1024px) and (max-height: 900px) {
   /* Safari zooms the page into a field with letters below 16 px, and the game then no longer fits the screen. */
   .panel .panel__auction-form input,
   .panel .panel__trade input[type='number'],
@@ -3613,7 +3630,7 @@
 
 /* Phone in landscape: decisions, the trade form and space details open from the right and leave
    the middle of the board in view. The hand-over screen and game over take the full screen. */
-@media (orientation: landscape) and (max-width: 1024px) and (max-height: 500px) {
+@media (orientation: landscape) and (max-width: 1024px) and (max-height: 900px) {
   .panel > .mobile-game-sheet[role='dialog'][data-game-sheet] {
     inset: 0 0 0 var(--phone-sheet-start);
     width: auto;
