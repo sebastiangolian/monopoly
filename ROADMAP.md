@@ -186,6 +186,15 @@ Phones showed a small board without names above a form. The board now fills the 
 | Start, saved game and game over screens | #213 |
 | Wide board for a phone on its side | #214 |
 | App icon, install pictures and safe screen edges | #215 |
+| Closed notices stay closed after a bankruptcy | #217 |
+| Card piles on the table and dice with pips from the start | #218 |
+| A ribbon announces whose turn it is | #219 |
+| Purchases and new houses move on the board | #220 |
+| Bidders side by side; Jail tries shown as dice | #221 |
+| Cash of a trade set by tapping | #222 |
+| Vibration for dice, payments and a new turn | #223 |
+| Auctions fit a phone on its side; trade offers show deeds | #224 |
+| An available update waits in one low row | #225 |
 
 ## Definition of done (version 1.0)
 
