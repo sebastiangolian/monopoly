@@ -11,7 +11,7 @@ const index = (name: string) => SPACES.findIndex((space) => space.name === name)
 function render(game: GameState, proposerId = 0, language: Language = 'en') {
   return renderToStaticMarkup(
     <TradeProposalForm game={game} language={language} proposerId={proposerId} onSubmit={vi.fn()} onClose={vi.fn()} />,
-  )
+  ).replaceAll('\u00ad', '')
 }
 
 describe('trade proposal form', () => {

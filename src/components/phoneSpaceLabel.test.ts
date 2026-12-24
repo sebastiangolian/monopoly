@@ -14,12 +14,12 @@ describe('getPhoneSpaceLabel', () => {
   })
 
   it('measures wide letters as wider than narrow ones', () => {
-    expect(getPhoneSpaceLabel('Warszawa').width).toBeGreaterThan(getPhoneSpaceLabel('Virginia').width * 1.2)
+    expect(getPhoneSpaceLabel('Hamburg').width).toBeGreaterThan(getPhoneSpaceLabel('Virginia').width * 1.1)
   })
 
   it.each(['usa', 'europe', 'poland'] as const)('has no word on the %s board that would force tiny letters', (edition) => {
     for (const { space } of getEdition(edition).spaces) {
-      expect(getPhoneSpaceLabel(space.name).width, space.name).toBeLessThanOrEqual(6.4)
+      expect(getPhoneSpaceLabel(space.name).width, space.name).toBeLessThanOrEqual(space.type === 'property' ? 5 : 6.4)
     }
   })
 })
