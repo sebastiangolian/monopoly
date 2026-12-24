@@ -186,18 +186,19 @@ describe('Board property indicators and details', () => {
   })
 
   it.each([
-    [1, '1 house', '■'],
-    [2, '2 houses', '■■'],
-    [3, '3 houses', '■■■'],
-    [4, '4 houses', '■■■■'],
-    ['hotel', 'Hotel', '★'],
-  ] as const satisfies readonly (readonly [PropertyDevelopment, string, string])[])(
+    [1, '1 house', 1, 0],
+    [2, '2 houses', 2, 0],
+    [3, '3 houses', 3, 0],
+    [4, '4 houses', 4, 0],
+    ['hotel', 'Hotel', 0, 1],
+  ] as const satisfies readonly (readonly [PropertyDevelopment, string, number, number])[])(
     'renders development %s with its matching accessible label',
-    (development, label, symbol) => {
+    (development, label, houses, hotels) => {
       vi.mocked(useState).mockReturnValue([false, vi.fn()])
       const markup = renderSpace(state({ buildings: { [propertyIndex]: development } }))
       expect(markup).toContain(`aria-label="${label}"`)
-      expect(markup).toContain(symbol)
+      expect(markup.match(/building--house/g) ?? []).toHaveLength(houses)
+      expect(markup.match(/building--hotel/g) ?? []).toHaveLength(hotels)
     },
   )
 

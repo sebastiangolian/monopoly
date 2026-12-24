@@ -1,7 +1,15 @@
 import { test, expect } from './fixtures'
 
 // Upright phones: the board fills the room between the players' cards and the action bar, and
-// every space shows its name at the default zoom.
+// every space shows its name at the default zoom, also with an owner, houses and a mortgage.
+
+// Every space that can be bought, shared by four players, with houses, hotels and mortgages.
+const buyable = [1, 3, 5, 6, 8, 9, 11, 12, 13, 14, 15, 16, 18, 19, 21, 23, 24, 25, 26, 27, 28, 29, 31, 32, 34, 35, 37, 39]
+const owned = {
+  propertyOwners: Object.fromEntries(buyable.map((index) => [index, index % 4])),
+  buildings: { 1: 4, 3: 4, 16: 3, 18: 3, 19: 3, 21: 4, 23: 4, 24: 4, 37: 'hotel', 39: 'hotel' } as const,
+  mortgagedProperties: [5, 12, 15],
+}
 
 const editions = ['usa', 'europe', 'poland'] as const
 // The smallest letters allowed: 360 px wide phones get smaller spaces than current large ones.
@@ -15,33 +23,39 @@ for (const { smallest, ...viewport } of viewports) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true })
 
-    for (const edition of editions) {
-      test(`every space on a tall ${edition} board shows its name`, async ({ page }) => {
-        await page.goto('/')
-        await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
-        await page.locator('.setup__start').tap()
-        await expect(page.locator('.space__name-phone').first()).toBeVisible()
+    for (const edition of editions) for (const state of ['new', 'owned'] as const) {
+      test.describe(`${edition} ${state}`, () => {
+        test.use({ e2eConfig: state === 'owned' ? owned : {} })
+        test('every space shows its name', async ({ game, page }) => {
+          void game // installs the owners before the app loads
+          await page.goto('/')
+          await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
+          for (let player = 2; player < 4; player++) await page.locator('.setup__add-player').tap()
+          await page.locator('.setup__start').tap()
+          await expect(page.locator('.space__name-phone').first()).toBeVisible()
 
-        const result = await page.evaluate(() => {
-          const board = document.querySelector('.board')!.getBoundingClientRect()
-          const gap = document.querySelector('.mobile-action-bar')!.getBoundingClientRect().top - document.querySelector('.player-hud')!.getBoundingClientRect().bottom
-          const labels = Array.from(document.querySelectorAll('.space')).map((space) => {
-            const name = space.querySelector<HTMLElement>('.space__name-phone')!
-            const range = document.createRange()
-            range.selectNodeContents(name)
-            const [text, cell] = [range.getBoundingClientRect(), space.getBoundingClientRect()]
-            const band = space.querySelector('.space__band')?.getBoundingClientRect()
-            const outside = Math.max(cell.left - text.left, text.right - cell.right, cell.top - text.top, text.bottom - cell.bottom)
-            const overBand = band ? Math.min(Math.min(text.right, band.right) - Math.max(text.left, band.left), Math.min(text.bottom, band.bottom) - Math.max(text.top, band.top)) : 0
-            return { name: name.textContent, size: Math.round(parseFloat(getComputedStyle(name).fontSize) * 10) / 10, outside: Math.round(outside), overBand: Math.round(overBand) }
-          })
-          return { height: Math.round(board.height), gap: Math.round(gap), labels }
+          const result = await page.evaluate(() => {
+            const board = document.querySelector('.board')!.getBoundingClientRect()
+            const gap = document.querySelector('.mobile-action-bar')!.getBoundingClientRect().top - document.querySelector('.player-hud')!.getBoundingClientRect().bottom
+            const labels = Array.from(document.querySelectorAll('.space')).map((space) => {
+              const name = space.querySelector<HTMLElement>('.space__name-phone')!
+              const range = document.createRange()
+              range.selectNodeContents(name)
+              const [text, cell] = [range.getBoundingClientRect(), space.getBoundingClientRect()]
+              const band = space.querySelector('.space__band')?.getBoundingClientRect()
+              const outside = Math.max(cell.left - text.left, text.right - cell.right, cell.top - text.top, text.bottom - cell.bottom)
+              const overlap = (other?: DOMRect) => other ? Math.round(Math.min(Math.min(text.right, other.right) - Math.max(text.left, other.left), Math.min(text.bottom, other.bottom) - Math.max(text.top, other.top))) : 0
+              const covered = Math.max(overlap(band), overlap(space.querySelector('.space__ownership')?.getBoundingClientRect()), overlap(space.querySelector('.space__buildings')?.getBoundingClientRect()))
+              return { name: name.textContent, size: Math.round(parseFloat(getComputedStyle(name).fontSize) * 10) / 10, outside: Math.round(outside), covered }
+            })
+            return { height: Math.round(board.height), gap: Math.round(gap), labels }
         })
-        const label = `${viewport.width}x${viewport.height} ${edition}`
+        const label = `${viewport.width}x${viewport.height} ${edition} ${state}`
         expect(result.gap - result.height, `${label}: unused height around the board ${result.height} px of ${result.gap} px`).toBeLessThanOrEqual(16)
         expect(result.labels).toHaveLength(40)
-        const broken = result.labels.filter((space) => space.outside > 1 || space.overBand > 2 || space.size < smallest)
-        expect(broken, `${label}: names that do not fit or are too small ${JSON.stringify(broken)}`).toEqual([])
+        const broken = result.labels.filter((space) => space.outside > 1 || space.covered > 2 || space.size < smallest)
+        expect(broken, `${label}: names that do not fit, are covered or too small ${JSON.stringify(broken)}`).toEqual([])
+        })
       })
     }
   })

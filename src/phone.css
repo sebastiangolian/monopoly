@@ -193,8 +193,10 @@
     --name-across: calc(7.75cqw - 4px);
   }
 
-  .board :is(.space--top, .space--bottom):is(.space--railroad, .space--utility) {
-    --note-room: 1.6rem;
+  @container (min-height: 500.1px) {
+    .board :is(.space--top, .space--bottom):is(.space--railroad, .space--utility):not(.space--owned) {
+      --note-room: 1.6rem;
+    }
   }
 
   .board .space--corner {
@@ -257,8 +259,9 @@
   }
 
   /* Side spaces are low: the icon stands beside the price. */
-  .space--property:is(.space--left, .space--right) {
+  .board .space--property {
     justify-content: center;
+    background-color: #fbfaf2;
   }
 
   :is(.space--left, .space--right) .space__content {
@@ -274,14 +277,191 @@
     font-size: 0.7rem;
   }
 
+  /* An owned space wears its owner's colour, and the owner's tag takes the place of the price,
+     which matters only until somebody buys the space. */
+  .board .space--owned {
+    --note-room: 0.75rem;
+    background: color-mix(in srgb, var(--owner-color) 24%, #fff);
+    box-shadow: none;
+  }
+
+  .board .space--owned:is(.space--top, .space--bottom) {
+    --name-along: calc(14.8cqh - 1.1rem - var(--note-room));
+  }
+
+  .board .space--owned :is(.space__note, .space__icon) {
+    display: none;
+  }
+
+  .space .space__indicators {
+    inset: 0;
+    width: auto;
+    height: auto;
+  }
+
+  .space .space__ownership {
+    position: absolute;
+    width: auto;
+    min-width: 0;
+    height: 0.7rem;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
+    inset: auto 1px 1px;
+  }
+
+  .space .space__ownership-initials {
+    font-size: 0.6rem;
+    letter-spacing: 0.02em;
+  }
+
+  .space--top .space__ownership {
+    inset: 1px 1px auto;
+  }
+
+  .space--left.space--property .space__ownership {
+    right: calc(0.5rem + 1px);
+  }
+
+  .space--right.space--property .space__ownership {
+    left: calc(0.5rem + 1px);
+  }
+
+  .board .space--owned:not(.space--top) {
+    padding-bottom: 0.75rem;
+  }
+
+  .board .space--owned.space--top {
+    padding-top: 0.75rem;
+  }
+
+  .board .space--owned:is(.space--left, .space--right):not(.space--property) {
+    padding-inline: 1px;
+  }
+
+  .board .space--owned.space--bottom:not(.space--property) {
+    padding-top: 1px;
+  }
+
+  .board .space--owned.space--top:not(.space--property) {
+    padding-bottom: 1px;
+  }
+
+  /* Houses stand on the colour band; on the sides the band widens to hold them. */
+  .space .space__buildings {
+    position: absolute;
+    gap: 0;
+    font-size: min(0.68rem, 1.95cqw);
+  }
+
+  .space .space__buildings--hotel {
+    font-size: 0.7rem;
+  }
+
+  .space--top .space__buildings,
+  .space--bottom .space__buildings {
+    inset-inline: 0;
+    height: 0.75rem;
+  }
+
+  .space--bottom .space__buildings { top: 0; }
+  .space--top .space__buildings { bottom: 0; }
+
+  .space--left .space__buildings,
+  .space--right .space__buildings {
+    inset-block: 0;
+    width: 0.5rem;
+    font-size: min(0.62rem, 1.9cqh);
+  }
+
+  .space--left .space__buildings { right: 0; }
+  .space--right .space__buildings { left: 0; }
+
+  :is(.space--left, .space--right) .building--hotel {
+    width: 1em;
+    rotate: 90deg;
+  }
+
+  /* A mortgaged space is crossed out with stripes and earns nothing; its name stays readable. */
+  .board .space--mortgaged {
+    background: repeating-linear-gradient(135deg, #e2e2e2 0 4px, #f7f7f7 4px 8px);
+  }
+
+  .space--mortgaged .space__band {
+    opacity: 0.45;
+  }
+
+  .board .space--mortgaged .space__name {
+    color: #4a4a4a;
+    text-decoration: none;
+  }
+
+  .space .space__mortgage {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    z-index: 1;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 2px;
+    font-size: 0.55rem;
+  }
+
+  .space--top .space__mortgage {
+    top: 1px;
+    bottom: auto;
+  }
+
+  .space--left.space--property .space__mortgage {
+    right: calc(0.5rem + 1px);
+  }
+
   /* Without room for everything, the name matters more than the price or the icon. */
   @container (max-height: 500px) {
-    .board .space:not(.space--corner) {
+    .board .space:not(.space--corner, .space--owned) {
       --note-room: 0px;
     }
 
     .board .space:not(.space--corner) :is(.space__note, .space__icon) {
       display: none;
+    }
+
+    .board .space--owned {
+      --note-room: 0.65rem;
+    }
+
+    .space .space__ownership {
+      height: 0.6rem;
+    }
+  }
+
+  /* Very short screens: slimmer bands and owner's tags. */
+  @container (max-height: 420px) {
+    :is(.space--top, .space--bottom) :is(.space__band, .space__buildings) {
+      height: 0.55rem;
+    }
+
+    .board .space--owned {
+      --note-room: 0.6rem;
+    }
+
+    .board .space:is(.space--top, .space--bottom) {
+      --name-along: calc(14.8cqh - 0.9rem - var(--note-room));
+    }
+
+    .board .space--top.space--property { padding-bottom: 0.6rem; }
+    .board .space--bottom.space--property { padding-top: 0.6rem; }
+    .board .space--owned:not(.space--top) { padding-bottom: 0.6rem; }
+    .board .space--owned.space--top { padding-top: 0.6rem; }
+
+    .space .space__ownership {
+      height: 0.55rem;
+    }
+
+    .space .space__ownership-initials {
+      font-size: 0.5rem;
     }
   }
 

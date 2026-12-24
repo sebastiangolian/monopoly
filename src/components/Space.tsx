@@ -10,6 +10,7 @@ import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS 
 import { calculateRent } from '../game/rules'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
+import BuildingIcon from './BuildingIcon'
 import { SpaceIcon, type SpaceIconName } from './SpaceIcon'
 
 export type BoardSide = 'bottom' | 'left' | 'top' | 'right' | 'corner'
@@ -307,7 +308,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
             const ownerShape = ['●', '▲', '■', '◆', '★', '⬟'][(ownerNumber - 1) % 6]
             return <span className={`space__ownership space__ownership--shape-${(ownerNumber - 1) % 6}`} data-owner-number={ownerNumber} title={interpolate(t.ownedBy, { owner: owner.name })} role="img" aria-label={interpolate(t.ownerLabel, { owner: owner.name })}><span aria-hidden="true">{ownerShape}</span><span className="space__ownership-initials" aria-hidden="true">{getOwnerInitials(game.players).get(owner.id)}</span></span>
           })()}
-          {development && <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development, language)} title={buildingLabel(development, language)}>{development === 'hotel' ? '★' : '■'.repeat(development)}</span>}
+          {development && <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development, language)} title={buildingLabel(development, language)}>{development === 'hotel' ? <BuildingIcon kind="hotel" /> : Array.from({ length: development }, (_, house) => <BuildingIcon key={house} kind="house" />)}</span>}
           {mortgaged && <span className="space__mortgage" title={t.mortgaged} aria-label={t.mortgaged}>M</span>}
         </span>
       )}

@@ -34,14 +34,14 @@ function visibleWithin(content: Box, space: Box): Box | null {
 async function expectTokensDoNotCoverContent(space: import('@playwright/test').Locator) {
   const tokens = space.locator('.space__tokens .token')
   await expect(tokens).toHaveCount(4)
-  const name = space.locator('.space__name-full:visible, .space__name-abbreviation:visible').first()
+  const name = space.locator('.space__name-full:visible, .space__name-abbreviation:visible, .space__name-phone:visible').first()
   const tokenBoxes = await tokens.evaluateAll((elements) => elements.map((element) => {
     const rect = element.getBoundingClientRect()
     return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
   }))
   const spaceBox = await space.boundingBox()
   expect(spaceBox).not.toBeNull()
-  // Phone boards hide names at the default zoom (Stage 47); the price is then the content to keep clear.
+  // The price shows only while nobody owns the space.
   const contentBoxes = await Promise.all([name, space.locator('.space__note')].map(async (element) =>
     await element.count() > 0 ? element.boundingBox() : null))
   expect(contentBoxes.some((box) => box !== null)).toBe(true)
@@ -179,7 +179,7 @@ test.describe('player token visibility', () => {
         const rect = element.getBoundingClientRect()
         return { x: rect.x, y: rect.y, right: rect.right, bottom: rect.bottom }
       }))
-      const name = await space.locator('.space__name-full:visible, .space__name-abbreviation:visible').first().boundingBox()
+      const name = await space.locator('.space__name-full:visible, .space__name-abbreviation:visible, .space__name-phone:visible').first().boundingBox()
       const price = await space.locator('.space__note').boundingBox()
       const spaceBox = await space.boundingBox()
       expect(name).not.toBeNull()
