@@ -1887,6 +1887,7 @@ body {
 .trade-form__cash { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; gap: .3rem; }
 .trade-form__cash > input { min-width: 0; padding-inline: .25rem; text-align: center; font-weight: 700; appearance: textfield; -moz-appearance: textfield; }
 .trade-form__cash > input::-webkit-inner-spin-button { display: none; }
+.trade-form__cash > .trade-form__step[aria-disabled='true'] { border-color: #b6c2bb; background: #e5e9e7; color: #5c6b63; cursor: not-allowed; }
 .trade-form__cash > .trade-form__step { min-width: 0; min-height: 2.75rem; padding: 0; font-size: 1.4rem; line-height: 1; }
 .trade-form__group-title { margin: .5rem 0 0; font-size: .95rem; }
 .trade-form__empty { color: #4b5563; font-size: .9rem; }
@@ -1896,6 +1897,8 @@ body {
   border: 1px solid #9ca3af; border-radius: 999px; background: #fff; cursor: pointer;
 }
 .trade-form__chip:has(input:checked) { border-color: #0b6e4f; background: #ecfdf5; }
+.trade-form__chip:has(input:disabled) { border-style: dashed; background: #eef0ef; color: #4b5563; cursor: not-allowed; }
+.trade-form__built { display: inline-flex; margin-inline-start: auto; color: #087a35; font-size: 1.1rem; }
 .trade-form__chip input[type='checkbox'] { width: 1.15rem; height: 1.15rem; min-width: 1.15rem; min-height: 1.15rem; }
 .trade-form__partners { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .trade-form__partners-label { flex: 1 1 100%; font-weight: 650; }

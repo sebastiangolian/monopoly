@@ -86,4 +86,13 @@ describe('trade proposal form', () => {
     expect(markup.match(/type="radio"/g)).toHaveLength(2)
     expect(markup).not.toContain('checked=""')
   })
+
+  it('keeps streets of a colour group with buildings out of the offer', () => {
+    const game = createGame(['Ann', 'Bob'])
+    game.owners = { [index('Baltic Avenue')]: 0, [index('Mediterranean Avenue')]: 0, [index('Reading Railroad')]: 0 }
+    game.buildings = { [index('Baltic Avenue')]: 1 }
+    const markup = render(game)
+    expect(markup.match(/<input type="checkbox" disabled=""/g)).toHaveLength(2)
+    expect(markup).toContain('aria-label="Its colour group has buildings"')
+  })
 })
