@@ -89,6 +89,8 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
                 'h2, h3, p, strong, span, dt, dd, button',
               )].every((textElement) => {
                 const rect = textElement.getBoundingClientRect()
+                // Text for screen readers only takes no room.
+                if (textElement.closest('.sr-only') || textElement.querySelector('.sr-only')) return true
                 if (rect.width <= 0 || !textElement.textContent?.trim()) return true
                 const style = getComputedStyle(textElement)
                 if (style.display === 'none' || style.visibility === 'hidden') return true

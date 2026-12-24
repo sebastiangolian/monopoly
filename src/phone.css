@@ -2223,16 +2223,49 @@
   /* Properties: one short row per property with only the actions available now. Prices and rents
      are in the space details on the board. */
   .panel__properties h2 {
-    margin-bottom: 0.15rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .panel__properties-owner {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    /* The bank's houses and hotels stand at the end of the same line. */
+    padding-inline-end: 9rem;
+    line-height: 1.75rem;
+  }
+
+  .panel__properties-owner > .token {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .panel__properties-owner > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .panel__bank-supply {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.75rem;
-    margin-bottom: 0.5rem;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0 0.6rem;
+    height: 1.75rem;
+    margin: -2.15rem 0 0.4rem auto;
     color: #4b5563;
-    font-size: 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .panel__bank-supply .building {
+    color: #087a35;
+    vertical-align: -0.1em;
+  }
+
+  .panel__bank-supply .building--hotel {
+    color: #c81e1e;
   }
 
   .panel__bank-supply p {
@@ -2384,34 +2417,123 @@
     margin-inline-end: 0.3rem;
   }
 
-  .panel__net-worth {
-    font-size: 0.9rem;
+  .panel__players > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.1rem 0.4rem;
   }
 
+  /* The first line of a player: piece, name and cash. Everything else follows below. */
+  .panel__players > li > :is(.token, strong, .panel__player-cash) {
+    order: -1;
+  }
+
+  .panel__players > li > strong {
+    flex: 1 1 4rem;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 1.05rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .panel__player-cash {
+    margin-inline-start: auto;
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+  }
+
+  .panel__net-worth {
+    flex: 0 0 100%;
+    font-size: 0.85rem;
+    text-align: end;
+  }
+
+  /* Everything a player owns, as small deeds: the houses stand on the street's colour. */
   .panel__owned {
+    display: grid;
+    flex: 0 0 100%;
+    grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
     gap: 0.35rem;
-    font-size: 0.8rem;
+    font-size: clamp(0.66rem, 3vw, 0.8rem);
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .panel__owned:not(:has(> ul)) {
+    display: block;
+    font-size: 0.85rem;
   }
 
   .panel__owned-group {
-    gap: 0.35rem;
+    display: contents;
   }
 
   .panel__owned .panel__owned-chip {
     position: relative;
-    padding: 0.3rem 0.5rem 0.3rem 0.85rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    min-height: 3.1rem;
+    padding: 1.05rem 0.2rem 0.2rem;
     overflow: hidden;
-    border: 1px solid #9ca8a1;
-    border-radius: 0.4rem;
+    border: 1px solid #6b7a71;
+    border-radius: 0.35rem;
     background: #fffdf6;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .panel__owned .panel__owned-chip.is-mortgaged {
+    background: repeating-linear-gradient(135deg, #ececec 0 6px, #fafafa 6px 12px);
   }
 
   .panel__owned-chip > .panel__owned-swatch {
     position: absolute;
-    inset: 0 auto 0 0;
-    width: 0.45rem;
-    height: auto;
+    inset: 0 0 auto;
+    width: auto;
+    height: 0.9rem;
+    border: 0;
+    border-bottom: 1px solid #6b7a71;
     border-radius: 0;
+  }
+
+  .panel__owned-chip > .panel__owned-swatch--plain {
+    background: #e3e7e4;
+  }
+
+  .panel__owned-chip > .panel__owned-buildings {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    height: 0.9rem;
+    color: #087a35;
+    font-size: 0.8rem;
+  }
+
+  .panel__owned-buildings .building--hotel {
+    color: #c81e1e;
+  }
+
+  .panel__owned-chip > .panel__owned-buildings ~ .panel__owned-marker {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .panel__owned-marker--mortgage {
+    padding: 0;
+    background: none;
+    color: #991b1b;
+    font-size: 0.7rem;
   }
 
   /* The log: who did it on the left, what happened on the right. */
@@ -3430,10 +3552,65 @@
   .mobile-game-sheet .panel__auction-form .panel__auction-drop {
     grid-column: auto;
   }
+
+  /* The narrow column: the name of the player needs the room of the word "Bank". */
+  .panel__bank-supply > span:first-child {
+    display: none;
+  }
+
+  .panel__properties h2 {
+    font-size: 1rem;
+  }
+
+  .panel__properties-owner {
+    padding-inline-end: 5.6rem;
+  }
+
+  .panel__players > li {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .panel__players > li > .token {
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-inline-end: 0;
+  }
+
+  .panel__players > li > strong,
+  .panel__player-cash {
+    font-size: 0.95rem;
+  }
+
+  .panel__owned {
+    grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr));
+    font-size: 0.6rem;
+  }
+
+  .panel__owned .panel__owned-chip {
+    padding-inline: 0;
+  }
 }
 
 /* Small phones in landscape: the right column is only about 240px wide. */
 @media (orientation: landscape) and (max-width: 700px) and (max-height: 500px) {
+  .panel__owned {
+    font-size: 0.58rem;
+  }
+
+  .panel__bank-supply {
+    font-size: 0.75rem;
+  }
+
+  .panel__players > li > strong {
+    flex-basis: 2.5rem;
+  }
+
+  .panel__players > li > strong,
+  .panel__player-cash,
+  .panel__properties h2 {
+    font-size: 0.85rem;
+  }
+
   .panel > .mobile-game-sheet.trade-form[role='dialog'][data-game-sheet] {
     inset: 0;
     border-radius: 0;
