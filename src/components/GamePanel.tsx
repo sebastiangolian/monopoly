@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import BackToClose from './BackToClose'
+import type { CardStop } from './movements'
 import GameLog from './GameLog'
 import GameStatistics from './GameStatistics'
 import GroupProgress from './GroupProgress'
@@ -20,7 +21,7 @@ import { HOUSE_COST_BY_GROUP } from '../game/rents'
 import { CARDS } from '../game/cards'
 import { MAX_JAIL_ATTEMPTS, MAX_HOUSES, MAX_HOTELS, availableHouseSupply, availableHotelSupply, calculateFinalStandings, calculateNetWorth, jailAttemptsLeft, ownedBy, sellBuilding } from '../game/rules'
 import type { PropertyGroup } from '../board/types'
-import type { Debt, GameState, TradeAssets } from '../game/state'
+import type { Debt, DeckName, GameState, TradeAssets } from '../game/state'
 import type { ComputerTurnSpeed } from '../game/ai/turn-preferences'
 import { getComputerActorId } from '../game/ai/driver'
 import type { Language } from '../i18n/types'
@@ -76,6 +77,10 @@ type GamePanelProps = {
   restartRequest?: number
   /** A new object opens the trade form with that property of another player already chosen. */
   tradeRequest?: { index: number } | null
+  /** A piece waits on a card space until the card has been read. */
+  cardStop?: CardStop | null
+  /** The card event that was already shown that way. */
+  readCardId?: number
   /** Ends a person's turn by itself once nothing has to be decided. */
   autoEndTurn?: boolean
 }
@@ -120,6 +125,8 @@ export default function GamePanel({
   onRestart,
   restartRequest = 0,
   tradeRequest = null,
+  cardStop = null,
+  readCardId = 0,
   autoEndTurn = false,
 }: GamePanelProps) {
   const edition = getEdition(game.editionId)
@@ -162,6 +169,15 @@ export default function GamePanel({
     if (!phone) return null
     return <button type="button" className="panel__notice-close" onClick={() => setClosedNotices((closed) => [...closed, notice])}>{getDictionary(language).common.continue}</button>
   }
+  const lastDrawnCardId = game.events?.findLast((event) => event.type === 'cardDrawn')?.id
+  const drawnCard = (deck: DeckName, text: string, close: ReactNode) => (
+    <div className={`card-draw card-draw--${deck} panel__notice`}>
+      <span className="card-draw__figure" aria-hidden="true"><SpaceIcon name={deck === 'chance' ? 'chance' : 'community'} /></span>
+      <strong className="card-draw__deck">{deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}</strong>
+      <p className="card-draw__text">{formatCardCurrency(ui.cards[deck][CARDS[deck].findIndex((card) => card.text === text)] ?? text, edition, language)}</p>
+      {close}
+    </div>
+  )
   // The debt dialog shows on every tab. Its Properties button sets this key to hide that one debt
   // while the player mortgages or sells; the Game tab or a different debt shows the dialog again.
   const [hiddenDebtKey, setHiddenDebtKey] = useState<string | null>(null)
@@ -618,16 +634,10 @@ export default function GamePanel({
           {noticeClose(game.bankruptcySummary)}
         </section>
       )}
-      {game.lastCard && !closedNotices.includes(game.lastCard) && (
-        <div className={`card-draw card-draw--${game.lastCard.deck} panel__notice`}>
-          <span className="card-draw__figure" aria-hidden="true"><SpaceIcon name={game.lastCard.deck === 'chance' ? 'chance' : 'community'} /></span>
-          <strong className="card-draw__deck">
-            {game.lastCard.deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}
-          </strong>
-          <p className="card-draw__text">{formatCardCurrency(ui.cards[game.lastCard.deck][CARDS[game.lastCard.deck].findIndex((card) => card.text === game.lastCard?.text)] ?? game.lastCard.text, edition, language)}</p>
-          {noticeClose(game.lastCard)}
-        </div>
-      )}
+      {cardStop
+        ? drawnCard(cardStop.card.deck, edition.decks[cardStop.card.deck][cardStop.card.cardId].text, cardStop.resume && <button type="button" className="panel__notice-close" onClick={cardStop.resume}>{dictionary.common.continue}</button>)
+        : game.lastCard && !closedNotices.includes(game.lastCard) && !(phone && lastDrawnCardId === readCardId) &&
+          drawnCard(game.lastCard.deck, game.lastCard.text, noticeClose(game.lastCard))}
       {game.phase === 'jail' && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
         <section ref={jailDialogRef} className="contextual-decision mobile-game-sheet panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" tabIndex={-1} data-game-sheet="jail">
           <h2 id="jail-decision-heading">{dictionary.game.jail}</h2>
