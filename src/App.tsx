@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { getEdition } from './editions'
 import { advanceComputerState, getComputerActorId } from './game/ai/driver'
 import Board from './components/Board'
-import type { CardStop } from './components/movements'
+import { movesPiece, type CardStop } from './components/movements'
 import BoardCenterActions from './components/BoardCenterActions'
 import { getDiceRoll } from './components/diceRoll'
 import GamePanel from './components/GamePanel'
@@ -144,7 +144,7 @@ export default function App() {
   const presentedEventId = presentedEvents[presentedEvents.length - 1]?.id ?? 0
   const hasUnpresentedMovement = Boolean(game &&
     latestEventId >= presentedEventId &&
-    game.events?.some((event) => event.id > presentedEventId && event.type === 'playerMoved'))
+    game.events?.some((event) => event.id > presentedEventId && movesPiece(event)))
   if (game && !hasUnpresentedMovement && !isTokenMoving) presentedGameRef.current = game
 
   // A state snapshot may be processed only once, even if React replays effects.

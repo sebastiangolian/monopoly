@@ -35,6 +35,8 @@ const MIN_ZOOM = 1
 const MAX_ZOOM = 3
 const ZOOM_STEP = 0.25
 const DOUBLE_TAP_DELAY = 320
+const JAIL_PAUSE_MS = 500
+const JAIL_LEAP_MS = 700
 /** How long the card of a computer player lies on the table before the piece goes on. */
 const COMPUTER_CARD_MS = 1500
 /** Time a token takes to hop to the next space. A card can send it round the board, so long ways go faster. */
@@ -116,6 +118,8 @@ export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' 
 export default function Board({ children, overlay, game, language = 'en', onMovementChange, onCardStop, stopsAtCards = false, onChangeGame, onAskForProperty }: BoardProps) {
   const t = getUi(language)
   const activePlayer = game.players[game.current]
+  // Space names come from the selected edition; the shared SPACES list only defines the layout.
+  const spaces = getEdition(game.editionId).spaces.map(({ space }) => space)
   const [tokenPositions, setTokenPositions] = useState<Record<number, number>>(
     () => Object.fromEntries(game.players.map((player) => [player.id, player.position])),
   )
@@ -237,7 +241,7 @@ export default function Board({ children, overlay, game, language = 'en', onMove
       onMovementChangeRef.current?.(false)
       return
     }
-    movementQueue.current.push(...getMovements(events, processedEventId.current))
+    movementQueue.current.push(...getMovements(events, processedEventId.current, spaces.findIndex((space) => space.type === 'corner' && space.kind === 'jail')))
     processedEventId.current = latestEventId
 
     const playNextMovement = () => {
@@ -263,7 +267,7 @@ export default function Board({ children, overlay, game, language = 'en', onMove
       const reducedMotion = typeof window !== 'undefined' &&
         typeof window.matchMedia === 'function' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const path = getMovementPath(movement, reducedMotion)
+      const path = next.direct && !reducedMotion ? [movement.to] : getMovementPath(movement, reducedMotion)
       if (path.length === 0) {
         setTokenPositions((current) => ({ ...current, [player.id]: movement.to }))
         playNextMovement()
@@ -274,12 +278,18 @@ export default function Board({ children, overlay, game, language = 'en', onMove
         animationRunning.current = true
         onMovementChangeRef.current?.(true)
       }
-      setTokenPositions((current) => ({ ...current, [player.id]: movement.from }))
       setMovingPlayerId(player.id)
-      const duration = getStepDuration(path.length)
+      const duration = next.direct ? JAIL_LEAP_MS : getStepDuration(path.length)
       setStepMs(duration)
+      if (!next.direct) setTokenPositions((current) => ({ ...current, [player.id]: movement.from }))
 
       const animateStep = (index: number) => {
+        if (next.direct) {
+          // First the space that sends the piece away, then the leap, and only then the rest of the game.
+          timers.current.push(setTimeout(() => setTokenPositions((current) => ({ ...current, [player.id]: movement.to })), JAIL_PAUSE_MS))
+          timers.current.push(setTimeout(playNextMovement, JAIL_PAUSE_MS + JAIL_LEAP_MS))
+          return
+        }
         timers.current.push(setTimeout(() => {
           setTokenPositions((current) => ({ ...current, [player.id]: path[index] }))
           if (index === path.length - 1) {
@@ -319,8 +329,6 @@ export default function Board({ children, overlay, game, language = 'en', onMove
     onCardStopRef.current?.(null)
     onMovementChangeRef.current?.(false)
   }, [])
-  // Space names come from the selected edition; the shared SPACES list only defines the layout.
-  const spaces = getEdition(game.editionId).spaces.map(({ space }) => space)
   return (
     <section className="board-viewport" aria-label={t.boardLabel}>
       <div className="board-viewport__controls" data-zoomed={zoom.scale > MIN_ZOOM} role="group" aria-label={labels.instructions}>
