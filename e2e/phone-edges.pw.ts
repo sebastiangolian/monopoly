@@ -100,3 +100,26 @@ for (const viewport of [{ width: 360, height: 640 }, { width: 640, height: 360 }
     })
   })
 }
+
+// The browser's own text size setting, which size conditions in rem follow as well.
+for (const { viewport, size } of [{ viewport: { width: 390, height: 740 }, size: 20 }, { viewport: { width: 412, height: 870 }, size: 24 }]) {
+  test.describe(`browser text of ${size}px at ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true, e2eConfig: { dice } })
+
+    test('the card piles leave the last event readable and every bid is in view', async ({ game, page }) => {
+      await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: size } })
+      await game.startGame()
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(`${size}px`)
+      const covered = await page.evaluate(() => {
+        const [piles, event] = ['.phone-status__decks', '.phone-status__event'].map((selector) => document.querySelector(selector)!)
+        return piles.getClientRects().length > 0 && piles.getBoundingClientRect().bottom > event.getBoundingClientRect().top + 1
+      })
+      expect(covered, 'the piles cover the last event').toBe(false)
+      await game.roll()
+      await page.locator('[data-game-sheet="purchase"]').getByRole('button', { name: /^Pass/ }).tap({ timeout: 8_000 })
+      const buttons = page.locator('[data-game-sheet="auction"] button')
+      await expect(buttons.first()).toBeVisible()
+      await expect.poll(() => buttons.evaluateAll((all) => Math.max(...all.map((button) => button.getBoundingClientRect().bottom)) <= innerHeight)).toBe(true)
+    })
+  })
+}
