@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import GameLog from './GameLog'
 import GameStatistics from './GameStatistics'
+import GroupProgress from './GroupProgress'
+import MoneyTransfer from './MoneyTransfer'
 import RentStrip from './RentStrip'
+import { SpaceIcon } from './SpaceIcon'
 import TabIcon from './TabIcon'
 import TokenFigure from './TokenFigure'
 import TradeProposalForm from './TradeProposalForm'
@@ -567,6 +570,7 @@ export default function GamePanel({
       )}
       {game.lastCard && game.lastCard !== closedNotice && (
         <div className={`card-draw card-draw--${game.lastCard.deck} panel__notice`}>
+          <span className="card-draw__figure" aria-hidden="true"><SpaceIcon name={game.lastCard.deck === 'chance' ? 'chance' : 'community'} /></span>
           <strong className="card-draw__deck">
             {game.lastCard.deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}
           </strong>
@@ -577,6 +581,7 @@ export default function GamePanel({
       {game.phase === 'jail' && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
         <section ref={jailDialogRef} className="contextual-decision mobile-game-sheet panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" tabIndex={-1} data-game-sheet="jail">
           <h2 id="jail-decision-heading">{dictionary.game.jail}</h2>
+          {phone && <span className="panel__jail-figure" aria-hidden="true"><SpaceIcon name="jail" /></span>}
           <p>🔒 {interpolate(ui.panel.jailStatus, { bail: money(edition.economy.jailBail), remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</p>
           <div className="panel__debt-actions">
             <button type="button" onClick={onPayBail} disabled={!canPayBail} data-dialog-initial-focus>{ui.panel.payBail} {money(edition.economy.jailBail)}</button>
@@ -588,7 +593,7 @@ export default function GamePanel({
       {game.phase === 'decision' && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
         <section ref={purchaseDialogRef} className="contextual-decision mobile-game-sheet panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" aria-describedby="purchase-decision-description purchase-pass-hint" tabIndex={-1} data-game-sheet="purchase">
           <h2 id="purchase-decision-heading">{ui.panel.buyProperty}</h2>
-          <p id="purchase-decision-description" className="panel__auction-property">
+          <p id="purchase-decision-description" className={`panel__auction-property${purchaseSpace.type === 'property' ? ` space--group-${purchaseSpace.group}` : ''}`}>
             <span
               className={purchaseSpace.type === 'property' ? `panel__auction-band space--group-${purchaseSpace.group}` : 'panel__auction-band panel__auction-band--plain'}
               aria-hidden="true"
@@ -597,10 +602,11 @@ export default function GamePanel({
             <span className="panel__auction-price">{ui.panel.purchasePrice} {money(price, language)}</span>
           </p>
           <RentStrip game={game} index={game.players[game.current].position} language={language} />
+          {phone && <GroupProgress game={game} index={game.players[game.current].position} language={language} />}
           {game.players[game.current].cash >= price && <p className="panel__purchase-cash">{ui.panel.cashAfterPurchase} <strong>{money(game.players[game.current].cash - price, language)}</strong></p>}
           <p id="purchase-pass-hint" className="panel__purchase-hint">{ui.panel.passHint}</p>
           <div className="panel__debt-actions">
-            <button type="button" onClick={onBuy} disabled={!canBuy} data-dialog-initial-focus>{ui.panel.buyProperty}</button>
+            <button type="button" onClick={onBuy} disabled={!canBuy} data-dialog-initial-focus>{ui.panel.buyProperty}{phone && <small> {money(price)}</small>}</button>
             <button type="button" className="board-center-actions__secondary" onClick={onPass}>{ui.panel.pass}</button>
           </div>
         </section>
@@ -615,7 +621,7 @@ export default function GamePanel({
                 ` (${game.bankAuctionQueue.propertyIndices.length} ${ui.panel.remaining})`}
             </p>
           )}
-          <p className="panel__auction-property">
+          <p className={`panel__auction-property${auctionProperty.type === 'property' ? ` space--group-${auctionProperty.group}` : ''}`}>
             <span
               className={auctionProperty.type === 'property' ? `panel__auction-band space--group-${auctionProperty.group}` : 'panel__auction-band panel__auction-band--plain'}
               aria-hidden="true"
@@ -627,6 +633,7 @@ export default function GamePanel({
             <p className="panel__auction-mortgage">{interpolate(ui.panel.mortgageRetained, { amount: money(auctionMortgageInterest) })}</p>
           )}
           <RentStrip game={game} index={auction.propertyIndex} language={language} />
+          {phone && <GroupProgress game={game} index={auction.propertyIndex} language={language} />}
           <dl className="panel__auction-summary">
             <div><dt>{ui.panel.currentOffer}</dt><dd>{money(auction.currentBid, language)}</dd></div>
             <div><dt>{ui.panel.leadingBidder}</dt><dd>{auctionLeader ? auctionLeader.name : ui.panel.noBids}</dd></div>
@@ -693,6 +700,7 @@ export default function GamePanel({
       {game.phase === 'debt' && game.debt && (
         <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role={debtSheetOpen ? "dialog" : "region"} aria-modal={debtSheetOpen ? true : undefined} aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={debtSheetOpen} data-single-payment={paymentQueue.length === 1}>
           <h2 id="debt-heading">{ui.panel.paymentRequired}</h2>
+          {phone && <MoneyTransfer game={game} move={{ from: game.debt.debtorId, to: game.debt.creditorId, amount: game.debt.amount }} amount={money(game.debt.amount)} />}
           <div className="panel__next-action">
             <p><strong>{ui.panel.nextPlayerAction}</strong></p>
             <p>
