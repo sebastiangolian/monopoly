@@ -825,7 +825,7 @@
 }
 
 /* The card piles lie on the free part of a tall table. */
-@container (min-height: 540px) {
+@container (min-height: 575px) {
   .phone-status > .phone-status__decks {
     display: flex;
     align-self: center;
@@ -836,8 +836,8 @@
 .card-pile {
   display: grid;
   place-items: center;
-  width: 3.9rem;
-  height: 5.2rem;
+  width: min(3.9rem, 10cqh);
+  height: min(5.2rem, 13.3cqh);
   border: 0.3rem solid #fffdf6;
   border-radius: 0.5rem;
   background: var(--pile-color);
@@ -1333,6 +1333,38 @@
 
   .header {
     padding-block: 0.15rem;
+  }
+
+  /* An available update waits in one low row, so the board keeps its size. */
+  .pwa-update {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.15rem 0.5rem;
+    border-block-width: 1px;
+    font-size: 0.85rem;
+    line-height: 1.2;
+  }
+
+  .pwa-update button {
+    flex: none;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.75rem;
+  }
+
+  /* The save failed: the reason and both choices. */
+  .pwa-update:has([role='alert']) {
+    flex-wrap: wrap;
+    padding-block: 0.4rem;
+    font-size: 0.78rem;
+  }
+
+  .pwa-update:has([role='alert']) > [role='status'] {
+    display: none;
+  }
+
+  .pwa-update:has([role='alert']) > button {
+    flex: 1 1 0;
   }
 
   /* During a game the players' cards take the place of the title. */
@@ -3208,6 +3240,22 @@
     width: min(17rem, var(--phone-board-width) * 0.68);
     max-height: calc(100dvh - 1rem);
     translate: -50% -50%;
+  }
+
+  /* An update waits in the column of the players, above the action bar. */
+  .app:has(.game-layout) > .pwa-update {
+    position: absolute;
+    z-index: 955;
+    right: calc(0.25rem + env(safe-area-inset-right, 0px));
+    bottom: calc(0.5rem + var(--phone-tabs-height) + var(--phone-actions-height) + env(safe-area-inset-bottom, 0px));
+    left: var(--phone-column-start);
+    border: 1px solid var(--color-primary);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 30%);
+  }
+
+  .app:has(> .pwa-update):has(.panel[data-mobile-tab-active='game']) > .header--hud {
+    height: calc(100% - 4rem - var(--phone-tabs-height) - var(--phone-actions-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
 
   /* Tabs as wide as their labels need in the narrow column. */
