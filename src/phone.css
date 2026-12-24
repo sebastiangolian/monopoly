@@ -1272,10 +1272,13 @@
     height: calc(100% - 14cqh);
   }
 
+  /* Their texts must not widen the column of the dice: a long name would squeeze the space card. */
   .phone-status__head,
   .phone-status__event,
   .phone-status__recap {
     grid-column: 1 / -1;
+    contain: inline-size;
+    width: 100%;
   }
 
   .phone-status__event,
