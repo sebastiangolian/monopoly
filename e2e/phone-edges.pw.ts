@@ -76,3 +76,27 @@ for (const { name, viewport, rootSize } of [
     })
   })
 }
+
+for (const viewport of [{ width: 360, height: 640 }, { width: 640, height: 360 }, { width: 844, height: 390 }]) {
+  test.describe(`large text at ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true, e2eConfig: { dice } })
+
+    test('names can be typed, and the table and the cards keep clear of each other', async ({ game, page }) => {
+      void game // installs the deterministic state before the app loads
+      await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '20px' }))
+      await page.goto('/')
+      for (let player = 2; player < 4; player++) await page.locator('.setup__add-player').tap()
+      const field = await page.locator('.setup__player-name').first().evaluate((input) => input.getBoundingClientRect().width)
+      expect(field, 'the width of the name field').toBeGreaterThan(130)
+      await page.locator('.setup__start').tap()
+
+      const layout = await page.evaluate(() => {
+        const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+        const [card, dice, last, bar] = [box('.phone-space-card'), box('.phone-status__roll'), box('.player-hud__card:last-child'), box('.mobile-action-bar')]
+        const overlap = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+        return { cardOverDice: overlap(card, dice), playerUnderBar: overlap(last, bar) }
+      })
+      expect(layout).toEqual({ cardOverDice: false, playerUnderBar: false })
+    })
+  })
+}
