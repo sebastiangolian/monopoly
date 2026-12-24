@@ -307,8 +307,34 @@
     -webkit-line-clamp: 2;
   }
 
+  /* What the others did since the player's last turn, a line for each. */
+  .phone-status__recap {
+    display: grid;
+    grid-row: 5;
+    gap: 0.2rem;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    font-size: clamp(0.75rem, 3.2cqw, 0.88rem);
+    list-style: none;
+    text-align: start;
+  }
+
+  .phone-status__recap > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .phone-status__recap > li > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /* The notification takes the place of the latest event. */
-  .app:has(.game-notification:not(.game-notification--turn)) .phone-status__event {
+  .app:has(.game-notification:not(.game-notification--turn)) :is(.phone-status__event, .phone-status__recap) {
     visibility: hidden;
   }
 
@@ -870,6 +896,13 @@
   }
 }
 
+/* Two or three lines about the others need the room of the piles and of the hint. */
+@container (max-height: 640px) {
+  .phone-status:has(> .phone-status__recap > :nth-child(2)) :is(.phone-status__decks, .phone-status__roll-hint) {
+    display: none;
+  }
+}
+
 .card-pile {
   display: grid;
   place-items: center;
@@ -1292,11 +1325,13 @@
   }
 
   .phone-status__head,
-  .phone-status__event {
+  .phone-status__event,
+  .phone-status__recap {
     grid-column: 1 / -1;
   }
 
-  .phone-status__event {
+  .phone-status__event,
+  .phone-status__recap {
     grid-row: 3;
   }
 

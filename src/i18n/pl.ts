@@ -32,7 +32,7 @@ const pl = {
   log: {
     paymentTax: "podatek", paymentCard: "instrukcja karty", paymentBail: "kaucja", paymentRepair: "naprawy budynków", paymentOther: "płatność",
     taxIncome: "dochodowy", taxLuxury: "luksusowy", jailReasonGoToJail: "pole Idź do więzienia", jailReasonThreeDoubles: "trzy kolejne dublety",
-    jailReasonCard: "efekt karty", jailReasonBail: "kaucja", jailReasonDoubles: "dublet", tradeAccepted: "zaakceptował", tradeRejected: "odrzucił",
+    jailReasonCard: "efekt karty", jailReasonBail: "kaucja", jailReasonDoubles: "dublet", tradeAccepted: "akceptuje", tradeRejected: "odrzuca",
     propertyMortgaged: "zastawia", propertyUnmortgaged: "wykupuje z hipoteki", buildingBuiltHouse: "buduje dom na",
     buildingBuiltHotel: "buduje hotel na", buildingSold: "sprzedaje budynek na",
     bankruptcyToBank: "majątek wraca do banku", bankruptcyToPlayer: "majątek przekazany graczowi {player}",
@@ -65,7 +65,7 @@ const pl = {
     debtBankrupt: "{debtor} ogłasza bankructwo, będąc winien {creditor} kwotę {amount}.",
     bankruptcy: "{player} bankrutuje; {destination}. Przekazana gotówka: {cash}; nieruchomości: {properties}; zwrócone karty „Wyjdź z więzienia”: {cards}.",
     propertyFinancing: "{player} {action} nieruchomość {property} za {amount}.",
-    buildingChanged: "{player} {action} na polu {property} ({amount}).",
+    buildingChanged: "{player} {action} polu {property} ({amount}).",
     turnEnded: "Koniec tury. Następny gracz: {player}.", gameWon: "{player} wygrywa grę!",
   },
   cards: { chance: "Szansa", communityChest: "Kasa Społeczna", emptyDeck: "Talia {deck} jest pusta.", drew: "Dobiera kartę {deck}: {card}" },
