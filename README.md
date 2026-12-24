@@ -37,11 +37,14 @@ If you cannot pay a required amount, the game pauses on the debt screen. Raise f
 
 ### Play on a phone
 
-A whole turn fits on one screen. The board centre shows whose turn it is, the dice, everyone's cash and the latest event; the button at the bottom is always the next action. On its side, the phone shows the board at full height with everything else next to it.
+A whole turn fits on one screen that never scrolls. The cards at the top show every player's piece and cash, with the current player lit up. The board fills the middle: every space shows its name, its owner's colour and its houses. The button at the bottom is always the next action.
 
-- Purchases, auctions, Jail, debts and trade offers open from the bottom and leave the board in view. In an auction, raise the offer by 10, 50 or 100 with one tap.
+- Tap the dice, or **Roll dice**, to roll. The piece hops to its space, and every payment shows who pays whom.
+- Purchases, auctions, Jail, debts and trade offers open from the bottom and leave part of the board in view. In an auction, raise the offer by 10, 50 or 100 with one tap.
+- **Players**, **Properties** and **Log** open over the board; the next action stays below them.
 - Tap any space to see its price, owner and rents; swipe sideways or use the buttons to move to the next property.
-- Pinch or double-tap the board to zoom in and read the names on the spaces.
+- Pinch or double-tap the board to zoom in.
+- On its side, the phone shows a wide board with the players beside it. Decisions open from the right.
 
 ### Win
 
@@ -114,7 +117,9 @@ The app is served at [https://sebastiangolian.github.io/monopoly/](https://sebas
 
 ## PWA
 
-`vite-plugin-pwa` generates the web manifest and the service worker during `npm run build`. The manifest includes app identity, icons, screenshots and shortcuts. Where supported, browsers expose their native installation UI; the app intentionally has no custom install banner or install button. The app supports offline use after its assets have been cached by a successful visit. New service-worker versions activate automatically; the app checks for updates at startup, when a hidden tab becomes visible, and every 30 minutes. Update checks bypass the HTTP cache, and the app preserves the autosaved game when it reloads.
+`vite-plugin-pwa` generates the web manifest and the service worker during `npm run build`. The manifest includes app identity, icons, screenshots and shortcuts. Where supported, browsers expose their native installation UI; the app intentionally has no custom install banner or install button. The app supports offline use after its assets have been cached by a successful visit. The install pictures are not part of the offline copy. New service-worker versions activate automatically; the app checks for updates at startup, when a hidden tab becomes visible, and every 30 minutes. Update checks bypass the HTTP cache, and the app preserves the autosaved game when it reloads.
+
+The icons are drawn in `public/icon.svg` and `public/icon-maskable.svg`. After changing them, run `node scripts/pwa-icons.mjs` to render the PNG files. To retake the install pictures, start `npm run dev -- --mode e2e` and run `node scripts/pwa-screenshots.mjs`. Both scripts need `@playwright/test`.
 
 ### Recovering from a stuck or broken service worker
 

@@ -10,7 +10,7 @@ Built with React, TypeScript and Vite; live at <https://sebastiangolian.github.i
 
 ## Current status
 
-**Stages 1–60 are delivered** (Milestones A–J; issues closed, pull requests merged), followed by the improvements in Milestones K and L. The app version is set automatically from Conventional Commits and shown in the header.
+**Stages 1–60 are delivered** (Milestones A–J; issues closed, pull requests merged), followed by the improvements in Milestones K, L and M. The app version is set automatically from Conventional Commits and shown in the header.
 
 Open items:
 
@@ -169,6 +169,24 @@ Found by playing whole games on phone-sized screens (390×664 and 360×640, a ph
 | One home for phone styles (`src/phone.css`) | #202 |
 | Full-height board for phones in landscape | #203 |
 
+### M – A phone game that looks like a board game (after Stage 60)
+
+Phones showed a small board without names above a form. The board now fills the screen and looks and moves like the one on a table.
+
+| Improvement | Delivered in |
+|---|---|
+| One fixed game screen: players' cards, board, next action, navigation | #205 |
+| Tall board with a name on every space | #206 |
+| Owners, houses and mortgages readable on the board | #207 |
+| Playing pieces that hop from space to space | #208 |
+| Dice to tap and a card of the current space on the table | #209 |
+| Every payment shown: who pays whom and how much | #210 |
+| Title deeds, colour groups and drawn cards | #211 |
+| Players, properties, log and trades drawn like the board | #212 |
+| Start, saved game and game over screens | #213 |
+| Wide board for a phone on its side | #214 |
+| App icon, install pictures and safe screen edges | #215 |
+
 ## Definition of done (version 1.0)
 
 - [x] A new game can be started with 2–4 players and played through to a declared winner.
@@ -185,7 +203,7 @@ Found by playing whole games on phone-sized screens (390×664 and 360×640, a ph
 - Online multiplayer and matchmaking.
 - Accounts, cloud saves and multiple save slots.
 - House rules other than the round limit, such as a Free Parking jackpot.
-- Advanced animations and sound.
+- Sound.
 - Further languages and board editions (the edition registry and dictionaries make them possible later).
 
 ## Delivery principles
