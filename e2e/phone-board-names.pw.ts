@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures'
 
-// Upright phones: the board fills the room between the players' cards and the action bar, and
-// every space shows its name at the default zoom, also with an owner, houses and a mortgage.
+// The board fills the room between the players' cards and the action bar (upright) or the height
+// of the screen (on its side), and every space shows its name at the default zoom, also with an owner, houses and a mortgage.
 
 // Every space that can be bought, shared by four players, with houses, hotels and mortgages.
 const buyable = [1, 3, 5, 6, 8, 9, 11, 12, 13, 14, 15, 16, 18, 19, 21, 23, 24, 25, 26, 27, 28, 29, 31, 32, 34, 35, 37, 39]
@@ -17,6 +17,10 @@ const viewports = [
   { width: 412, height: 780, smallest: 7 },
   { width: 390, height: 664, smallest: 7 },
   { width: 360, height: 640, smallest: 6.5 },
+  { width: 932, height: 430, smallest: 7 },
+  { width: 844, height: 390, smallest: 6.5 },
+  // Small phones on their side show short names in the narrow top and bottom rows.
+  { width: 667, height: 375, smallest: 5.8 },
 ] as const
 
 for (const { smallest, ...viewport } of viewports) {
@@ -32,13 +36,13 @@ for (const { smallest, ...viewport } of viewports) {
           await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
           for (let player = 2; player < 4; player++) await page.locator('.setup__add-player').tap()
           await page.locator('.setup__start').tap()
-          await expect(page.locator('.space__name-phone').first()).toBeVisible()
+          await expect(page.locator('.space__name').first()).toBeVisible()
 
           const result = await page.evaluate(() => {
             const board = document.querySelector('.board')!.getBoundingClientRect()
-            const gap = document.querySelector('.mobile-action-bar')!.getBoundingClientRect().top - document.querySelector('.player-hud')!.getBoundingClientRect().bottom
+            const gap = innerWidth > innerHeight ? innerHeight : document.querySelector('.mobile-action-bar')!.getBoundingClientRect().top - document.querySelector('.player-hud')!.getBoundingClientRect().bottom
             const labels = Array.from(document.querySelectorAll('.space')).map((space) => {
-              const name = space.querySelector<HTMLElement>('.space__name-phone')!
+              const name = Array.from(space.querySelectorAll<HTMLElement>('.space__name-phone, .space__name-abbreviation')).find((text) => text.getClientRects().length > 0)!
               const range = document.createRange()
               range.selectNodeContents(name)
               const [text, cell] = [range.getBoundingClientRect(), space.getBoundingClientRect()]

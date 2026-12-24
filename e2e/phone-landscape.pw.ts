@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 
-// A phone on its side: the board fills the height on the left, everything else shares the right column.
+// A phone on its side: the board fills the height on the left, everything else shares the right
+// column. Decisions may take a little more, but the middle of the board stays in view.
 
 type AxeWindow = {
   axe: { run: (context: Document) => Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> }
@@ -43,7 +44,8 @@ for (const viewport of viewports) {
 
           const start = await measure(page, '.mobile-action-bar')
           const context = `${label}: ${JSON.stringify(start)}`
-          expect(start.board, context).toBeGreaterThanOrEqual(Math.min(viewport.height - 12, Math.floor(viewport.width * 0.52) - 4))
+          expect(start.board / viewport.width, context).toBeGreaterThanOrEqual(0.59)
+          expect(start.boardBottom - start.boardTop, context).toBeGreaterThanOrEqual(viewport.height - 12)
           expect(start.boardBottom, context).toBeLessThanOrEqual(start.height)
           expect(start.besideLeft, context).toBeGreaterThanOrEqual(start.boardRight)
           expect(start.besideRight, context).toBeLessThanOrEqual(start.width)
@@ -59,7 +61,7 @@ for (const viewport of viewports) {
           const sheet = page.locator('[data-game-sheet="purchase"]')
           await expect(sheet, label).toBeVisible()
           const decision = await measure(page, '[data-game-sheet="purchase"]')
-          expect(decision.besideLeft, `${label}: the decision covers the board ${JSON.stringify(decision)}`).toBeGreaterThanOrEqual(decision.boardRight)
+          expect(decision.besideLeft, `${label}: the decision covers the middle of the board ${JSON.stringify(decision)}`).toBeGreaterThanOrEqual(decision.board * 0.6)
           await sheet.locator('.panel__debt-actions > button').first().tap()
           await expect(sheet, label).toHaveCount(0)
 
@@ -71,3 +73,20 @@ for (const viewport of viewports) {
     })
   }
 }
+
+test.describe('a drawn card', () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, e2eConfig: { dice: [3, 4] } })
+
+  test('lies on the board beside a list of all players', async ({ game, page }) => {
+    await game.startGame()
+    const cards = await page.locator('.player-hud__card').evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)))
+    expect(cards[1], `one below the other: ${JSON.stringify(cards)}`).toBeGreaterThan(cards[0] + 30)
+    await page.locator('.mobile-action-bar__actions > button').first().tap()
+    const card = page.locator('.card-draw')
+    await expect(card).toBeVisible({ timeout: 8_000 })
+    const box = await page.evaluate(() => ({ card: document.querySelector('.card-draw')!.getBoundingClientRect().right, board: document.querySelector('.board')!.getBoundingClientRect().right }))
+    expect(box.card, JSON.stringify(box)).toBeLessThan(box.board)
+    await card.getByRole('button').tap()
+    await expect(card).toHaveCount(0)
+  })
+})
