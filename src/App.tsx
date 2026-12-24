@@ -7,6 +7,7 @@ import { getDiceRoll } from './components/diceRoll'
 import GamePanel from './components/GamePanel'
 import GameNotifications from './components/GameNotifications'
 import ComputerSpeedSelect from './components/ComputerSpeedSelect'
+import BackToClose from './components/BackToClose'
 import Header from './components/Header'
 import { GAME_TITLE } from './brand'
 import PhoneStatus from './components/PhoneStatus'
@@ -195,6 +196,7 @@ export default function App() {
               {saveMessage && <p role="status" className="setup__message">{saveMessage}</p>}
               {savedGame && (
                 <p className="setup__saved-note">
+                  <BackToClose onClose={() => setSettingUpNewGame(false)} />
                   <span>{ui.savedGameKept}</span>
                   <button type="button" onClick={() => setSettingUpNewGame(false)}>{ui.backToSavedGame}</button>
                 </p>

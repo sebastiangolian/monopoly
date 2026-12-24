@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
+import BackToClose from './BackToClose'
 
 type HeaderProps = {
   title: string
@@ -61,6 +62,8 @@ function SettingsMenu({ label, children }: { label: string; children: ReactNode 
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
+      // Otherwise the browser hands the key on to the next BackToClose, the tab under the menu.
+      event.preventDefault()
       setOpen(false)
       buttonRef.current?.focus()
     }
@@ -74,6 +77,7 @@ function SettingsMenu({ label, children }: { label: string; children: ReactNode 
 
   return (
     <div className="header__settings" ref={rootRef}>
+      {open && <BackToClose onClose={() => setOpen(false)} />}
       <button ref={buttonRef} type="button" className="header__settings-button" aria-expanded={open} aria-controls={menuId} onClick={() => setOpen((value) => !value)}>
         <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="3" />

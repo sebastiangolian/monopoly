@@ -12,6 +12,7 @@ import { calculateRent } from '../game/rules'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
+import BackToClose from './BackToClose'
 import PropertyActions from './PropertyActions'
 import type { ChangeGame } from './propertyMoves'
 import { getSpaceArt } from './spaceIcons'
@@ -198,6 +199,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
 
   return (
     <div className="space-dialog__backdrop" onClick={onClose}>
+      <BackToClose onClose={onClose} />
       <section
         className={`space-dialog${space.type === 'property' ? ` space--group-${space.group}` : ''}`}
         role="dialog"
