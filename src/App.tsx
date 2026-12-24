@@ -95,6 +95,11 @@ export default function App() {
   // On a phone a card that sends the piece on is read before the piece goes; it is not shown again afterwards.
   const [cardStop, setCardStop] = useState<CardStop | null>(null)
   const [readCardId, setReadCardId] = useState(0)
+  // Events are numbered from the start in every game, so an earlier game's card must not count as read.
+  const openGame = (next: GameState | null) => {
+    setReadCardId(0)
+    setGame(next)
+  }
   const handleCardStop = (stop: CardStop | null) => {
     setCardStop(stop)
     if (stop) setReadCardId(stop.card.id)
@@ -200,7 +205,7 @@ export default function App() {
               <p>{ui.savedGameQuestion}</p>
               <SavedGame game={savedGame} language={language} />
               <button type="button" className="setup__start" onClick={() => {
-                setGame(savedGame)
+                openGame(savedGame)
                 setSavedGame(null)
               }}>{ui.resumeGame}</button>
               <button type="button" onClick={() => {
@@ -223,7 +228,7 @@ export default function App() {
                 persistLastSetup(nextSetup)
                 setSavedGame(null)
                 setSettingUpNewGame(false)
-                setGame(createAppGame(names, editionId, controllers, difficulties, roundLimit))
+                openGame(createAppGame(names, editionId, controllers, difficulties, roundLimit))
               }} />
             </>
           )}
@@ -238,10 +243,10 @@ export default function App() {
   const player = displayGame.players[displayGame.current]
   const edition = getEdition(displayGame.editionId)
   const space = edition.spaces[player.position]?.space ?? edition.spaces[0].space
-  const update = (fn: (g: GameState) => GameState) => setGame((g) => (g ? fn(g) : g))
-  // While a piece moves the controls still show the state before the roll. After doubles the rules
-  // would allow the next roll at once, so a second quick tap must not count as one.
-  const updateWhenStill = (fn: (g: GameState) => GameState) => { if (game === displayGame) update(fn) }
+  // While a piece moves or a card waits to be read, the controls still show the state before the roll.
+  // Nothing may change the game behind them: not a second quick tap on the dice, not a house or a mortgage.
+  const still = game === displayGame
+  const update = (fn: (g: GameState) => GameState) => { if (still) setGame((g) => (g ? fn(g) : g)) }
   // The board catches up with the token, but the dice show the roll at once.
   const diceRoll = getDiceRoll(game)
 
@@ -272,7 +277,7 @@ export default function App() {
       <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
         <div className="game-layout">
-          <Board game={game} language={language} onCardStop={handleCardStop} stopsAtCards={phone} onChangeGame={game === displayGame ? update : undefined} onAskForProperty={game === displayGame ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} phone={phone} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
+          <Board game={game} language={language} onCardStop={handleCardStop} stopsAtCards={phone} computerCards={computerActionsPaused ? 'hold' : computerTurnSpeed === 'instant' ? 'skip' : 'show'} onChangeGame={still ? update : undefined} onAskForProperty={still ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} phone={phone} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
             setIsTokenMoving(moving)
             if (!moving) {
               presentedGameRef.current = game
@@ -280,7 +285,7 @@ export default function App() {
             }
           }}>
             <PhoneStatus game={displayGame} language={language} spaceName={space.name} diceRoll={diceRoll}
-              onRoll={game === displayGame ? () => update((g) => rollAndMove(g, rollAppDice())) : undefined} />
+              onRoll={still ? () => update((g) => rollAndMove(g, rollAppDice())) : undefined} />
             <BoardCenterActions
               game={displayGame}
               diceRoll={diceRoll}
@@ -290,13 +295,13 @@ export default function App() {
               canPayBail={canPayBail(displayGame)}
               canPayDebt={canPayDebt(displayGame)}
               canUseJailCard={canUseJailCard(displayGame)}
-              onRoll={() => updateWhenStill((g) => rollAndMove(g, rollAppDice()))}
+              onRoll={() => update((g) => rollAndMove(g, rollAppDice()))}
               onEndTurn={() => update(endTurn)}
               onBuy={() => update(buy)}
               onPass={() => update(pass)}
               onPayBail={() => update(payBail)}
               onUseJailCard={() => update(useJailCard)}
-              onRollForDoubles={() => updateWhenStill((g) => rollForDoubles(g, rollAppDice()))}
+              onRollForDoubles={() => update((g) => rollForDoubles(g, rollAppDice()))}
               onPayDebt={() => update(payDebt)}
             />
           </Board>
@@ -305,7 +310,7 @@ export default function App() {
               game={displayGame}
               language={language}
               phone={phone}
-              moving={game !== displayGame}
+              moving={!still}
               computerTurnSpeed={computerTurnSpeed}
               onComputerTurnSpeedChange={setComputerTurnSpeed}
               computerActionsPaused={computerActionsPaused}
@@ -328,22 +333,22 @@ export default function App() {
               autoEndTurn={autoEndTurn}
               onNewGame={() => {
                 removeGameSave()
-                setGame(null)
+                openGame(null)
               }}
               onRestart={() => {
                 removeGameSave()
-                setGame(null)
+                openGame(null)
               }}
               canBuy={canBuy(displayGame)}
               canPayBail={canPayBail(displayGame)}
               canPayDebt={canPayDebt(displayGame)}
               canUseJailCard={canUseJailCard(displayGame)}
-              onRoll={() => updateWhenStill((g) => rollAndMove(g, rollAppDice()))}
+              onRoll={() => update((g) => rollAndMove(g, rollAppDice()))}
               onPayBail={() => update(payBail)}
               onPayDebt={() => update(payDebt)}
               onDeclareBankruptcy={() => update(declareBankruptcy)}
               onUseJailCard={() => update(useJailCard)}
-              onRollForDoubles={() => updateWhenStill((g) => rollForDoubles(g, rollAppDice()))}
+              onRollForDoubles={() => update((g) => rollForDoubles(g, rollAppDice()))}
               onBuy={() => update(buy)}
               onPass={() => update(pass)}
               onAuctionBid={(playerId, amount) => update((g) => placeAuctionBid(g, playerId, amount))}

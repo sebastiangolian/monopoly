@@ -17,7 +17,6 @@ type BoardProps = {
   game: GameState
   language?: Language
   onMovementChange?: (moving: boolean) => void
-  /** Lets a person build and mortgage from the details of a space. */
   /**
    * Called when a piece stands on Chance or Community Chest and the card sends it on. The piece
    * waits for `resume`, so that the card is read before the move it causes; null when it goes on.
@@ -25,6 +24,9 @@ type BoardProps = {
   onCardStop?: (stop: CardStop | null) => void
   /** Phones only: elsewhere the card stands beside the board during the move. */
   stopsAtCards?: boolean
+  /** The card of a computer player goes by itself after a moment (`show`), stays while the computers are paused (`hold`) or does not stop the piece (`skip`). */
+  computerCards?: 'show' | 'hold' | 'skip'
+  /** Lets a person build and mortgage from the details of a space. */
   onChangeGame?: ChangeGame
   /** Opens the trade form for a property of another player. */
   onAskForProperty?: (index: number) => void
@@ -115,7 +117,7 @@ export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' 
   return Array.from({ length: Math.abs(event.steps) }, (_, index) => (event.from + direction * (index + 1) + SPACES.length) % SPACES.length)
 }
 
-export default function Board({ children, overlay, game, language = 'en', onMovementChange, onCardStop, stopsAtCards = false, onChangeGame, onAskForProperty }: BoardProps) {
+export default function Board({ children, overlay, game, language = 'en', onMovementChange, onCardStop, stopsAtCards = false, computerCards = 'show', onChangeGame, onAskForProperty }: BoardProps) {
   const t = getUi(language)
   const activePlayer = game.players[game.current]
   // Space names come from the selected edition; the shared SPACES list only defines the layout.
@@ -134,6 +136,13 @@ export default function Board({ children, overlay, game, language = 'en', onMove
   onCardStopRef.current = onCardStop
   const stopsAtCardsRef = useRef(stopsAtCards)
   stopsAtCardsRef.current = stopsAtCards
+  const computerCardsRef = useRef(computerCards)
+  computerCardsRef.current = computerCards
+  // The way on from a computer's card whose time ran out while the computers are paused.
+  const heldCard = useRef<(() => void) | null>(null)
+  useEffect(() => {
+    if (computerCards !== 'hold') heldCard.current?.()
+  }, [computerCards])
   const pointers = useRef<Map<number, Point>>(new Map())
   const gesture = useRef<{ scale: number; x: number; y: number; distance: number; center: Point } | null>(null)
   const lastTap = useRef(0)
@@ -233,6 +242,7 @@ export default function Board({ children, overlay, game, language = 'en', onMove
       timers.current.forEach(clearTimeout)
       timers.current = []
       movementQueue.current = []
+      heldCard.current = null
       animationRunning.current = false
       processedEventId.current = latestEventId
       setMovingPlayerId(null)
@@ -300,7 +310,10 @@ export default function Board({ children, overlay, game, language = 'en', onMove
         }, duration))
       }
       const card = next.card
-      if (!card || !stopsAtCardsRef.current) {
+      const byComputer = player.controller === 'computer'
+      // Somebody else has moved since, for example after "Skip to my turn": the card is old news.
+      const passed = movementQueue.current.some(({ event }) => event.actorId !== player.id)
+      if (!card || !stopsAtCardsRef.current || (byComputer && (passed || computerCardsRef.current === 'skip'))) {
         animateStep(0)
         return
       }
@@ -308,11 +321,15 @@ export default function Board({ children, overlay, game, language = 'en', onMove
       const resume = () => {
         if (!waiting) return
         waiting = false
+        heldCard.current = null
         onCardStopRef.current?.(null)
         animateStep(0)
       }
-      if (player.controller === 'computer') timers.current.push(setTimeout(resume, COMPUTER_CARD_MS))
-      onCardStopRef.current?.({ card, resume: player.controller === 'computer' ? undefined : resume })
+      if (byComputer) timers.current.push(setTimeout(() => {
+        if (computerCardsRef.current === 'hold') heldCard.current = resume
+        else resume()
+      }, COMPUTER_CARD_MS))
+      onCardStopRef.current?.({ card, resume: byComputer ? undefined : resume })
     }
 
     if (!animationRunning.current) {
@@ -325,6 +342,7 @@ export default function Board({ children, overlay, game, language = 'en', onMove
     timers.current.forEach(clearTimeout)
     timers.current = []
     movementQueue.current = []
+    heldCard.current = null
     animationRunning.current = false
     onCardStopRef.current?.(null)
     onMovementChangeRef.current?.(false)
