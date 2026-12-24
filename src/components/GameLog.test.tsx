@@ -159,3 +159,17 @@ describe('wording of building events', () => {
     }
   })
 })
+
+describe('what is owed to the bank', () => {
+  const game = createGame(['Ann', 'Bob'])
+  const debt = (creditorId: number | null) => ({ id: 9, turn: 1, actorId: 0, type: 'debt', action: 'incurred', debtorId: 0, creditorId, amount: 80 }) as unknown as Parameters<typeof describeGameEvent>[0]
+
+  it.each([
+    ['en', 'Ann owes $80 to the bank.', 'Ann owes $80 to Bob.'],
+    ['pl', 'Ann musi zapłacić bankowi $80.', 'Ann musi zapłacić graczowi Bob $80.'],
+    ['es', 'Ann debe $80 al banco.', 'Ann debe $80 a Bob.'],
+  ] as const)('is not said like a debt to a player in %s', (language, bank, player) => {
+    expect(describeGameEvent(debt(null), game, language)).toBe(bank)
+    expect(describeGameEvent(debt(1), game, language)).toBe(player)
+  })
+})

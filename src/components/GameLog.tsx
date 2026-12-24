@@ -23,6 +23,8 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
       const player = game.players.find((candidate) => candidate.id === id)
       return player ? player.name + (player.controller === 'computer' ? ` 🤖 (${ui.computerPlayer})` : '') : getDictionary(language).common.player + ' ' + (id + 1)
     })()
+  // The bank is not a player: each language has its own words for paying it.
+  const toCreditor = (id: number | null) => id === null ? t.toBank : interpolate(t.toPlayer, { player: name(id) })
   const actor = name(event.actorId)
   const property = (index: number) => edition.spaces[index]?.space.name ?? getDictionary(language).common.unknownProperty
   const amount = (value: number) => money(value)
@@ -59,7 +61,7 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
     case 'purchaseDeclined': return render('purchaseDeclined', { player: actor, property: property(event.propertyIndex) })
     case 'rentPaid': return render('rentPaid', { debtor: name(event.debtorId), creditor: name(event.creditorId), property: property(event.propertyIndex), amount: amount(event.paid), unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
     case 'cashCollected': return render('cashCollected', { player: actor, amount: amount(event.amount), reason: event.reason === 'card' ? labels.cardSource : '' })
-    case 'payment': return render('payment', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.paid), reason: event.reason === 'card' ? labels.paymentCard : labels[event.reason], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
+    case 'payment': return render('payment', { debtor: name(event.debtorId), toCreditor: toCreditor(event.creditorId), amount: amount(event.paid), reason: event.reason === 'card' ? labels.paymentCard : labels[event.reason], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
     case 'taxPaid': return render('taxPaid', { player: actor, amount: amount(event.paid), tax: labels[event.tax], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
     case 'cardDrawn': {
       const cardText = edition.id === 'poland'
@@ -86,9 +88,9 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
         reason: event.reason === 'monopolyRisk' ? t.tradeReasonMonopolyRisk : event.reason === 'favourable' ? t.tradeReasonFavourable : event.reason === 'unfavourable' ? t.tradeReasonUnfavourable : '',
       })
     case 'debt':
-      if (event.action === 'incurred') return render('debtIncurred', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.amount) })
-      if (event.action === 'settled') return render('debtSettled', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.paid ?? event.amount) })
-      return render('debtBankrupt', { debtor: name(event.debtorId), creditor: name(event.creditorId), amount: amount(event.amount) })
+      if (event.action === 'incurred') return render('debtIncurred', { debtor: name(event.debtorId), toCreditor: toCreditor(event.creditorId), amount: amount(event.amount) })
+      if (event.action === 'settled') return render('debtSettled', { debtor: name(event.debtorId), toCreditor: toCreditor(event.creditorId), amount: amount(event.paid ?? event.amount) })
+      return render('debtBankrupt', { debtor: name(event.debtorId), toCreditor: toCreditor(event.creditorId), amount: amount(event.amount) })
     case 'bankruptcy': return render('bankruptcy', {
       player: name(event.debtorId),
       destination: event.creditorId === null ? t.bankruptcyToBank : interpolate(t.bankruptcyToPlayer, { player: name(event.creditorId) }),
