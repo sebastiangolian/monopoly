@@ -1,4 +1,10 @@
-:root {
+/* The board, the cards at the top of a phone, the drawn cards and the title deeds are paper: they stay
+   light when the panels around them follow a dark system setting (see phone.css). */
+:root,
+.board-viewport,
+.player-hud,
+.card-draw,
+.panel__auction-property {
   color-scheme: light;
 
   /* Brand and semantic surfaces. Keep light-surface text and dark-green-shell
@@ -25,7 +31,21 @@
   --color-disabled-bg: #e5e9e6;
   --color-disabled-text: #52645a;
   --color-disabled-border: #c8d0ca;
+  /* Title deeds, the marked row or card, and the drawings of houses and hotels */
+  --color-paper: #fffdf6;
+  --color-highlight: #fff7d6;
+  --color-house: #087a35;
+  --color-hotel: #c81e1e;
+  /* Green text and lines on a surface; --color-primary is for filled controls */
+  --color-primary-ink: #064832;
+  --color-primary-line: #0b6e4f;
+  --color-info: #1d4ed8;
+  --color-info-subtle: #eff6ff;
+  /* A button that waits for the piece to arrive */
+  --color-busy: #a7b8af;
+}
 
+:root {
   /* Typography */
   --font-family-base: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-xs: 0.75rem;
@@ -588,7 +608,7 @@ body {
 }
 .panel__players li {
   padding: 0.3rem 0.5rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border);
   border-radius: 6px;
 }
 .panel__players li.is-current {
@@ -620,14 +640,14 @@ body {
   align-items: center;
   gap: 0.3rem;
   padding: 0.1rem 0.45rem 0.1rem 0.3rem;
-  border: 1px solid #9ca3af;
+  border: 1px solid var(--color-border-strong);
   border-radius: 999px;
-  background: #fff;
-  color: #17231d;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
 }
 .panel__owned-chip.is-mortgaged {
   border-style: dashed;
-  background: #f3f4f6;
+  background: var(--color-surface-muted);
 }
 .panel__owned-swatch {
   flex: 0 0 0.65rem;
@@ -637,14 +657,14 @@ body {
   background: var(--group-color, #6b7280);
 }
 .panel__owned-swatch--plain {
-  border: 1px solid #6b7280;
+  border: 1px solid var(--color-border-strong);
   background: transparent;
 }
 .panel__owned-marker {
   padding: 0 0.3rem;
   border-radius: 999px;
-  background: #e5e7eb;
-  color: #1f2937;
+  background: var(--color-surface-muted);
+  color: var(--color-text-strong);
   font-size: 0.9em;
   font-weight: 650;
 }
@@ -781,7 +801,7 @@ body {
 .setup__player-count,
 .setup__length-hint {
   margin: 0;
-  color: #4b5563;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
 }
 .setup__saved-note {
@@ -793,7 +813,7 @@ body {
   margin: 0;
   padding: 0.6rem 0.75rem;
   border-radius: var(--radius-md, 8px);
-  background: #fff8dc;
+  background: var(--color-highlight);
   color: var(--color-text-strong);
 }
 .setup__saved-note button { min-height: 2.75rem; }
@@ -891,7 +911,7 @@ body {
   padding: 0.15rem;
   border: 1px solid var(--color-border-strong, #9ca3af);
   border-radius: 999px;
-  background: #fff;
+  background: var(--color-surface);
 }
 .setup__segmented label {
   position: relative;
@@ -1070,7 +1090,7 @@ body {
   font-weight: 700;
 }
 .panel__property-group-count {
-  color: #4b5563;
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
@@ -1469,7 +1489,7 @@ body {
   place-items: center;
   padding: 1rem;
   background: rgba(0, 0, 0, 0.65);
-  color: #171717;
+  color: var(--color-text-strong);
 }
 .space-dialog {
   position: relative;
@@ -1479,8 +1499,8 @@ body {
   padding: 1.25rem;
   border: 2px solid #333;
   border-radius: 12px;
-  background: #fff;
-  color: #171717;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
   text-align: left;
 }
@@ -1498,10 +1518,10 @@ body {
   right: 0.5rem;
   width: 2rem;
   height: 2rem;
-  border: 1px solid #777;
+  border: 1px solid var(--color-border-strong);
   border-radius: 50%;
-  background: #fff;
-  color: #171717;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
   font-size: 1.4rem;
   cursor: pointer;
 }
@@ -1576,7 +1596,7 @@ body {
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: 0.3rem;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--color-border);
 }
 .space-dialog__facts dt {
   font-weight: 600;
@@ -1593,7 +1613,7 @@ body {
 .space-dialog__rent-table th,
 .space-dialog__rent-table td {
   padding: 0.4rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border);
   text-align: left;
 }
 .space-dialog__rent-table th:last-child,
@@ -1601,13 +1621,13 @@ body {
   text-align: right;
 }
 .space-dialog__rent-table tr.is-current td {
-  background: #fff3c4;
+  background: var(--color-highlight);
   font-weight: 700;
 }
 .space-dialog__hint {
   margin: 0.75rem 0 0;
   font-size: 0.85rem;
-  color: #555;
+  color: var(--color-text-muted);
 }
 
 .space-dialog__grabber {
@@ -1625,7 +1645,7 @@ body {
     max-height: min(85dvh, 42rem);
     padding: 1.1rem 1rem calc(1rem + env(safe-area-inset-bottom));
     border: 0;
-    border-top: 1px solid #d1d5db;
+    border-top: 1px solid var(--color-border);
     border-radius: 18px 18px 0 0;
     box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.3);
     overscroll-behavior: contain;
@@ -1637,7 +1657,7 @@ body {
     height: 4px;
     margin: -0.35rem auto 1rem;
     border-radius: 999px;
-    background: #9ca3af;
+    background: var(--color-border-strong);
   }
   .space-dialog__close {
     top: 0.65rem;
@@ -1685,8 +1705,8 @@ body {
   padding: 1rem;
   border: 2px solid #fbbf24;
   border-radius: 10px;
-  background: #fff;
-  color: #171717;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
 }
 .panel__auction > * {
   margin-block: 0;
@@ -1703,8 +1723,8 @@ body {
   margin: 0;
   padding: 0.6rem 0.75rem;
   border-left: 4px solid #0b6e4f;
-  background: #ecfdf5;
-  color: #14532d;
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-ink);
   font-weight: 650;
 }
 .panel__auction-mortgage {
@@ -1725,9 +1745,9 @@ body {
   gap: 0.25rem 0.75rem;
   margin: 0;
   overflow: hidden;
-  border: 1px solid #9ca3af;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-surface);
 }
 .panel__auction-band {
   grid-column: 1 / -1;
@@ -1743,7 +1763,7 @@ body {
 }
 .panel__auction-price {
   padding: 0.35rem 0.75rem 0.6rem 0;
-  color: #374151;
+  color: var(--color-text-muted);
   font-weight: 650;
 }
 .panel__auction-summary {
@@ -1755,12 +1775,12 @@ body {
 .panel__auction-summary > div {
   min-width: 0;
   padding: 0.6rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--color-border);
   border-radius: 6px;
 }
 .panel__auction-summary dt {
   font-size: 0.78rem;
-  color: #4b5563;
+  color: var(--color-text-muted);
 }
 .panel__auction-summary dd {
   margin: 0.2rem 0 0;
@@ -1800,7 +1820,7 @@ body {
   min-width: 0;
   min-height: 2.75rem;
   padding: 0.55rem;
-  border: 1px solid #6b7280;
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   font: inherit;
 }
@@ -1814,9 +1834,9 @@ body {
 }
 .panel__auction-form .panel__auction-drop {
   grid-column: 1 / -1;
-  background: #fff;
-  color: #991b1b;
-  border: 1px solid #991b1b;
+  background: var(--color-surface);
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
 }
 .panel__auction-hint,
 /* Rents of every level in one row (RentStrip.tsx). */
@@ -1827,17 +1847,17 @@ body {
   gap: 1px;
   margin: 0;
   overflow: hidden;
-  border: 1px solid #9ca3af;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
-  background: #d1d5db;
+  background: var(--color-border);
   text-align: center;
 }
 .rent-strip > div {
   padding: 0.3rem 0.1rem;
-  background: #fff;
+  background: var(--color-surface);
 }
 .rent-strip dt {
-  color: #374151;
+  color: var(--color-text-muted);
   font-size: 0.75rem;
   white-space: nowrap;
 }
@@ -1848,11 +1868,11 @@ body {
   vertical-align: -0.2em;
 }
 .rent-strip dt .building {
-  color: #087a35;
+  color: var(--color-house);
 }
 .rent-strip dt .building--hotel {
   width: 1.7em;
-  color: #c81e1e;
+  color: var(--color-hotel);
 }
 .rent-strip dd {
   margin: 0.15rem 0 0;
@@ -1863,7 +1883,7 @@ body {
 }
 .panel__purchase-hint {
   font-size: 0.9rem;
-  color: #374151;
+  color: var(--color-text-muted);
 }
 .panel__auction-participants h3 {
   margin: 0;
@@ -1874,7 +1894,7 @@ body {
   padding-left: 1.5rem;
 }
 .panel__auction-participants li[data-status='dropped'] {
-  color: #4b5563;
+  color: var(--color-text-muted);
 }
 .panel__auction-dot {
   display: inline-block;
@@ -1905,28 +1925,28 @@ body {
   padding: 1rem;
   border: 2px solid #60a5fa;
   border-radius: 10px;
-  background: #fff;
-  color: #171717;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
 }
 .panel__trade h2, .panel__trade h3, .panel__trade p { margin: 0; }
 .panel__trade form { display: grid; gap: .6rem; }
 .panel__trade select, .panel__trade input[type='number'] {
   width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem;
-  border: 1px solid #6b7280; border-radius: 6px; font: inherit;
+  border: 1px solid var(--color-border-strong); border-radius: 6px; font: inherit;
 }
 .panel__trade-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .panel__trade-sides fieldset, .panel__trade-sides > section {
-  min-width: 0; margin: 0; padding: .75rem; border: 1px solid #d1d5db; border-radius: 8px;
+  min-width: 0; margin: 0; padding: .75rem; border: 1px solid var(--color-border); border-radius: 8px;
 }
 .panel__trade-sides legend { font-weight: 700; padding: 0 .25rem; }
 .panel__trade-sides ul { margin: .5rem 0 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
 .panel__trade-check { display: flex; align-items: center; gap: .5rem; min-height: 2rem; overflow-wrap: anywhere; }
 .panel__trade-check input { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; }
-.panel__trade-hint { color: #4b5563; font-size: .9rem; }
+.panel__trade-hint { color: var(--color-text-muted); font-size: .9rem; }
 .panel__trade-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .panel__trade-actions button, .panel__trade form > button { min-height: 2.75rem; padding: .55rem .85rem; }
 .panel__trade-actions button:first-child, .panel__trade form > button { background: #0b6e4f; color: white; }
-.panel__trade-actions .panel__trade-reject { background: white; color: #991b1b; border: 1px solid #991b1b; }
+.panel__trade-actions .panel__trade-reject { background: var(--color-surface); color: var(--color-danger); border: 1px solid var(--color-danger); }
 .panel__trade :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
 /* Stage 50: trade form dialog. Sheets are display: block, so sections are spaced with margins. */
 .trade-form > * + * { margin-top: .75rem; }
@@ -1935,18 +1955,18 @@ body {
 .trade-form__cash { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; gap: .3rem; }
 .trade-form__cash > input { min-width: 0; padding-inline: .25rem; text-align: center; font-weight: 700; appearance: textfield; -moz-appearance: textfield; }
 .trade-form__cash > input::-webkit-inner-spin-button { display: none; }
-.trade-form__cash > .trade-form__step[aria-disabled='true'] { border-color: #b6c2bb; background: #e5e9e7; color: #5c6b63; cursor: not-allowed; }
+.trade-form__cash > .trade-form__step[aria-disabled='true'] { border-color: var(--color-disabled-border); background: var(--color-disabled-bg); color: var(--color-disabled-text); cursor: not-allowed; }
 .trade-form__cash > .trade-form__step { min-width: 0; min-height: 2.75rem; padding: 0; font-size: 1.4rem; line-height: 1; }
 .trade-form__group-title { margin: .5rem 0 0; font-size: .95rem; }
-.trade-form__empty { color: #4b5563; font-size: .9rem; }
+.trade-form__empty { color: var(--color-text-muted); font-size: .9rem; }
 .panel__trade-sides ul.trade-form__chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .trade-form__chip {
   gap: .4rem; min-height: 2.25rem; padding: .2rem .65rem .2rem .45rem;
-  border: 1px solid #9ca3af; border-radius: 999px; background: #fff; cursor: pointer;
+  border: 1px solid #9ca3af; border-radius: 999px; background: var(--color-surface); cursor: pointer;
 }
-.trade-form__chip:has(input:checked) { border-color: #0b6e4f; background: #ecfdf5; }
-.trade-form__chip:has(input:disabled) { border-style: dashed; background: #eef0ef; color: #4b5563; cursor: not-allowed; }
-.trade-form__built { display: inline-flex; margin-inline-start: auto; color: #087a35; font-size: 1.1rem; }
+.trade-form__chip:has(input:checked) { border-color: var(--color-primary-line); background: var(--color-primary-subtle); }
+.trade-form__chip:has(input:disabled) { border-style: dashed; background: var(--color-disabled-bg); color: var(--color-disabled-text); cursor: not-allowed; }
+.trade-form__built { display: inline-flex; margin-inline-start: auto; color: var(--color-house); font-size: 1.1rem; }
 .trade-form__chip input[type='checkbox'] { width: 1.15rem; height: 1.15rem; min-width: 1.15rem; min-height: 1.15rem; }
 .trade-form__partners { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .trade-form__partners-label { flex: 1 1 100%; font-weight: 650; }
@@ -1956,7 +1976,7 @@ body {
   flex: 0 0 1.35rem; width: 1.35rem; height: 1.35rem; border: 1px solid rgb(0 0 0 / 40%); border-radius: 50%;
 }
 .trade-form__partner-name { min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
-.trade-form__partner small { color: #374151; font-variant-numeric: tabular-nums; }
+.trade-form__partner small { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .trade-form__swatch {
   flex: 0 0 .75rem; width: .75rem; height: .75rem; border-radius: 2px;
   background: var(--group-color, #6b7280);
@@ -1970,10 +1990,10 @@ body {
   min-width: 0;
   margin: .75rem 0;
   padding: .8rem;
-  border: 1px solid #9ca3af;
+  border: 1px solid var(--color-border-strong);
   border-radius: 9px;
-  background: #fff;
-  color: #171717;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
 }
 .game-log__header {
   display: flex;
@@ -1982,7 +2002,7 @@ body {
   gap: .75rem;
 }
 .game-log__header h2 { margin: 0; font-size: 1.05rem; }
-.game-log__header span { color: #4b5563; font-size: .85rem; }
+.game-log__header span { color: var(--color-text-muted); font-size: .85rem; }
 .game-log__entries {
   display: grid;
   gap: .45rem;
@@ -1995,19 +2015,19 @@ body {
 .game-log__entry {
   min-width: 0;
   padding: .4rem .45rem;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--color-border);
   overflow-wrap: anywhere;
 }
 .game-log__entry:last-child { border-bottom: 0; }
 .game-log__entry--computer {
-  border-left: 0.25rem solid #2563eb;
+  border-left: 0.25rem solid var(--color-info);
   border-radius: 0.25rem;
-  background: #eff6ff;
+  background: var(--color-info-subtle);
   padding-left: 0.65rem;
 }
 .game-log__entry--computer .game-log__meta::after {
   content: ' · 🤖';
-  color: #1d4ed8;
+  color: var(--color-info);
   font-weight: 700;
 }
 .panel__computer-thinking {
@@ -2016,19 +2036,19 @@ body {
   gap: 0.55rem;
   margin: 0.4rem 0;
   padding: 0.65rem 0.8rem;
-  border: 1px solid #2563eb;
+  border: 1px solid var(--color-info);
   border-radius: 0.5rem;
-  background: #eff6ff;
-  color: #172554;
+  background: var(--color-info-subtle);
+  color: var(--color-text-strong);
   font-weight: 700;
 }
 .panel__computer-thinking[data-paused='true'] {
   border-color: #64748b;
-  background: #f1f5f9;
-  color: #334155;
+  background: var(--color-surface-muted);
+  color: var(--color-text-strong);
 }
 .panel__computer-thinking-indicator {
-  color: #2563eb;
+  color: var(--color-info);
   font-size: 0.9rem;
   animation: computer-thinking-pulse 1.2s ease-in-out infinite;
 }
@@ -2039,12 +2059,12 @@ body {
 .game-log__token { display: none; }
 .game-log__meta {
   display: block;
-  color: #4b5563;
+  color: var(--color-text-muted);
   font-size: .75rem;
   font-variant-numeric: tabular-nums;
 }
 .game-log__entry p { margin: .12rem 0 0; line-height: 1.4; }
-.game-log__empty { margin: 0; color: #4b5563; }
+.game-log__empty { margin: 0; color: var(--color-text-muted); }
 .game-log__entries:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
 
 @keyframes token-hop {
@@ -2430,15 +2450,15 @@ label:has(> input[type='radio']),
   gap: 0.65rem 1rem;
   padding: 0.75rem 1rem;
   border-block: 2px solid #0b6e4f;
-  background: #ecfdf5;
-  color: #14532d;
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-ink);
 }
 .pwa-update p {
   margin: 0;
 }
 .pwa-update [role='alert'] {
   flex-basis: 100%;
-  color: #991b1b;
+  color: var(--color-danger);
 }
 .pwa-update button {
   min-height: 2.75rem;
@@ -2568,8 +2588,8 @@ label:has(> input[type='radio']),
   padding: 0.5rem 2rem 0.5rem 0.65rem;
   border: 1px solid currentColor;
   border-radius: 6px;
-  background: #fff;
-  color: #171717;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
   font: inherit;
 }
 
@@ -2646,8 +2666,8 @@ label:has(> input[type='radio']),
   cursor: pointer;
 }
 .setup__edition:has(input:checked) {
-  border-color: var(--color-primary, #0b6e4f);
-  box-shadow: inset 0 0 0 2px var(--color-primary, #0b6e4f);
+  border-color: var(--color-primary-line);
+  box-shadow: inset 0 0 0 2px var(--color-primary-line);
   background: var(--color-primary-subtle, #ecfdf5);
 }
 .setup__edition input {
@@ -2678,7 +2698,7 @@ label:has(> input[type='radio']),
   gap: 0.15rem;
 }
 .setup__edition-description {
-  color: #4b5563;
+  color: var(--color-text-muted);
   font-size: 0.8rem;
 }
 
@@ -2713,7 +2733,7 @@ label:has(> input[type='radio']),
 /* The panel overlays the light board centre on wider screens, so use the
    board's dark text colour rather than inheriting the app's white text. */
 .game-layout__panel {
-  color: #111;
+  color: var(--color-text-strong);
 }
 
 /* Stage 29: mobile actions stay reachable while the board and panel scroll. */
@@ -3064,10 +3084,10 @@ label:has(> input[type='radio']),
     max-height: calc(100dvh - 7rem);
     margin: 0;
     overflow: auto;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--color-border);
     border-radius: 0.6rem;
-    background: #fff;
-    color: #171717;
+    background: var(--color-surface);
+    color: var(--color-text-strong);
   }
 
   .game-layout__panel > .panel {
@@ -3152,8 +3172,8 @@ label:has(> input[type='radio']),
     padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1rem calc(env(safe-area-inset-bottom, 0px) + 1rem);
     border: 0;
     border-radius: 0;
-    background: #fff;
-    color: #171717;
+    background: var(--color-surface);
+    color: var(--color-text-strong);
     box-shadow: 0 0 0 100vmax rgb(0 0 0 / 58%);
     scroll-padding-block: 1rem;
     -webkit-overflow-scrolling: touch;
@@ -3162,7 +3182,7 @@ label:has(> input[type='radio']),
   .mobile-game-sheet h2 {
     margin-top: 0;
     padding-bottom: 0.65rem;
-    border-bottom: 1px solid #d1d5db;
+    border-bottom: 1px solid var(--color-border);
   }
 
   .mobile-game-sheet button,
@@ -3188,7 +3208,7 @@ label:has(> input[type='radio']),
     width: 100%;
     min-height: 3rem;
     margin-top: 0.75rem;
-    box-shadow: 0 -0.5rem 1rem rgb(255 255 255 / 92%);
+    box-shadow: 0 -0.5rem 1rem color-mix(in srgb, var(--color-surface) 92%, transparent);
   }
 
   .mobile-game-sheet .panel__trade-sides {
@@ -3202,16 +3222,16 @@ label:has(> input[type='radio']),
     gap: 0.5rem;
     margin: 1rem -1rem calc(env(safe-area-inset-bottom, 0px) * -1);
     padding: 0.75rem 1rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
-    background: #fff;
-    border-top: 1px solid #d1d5db;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
   }
 
   .mobile-game-sheet .panel__debt-actions {
     position: sticky;
     bottom: 0;
     padding: 0.75rem 0;
-    background: #fff;
-    border-top: 1px solid #d1d5db;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
   }
 
 }
@@ -3283,10 +3303,10 @@ label:has(> input[type='radio']),
   width: min(100% - 2rem, 56rem);
   margin: 0.5rem auto;
   padding: 0.75rem 1rem;
-  border: 1px solid #a7c7b9;
+  border: 1px solid var(--color-border);
   border-radius: 0.65rem;
-  background: #ecfdf5;
-  color: #14532d;
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-ink);
 }
 
 .pwa-install p {
@@ -3379,7 +3399,7 @@ label:has(> input[type='radio']),
 
 .header__preference-hint,
 .pwa-wake-lock__hint {
-  color: #4b5563;
+  color: var(--color-text-muted);
   font-size: 0.8rem;
 }
 
@@ -3405,8 +3425,8 @@ label:has(> input[type='radio']),
   padding: 1.25rem;
   border: 2px solid #64748b;
   border-radius: 0.85rem;
-  background: #fff;
-  color: #171717;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
   overscroll-behavior: contain;
 }
 
@@ -3869,7 +3889,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
   .panel__bankruptcy button:not(:disabled):hover,
   .app-error__actions .is-danger:not(:disabled):hover {
     border-color: var(--color-danger-hover);
-    background: #ffe0dd;
+    background: var(--color-danger-subtle);
     color: var(--color-danger-hover);
   }
 }
@@ -3898,7 +3918,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 .mobile-panel-tabs button[aria-selected='true'] {
   border-color: var(--color-primary-hover);
   background: var(--color-primary-subtle);
-  color: var(--color-primary-active);
+  color: var(--color-primary-ink);
   box-shadow: inset 0 -2px 0 var(--color-primary);
 }
 
