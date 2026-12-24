@@ -10,6 +10,7 @@ import TabIcon from './TabIcon'
 import { hyphenateSpaceName } from './phoneSpaceLabel'
 import TokenFigure from './TokenFigure'
 import TradeProposalForm from './TradeProposalForm'
+import { useSteadyTap } from './useSteadyTap'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import BuildingIcon from './BuildingIcon'
 import CashList from './CashList'
@@ -353,12 +354,17 @@ export default function GamePanel({
   if (turnKept && game.phase !== 'endTurn') setTurnKept(false)
   const turnEndsItself = autoEndTurn && !turnKept && game.phase === 'endTurn' && !computerActs &&
     mobileTab === 'game' && !tradeSheetOpen && !confirmRestart
+  const isSteady = useSteadyTap()
   const onEndTurnRef = useRef(onEndTurn)
   useEffect(() => { onEndTurnRef.current = onEndTurn })
   useEffect(() => {
     if (!turnEndsItself) return
     const keepTurn = () => setTurnKept(true)
-    const timeout = window.setTimeout(() => onEndTurnRef.current(), AUTO_END_TURN_DELAY_MS)
+    // The details of a space can be open since before the end of the move; its buttons need time too.
+    const timeout = window.setTimeout(() => {
+      if (document.querySelector('.space-dialog')) keepTurn()
+      else onEndTurnRef.current()
+    }, AUTO_END_TURN_DELAY_MS)
     document.addEventListener('pointerdown', keepTurn)
     document.addEventListener('keydown', keepTurn)
     return () => {
@@ -462,7 +468,7 @@ export default function GamePanel({
   return (
     <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1}>
       {/* An offer or a decision is never answered by a back gesture; only what the player opened closes. */}
-      {phone && mobileTab !== 'game' && <BackToClose onClose={() => selectTab('game')} />}
+      {phone && mobileTab !== 'game' && <BackToClose below onClose={() => selectTab('game')} />}
       {tradeSheetOpen && <BackToClose onClose={() => setTradeSheetOpen(false)} />}
       {confirmRestart && <BackToClose onClose={() => setConfirmRestart(false)} />}
       {confirmBankruptcy && <BackToClose onClose={() => setConfirmBankruptcy(false)} />}
@@ -1159,12 +1165,12 @@ export default function GamePanel({
                           </>
                         )}
                         {mortgaged ? (
-                          <button type="button" onClick={() => onUnmortgage(index)} disabled={!canUnmortgage}
+                          <button type="button" onClick={() => { if (isSteady('unmortgage')) onUnmortgage(index) }} disabled={!canUnmortgage}
                             title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
                             {interpolate(ui.panel.unmortgageAction, { amount: money(releaseCost, language) })}
                           </button>
                         ) : (
-                          <button type="button" onClick={() => onMortgage(index)} disabled={!canMortgage}>{`${ui.panel.mortgage} — ${money(mortgageValueFor(index))}`}</button>
+                          <button type="button" onClick={() => { if (isSteady('mortgage')) onMortgage(index) }} disabled={!canMortgage}>{`${ui.panel.mortgage} — ${money(mortgageValueFor(index))}`}</button>
                         )}
                       </div>
                     </article>

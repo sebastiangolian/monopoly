@@ -23,6 +23,8 @@ for (const viewport of [{ width: 360, height: 560 }, { width: 390, height: 740 }
       await buttons.first().tap()
       await expect(details.locator('tr.is-current')).toContainText('4 houses')
       await expect(buttons).toHaveText(['Build hotel — $50'])
+      // Another action under the finger takes a tap only after a moment (useSteadyTap).
+      await page.waitForTimeout(550)
       await buttons.first().tap()
       await expect(details.locator('tr.is-current')).toContainText('Hotel')
       await expect(buttons).toHaveCount(0)

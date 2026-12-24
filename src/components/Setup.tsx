@@ -4,9 +4,10 @@ import { getUi, interpolate } from '../i18n/ui'
 import { LANGUAGES } from '../i18n/types'
 import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS, ROUND_LIMITS, type RoundLimit } from '../game/rules'
 import type { ComputerDifficulty, PlayerController } from '../game/state'
+import type { GameSetup } from '../game/setup-preferences'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import type { Edition } from '../editions/types'
-import { getComputerName, isGeneratedComputerName } from './computerNames'
+import { getComputerName, isGeneratedComputerName, withDistinctComputerNames } from './computerNames'
 import TokenFigure from './TokenFigure'
 
 /** Colour groups in board order, shown as the edition card's colour strip. */
@@ -24,6 +25,8 @@ type SetupProps = {
   initialControllers?: PlayerController[]
   initialDifficulties?: (ComputerDifficulty | null)[]
   initialRoundLimit?: RoundLimit
+  /** Called with everything chosen so far, so that leaving the form does not lose it. */
+  onDraft?: (draft: GameSetup) => void
   onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string, roundLimit: RoundLimit) => void
 }
 
@@ -34,6 +37,7 @@ export default function Setup({
   initialControllers,
   initialDifficulties,
   initialRoundLimit = null,
+  onDraft,
   onStart,
   language = 'en',
 }: SetupProps) {
@@ -62,6 +66,11 @@ export default function Setup({
     // Only a new language renames; the controls below rename when a seat changes hands.
   }, [language, t.defaultPlayerName])
 
+  useEffect(() => {
+    onDraft?.({ names, controllers, difficulties, count, editionId, roundLimit })
+    // Only a choice of the player makes a new draft.
+  }, [names, controllers, difficulties, count, editionId, roundLimit])
+
   return (
     <form
       className="setup"
@@ -72,7 +81,7 @@ export default function Setup({
           setValidationError(true)
           return
         }
-        onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit)
+        onStart(withDistinctComputerNames(names.slice(0, count), controllers), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit)
       }}
     >
       <h2 id="setup-heading">{t.setupTitle}</h2>
