@@ -69,6 +69,8 @@ export default function App() {
   const [savedGame, setSavedGame] = useState<GameState | null>(() =>
     startupSave.status === 'loaded' ? startupSave.game : null,
   )
+  // The saved game stays until a new one really starts, so a wrong tap costs nothing.
+  const [settingUpNewGame, setSettingUpNewGame] = useState(false)
   const saveMessage = (() => {
     switch (startupSave.status) {
       case 'invalid':
@@ -162,11 +164,11 @@ export default function App() {
     return () => window.clearTimeout(timeout)
   }, [game, computerTurnSpeed, computerActionsPaused, isTokenMoving, hasUnpresentedMovement])
 
-  // Starting or resuming a game removes the setup form; discard any scroll
+  // Starting or resuming a game removes the setup form, and New game opens it; discard any scroll
   // position the browser introduced while focusing its submit button.
   useEffect(() => {
-    if (game) window.scrollTo(0, 0)
-  }, [Boolean(game)])
+    if (game || settingUpNewGame) window.scrollTo(0, 0)
+  }, [Boolean(game), settingUpNewGame])
 
   if (!game) {
     return (
@@ -175,7 +177,7 @@ export default function App() {
         <PwaUpdatePrompt game={game} language={language} />
         <main className="app__main app__main--start">
           {phone && <StartHero />}
-          {savedGame ? (
+          {savedGame && !settingUpNewGame ? (
             <section className="setup setup--saved" aria-labelledby="saved-game-title">
               <h2 id="saved-game-title">{ui.savedGameFound}</h2>
               <p>{ui.savedGameQuestion}</p>
@@ -185,17 +187,24 @@ export default function App() {
                 setSavedGame(null)
               }}>{ui.resumeGame}</button>
               <button type="button" onClick={() => {
-                removeGameSave()
-                setSavedGame(null)
-              }}>{ui.startGame}</button>
+                setSettingUpNewGame(true)
+              }}>{getDictionary(language).game.newGame}</button>
             </section>
           ) : (
             <>
               {saveMessage && <p role="status" className="setup__message">{saveMessage}</p>}
+              {savedGame && (
+                <p className="setup__saved-note">
+                  <span>{ui.savedGameKept}</span>
+                  <button type="button" onClick={() => setSettingUpNewGame(false)}>{ui.backToSavedGame}</button>
+                </p>
+              )}
               <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialRoundLimit={setup.roundLimit} onStart={(names, controllers, difficulties, editionId, roundLimit) => {
                 const nextSetup = { names, controllers, difficulties, count: names.length, editionId, roundLimit }
                 setSetup(nextSetup)
                 persistLastSetup(nextSetup)
+                setSavedGame(null)
+                setSettingUpNewGame(false)
                 setGame(createAppGame(names, editionId, controllers, difficulties, roundLimit))
               }} />
             </>

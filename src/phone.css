@@ -3145,6 +3145,20 @@
     gap: 0.75rem;
   }
 
+  .setup__saved-note {
+    flex-wrap: nowrap;
+    margin: 0 0.6rem 0.5rem;
+    padding: 0.3rem 0.4rem 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+
+  .setup__saved-note button {
+    flex: 0 1 auto;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
+  }
+
   .setup--saved > p {
     margin: 0;
   }

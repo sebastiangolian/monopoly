@@ -784,6 +784,20 @@ body {
   color: #4b5563;
   font-size: 0.85rem;
 }
+.setup__saved-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-md, 8px);
+  background: #fff8dc;
+  color: var(--color-text-strong);
+}
+.setup__saved-note button { min-height: 2.75rem; }
+
 .setup__player {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
