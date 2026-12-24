@@ -80,14 +80,24 @@ test.describe('390x664 zoom', () => {
     await game.startGame()
     const controls = page.locator('.board-viewport__controls')
     const stage = (await page.locator('.board-viewport__stage').boundingBox())!
-    const centre = { x: stage.x + stage.width / 2, y: stage.y + stage.height / 2 }
-    await page.touchscreen.tap(centre.x, centre.y)
-    await page.touchscreen.tap(centre.x, centre.y)
+    // On the free table, above the space card and the dice.
+    const table = { x: stage.x + stage.width * 0.25, y: stage.y + stage.height * 0.19 }
+    await page.touchscreen.tap(table.x, table.y)
+    await page.touchscreen.tap(table.x, table.y)
     await expect(page.locator('.board-viewport__zoom')).toHaveText('200%')
     await expect(controls).toHaveCSS('opacity', '1')
     await page.getByRole('button', { name: 'Fit board' }).tap()
     await page.locator('.board-viewport__stage').focus()
     await expect(page.locator('.board-viewport__zoom')).toHaveText('100%')
     await expect(controls).toHaveCSS('opacity', '0')
+  })
+
+  test('two quick taps on the dice roll them and do not zoom', async ({ game, page }) => {
+    await game.startGame()
+    const dice = (await page.locator('.phone-status__dice').boundingBox())!
+    await page.touchscreen.tap(dice.x + dice.width / 2, dice.y + dice.height / 2)
+    await page.touchscreen.tap(dice.x + dice.width / 2, dice.y + dice.height / 2)
+    await expect(page.locator('.phone-status__dice')).toHaveAttribute('data-rolled', 'true')
+    await expect(page.locator('.board-viewport__zoom')).toHaveText('100%')
   })
 })

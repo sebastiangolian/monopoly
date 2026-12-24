@@ -144,10 +144,11 @@ export default function Board({ children, overlay, game, language = 'en', onMove
     const point = { x: event.clientX, y: event.clientY }
     pointers.current.set(event.pointerId, point)
     if (pointers.current.size === 1) {
-      // A tap on a space opens its details, so only taps outside the spaces count towards a double-tap.
-      const onSpace = event.target instanceof Element && event.target.closest('.space__details-trigger') !== null
-      const now = onSpace ? 0 : Date.now()
-      if (!onSpace && now - lastTap.current < DOUBLE_TAP_DELAY) {
+      // A tap on a space opens its details and one on the dice rolls them, so only taps on the free
+      // table count towards a double-tap.
+      const onButton = event.target instanceof Element && event.target.closest('button') !== null
+      const now = onButton ? 0 : Date.now()
+      if (!onButton && now - lastTap.current < DOUBLE_TAP_DELAY) {
         const rect = event.currentTarget.getBoundingClientRect()
         const local = { x: event.clientX - rect.left, y: event.clientY - rect.top }
         setZoom((current) => {
