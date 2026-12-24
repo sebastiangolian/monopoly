@@ -459,6 +459,27 @@
   }
 }
 
+/* Low upright screens: a payment stays below the dice, also with long names. */
+@media (max-width: 899px) and (orientation: portrait) and (max-height: 600px) {
+  .game-notification:not(.game-notification--turn) {
+    bottom: 14.5%;
+    gap: 0.1rem;
+    width: 72%;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.72rem;
+    line-height: 1.15;
+  }
+
+  .game-notification .money-transfer__party {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .game-notification .money-transfer__amount {
+    font-size: 0.85rem;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .player-hud__change {
     animation: phone-cash-change 2600ms ease-out both;

@@ -38,9 +38,9 @@ test.describe('tax', () => {
   })
 })
 
-for (const viewport of [{ width: 640, height: 360 }, { width: 844, height: 390 }]) {
+for (const viewport of [{ width: 360, height: 560 }, { width: 360, height: 640 }, { width: 640, height: 360 }, { width: 844, height: 390 }]) {
   for (const language of ['en', 'pl', 'es']) {
-    test.describe(`on its side at ${viewport.width}x${viewport.height} in ${language}`, () => {
+    test.describe(`low screen ${viewport.width}x${viewport.height} in ${language}`, () => {
       test.use({ viewport, e2eConfig: { dice: [1, 2], propertyOwners: { 1: 1, 3: 1 }, buildings: { 1: 1, 3: 1 } } })
 
       test('the notification leaves the space, its rent and the dice in view, and the tabs keep apart', async ({ game, page }) => {
@@ -48,6 +48,7 @@ for (const viewport of [{ width: 640, height: 360 }, { width: 844, height: 390 }
         await page.goto('/')
         await page.getByLabel(/^(Language|Język|Idioma)$/).selectOption(language)
         await page.locator('.setup__player-name').first().fill('Aleksandra')
+        await page.locator('.setup__player-name').nth(1).fill('Maksymilian')
         await page.locator('.setup__start').tap()
         await page.locator('.mobile-action-bar__actions > button').first().tap()
         await expect(page.locator('.game-notification .money-transfer')).toBeVisible({ timeout: 8_000 })
