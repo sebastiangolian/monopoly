@@ -3050,6 +3050,11 @@
     font-size: 0.85rem;
   }
 
+  /* Five digits need the whole field, also in a wide system font. */
+  .trade-form__sides .trade-form__cash > input[type='number'] {
+    padding-inline: 0.15rem;
+  }
+
   /* Below that width five digits do not fit between the buttons. */
   @media (max-width: 389px) {
     .trade-form__cash {
@@ -3100,6 +3105,17 @@
       gap: 0.2rem;
       padding-inline-end: 0.25rem;
       font-size: 0.75rem;
+    }
+  }
+
+  @media (max-width: 299px) {
+    .trade-form__chips .trade-form__chip {
+      padding-inline-start: 0.8rem;
+      font-size: 0.68rem;
+    }
+
+    .panel__auction-raises button strong {
+      font-size: 0.85rem;
     }
   }
 
