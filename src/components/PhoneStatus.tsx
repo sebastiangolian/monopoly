@@ -76,7 +76,8 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
         <span className="card-pile card-pile--chance"><SpaceIcon name="chance" /></span>
         <span className="card-pile card-pile--communityChest"><SpaceIcon name="community" /></span>
       </div>
-      {latestEvent && <p className="phone-status__event">{describeGameEvent(latestEvent, game, language)}</p>}
+      {/* The cards above the board already name the players of a new game. */}
+      {latestEvent && <p className="phone-status__event">{latestEvent.type === 'gameStarted' ? ui.panel.gameHasStarted : describeGameEvent(latestEvent, game, language)}</p>}
     </div>
   )
 }
