@@ -1,19 +1,102 @@
-/* The board centre on phones: turn, space, dice, round and the latest event (PhoneStatus.tsx).
-   It replaces the desktop centre card wherever that card is hidden. Tokens overlap the centre's
-   edge, so the content keeps clear of it. */
+/* The table in the middle of the board on phones (PhoneStatus.tsx). It replaces the desktop centre
+   card wherever that card is hidden: whose turn it is, a card of the space, the dice and the
+   latest event. */
 .phone-status {
   display: none;
+}
+
+.die--solid {
+  --die: 3rem;
+  display: block;
+  width: var(--die);
+  height: var(--die);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  perspective: calc(var(--die) * 7);
+}
+
+.die__cube {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotateX(-14deg) rotateY(14deg) rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg));
+  transform-style: preserve-3d;
+}
+
+.die--solid + .die--solid .die__cube {
+  transform: rotateX(-14deg) rotateY(-14deg) rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg));
+}
+
+.die--solid[data-value='2'] { --face-y: -90deg; }
+.die--solid[data-value='3'] { --face-x: -90deg; }
+.die--solid[data-value='4'] { --face-x: 90deg; }
+.die--solid[data-value='5'] { --face-y: 90deg; }
+.die--solid[data-value='6'] { --face-y: 180deg; }
+
+.die__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: 14%;
+  border: 1px solid #b9b2a0;
+  border-radius: 18%;
+  background: radial-gradient(circle at 35% 30%, #fff, #efe9da);
+  transform: var(--turn) translateZ(calc(var(--die) / 2 - 1px));
+}
+
+.die__face--1 { --turn: rotateY(0deg); }
+.die__face--2 { --turn: rotateY(90deg); }
+.die__face--3 { --turn: rotateX(90deg); }
+.die__face--4 { --turn: rotateX(-90deg); }
+.die__face--5 { --turn: rotateY(-90deg); }
+.die__face--6 { --turn: rotateY(180deg); }
+
+.die__face .die__pip {
+  width: 78%;
+  background: #1f1f1f;
+}
+
+.die__face--1 .die__pip {
+  width: 110%;
+  background: #c81e1e;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dice[data-rolled='true'] .die--solid {
+    animation: none;
+  }
+
+  .dice[data-rolled='true'] .die__cube {
+    animation: die-tumble 700ms cubic-bezier(0.2, 0.8, 0.3, 1.05);
+  }
+
+  .dice[data-rolled='true'] .die--solid + .die--solid .die__cube {
+    animation: die-tumble-back 820ms cubic-bezier(0.2, 0.8, 0.3, 1.05);
+  }
+}
+
+@keyframes die-tumble {
+  from { transform: translate(-3rem, -4rem) rotateX(-560deg) rotateY(480deg) rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg)); }
+}
+
+@keyframes die-tumble-back {
+  from { transform: translate(3rem, -5rem) rotateX(520deg) rotateY(-600deg) rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg)); }
 }
 
 @media (max-width: 599px),
   (orientation: landscape) and (min-width: 480px) and (max-width: 1024px) and (max-height: 900px) {
   .phone-status {
     display: grid;
-    align-content: start;
-    gap: 1.8cqw;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: 1.6cqw;
     box-sizing: border-box;
-    width: calc(100% - 15cqw);
-    height: calc(100% - 15cqw);
+    width: calc(100% - 11cqw);
+    height: calc(100% - 11cqw);
     min-width: 0;
     color: #17231d;
     line-height: 1.15;
@@ -24,29 +107,23 @@
     margin: 0;
   }
 
-  /* Name and space on the left, dice on the right. */
   .phone-status__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
     align-items: center;
-    column-gap: 0.5rem;
-    text-align: start;
-  }
-
-  .phone-status__dice {
-    grid-row: 1 / 3;
-    grid-column: 2;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+    max-width: 100%;
   }
 
   .phone-status__turn {
     display: flex;
     align-items: center;
-    gap: 0.4em;
-    font-size: clamp(0.9rem, 4.4cqw, 1.2rem);
+    gap: 0.35em;
+    min-width: 0;
+    font-size: clamp(0.9rem, 4.2cqw, 1.15rem);
   }
 
-  .phone-status__turn strong,
-  .phone-status__space {
+  .phone-status__turn strong {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -54,30 +131,138 @@
   }
 
   .phone-status__token {
+    display: grid;
     flex: none;
-    width: 0.9em;
-    height: 0.9em;
-    border: 1px solid rgb(0 0 0 / 40%);
+    place-items: center;
+    width: 1.45em;
+    height: 1.45em;
+    border: 1.5px solid #fff;
     border-radius: 50%;
-  }
-
-  .phone-status__space {
-    font-size: clamp(0.75rem, 3.4cqw, 0.95rem);
-  }
-
-  .phone-status__dice {
-    font-size: clamp(0.8rem, 3.8cqw, 1.05rem);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 50%);
   }
 
   .phone-status__round {
-    font-size: clamp(0.75rem, 3.4cqw, 0.95rem);
+    flex: none;
+    font-size: clamp(0.72rem, 3cqw, 0.85rem);
     font-weight: 650;
+  }
+
+  .phone-space-card {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    box-sizing: border-box;
+    width: min(100%, 15rem);
+    padding: 0.45rem 0.6rem;
+    overflow: hidden;
+    border: 1.5px solid #26332c;
+    border-radius: 0.6rem;
+    background: #fffdf6;
+    box-shadow: 0 0.2rem 0.7rem rgb(23 35 29 / 28%);
+    text-align: center;
+  }
+
+  .phone-space-card--property {
+    padding-top: 1.05rem;
+  }
+
+  .phone-space-card--property::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0.65rem;
+    border-bottom: 1.5px solid #26332c;
+    background: var(--group-color);
+  }
+
+  .phone-space-card__icon {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .phone-status__space {
+    font-size: clamp(0.95rem, 4.6cqw, 1.2rem);
+    font-weight: 750;
+    overflow-wrap: anywhere;
+  }
+
+  .phone-space-card__detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem 0.45rem;
+    font-size: clamp(0.78rem, 3.5cqw, 0.92rem);
+  }
+
+  .phone-space-card__owner {
+    max-width: 9rem;
+    padding: 0.05rem 0.45rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--owner-color) 82%, #000);
+    color: #fff;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .phone-space-card__owner[data-owner-number='4'] {
+    background: var(--owner-color);
+    color: #1f1f1f;
+  }
+
+  .phone-status__roll {
+    position: relative;
+    display: grid;
+    align-self: start;
+    justify-items: center;
+    margin-top: 2.5cqh;
+    padding: 0.6rem 1rem;
+    border-radius: 1rem;
+  }
+
+  .phone-status__dice {
+    gap: 1.4rem;
+  }
+
+  .phone-status__dice .die--solid {
+    --die: clamp(2.1rem, min(14cqw, 9.5cqh), 3.6rem);
+  }
+
+  .phone-status__dice[data-rolled='false'] .die--solid {
+    opacity: 1;
+  }
+
+  .phone-status .phone-status__roll-hint {
+    margin-top: 0.7rem;
+    color: #0a5a41;
+    font-size: clamp(0.72rem, 3cqw, 0.82rem);
+    font-weight: 650;
+  }
+
+  .phone-status__roll-target:not(.space__details-trigger) {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    box-shadow: none;
+  }
+
+  /* The dice wait for the player's finger. */
+  .phone-status__roll[data-ready='true'] {
+    background: rgb(255 255 255 / 45%);
+    box-shadow: 0 0 0 2px rgb(11 110 79 / 55%);
   }
 
   .phone-status__event {
     display: -webkit-box;
     overflow: hidden;
-    font-size: clamp(0.7rem, 3cqw, 0.85rem);
+    font-size: clamp(0.75rem, 3.2cqw, 0.88rem);
     overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -91,6 +276,16 @@
     padding: 0.3rem 0.5rem;
     font-size: 0.78rem;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .phone-status__roll[data-ready='true'] {
+    animation: phone-dice-ready 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes phone-dice-ready {
+  50% { box-shadow: 0 0 0 6px rgb(11 110 79 / 18%); }
 }
 
 @keyframes phone-token-pulse {

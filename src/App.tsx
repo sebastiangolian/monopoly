@@ -243,7 +243,8 @@ export default function App() {
               setMovementRevision((revision) => revision + 1)
             }
           }}>
-            <PhoneStatus game={displayGame} language={language} spaceName={space.name} diceRoll={diceRoll} />
+            <PhoneStatus game={displayGame} language={language} spaceName={space.name} diceRoll={diceRoll}
+              onRoll={game === displayGame ? () => update((g) => rollAndMove(g, rollAppDice())) : undefined} />
             <BoardCenterActions
               game={displayGame}
               diceRoll={diceRoll}

@@ -63,6 +63,39 @@ for (const viewport of viewports) {
   }
 }
 
+test.describe('the dice on the table', () => {
+  test.use({ viewport: { width: 412, height: 780 }, hasTouch: true, isMobile: true, e2eConfig: { dice: [2, 4], propertyOwners: { 6: 1 } } })
+
+  test('a tap on the dice rolls them, and the card shows the space and its rent', async ({ game, page }) => {
+    await game.startGame()
+    const card = page.locator('.phone-space-card')
+    await expect(card).toContainText('GO')
+    await expect(page.locator('.phone-status__roll-hint')).toHaveText('Tap the dice to roll')
+    await page.locator('.phone-status .dice').tap({ force: true })
+    await expect(page.locator('.phone-status .die').nth(1)).toHaveAttribute('data-value', '4')
+    await expect(card).toContainText('Oriental Avenue', { timeout: 8_000 })
+    await expect(card).toContainText('Bob')
+    await expect(card).toContainText('Rent: $6')
+    // The turn is over: the dice only show the last roll.
+    await expect(page.locator('.phone-status__roll-target')).toHaveCount(0)
+  })
+
+  test('the cube turns the rolled number to the player', async ({ game, page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await game.startGame()
+    await game.roll()
+    // The face nearest to the player is the largest one drawn on the screen.
+    const front = await page.locator('.phone-status .die').evaluateAll((dice) => dice.map((die) => {
+      const area = (face: Element) => { const box = face.getBoundingClientRect(); return box.width * box.height }
+      const facing = Array.from(die.querySelectorAll('.die__face')).map((face) => ({ pips: face.children.length, matrix: 0, area: area(face), element: face }))
+      const cube = die.getBoundingClientRect()
+      const top = document.elementFromPoint(cube.left + cube.width / 2, cube.top + cube.height / 2)?.closest('.die__face')
+      return { value: die.getAttribute('data-value'), front: top ? top.children.length : facing.sort((a, b) => b.area - a.area)[0].pips }
+    }))
+    expect(front).toEqual([{ value: '2', front: 2 }, { value: '4', front: 4 }])
+  })
+})
+
 test.describe('phone landscape', () => {
   test.use({ viewport: { width: 844, height: 390 }, e2eConfig: { dice: [1, 3] } })
 

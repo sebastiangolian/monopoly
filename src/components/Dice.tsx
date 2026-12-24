@@ -15,19 +15,27 @@ type DiceProps = {
   /** Changes on every roll; remounting the faces replays the roll animation. */
   rollId?: number
   className?: string
+  /** Phones: draws cubes that tumble onto the table instead of flat faces. */
+  solid?: boolean
+}
+
+function Pips({ value }: { value: number }) {
+  return (PIPS[value] ?? []).map(([row, column]) => (
+    <span key={`${row}-${column}`} className="die__pip" style={{ gridRow: row, gridColumn: column }} />
+  ))
 }
 
 /** Stage 55: two dice with pips, shown in every phase; the roll animation honours reduced motion in CSS. */
-export default function Dice({ dice, label, rollId = 0, className = '' }: DiceProps) {
+export default function Dice({ dice, label, rollId = 0, className = '', solid = false }: DiceProps) {
   return (
     <span className={`dice ${className}`.trim()} role="img" aria-label={label} data-rolled={dice ? 'true' : 'false'}>
       {[0, 1].map((index) => {
         const value = dice?.[index] ?? 0
         return (
-          <span key={`${rollId}-${index}`} className="die" data-value={value} aria-hidden="true">
-            {(PIPS[value] ?? []).map(([row, column]) => (
-              <span key={`${row}-${column}`} className="die__pip" style={{ gridRow: row, gridColumn: column }} />
-            ))}
+          <span key={`${rollId}-${index}`} className={solid ? 'die die--solid' : 'die'} data-value={value} aria-hidden="true">
+            {solid
+              ? <span className="die__cube">{[1, 2, 3, 4, 5, 6].map((face) => <span key={face} className={`die__face die__face--${face}`}>{value > 0 && <Pips value={face} />}</span>)}</span>
+              : <Pips value={value} />}
           </span>
         )
       })}
