@@ -1793,6 +1793,19 @@ body {
   font-size: 0.75rem;
   white-space: nowrap;
 }
+.rent-strip dt svg {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
+.rent-strip dt .building {
+  color: #087a35;
+}
+.rent-strip dt .building--hotel {
+  width: 1.7em;
+  color: #c81e1e;
+}
 .rent-strip dd {
   margin: 0.15rem 0 0;
   font-size: 0.85rem;
