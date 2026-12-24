@@ -308,6 +308,10 @@
   }
 
   /* The notification takes the place of the latest event. */
+  .app:has(.game-notification:not(.game-notification--turn)) .phone-status__event {
+    visibility: hidden;
+  }
+
   .game-notification {
     top: auto;
     bottom: 16.5%;
@@ -1310,6 +1314,38 @@
     font-size: clamp(0.9rem, 3cqw, 1.15rem);
   }
 
+  /* Low and wide: what was paid beside the words, below the space card and the dice. */
+  .game-notification:not(.game-notification--turn) {
+    bottom: 15%;
+    grid-template-columns: minmax(0, 1fr);
+    width: 69%;
+    max-width: none;
+    padding: 0.25rem 0.4rem;
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+
+  .game-notification:has(> .money-transfer) {
+    grid-template-columns: 7.25rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.5rem;
+  }
+
+  .game-notification .money-transfer {
+    grid-row: 1 / span 2;
+    gap: 0.2rem;
+  }
+
+  .game-notification .money-transfer__party {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .game-notification .money-transfer__amount {
+    padding-inline: 0.2rem 0.9rem;
+    font-size: 0.85rem;
+  }
+
   .turn-banner {
     padding-block: 0.35rem;
   }
@@ -1426,6 +1462,16 @@
     width: 1px;
     height: 1px;
     clip-path: inset(50%);
+  }
+
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) .player-hud__change {
+    top: 50%;
+    right: 0.15rem;
+    left: auto;
+    padding: 0 0.25rem;
+    border-width: 1px;
+    font-size: 0.72rem;
+    translate: 0 -50%;
   }
 
   .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) .player-hud__cash {
@@ -3308,6 +3354,7 @@
 
   .panel__game-over .panel__standings td:has(> .panel__standings-token) {
     padding-inline: 0;
+    white-space: nowrap;
   }
 
   .panel__standings-token {
@@ -3315,7 +3362,7 @@
     place-items: center;
     width: 1.2rem;
     height: 1.2rem;
-    margin-inline-start: 0.1rem;
+    margin-inline-start: 0.2rem;
     border-radius: 50%;
     background: var(--player-color);
     box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
@@ -3692,7 +3739,8 @@
   }
 
   .mobile-panel-tabs button {
-    font-size: 0.7rem;
+    font-size: 0.6rem;
+    letter-spacing: -0.03em;
   }
 
   .header__version {
