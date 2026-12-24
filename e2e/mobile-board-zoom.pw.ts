@@ -57,10 +57,11 @@ for (const viewport of phoneViewports) {
       const x = box.x + box.width / 2
       const y = box.y + box.height / 2
 
-      await page.dispatchEvent('.board-viewport__stage', 'pointerdown', { pointerId: 11, pointerType: 'touch', clientX: x, clientY: y, isPrimary: true })
-      await page.dispatchEvent('.board-viewport__stage', 'pointerup', { pointerId: 11, pointerType: 'touch', clientX: x, clientY: y, isPrimary: true })
-      await page.waitForTimeout(80)
-      await page.dispatchEvent('.board-viewport__stage', 'pointerdown', { pointerId: 12, pointerType: 'touch', clientX: x, clientY: y, isPrimary: true })
+      // Both taps in one call: on a busy computer separate ones come too late for a double tap.
+      await stage.evaluate((element, point) => {
+        const touch = (type: string, pointerId: number) => element.dispatchEvent(new PointerEvent(type, { pointerId, pointerType: 'touch', clientX: point.x, clientY: point.y, isPrimary: true, bubbles: true }))
+        touch('pointerdown', 11); touch('pointerup', 11); touch('pointerdown', 12)
+      }, { x, y })
       await expect(page.locator('.board-viewport__zoom')).toHaveText('200%')
 
       await page.dispatchEvent('.board-viewport__stage', 'pointerdown', { pointerId: 13, pointerType: 'touch', clientX: x, clientY: y, isPrimary: true })
