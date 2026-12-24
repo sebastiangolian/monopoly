@@ -89,7 +89,8 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
                 'h2, h3, p, strong, span, dt, dd, button',
               )].every((textElement) => {
                 const rect = textElement.getBoundingClientRect()
-                if (rect.width <= 0 || !textElement.textContent?.trim()) return true
+                // Text for screen readers only is one pixel wide.
+                if (rect.width <= 1 || !textElement.textContent?.trim()) return true
                 const style = getComputedStyle(textElement)
                 if (style.display === 'none' || style.visibility === 'hidden') return true
                 const canvas = document.createElement('canvas')
