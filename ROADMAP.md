@@ -287,6 +287,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Hard computers build boldly and win more | #329 |
 | What a repair or birthday card costs or brings in all | #330 |
 | Several unfinished games on one device | #331 |
+| Computers at Instant speed without React errors | #332 |
 
 ## Definition of done (version 1.0)
 
