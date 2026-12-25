@@ -11,12 +11,14 @@ import TradeProposalForm from './TradeProposalForm'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import type { PlayerChange } from '../game/change-player'
 import { getCounterTable, getDecisionCost, missingMoney } from '../game/rules'
+import { peopleOutTexts } from '../i18n/peopleOut'
 import { raiseMoneyTexts } from '../i18n/raiseMoney'
 import { undoTexts } from '../i18n/undo'
 import { playersAfterActiveInTurnOrder, type Debt, type DeckName, type GameState, type TradeAssets } from '../game/state'
 import type { ComputerTradeProposal } from '../game/ai/trade-proposal'
 import type { ComputerTurnSpeed } from '../game/ai/turn-preferences'
 import { getComputerActorId } from '../game/ai/driver'
+import { hasPeopleLeft } from '../game/ai/skip-to-human'
 import type { Language } from '../i18n/types'
 import { getCardTotal } from './cardTotal'
 import { getCardText } from '../i18n/cardText'
@@ -167,8 +169,9 @@ export default function GamePanel({
   const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
   // A drawn card and a bankruptcy summary lie over the board; each stays closed, also when both are there.
   const [closedNotices, setClosedNotices] = useState<readonly object[]>([])
-  function noticeClose(notice: object) {
-    return <button type="button" className="panel__notice-close" onClick={() => setClosedNotices((closed) => [...closed, notice])}>{dictionary.common.continue}</button>
+  const peopleOut = !hasPeopleLeft(game)
+  function noticeClose(notice: object, label = dictionary.common.continue) {
+    return <button type="button" className="panel__notice-close" onClick={() => setClosedNotices((closed) => [...closed, notice])}>{label}</button>
   }
   const cardDialogRef = useRef<HTMLDivElement>(null)
   // The game goes on only when this person has read the card.
@@ -497,7 +500,8 @@ export default function GamePanel({
       )}
       {game.phase === 'gameOver' && <GameOverSheet game={game} language={language} sheetRef={gameOverDialogRef} onNewGame={onNewGame} />}
       {game.bankruptcySummary && !closedNotices.includes(game.bankruptcySummary) && (
-        <BankruptcyNotice game={game} language={language} summary={game.bankruptcySummary} close={noticeClose(game.bankruptcySummary)} />
+        <BankruptcyNotice game={game} language={language} summary={game.bankruptcySummary} close={noticeClose(game.bankruptcySummary, peopleOut ? peopleOutTexts[language].watch : undefined)}
+          onShowResult={peopleOut && canSkipToHumanTurn ? onSkipToHumanTurn : undefined} />
       )}
       {cardStop
         ? drawnCard(cardStop.card.deck, edition.decks[cardStop.card.deck][cardStop.card.cardId].text, cardStop.resume && <button type="button" className="panel__notice-close" onClick={cardStop.resume} data-dialog-initial-focus>{dictionary.common.continue}</button>, cardWaits)
@@ -569,7 +573,7 @@ export default function GamePanel({
                   {computerActionsPaused ? <path d="M7 4v16l13-8z" /> : <path d="M6 4h4v16H6zM14 4h4v16h-4z" />}
                 </svg>
               </button>
-              {canSkipToHumanTurn && <button type="button" className="mobile-action-bar__secondary" onClick={onSkipToHumanTurn}>{dictionary.game.skipToHuman}</button>}
+              {canSkipToHumanTurn && <button type="button" className="mobile-action-bar__secondary" onClick={onSkipToHumanTurn}>{peopleOut ? peopleOutTexts[language].result : dictionary.game.skipToHuman}</button>}
             </>
           )}
           {!computerActs && game.phase === 'roll' && <button type="button" onClick={onRoll} aria-disabled={moving || undefined}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>}

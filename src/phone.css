@@ -2121,6 +2121,25 @@
 .mobile-action-bar--computer .mobile-action-bar__actions > .mobile-action-bar__pause {
   flex: none;
 }
+/* With very large text there is no room for three: the marked card above the board tells whose turn it is. */
+@media (max-width: 13rem) {
+  .mobile-action-bar--computer .mobile-action-bar__status {
+    flex: none;
+    min-width: 0;
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__status strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__actions {
+    flex: 1 1 0;
+    justify-content: end;
+  }
+}
 /* The action bar shows who is thinking and holds pause and skip. */
 .panel__restart:empty {
   display: none;
@@ -2173,6 +2192,14 @@
   background: var(--color-surface);
   box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 45%);
   color: var(--color-text-strong);
+}
+/* Before the way to go on watching. */
+.panel .panel__bankruptcy > .panel__notice-result {
+  width: 100%;
+  min-height: 3rem;
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
 }
 .panel__notice-close {
   width: 100%;

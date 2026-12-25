@@ -311,6 +311,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Hints for trades: what to propose and what to answer | #353 |
 | Double taps in the new sheets, leaner proposals and the interest after a bank auction | #354 |
 | A double tap never takes the move of the next player | #355 |
+| The result at once when only computers are left | #356 |
 
 ## Definition of done (version 1.0)
 
