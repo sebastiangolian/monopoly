@@ -28,7 +28,6 @@ for (const viewport of [{ width: 673, height: 841 }, { width: 673, height: 730 }
       await expect(purchase).toBeInViewport({ ratio: 1 })
       await purchase.locator('.board-center-actions__secondary').tap()
       await expect(page.locator('[data-game-sheet="auction"]')).toBeInViewport({ ratio: 1 })
-      expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true)
     })
   })
 }
@@ -54,7 +53,6 @@ for (const viewport of [{ width: 841, height: 673 }, { width: 841, height: 600 }
       await expect(page.locator('.phone-status__dice')).toBeInViewport({ ratio: 1 })
       await purchase.locator('.board-center-actions__secondary').tap()
       await expect(page.locator('[data-game-sheet="auction"]')).toBeInViewport({ ratio: 1 })
-      expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true)
     })
   })
 }

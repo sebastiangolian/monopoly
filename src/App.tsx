@@ -91,6 +91,12 @@ export default function App() {
   const [autoEndTurn, setAutoEndTurn] = useState(readAutoEndTurn)
   // Set by the details of a space on the board; the panel opens the trade form.
   const [tradeRequest, setTradeRequest] = useState<{ index: number } | null>(null)
+  // What was typed in the new game form waits there while the player looks at the saved game again.
+  const setupDraft = useRef(setup)
+  const backToSavedGame = () => {
+    setSetup(setupDraft.current)
+    setSettingUpNewGame(false)
+  }
 
   useEffect(() => {
     persistComputerTurnSpeed(computerTurnSpeed)
@@ -198,12 +204,12 @@ export default function App() {
               {saveMessage && <p role="status" className="setup__message">{saveMessage}</p>}
               {savedGame && (
                 <p className="setup__saved-note">
-                  <BackToClose onClose={() => setSettingUpNewGame(false)} />
+                  <BackToClose onClose={backToSavedGame} />
                   <span>{ui.savedGameKept}</span>
-                  <button type="button" onClick={() => setSettingUpNewGame(false)}>{ui.backToSavedGame}</button>
+                  <button type="button" onClick={backToSavedGame}>{ui.backToSavedGame}</button>
                 </p>
               )}
-              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialRoundLimit={setup.roundLimit} onStart={(names, controllers, difficulties, editionId, roundLimit) => {
+              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialRoundLimit={setup.roundLimit} onDraft={(draft) => { setupDraft.current = draft }} onStart={(names, controllers, difficulties, editionId, roundLimit) => {
                 const nextSetup = { names, controllers, difficulties, count: names.length, editionId, roundLimit }
                 setSetup(nextSetup)
                 persistLastSetup(nextSetup)
