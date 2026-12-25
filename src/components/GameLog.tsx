@@ -75,10 +75,10 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
     case 'purchaseDeclined': return event.cannotAfford
       ? interpolate(houseRuleTexts[language].cannotAfford, { player: actor, property: property(event.propertyIndex) })
       : render('purchaseDeclined', { player: actor, property: property(event.propertyIndex) })
-    case 'rentPaid': return render('rentPaid', { debtor: name(event.debtorId), creditor: name(event.creditorId), property: property(event.propertyIndex), amount: amount(event.paid), unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
+    case 'rentPaid': return render('rentPaid', { debtor: name(event.debtorId), creditor: name(event.creditorId), property: property(event.propertyIndex), amount: amount(event.paid), unpaid: event.unpaid ? interpolate(t.unpaid, { amount: amount(event.unpaid) }) : '' })
     case 'cashCollected': return render('cashCollected', { player: actor, amount: amount(event.amount), reason: event.reason === 'card' ? labels.cardSource : event.reason === 'parking' ? houseRuleTexts[language].fromPot : '' })
-    case 'payment': return render('payment', { debtor: name(event.debtorId), toCreditor: toCreditor(event.creditorId), amount: amount(event.paid), reason: event.reason === 'card' ? labels.paymentCard : labels[event.reason], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
-    case 'taxPaid': return render('taxPaid', { player: actor, amount: amount(event.paid), tax: labels[event.tax], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
+    case 'payment': return render('payment', { debtor: name(event.debtorId), toCreditor: toCreditor(event.creditorId), amount: amount(event.paid), reason: event.reason === 'card' ? labels.paymentCard : labels[event.reason], unpaid: event.unpaid ? interpolate(t.unpaid, { amount: amount(event.unpaid) }) : '' })
+    case 'taxPaid': return render('taxPaid', { player: actor, amount: amount(event.paid), tax: labels[event.tax], unpaid: event.unpaid ? interpolate(t.unpaid, { amount: amount(event.unpaid) }) : '' })
     case 'cardDrawn': return render('cardDrawn', { player: actor, deck: event.deck === 'chance' ? getDictionary(language).cards.chance : getDictionary(language).cards.communityChest, card: getCardText(edition, event.deck, event.cardId, language) })
     case 'jail':
       if (event.action === 'sent') return render('jailSent', { player: actor, reason: labels[event.reason] })

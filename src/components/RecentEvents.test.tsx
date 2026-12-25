@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { GameEvent } from '../game/events'
-import { buildOnGroup, createGame } from '../game/rules'
+import { buildOnGroup, createGame, payDebt, rollAndMove } from '../game/rules'
 import RecentEvents from './RecentEvents'
 
 type Draft = GameEvent extends infer Event ? Event extends GameEvent ? Omit<Event, 'id' | 'turn'> : never : never
@@ -35,5 +35,14 @@ describe('RecentEvents', () => {
     const markup = renderToStaticMarkup(<RecentEvents game={built} language="en" />)
     expect(markup.match(/<li>/g)).toHaveLength(1)
     expect(markup).toContain('$150')
+  })
+
+  it.each([['en', 'Ann paid $120 in income tax; $80 is still owed.', 'Ann settled a debt of $80 to the bank.'], ['pl', 'brakuje jeszcze $80', 'Ann spłaca bankowi dług $80.']] as const)('says in words (%s) what is still owed, and when it is paid', (language, short, settled) => {
+    const start = { ...base, players: base.players.map((player) => player.id === 0 ? { ...player, cash: 120 } : player) }
+    const owing = rollAndMove(start, [1, 3])
+    const text = (game: typeof owing) => renderToStaticMarkup(<RecentEvents game={game} language={language} />)
+    expect(text(owing)).toContain(short)
+    const paid = payDebt({ ...owing, players: owing.players.map((player) => player.id === 0 ? { ...player, cash: 90 } : player) })
+    expect(text(paid)).toContain(settled)
   })
 })
