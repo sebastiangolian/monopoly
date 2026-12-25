@@ -34,7 +34,7 @@ const en = {
     propertyMortgaged: "mortgaged", propertyUnmortgaged: "unmortgaged", buildingBuiltHouses: "built houses on", buildingBuiltHotels: "built hotels on", buildingBuiltHouse: "built a house on",
     buildingBuiltHotel: "built a hotel on", buildingSold: "sold a building on",
     bankruptcyToBank: "assets returned to the Bank", bankruptcyToPlayer: "assets transferred to {player}",
-    title: "Game log", empty: "No recorded actions yet.", event: "event", events: "events",
+    title: "Game log", empty: "No recorded actions yet.", event: "event", eventsFew: "events", events: "events",
     showEarlier: "Show earlier events ({count})", newestFirst: "Game events, newest first", startsFirst: "{player} starts with the highest roll, {total}.", gameStarted: "Game started with {players}.",
     diceRolled: "{player} rolled {dice} = {total}{suffix}.",
     playerMoved: "{player} moved from {from} to {to}{detail}{salary}.",

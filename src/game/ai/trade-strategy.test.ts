@@ -90,14 +90,51 @@ describe('difficulty-adjusted trade valuation', () => {
     expect(normal.score).toBeLessThan(easy.score)
   })
 
-  it.each(['easy', 'normal', 'hard'] as const)('%s: pays in the last round no more than a street adds to the net worth', (difficulty) => {
+  it.each(['easy', 'normal', 'hard'] as const)('%s: pays no more than a street adds to the net worth once nobody else moves any more', (difficulty) => {
     const base = tradeFixture()
     const players = base.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const, difficulty } : player)
     const [parkPlace, boardwalk] = [propertyIndex(base, 'Park Place'), propertyIndex(base, 'Boardwalk')]
-    const answer = (round: number, cash: number) => tradeRefusal({ ...base, players, owners: { [parkPlace]: 1, [boardwalk]: 0 }, roundLimit: 10, round }, 0, 1, { ...empty, properties: [boardwalk] }, { ...empty, cash })
+    const answer = (round: number, cash: number) => tradeRefusal({ ...base, players, owners: { [parkPlace]: 1, [boardwalk]: 0 }, roundLimit: 10, round, current: players.length - 1 }, 0, 1, { ...empty, properties: [boardwalk] }, { ...empty, cash })
     expect(answer(10, 401)).toBe('unfavourable')
     expect(answer(10, 300)).toBeNull()
     expect(answer(2, 700)).toBeNull()
+  })
+
+  it.each(['easy', 'normal', 'hard'] as const)('%s: pays nothing for swapping like for like, in either direction', (difficulty) => {
+    const base = tradeFixture()
+    const players = base.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const, difficulty } : player)
+    for (const [others, one, two] of [[[15, 25], 5, 35], [[], 12, 28], [[], 37, 39], [[16], 18, 19]] as const) {
+      const pays = (mine: number, theirs: number) => {
+        const owners = { ...Object.fromEntries(others.map((index) => [index, 1])), [mine]: 1, [theirs]: 0 }
+        let cash = 0
+        while (tradeRefusal({ ...base, players, owners }, 0, 1, { ...empty, properties: [theirs] }, { ...empty, properties: [mine], cash: cash + 1 }) === null) cash++
+        // What the other player has to add before the computer agrees.
+        let added = 0
+        while (cash === 0 && tradeRefusal({ ...base, players, owners }, 0, 1, { ...empty, properties: [theirs], cash: added }, { ...empty, properties: [mine] }) !== null) added++
+        return cash - added
+      }
+      expect(pays(one, two) + pays(two, one), `${one} for ${two} and back`).toBeLessThanOrEqual(0)
+    }
+  })
+
+  it.each(['easy', 'normal', 'hard'] as const)('%s: asks more for the last street of a colour while others still move in the last round', (difficulty) => {
+    const base = createGame(['Ann', 'Bob', 'Cid', 'Dan'])
+    const players = base.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const, difficulty } : player)
+    const price = (current: number) => {
+      let cash = 0
+      while (tradeRefusal({ ...base, players, owners: { 16: 0, 18: 0, 19: 1 }, roundLimit: 10, round: 10, current }, 0, 1, { ...empty, cash }, { ...empty, properties: [19] }) !== null) cash++
+      return cash
+    }
+    expect(price(0)).toBeGreaterThan(price(2))
+    expect(price(0)).toBeGreaterThan(price(3) + 50)
+  })
+
+  it.each(['easy', 'normal', 'hard'] as const)('%s: pays nothing for a Get Out of Jail Free card that nobody can use any more', (difficulty) => {
+    const base = tradeFixture()
+    const players = base.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const, difficulty } : player)
+    const buys = (round: number, cash: number) => tradeRefusal({ ...base, players, roundLimit: 10, round, current: players.length - 1 }, 0, 1, { ...empty, jailFreeCards: ['chance'] }, { ...empty, cash }) === null
+    expect(buys(2, 200)).toBe(true)
+    expect(buys(10, 1)).toBe(false)
   })
 
   it.each(['easy', 'normal', 'hard'] as const)('%s: blames a whole colour only when the other player would get one', (difficulty) => {

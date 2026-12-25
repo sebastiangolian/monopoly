@@ -36,7 +36,7 @@ const pl = {
     propertyMortgaged: "zastawia", propertyUnmortgaged: "wykupuje z hipoteki", buildingBuiltHouses: "buduje domy na polach", buildingBuiltHotels: "buduje hotele na polach", buildingBuiltHouse: "buduje dom na polu",
     buildingBuiltHotel: "buduje hotel na polu", buildingSold: "sprzedaje budynek na polu",
     bankruptcyToBank: "majątek wraca do banku", bankruptcyToPlayer: "majątek przekazany graczowi {player}",
-    title: "Dziennik gry", empty: "Brak zarejestrowanych działań.", event: "zdarzenie", events: "zdarzeń",
+    title: "Dziennik gry", empty: "Brak zarejestrowanych działań.", event: "zdarzenie", eventsFew: "zdarzenia", events: "zdarzeń",
     showEarlier: "Pokaż wcześniejsze zdarzenia ({count})", newestFirst: "Zdarzenia gry, od najnowszych", startsFirst: "Zaczyna {player}: najwyższy rzut, {total}.", gameStarted: "Rozpoczęto grę. Gracze: {players}.",
     diceRolled: "{player} wyrzuca {dice} = {total}{suffix}.",
     playerMoved: "{player} przechodzi z pola {from} na {to}{detail}{salary}.",

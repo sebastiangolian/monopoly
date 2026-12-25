@@ -223,3 +223,11 @@ describe('houses built with one tap', () => {
     expect(buildingRun(twice.events!, twice.events!.at(-1)!)).toHaveLength(3)
   })
 })
+
+describe('the number of events', () => {
+  it.each([[1, 'zdarzenie'], [3, 'zdarzenia'], [5, 'zdarzeń'], [12, 'zdarzeń'], [22, 'zdarzenia']])('is counted in Polish: %i %s', (count, word) => {
+    const base = createGame(['Ann', 'Bob'])
+    const events = Array.from({ length: count }, (_, index) => ({ id: index + 1, turn: 1, actorId: 0, type: 'diceRolled' as const, dice: [1, 2] as [number, number], total: 3, doubles: false, context: 'turn' as const }))
+    expect(renderToStaticMarkup(<GameLog game={{ ...base, events }} language="pl" />)).toContain(`<span>${count} ${word}</span>`)
+  })
+})

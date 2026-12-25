@@ -480,6 +480,7 @@
     font-variant-numeric: tabular-nums;
     font-weight: 800;
     line-height: 1.6;
+    white-space: nowrap;
   }
 }
 
@@ -2504,17 +2505,24 @@
   /* A payment that is still owed. */
   .panel__debt .money-transfer__amount {
     background: #b42318;
-    font-size: 1.3rem;
+    /* What the two pieces, the gaps and the arrow's own padding leave for the digits. */
+    font-size: min(1.3rem, (100cqi - 2 * var(--party) - 0.8rem - 7vw) / (var(--length) * 0.62));
     text-align: center;
   }
 
   .panel__debt .money-transfer__party {
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--party);
+    height: var(--party);
   }
 
   .panel__debt > .money-transfer {
+    --party: min(2.75rem, 15vw);
     order: 0;
+    container-type: inline-size;
+  }
+
+  .panel > .panel__debt.mobile-game-sheet[data-single-payment='true'][role='dialog'] > p {
+    font-size: min(0.9rem, 5.4vw);
   }
 
   /* The names stand under the two pieces and the arrow holds the amount. */
@@ -3070,7 +3078,7 @@
   }
 
   .panel__auction-raises button strong {
-    font-size: min(1.05rem, 5.2vw);
+    font-size: min(1.05rem, 4.6vw);
     white-space: nowrap;
   }
 
@@ -3095,6 +3103,7 @@
     border: 2px solid var(--color-border);
     border-radius: 0.6rem;
     line-height: 1.2;
+    container-type: inline-size;
   }
 
   .panel__auction-participants li[aria-current] {
@@ -3133,6 +3142,7 @@
 
   .panel__auction-cash {
     grid-column: 2;
+    font-size: min(1em, (100cqi - 2.1rem) / (var(--cash-longest) * 0.56));
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -3172,12 +3182,42 @@
 
   .panel__auction-participants ol:has(> :nth-child(4)) li {
     grid-template-columns: minmax(0, 1fr);
+    padding-inline: 0.1rem;
     text-align: center;
   }
 
   .panel__auction-participants ol:has(> :nth-child(4)) .panel__auction-cash {
     grid-column: 1;
-    font-size: 0.72rem;
+    font-size: min(0.72rem, 100cqi / (var(--cash-longest) * 0.56));
+  }
+
+  /* Enlarged text: the pieces say who it is, as in the cards above, and the cash gets the whole width. */
+  @media (max-width: 16rem) {
+    .panel__auction-participants li {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      padding-inline: 0.1rem;
+    }
+
+    .panel__auction-participants ol .panel__auction-token,
+    .panel__auction-participants ol:has(> :nth-child(4)) .panel__auction-token {
+      display: grid;
+      grid-row: auto;
+      width: 1.2rem;
+      height: 1.2rem;
+    }
+
+    .panel__auction-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+
+    .panel__auction-participants ol .panel__auction-cash {
+      grid-column: 1;
+      font-size: min(0.72rem, 100cqi / (var(--cash-longest) * 0.56));
+    }
   }
 
   /* Enlarged browser text on an upright phone: bidding has to fit without scrolling, so everything
@@ -3475,7 +3515,7 @@
     }
 
     .panel__auction-raises button strong {
-      font-size: 0.85rem;
+      font-size: min(0.85rem, 4.6vw);
     }
   }
 
@@ -3508,6 +3548,20 @@
 
   .trade-form .panel__trade-hint {
     font-size: 0.75rem;
+  }
+
+  /* Someone who moves through the deeds with a keyboard sees them above the answer and the button. */
+  .mobile-game-sheet.trade-form > form {
+    scroll-padding-bottom: min(8rem, 40vh);
+  }
+
+  .trade-form__partner-name {
+    font-size: min(1em, 4.8vw);
+  }
+
+  .trade-form__partner small {
+    font-size: min(0.83em, 4.2vw);
+    white-space: nowrap;
   }
 
   .mobile-game-sheet.trade-form .trade-form__footer {
@@ -4473,7 +4527,7 @@
   }
 
   .panel__auction-raises button strong {
-    font-size: 0.85rem;
+    font-size: min(0.85rem, 4.6vw);
   }
 
   .panel__auction-property-name {
