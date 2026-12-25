@@ -28,6 +28,13 @@ describe('getTurnRecap', () => {
     expect(summary(game)).toEqual([[1, 'playerMoved']])
   })
 
+  it('credits a trade to the player who got streets', () => {
+    const assets = (cash: number, properties: number[]) => ({ cash, properties, jailFreeCards: [] })
+    const trade = (offer: ReturnType<typeof assets>, request: ReturnType<typeof assets>): Draft => ({ actorId: 2, type: 'trade', action: 'accepted', proposerId: 1, recipientId: 2, offer, request })
+    expect(summary(played([started, ended(0, 1), trade(assets(300, []), assets(0, [6])), ended(1, 0)]))).toEqual([[1, 'trade']])
+    expect(summary(played([started, ended(0, 1), trade(assets(0, [6]), assets(300, [])), ended(1, 0)]))).toEqual([[2, 'trade']])
+  })
+
   it('credits an auction to its winner', () => {
     const game = played([started, ended(0, 1), moved(1, 6), { actorId: 1, type: 'auction', action: 'won', propertyIndex: 6, bidderId: 2, amount: 30 }, ended(1, 0)])
     expect(summary(game)).toEqual([[2, 'auction']])

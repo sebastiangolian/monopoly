@@ -22,7 +22,7 @@ import {
   useJailCard,
 } from '../rules'
 import { chooseAuctionBid } from './auction-strategy'
-import { evaluateTradeForRecipient } from './trade-strategy'
+import { tradeRefusal } from './trade-strategy'
 import { chooseComputerTradeProposal } from './trade-proposal'
 import { chooseDebtLiquidationAction } from './debt-strategy'
 import { chooseHouseToBuild, chooseHotelToBuild } from './building-strategy'
@@ -57,14 +57,8 @@ export function advanceComputerState(
     if (!recipient || recipient.bankrupt || recipient.controller !== 'computer') return state
     const preset = getDifficultyPreset(state, recipientId)
     if (shouldMakeSuboptimalMove(preset, difficultyRandom)) return rejectTrade(state, recipientId, 'unfavourable')
-    const evaluation = evaluateTradeForRecipient(state, proposerId, recipientId, offer, request)
-    const createsOpponentMonopoly = evaluation.opponentMonopolyGain > evaluation.ownMonopolyGain
-    const monopolyRisk = createsOpponentMonopoly &&
-      evaluation.score < Math.max(50, evaluation.opponentMonopolyGain * 0.35 * preset.tradeMonopolyPenalty)
-    const acceptanceThreshold = Math.max(25, Math.round(evaluation.givenValue * 0.08 * preset.tradeAcceptanceThreshold))
-    if (monopolyRisk) return rejectTrade(state, recipientId, 'monopolyRisk')
-    if (evaluation.score >= acceptanceThreshold) return acceptTrade(state, recipientId, 'favourable')
-    return rejectTrade(state, recipientId, 'unfavourable')
+    const refusal = tradeRefusal(state, proposerId, recipientId, offer, request)
+    return refusal ? rejectTrade(state, recipientId, refusal) : acceptTrade(state, recipientId, 'favourable')
   }
 
   const actorId = getComputerActorId(state)
@@ -97,9 +91,10 @@ export function advanceComputerState(
 
   const hasPurchaseOpportunity = state.phase === 'decision' && canBuy(state)
   const prioritizePurchase = hasPurchaseOpportunity && actor.difficulty === 'hard'
-  if (state.phase === 'decision' && !deliberatelySuboptimal && !prioritizePurchase) {
+  // Once every space is sold no turn stops at a purchase any more, so offers are also made before the turn ends.
+  if ((state.phase === 'decision' && !deliberatelySuboptimal && !prioritizePurchase) || state.phase === 'endTurn') {
     const proposal = chooseComputerTradeProposal(state, actorId)
-    if (proposal) {
+    if (proposal && !(state.phase === 'endTurn' && shouldMakeSuboptimalMove(getDifficultyPreset(state, actorId), difficultyRandom))) {
       const next = proposeTrade(
         state, actorId, proposal.recipientId, proposal.offer, proposal.request,
       )

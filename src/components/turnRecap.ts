@@ -38,7 +38,8 @@ function subject(event: GameEvent): number | null {
     case 'rentPaid':
     case 'payment': return event.debtorId
     case 'auction': return event.bidderId ?? null
-    case 'trade': return event.recipientId
+    // Whoever got streets; a trade for cash alone is about the one who sold them.
+    case 'trade': return event.request?.properties.length ? event.proposerId : event.recipientId
     default: return event.actorId
   }
 }

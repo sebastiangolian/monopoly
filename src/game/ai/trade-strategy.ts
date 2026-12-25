@@ -208,3 +208,20 @@ export function evaluateTradeForRecipient(
       opponentMonopolyGain * getDifficultyPreset(state, recipientId).tradeMonopolyPenalty,
   }
 }
+
+/** What a computer answers to an offer: null when it accepts, otherwise the reason it gives. */
+export function tradeRefusal(
+  state: GameState,
+  proposerId: number,
+  recipientId: number,
+  offer: TradeAssets,
+  request: TradeAssets,
+): 'unfavourable' | 'monopolyRisk' | null {
+  const preset = getDifficultyPreset(state, recipientId)
+  const evaluation = evaluateTradeForRecipient(state, proposerId, recipientId, offer, request)
+  const createsOpponentMonopoly = evaluation.opponentMonopolyGain > evaluation.ownMonopolyGain
+  if (createsOpponentMonopoly &&
+    evaluation.score < Math.max(50, evaluation.opponentMonopolyGain * 0.35 * preset.tradeMonopolyPenalty)) return 'monopolyRisk'
+  const acceptanceThreshold = Math.max(25, Math.round(evaluation.givenValue * 0.08 * preset.tradeAcceptanceThreshold))
+  return evaluation.score >= acceptanceThreshold ? null : 'unfavourable'
+}

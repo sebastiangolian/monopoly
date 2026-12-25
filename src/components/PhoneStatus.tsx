@@ -109,6 +109,10 @@ function RecapRow({ game, entry: { playerId, event, paid = 0 }, language }: { ga
     if (event.type === 'cardDrawn') return interpolate(ui.panel.recapCard, { deck: event.deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest })
     if (event.type === 'jail' && event.action === 'sent') return ui.panel.recapJail
     if (event.type === 'bankruptcy') return ui.panel.recapBankrupt
+    if (event.type === 'trade') {
+      const [got, from] = playerId === event.proposerId ? [event.request, event.recipientId] : [event.offer, event.proposerId]
+      if (got?.properties.length) return interpolate(ui.panel.recapTrade, { assets: got.properties.map((space) => edition.spaces[space].space.name).join(', '), player: game.players.find(({ id }) => id === from)?.name ?? '' })
+    }
     // The log's sentence starts with the player, whom the piece shows here.
     const sentence = describeGameEvent(event, game, language).replaceAll(` 🤖 (${ui.computerPlayer})`, '')
     return sentence.startsWith(`${player.name} `) ? sentence.slice(player.name.length + 1).replace(/\.$/, '') : sentence

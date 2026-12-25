@@ -161,6 +161,11 @@ describe('computer-only game simulation', () => {
     expect((outcomes.get('completed') ?? 0) + (outcomes.get('turnLimit') ?? 0)).toBe(GAME_COUNT)
   }, 240_000)
 
+  it('brings most four-player games to an end, because computers trade with each other', () => {
+    const results = SEEDS.slice(0, 10).map((seed) => simulateComputerGame(['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4'], { seed, maxTurns: 600 }))
+    expect(results.filter(({ status }) => status === 'completed').length).toBeGreaterThanOrEqual(8)
+  }, 60_000)
+
   it('replays a seed to the exact same final state and diagnostics', () => {
     const names = ['CPU 1', 'CPU 2', 'CPU 3', 'CPU 4']
     const first = simulateComputerGame(names, { seed: 35, maxTurns: 250 })

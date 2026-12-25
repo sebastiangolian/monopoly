@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { getEdition } from '../../editions'
 import { createGame, proposeTrade, rejectTrade, validateTrade } from '../rules'
 import { getTradeOfferKey, type GameState } from '../state'
-import { MAX_COMPUTER_TRADE_PROPOSALS_PER_TURN, chooseComputerTradeProposal } from './trade-proposal'
+import { advanceComputerState } from './driver'
+import { MAX_COMPUTER_TRADE_PROPOSALS_PER_TURN, TRADE_REFUSAL_ROUNDS, chooseComputerTradeProposal } from './trade-proposal'
 
 function proposalState(editionId = 'usa'): GameState {
   const base = createBase(editionId)
@@ -20,6 +21,13 @@ function proposalState(editionId = 'usa'): GameState {
     owners: Object.fromEntries(indexes.map((index) => [index, index === missing ? 1 : 0])),
   }
 }
+
+function group(name: 'brown' | 'red' | 'yellow'): number[] {
+  const edition = getEdition('usa')
+  return edition.colourGroups[name].map((id) => edition.spaces.findIndex((entry) => entry.id === id))
+}
+
+const brown = () => group('brown')
 
 function createBase(editionId: string): GameState {
   return createGame(['CPU', 'Human'], { editionId })
@@ -95,13 +103,61 @@ describe('computer trade proposal strategy', () => {
     expect(chooseComputerTradeProposal(rejected, 0)).toBeNull()
   })
 
-  it('does not propose a trade to another computer player', () => {
+  it('proposes to another computer only what it accepts', () => {
     const state = proposalState()
     const bothComputer = {
       ...state,
-      players: state.players.map((player) => ({ ...player, controller: 'computer' as const })),
+      players: state.players.map((player) => ({ ...player, controller: 'computer' as const, difficulty: 'normal' as const })),
     }
-    expect(chooseComputerTradeProposal(bothComputer, 0)).toBeNull()
+    const pending = advanceComputerState(bothComputer, () => 0.5)
+    expect(pending.phase).toBe('trade')
+    const settled = advanceComputerState(pending, () => 0.5)
+    expect(settled.phase).toBe('decision')
+    expect(new Set(brown().map((index) => settled.owners[index]))).toEqual(new Set([0]))
+  })
+
+  it('makes offers at the end of a turn too, when no space is left to buy', () => {
+    const state = { ...proposalState(), phase: 'endTurn' as const }
+    expect(chooseComputerTradeProposal(state, 0)).not.toBeNull()
+    expect(advanceComputerState(state, () => 0.5).phase).toBe('trade')
+  })
+
+  it('swaps streets when both players complete a group', () => {
+    const state = proposalState()
+    const [red, yellow] = [group('red'), group('yellow')]
+    const swap = {
+      ...state,
+      // Too little money for a cash offer, so only the swap is left.
+      players: state.players.map((player) => ({ ...player, cash: 200 })),
+      owners: { [red[0]]: 0, [red[1]]: 0, [red[2]]: 1, [yellow[0]]: 1, [yellow[1]]: 1, [yellow[2]]: 0 },
+    }
+    const proposal = chooseComputerTradeProposal(swap, 0)
+    expect(proposal?.offer).toEqual({ cash: 0, properties: [yellow[2]], jailFreeCards: [] })
+    expect(proposal?.request).toEqual({ cash: 0, properties: [red[2]], jailFreeCards: [] })
+  })
+
+  it('leaves the last street alone while it can still be landed on', () => {
+    const state = proposalState()
+    const owners = { ...state.owners }
+    delete owners[brown()[1]]
+    expect(chooseComputerTradeProposal({ ...state, owners }, 0)).toBeNull()
+  })
+
+  it('asks for refused streets again only some rounds later', () => {
+    const state = proposalState()
+    const first = chooseComputerTradeProposal(state, 0)!
+    const refused = rejectTrade(proposeTrade(state, 0, 1, first.offer, first.request), 1)
+    const later = (turns: number): GameState => {
+      const last = refused.events![refused.events!.length - 1]
+      return {
+        ...refused,
+        computerTradeTracking: { turnPlayerId: 0, proposalsThisTurn: 0, rejectedOffers: [] },
+        events: [...refused.events!, { id: last.id + 1, turn: last.turn + turns, actorId: 0, type: 'diceRolled', dice: [1, 2], total: 3, doubles: false, context: 'turn' }],
+      }
+    }
+    expect(chooseComputerTradeProposal(later(2), 0)).toBeNull()
+    expect(chooseComputerTradeProposal(later(TRADE_REFUSAL_ROUNDS * 2 - 1), 0)).toBeNull()
+    expect(chooseComputerTradeProposal(later(TRADE_REFUSAL_ROUNDS * 2), 0)).toEqual(first)
   })
 
   it('does not propose a property from a colour group containing buildings', () => {
