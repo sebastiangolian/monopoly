@@ -477,7 +477,7 @@ export default function App() {
               restartRequest={restartRequest}
               finishRequest={finishRequest}
               // Also while a piece moves or computers play on behind the question.
-              onFinishNow={() => setGame((current) => current && finishNow(current))}
+              onFinishNow={() => { if (gameRef.current) showNow(finishNow(gameRef.current)) }}
               tradeRequest={tradeRequest}
               cardStop={cardStop}
               readCardId={readCardId}

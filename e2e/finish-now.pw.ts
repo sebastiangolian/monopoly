@@ -66,24 +66,28 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
   })
 }
 
-test('a game with computers can be finished while they play', async ({ page }) => {
-  await page.goto('/')
-  await page.locator('.setup__add-player').click()
-  for (const seat of [1, 2]) await page.locator('.setup__segmented').nth(seat).locator('label').last().click()
-  await page.locator('.setup__start').click()
-  await page.evaluate(() => {
-    const save = JSON.parse(localStorage.getItem('monopoly.game.save')!)
-    save.game.current = 1
-    save.game.phase = 'roll'
-    localStorage.setItem('prepared', JSON.stringify(save))
+test.describe('while computers play', () => {
+  test.use({ reducedMotion: 'no-preference' })
+  for (const paused of [false, true]) test(`a game with computers can be finished${paused ? ', also when they are paused' : ''}`, async ({ page }) => {
+    await page.goto('/')
+    await page.locator('.setup__add-player').click()
+    for (const seat of [1, 2]) await page.locator('.setup__segmented').nth(seat).locator('label').last().click()
+    await page.locator('.setup__start').click()
+    await page.evaluate(() => {
+      const save = JSON.parse(localStorage.getItem('monopoly.game.save')!)
+      save.game.current = 1
+      save.game.phase = 'roll'
+      localStorage.setItem('prepared', JSON.stringify(save))
+    })
+    await page.goto('icon.svg')
+    await page.evaluate(() => localStorage.setItem('monopoly.game.save', localStorage.getItem('prepared')!))
+    await page.goto('/')
+    await page.locator('.setup--saved .setup__start').click()
+    await page.waitForTimeout(900)
+    if (paused) await page.locator('.mobile-action-bar__pause').click()
+    await page.locator('.header__settings-button').click()
+    await page.locator('.header__finish').click()
+    await page.locator('.panel__finish-now').click()
+    await expect(page.locator('.panel__game-over')).toContainText(finishNowTexts.en.ended, { timeout: 4000 })
   })
-  await page.goto('icon.svg')
-  await page.evaluate(() => localStorage.setItem('monopoly.game.save', localStorage.getItem('prepared')!))
-  await page.goto('/')
-  await page.locator('.setup--saved .setup__start').click()
-  await page.waitForTimeout(900)
-  await page.locator('.header__settings-button').click()
-  await page.locator('.header__finish').click()
-  await page.locator('.panel__finish-now').click()
-  await expect(page.locator('.panel__game-over')).toContainText(finishNowTexts.en.ended, { timeout: 10_000 })
 })
