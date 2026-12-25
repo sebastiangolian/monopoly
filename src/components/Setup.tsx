@@ -8,7 +8,11 @@ import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS, ROUND_LIMITS, type RoundLimit 
 import type { ComputerDifficulty, GameState, PlayerController } from '../game/state'
 import { choosePiece, piecesOfSeats } from '../game/pieces'
 import type { GameSetup } from '../game/setup-preferences'
-import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
+import { DEFAULT_EDITION_ID, EDITIONS, getEdition } from '../editions'
+import { emptyOwnBoard, ownEditionIdOf, persistOwnBoardDraft, readOwnBoardDraft } from '../game/own-board'
+import { readOwnBoard, type OwnBoard } from '../editions/own'
+import { ownBoardTexts } from '../i18n/ownBoard'
+import OwnBoardEditor from './OwnBoardEditor'
 import type { Edition } from '../editions/types'
 import { getComputerName, isGeneratedComputerName } from './computerNames'
 import FinishedGames from './FinishedGames'
@@ -61,6 +65,18 @@ export default function Setup({
   const rules = houseRuleTexts[language]
   const [count, setCount] = useState(initialCount ?? MIN_PLAYERS)
   const [editionId, setEditionId] = useState(initialEditionId)
+  const own = ownBoardTexts[language]
+  const ownEdition = editionId.startsWith('own:') ? getEdition(editionId) : null
+  const [editingBoard, setEditingBoard] = useState(false)
+  // What the player typed last. The chosen board is in the edition id, also when the browser could not store the rest.
+  const [ownBoard, setOwnBoard] = useState<OwnBoard | null>(() => readOwnBoardDraft() ?? readOwnBoard(initialEditionId, EDITIONS))
+  const typeOwnBoard = (board: OwnBoard) => { setOwnBoard(board); persistOwnBoardDraft(board) }
+  // Typed names are one tap away; without any the card opens the form.
+  const chooseOwnBoard = () => {
+    const typed = ownEditionIdOf(ownBoard, own.defaultName)
+    if (typed) setEditionId(typed)
+    else setEditingBoard(true)
+  }
   const [controllers, setControllers] = useState<PlayerController[]>(() =>
     Array.from({ length: MAX_PLAYERS }, (_, i) => initialControllers?.[i] ?? 'human'),
   )
@@ -126,7 +142,25 @@ export default function Setup({
             </span>
           </label>
         ))}
+        <label className="setup__edition setup__edition--own">
+          <input type="radio" name="board-edition" value="own" checked={ownEdition !== null} onClick={() => { if (!ownEdition) chooseOwnBoard() }} onChange={() => {}} />
+          <span className="setup__edition-strip" aria-hidden="true">
+            {GROUP_ORDER.map((group) => <span key={group} className={`space--group-${group}`} />)}
+          </span>
+          <span className="setup__edition-text">
+            <strong>{own.card}</strong>
+            <span className="setup__edition-description">{own.title}</span>
+          </span>
+        </label>
+        {ownEdition && (
+          <p className="setup__own-board"><strong>{ownEdition.name}</strong> <button type="button" onClick={() => setEditingBoard(true)}>{own.edit}</button></p>
+        )}
       </fieldset>
+      {editingBoard && <OwnBoardEditor language={language} board={ownBoard ?? emptyOwnBoard(editionId)} onChange={typeOwnBoard} onSave={setEditionId} onClose={() => {
+        setEditingBoard(false)
+        // A chosen board gets the new names also without "Save", unless two spaces share one.
+        if (ownEdition) setEditionId((current) => ownEditionIdOf(ownBoard, own.defaultName) ?? current)
+      }} />}
       <fieldset className="setup__players">
         <legend>{t.playersTitle}</legend>
         <p className="setup__player-count" aria-live="polite">{interpolate(t.playerCount, { count, max: MAX_PLAYERS })}</p>

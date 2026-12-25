@@ -867,6 +867,104 @@ body {
   font-size: 0.95rem;
   line-height: 1.4;
 }
+.setup__own-board {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+}
+.setup__own-board > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.setup__own-board > button {
+  flex: none;
+}
+.own-board {
+  scroll-padding-block: 4.5rem;
+}
+.own-board__fields {
+  display: grid;
+  gap: 1rem;
+  padding: 0.85rem 1rem 1rem;
+}
+.own-board__fields p {
+  margin: 0;
+}
+.own-board__fields > p {
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+.own-board__name {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+.own-board input[type='text'] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+}
+.own-board fieldset {
+  display: grid;
+  background: transparent;
+  box-shadow: none;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.own-board legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-weight: 700;
+}
+.own-board .setup__segmented {
+  display: grid;
+  grid-column: 1;
+  grid-row: auto;
+  justify-self: stretch;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.own-board .setup__segmented label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+}
+/* The colour of the street beside its names, as on the board. */
+.own-board fieldset.own-board__group {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 0.5rem solid var(--group-color, #6b7280);
+}
+.own-board__group input[aria-invalid] {
+  border-color: var(--color-danger);
+}
+.own-board .own-board__wrong {
+  margin-top: 0.3rem;
+  color: var(--color-danger);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.own-board__footer {
+  position: sticky;
+  bottom: 0;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.own-board .own-board__footer > button {
+  width: 100%;
+  min-height: 3rem;
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-text-on-primary, #fff);
+}
 .setup__saved-note {
   display: flex;
   flex-wrap: wrap;

@@ -3497,8 +3497,13 @@ form.setup {
   font-size: min(0.85rem, 3.9vw);
 }
 .setup__editions {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.35rem;
+}
+@media (max-width: 19rem) {
+  .setup__editions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 /* Enlarged text stops growing where the three names would leave their cards. */
 .setup__edition {

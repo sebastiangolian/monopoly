@@ -1,4 +1,4 @@
-import { EDITIONS } from '../editions'
+import { isEditionId } from '../editions'
 import { isPiece } from './pieces'
 import { calculateFinalStandings, MAX_PLAYERS, MIN_PLAYERS } from './rules'
 import type { GameState } from './state'
@@ -51,7 +51,7 @@ function isFinishedGame(value: unknown): value is FinishedGame {
   if (typeof value !== 'object' || value === null) return false
   const { key, finishedAt, editionId, rounds, players } = value as Record<string, unknown>
   return typeof key === 'string' && isCount(finishedAt) && isCount(rounds) &&
-    typeof editionId === 'string' && Object.hasOwn(EDITIONS, editionId) &&
+    isEditionId(editionId) &&
     Array.isArray(players) && players.length >= MIN_PLAYERS && players.length <= MAX_PLAYERS &&
     players.every((player: unknown) => {
       if (typeof player !== 'object' || player === null) return false
