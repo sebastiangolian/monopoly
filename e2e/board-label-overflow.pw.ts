@@ -51,7 +51,8 @@ type LabelMeasurement = Awaited<ReturnType<typeof measureLabels>>[number]
 function expectLabelsFit(measurements: LabelMeasurement[], language: string, context: string) {
   const overflowing = measurements.filter((item) =>
     item.scrollWidth > item.clientWidth + 1 ||
-    item.scrollHeight > item.clientHeight + 1 ||
+    // Fonts with tall letters reach a little out of the tight lines; a line too many is a whole letter high.
+    item.scrollHeight > item.clientHeight + 0.25 * item.fontSize ||
     item.sectionOverlap ||
     item.outsideSpace ||
     item.lang !== language ||
