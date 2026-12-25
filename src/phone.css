@@ -3589,7 +3589,8 @@
     }
   }
 
-  .setup__player-name {
+  .setup__player-name,
+  .mobile-game-sheet input[type='number'] {
     scroll-margin-block: 0.75rem;
   }
 

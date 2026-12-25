@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import BackToClose from './BackToClose'
 import { useKeepFocus } from './useKeepFocus'
+import { useInputInView } from './useInputInView'
 import type { CardStop } from './movements'
 import GameLog from './GameLog'
 import GameStatistics from './GameStatistics'
@@ -354,6 +355,7 @@ export default function GamePanel({
     if (game.phase === 'trade' && tradeRevealed && !computerTradeRecipient) tradeAcceptRef.current?.focus()
   }, [game.phase, game.trade, tradeRevealed, computerTradeRecipient])
   useKeepFocus(phone, panelRef, actionBarRef)
+  useInputInView()
   // Only a new request opens the confirmation; a panel mounted for a new game ignores old ones.
   const handledRestartRequest = useRef(restartRequest)
   useEffect(() => {

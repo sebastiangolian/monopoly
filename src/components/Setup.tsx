@@ -10,6 +10,7 @@ import type { Edition } from '../editions/types'
 import { getComputerName, isGeneratedComputerName } from './computerNames'
 import HowToPlay from './HowToPlay'
 import TokenFigure from './TokenFigure'
+import { useInputInView } from './useInputInView'
 
 /** Colour groups in board order, shown as the edition card's colour strip. */
 const GROUP_ORDER = ['brown', 'lightBlue', 'pink', 'orange', 'red', 'yellow', 'green', 'darkBlue'] as const
@@ -72,15 +73,7 @@ export default function Setup({
     // Only a choice of the player makes a new draft.
   }, [names, controllers, difficulties, count, editionId, roundLimit])
 
-  // The on-screen keyboard makes the page shorter in some browsers; the name being typed stays in view.
-  useEffect(() => {
-    const keepNameInView = () => {
-      const active = document.activeElement
-      if (active?.matches('.setup__player-name')) active.scrollIntoView({ block: 'nearest' })
-    }
-    window.addEventListener('resize', keepNameInView)
-    return () => window.removeEventListener('resize', keepNameInView)
-  }, [])
+  useInputInView()
 
   return (
     <form
