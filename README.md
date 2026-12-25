@@ -47,7 +47,7 @@ A whole turn fits on one screen that never scrolls. The cards at the top show ev
 - When your turn starts, the table shows in one line for each player what the others did since your last turn.
 - Purchases, auctions, Jail, debts and trade offers open from the bottom and leave part of the board in view. In an auction, raise the offer by 10, 50 or 100 with one tap.
 - **Players**, **Properties** and **Log** open over the board; the next action stays below them. Players shows everything a person owns as small deeds with their houses.
-- In a trade, tap the deeds to choose them and set the cash with − and +. Streets of a colour group with buildings are locked, because the rules do not let them change hands. The hand-over screen shows whose turn it is to look at the offer.
+- In a trade, tap the deeds to choose them and set the cash with − and +. Streets of a colour group with buildings are locked, because the rules do not let them change hands. The hand-over screen shows whose turn it is to look at the offer. A line under the deeds says who would own a whole colour after the trade.
 - Tap one of your own spaces to build, mortgage or pay a mortgage back right there; tap another player's space to propose a trade for it.
 - Tap any space to see its price, owner and rents; swipe sideways or use the buttons to move to the next property.
 - Pinch or double-tap the board to zoom in.
