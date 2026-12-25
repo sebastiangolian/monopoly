@@ -17,7 +17,9 @@ A classic-rules Monopoly game for 2–4 players on one device: people taking tur
 5. Select **Start game**. Each player starts on GO with $1,500 (or the same amount in the edition's currency). The game rolls the dice for everyone, and the highest roll starts.
 6. Share the device and pass it to the player whose turn is shown. Computer players act on their own; you can change their speed, pause them or skip to your turn. They trade with each other and make you offers when both sides gain.
 
-The new game screen remembers the players, edition and length of the last game started on the device.
+**House rules**, below the length of the game, adds a Free Parking pot, double pay on GO or a game without auctions. They apply to the whole game, and **How to play** lists them during it.
+
+The new game screen remembers the players, edition, length and house rules of the last game started on the device.
 
 **How to play**, on this screen and in Settings during a game, explains a turn, the board and trades in a few sentences.
 
@@ -84,6 +86,7 @@ The game implements the classic 40-space board and these rules. Amounts are for 
 - **Auctions:** auction a property when its landing player declines or cannot afford to buy it; auction properties returned to the bank after bankruptcy.
 - **Cards and Jail:** Chance and Community Chest cards, including movement, payments, repairs, collecting from or paying other players, Jail and Get Out of Jail Free; Jail bail and doubles attempts.
 - **Payments and bankruptcy:** rent and other mandatory payments, partial payments and debt resolution; raise funds by selling buildings and mortgaging properties; bankruptcy to the bank or another player, transfer of assets and elimination.
+- **House rules (optional):** a Free Parking pot that collects taxes, bail and other payments to the bank; double pay for a roll that ends exactly on GO; no auctions, so a space nobody buys stays with the bank.
 - **Trading and finish:** player-to-player trades of cash, properties and Get Out of Jail Free cards; winner and final standings when all but one player are bankrupt, or by net worth after an optional round limit.
 - **Persistence:** automatic local save and resume after reload, with validation and recovery for invalid or unsupported saves; a game can be moved to another device in a file.
 
@@ -91,7 +94,7 @@ The game implements the classic 40-space board and these rules. Amounts are for 
 
 - **One device only.** Players take turns on the same screen. There is no online multiplayer, matchmaking or accounts.
 - **Three editions and three languages.** USA, Europe and Poland boards; English, Polish and Spanish interface. Space names belong to the edition and are not translated.
-- **No optional house rules** apart from the round limit. Free Parking does not collect a jackpot; there is no Speed Die or other optional variant.
+- **Three optional house rules**, all off by default, and the round limit. There is no Speed Die or other variant.
 - **Income Tax is a fixed $200 payment.** The alternative percentage-based tax rule found in some editions is not offered.
 - **Saves stay in the current browser.** They are not cloud-backed up or synced between devices; clearing browser storage can remove a save and the list of finished games. A file made with **Save the game to a file** is the only copy outside the browser. When the browser cannot store the game, for example because the device is full, a notice says so during the game.
 - **PWA support depends on the browser and device.** Where supported, install the app using the browser's native installation option (for example, Chrome's install control or menu). The app does not display its own install banner or button. Offline availability is provided after the app's assets have been cached by a successful visit; installation and offline support vary by browser and device.

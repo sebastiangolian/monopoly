@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import type { GameState } from '../game/state'
+import { houseRuleTexts } from '../i18n/houseRules'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import TokenFigure from './TokenFigure'
@@ -16,6 +17,7 @@ export default function SavedGame({ game, language }: { game: GameState; languag
         <strong>{edition.name}</strong>
         {game.roundLimit && <span>{interpolate(ui.roundOf, { round: Math.min(game.round ?? 1, game.roundLimit), limit: game.roundLimit })}</span>}
       </p>
+      {game.houseRules && <p className="saved-game__house-rules">{houseRuleTexts[language].title}: {game.houseRules.map((rule) => houseRuleTexts[language].rules[rule].title).join(', ')}</p>}
       <ul className="saved-game__players" aria-label={ui.panel.playersCash}>
         {game.players.map((player, index) => (
           <li

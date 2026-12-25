@@ -275,18 +275,18 @@ export default function App() {
                   <button type="button" onClick={backToSavedGame}>{ui.backToSavedGame}</button>
                 </p>
               )}
-              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialPieces={setup.pieces} initialRoundLimit={setup.roundLimit} onDraft={(draft) => { setupDraft.current = draft }} replacesSavedGame={hasSavedGame} onOpenGame={(opened) => {
+              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialPieces={setup.pieces} initialRoundLimit={setup.roundLimit} initialHouseRules={setup.houseRules} onDraft={(draft) => { setupDraft.current = draft }} replacesSavedGame={hasSavedGame} onOpenGame={(opened) => {
                 setSavedGame(null)
                 setSettingUpNewGame(false)
                 noteOpenedGame()
                 openGame(opened)
-              }} onStart={(names, controllers, difficulties, editionId, roundLimit, pieces) => {
-                const nextSetup = { names, controllers, difficulties, pieces, count: names.length, editionId, roundLimit }
+              }} onStart={(names, controllers, difficulties, editionId, roundLimit, pieces, houseRules) => {
+                const nextSetup = { names, controllers, difficulties, pieces, count: names.length, editionId, roundLimit, houseRules }
                 setSetup(nextSetup)
                 persistLastSetup(nextSetup)
                 setSavedGame(null)
                 setSettingUpNewGame(false)
-                openGame(createAppGame(withDistinctComputerNames(names, controllers), editionId, controllers, difficulties, roundLimit, pieces))
+                openGame(createAppGame(withDistinctComputerNames(names, controllers), editionId, controllers, difficulties, roundLimit, pieces, houseRules))
               }} />
             </>
           )}
@@ -328,7 +328,7 @@ export default function App() {
         {touch && <VibrationControl events={displayGame.events} rollId={diceRoll.rollId} language={language} />}
         <PwaWakeLockControl language={language} />
         {game.phase !== 'gameOver' && <SaveGameFile game={game} language={language} share={touch} />}
-        <HowToPlay language={language} />
+        <HowToPlay language={language} houseRules={game.houseRules} />
         {game.phase !== 'gameOver' && (
           <button type="button" className="header__restart" data-closes-menu onClick={() => setRestartRequest((count) => count + 1)}>
             {getDictionary(language).game.restart}

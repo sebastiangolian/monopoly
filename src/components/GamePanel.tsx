@@ -9,6 +9,7 @@ import GameStatistics from './GameStatistics'
 import GroupProgress from './GroupProgress'
 import MoneyTransfer from './MoneyTransfer'
 import RentStrip from './RentStrip'
+import { houseRuleTexts } from '../i18n/houseRules'
 import { SpaceIcon } from './SpaceIcon'
 import TabIcon from './TabIcon'
 import { hyphenateSpaceName } from './phoneSpaceLabel'
@@ -647,10 +648,10 @@ export default function GamePanel({
           <RentStrip game={game} index={game.players[game.current].position} language={language} />
           <GroupProgress game={game} index={game.players[game.current].position} language={language} />
           {game.players[game.current].cash >= price && <p className="panel__purchase-cash">{ui.panel.cashAfterPurchase} <strong>{money(game.players[game.current].cash - price, language)}</strong></p>}
-          <p id="purchase-pass-hint" className="panel__purchase-hint">{ui.panel.passHint}</p>
+          <p id="purchase-pass-hint" className="panel__purchase-hint">{game.houseRules?.includes('noAuctions') ? houseRuleTexts[language].passHint : ui.panel.passHint}</p>
           <div className="panel__debt-actions">
             <button type="button" onClick={onBuy} disabled={!canBuy} data-dialog-initial-focus>{ui.panel.buyProperty}<small> {money(price)}</small></button>
-            <button type="button" className="board-center-actions__secondary" onClick={onPass}>{ui.panel.pass}</button>
+            <button type="button" className="board-center-actions__secondary" onClick={onPass}>{game.houseRules?.includes('noAuctions') ? houseRuleTexts[language].pass : ui.panel.pass}</button>
           </div>
         </section>
       )}

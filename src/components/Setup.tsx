@@ -1,3 +1,5 @@
+import { HOUSE_RULES, type HouseRule } from '../game/houseRules'
+import { houseRuleTexts } from '../i18n/houseRules'
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
@@ -31,12 +33,13 @@ type SetupProps = {
   initialDifficulties?: (ComputerDifficulty | null)[]
   initialPieces?: number[]
   initialRoundLimit?: RoundLimit
+  initialHouseRules?: readonly HouseRule[]
   /** Called with everything chosen so far, so that leaving the form does not lose it. */
   onDraft?: (draft: GameSetup) => void
   /** Called with the game from a file; `replacesSavedGame` warns that a saved one is lost. */
   onOpenGame?: (game: GameState) => void
   replacesSavedGame?: boolean
-  onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string, roundLimit: RoundLimit, pieces: number[]) => void
+  onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string, roundLimit: RoundLimit, pieces: number[], houseRules: HouseRule[]) => void
 }
 
 export default function Setup({
@@ -47,6 +50,7 @@ export default function Setup({
   initialDifficulties,
   initialPieces,
   initialRoundLimit = null,
+  initialHouseRules = [],
   onDraft,
   onOpenGame,
   replacesSavedGame = false,
@@ -54,6 +58,7 @@ export default function Setup({
   language = 'en',
 }: SetupProps) {
   const t = getUi(language)
+  const rules = houseRuleTexts[language]
   const [count, setCount] = useState(initialCount ?? MIN_PLAYERS)
   const [editionId, setEditionId] = useState(initialEditionId)
   const [controllers, setControllers] = useState<PlayerController[]>(() =>
@@ -63,6 +68,7 @@ export default function Setup({
     Array.from({ length: MAX_PLAYERS }, (_, i) => initialDifficulties?.[i] ?? 'normal'),
   )
   const [roundLimit, setRoundLimit] = useState<RoundLimit>(initialRoundLimit)
+  const [houseRules, setHouseRules] = useState<HouseRule[]>(() => [...initialHouseRules])
   const [validationError, setValidationError] = useState(false)
   const canRemovePlayer = count > MIN_PLAYERS
   const [names, setNames] = useState<string[]>(() =>
@@ -81,9 +87,9 @@ export default function Setup({
   }, [language, t.defaultPlayerName])
 
   useEffect(() => {
-    onDraft?.({ names, controllers, difficulties, pieces, count, editionId, roundLimit })
+    onDraft?.({ names, controllers, difficulties, pieces, count, editionId, roundLimit, houseRules })
     // Only a choice of the player makes a new draft.
-  }, [names, controllers, difficulties, pieces, count, editionId, roundLimit])
+  }, [names, controllers, difficulties, pieces, count, editionId, roundLimit, houseRules])
 
   useInputInView()
 
@@ -98,7 +104,7 @@ export default function Setup({
           setValidationError(true)
           return
         }
-        onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit, pieces.slice(0, count))
+        onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit, pieces.slice(0, count), houseRules)
       }}
     >
       <div className="setup__heading">
@@ -180,6 +186,22 @@ export default function Setup({
         </div>
         <p id="round-limit-hint" className="setup__length-hint">{roundLimit === null ? t.noRoundLimitHint : t.roundLimitHint}</p>
       </fieldset>
+      <details className="setup__house-rules">
+        <summary>
+          <span>{rules.title}</span>
+          <span className="setup__house-rules-chosen">{houseRules.length === 0 ? rules.none : houseRules.map((rule) => rules.rules[rule].title).join(', ')}</span>
+        </summary>
+        {HOUSE_RULES.map((rule) => (
+          <label key={rule}>
+            <input type="checkbox" name="house-rule" value={rule} checked={houseRules.includes(rule)} aria-describedby={`house-rule-${rule}`}
+              onChange={(event) => setHouseRules((current) => HOUSE_RULES.filter((other) => other === rule ? event.target.checked : current.includes(other)))} />
+            <span>
+              <strong>{rules.rules[rule].title}</strong>
+              <small id={`house-rule-${rule}`}>{rules.rules[rule].text}</small>
+            </span>
+          </label>
+        ))}
+      </details>
       {validationError && <p role="alert">{t.requireHumanPlayer}</p>}
       <button type="submit" className="setup__start">{t.startGame}</button>
     </form>

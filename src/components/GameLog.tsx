@@ -6,6 +6,7 @@ import type { GameState, TradeAssets } from '../game/state'
 import { getDictionary, type Language } from '../i18n'
 import { getCardText } from '../i18n/cardText'
 import { getUi } from '../i18n/ui'
+import { houseRuleTexts } from '../i18n/houseRules'
 import { logFilterTexts } from '../i18n/logFilter'
 import { buildingRun } from './buildingRun'
 import { eventPlayers } from './eventPlayers'
@@ -72,7 +73,7 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
     case 'propertyPurchased': return render('propertyPurchased', { player: actor, property: property(event.propertyIndex), amount: amount(event.price) })
     case 'purchaseDeclined': return render('purchaseDeclined', { player: actor, property: property(event.propertyIndex) })
     case 'rentPaid': return render('rentPaid', { debtor: name(event.debtorId), creditor: name(event.creditorId), property: property(event.propertyIndex), amount: amount(event.paid), unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
-    case 'cashCollected': return render('cashCollected', { player: actor, amount: amount(event.amount), reason: event.reason === 'card' ? labels.cardSource : '' })
+    case 'cashCollected': return render('cashCollected', { player: actor, amount: amount(event.amount), reason: event.reason === 'card' ? labels.cardSource : event.reason === 'parking' ? houseRuleTexts[language].fromPot : '' })
     case 'payment': return render('payment', { debtor: name(event.debtorId), toCreditor: toCreditor(event.creditorId), amount: amount(event.paid), reason: event.reason === 'card' ? labels.paymentCard : labels[event.reason], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
     case 'taxPaid': return render('taxPaid', { player: actor, amount: amount(event.paid), tax: labels[event.tax], unpaid: event.unpaid ? '; ' + amount(event.unpaid) : '' })
     case 'cardDrawn': return render('cardDrawn', { player: actor, deck: event.deck === 'chance' ? getDictionary(language).cards.chance : getDictionary(language).cards.communityChest, card: getCardText(edition, event.deck, event.cardId, language) })

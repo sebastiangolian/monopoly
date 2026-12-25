@@ -110,7 +110,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.75rem 0.5rem 1.5rem;
+    padding: 0.4rem 0.5rem 1rem;
   }
 }
 
@@ -719,6 +719,13 @@
   letter-spacing: -0.04em;
   opacity: 1;
 }
+/* The pot on Free Parking: with enlarged text on a narrow phone the corner has room for the amount only. */
+@media (max-width: 19rem) {
+  .board .space--corner:has(.space__note) .space__icon {
+    display: none;
+  }
+}
+
 .board .space__note-prefix {
   display: none;
 }

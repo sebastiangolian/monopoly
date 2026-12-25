@@ -1,3 +1,4 @@
+import type { HouseRule } from './houseRules'
 import { getEdition, DEFAULT_EDITION_ID } from '../editions'
 import { createGame, rollForStart } from './rules'
 import type { ComputerDifficulty, DeckName, GameState, PlayerController, PropertyDevelopment } from './state'
@@ -52,10 +53,10 @@ function isPermutation(order: readonly number[] | undefined, length: number): or
 }
 
 /** Start a game, optionally applying deterministic E2E-only deck and ownership fixtures. */
-export function createAppGame(names: readonly string[], editionId = DEFAULT_EDITION_ID, controllers?: readonly PlayerController[], difficulties?: readonly (ComputerDifficulty | null)[], roundLimit: number | null = null, pieces?: readonly number[]): GameState {
+export function createAppGame(names: readonly string[], editionId = DEFAULT_EDITION_ID, controllers?: readonly PlayerController[], difficulties?: readonly (ComputerDifficulty | null)[], roundLimit: number | null = null, pieces?: readonly number[], houseRules?: readonly HouseRule[]): GameState {
   diceIndex = 0
   if (!E2E_MODE) {
-    const game = createGame(names, { editionId, seed: randomSeed(), roundLimit, pieces, opening: rollForStart(names.length, () => 1 + Math.floor(Math.random() * 6)) })
+    const game = createGame(names, { editionId, seed: randomSeed(), roundLimit, pieces, houseRules, opening: rollForStart(names.length, () => 1 + Math.floor(Math.random() * 6)) })
     return controllers ? { ...game, players: game.players.map((player, index) => ({ ...player, controller: controllers[index] ?? 'human', difficulty: controllers[index] === 'computer' ? difficulties?.[index] ?? 'normal' : null })) } : game
   }
 
@@ -65,6 +66,7 @@ export function createAppGame(names: readonly string[], editionId = DEFAULT_EDIT
     editionId,
     roundLimit,
     pieces,
+    houseRules,
     opening: getControls()?.opening,
     shuffle: (items) => {
       const deck: DeckName = deckIndex++ === 0 ? 'chance' : 'communityChest'

@@ -52,6 +52,8 @@ function details(space: BoardSpace, index: number, language: Language, game: Gam
     case 'property':
     case 'railroad':
     case 'utility': return { art, note: money(price) }
+    // The house rule: money waits here for whoever lands on it.
+    case 'corner': return space.kind === 'freeParking' && game.parkingPot ? { art, note: money(game.parkingPot) } : { art }
     case 'tax': return { art, notePrefix: t.pay, note: money(index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax) }
     default: return { art }
   }

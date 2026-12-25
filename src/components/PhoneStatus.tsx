@@ -5,6 +5,7 @@ import { calculateRent } from '../game/rules'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
+import { houseRuleTexts } from '../i18n/houseRules'
 import { getUi, interpolate } from '../i18n/ui'
 import Dice from './Dice'
 import { getDiceRoll, type DiceRoll } from './diceRoll'
@@ -148,6 +149,7 @@ function SpaceCard({ game, index, name, language, money }: { game: GameState; in
     : 0
   const detail = (() => {
     if (space.type === 'tax') return `${ui.pay} ${money(index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax)}`
+    if (space.type === 'corner' && space.kind === 'freeParking' && game.parkingPot) return `${houseRuleTexts[language].pot}: ${money(game.parkingPot)}`
     if (!purchasable) return null
     if (!owner) return `${ui.purchasePrice}: ${money(price)}`
     if (game.mortgaged.includes(index)) return ui.mortgaged

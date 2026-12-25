@@ -279,6 +279,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The old computer layout removed from the code, styles and tests | #321 |
 | The latest events beside the board on a wide screen | #322 |
 | The end of a game, the deeds and the help on a wide screen | #323 |
+| Optional house rules: Free Parking pot, double pay on GO, no auctions | #324 |
 
 ## Definition of done (version 1.0)
 
