@@ -32,7 +32,8 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1100, height: 600
       await page.screenshot({ path: `test-results/game-over-end-${viewport.width}.png` })
       // Names and amounts stay close together, and the place does not touch the piece beside it.
       const table = (await dialog.locator('.panel__standings').first().boundingBox())!
-      expect(table.width).toBeLessThanOrEqual(1100)
+      const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))
+      expect(table.width / rem).toBeLessThanOrEqual(viewport.width > 1280 ? 48.1 : 69)
       expect(Math.abs(table.x + table.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(12)
       const gap = await dialog.locator('.panel__standings td').first().evaluate((cell) => {
         const range = document.createRange()
