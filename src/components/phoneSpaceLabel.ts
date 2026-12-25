@@ -28,6 +28,15 @@ const LONG_WORDS: Readonly<Record<string, string>> = {
   Katowice: 'Kato|wice',
   Szczecin: 'Szcze|cin',
   Brussels: 'Brus|sels',
+  Aparcamiento: 'Aparca|miento',
+  Valladolid: 'Valla|dolid',
+  Salamanca: 'Sala|manca',
+  Santander: 'Santan|der',
+  Eléctrica: 'Eléc|trica',
+  Impuesto: 'Impues|to',
+  Estación: 'Esta|ción',
+  Zaragoza: 'Zara|goza',
+  Pamplona: 'Pam|plona',
 }
 
 const PRINTED_NAMES = new Set(Object.values(EDITIONS).flatMap(({ spaces }) => spaces.map(({ space }) => space.name)))

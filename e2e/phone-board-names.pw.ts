@@ -11,7 +11,7 @@ const owned = {
   mortgagedProperties: [5, 11, 12, 15, 25, 27, 28, 32, 35, 9],
 }
 
-const editions = ['usa', 'europe', 'poland'] as const
+const editions = ['usa', 'europe', 'poland', 'spain'] as const
 // The smallest letters allowed: 360 px wide phones get smaller spaces than current large ones.
 const viewports = [
   { width: 412, height: 780, smallest: 8 },

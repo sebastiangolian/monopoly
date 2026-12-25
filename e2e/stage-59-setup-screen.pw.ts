@@ -16,7 +16,7 @@ const locales = [
   { code: 'pl', start: 'Rozpocznij grę', add: 'Dodaj gracza', resume: 'Wznów grę' },
   { code: 'es', start: 'Iniciar partida', add: 'Añadir jugador', resume: 'Reanudar partida' },
 ] as const
-const editions = ['usa', 'europe', 'poland'] as const
+const editions = ['usa', 'europe', 'poland', 'spain'] as const
 
 /** Computed styles that show browser-default controls, printed in failure messages. */
 function setupStyles(page: Page) {

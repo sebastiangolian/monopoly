@@ -24,6 +24,8 @@ for (const viewport of viewports) {
 
     test('the debt dialog opens on the Properties tab and can be set aside to mortgage', async ({ game, page }) => {
       void game // installs the fixture before the app loads
+      // A sheet that still slides in moves its button away from under the click.
+      await page.emulateMedia({ reducedMotion: 'reduce' })
       for (const locale of locales) {
         for (const edition of editions) {
           const label = `${viewport.width} ${locale}/${edition}`

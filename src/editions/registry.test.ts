@@ -90,8 +90,8 @@ function validateEdition(edition: Edition) {
 }
 
 describe('edition registry', () => {
-  it('registers the three supported editions with matching identifiers', () => {
-    expect(Object.keys(EDITIONS).sort()).toEqual(['europe', 'poland', 'usa'])
+  it('registers the supported editions with matching identifiers', () => {
+    expect(Object.keys(EDITIONS).sort()).toEqual(['europe', 'poland', 'spain', 'usa'])
     Object.entries(EDITIONS).forEach(([id, edition]) => expect(edition.id).toBe(id))
   })
 
@@ -111,7 +111,7 @@ describe('edition registry', () => {
     expect(polandEdition.currency).toMatchObject({ symbol: 'zł', position: 'after', groupSeparator: ' ' })
   })
 
-  it('supports a fourth test-only edition through the shared data factory', () => {
+  it('supports a test-only edition through the shared data factory', () => {
     const fourth = createEdition('test-fourth', 'Test Fourth', 'Fixture edition.', {
       symbol: '¤', position: 'after', decimalSeparator: '.', groupSeparator: ',', fractionDigits: 0,
     }, { 1: 'Test City' })
