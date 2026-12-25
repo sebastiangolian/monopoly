@@ -16,6 +16,7 @@ type Texts = {
   useJailCard: string
   staySafe: string
   stayCash: string
+  stayLast: string
   house: string
   hotel: string
 }
@@ -26,7 +27,7 @@ export const adviceTexts: Record<Language, Texts> = {
     completes: 'Buy it: you will have the whole set.', blocks: 'Buy it: {player} needs only this one for the whole set.', collects: 'Buy it: you already have a part of this set.', rent: 'Buy it: you can afford it, and the others will pay you rent.',
     pass: 'Pass: too little cash would be left for rents.',
     bid: 'Worth bidding up to {amount}.', dropValue: 'Drop out: it is not worth more to you.', dropCash: 'Drop out: keep your cash for rents.',
-    payBail: 'Pay and go: there are still spaces to buy.', useJailCard: 'Use the card: there are still spaces to buy.', staySafe: 'Try doubles: in Jail you pay no rent.', stayCash: 'Try doubles: keep your cash for rents.',
+    payBail: 'Pay and go: there are still spaces to buy.', useJailCard: 'Use the card: there are still spaces to buy.', staySafe: 'Try doubles: in Jail you pay no rent.', stayCash: 'Try doubles: keep your cash for rents.', stayLast: 'Try doubles: after this try you leave Jail in any case.',
     house: 'Build a house: {space}', hotel: 'Build a hotel: {space}',
   },
   pl: {
@@ -34,7 +35,7 @@ export const adviceTexts: Record<Language, Texts> = {
     completes: 'Kup: będziesz mieć cały komplet.', blocks: 'Kup: graczowi {player} brakuje do kompletu tylko tego pola.', collects: 'Kup: masz już część tego kompletu.', rent: 'Kup: stać cię, a inni będą płacić ci czynsz.',
     pass: 'Spasuj: zostałoby za mało gotówki na czynsze.',
     bid: 'Warto licytować do {amount}.', dropValue: 'Zrezygnuj: dla ciebie nie jest warta więcej.', dropCash: 'Zrezygnuj: zachowaj gotówkę na czynsze.',
-    payBail: 'Zapłać i wyjdź: są jeszcze pola do kupienia.', useJailCard: 'Użyj karty: są jeszcze pola do kupienia.', staySafe: 'Rzucaj o dublet: w więzieniu nie płacisz czynszu.', stayCash: 'Rzucaj o dublet: zachowaj gotówkę na czynsze.',
+    payBail: 'Zapłać i wyjdź: są jeszcze pola do kupienia.', useJailCard: 'Użyj karty: są jeszcze pola do kupienia.', staySafe: 'Rzucaj o dublet: w więzieniu nie płacisz czynszu.', stayCash: 'Rzucaj o dublet: zachowaj gotówkę na czynsze.', stayLast: 'Rzucaj o dublet: po tej próbie i tak wychodzisz z więzienia.',
     house: 'Postaw dom: {space}', hotel: 'Postaw hotel: {space}',
   },
   es: {
@@ -42,7 +43,7 @@ export const adviceTexts: Record<Language, Texts> = {
     completes: 'Cómprala: tendrás el grupo completo.', blocks: 'Cómprala: a {player} solo le falta esta para el grupo.', collects: 'Cómprala: ya tienes parte de este grupo.', rent: 'Cómprala: puedes pagarla y los demás te pagarán alquiler.',
     pass: 'Pasa: te quedaría poco dinero para los alquileres.',
     bid: 'Vale la pena pujar hasta {amount}.', dropValue: 'Retírate: para ti no vale más.', dropCash: 'Retírate: guarda el dinero para los alquileres.',
-    payBail: 'Paga y sal: aún quedan casillas por comprar.', useJailCard: 'Usa la carta: aún quedan casillas por comprar.', staySafe: 'Intenta dobles: en la cárcel no pagas alquiler.', stayCash: 'Intenta dobles: guarda el dinero para los alquileres.',
+    payBail: 'Paga y sal: aún quedan casillas por comprar.', useJailCard: 'Usa la carta: aún quedan casillas por comprar.', staySafe: 'Intenta dobles: en la cárcel no pagas alquiler.', stayCash: 'Intenta dobles: guarda el dinero para los alquileres.', stayLast: 'Intenta dobles: tras este intento sales de la cárcel de todos modos.',
     house: 'Construye una casa: {space}', hotel: 'Construye un hotel: {space}',
   },
 }

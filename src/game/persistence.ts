@@ -266,6 +266,9 @@ function isGameEvent(value: unknown, players: readonly Player[]): value is GameE
         (value.previousLevel === null || value.previousLevel === 'hotel' || isInteger(value.previousLevel, 1, 4)) &&
         (value.nextLevel === null || value.nextLevel === 'hotel' || isInteger(value.nextLevel, 1, 4)) &&
         amount(value.amount)
+    case 'playerChanged':
+      return [value.name, value.previousName].every((name) => typeof name === 'string' && name.length > 0) &&
+        [value.controller, value.previousController].every((controller) => controller === 'human' || controller === 'computer')
     case 'turnEnded':
       return isId(value.nextPlayerId, players) && phases.includes(value.phase as Phase)
     case 'gameWon':
@@ -542,7 +545,13 @@ export function isEarlierMoment(saved: GameState, game: GameState): boolean {
   const last = saved.events?.at(-1)
   const since = game.events?.at(-1)
   if (!last || !since || last.id >= since.id || saved.editionId !== game.editionId) return false
-  if (saved.players.map(({ name }) => name).join('\n') !== game.players.map(({ name }) => name).join('\n')) return false
+  // A player renamed since then had another name at that moment.
+  const names = game.players.map(({ name }) => name)
+  for (const event of [...game.events ?? []].reverse()) {
+    if (event.id <= last.id) break
+    if (event.type === 'playerChanged' && event.actorId !== null) names[event.actorId] = event.previousName
+  }
+  if (saved.players.map(({ name }) => name).join('\n') !== names.join('\n')) return false
   if (saved.randomState !== game.randomState && last.id < 20) return false
   return JSON.stringify(game.events?.slice(0, saved.events?.length)) === JSON.stringify(saved.events)
 }

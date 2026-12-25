@@ -6,6 +6,7 @@ import type { GameState, TradeAssets } from '../game/state'
 import { getDictionary, type Language } from '../i18n'
 import { getCardText } from '../i18n/cardText'
 import { getUi } from '../i18n/ui'
+import { changePlayerTexts } from '../i18n/changePlayer'
 import { houseRuleTexts } from '../i18n/houseRules'
 import { logFilterTexts } from '../i18n/logFilter'
 import { buildingRun } from './buildingRun'
@@ -124,6 +125,13 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
         player: actor, action, amount: amount(run.reduce((sum, built) => sum + built.amount, 0)),
         property: new Intl.ListFormat(language).format(run.map((built) => property(built.propertyIndex))),
       })
+    }
+    case 'playerChanged': {
+      const texts = changePlayerTexts[language]
+      const text = event.controller !== event.previousController
+        ? event.controller === 'computer' ? texts.logComputer : texts.logPerson
+        : event.name !== event.previousName ? texts.logRenamed : texts.logLevel
+      return interpolate(text, { name: event.name, previous: event.previousName })
     }
     case 'turnEnded': return render('turnEnded', { player: name(event.nextPlayerId) })
     case 'gameWon': return render('gameWon', { player: name(event.winnerId) })

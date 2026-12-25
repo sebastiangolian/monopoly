@@ -659,12 +659,16 @@ function mortgageInterestFor(state: GameState, space: Purchasable, index: number
   const edition = getEditionForState(state)
   return roundMortgage(mortgageValueFor(state, space, index) * edition.mortgage.interestRate, edition.mortgage.rounding)
 }
+/** What whoever gets these properties in a trade owes the bank at once for the mortgaged ones. */
+export function transferInterest(state: GameState, properties: readonly number[]): number {
+  return properties.reduce((total, index) => state.mortgaged.includes(index) ? total + mortgageInterestFor(state, getSpaces(state)[index] as Purchasable, index) : total, 0)
+}
 function unmortgageCostFor(state: GameState, space: Purchasable, index: number): number {
   return mortgageValueFor(state, space, index) + mortgageInterestFor(state, space, index)
 }
 
 /** Append a serializable domain event without changing transition semantics. */
-function recordEvent(state: GameState, event: GameEventPayload, actorId: number | null = state.players[state.current]?.id ?? null): GameState {
+export function recordEvent(state: GameState, event: GameEventPayload, actorId: number | null = state.players[state.current]?.id ?? null): GameState {
   const history = state.events ?? []
   const turn = history.filter((entry) => entry.type === 'turnEnded').length + 1
   const next = { id: (history[history.length - 1]?.id ?? 0) + 1, turn, actorId, ...event } as GameEvent
@@ -1669,14 +1673,12 @@ export function acceptTrade(state: GameState, recipientId: number, reason?: 'fav
     {
       debtorId: trade.recipientId,
       creditorId: null,
-      amount: trade.offer.properties.reduce((total, index) =>
-        state.mortgaged.includes(index) ? total + mortgageInterestFor(state, getSpaces(state)[index] as Purchasable, index) : total, 0),
+      amount: transferInterest(state, trade.offer.properties),
     },
     {
       debtorId: trade.proposerId,
       creditorId: null,
-      amount: trade.request.properties.reduce((total, index) =>
-        state.mortgaged.includes(index) ? total + mortgageInterestFor(state, getSpaces(state)[index] as Purchasable, index) : total, 0),
+      amount: transferInterest(state, trade.request.properties),
     },
   ].filter((payment) => payment.amount > 0)
 

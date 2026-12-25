@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { isLastPerson, PLAYER_NAME_LENGTH, type PlayerChange } from '../game/change-player'
+import { isLastPerson, isNameTaken, PLAYER_NAME_LENGTH, type PlayerChange } from '../game/change-player'
 import type { ComputerDifficulty, GameState, Player, PlayerController } from '../game/state'
 import { getDictionary } from '../i18n'
 import { changePlayerTexts } from '../i18n/changePlayer'
@@ -40,6 +40,8 @@ function ChangePlayerForm({ game, player, language, onChange, onClose }: Omit<Pr
   const [name, setName] = useState(player.name)
   const [controller, setController] = useState<PlayerController>(player.controller)
   const [difficulty, setDifficulty] = useState<ComputerDifficulty>(player.difficulty === 'easy' || player.difficulty === 'hard' ? player.difficulty : 'normal')
+  const [taken, setTaken] = useState(false)
+  const nameField = useRef<HTMLInputElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => { if (!dialog.current?.open) dialog.current?.showModal() }, [])
   const t = changePlayerTexts[language]
@@ -49,6 +51,11 @@ function ChangePlayerForm({ game, player, language, onChange, onClose }: Omit<Pr
     <dialog ref={dialog} className="how-to-play own-board change-player" aria-labelledby="change-player-title" onClose={onClose}>
       <form onSubmit={(event) => {
         event.preventDefault()
+        if (isNameTaken(game, player.id, name)) {
+          setTaken(true)
+          nameField.current?.focus()
+          return
+        }
         onChange({ name, controller, difficulty })
         dialog.current?.close()
       }}>
@@ -60,8 +67,9 @@ function ChangePlayerForm({ game, player, language, onChange, onClose }: Omit<Pr
           <p>{t.intro}</p>
           <label className="own-board__name">
             <span>{t.name}</span>
-            <input type="text" value={name} placeholder={player.name} maxLength={PLAYER_NAME_LENGTH} autoComplete="off" enterKeyHint="done" onChange={(event) => setName(event.target.value)} />
+            <input ref={nameField} type="text" aria-invalid={taken || undefined} aria-describedby={taken ? 'change-player-taken' : undefined} value={name} placeholder={player.name} maxLength={PLAYER_NAME_LENGTH} autoComplete="off" enterKeyHint="done" onChange={(event) => { setName(event.target.value); setTaken(false) }} />
           </label>
+          {taken && <p id="change-player-taken" className="own-board__wrong" role="alert">{t.nameTaken}</p>}
           <fieldset aria-describedby={last ? 'change-player-last' : undefined}>
             <legend>{t.who}</legend>
             <div className="setup__segmented">

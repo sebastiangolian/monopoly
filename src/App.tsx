@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { getEdition } from './editions'
 import { advanceComputerState, getComputerActorId } from './game/ai/driver'
-import Board from './components/Board'
+import Board, { COMPUTER_CARD_MS } from './components/Board'
 import { movesPiece, type CardStop } from './components/movements'
 import { withDistinctComputerNames } from './components/computerNames'
 import { getDiceRoll } from './components/diceRoll'
@@ -293,6 +293,14 @@ export default function App() {
     }, getComputerTurnDelay(computerTurnSpeed))
     return () => window.clearTimeout(timeout)
   }, [game, computerTurnSpeed, computerActionsPaused, changingPlayer, isTokenMoving, hasUnpresentedMovement, leadsComputers])
+
+  // A card that waits for a person who has just been replaced: the computer goes on by itself.
+  const cardReader = game?.players[game.current]?.controller
+  useEffect(() => {
+    if (!cardStop?.resume || cardReader !== 'computer' || computerActionsPaused || changingPlayer) return
+    const timeout = window.setTimeout(cardStop.resume, COMPUTER_CARD_MS)
+    return () => window.clearTimeout(timeout)
+  }, [cardStop, cardReader, computerActionsPaused, changingPlayer])
 
   // Starting or resuming a game removes the setup form, and New game opens it; discard any scroll
   // position the browser introduced while focusing its submit button.

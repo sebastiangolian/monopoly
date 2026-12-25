@@ -1,5 +1,5 @@
 import { getEdition } from '../../editions'
-import { validateTrade } from '../rules'
+import { transferInterest, validateTrade } from '../rules'
 import { CLASSIC_RAILROAD_RENTS, CLASSIC_UTILITY_MULTIPLIERS, PROPERTY_RENT } from '../rents'
 import type { DeckName, GameState, TradeAssets } from '../state'
 import { getDifficultyPreset } from './difficulty'
@@ -262,7 +262,8 @@ const PRICE_STEP = 10
 
 /**
  * The least cash that turns a refusal into a yes: first less is asked for, then more is given.
- * Null when the computer agrees already, or would not even for all the cash of the proposer.
+ * Null when the computer agrees already, or would not even for all the cash of the proposer. The proposer keeps
+ * the interest for mortgaged properties, which is due at once, and never pays only to have the offer accepted.
  */
 export function cashToAgree(
   state: GameState,
@@ -274,7 +275,9 @@ export function cashToAgree(
   const refuses = (cash: { offer: number; request: number }) =>
     tradeRefusal(state, proposerId, recipientId, { ...offer, cash: cash.offer }, { ...request, cash: cash.request }) !== null
   const paid = offer.cash - request.cash
-  const most = state.players.find((player) => player.id === proposerId)?.cash ?? 0
+  const nothingToGet = request.properties.length === 0 && request.jailFreeCards.length === 0
+  const cash = state.players.find((player) => player.id === proposerId)?.cash ?? 0
+  const most = nothingToGet ? 0 : cash - transferInterest(state, request.properties)
   // The same sum on both sides is no part of the deal.
   const split = (sum: number) => ({ offer: Math.max(0, sum), request: Math.max(0, -sum) })
   if (!refuses({ offer: offer.cash, request: request.cash }) || most <= paid || refuses(split(most))) return null

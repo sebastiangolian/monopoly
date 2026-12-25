@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getAdvice } from './advice'
+import { advanceComputerState } from './ai/driver'
 import { createGame, pass, rollAndMove } from './rules'
 import type { GameState } from './state'
 
@@ -41,8 +42,14 @@ describe('advice for beginners', () => {
     const jailed: GameState = { ...game, phase: 'jail', players: game.players.map((player) => player.id === 0 ? { ...player, inJail: true, position: 10 } : player) }
     expect(getAdvice(jailed)).toEqual({ type: 'jail', action: 'payBail' })
     expect(getAdvice(withCash(jailed, 60))).toEqual({ type: 'jail', action: 'rollForDoubles', reason: 'cash' })
+    // After the third try the bail is due and the player moves: no cash is saved, and rents wait outside.
+    const lastTry = { ...jailed, players: jailed.players.map((player) => player.id === 0 ? { ...player, jailAttempts: 2 } : player) }
+    expect(getAdvice(withCash(lastTry, 60))).toEqual({ type: 'jail', action: 'rollForDoubles', reason: 'last' })
     const owners = Object.fromEntries([1, 3, 5, 6, 8, 9, 11, 12, 13, 14, 15, 16, 18, 19, 21, 23, 24, 25].map((index) => [index, 1]))
     expect(getAdvice({ ...jailed, owners })).toEqual({ type: 'jail', action: 'rollForDoubles', reason: 'safe' })
+    // A held card costs nothing, so it is not kept for the cash.
+    const withCard: GameState = { ...jailed, owners, players: jailed.players.map((player) => player.id === 0 ? { ...player, cash: 40, jailFreeCards: ['chance'] } : player) }
+    expect(getAdvice(withCard)).toEqual({ type: 'jail', action: 'rollForDoubles', reason: 'safe' })
   })
 
   it('reminds of building at the end of a turn', () => {
@@ -50,6 +57,12 @@ describe('advice for beginners', () => {
     expect(getAdvice(own)).toEqual({ type: 'build', propertyIndex: 3, building: 'house' })
     expect(getAdvice({ ...own, buildings: { 1: 4, 3: 4 } })).toMatchObject({ type: 'build', building: 'hotel' })
     expect(getAdvice({ ...own, buildings: { 1: 'hotel', 3: 'hotel' } })).toBeNull()
+    // The hotel comes first, as for a computer.
+    const both = { ...own, owners: { 1: 0, 3: 0, 37: 0, 39: 0 }, buildings: { 37: 4, 39: 4 } as const, players: own.players.map((player) => ({ ...player, cash: 5000 })) }
+    const advice = getAdvice(both)
+    expect(advice).toMatchObject({ type: 'build', building: 'hotel' })
+    const next = advanceComputerState({ ...both, players: both.players.map((player) => player.id === 0 ? { ...player, controller: 'computer', difficulty: 'hard' } : player) }, () => 0.5)
+    expect(advice?.type === 'build' && next.buildings[advice.propertyIndex]).toBe('hotel')
   })
 
   it('is never given for a computer, and changes nothing', () => {

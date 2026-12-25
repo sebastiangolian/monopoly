@@ -292,6 +292,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The sum a computer would take in a trade, set with one tap | #334 |
 | Hints for beginners: what a hard computer would do, and why | #335 |
 | Asking a computer for more in a trade it proposes | #336 |
+| Follow-ups of a review of player changes, prices and hints | #337 |
 
 ## Definition of done (version 1.0)
 
