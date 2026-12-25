@@ -118,3 +118,68 @@ it('calls the first corner what the board of the edition does', () => {
   expect(describeHouseRule('doubleSalary', 'usa', 'pl').title).toBe('Podwójna wypłata na GO')
   expect(describeHouseRule('doubleSalary', 'poland', 'pl')).toEqual({ title: 'Podwójna wypłata na START', text: 'Rzut, który kończy się dokładnie na polu START, daje dwie wypłaty.' })
 })
+
+describe('spaces from the start', () => {
+  const groups = SPACES.reduce<Record<string, number[]>>((all, space, index) => {
+    const group = space.type === 'property' ? space.group : space.type === 'railroad' || space.type === 'utility' ? space.type : null
+    return group ? { ...all, [group]: [...(all[group] ?? []), index] } : all
+  }, {})
+
+  it('gives everyone four spaces for free, never a whole group', () => {
+    for (let seed = 1; seed <= 400; seed++) {
+      const dealt = createGame(['Ann', 'Bob', 'Cid', 'Dan'].slice(0, 2 + seed % 3), { seed, houseRules: ['dealtSpaces'] })
+      for (const { id, cash } of dealt.players) {
+        expect(Object.values(dealt.owners).filter((owner) => owner === id)).toHaveLength(4)
+        expect(cash).toBe(1500)
+        expect(Object.values(groups).some((indexes) => indexes.every((index) => dealt.owners[index] === id))).toBe(false)
+      }
+    }
+  })
+
+  it('deals differently in every game and tells about it in the log', () => {
+    const [one, two] = [1, 2].map((seed) => createGame(['Ann', 'Bob'], { seed, houseRules: ['dealtSpaces'] }))
+    expect(one.owners).not.toEqual(two.owners)
+    expect(one.events!.map(({ type, actorId }) => [type, actorId])).toEqual([['gameStarted', null], ['propertiesDealt', 0], ['propertiesDealt', 1]])
+    expect(one.events![1]).toMatchObject({ propertyIndices: Object.keys(one.owners).map(Number).filter((index) => one.owners[index] === 0) })
+    expect(one.worthHistory![0].every((worth) => worth > 1500)).toBe(true)
+    expect(createGame(['Ann', 'Bob']).owners).toEqual({})
+  })
+
+  it('is kept in the saved game', () => {
+    let stored: string | null = null
+    const storage = { getItem: () => stored, setItem: (_: string, value: string) => { stored = value }, removeItem: () => { stored = null } }
+    const dealt = createGame(['Ann', 'Bob'], { houseRules: ['dealtSpaces'] })
+    saveGame(dealt, storage)
+    const read = readGameSave(storage)
+    expect(read).toMatchObject({ status: 'loaded', game: { owners: dealt.owners } })
+    expect(read.status === 'loaded' && read.game.events).toEqual(dealt.events)
+  })
+})
+
+describe('the first bankruptcy', () => {
+  const broke = (houseRules: HouseRule[], owners: Record<number, number> = { 1: 0, 5: 0, 6: 1 }) => {
+    const three = createGame(['Ann', 'Bob', 'Cid'], { houseRules })
+    return rollAndMove({ ...three, players: three.players.map((player) => ({ ...player, cash: [10, 900, 700][player.id] })), owners }, [1, 3])
+  }
+
+  it('ends the game; whoever is worth the most wins', () => {
+    const after = declareBankruptcy(broke(['firstBankruptcy']))
+    expect(after).toMatchObject({ phase: 'gameOver', winnerId: 1, round: 1, debt: null, auction: null, bankAuctionQueue: null, owners: { 6: 1 } })
+    expect(after.events!.slice(-2).map(({ type }) => type)).toEqual(['bankruptcy', 'gameWon'])
+    expect(after.worthHistory!.length).toBeLessThanOrEqual(after.round!)
+    let stored: string | null = null
+    const storage = { getItem: () => stored, setItem: (_: string, value: string) => { stored = value }, removeItem: () => { stored = null } }
+    saveGame(after, storage)
+    expect(readGameSave(storage)).toMatchObject({ status: 'loaded', game: { phase: 'gameOver', winnerId: 1 } })
+  })
+
+  it('counts what the bankrupt player leaves to a creditor', () => {
+    const start = broke(['firstBankruptcy'], { 5: 0, 6: 2 })
+    const owing = { ...start, debt: { ...start.debt!, creditorId: 2 }, owners: { 5: 0, 39: 0, 6: 2 } }
+    expect(declareBankruptcy(owing)).toMatchObject({ phase: 'gameOver', winnerId: 2, owners: { 5: 2, 39: 2, 6: 2 } })
+  })
+
+  it('does not end a game with the classic rules', () => {
+    expect(declareBankruptcy(broke([])).phase).toBe('auction')
+  })
+})

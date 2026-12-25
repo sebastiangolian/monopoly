@@ -1,4 +1,4 @@
-import type { HouseRule } from './houseRules'
+import { DEALT_SPACES, type HouseRule } from './houseRules'
 import type { BoardSpace } from '../board/types'
 import { shuffledWithSeed } from './cards'
 import { CLASSIC_RAILROAD_RENTS, CLASSIC_UTILITY_MULTIPLIERS, HOUSE_COST_BY_GROUP, PROPERTY_RENT } from './rents'
@@ -80,7 +80,7 @@ export function createGame(
   const communityChest = options.shuffle
     ? { items: options.shuffle(cardIds.communityChest), seed: chance.seed }
     : shuffledWithSeed(cardIds.communityChest, chance.seed)
-  return recordEvent({
+  const started = recordEvent({
     editionId: edition.id,
     players,
     events: [],
@@ -119,6 +119,30 @@ export function createGame(
     playerIds: players.map((player) => player.id),
     ...(options.opening ? { opening: { playerId: players[first].id, total: options.opening.total } } : {}),
   }, null)
+  return hasRule(started, 'dealtSpaces') ? dealSpaces(started, options.shuffle) : started
+}
+
+/** Gives everyone the same number of spaces for free, in turns. Nobody starts with a whole colour, all railroads or both utilities. */
+function dealSpaces(state: GameState, shuffle?: Shuffle): GameState {
+  const spaces = getSpaces(state)
+  const groupOf = (index: number) => {
+    const space = spaces[index]
+    return space.type === 'property' ? space.group : space.type
+  }
+  const all = spaces.flatMap((space, index) => isPurchasable(space) ? [index] : [])
+  const deck = shuffle ? { items: shuffle(all), seed: state.randomState } : shuffledWithSeed(all, state.randomState)
+  const left = [...deck.items]
+  const owners: Record<number, number> = {}
+  for (let deal = 0; deal < DEALT_SPACES; deal++) {
+    for (const { id } of state.players) {
+      const completes = (index: number) => all.every((other) => groupOf(other) !== groupOf(index) || other === index || owners[other] === id)
+      const [index] = left.splice(left.findIndex((candidate) => !completes(candidate)), 1)
+      owners[index] = id
+    }
+  }
+  const dealt = state.players.reduce((next, { id }) =>
+    recordEvent(next, { type: 'propertiesDealt', propertyIndices: ownedBy(owners, id) }, id), { ...state, owners, randomState: deck.seed })
+  return { ...dealt, worthHistory: [dealt.players.map(({ id }) => calculateNetWorth(dealt, id))] }
 }
 
 /**
@@ -1381,11 +1405,13 @@ export function declareBankruptcy(state: GameState): GameState {
     : state.debtResumePhase ?? 'endTurn'
   const bankAuctionResumePhase: NonNullable<GameState['bankAuctionQueue']>['resumePhase'] =
     state.bankAuctionQueue?.resumePhase ?? (resumePhase === 'gameOver' ? 'endTurn' : resumePhase)
+  const survivors = players.filter((player) => !player.bankrupt).length
+  const endsGame = survivors === 1 || hasRule(state, 'firstBankruptcy')
   const bankruptState = withWorthOfRound(state, {
     ...state,
     current: nextCurrent,
-    // The last bankruptcy ends the game in this round; no turn follows it.
-    round: bankruptingActivePlayer && players.filter((player) => !player.bankrupt).length > 1 ? roundAfterTurn(state, nextCurrent) : state.round ?? 1,
+    // The bankruptcy that ends the game does it in this round; no turn follows it.
+    round: bankruptingActivePlayer && !endsGame ? roundAfterTurn(state, nextCurrent) : state.round ?? 1,
     dice: bankruptingActivePlayer ? null : state.dice,
     doublesCount: bankruptingActivePlayer ? 0 : state.doublesCount,
     debtResumePhase: resumePhase, 
@@ -1426,9 +1452,13 @@ export function declareBankruptcy(state: GameState): GameState {
       ? `${debtor.name} is bankrupt to ${creditor.name}. ${assetSummary}`
       : `${debtor.name} is bankrupt to the bank. ${assetSummary}`,
   })
+  const withBankruptcyEvent = recordEvent(bankruptState, { type: 'bankruptcy', debtorId, creditorId, cashTransferred: creditor ? debtor.cash + buildingProceeds : 0, propertyIndices: transferredProperties, jailFreeCardsReturned: creditor ? [] : [...debtor.jailFreeCards] }, debtorId)
+  if (endsGame && survivors > 1) {
+    const winner = rankByNetWorth(withBankruptcyEvent)[0]
+    return finishGame(withBankruptcyEvent, winner, `${debtor.name} is bankrupt. ${winner.name} wins with the highest net worth.`)
+  }
   // A player receiving mortgaged property owes the bank 10% interest immediately.
   // The mortgage remains in place; only the interest is charged.
-  const withBankruptcyEvent = recordEvent(bankruptState, { type: 'bankruptcy', debtorId, creditorId, cashTransferred: creditor ? debtor.cash + buildingProceeds : 0, propertyIndices: transferredProperties, jailFreeCardsReturned: creditor ? [] : [...debtor.jailFreeCards] }, debtorId)
   const transferInterest = creditor
     ? transferredProperties.reduce((total, index) => {
         if (!state.mortgaged.includes(index)) return total

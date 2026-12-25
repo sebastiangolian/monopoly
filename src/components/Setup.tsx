@@ -184,7 +184,7 @@ export default function Setup({
             </label>
           ))}
         </div>
-        <p id="round-limit-hint" className="setup__length-hint">{roundLimit === null ? t.noRoundLimitHint : t.roundLimitHint}</p>
+        <p id="round-limit-hint" className="setup__length-hint">{roundLimit !== null ? t.roundLimitHint : houseRules.includes('firstBankruptcy') ? rules.untilBankruptcy : t.noRoundLimitHint}</p>
       </fieldset>
       <details className="setup__house-rules">
         <summary>

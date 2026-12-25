@@ -12,6 +12,7 @@ const MAX_EVENTS = 12
 /** What changed money or property; rolls, moves and bids are only in the log. */
 function tellsMuch(event: GameEvent): boolean {
   switch (event.type) {
+    case 'propertiesDealt':
     case 'propertyPurchased':
     case 'rentPaid':
     case 'cashCollected':
