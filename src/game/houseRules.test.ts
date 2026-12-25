@@ -256,6 +256,9 @@ describe('no rent for a player in Jail', () => {
     const last: GameState = { ...jailed, firstPlayer: 1, round: 20, roundLimit: 20 }
     expect(chooseComputerAction(last, 0, () => 0.5).type).toBe('rollForDoubles')
     expect(chooseComputerAction({ ...last, round: 15 }, 0, () => 0.5).type).toBe('payBail')
+    // Everybody else moves once more: after the last player of the round before, and after the first of the last one.
+    expect(chooseComputerAction({ ...last, round: 19 }, 0, () => 0.5).type).toBe('payBail')
+    expect(chooseComputerAction({ ...last, firstPlayer: 0 }, 0, () => 0.5).type).toBe('payBail')
   })
 })
 

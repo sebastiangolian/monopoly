@@ -56,8 +56,8 @@ const ONE_ROUND = 0.2
 
 /** By a house rule Jail costs the rents: true when the player's own spaces earn more than those of the richest rival. */
 export function losesRentInJail(state: GameState, playerId: number): boolean {
-  // In the last round nothing can be earned any more.
-  if (!state.houseRules?.includes('noRentInJail') || timeToEarn(state) <= ONE_ROUND) return false
+  // Not worth it when somebody has already had their last move: less than a round of rents is left.
+  if (!state.houseRules?.includes('noRentInJail') || timeToEarn(state) < ONE_ROUND) return false
   const edition = getEdition(state.editionId)
   const income = new Map<number, number>()
   for (const [index, owner] of Object.entries(state.owners)) {
