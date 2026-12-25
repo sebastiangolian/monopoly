@@ -3,11 +3,15 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AppErrorBoundary from './AppErrorBoundary'
 import { readGameSave, removeGameSave } from '../game/persistence'
+import { appError } from '../i18n/appError'
+import { getInitialLanguage } from '../i18n/preferences'
 
 vi.mock('../game/persistence', () => ({
   readGameSave: vi.fn(),
   removeGameSave: vi.fn(),
 }))
+
+vi.mock('../i18n/preferences', () => ({ getInitialLanguage: vi.fn(() => 'en') }))
 
 function createBoundary() {
   const boundary = new AppErrorBoundary({ children: <p>Game screen</p> })
@@ -24,11 +28,27 @@ describe('AppErrorBoundary', () => {
     boundary.state = { error: new Error('render failed'), recoveryMessage: '' }
 
     const html = renderToStaticMarkup(boundary.render() as ReactElement)
-    expect(html).toContain('Monopoly could not continue')
+    expect(html).toContain('The game could not continue')
     expect(html).toContain('Your last saved game has been kept')
     expect(html).toContain('Restore last saved game')
     expect(html).toContain('Start a new game')
     expect(html).toContain('render failed')
+  })
+
+  it.each(['en', 'pl', 'es'] as const)('speaks the language of the game: %s', (language) => {
+    vi.mocked(getInitialLanguage).mockReturnValue(language)
+    const { boundary, setState } = createBoundary()
+    boundary.state = { error: new Error('render failed'), recoveryMessage: '' }
+
+    const html = renderToStaticMarkup(boundary.render() as ReactElement)
+    const t = appError[language]
+    for (const text of [t.title, t.kept, t.details, t.restore, t.startNew]) expect(html).toContain(text)
+    expect(html).toContain(`lang="${language}"`)
+
+    vi.mocked(readGameSave).mockReturnValue({ status: 'missing' })
+    ;(boundary as unknown as { restoreSave: () => void }).restoreSave()
+    expect(setState).toHaveBeenCalledWith({ recoveryMessage: t.noSave })
+    vi.mocked(getInitialLanguage).mockReturnValue('en')
   })
 
   it('clears the boundary only when a valid saved game is available', () => {
