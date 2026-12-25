@@ -660,6 +660,8 @@ body {
 }
 .how-to-play__header {
   position: sticky;
+  /* Above the pieces and charts that scroll under it. */
+  z-index: 2;
   top: 0;
   display: flex;
   align-items: center;
@@ -834,6 +836,12 @@ body {
 }
 .finished-games__worth {
   font-variant-numeric: tabular-nums;
+}
+.finished-games__story > summary {
+  min-height: 2.75rem;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 650;
 }
 .finished-games__clear {
   display: block;
@@ -2691,6 +2699,9 @@ body {
   margin: 0;
 }
 /* The players keep their colours; the dark edge makes the yellow line visible on a light surface. */
+.net-worth-chart {
+  container-type: inline-size;
+}
 .net-worth-chart__plot {
   display: grid;
   grid-template-rows: 10rem auto;
@@ -2752,6 +2763,20 @@ body {
   inset-inline-end: auto;
   top: 100%;
   translate: -50% -50%;
+}
+/* Very large text on a small phone: the lines need the width, the amounts stand below the chart anyway. */
+@container (max-width: 11rem) {
+  .net-worth-chart__plot {
+    grid-template-columns: 0 minmax(0, 1fr) 1.6rem;
+  }
+
+  .net-worth-chart__axis {
+    display: none;
+  }
+
+  .net-worth-chart__pieces:not(.net-worth-chart__pieces--broke) {
+    grid-area: 1 / 3;
+  }
 }
 /* Half a thumb wider than the lines on each side, so the thumb stands under the chosen round. */
 .net-worth-chart .net-worth-chart__plot > input[type='range'] {

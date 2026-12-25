@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { createGame, endTurn } from '../game/rules'
-import { readGameSave, GAME_SAVE_VERSION } from '../game/persistence'
-import type { GameState } from '../game/state'
+import { createGame, endTurn } from './rules'
+import { readGameSave, GAME_SAVE_VERSION } from './persistence'
+import type { GameState } from './state'
 import { netWorthSeries, niceMaximum, spread } from './netWorthSeries'
 
 const endBothTurns = (game: GameState) => endTurn({ ...endTurn({ ...game, phase: 'endTurn' }), phase: 'endTurn' })
