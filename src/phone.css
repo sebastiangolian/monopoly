@@ -1208,10 +1208,15 @@
   /* A low table: the icon stands beside the name, so that nothing of the space card is cut. */
   @container (max-height: 450px) {
     .phone-space-card:not(.phone-space-card--property) {
-      grid-template-columns: auto minmax(0, max-content);
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      column-gap: 0.4rem;
+      gap: 0.15rem 0.4rem;
+    }
+
+    .phone-space-card:not(.phone-space-card--property) > .phone-status__space {
+      max-width: calc(100% - 1.8rem);
     }
 
     .phone-space-card > .phone-space-card__icon {
@@ -1219,7 +1224,7 @@
     }
 
     .phone-space-card > .phone-space-card__detail {
-      grid-column: 1 / -1;
+      flex: 0 0 100%;
     }
 
     .phone-status > .phone-space-card {
@@ -1228,6 +1233,40 @@
 
     .phone-status > .phone-space-card--property {
       padding-top: 0.85rem;
+    }
+  }
+
+  /* Three lines of news leave the least room: a name in two lines needs what lies around the dice. */
+  @container (max-height: 450px) {
+    .phone-status:has(> .phone-status__recap > :nth-child(3)) {
+      > .phone-space-card {
+        padding-block: 0.2rem;
+      }
+
+      > .phone-space-card--property {
+        padding-top: 0.75rem;
+      }
+
+      > .phone-status__roll {
+        padding-block: 0.6cqh;
+      }
+    }
+  }
+
+  /* The owner and the rent share one line there; a long name is shortened, the rent never. Large text keeps its two lines. */
+  @container (max-height: 450px) and (min-width: 18.5rem) {
+    .phone-status > .phone-space-card > .phone-space-card__detail {
+      flex-wrap: nowrap;
+      max-width: 100%;
+    }
+
+    .phone-space-card__detail > .phone-space-card__owner {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .phone-space-card__detail > .phone-space-card__owner + span {
+      flex: none;
     }
   }
 
