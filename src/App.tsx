@@ -14,6 +14,7 @@ import Header from './components/Header'
 import { GAME_TITLE } from './brand'
 import PhoneStatus from './components/PhoneStatus'
 import PlayerHud from './components/PlayerHud'
+import RecentEvents from './components/RecentEvents'
 import SaveGameFile from './components/SaveGameFile'
 import SaveFailureNotice from './components/SaveFailureNotice'
 import PwaUpdatePrompt from './components/PwaUpdatePrompt'
@@ -310,7 +311,7 @@ export default function App() {
   return (
     <PiecesContext value={game.players.map(({ piece }) => piece)}>
     <div className="app">
-      <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} hud={<PlayerHud game={displayGame} language={language} />} settings={<>
+      <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} hud={<><PlayerHud game={displayGame} language={language} />{displayGame.phase !== 'gameOver' && <RecentEvents game={displayGame} language={language} />}</>} settings={<>
         {game.phase !== 'gameOver' && game.players.some((candidate) => candidate.controller === 'computer' && !candidate.bankrupt) && (
           <ComputerSpeedSelect speed={computerTurnSpeed} language={language} onChange={setComputerTurnSpeed} />
         )}

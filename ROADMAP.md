@@ -277,6 +277,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | One layout for phones, tablets and computers | #319 |
 | Fair swaps with a computer, whole amounts with enlarged text and other review findings | #320 |
 | The old computer layout removed from the code, styles and tests | #321 |
+| The latest events beside the board on a wide screen | #322 |
 
 ## Definition of done (version 1.0)
 
