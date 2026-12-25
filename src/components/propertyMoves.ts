@@ -1,6 +1,6 @@
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
-import { buildHotel, buildHouse, buildOnGroup, mortgageProperty, sellBuilding, unmortgageProperty } from '../game/rules'
+import { buildHotel, buildHouse, buildOnGroup, missingMoney, mortgageProperty, sellBuilding, unmortgageProperty } from '../game/rules'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
@@ -40,8 +40,8 @@ export function getPropertyMoves(game: GameState, index: number, language: Langu
     ['unmortgage', (amount) => interpolate(ui.panel.unmortgageAction, { amount }), (state) => unmortgageProperty(state, index)],
     ['mortgage', (amount) => `${ui.panel.mortgage} — ${amount}`, (state) => mortgageProperty(state, index)],
   ]
-  // Like in the Properties tab, buildings are sold only to pay a debt.
-  if (game.phase === 'debt') candidates.push(['sell', (amount) => interpolate(ui.panel.sellBuildingWithCost, { amount }), (state) => sellBuilding(state, index)])
+  // Like in the Properties tab, buildings are sold only to pay a debt or what is missing for a purchase or bail.
+  if (game.phase === 'debt' || missingMoney(game) !== null) candidates.push(['sell', (amount) => interpolate(ui.panel.sellBuildingWithCost, { amount }), (state) => sellBuilding(state, index)])
   return candidates.flatMap(([key, label, change]) => {
     const next = change(game)
     if (next === game) return []

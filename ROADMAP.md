@@ -296,6 +296,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Safari: larger lists, the focus after a form, and its engine in the checks of every pull request | #338 |
 | Taking back the last purchase, building, sale or mortgage | #339 |
 | The game panel in one file per sheet and tab | #340 |
+| Mortgages and sold buildings that pay for a purchase or bail | #341 |
 
 ## Definition of done (version 1.0)
 

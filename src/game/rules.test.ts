@@ -245,7 +245,7 @@ describe('selling buildings', () => {
     })
     expect(sellBuilding({ ...base, owners: { [target]: 1, [neighbour]: 1 } }, target).buildings).toEqual(base.buildings)
     expect(sellBuilding({ ...base, mortgaged: [neighbour] }, target)).toEqual({ ...base, mortgaged: [neighbour] })
-    expect(sellBuilding({ ...base, phase: 'decision' }, target)).toEqual({ ...base, phase: 'decision' })
+    expect(sellBuilding({ ...base, phase: 'auction' }, target)).toEqual({ ...base, phase: 'auction' })
     const debtState = {
       ...base,
       phase: 'debt' as const,
@@ -912,7 +912,7 @@ describe('mortgaging', () => {
 
   it('rejects mortgages outside the permitted phases', () => {
     const index = idx('Baltic Avenue')
-    const state = setup({ [index]: 0 }, { phase: 'decision' })
+    const state = setup({ [index]: 0 }, { phase: 'auction' })
     expect(mortgageProperty(state, index)).toBe(state)
   })
 
@@ -955,7 +955,7 @@ describe('mortgage regression coverage', () => {
     expect(result.mortgaged).toContain(index)
   })
 
-  it.each(['decision', 'jail', 'gameOver'] as const)('rejects mortgages during the %s phase', (phase) => {
+  it.each(['auction', 'trade', 'gameOver'] as const)('rejects mortgages during the %s phase', (phase) => {
     const index = idx('Baltic Avenue')
     const state = setup({ [index]: 0 }, { phase })
     expect(mortgageProperty(state, index)).toBe(state)

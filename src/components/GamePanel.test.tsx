@@ -797,13 +797,13 @@ describe('Manage properties mortgage actions', () => {
     }
   })
 
-  it('does not show property management during phases where mortgaging is forbidden', () => {
+  it('offers a mortgage to a person who decides on a purchase', () => {
     const base = createGame(['Ann', 'Bob'])
     const index = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
     const game: GameState = { ...base, phase: 'decision', owners: { [index]: 0 } }
     const markup = renderPanel(game, false)
     expect(markup).toContain('Manage properties — Ann')
-    expect(markup).toMatch(/<button type="button" disabled=""[^>]*>Mortgage — \$\d+<\/button>/)
+    expect(markup).toMatch(/<button type="button">Mortgage — \$\d+<\/button>/)
   })
 
   it('shows an empty state when the active player owns no purchasable spaces', () => {
