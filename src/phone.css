@@ -2910,7 +2910,8 @@
   }
 
   .panel__auction-raises button strong {
-    font-size: 1.05rem;
+    font-size: min(1.05rem, 5.2vw);
+    white-space: nowrap;
   }
 
   /* The bidders sit side by side; the one who decides now is lit in their colour. */
@@ -3017,6 +3018,62 @@
   .panel__auction-participants ol:has(> :nth-child(4)) .panel__auction-cash {
     grid-column: 1;
     font-size: 0.72rem;
+  }
+
+  /* Enlarged browser text on an upright phone: bidding has to fit without scrolling, so everything
+     that is only good to know gets smaller or gives way. The heading stays for screen readers. */
+  @media (orientation: portrait) and (max-height: 32.5rem) {
+    .panel > .mobile-game-sheet[data-game-sheet='auction'] {
+      max-height: 98dvh;
+    }
+
+    [data-game-sheet='auction'] > h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    [data-game-sheet='auction'] .panel__auction-property > .panel__auction-property-name {
+      font-size: min(1.05rem, 5vw);
+    }
+
+    [data-game-sheet='auction'] .panel__auction-property > .panel__auction-price,
+    .panel__auction-summary dt,
+    .panel__auction-form label {
+      font-size: min(0.8rem, 3.8vw);
+      line-height: 1.2;
+    }
+
+    .panel__auction-summary > div {
+      padding: 0.15rem 0.4rem;
+    }
+
+    .panel__auction-summary dd {
+      font-size: min(1rem, 4.8vw);
+      line-height: 1.2;
+    }
+
+    .panel__auction-hint {
+      font-size: min(1rem, 4.4vw);
+      line-height: 1.2;
+    }
+
+    .mobile-game-sheet .panel__auction-form button,
+    .mobile-game-sheet .panel__auction-form > button[type='submit'],
+    .panel .panel__auction-form input {
+      min-height: 48px;
+      padding-block: 0.1rem;
+      font-size: min(1rem, 4.8vw);
+      line-height: 1.15;
+    }
+  }
+
+  @media (orientation: portrait) and (max-height: 28rem) {
+    [data-game-sheet='auction'] > .group-progress {
+      display: none;
+    }
   }
 
   /* The whole space opens its details, not only the price in the middle of it. */
