@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures'
+import { HOUSE_RULES } from '../src/game/houseRules'
 import { houseRuleTexts } from '../src/i18n/houseRules'
 
 type AxeWindow = { axe: { run: (context: string) => Promise<{ violations: Array<{ id: string }> }> } }
@@ -25,7 +26,7 @@ for (const [width, height, textSize, locale] of [[390, 740, 16, 'pl'], [280, 653
         const [box, text] = [label.querySelector('input')!.getBoundingClientRect(), label.querySelector('span')!.getBoundingClientRect()]
         return text.left >= box.right && text.right <= innerWidth && Math.abs(text.top - box.top) < 12
       }))
-      expect(boxes, 'the text stands beside its box').toEqual([true, true, true])
+      expect(boxes, 'the text stands beside its box').toEqual(HOUSE_RULES.map(() => true))
       await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
       expect((await page.evaluate(() => (window as unknown as AxeWindow).axe.run('.setup'))).violations.map(({ id }) => id)).toEqual([])
       await page.locator('.setup__start').click()
