@@ -24,6 +24,8 @@ for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 740 }
         await page.locator('.setup__start').click()
         const notice = page.locator('.save-failure')
         await expect(notice.getByRole('alert')).toBeInViewport({ ratio: 1 })
+        // For a moment the button that appears where Start was tapped takes no tap.
+        await expect(page.locator('[data-settling]')).toHaveCount(0)
         const covered = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.save-failure button, .mobile-action-bar__actions > button, .header__settings-button'))
           .filter((button) => button.checkVisibility())
           .filter((button) => {
