@@ -26,6 +26,7 @@ import StartHero from './components/StartHero'
 import VibrationControl from './components/VibrationControl'
 import { isTouchDevice } from './components/touchDevice'
 import { useLeadingWindow, useWindowVisible } from './components/useWindowVisible'
+import { useDoubleTapGuard } from './components/useDoubleTapGuard'
 import {
   buy,
   canBuy,
@@ -220,6 +221,8 @@ export default function App() {
   // The app and a browser tab can both be open. Whoever comes back goes on with the latest game.
   const windowVisible = useWindowVisible()
   const leadsComputers = useLeadingWindow()
+  // Whose move it is, and of what kind.
+  useDoubleTapGuard(game ? [game.phase, game.current, getComputerActorId(game), game.auction?.propertyIndex].join(':') : 'setup')
   const hasGame = Boolean(game)
   const hasSavedGame = Boolean(savedGame)
   useEffect(() => {
