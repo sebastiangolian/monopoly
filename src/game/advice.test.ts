@@ -25,6 +25,16 @@ describe('advice for beginners', () => {
     expect(getAdvice(createGame(['Ann', 'Bob']))).toBeNull()
   })
 
+  it('tells to raise the money and buy when there are no auctions', () => {
+    expect(getAdvice({ ...deciding({ 8: 0, 9: 0, 5: 0 }, 40), houseRules: ['noAuctions'] })).toEqual({ type: 'raise', auction: false })
+  })
+
+  it('tells to raise the money for the last space of a set, but not for any other', () => {
+    // A railroad brings in the $100 that the street costs.
+    expect(getAdvice(deciding({ 8: 0, 9: 0, 5: 0 }, 40))).toEqual({ type: 'raise', auction: true })
+    expect(getAdvice(deciding({ 8: 0, 5: 0 }, 40))).toEqual({ type: 'pass' })
+  })
+
   it('names the most to bid, and when to stop', () => {
     const auction = pass(deciding())
     const bidder = auction.auction!.currentBidderId!

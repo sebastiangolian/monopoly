@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
+import { adviceTexts } from '../src/i18n/advice'
 import { raiseMoneyTexts } from '../src/i18n/raiseMoney'
 
 const read = (page: Page) => page.evaluate(() => {
@@ -10,15 +11,15 @@ const read = (page: Page) => page.evaluate(() => {
 for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'light'], [280, 653, 24, 'es', 'dark'], [320, 568, 16, 'es', 'light'], [844, 390, 16, 'pl', 'dark'], [568, 320, 16, 'es', 'light'], [1280, 800, 16, 'en', 'light']] as const) {
   test.describe(`${width}x${height} ${textSize} ${locale}`, () => {
     const t = raiseMoneyTexts[locale]
-    // Vermont Avenue costs $100; a railroad and two streets with a house each can bring it in.
-    test.use({ viewport: { width, height }, hasTouch: true, isMobile: width < 1100, colorScheme: scheme, e2eConfig: { dice: [2, 4], propertyOwners: { 5: 0, 1: 0, 3: 0 }, playerCash: [40, 1500] } })
+    // Oriental Avenue costs $100 and completes the light blues; a railroad brings in that much.
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: width < 1100, colorScheme: scheme, e2eConfig: { dice: [2, 4], propertyOwners: { 5: 0, 8: 0, 9: 0 }, playerCash: [40, 1500] } })
 
     test('a mortgage pays for the space the player stands on', async ({ game, page, browserName }) => {
       void game
       test.skip(textSize !== 16 && browserName !== 'chromium', 'Only Chromium lets a test set the text size.')
       if (textSize !== 16) await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: textSize } })
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.addInitScript((value) => localStorage.setItem('monopoly-language', value), locale)
+      await page.addInitScript((value) => { localStorage.setItem('monopoly-language', value); localStorage.setItem('monopoly-hints', 'true') }, locale)
       await page.goto('/')
       await page.locator('.setup__start').click()
       const bar = page.locator('.mobile-action-bar__actions > button')
@@ -27,6 +28,7 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       const sheet = page.locator('[data-game-sheet="purchase"]')
       const raise = sheet.locator('.panel__raise-money')
       await expect(sheet.locator('.panel__money-short')).toContainText('60')
+      await expect(sheet.locator('.advice')).toContainText(adviceTexts[locale].raise)
       await expect(raise).toBeFocused()
       await page.screenshot({ path: `test-results/raise-${width}.png` })
       expect(await sheet.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)

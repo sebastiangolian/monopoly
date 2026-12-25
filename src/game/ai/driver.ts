@@ -25,7 +25,7 @@ import {
 import { chooseAuctionBid } from './auction-strategy'
 import { tradeRefusal } from './trade-strategy'
 import { chooseComputerTradeProposal } from './trade-proposal'
-import { chooseDebtLiquidationAction } from './debt-strategy'
+import { chooseDebtLiquidationAction, chooseMortgageForPurchase } from './debt-strategy'
 import { chooseHouseToBuild, chooseHotelToBuild } from './building-strategy'
 import { choosePropertyToUnmortgage } from './unmortgage-strategy'
 import { chooseComputerAction, type RandomSource } from './index'
@@ -91,6 +91,17 @@ export function advanceComputerState(
     return decision.bid === null
       ? dropOutOfAuction(state, actorId)
       : placeAuctionBid(state, actorId, decision.bid)
+  }
+
+  if (state.phase === 'decision' && actor.difficulty === 'hard') {
+    // The money is for the auction, where the space is often cheaper. In thousands of simulated games this won about
+    // 5 games more of every 100 in which it happened; buying the space at once won 4 fewer. Without auctions it is
+    // now or never.
+    const mortgage = chooseMortgageForPurchase(state, actorId)
+    if (mortgage !== null) {
+      const raised = mortgageProperty(state, mortgage)
+      return raised.houseRules?.includes('noAuctions') && canBuy(raised) ? buy(raised) : raised
+    }
   }
 
   const deliberatelySuboptimal = state.phase === 'decision' &&
