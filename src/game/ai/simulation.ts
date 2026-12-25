@@ -281,7 +281,7 @@ export function simulateComputerGame(
     const previousState = state
     const previousPhase = state.phase
     const previousEventCount = previousState.events?.length ?? 0
-    state = strategy === 'baseline' || state.phase === 'trade'
+    state = strategy === 'baseline' || (strategy === 'stage36' && state.phase === 'trade')
       ? applyBaselineAction(state, actorId, random)
       : advanceComputerState(state, random, strategy === 'current', decisionRandoms.get(actorId))
 
@@ -332,7 +332,7 @@ export function simulateComputerGame(
       return result('stalled', `Domain action made no progress in phase ${previousPhase} for player ${actorId}.`)
     }
 
-    if (state.current !== previousCurrent || (previousPhase === 'endTurn' && state.phase !== 'endTurn')) {
+    if (state.current !== previousCurrent || (previousPhase === 'endTurn' && state.phase !== 'endTurn' && state.phase !== 'trade')) {
       turns += 1
       actionsInTurn = 0
       previousCurrent = state.current

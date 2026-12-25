@@ -19,9 +19,9 @@ async function showPlayers(page: Page) {
 }
 
 const locale = {
-  en: { heading: 'Trade offer', accept: 'Accept trade', reject: 'Reject trade', botGives: 'Bob gives', humanGives: 'Alice gives', cash: 'Cash: $66' },
-  pl: { heading: 'Oferta wymiany', accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę', botGives: 'Bob przekazuje', humanGives: 'Alice przekazuje', cash: 'Gotówka: $66' },
-  es: { heading: 'Oferta de intercambio', accept: 'Aceptar intercambio', reject: 'Rechazar intercambio', botGives: 'Bob entrega', humanGives: 'Alice entrega', cash: 'Efectivo: $66' },
+  en: { heading: 'Trade offer', accept: 'Accept trade', reject: 'Reject trade', botGives: 'Bob gives', humanGives: 'Alice gives', cash: 'Cash: $220' },
+  pl: { heading: 'Oferta wymiany', accept: 'Akceptuj wymianę', reject: 'Odrzuć wymianę', botGives: 'Bob przekazuje', humanGives: 'Alice przekazuje', cash: 'Gotówka: $220' },
+  es: { heading: 'Oferta de intercambio', accept: 'Aceptar intercambio', reject: 'Rechazar intercambio', botGives: 'Bob entrega', humanGives: 'Alice entrega', cash: 'Efectivo: $220' },
 } as const
 
 test.describe('human offers a trade to a computer player', () => {
@@ -46,8 +46,7 @@ test.describe('human offers a trade to a computer player', () => {
     const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob' })
     await expect(alice).not.toContainText('Reading Railroad')
     await expect(bob).toContainText('Reading Railroad')
-    await expect(selectors.events(page)).toContainText(/accepted|accepts/i)
-    await expect(selectors.events(page)).toContainText('The offer is clearly beneficial.')
+    await expect(selectors.events(page)).toContainText(/Trade: Alice gives \$500, Reading Railroad; Bob .* gives nothing\./)
   })
 
   test.describe('computer rejects an unfavourable offer', () => {
@@ -119,10 +118,10 @@ test.describe('computer proposes a trade to a human player', () => {
       await page.locator('#mobile-tab-players').click()
       await expect(page.locator('#mobile-tab-players')).toHaveAttribute('aria-selected', 'true')
       await expect(page.locator('#mobile-players-panel')).toBeVisible()
-      // Alice's exact balance proves the $66 payment was transferred. The bot
+      // Alice's exact balance proves the $220 payment was transferred. The bot
       // may immediately invest its remaining cash in houses after completing
       // the group, so assert its balance is displayed and preserve it on resume.
-      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\$1[\s,.\u00a0\u202f]?366/)
+      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\$1[\s,.\u00a0\u202f]?520/)
       const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob' })
       await expect(selectors.turn(page)).toContainText('Alice', { timeout: 30_000 })
       const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
@@ -141,7 +140,7 @@ test.describe('computer proposes a trade to a human player', () => {
       await expect(resume).toBeVisible()
       await resume.click()
       await page.locator('#mobile-tab-players').click()
-      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\$1[\s,.\u00a0\u202f]?366/)
+      await expect(selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })).toContainText(/\$1[\s,.\u00a0\u202f]?520/)
       const resumedBob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob' })
       await expect(resumedBob).toContainText(bobBalance!)
       await expect(resumedBob).toContainText('Mediterranean Avenue')

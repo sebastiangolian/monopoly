@@ -257,6 +257,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | A game moved to another device in a file | #299 |
 | Documentation of the chart, the finished games and game files | #300 |
 | Follow-ups about the end of the game and game files | #301 |
+| Computers trade with each other, so their games end | #302 |
 
 ## Definition of done (version 1.0)
 

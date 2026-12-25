@@ -58,6 +58,7 @@ const es = {
     auctionWon: "{player} gana {property} en la subasta por {amount}.",
     auctionNoSale: "La subasta de {property} termina sin venta.",
     tradeProposed: "{proposer} ofrece un intercambio a {recipient}: {offer} a cambio de {request}.",
+    tradeSettled: "Intercambio: {proposer} entrega {offer}; {recipient} entrega {request}.",
     tradeResponded: "{recipient} {action} el intercambio de {proposer}. {reason}",
     tradeReasonFavourable: "La oferta es claramente beneficiosa.", tradeReasonUnfavourable: "El valor recibido no compensa los activos entregados.", tradeReasonMonopolyRisk: "El intercambio daría al rival un monopolio por una compensación insuficiente.",
     debtIncurred: "{debtor} debe {amount} {toCreditor}.",

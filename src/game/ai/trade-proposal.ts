@@ -3,6 +3,7 @@ import { validateTrade } from '../rules'
 import { getTradeOfferKey, type GameState, type TradeAssets } from '../state'
 import { getInvestmentCashReserve } from './cash-reserve'
 import { getDifficultyPreset } from './difficulty'
+import { evaluateTradeForRecipient, tradeRefusal } from './trade-strategy'
 
 export const MAX_COMPUTER_TRADE_PROPOSALS_PER_TURN = 2
 
@@ -14,15 +15,6 @@ export type ComputerTradeProposal = {
   cashOffer: number
 }
 
-function priceFor(state: GameState, index: number): number {
-  const edition = getEdition(state.editionId)
-  const entry = edition.spaces[index]
-  if (!entry || !('price' in entry.space)) return 0
-  return edition.pricing.mode === 'custom'
-    ? edition.pricing.prices?.[entry.id] ?? entry.space.price
-    : entry.space.price
-}
-
 function groupIndexes(state: GameState, group: string): number[] {
   const edition = getEdition(state.editionId)
   const ids = edition.colourGroups[group as keyof typeof edition.colourGroups] ?? []
@@ -30,9 +22,33 @@ function groupIndexes(state: GameState, group: string): number[] {
     .filter((index) => index >= 0)
 }
 
+/** After a refusal the same streets are not asked for again for this many rounds. */
+export const TRADE_REFUSAL_ROUNDS = 6
+
+/** True when this player refused to part with these streets a short while ago. */
+function refusedLately(state: GameState, proposerId: number, recipientId: number, wanted: readonly number[]): boolean {
+  const events = state.events ?? []
+  const now = events[events.length - 1]?.turn ?? 0
+  const oldest = now - TRADE_REFUSAL_ROUNDS * state.players.filter((player) => !player.bankrupt).length
+  let refused = false
+  for (let index = events.length - 1; index >= 0 && events[index].turn > oldest; index--) {
+    const event = events[index]
+    if (event.type !== 'trade' || event.proposerId !== proposerId || event.recipientId !== recipientId) continue
+    // An offer stands before its answer in the log.
+    if (event.action === 'proposed') {
+      if (refused && wanted.some((property) => event.request?.properties.includes(property))) return true
+      refused = false
+    } else refused = event.action === 'rejected'
+  }
+  return false
+}
+
+const properties = (indexes: readonly number[], cash = 0): TradeAssets => ({ cash, properties: [...indexes], jailFreeCards: [] })
+
 /**
- * Find one legal, affordable cash-for-property offer that completes a bot's
- * colour group. Candidates and tie-breaks are ordered by board index.
+ * Find one legal, affordable offer that completes a bot's colour group, or brings it closer once
+ * the whole group is sold. It pays with cash, with streets the other player needs, or with both, and
+ * is made only when both sides gain. Candidates and tie-breaks are ordered by board index.
  */
 export function chooseComputerTradeProposal(
   state: GameState,
@@ -42,7 +58,7 @@ export function chooseComputerTradeProposal(
   if (
     !proposer || proposer.bankrupt || proposer.controller !== 'computer' ||
     state.players[state.current]?.id !== proposerId ||
-    state.phase !== 'decision' || state.trade || state.debt || state.auction
+    (state.phase !== 'decision' && state.phase !== 'endTurn') || state.trade || state.debt || state.auction
   ) return null
 
   const tracking = state.computerTradeTracking
@@ -55,53 +71,76 @@ export function chooseComputerTradeProposal(
     : new Set<string>()
 
   const preset = getDifficultyPreset(state, proposerId)
-  const reserve = getInvestmentCashReserve(state, proposerId)
-  const affordableCash = proposer.cash - reserve
-  if (!Number.isSafeInteger(affordableCash) || affordableCash <= 0) return null
+  // Never spend the reserve needed for rent, repairs and outstanding obligations.
+  const affordableCash = Math.max(0, proposer.cash - getInvestmentCashReserve(state, proposerId))
+  if (!Number.isSafeInteger(affordableCash)) return null
 
   const edition = getEdition(state.editionId)
-  const candidates: ComputerTradeProposal[] = []
-
-  for (const groupName of Object.keys(edition.colourGroups)) {
-    const indexes = groupIndexes(state, groupName)
-    if (indexes.length < 2) continue
-    const owned = indexes.filter((index) => state.owners[index] === proposerId)
-    if (owned.length !== indexes.length - 1) continue
-
-    const missingIndex = indexes.find((index) => state.owners[index] !== proposerId)
-    if (missingIndex === undefined) continue
-    const recipientId = state.owners[missingIndex]
-    if (recipientId === undefined || recipientId === proposerId) continue
-    const recipient = state.players.find((player) => player.id === recipientId)
-    if (!recipient || recipient.bankrupt || recipient.controller !== 'human') continue
-
+  const groups = Object.keys(edition.colourGroups).map((name) => groupIndexes(state, name))
     // A group containing buildings cannot be traded under the domain rules.
-    if (indexes.some((index) => Object.hasOwn(state.buildings, index))) continue
+    .filter((indexes) => indexes.length >= 2 && !indexes.some((index) => Object.hasOwn(state.buildings, index)))
+  const ownedBy = (indexes: readonly number[], playerId: number) => indexes.filter((index) => state.owners[index] === playerId)
+  const candidates: (ComputerTradeProposal & { gain: number })[] = []
 
-    const price = priceFor(state, missingIndex)
-    if (!Number.isSafeInteger(price) || price <= 0) continue
-    // Pay a modest premium for completing a monopoly, but never spend the
-    // reserve needed for rent, repairs and outstanding obligations.
-    const cashOffer = Math.min(affordableCash, Math.ceil(price * (1 + 0.1 * preset.tradeProposalFairness)))
-    if (cashOffer <= 0) continue
+  for (const indexes of groups) {
+    const owned = ownedBy(indexes, proposerId)
+    if (owned.length === 0 || owned.length === indexes.length) continue
+    const missing = indexes.filter((index) => state.owners[index] !== proposerId)
+    // Until the group is sold out, the missing street may still be landed on.
+    if (missing.some((index) => state.owners[index] === undefined)) continue
 
-    const offer: TradeAssets = { cash: cashOffer, properties: [], jailFreeCards: [] }
-    const request: TradeAssets = { cash: 0, properties: [missingIndex], jailFreeCards: [] }
-    if (!validateTrade(state, proposerId, recipientId, offer, request)) continue
-    if (rejectedOffers.has(getTradeOfferKey(proposerId, recipientId, offer, request))) continue
+    for (const recipient of state.players) {
+      if (recipient.id === proposerId || recipient.bankrupt) continue
+      const wanted = ownedBy(missing, recipient.id)
+      if (wanted.length === 0 || refusedLately(state, proposerId, recipient.id, wanted)) continue
+      const completes = wanted.length === missing.length
+      const swaps = groups
+        .filter((other) => other !== indexes && ownedBy(other, recipient.id).length > 0)
+        .map((other) => ownedBy(other, proposerId))
+        .filter((given) => given.length > 0 && given.length < 3)
 
-    // The recipient receives cash without surrendering liquidity; the bot's
-    // post-trade balance must remain above its calculated safety reserve.
-    if (proposer.cash - cashOffer < reserve) continue
-    if (!Number.isSafeInteger(recipient.cash + cashOffer)) continue
-
-    candidates.push({ recipientId, offer, request, propertyIndex: missingIndex, cashOffer })
+      for (const given of [[], ...swaps]) {
+        const offer = properties(given)
+        const request = properties(wanted)
+        // The offer is seen from both sides with the same measure; cash moves the balance to where both gain.
+        const mine = evaluateTradeForRecipient(state, recipient.id, proposerId, request, offer)
+        const theirs = evaluateTradeForRecipient(state, proposerId, recipient.id, offer, request)
+        const appetite = completes ? mine.ownMonopolyGain * (preset.tradeMonopolyAppetite - 1) + mine.receivedValue * 0.25 : mine.receivedValue * 0.25
+        const most = Math.floor(mine.score + appetite)
+        // The least a careful player would take, the same as in tradeRefusal.
+        const opponentGains = theirs.opponentMonopolyGain > theirs.ownMonopolyGain
+        const margin = Math.max(25, theirs.givenValue * 0.12, opponentGains ? theirs.opponentMonopolyGain * 0.35 : 0, opponentGains ? 50 : 0)
+        const least = Math.ceil(margin - theirs.score)
+        if (least > most) continue
+        const balance = Math.min(affordableCash, Math.round(least + (most - least) * 0.25 * preset.tradeProposalFairness))
+        if (balance < least) continue
+        // A player who gets the better streets pays, but is not asked for the reserve.
+        const spare = Math.max(0, recipient.cash - getInvestmentCashReserve(state, recipient.id))
+        const cash = Math.max(balance, -spare)
+        if (cash > most) continue
+        const finalOffer = properties(given, Math.max(0, cash))
+        const finalRequest = properties(wanted, Math.max(0, -cash))
+        if (!validateTrade(state, proposerId, recipient.id, finalOffer, finalRequest)) continue
+        if (rejectedOffers.has(getTradeOfferKey(proposerId, recipient.id, finalOffer, finalRequest))) continue
+        if (recipient.controller === 'computer' && tradeRefusal(state, proposerId, recipient.id, finalOffer, finalRequest)) continue
+        candidates.push({
+          recipientId: recipient.id,
+          offer: finalOffer,
+          request: finalRequest,
+          propertyIndex: wanted[0],
+          cashOffer: finalOffer.cash,
+          gain: (completes ? 1_000_000 : 0) + most - cash,
+        })
+      }
+    }
   }
 
   candidates.sort((a, b) =>
-    priceFor(state, b.propertyIndex) - priceFor(state, a.propertyIndex) ||
+    b.gain - a.gain ||
     a.propertyIndex - b.propertyIndex ||
     a.recipientId - b.recipientId,
   )
-  return candidates[0] ?? null
+  if (candidates.length === 0) return null
+  const { gain: _gain, ...best } = candidates[0]
+  return best
 }

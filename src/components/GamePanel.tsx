@@ -879,7 +879,7 @@ export default function GamePanel({
         )
         const describeAssets = phone ? drawAssets : listAssets
         return (
-          <section ref={tradeDialogRef} className="panel__trade panel__trade-handover mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" aria-describedby="trade-handover-instructions" tabIndex={-1} data-game-sheet="trade-confirmation" data-revealed={tradeRevealed}>
+          <section ref={tradeDialogRef} className="panel__trade panel__trade-handover mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" aria-describedby={computerTradeRecipient ? undefined : 'trade-handover-instructions'} tabIndex={-1} data-game-sheet="trade-confirmation" data-revealed={tradeRevealed}>
             <h2 id="trade-handover-heading">{computerTradeRecipient || !sharedDevice || (phone && tradeRevealed) ? ui.panel.tradeOffer : ui.panel.tradeOfferPass}</h2>
             {!tradeRevealed ? (
               <div className="panel__trade-handover-gate" data-trade-private="true">
@@ -894,7 +894,8 @@ export default function GamePanel({
               </div>
             ) : (
               <>
-            <p id="trade-handover-instructions" className="panel__trade-hint">{ui.panel.reviewTrade}</p>
+            {/* Nobody has to review what a computer answers. */}
+            {!computerTradeRecipient && <p id="trade-handover-instructions" className="panel__trade-hint">{ui.panel.reviewTrade}</p>}
             <div className="panel__trade-sides">
               <section><h3>{proposer?.name ?? ui.panel.proposer} {ui.panel.gives}</h3>{describeAssets(trade.offer)}</section>
               <section><h3>{recipient?.name ?? ui.panel.recipientLabel} {ui.panel.gives}</h3>{describeAssets(trade.request)}</section>

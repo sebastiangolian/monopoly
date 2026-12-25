@@ -15,7 +15,7 @@ A classic-rules Monopoly game for 2–4 players on one device: people taking tur
 3. Add 2–4 players. Set each one to **Human** or **Computer** (easy, normal or hard); at least one must be human.
 4. Choose the game length: no limit, or 10, 20 or 30 rounds.
 5. Select **Start game**. Each player starts on GO with $1,500 (or the same amount in the edition's currency).
-6. Share the device and pass it to the player whose turn is shown. Computer players act on their own; you can change their speed, pause them or skip to your turn.
+6. Share the device and pass it to the player whose turn is shown. Computer players act on their own; you can change their speed, pause them or skip to your turn. They trade with each other and make you offers when both sides gain.
 
 The new game screen remembers the players, edition and length of the last game started on the device.
 
