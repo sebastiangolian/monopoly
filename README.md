@@ -89,7 +89,7 @@ The game implements the classic 40-space board and these rules. Amounts are for 
 - **Three editions and three languages.** USA, Europe and Poland boards; English, Polish and Spanish interface. Space names belong to the edition and are not translated.
 - **No optional house rules** apart from the round limit. Free Parking does not collect a jackpot; there is no Speed Die or other optional variant.
 - **Income Tax is a fixed $200 payment.** The alternative percentage-based tax rule found in some editions is not offered.
-- **Saves stay in the current browser.** They are not cloud-backed up or shared across devices; clearing browser storage can remove a save.
+- **Saves stay in the current browser.** They are not cloud-backed up or shared across devices; clearing browser storage can remove a save. When the browser cannot store the game, for example because the device is full, a notice says so during the game.
 - **PWA support depends on the browser and device.** Where supported, install the app using the browser's native installation option (for example, Chrome's install control or menu). The app does not display its own install banner or button. Offline availability is provided after the app's assets have been cached by a successful visit; installation and offline support vary by browser and device.
 
 ## Development
