@@ -777,6 +777,23 @@ body {
   justify-content: space-between;
   gap: 1rem;
 }
+.open-game-file {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.85rem 1rem 0;
+}
+.open-game-file p {
+  margin: 0;
+}
+.game-file {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem 1rem;
+}
+.game-file p,
+.game-file h3 {
+  margin: 0;
+}
 .how-to-play__open {
   display: inline-flex;
   align-items: center;
@@ -867,6 +884,15 @@ body {
 .finished-games__clear {
   min-height: 2.75rem;
   padding: 0.4rem 1rem;
+}
+.finished-games__none,
+.finished-games__heading {
+  margin: 0;
+  padding: 0.85rem 1rem 0;
+}
+.finished-games__none {
+  padding-bottom: 1rem;
+  color: var(--color-text-muted);
 }
 .finished-games__wins {
   padding: 0.85rem 1rem 0.25rem;
@@ -4057,7 +4083,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 }
 
 /* Primary: decisive actions and form submissions. */
-.setup .setup__start,
+:is(.setup, .game-file) .setup__start,
 .board-center-actions button:not(.board-center-actions__secondary),
 .panel__auction-form button[type='submit'],
 .panel__trade-actions button:first-child,
@@ -4085,7 +4111,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 }
 
 @media (hover: hover) {
-  .setup .setup__start:not(:disabled):hover,
+  :is(.setup, .game-file) .setup__start:not(:disabled):hover,
   .board-center-actions button:not(:disabled):not(.board-center-actions__secondary):hover,
   .panel__auction-form button[type='submit']:not(:disabled):hover,
   .panel__trade-actions button:first-child:not(:disabled):hover,

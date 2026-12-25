@@ -3,7 +3,7 @@ import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import { LANGUAGES } from '../i18n/types'
 import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS, ROUND_LIMITS, type RoundLimit } from '../game/rules'
-import type { ComputerDifficulty, PlayerController } from '../game/state'
+import type { ComputerDifficulty, GameState, PlayerController } from '../game/state'
 import type { GameSetup } from '../game/setup-preferences'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import type { Edition } from '../editions/types'
@@ -30,6 +30,9 @@ type SetupProps = {
   initialRoundLimit?: RoundLimit
   /** Called with everything chosen so far, so that leaving the form does not lose it. */
   onDraft?: (draft: GameSetup) => void
+  /** Called with the game from a file; `replacesSavedGame` warns that a saved one is lost. */
+  onOpenGame?: (game: GameState) => void
+  replacesSavedGame?: boolean
   onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string, roundLimit: RoundLimit) => void
 }
 
@@ -41,6 +44,8 @@ export default function Setup({
   initialDifficulties,
   initialRoundLimit = null,
   onDraft,
+  onOpenGame,
+  replacesSavedGame = false,
   onStart,
   language = 'en',
 }: SetupProps) {
@@ -91,7 +96,7 @@ export default function Setup({
     >
       <div className="setup__heading">
         <h2 id="setup-heading">{t.setupTitle}</h2>
-        <FinishedGames language={language} />
+        <FinishedGames language={language} replacesSavedGame={replacesSavedGame} onOpenGame={onOpenGame} />
         <HowToPlay language={language} />
       </div>
       <fieldset className="setup__editions">
