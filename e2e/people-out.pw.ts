@@ -53,3 +53,27 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
     })
   })
 }
+
+test.describe('with moving pieces', () => {
+  test.use({ viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true, reducedMotion: 'no-preference' })
+  test('the rest of the game is not played piece by piece', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('.setup__add-player').click()
+    for (const seat of [1, 2]) await page.locator('.setup__segmented').nth(seat).locator('label').last().click()
+    await page.locator('.setup__start').click()
+    await page.evaluate(() => {
+      const save = JSON.parse(localStorage.getItem('monopoly.game.save')!)
+      Object.assign(save.game, { current: 0, phase: 'debt', debtResumePhase: 'endTurn', debt: { debtorId: 0, creditorId: 1, amount: 900 } })
+      save.game.players[0].cash = 0
+      localStorage.setItem('prepared', JSON.stringify(save))
+    })
+    await page.goto('icon.svg')
+    await page.evaluate(() => localStorage.setItem('monopoly.game.save', localStorage.getItem('prepared')!))
+    await page.goto('/')
+    await page.locator('.setup--saved .setup__start').click()
+    await page.locator('[data-game-sheet="debt"] .panel__debt-actions > button').last().click()
+    await page.locator('[role="alertdialog"] button').first().click()
+    await page.locator('.panel__notice-result').click()
+    await expect(page.locator('.panel__game-over')).toBeVisible({ timeout: 4000 })
+  })
+})
