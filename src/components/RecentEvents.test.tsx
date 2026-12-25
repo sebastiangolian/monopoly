@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { GameEvent } from '../game/events'
-import { createGame } from '../game/rules'
+import { buildOnGroup, createGame } from '../game/rules'
 import RecentEvents from './RecentEvents'
 
 type Draft = GameEvent extends infer Event ? Event extends GameEvent ? Omit<Event, 'id' | 'turn'> : never : never
@@ -27,5 +27,13 @@ describe('RecentEvents', () => {
     const markup = render([bought(1), bought(3)], 'pl')
     expect(markup).toContain('Ostatnie zdarzenia')
     expect(markup.indexOf('Baltic Avenue')).toBeLessThan(markup.indexOf('Mediterranean Avenue'))
+  })
+
+  it('tells about houses built with one tap once, with the whole price', () => {
+    const built = buildOnGroup({ ...base, owners: { 6: 0, 8: 0, 9: 0 } }, 6)
+    expect(built.players[0].cash).toBe(1350)
+    const markup = renderToStaticMarkup(<RecentEvents game={built} language="en" />)
+    expect(markup.match(/<li>/g)).toHaveLength(1)
+    expect(markup).toContain('$150')
   })
 })

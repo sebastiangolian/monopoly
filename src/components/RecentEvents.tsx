@@ -2,6 +2,7 @@ import type { GameEvent } from '../game/events'
 import type { GameState } from '../game/state'
 import { getUi } from '../i18n/ui'
 import type { Language } from '../i18n/types'
+import { buildingRun } from './buildingRun'
 import { describeGameEvent } from './GameLog'
 import TokenFigure from './TokenFigure'
 
@@ -31,7 +32,10 @@ function tellsMuch(event: GameEvent): boolean {
 /** The latest news under the players' cards, where a wide screen has room beside the board. */
 export default function RecentEvents({ game, language }: { game: GameState; language: Language }) {
   const ui = getUi(language)
-  const events = (game.events ?? []).filter(tellsMuch).slice(-MAX_EVENTS).reverse()
+  const news = (game.events ?? []).filter(tellsMuch).slice(-2 * MAX_EVENTS)
+  // Houses built with one tap are one line with one price, as in the log.
+  const partOfLater = new Set<GameEvent>(news.flatMap((event) => buildingRun(game.events ?? [], event).slice(0, -1)))
+  const events = news.filter((event) => !partOfLater.has(event)).slice(-MAX_EVENTS).reverse()
   if (events.length === 0) return null
   return (
     <section className="recent-events" aria-labelledby="recent-events-heading">
