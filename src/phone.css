@@ -3252,7 +3252,7 @@
   }
 
   /* Below 390px, or the same width in enlarged text, five digits do not fit between the buttons. */
-  @media (max-width: 24.34rem), (orientation: landscape) and (max-width: 38rem) {
+  @media (max-width: 24.34rem), (orientation: landscape) and (max-width: 35.4rem) {
     .trade-form__cash {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -3308,14 +3308,14 @@
     .trade-form__chips .trade-form__chip {
       gap: 0.2rem;
       padding-inline-end: 0.25rem;
-      font-size: 0.75rem;
+      font-size: min(0.75rem, 3.75vw);
     }
   }
 
   @media (max-width: 299px) {
     .trade-form__chips .trade-form__chip {
       padding-inline-start: 0.8rem;
-      font-size: 0.68rem;
+      font-size: min(0.68rem, 11px);
     }
 
     .panel__auction-raises button strong {
@@ -3948,12 +3948,21 @@
     box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 30%);
   }
 
+  /* The longer notice about a failed save lies on the board: the column has to show the cash. */
+  .app:has(.game-layout) > .save-failure {
+    right: auto;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    left: calc(0.5rem + env(safe-area-inset-left, 0px));
+    width: calc(var(--phone-column-start) - 1.25rem - env(safe-area-inset-left, 0px));
+    box-sizing: border-box;
+  }
+
   /* The end of an open tab can be scrolled out from under the notice. */
-  .app:has(> .pwa-update) .panel > [data-mobile-tab]:not([data-mobile-tab='game']) {
+  .app:has(> .pwa-update:not(.save-failure)) .panel > [data-mobile-tab]:not([data-mobile-tab='game']) {
     padding-bottom: 5rem;
   }
 
-  .app:has(> .pwa-update):has(.panel[data-mobile-tab-active='game']) > .header--hud {
+  .app:has(> .pwa-update:not(.save-failure)):has(.panel[data-mobile-tab-active='game']) > .header--hud {
     height: calc(100% - 4rem - var(--phone-tabs-height) - var(--phone-actions-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
 

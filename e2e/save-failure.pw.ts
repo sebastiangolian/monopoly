@@ -12,7 +12,7 @@ const blockSaves = (page: Page) => page.addInitScript(() => {
   }
 })
 
-for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 740 }, { width: 844, height: 390 }, { width: 1280, height: 800 }]) {
+for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 740 }, { width: 568, height: 320 }, { width: 640, height: 360 }, { width: 844, height: 390 }, { width: 1280, height: 800 }]) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport, hasTouch: true, isMobile: viewport.width < 1000, e2eConfig: { dice: [1, 3, 1, 3] } })
 
@@ -32,6 +32,14 @@ for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 740 }
           }).map((button) => button.textContent))
         expect(covered).toEqual([])
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+        const hiddenCash = await page.evaluate(() => {
+          const box = document.querySelector('.save-failure')!.getBoundingClientRect()
+          return Array.from(document.querySelectorAll('.player-hud__card')).filter((card) => {
+            const own = card.getBoundingClientRect()
+            return Math.min(own.bottom, box.bottom) - Math.max(own.top, box.top) > 1 && Math.min(own.right, box.right) - Math.max(own.left, box.left) > 1
+          }).length
+        })
+        expect(hiddenCash, 'players hidden by the notice').toBe(0)
         await notice.getByRole('button').click()
         await expect(notice).toHaveCount(0)
       })
@@ -50,5 +58,18 @@ test.describe('later in the game', () => {
     await page.evaluate(() => { (window as unknown as { storageFull: boolean }).storageFull = false })
     await page.locator('.mobile-action-bar__actions > button').first().tap()
     await expect(page.locator('.save-failure')).toHaveCount(0)
+  })
+
+  test('the notice comes back for the next game', async ({ page }) => {
+    await blockSaves(page)
+    await page.goto('/')
+    await page.locator('.setup__start').tap()
+    await page.locator('.save-failure').getByRole('button').tap()
+    await expect(page.locator('.save-failure')).toHaveCount(0)
+    await page.locator('.header__settings-button').tap()
+    await page.locator('.header__restart').tap()
+    await page.getByRole('alertdialog').getByRole('button').first().tap()
+    await page.locator('.setup__start').tap()
+    await expect(page.locator('.save-failure')).toBeVisible()
   })
 })

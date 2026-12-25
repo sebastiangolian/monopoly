@@ -18,8 +18,10 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 360, height: 640 }
         const bar = page.locator('.mobile-action-bar--computer')
         await expect(bar).toBeVisible()
         for (const tab of ['players', 'game']) {
-          const layout = await page.evaluate((name) => {
+          const layout = await page.evaluate(async (name) => {
             document.getElementById(`mobile-tab-${name}`)!.click()
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+            if (document.querySelector<HTMLElement>('.panel')!.dataset.mobileTabActive !== name) return 'the tab did not open'
             const status = document.querySelector<HTMLElement>('.mobile-action-bar--computer .mobile-action-bar__status strong')
             if (!status) return null
             const box = document.querySelector('.mobile-action-bar')!.getBoundingClientRect()

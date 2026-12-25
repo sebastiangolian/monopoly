@@ -109,6 +109,8 @@ export default function App() {
   const openGame = (next: GameState | null) => {
     setReadCardId(0)
     setOpenedGames((count) => count + 1)
+    // Dismissing the notice was about the game before.
+    setSaveFailure('none')
     presentedGameRef.current = next
     setGame(next)
   }

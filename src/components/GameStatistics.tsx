@@ -9,8 +9,8 @@ type GameStatisticsProps = { game: GameState; language?: Language }
 
 /** Per-player numbers of a finished game, with one column per player. */
 export default function GameStatistics({ game, language = 'en' }: GameStatisticsProps) {
-  // Saves from before the game log carry no history to summarise.
-  if (!game.events?.length) return null
+  // A log that does not reach back to the start would give numbers that look complete and are not.
+  if (game.events?.[0]?.type !== 'gameStarted') return null
   const t = getUi(language)
   const edition = getEdition(game.editionId)
   const money = (amount: number) => formatCurrency(amount, edition, language)
