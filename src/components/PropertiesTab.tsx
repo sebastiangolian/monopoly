@@ -13,6 +13,7 @@ type Props = {
   game: GameState
   language: Language
   propertyManager: Player
+  /** Nothing can be done now: a piece is on its way, or a computer plays. */
   moving: boolean
   onMortgage: (index: number) => void
   onUnmortgage: (index: number) => void

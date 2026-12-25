@@ -367,7 +367,8 @@ export default function App() {
   const update = (fn: (g: GameState) => GameState) => { if (still) setGame((g) => (g ? fn(g) : g)) }
   /** For what a person can take back, as long as nothing else has happened. */
   const updateReversibly = (fn: (g: GameState) => GameState) => {
-    if (!still) return
+    // Nobody plays for a computer.
+    if (!still || game.players.find((player) => player.id === getComputerActorId(game))?.controller === 'computer') return
     const move = { before: game, after: fn(game) }
     if (move.after === game) return
     setGame((current) => current === game ? move.after : current)
