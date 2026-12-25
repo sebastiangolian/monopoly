@@ -1454,8 +1454,13 @@ export function declareBankruptcy(state: GameState): GameState {
   })
   const withBankruptcyEvent = recordEvent(bankruptState, { type: 'bankruptcy', debtorId, creditorId, cashTransferred: creditor ? debtor.cash + buildingProceeds : 0, propertyIndices: transferredProperties, jailFreeCardsReturned: creditor ? [] : [...debtor.jailFreeCards] }, debtorId)
   if (endsGame && survivors > 1) {
-    const winner = rankByNetWorth(withBankruptcyEvent)[0]
-    return finishGame(withBankruptcyEvent, winner, `${debtor.name} is bankrupt. ${winner.name} wins with the highest net worth.`)
+    // A card that everybody pays for is settled first: the others still owe their share, as far as their cash goes.
+    const settled = remainingPayments.reduce<GameState>((next, { debtorId: payer, creditorId: payee, amount }) => {
+      const cash = next.players.find((player) => player.id === payer)!.cash
+      return { ...chargePayment(next, payer, payee, Math.min(cash, amount)), phase: next.phase }
+    }, { ...withBankruptcyEvent, pendingPayments: [] })
+    const winner = rankByNetWorth(settled)[0]
+    return finishGame(settled, winner, `${debtor.name} is bankrupt. ${winner.name} wins with the highest net worth.`)
   }
   // A player receiving mortgaged property owes the bank 10% interest immediately.
   // The mortgage remains in place; only the interest is charged.

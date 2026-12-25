@@ -179,6 +179,18 @@ describe('the first bankruptcy', () => {
     expect(declareBankruptcy(owing)).toMatchObject({ phase: 'gameOver', winnerId: 2, owners: { 5: 2, 39: 2, 6: 2 } })
   })
 
+  it('lets the others pay their share of the same card first', () => {
+    const four = createGame(['Ann', 'Bob', 'Cid', 'Dan'], { houseRules: ['firstBankruptcy'] })
+    const owing: GameState = {
+      ...four, phase: 'debt', debt: { debtorId: 1, creditorId: 0, amount: 5 }, debtResumePhase: 'endTurn',
+      pendingPayments: [{ debtorId: 2, creditorId: 0, amount: 10 }, { debtorId: 3, creditorId: 0, amount: 10 }],
+      players: four.players.map((player) => ({ ...player, cash: [1000, 0, 1010, 4][player.id] })),
+    }
+    const after = declareBankruptcy(owing)
+    expect(after.players.map(({ cash }) => cash)).toEqual([1014, 0, 1000, 0])
+    expect(after).toMatchObject({ phase: 'gameOver', winnerId: 0, debt: null, pendingPayments: [] })
+  })
+
   it('does not end a game with the classic rules', () => {
     expect(declareBankruptcy(broke([])).phase).toBe('auction')
   })
