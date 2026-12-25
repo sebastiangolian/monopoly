@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { validateGameState } from './persistence'
 import { carryOut, getRaisePlan } from './raisePlan'
-import { canPayDebt, createGame, mortgageProperty, sellColour } from './rules'
-import type { GameState } from './state'
+import { canPayDebt, canRaiseMissing, createGame, missingMoney, mortgageProperty, sellColour } from './rules'
+import type { GameState, PropertyDevelopment } from './state'
 
 /** Ann owes Bob this much. */
 const owing = (amount: number, over: Partial<GameState> = {}, cash = 40): GameState => {
@@ -49,6 +49,42 @@ describe('the way out of a debt', () => {
     expect(getRaisePlan({ ...game, players: game.players.map((player) => ({ ...player, controller: 'computer', difficulty: 'normal' })) })).toBeNull()
   })
 
+  it('raises the price of a space or bail in the same way, and keeps the colour that the space completes', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const standing = (position: number, cash: number, over: Partial<GameState>): GameState => ({
+      ...base, phase: 'decision', players: base.players.map((player) => player.id === 0 ? { ...player, cash, position } : player), ...over,
+    })
+    // Connecticut Avenue costs $120; the two other light blues bring in $50 each, Reading Railroad $100.
+    const blues = standing(9, 40, { owners: { 5: 0, 6: 0, 8: 0 } })
+    expect(stepsOf(blues)).toEqual([['mortgageProperty', 5]])
+    expect(missingMoney(carryOut(blues, getRaisePlan(blues)!))).toBeNull()
+    // Without another way they are mortgaged as well.
+    expect(stepsOf({ ...blues, owners: { 6: 0, 8: 0 } })).toEqual([['mortgageProperty', 6], ['mortgageProperty', 8]])
+    const jail = standing(10, 20, { phase: 'jail', owners: { 5: 0 } })
+    expect(getRaisePlan(jail)).toMatchObject({ enough: true, raised: 100 })
+    expect(getRaisePlan(standing(9, 400, { owners: { 5: 0 } }))).toBeNull()
+  })
+
+  it('has a plan exactly when the rules let a player decide with too little money', () => {
+    let seed = 5
+    const random = (limit: number) => { seed = (seed * 48271) % 2147483647; return seed % limit }
+    const base = createGame(['Ann', 'Bob'])
+    const counts = [0, 0]
+    for (let round = 0; round < 300; round++) {
+      const owners: Record<number, number> = {}
+      const buildings: Record<number, PropertyDevelopment> = {}
+      const level = random(6)
+      if (random(2)) for (const index of [1, 3]) { owners[index] = 0; if (level) buildings[index] = level === 5 ? 'hotel' : level as PropertyDevelopment }
+      for (const index of [5, 11, 12, 13, 15, 25, 37]) if (!random(4)) owners[index] = 0
+      const game: GameState = { ...base, phase: 'decision', owners, buildings, players: base.players.map((player) => player.id === 0 ? { ...player, cash: random(200), position: 39 } : player) }
+      const plan = getRaisePlan(game)!
+      expect(plan.enough).toBe(canRaiseMissing(game))
+      if (plan.enough) expect(missingMoney(carryOut(game, plan))).toBeNull()
+      counts[Number(plan.enough)]++
+    }
+    expect(Math.min(...counts)).toBeGreaterThan(30)
+  })
+
   it('pays every debt that can be paid at all, and never sells or mortgages in vain', () => {
     let seed = 3
     const random = (limit: number) => { seed = (seed * 48271) % 2147483647; return seed % limit }
@@ -56,10 +92,10 @@ describe('the way out of a debt', () => {
     let paid = 0
     for (let round = 0; round < 300; round++) {
       const owners: Record<number, number> = {}
-      const buildings: Record<number, number | 'hotel'> = {}
+      const buildings: Record<number, PropertyDevelopment> = {}
       for (const colour of colours) {
         const level = random(6)
-        if (random(2)) for (const index of colour) { owners[index] = 0; if (level) buildings[index] = level === 5 ? 'hotel' : level }
+        if (random(2)) for (const index of colour) { owners[index] = 0; if (level) buildings[index] = level === 5 ? 'hotel' : level as PropertyDevelopment }
         else for (const index of colour) if (random(2)) owners[index] = random(2)
       }
       for (const index of [5, 12, 15, 25]) if (random(2)) owners[index] = 0

@@ -306,6 +306,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | A head start in cash for chosen players | #348 |
 | Computers keep their word in a counter-offer, and mortgage enough for a bid | #349 |
 | A debt says what is missing, and raises it with one tap | #350 |
+| The same proposal for a purchase or bail | #351 |
 
 ## Definition of done (version 1.0)
 
