@@ -9,10 +9,14 @@ export type TurnRecapEntry = {
   paid?: number
   /** The colours this player owns whole because of the event. */
   colours?: CompletedGroup[]
+  /** Left out where the table has no room for more than three lines. */
+  extra?: true
 }
 
-/** The table has room for one line of each other player. */
-const MAX_LINES = 3
+/** One line of each other player, in a game with six. */
+const MAX_LINES = 5
+/** So many fit on every table. */
+const LINES_EVERYWHERE = 3
 
 type Turn = { playerId: number | null; events: GameEvent[] }
 
@@ -108,10 +112,8 @@ export function getTurnRecap(game: GameState): TurnRecapEntry[] {
       return [{ playerId: about, event, paid, colours: coloursOf(about) }, ...[...others].map((id) => ({ playerId: id, event, colours: coloursOf(id) }))]
     }))
   }
-  // A swap can add lines: what matters least to the current player goes first, of equals the oldest.
-  while (recap.length > MAX_LINES) {
-    const least = recap.reduce((lowest, { event }, index) => importance(event) < importance(recap[lowest].event) ? index : lowest, 0)
-    recap.splice(least, 1)
-  }
-  return recap
+  // What matters least to the current player goes first, of equals the oldest.
+  const byImportance = recap.map((entry, index) => ({ entry, index })).sort((a, b) => importance(b.entry.event) - importance(a.entry.event) || b.index - a.index).map(({ entry }) => entry)
+  return recap.filter((entry) => byImportance.indexOf(entry) < MAX_LINES)
+    .map((entry) => byImportance.indexOf(entry) < LINES_EVERYWHERE ? entry : { ...entry, extra: true })
 }

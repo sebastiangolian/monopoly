@@ -111,7 +111,7 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
 }
 
 /** One line of the recap: the player's piece and, in a few words, what they did. */
-function RecapRow({ game, entry: { playerId, event, paid = 0, colours = [] }, language }: { game: GameState; entry: TurnRecapEntry; language: Language }) {
+function RecapRow({ game, entry: { playerId, event, paid = 0, colours = [], extra }, language }: { game: GameState; entry: TurnRecapEntry; language: Language }) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
   const edition = getEdition(game.editionId)
@@ -137,7 +137,7 @@ function RecapRow({ game, entry: { playerId, event, paid = 0, colours = [] }, la
     return sentence.startsWith(`${player.name} `) ? sentence.slice(player.name.length + 1).replace(/\.$/, '') : sentence
   })()
   return (
-    <li data-event={event.type}>
+    <li data-event={event.type} data-extra={extra}>
       <span className="phone-status__token" style={{ background: player.color }} data-player-number={index + 1} aria-hidden="true"><TokenFigure index={index} /></span>
       <span><span className="sr-only">{player.name} </span>{text}</span>
     </li>

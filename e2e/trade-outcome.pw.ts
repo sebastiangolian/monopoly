@@ -83,6 +83,8 @@ test.describe('an offer with the text at 150%', () => {
         await form.locator('label').filter({ hasText: /^Illinois/ }).click()
         await form.locator('label').filter({ hasText: /^Marvin/ }).click()
         await form.locator('button[type="submit"]').click()
+        // A tap where the last one was is ignored for a moment.
+        await page.waitForTimeout(600)
         await page.locator('.panel__trade-reveal').click()
         const heading = page.locator('#trade-handover-heading')
         await expect(page.locator('.panel__trade-handover .trade-outcome > li')).toHaveCount(2)
