@@ -230,6 +230,8 @@ Phones showed a small board without names above a form. The board now fills the 
 | The whole game waits while a card is read | #269 |
 | START on the cards of boards that say START, computers keep their names | #270 |
 | An old window no longer overwrites a newer game | #271 |
+| Long street names in readable letters on phones | #273 |
+| Dark panels on phones with a dark system setting | #274 |
 
 ## Definition of done (version 1.0)
 
