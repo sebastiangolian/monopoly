@@ -319,6 +319,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Highlights of a finished game | #361 |
 | House rules: a first lap without buying, no rent for a player in Jail | #362 |
 | Follow-ups of a review of the time limit and the highlights | #363 |
+| The rent a space has earned so far, in its details | #364 |
 
 ## Definition of done (version 1.0)
 

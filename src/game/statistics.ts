@@ -11,12 +11,40 @@ export type PlayerStatistics = {
   jailVisits: number
 }
 
+/** What was paid for one visit in the end. */
+export type PaidRent = { spaceIndex: number; debtorId: number; creditorId: number; amount: number }
+
 export type GameStatistics = {
   players: PlayerStatistics[]
   /** The space that earned the most rent; the first in board order on a tie, null when no rent was paid. */
   bestSpace: { index: number; rent: number } | null
   /** The most that was paid for one visit, also when a part of it had to be raised first. */
-  highestRent: { spaceIndex: number; debtorId: number; creditorId: number; amount: number } | null
+  highestRent: PaidRent | null
+}
+
+/** The rent of every visit, with the part that the player had to raise first; what a bankrupt player still owed is not in it. */
+function getPaidRents(state: GameState): PaidRent[] {
+  const rents: PaidRent[] = []
+  // Rent that was only partly paid; the rest follows as a settled debt, or never after a bankruptcy.
+  let owed: PaidRent | null = null
+  for (const event of state.events ?? []) {
+    if (event.type === 'rentPaid') {
+      const rent = { spaceIndex: event.propertyIndex, debtorId: event.debtorId, creditorId: event.creditorId, amount: event.paid }
+      rents.push(rent)
+      owed = event.unpaid > 0 ? rent : null
+    } else if (event.type === 'debt' && event.action === 'settled') {
+      if (owed && owed.debtorId === event.debtorId && owed.creditorId === event.creditorId) owed.amount += event.paid ?? event.amount
+      owed = null
+    } else if (event.type === 'bankruptcy') owed = null
+  }
+  return rents
+}
+
+/** The rent a space has brought its present owner so far; null when nobody owns it or the log does not reach back to the start. */
+export function getRentEarned(state: GameState, spaceIndex: number): number | null {
+  const ownerId = state.owners[spaceIndex]
+  if (ownerId === undefined || state.events?.[0]?.type !== 'gameStarted') return null
+  return getPaidRents(state).reduce((sum, rent) => rent.spaceIndex === spaceIndex && rent.creditorId === ownerId ? sum + rent.amount : sum, 0)
 }
 
 /** Summarise the game's event history. Pure: the numbers are never stored separately. */
@@ -25,42 +53,18 @@ export function calculateGameStatistics(state: GameState): GameStatistics {
     playerId: id, rentCollected: 0, rentPaid: 0, propertiesBought: 0, buildingsBuilt: 0, jailVisits: 0,
   }]))
   const rentBySpace = new Map<number, number>()
-  let visit: GameStatistics['highestRent'] = null
-  let highestRent: GameStatistics['highestRent'] = null
-  const addRent = (spaceIndex: number, debtorId: number, creditorId: number, amount: number) => {
-    const creditor = byPlayer.get(creditorId)
-    const debtor = byPlayer.get(debtorId)
-    if (creditor) creditor.rentCollected += amount
-    if (debtor) debtor.rentPaid += amount
-    rentBySpace.set(spaceIndex, (rentBySpace.get(spaceIndex) ?? 0) + amount)
-    visit = { spaceIndex, debtorId, creditorId, amount: (visit?.amount ?? 0) + amount }
-    if (visit.amount > (highestRent?.amount ?? 0)) highestRent = visit
+  let highestRent: PaidRent | null = null
+  for (const rent of getPaidRents(state)) {
+    const [creditor, debtor] = [byPlayer.get(rent.creditorId), byPlayer.get(rent.debtorId)]
+    if (creditor) creditor.rentCollected += rent.amount
+    if (debtor) debtor.rentPaid += rent.amount
+    rentBySpace.set(rent.spaceIndex, (rentBySpace.get(rent.spaceIndex) ?? 0) + rent.amount)
+    if (rent.amount > (highestRent?.amount ?? 0)) highestRent = rent
   }
-
-  // Rent that was only partly paid; the rest follows as a settled debt, or never after a bankruptcy.
-  let unpaidRent: { spaceIndex: number; debtorId: number; creditorId: number } | null = null
 
   for (const event of state.events ?? []) {
     const actor = event.actorId === null ? undefined : byPlayer.get(event.actorId)
     switch (event.type) {
-      case 'rentPaid':
-        visit = null
-        addRent(event.propertyIndex, event.debtorId, event.creditorId, event.paid)
-        unpaidRent = event.unpaid > 0
-          ? { spaceIndex: event.propertyIndex, debtorId: event.debtorId, creditorId: event.creditorId }
-          : null
-        break
-      case 'debt':
-        if (event.action === 'settled') {
-          if (unpaidRent && unpaidRent.debtorId === event.debtorId && unpaidRent.creditorId === event.creditorId) {
-            addRent(unpaidRent.spaceIndex, event.debtorId, unpaidRent.creditorId, event.paid ?? event.amount)
-          }
-          unpaidRent = null
-        }
-        break
-      case 'bankruptcy':
-        unpaidRent = null
-        break
       case 'propertyPurchased':
         if (actor) actor.propertiesBought += 1
         break

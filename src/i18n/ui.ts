@@ -16,7 +16,7 @@ export const ui = {
     boardLabel: 'Monopoly board with 40 spaces arranged clockwise', boardStatus: 'Game status and controls',
     closeDetails: 'Close property details', previousProperty: 'Previous property', nextProperty: 'Next property', neighbourProperties: 'Neighbouring properties', propertyDescription: 'Details about this property, its rent, owner and mortgage.',
     purchasePrice: 'Purchase price', owner: 'Owner', noOwner: 'None (available)', mortgageValue: 'Mortgage value',
-    status: 'Status', mortgaged: 'Mortgaged', notMortgaged: 'Not mortgaged', currentRent: 'Current rent',
+    status: 'Status', mortgaged: 'Mortgaged', notMortgaged: 'Not mortgaged', currentRent: 'Current rent', rentEarned: 'Rent earned so far',
     rentTable: 'Rent table', level: 'Level', rent: 'Rent', noRentTable: 'No rent table is available for this street.',
     railroadCount: 'Number of railroads', utilityCount: 'Number of utilities', diceMultiplier: 'Dice roll multiplier',
     rentDependsDice: 'Depends on dice roll', utilityHint: 'Rent is calculated after rolling the dice; the multiplier depends on how many utilities the owner has.',
@@ -63,7 +63,7 @@ export const ui = {
     boardLabel: 'Plansza Monopoly z 40 polami ułożonymi zgodnie z ruchem wskazówek zegara', boardStatus: 'Stan gry i sterowanie',
     closeDetails: 'Zamknij szczegóły nieruchomości', previousProperty: 'Poprzednia nieruchomość', nextProperty: 'Następna nieruchomość', neighbourProperties: 'Sąsiednie nieruchomości', propertyDescription: 'Informacje o nieruchomości, czynszu, właścicielu i hipotece.',
     purchasePrice: 'Cena zakupu', owner: 'Właściciel', noOwner: 'Brak (pole dostępne)', mortgageValue: 'Wartość hipoteki',
-    status: 'Status', mortgaged: 'Obciążona hipoteką', notMortgaged: 'Bez hipoteki', currentRent: 'Aktualny czynsz',
+    status: 'Status', mortgaged: 'Obciążona hipoteką', notMortgaged: 'Bez hipoteki', currentRent: 'Aktualny czynsz', rentEarned: 'Zebrany czynsz',
     rentTable: 'Tabela czynszów', level: 'Poziom', rent: 'Czynsz', noRentTable: 'Brak tabeli czynszów dla tej ulicy.',
     railroadCount: 'Liczba dworców', utilityCount: 'Liczba przedsiębiorstw', diceMultiplier: 'Mnożnik rzutu kośćmi',
     rentDependsDice: 'Zależny od rzutu kośćmi', utilityHint: 'Czynsz jest obliczany po rzucie kośćmi; mnożnik zależy od liczby przedsiębiorstw właściciela.',
@@ -113,7 +113,7 @@ export const ui = {
     boardLabel: 'Tablero de Monopoly con 40 casillas en sentido horario', boardStatus: 'Estado y controles de la partida',
     closeDetails: 'Cerrar detalles de la propiedad', previousProperty: 'Propiedad anterior', nextProperty: 'Propiedad siguiente', neighbourProperties: 'Propiedades vecinas', propertyDescription: 'Detalles de la propiedad, su alquiler, propietario e hipoteca.',
     purchasePrice: 'Precio de compra', owner: 'Propietario', noOwner: 'Ninguno (disponible)', mortgageValue: 'Valor de la hipoteca',
-    status: 'Estado', mortgaged: 'Hipotecada', notMortgaged: 'Sin hipoteca', currentRent: 'Alquiler actual',
+    status: 'Estado', mortgaged: 'Hipotecada', notMortgaged: 'Sin hipoteca', currentRent: 'Alquiler actual', rentEarned: 'Alquiler cobrado',
     rentTable: 'Tabla de alquileres', level: 'Nivel', rent: 'Alquiler', noRentTable: 'No hay una tabla de alquileres disponible para esta calle.',
     railroadCount: 'Número de estaciones', utilityCount: 'Número de servicios', diceMultiplier: 'Multiplicador de la tirada',
     rentDependsDice: 'Depende de la tirada de dados', utilityHint: 'El alquiler se calcula tras tirar los dados; el multiplicador depende del número de servicios del propietario.',
@@ -153,7 +153,7 @@ export const ui = {
   setupTitle: string; defaultPlayerName: string; playersTitle: string; addPlayer: string; removePlayer: string; playerCount: string; playerType: string; editionLabel: string; players: string; playerName: string; humanPlayer: string; computerPlayer: string; computerName: string; computerDifficulty: string; computerDifficultyForPlayer: string; difficultyEasy: string; difficultyNormal: string; difficultyHard: string; requireHumanPlayer: string; startGame: string;
   boardLabel: string; boardStatus: string; closeDetails: string; previousProperty: string; nextProperty: string; neighbourProperties: string; propertyDescription: string;
   purchasePrice: string; owner: string; noOwner: string; mortgageValue: string; status: string; mortgaged: string;
-  notMortgaged: string; currentRent: string; rentTable: string; level: string; rent: string; noRentTable: string;
+  notMortgaged: string; currentRent: string; rentEarned: string; rentTable: string; level: string; rent: string; noRentTable: string;
   railroadCount: string; utilityCount: string; diceMultiplier: string; rentDependsDice: string; utilityHint: string;
   railroadHint: string; monopolyHint: string; houseCost: string; pay: string; ownerLabel: string; ownedBy: string;
   spaceLabel: string; hotel: string; house: string; houses: string; inJail: string;

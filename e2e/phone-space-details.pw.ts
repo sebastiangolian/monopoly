@@ -66,3 +66,27 @@ for (const viewport of viewports) {
     })
   }
 }
+
+test.describe('the rent earned so far', () => {
+  test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, e2eConfig: { dice: [2, 4], propertyOwners: { 6: 1 } } })
+  test('grows with a visit and is not there without an owner', async ({ game, page }) => {
+    void game
+    await page.addInitScript(() => localStorage.setItem('monopoly-language', 'es'))
+    await page.goto('/')
+    await page.locator('.setup__start').click()
+    const open = (index: number) => page.locator('.board > .space').nth(index).locator('.space__details-trigger').click()
+    const earned = page.locator('.space-dialog [data-fact="earned"] dd')
+    await open(6)
+    await expect(earned).toHaveText('$0')
+    await page.keyboard.press('Escape')
+    await page.locator('.mobile-action-bar__actions > button').first().click()
+    await expect(page.locator('.player-hud__cash').first()).toHaveText('$1,494')
+    await open(6)
+    await expect(earned).toHaveText('$6')
+    await page.screenshot({ path: 'test-results/earned.png' })
+    await page.keyboard.press('Escape')
+    await open(8)
+    await expect(page.locator('.space-dialog__facts')).toBeVisible()
+    await expect(earned).toHaveCount(0)
+  })
+})
