@@ -265,6 +265,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | News when somebody owns a whole colour | #307 |
 | The table on the board with enlarged text | #308 |
 | Building on a whole colour with one tap | #309 |
+| Properties and the log with enlarged text | #310 |
 
 ## Definition of done (version 1.0)
 

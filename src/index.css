@@ -2241,8 +2241,8 @@ body {
   justify-content: space-between;
   gap: .75rem;
 }
-.game-log__header h2 { margin: 0; font-size: 1.05rem; }
-.game-log__header span { color: var(--color-text-muted); font-size: .85rem; }
+.game-log__header h2 { flex: 0 1 auto; min-width: 0; margin: 0; font-size: 1.05rem; }
+.game-log__header span { flex: none; color: var(--color-text-muted); font-size: .85rem; }
 .game-log__entries {
   display: grid;
   gap: .45rem;

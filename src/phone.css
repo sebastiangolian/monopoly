@@ -2523,6 +2523,17 @@
     line-height: 1.75rem;
   }
 
+  /* With enlarged text the bank gets a line of its own. */
+  @media (max-width: 16.5rem) {
+    .panel__properties-owner {
+      padding-inline-end: 0;
+    }
+
+    .panel__properties > .panel__bank-supply {
+      margin-top: 0;
+    }
+  }
+
   .panel__properties-owner > .token {
     flex: none;
     width: 1.75rem;
@@ -2569,6 +2580,7 @@
   }
 
   .panel__build-group {
+    min-width: min-content;
     padding: 0.3rem min(0.6rem, 2vw);
     font-size: min(0.85rem, 3.9vw);
   }
@@ -2635,7 +2647,7 @@
 
   .panel__property-name {
     flex: 1 1 5rem;
-    font-size: 0.9rem;
+    font-size: min(0.9rem, 5.2vw);
     line-height: 1.2;
   }
 
@@ -2656,14 +2668,25 @@
     flex-wrap: nowrap;
     justify-content: flex-end;
     gap: 0.3rem;
+    min-width: 0;
     margin-inline-start: auto;
   }
 
   .panel__property-actions button {
     flex: 0 1 auto;
     width: auto;
-    padding: 0.3rem 0.5rem;
-    font-size: 0.8rem;
+    padding: 0.3rem min(0.5rem, 2vw);
+    min-width: min-content;
+    /* Enlarged text stops growing where a word would break. */
+    font-size: min(0.8rem, 4.6vw);
+    overflow-wrap: normal;
+  }
+
+  /* Two buttons share a line, each with its text in two if it has to; enlarged text needs a line for each. */
+  @media (max-width: 18rem) {
+    .panel__property-actions {
+      flex-wrap: wrap;
+    }
   }
 
   /* Building is what the list is for; mortgaging is the way out. */
@@ -2681,8 +2704,18 @@
     font-size: 1.15rem;
   }
 
+  .game-log__header h2 {
+    font-size: min(1.05rem, 5.8vw);
+    overflow-wrap: normal;
+  }
+
+  .game-log__header span {
+    font-size: min(0.85rem, 4.4vw);
+  }
+
   .panel__property-group-title {
-    font-size: 0.95rem;
+    font-size: min(0.95rem, 5vw);
+    overflow-wrap: normal;
   }
 
   /* Players: their piece and colour, then their streets as small deeds. */
@@ -4197,7 +4230,7 @@
   }
 
   .panel__properties-owner {
-    padding-inline-end: 5.6rem;
+    padding-inline-end: 6.8rem;
   }
 
   .panel__players > li {
