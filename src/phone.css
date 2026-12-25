@@ -2562,6 +2562,20 @@
   width: 100%;
   margin: 0;
 }
+/* A third answer to an offer, less in view than yes and no. */
+.mobile-game-sheet .panel__trade-counter {
+  justify-self: center;
+  width: auto;
+  min-height: 2.75rem;
+  margin: 0 auto;
+  box-shadow: none;
+  font-size: min(0.95rem, 4.6vw);
+  border: 0;
+  background: none;
+  color: var(--color-text-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 /* The action bar with its undo button is behind the sheet. */
 .panel__debt-actions > .panel__sheet-undo {
   display: flex;

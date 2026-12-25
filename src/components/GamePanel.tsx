@@ -10,7 +10,7 @@ import TokenFigure from './TokenFigure'
 import TradeProposalForm from './TradeProposalForm'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import type { PlayerChange } from '../game/change-player'
-import { getDecisionCost, missingMoney } from '../game/rules'
+import { getCounterTable, getDecisionCost, missingMoney } from '../game/rules'
 import { raiseMoneyTexts } from '../i18n/raiseMoney'
 import { undoTexts } from '../i18n/undo'
 import { playersAfterActiveInTurnOrder, type Debt, type DeckName, type GameState, type TradeAssets } from '../game/state'
@@ -71,6 +71,7 @@ type GamePanelProps = {
   onProposeTrade?: (recipientId: number, offer: TradeAssets, request: TradeAssets) => void
   onAcceptTrade?: () => void
   onRejectTrade?: () => void
+  onCounterTrade?: (offer: TradeAssets, request: TradeAssets) => void
   onNewGame: () => void
   onRestart: () => void
   /** Leaves this game among the unfinished ones and opens the form for a new one. */
@@ -134,6 +135,7 @@ export default function GamePanel({
   onProposeTrade,
   onAcceptTrade,
   onRejectTrade,
+  onCounterTrade,
   onNewGame,
   onRestart,
   onKeepForLater,
@@ -238,11 +240,15 @@ export default function GamePanel({
   const panelRef = useRef<HTMLDivElement>(null)
   const actionBarRef = useRef<HTMLDivElement>(null)
   const tradeRevealed = Boolean(game.trade && (revealedTrade === game.trade || game.trade.answer || computerTradeRecipient || !sharedDevice))
+  // The form for a counter-offer lies over the offer it answers, and goes away with it.
+  const [counteredTrade, setCounteredTrade] = useState<GameState['trade']>()
+  const counterTable = counteredTrade && counteredTrade === game.trade ? getCounterTable(game) : null
+  const counterOpen = counterTable !== null
   useEffect(() => {
     const dialog = confirmRestart ? restartDialogRef.current
       : cardWaits ? cardDialogRef.current
       : confirmBankruptcy ? bankruptcyDialogRef.current
-        : game.phase === 'trade' && game.trade ? tradeDialogRef.current
+        : game.phase === 'trade' && game.trade ? (counterOpen ? tradeCreateDialogRef.current : tradeDialogRef.current)
           : game.phase === 'auction' && !sheetsWait ? auctionDialogRef.current
             : tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) ? tradeCreateDialogRef.current
               : game.phase === 'debt' && debtSheetOpen ? debtDialogRef.current
@@ -263,6 +269,7 @@ export default function GamePanel({
     const dismiss = () => {
       if (confirmRestart) setConfirmRestart(false)
       else if (confirmBankruptcy) setConfirmBankruptcy(false)
+      else if (counterOpen) setCounteredTrade(undefined)
       else if (game.phase === 'trade' && game.trade && !computerTradeRecipient) onRejectTrade?.()
       else if (tradeSheetOpen) setTradeSheetOpen(false)
     }
@@ -338,7 +345,7 @@ export default function GamePanel({
         else if (panelRef.current?.isConnected) panelRef.current.focus()
       }
     }
-  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, computerTradeRecipient, mobileTab, debtSheetOpen, decisionOpen, sheetsWait, cardWaits, onRejectTrade])
+  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, computerTradeRecipient, mobileTab, debtSheetOpen, decisionOpen, counterOpen, sheetsWait, cardWaits, onRejectTrade])
   useEffect(() => {
     if (game.phase !== 'trade' || !tradeRevealed || computerTradeRecipient) return
     tradeAcceptRef.current?.focus({ preventScroll: true })
@@ -430,6 +437,7 @@ export default function GamePanel({
       {/* An offer or a decision is never answered by a back gesture; only what the player opened closes. */}
       {mobileTab !== 'game' && <BackToClose below onClose={() => selectTab('game')} />}
       {tradeSheetOpen && <BackToClose onClose={() => setTradeSheetOpen(false)} />}
+      {counterOpen && <BackToClose onClose={() => setCounteredTrade(undefined)} />}
       {confirmRestart && <BackToClose onClose={() => setConfirmRestart(false)} />}
       {confirmBankruptcy && <BackToClose onClose={() => setConfirmBankruptcy(false)} />}
       <nav className="mobile-panel-tabs" role="tablist" aria-label={language === 'pl' ? 'Nawigacja panelu gry' : language === 'es' ? 'Navegación del panel de juego' : 'Game panel navigation'} onKeyDown={(event) => {
@@ -488,9 +496,20 @@ export default function GamePanel({
           canPayDebt={canPayDebt} confirmBankruptcy={confirmBankruptcy} onConfirmBankruptcy={askAboutBankruptcy} onPayDebt={onPayDebt} onDeclareBankruptcy={onDeclareBankruptcy}
           onManage={() => { setHiddenSheetKey(debtKey); selectTab('properties') }} />
       )}
-      {game.phase === 'trade' && game.trade && (
+      {counterTable && game.trade && (
+        <TradeProposalForm
+          game={counterTable}
+          language={language}
+          proposerId={game.trade.recipientId}
+          counter={{ partnerId: game.trade.proposerId, offer: game.trade.request, request: game.trade.offer }}
+          sectionRef={tradeCreateDialogRef}
+          onClose={() => setCounteredTrade(undefined)}
+          onSubmit={(_, offer, request) => onCounterTrade?.(offer, request)}
+        />
+      )}
+      {game.phase === 'trade' && game.trade && !counterOpen && (
         <TradeSheet game={game} language={language} trade={game.trade} sheetRef={tradeDialogRef} acceptRef={tradeAcceptRef} revealed={tradeRevealed} sharedDevice={sharedDevice}
-          onReveal={() => setRevealedTrade(game.trade)} onHaggle={onHaggle} onAcceptTrade={onAcceptTrade} onRejectTrade={onRejectTrade} />
+          onReveal={() => setRevealedTrade(game.trade)} onHaggle={onHaggle} onAcceptTrade={onAcceptTrade} onRejectTrade={onRejectTrade} onCounter={onCounterTrade && (() => setCounteredTrade(game.trade))} />
       )}
       {tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && tradeProposer && (
         <TradeProposalForm

@@ -3,6 +3,8 @@ import type { GameState, TradeAssets, TradeState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getGameView } from './gameView'
 import { askMore, canHaggle, HAGGLE_STEPS } from '../game/haggle'
+import { getCounterTable } from '../game/rules'
+import { counterOfferTexts } from '../i18n/counterOffer'
 import { haggleTexts } from '../i18n/haggle'
 import { interpolate } from '../i18n/ui'
 import TokenFigure from './TokenFigure'
@@ -22,10 +24,12 @@ type Props = {
   onHaggle?: (more: number) => void
   onAcceptTrade?: () => void
   onRejectTrade?: () => void
+  /** Opens the form with this offer turned around. */
+  onCounter?: () => void
 }
 
 /** An offer on the table: what each side gives, and the answer. */
-export default function TradeSheet({ game, language, trade, sheetRef, acceptRef, revealed, sharedDevice, onReveal, onHaggle, onAcceptTrade, onRejectTrade }: Props) {
+export default function TradeSheet({ game, language, trade, sheetRef, acceptRef, revealed, sharedDevice, onReveal, onHaggle, onAcceptTrade, onRejectTrade, onCounter }: Props) {
   const { board, money, ui, dictionary } = getGameView(game, language)
   const proposer = game.players.find((candidate) => candidate.id === trade.proposerId)
   const recipient = game.players.find((candidate) => candidate.id === trade.recipientId)
@@ -81,6 +85,8 @@ export default function TradeSheet({ game, language, trade, sheetRef, acceptRef,
           </div>
         )}
         {trade.answer && <p className="haggle__answer" role="status" ref={scrollToAnswer}>{interpolate(haggleTexts[language].lastWord, { player: proposer?.name ?? '' })}</p>}
+        {/* Above the two answers, which stay in view while the rest scrolls. */}
+        {onCounter && getCounterTable(game) && <button type="button" className="panel__trade-counter" onClick={onCounter}>{counterOfferTexts[language].open}</button>}
         <div className="panel__trade-actions">
           <button ref={acceptRef} type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
           <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()} data-dialog-initial-focus>{dictionary.dialogs.rejectTrade}</button>
