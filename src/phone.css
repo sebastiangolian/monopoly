@@ -910,8 +910,8 @@
   }
 }
 
-/* The card piles lie on the free part of a tall table. */
-@container (min-height: 510px) {
+/* The card piles lie on the free part of a tall table; larger text needs a taller one. */
+@container (min-height: 31.875rem) {
   .phone-status > .phone-status__decks {
     display: flex;
     align-self: center;
@@ -920,7 +920,7 @@
 }
 
 /* Tall spaces have room for larger drawings. */
-@container (min-height: 510px) {
+@container (min-height: 31.875rem) {
   .board .space--corner .space__icon {
     font-size: 2.3rem;
   }
@@ -935,13 +935,13 @@
 }
 
 /* Two or three lines about the others need the room of the piles, on a low table also of the hint. */
-@container (max-height: 730px) {
+@container (max-height: 45.625rem) {
   .phone-status:has(> .phone-status__recap > :nth-child(2)) .phone-status__decks {
     display: none;
   }
 }
 
-@container (max-height: 640px) {
+@container (max-height: 40rem) {
   .phone-status:has(> .phone-status__recap > :nth-child(2)) .phone-status__roll-hint {
     display: none;
   }
@@ -2405,7 +2405,7 @@
   }
 
   /* Short screens keep the dice in view above the sheet. */
-  @media (max-height: 720px) {
+  @media (max-height: 45rem) {
     .panel > .mobile-game-sheet:is([data-game-sheet='purchase'], [data-game-sheet='auction']) {
       gap: 0.3rem;
       padding-top: 0.6rem;
