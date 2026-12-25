@@ -2678,6 +2678,12 @@
     display: none;
   }
 }
+/* Beside the undo and trade buttons there is no room for it on any phone on its side. */
+@media (orientation: landscape) and (max-width: 60rem) {
+  .mobile-action-bar__actions:has(> .mobile-action-bar__undo) > .mobile-action-bar__bankruptcy {
+    display: none;
+  }
+}
 /* A sale stands out less than building does. */
 .panel__property-group-header > .panel__build-group[data-action='sell-group'] {
   border-color: var(--color-border);
