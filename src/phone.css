@@ -2004,26 +2004,41 @@
     display: none;
   }
 
+  /* The name keeps room for itself: in a narrow column the label of the skip button takes two lines instead. */
   .mobile-action-bar--computer .mobile-action-bar__status {
     flex: 1 1 0;
     justify-content: start;
+    min-width: 5.75rem;
   }
 
   .mobile-action-bar--computer .mobile-action-bar__status strong {
+    display: -webkit-box;
+    min-width: 0;
     max-width: none;
+    overflow: hidden;
     white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .mobile-action-bar--computer .mobile-action-bar__actions {
     display: flex;
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
   }
 
   .mobile-action-bar--computer .mobile-action-bar__actions > button {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     width: auto;
-    padding-inline: 0.7rem;
-    white-space: nowrap;
+    min-width: min-content;
+    padding-inline: clamp(0.4rem, 2vw, 0.7rem);
+    overflow-wrap: normal;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__actions > .mobile-action-bar__pause {
+    flex: none;
   }
 
   /* The action bar shows who is thinking and holds pause and skip. */
@@ -3863,6 +3878,47 @@
 
   .app:has(> .pwa-update):has(.panel[data-mobile-tab-active='game']) > .header--hud {
     height: calc(100% - 4rem - var(--phone-tabs-height) - var(--phone-actions-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-action-bar--computer {
+    gap: 0.35rem;
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__status {
+    min-width: 7.25rem;
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__status strong {
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+
+  /* No room for three: the piece and the marked card of the player already tell whose turn it is. */
+  @media (max-width: 49rem) {
+    .mobile-action-bar--computer .mobile-action-bar__status {
+      flex: none;
+      min-width: 0;
+    }
+
+    .mobile-action-bar--computer .mobile-action-bar__status strong {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+
+    .mobile-action-bar--computer .mobile-action-bar__actions {
+      flex: 1 1 auto;
+    }
+
+    .mobile-action-bar--computer .mobile-action-bar__actions > button:not(.mobile-action-bar__pause) {
+      flex: 1 1 0;
+    }
+  }
+
+  .mobile-action-bar--computer .mobile-action-bar__actions > button {
+    padding-inline: 0.45rem;
+    font-size: 0.8rem;
   }
 
   /* Tabs as wide as their labels need in the narrow column. */
