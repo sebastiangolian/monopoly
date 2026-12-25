@@ -70,6 +70,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await page.getByRole('tab', { name: 'Game', exact: true }).click()
 
   await tabToButton('End turn')
+  await page.waitForTimeout(600)
   await page.keyboard.press('Enter')
   await expect(page.locator('.phone-status__turn')).toContainText('Bob')
   await expect(page.getByRole('status')).toContainText('Turn ended. Bob is next.')
