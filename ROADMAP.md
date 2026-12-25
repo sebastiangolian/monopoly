@@ -223,6 +223,9 @@ Phones showed a small board without names above a form. The board now fills the 
 | Double taps, the automatic end of a turn and a half-filled form | #259 |
 | A second quick tap no longer rolls while the piece moves | #261 |
 | A card is read before the piece moves on | #262 |
+| The piece goes to Jail in one leap, not round the board | #264 |
+| Debts to the bank and the printed price in plain words | #265 |
+| Cards name the space that is on the board of the edition | #266 |
 
 ## Definition of done (version 1.0)
 
