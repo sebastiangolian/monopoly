@@ -39,6 +39,8 @@ If you cannot pay a required amount, the game pauses on the debt screen. Raise f
 
 **End turns automatically** in Settings ends a turn two seconds after its last move; touch the screen to keep the turn, for example to build or trade.
 
+**Hints** in Settings, off by default, helps beginners: one line says what a hard computer would do in your place, and why, when you buy, bid, may build or sit in Jail.
+
 ### Play on a phone
 
 A whole turn fits on one screen that never scrolls. The cards at the top show every player's piece and cash, with the current player lit up. The board fills the middle: every space shows its name, its owner's colour and its houses. The button at the bottom is always the next action.

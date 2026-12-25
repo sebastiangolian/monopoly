@@ -21,6 +21,7 @@ import ShareResult from './ShareResult'
 import { isTouchDevice } from './touchDevice'
 import { useSteadyTap } from './useSteadyTap'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
+import AdviceNote from './AdviceNote'
 import BuildingIcon from './BuildingIcon'
 import ChangePlayer from './ChangePlayer'
 import type { PlayerChange } from '../game/change-player'
@@ -85,6 +86,8 @@ type GamePanelProps = {
   onKeepForLater?: () => void
   /** Changes when another game takes the place of this one: a question about the old one is over. */
   openedGames?: number
+  /** Beginners see what a hard computer would do. */
+  hints?: boolean
   onChangePlayer?: (playerId: number, change: PlayerChange) => void
   /** The computers wait while the form for a player is open. */
   onChangingPlayer?: (open: boolean) => void
@@ -140,6 +143,7 @@ export default function GamePanel({
   onRestart,
   onKeepForLater,
   openedGames,
+  hints = false,
   onChangePlayer,
   onChangingPlayer,
   restartRequest = 0,
@@ -648,6 +652,7 @@ export default function GamePanel({
             <strong>{interpolate(ui.panel.jailTries, { remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</strong>
             <p>{interpolate(ui.panel.jailRule, { bail: money(edition.economy.jailBail) })}</p>
           </div>
+          {hints && <AdviceNote game={game} language={language} />}
           <div className="panel__debt-actions">
             <button type="button" onClick={onPayBail} disabled={!canPayBail} data-dialog-initial-focus>{ui.panel.payBail} {money(edition.economy.jailBail)}</button>
             {canUseJailCard && <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>}
@@ -669,6 +674,7 @@ export default function GamePanel({
           <RentStrip game={game} index={game.players[game.current].position} language={language} />
           <GroupProgress game={game} index={game.players[game.current].position} language={language} />
           {game.players[game.current].cash >= price && <p className="panel__purchase-cash">{ui.panel.cashAfterPurchase} <strong>{money(game.players[game.current].cash - price, language)}</strong></p>}
+          {hints && <AdviceNote game={game} language={language} />}
           <p id="purchase-pass-hint" className="panel__purchase-hint">{game.houseRules?.includes('noAuctions') ? houseRuleTexts[language].passHint : ui.panel.passHint}</p>
           <div className="panel__debt-actions">
             <button type="button" onClick={onBuy} disabled={!canBuy} data-dialog-initial-focus>{ui.panel.buyProperty}<small> {money(price)}</small></button>
@@ -708,6 +714,7 @@ export default function GamePanel({
           </dl>
           {auctionBidder ? (
             <>
+              {hints && <AdviceNote game={game} language={language} />}
               <form className="panel__auction-form" onSubmit={(event) => {
                 event.preventDefault()
                 const amount = Number(auctionBid)

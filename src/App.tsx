@@ -56,6 +56,8 @@ import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, keepGameSave, no
 import { changePlayer } from './game/change-player'
 import { recordFinishedGame } from './game/finished-games'
 import { keepForLater, readOtherGames, removeCopiesOf } from './game/other-games'
+import { persistHints, readHints } from './components/AdviceNote'
+import { adviceTexts } from './i18n/advice'
 import KeepAlert from './components/KeepAlert'
 import OtherGames from './components/OtherGames'
 import type { KeepProblem } from './i18n/otherGames'
@@ -127,6 +129,7 @@ export default function App() {
   // The saved game cannot simply wait among the others: the question is answered by a second tap, but not by a double tap.
   const [keepProblem, setKeepProblem] = useState<KeepProblem | null>(null)
   const [changingPlayer, setChangingPlayer] = useState(false)
+  const [hints, setHints] = useState(readHints)
   const askedAt = useRef(0)
   const keepSavedGame = (instead?: GameState): boolean => {
     if (!savedGame) return true
@@ -369,6 +372,16 @@ export default function App() {
           </label>
           <span id="auto-end-turn-hint" className="header__preference-hint">{ui.panel.autoEndTurnHint}</span>
         </div>
+        <div className="header__preference">
+          <label>
+            <input type="checkbox" checked={hints} aria-describedby="hints-hint" onChange={(event) => {
+              setHints(event.target.checked)
+              persistHints(event.target.checked)
+            }} />
+            <span>{adviceTexts[language].setting}</span>
+          </label>
+          <span id="hints-hint" className="header__preference-hint">{adviceTexts[language].settingHint}</span>
+        </div>
         {touch && <VibrationControl events={displayGame.events} rollId={diceRoll.rollId} language={language} />}
         <PwaWakeLockControl language={language} />
         {game.phase !== 'gameOver' && <SaveGameFile game={game} language={language} share={touch} />}
@@ -391,7 +404,7 @@ export default function App() {
               setMovementRevision((revision) => revision + 1)
             }
           }}>
-            <PhoneStatus game={displayGame} language={language} spaceName={space.name} diceRoll={diceRoll}
+            <PhoneStatus hints={hints} game={displayGame} language={language} spaceName={space.name} diceRoll={diceRoll}
               onRoll={still ? () => update((g) => rollAndMove(g, rollAppDice())) : undefined} />
           </Board>
           <div className="game-layout__panel">
@@ -417,6 +430,7 @@ export default function App() {
               cardStop={cardStop}
               readCardId={readCardId}
               autoEndTurn={autoEndTurn}
+              hints={hints}
               onNewGame={() => {
                 removeGameSave()
                 leaveGame(readOtherGames()[0]?.game ?? null)

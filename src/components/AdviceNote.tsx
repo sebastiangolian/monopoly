@@ -1,0 +1,46 @@
+import { getEdition } from '../editions'
+import { formatCurrency } from '../editions/format'
+import { getAdvice, type Advice } from '../game/advice'
+import type { GameState } from '../game/state'
+import { adviceTexts } from '../i18n/advice'
+import type { Language } from '../i18n/types'
+import { interpolate } from '../i18n/ui'
+
+const STORAGE_KEY = 'monopoly-hints'
+
+export function readHints(): boolean {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+export function persistHints(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, String(enabled))
+  } catch {
+    // The preference still works for this session when storage is unavailable.
+  }
+}
+
+export function describeAdvice(advice: Advice, game: GameState, language: Language): string {
+  const t = adviceTexts[language]
+  const edition = getEdition(game.editionId)
+  switch (advice.type) {
+    case 'buy': return advice.reason === 'blocks'
+      ? interpolate(t.blocks, { player: game.players.find(({ id }) => id === advice.playerId)?.name ?? '' })
+      : t[advice.reason]
+    case 'pass': return t.pass
+    case 'bid': return interpolate(t.bid, { amount: formatCurrency(advice.limit, edition, language) })
+    case 'dropOut': return advice.reason === 'cash' ? t.dropCash : t.dropValue
+    case 'jail': return advice.action === 'rollForDoubles' ? advice.reason === 'safe' ? t.staySafe : t.stayCash : t[advice.action]
+    case 'build': return interpolate(t[advice.building], { space: edition.spaces[advice.propertyIndex].space.name })
+  }
+}
+
+/** One line for beginners: what a hard computer would do now, and why. */
+export default function AdviceNote({ game, language, id }: { game: GameState; language: Language; id?: string }) {
+  const advice = getAdvice(game)
+  return advice && <p id={id} className="advice"><span aria-hidden="true">💡</span> <span>{describeAdvice(advice, game, language)}</span></p>
+}
