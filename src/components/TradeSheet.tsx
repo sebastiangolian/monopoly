@@ -85,10 +85,11 @@ export default function TradeSheet({ game, language, trade, sheetRef, acceptRef,
           </div>
         )}
         {trade.answer && <p className="haggle__answer" role="status" ref={scrollToAnswer}>{interpolate(haggleTexts[language].lastWord, { player: proposer?.name ?? '' })}</p>}
+        {/* Above the two answers, which stay in view while the rest scrolls. */}
+        {onCounter && getCounterTable(game) && <button type="button" className="panel__trade-counter" onClick={onCounter}>{counterOfferTexts[language].open}</button>}
         <div className="panel__trade-actions">
           <button ref={acceptRef} type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
           <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()} data-dialog-initial-focus>{dictionary.dialogs.rejectTrade}</button>
-          {onCounter && getCounterTable(game) && <button type="button" className="panel__trade-counter" onClick={onCounter}>{counterOfferTexts[language].open}</button>}
         </div>
         </>
       )}

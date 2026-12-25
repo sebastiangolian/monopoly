@@ -2563,9 +2563,13 @@
   margin: 0;
 }
 /* A third answer to an offer, less in view than yes and no. */
-.panel__trade-actions > .panel__trade-counter {
-  grid-column: 1 / -1;
+.mobile-game-sheet .panel__trade-counter {
+  justify-self: center;
+  width: auto;
   min-height: 2.75rem;
+  margin: 0 auto;
+  box-shadow: none;
+  font-size: min(0.95rem, 4.6vw);
   border: 0;
   background: none;
   color: var(--color-text-strong);
