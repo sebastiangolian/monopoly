@@ -15,7 +15,7 @@ A classic-rules Monopoly game for 2–4 players on one device: people taking tur
 3. Add 2–4 players. Set each one to **Human** or **Computer** (easy, normal or hard); at least one must be human. Tap the piece next to a name to choose another one.
 4. Choose the game length: no limit, or 10, 20 or 30 rounds.
 5. Select **Start game**. Each player starts on GO with $1,500 (or the same amount in the edition's currency). The game rolls the dice for everyone, and the highest roll starts.
-6. Share the device and pass it to the player whose turn is shown. Computer players act on their own; you can change their speed, pause them or skip to your turn. They trade with each other and make you offers when both sides gain.
+6. Share the device and pass it to the player whose turn is shown. Computer players act on their own; you can change their speed, pause them or skip to your turn. When every person is bankrupt, **Show the result** plays the rest of the game at once. They trade with each other and make you offers when both sides gain.
 
 **House rules**, below the length of the game, adds a Free Parking pot, double pay on GO or a game without auctions. Two more make the game shorter: four random spaces for everyone from the start, and an end at the first bankruptcy. In games between computers they cut the usual length from about 85 to 55 rounds with three players and from 75 to 30 with four. They apply to the whole game, and **How to play** lists them during it.
 

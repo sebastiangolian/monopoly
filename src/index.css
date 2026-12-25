@@ -4173,8 +4173,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 /* Danger: destructive or rejection actions. */
 .panel__trade-actions .panel__trade-reject,
 .panel__restart button,
-.header__settings-menu .header__restart,
-.panel__bankruptcy button {
+.header__settings-menu .header__restart {
   border-color: var(--color-danger);
   background: var(--color-danger-subtle);
   color: var(--color-danger);
@@ -4183,8 +4182,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 @media (hover: hover) {
   .panel__trade-actions .panel__trade-reject:not(:disabled):hover,
   .panel__restart button:not(:disabled):hover,
-  .header__settings-menu .header__restart:not(:disabled):hover,
-  .panel__bankruptcy button:not(:disabled):hover {
+  .header__settings-menu .header__restart:not(:disabled):hover {
     border-color: var(--color-danger-hover);
     background: var(--color-danger-subtle);
     color: var(--color-danger-hover);

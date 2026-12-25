@@ -379,6 +379,12 @@ export default function App() {
     setGame((current) => current === game ? move.after : current)
     setMoves((earlier) => isReversible(move) ? [...earlier.at(-1)?.after === game ? earlier : [], move] : [])
   }
+  /** Goes on to a later moment without the way there: a new board has no moves left to play one after the other. */
+  const showNow = (next: GameState) => {
+    presentedGameRef.current = next
+    setOpenedGames((count) => count + 1)
+    setGame(next)
+  }
   const undo = () => {
     const move = moves.at(-1)
     if (!still || move?.after !== game) return
@@ -451,7 +457,7 @@ export default function App() {
               onToggleComputerActionsPaused={() => setComputerActionsPaused((paused) => !paused)}
               onSkipToHumanTurn={() => {
                 setComputerActionsPaused(false)
-                setGame((current) => current === game ? skipComputerActionsUntilHuman(current, rollAppRandom) : current)
+                showNow(skipComputerActionsUntilHuman(game, rollAppRandom))
               }}
               canSkipToHumanTurn={(() => {
                 const actorId = getComputerActorId(game)

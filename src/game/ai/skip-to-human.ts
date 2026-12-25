@@ -2,15 +2,24 @@ import type { GameState } from '../state'
 import type { RandomSource } from './index'
 import { advanceComputerState, getComputerActorId } from './driver'
 
-/** Resolve consecutive computer decisions synchronously, stopping at a human actor or game over. */
+/** False once every person is bankrupt: the rest of the game is played by computers alone. */
+export function hasPeopleLeft(state: GameState): boolean {
+  return state.players.some((player) => player.controller === 'human' && !player.bankrupt)
+}
+
+/**
+ * Resolve consecutive computer decisions synchronously, stopping at a human actor or game over. Without people the
+ * rest of the game is played: that took computers at most about 1100 decisions from the very first turn on.
+ */
 export function skipComputerActionsUntilHuman(
   initial: GameState,
   random: RandomSource = Math.random,
 ): GameState {
   let state = initial
   let transitions = 0
+  const most = hasPeopleLeft(initial) ? 1000 : 20_000
 
-  while (state.phase !== 'gameOver' && transitions < 1000) {
+  while (state.phase !== 'gameOver' && transitions < most) {
     const actorId = getComputerActorId(state)
     if (actorId === undefined) break
     const actor = state.players.find((player) => player.id === actorId)

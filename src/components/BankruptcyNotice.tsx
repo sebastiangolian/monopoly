@@ -3,16 +3,19 @@ import type { BankruptcySummary, GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getGameView } from './gameView'
 import { interpolate } from '../i18n/ui'
+import { peopleOutTexts } from '../i18n/peopleOut'
 
 type Props = {
   game: GameState
   language: Language
   summary: BankruptcySummary
   close: ReactNode
+  /** Plays the rest of the game at once, when only computers are left. */
+  onShowResult?: () => void
 }
 
 /** What a bankrupt player leaves behind, and to whom. */
-export default function BankruptcyNotice({ game, language, summary, close }: Props) {
+export default function BankruptcyNotice({ game, language, summary, close, onShowResult }: Props) {
   const { edition, board, money, mortgageInterestFor, ui, dictionary } = getGameView(game, language)
   const transferredMortgages = summary.creditorName
     ? summary.properties.map((name) => edition.spaces.findIndex((candidate) => candidate.space.name === name))
@@ -42,6 +45,12 @@ export default function BankruptcyNotice({ game, language, summary, close }: Pro
         <>
           {summary.buildingProceeds > 0 && <p><strong>{ui.panel.buildingsLiquidated}</strong> {money(summary.buildingProceeds)} {ui.panel.returnedToBank}</p>}
           <p>{ui.panel.assetsReturned}</p>
+        </>
+      )}
+      {onShowResult && (
+        <>
+          <p><strong>{peopleOutTexts[language].note}</strong></p>
+          <button type="button" className="panel__notice-result" onClick={onShowResult}>{peopleOutTexts[language].result}</button>
         </>
       )}
       {close}
