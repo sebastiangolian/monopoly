@@ -264,7 +264,7 @@ export default function PropertiesTab({ game, language, propertyManager, moving,
                     )}
                     {mortgaged ? (
                       <button type="button" onClick={() => { if (isSteady('unmortgage')) onUnmortgage(index) }} disabled={!canUnmortgage}
-                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : ui.panel.notEnoughCashUnmortgage}>
+                        title={canUnmortgage ? undefined : !debtActionAllowed ? ui.panel.unmortgageDebt : propertyManager.cash < releaseCost ? ui.panel.notEnoughCashUnmortgage : undefined}>
                         {interpolate(ui.panel.unmortgageAction, { amount: money(releaseCost) })}
                       </button>
                     ) : (

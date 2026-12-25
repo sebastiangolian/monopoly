@@ -62,6 +62,32 @@ describe('a counter-offer', () => {
     expect(getCounterTable(computer(offered(), 1))).toBeNull()
   })
 
+  it('is a yes when a computer gets at least what it has offered itself', () => {
+    // A hard computer with two light blues offers a price for the third that it would refuse from a person.
+    const base = createGame(['Ann', 'Bob'])
+    const game: GameState = {
+      ...base, phase: 'endTurn', owners: { 6: 0, 8: 0, 9: 1, 12: 1, 15: 0 },
+      players: base.players.map((player) => player.id === 0 ? { ...player, controller: 'computer', difficulty: 'hard' } : player),
+    }
+    const offer = advanceComputerState(game, () => 0.5)
+    expect(offer).toMatchObject({ phase: 'trade', trade: { proposerId: 0, recipientId: 1, request: { properties: [9] } } })
+    const sum = offer.trade!.offer.cash - offer.trade!.request.cash
+    expect(sum).toBeGreaterThan(200)
+    const give: TradeAssets = { ...nothing, properties: [9] }
+    const answer = (goods: TradeAssets, cash: number) => counterTrade(offer, goods, { ...nothing, cash, properties: offer.trade!.offer.properties })
+    for (const cash of [sum, sum - 10]) {
+      const accepted = answer(give, cash)
+      expect(accepted).toMatchObject({ phase: 'endTurn', trade: null, owners: { 9: 0 } })
+      expect(accepted.players[1].cash).toBe(1500 + cash)
+      expect(validateGameState(accepted)).toBe(true)
+    }
+    expect(answer({ ...give, properties: [9, 12] }, sum)).toMatchObject({ phase: 'endTurn', owners: { 9: 0, 12: 0 } })
+    // More than that is for the computer to judge, and so is a mortgaged space on top.
+    expect(answer(give, sum + 10)).toMatchObject({ phase: 'trade', trade: { proposerId: 1, recipientId: 0 } })
+    expect(counterTrade({ ...offer, mortgaged: [12] }, { ...give, properties: [9, 12] }, { ...nothing, cash: sum })).toMatchObject({ phase: 'trade' })
+    expect(counterTrade(offer, give, { ...nothing, cash: sum, properties: [15] })).toMatchObject({ phase: 'trade' })
+  })
+
   it('never makes or loses money, whatever is offered', () => {
     let seed = 7
     const random = (limit: number) => { seed = (seed * 48271) % 2147483647; return seed % limit }

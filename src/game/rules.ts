@@ -1797,6 +1797,22 @@ export function getCounterTable(state: GameState): GameState | null {
   return { ...state, phase: 'endTurn', trade: null, debt: null, current }
 }
 
+/**
+ * The sum a computer has offered itself for these goods, or for fewer of them; below zero what it asked for. A
+ * counter-offer that pays it at least that much is a yes to its own words. Null when it has named no such sum.
+ */
+export function getOwnTerms(state: GameState, offer: TradeAssets, request: TradeAssets): number | null {
+  const { trade } = state
+  if (!trade || state.players.find((player) => player.id === trade.proposerId)?.controller !== 'computer') return null
+  const within = <T,>(part: readonly T[], whole: readonly T[]) =>
+    part.every((item) => part.filter((other) => other === item).length <= whole.filter((other) => other === item).length)
+  const goodsWithin = (part: TradeAssets, whole: TradeAssets) => within(part.properties, whole.properties) && within(part.jailFreeCards, whole.jailFreeCards)
+  if (!goodsWithin(request, trade.offer) || !goodsWithin(trade.request, offer)) return null
+  // A mortgaged space on top costs it the interest at once.
+  if (offer.properties.some((index) => !trade.request.properties.includes(index) && state.mortgaged.includes(index))) return null
+  return trade.offer.cash - trade.request.cash
+}
+
 /** Answers an offer with another one: the first is rejected, and its proposer decides on the new one. The same terms accept it. */
 export function counterTrade(state: GameState, offer: TradeAssets, request: TradeAssets): GameState {
   const { trade } = state
@@ -1807,6 +1823,8 @@ export function counterTrade(state: GameState, offer: TradeAssets, request: Trad
   if (getTradeOfferKey(playerId, partnerId, offer, request) === getTradeOfferKey(playerId, partnerId, trade.request, trade.offer)) return acceptTrade(state, playerId)
   const name = (id: number) => state.players.find((player) => player.id === id)!.name
   const copy = (assets: TradeAssets): TradeAssets => ({ cash: assets.cash, properties: [...assets.properties], jailFreeCards: [...assets.jailFreeCards] })
+  const ownTerms = getOwnTerms(state, offer, request)
+  if (ownTerms !== null && request.cash - offer.cash <= ownTerms) return acceptTrade({ ...state, trade: { ...trade, offer: copy(request), request: copy(offer) } }, playerId)
   return recordEvent({
     ...rejectTrade(state, playerId),
     phase: 'trade',

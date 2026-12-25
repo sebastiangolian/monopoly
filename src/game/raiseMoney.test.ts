@@ -71,6 +71,18 @@ describe('raising money for a purchase', () => {
     expect(game.events?.find((event) => event.type === 'purchaseDeclined')).toMatchObject({ cannotAfford: true })
   })
 
+  it('makes a hard computer mortgage as much as a bid needs, not only the price', () => {
+    // $40 and States Avenue make $110: Baltic Avenue costs $60, but a bid needs $20 on top of the reserve of $180.
+    const start = short(40, { phase: 'roll', owners: { 1: 0, 5: 0, 13: 0 } })
+    const hard = { ...start, players: start.players.map((player) => player.id === 0 ? { ...player, position: 0, controller: 'computer' as const, difficulty: 'hard' as const } : player) }
+    let game = advanceComputerState(rollAndMove(hard, [1, 2]), () => 0.5)
+    expect([...game.mortgaged].sort((a, b) => a - b)).toEqual([5, 13])
+    expect(game).toMatchObject({ phase: 'decision' })
+    game = advanceComputerState(game, () => 0.5)
+    expect(game.phase).toBe('auction')
+    expect(chooseAuctionBid({ ...game, auction: { ...game.auction!, currentBidderId: 0 } }, 0).bid).not.toBeNull()
+  })
+
   it('buys at once for a hard computer when there are no auctions', () => {
     const game = short(210, { owners: { 37: 0, 5: 0, 15: 0 }, houseRules: ['noAuctions'] })
     let hard: GameState = { ...game, players: game.players.map((player) => player.id === 0 ? { ...player, controller: 'computer' as const, difficulty: 'hard' as const } : player) }

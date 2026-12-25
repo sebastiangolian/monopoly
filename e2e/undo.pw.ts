@@ -68,18 +68,20 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
   })
 }
 
-test.describe('a debt', () => {
-  test.use({ viewport: { width: 280, height: 653 }, hasTouch: true, isMobile: true, e2eConfig: { dice: [1, 3], propertyOwners: { 1: 0, 3: 0 }, playerCash: [20, 1500] } })
+for (const [width, height] of [[280, 653], [390, 740], [740, 390], [844, 390], [932, 430]] as const) test.describe(`a debt ${width}x${height}`, () => {
+  test.use({ viewport: { width, height }, hasTouch: true, isMobile: true, e2eConfig: { dice: [1, 3], propertyOwners: { 1: 0, 3: 0 }, playerCash: [20, 1500] } })
   test('a mortgage too much can be taken back while the money is raised', async ({ game, page }) => {
     void game
+    await page.addInitScript(() => localStorage.setItem('monopoly-language', 'pl'))
     await page.goto('/')
     await page.locator('.setup__start').click()
     await page.locator('.mobile-action-bar__actions > button').first().click()
     await page.locator('.panel__debt-manage').click()
-    await page.locator('.panel__property-item').first().getByRole('button', { name: /Mortgage/ }).click()
+    await page.locator('.panel__property-item').first().getByRole('button', { name: /Zastaw/ }).click()
     await expect.poll(async () => (await read(page)).cash).toBe(30)
     await page.screenshot({ path: 'test-results/undo-debt.png' })
-    expect(await page.locator('.mobile-action-bar__actions').evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+    const cut = await page.locator('.mobile-action-bar__actions').evaluate((element) => [element, ...element.children].filter((part) => part.checkVisibility() && part.scrollWidth > part.clientWidth + 1).map((part) => part.textContent))
+    expect(cut).toEqual([])
     await page.locator('.mobile-action-bar__undo').click()
     expect(await read(page)).toMatchObject({ cash: 0, mortgaged: [], phase: 'debt' })
   })

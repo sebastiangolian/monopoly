@@ -304,6 +304,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Follow-ups of a review of raising money, and the new moves in the help | #346 |
 | A counter-offer as the third answer to a trade | #347 |
 | A head start in cash for chosen players | #348 |
+| Computers keep their word in a counter-offer, and mortgage enough for a bid | #349 |
 
 ## Definition of done (version 1.0)
 

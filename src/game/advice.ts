@@ -3,7 +3,7 @@ import { chooseAuctionBid } from './ai/auction-strategy'
 import { chooseHotelToBuild, chooseHouseToBuild } from './ai/building-strategy'
 import { getCashReserve } from './ai/cash-reserve'
 import { chooseComputerAction, completesGroup } from './ai/index'
-import { chooseMortgageForPurchase } from './ai/debt-strategy'
+import { canBid, chooseMortgagesForPurchase } from './ai/debt-strategy'
 import { canBuy, canPayBail, canRaiseMissing, jailAttemptsLeft } from './rules'
 import type { GameState } from './state'
 
@@ -51,11 +51,12 @@ export function getAdvice(game: GameState): Advice | null {
   const choose = () => chooseComputerAction(asComputer, actor.id, () => 0.5).type
   switch (game.phase) {
     case 'decision':
-      if (!canBuy(game)) return chooseMortgageForPurchase(asComputer, actor.id) !== null ? { type: 'raise', auction: !game.houseRules?.includes('noAuctions') } : canRaiseMissing(game) ? { type: 'pass' } : null
+      if (!canBuy(game)) return chooseMortgagesForPurchase(asComputer, actor.id).length > 0 ? { type: 'raise', auction: !game.houseRules?.includes('noAuctions') } : canRaiseMissing(game) ? { type: 'pass' } : null
       if (choose() === 'buy') return whyBuy(game, actor.id, actor.position)
       // The player has just raised the money for the last space of a set, as the hint said.
       if (hasRaisedMoney(game) && completesGroup(asComputer, actor.id)) {
-        return game.houseRules?.includes('noAuctions') ? whyBuy(game, actor.id, actor.position) : { type: 'pass', reason: 'auction' }
+        // With too little for a bid on top of the reserve, buying is the only way to the set.
+        return game.houseRules?.includes('noAuctions') || !canBid(asComputer, actor.id) ? whyBuy(game, actor.id, actor.position) : { type: 'pass', reason: 'auction' }
       }
       return { type: 'pass' }
     case 'auction': {

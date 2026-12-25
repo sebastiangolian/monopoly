@@ -353,6 +353,12 @@ export default function GamePanel({
     // The answer to a wish for more is scrolled to instead.
     if (tradeDialogRef.current && !game.trade?.answer) tradeDialogRef.current.scrollTop = 0
   }, [game.phase, game.trade, tradeRevealed, computerTradeRecipient])
+  // Without an answer the form gives the keyboard back to the button that opened it, not to Reject.
+  const counterWasOpen = useRef(false)
+  useEffect(() => {
+    if (counterWasOpen.current && !counterOpen) tradeDialogRef.current?.querySelector<HTMLElement>('.panel__trade-counter')?.focus()
+    counterWasOpen.current = counterOpen
+  }, [counterOpen])
   useKeepFocus(panelRef, actionBarRef)
   useInputInView()
   // Only a new request opens the confirmation; a panel mounted for a new game ignores old ones.
@@ -501,7 +507,7 @@ export default function GamePanel({
           game={counterTable}
           language={language}
           proposerId={game.trade.recipientId}
-          counter={{ partnerId: game.trade.proposerId, offer: game.trade.request, request: game.trade.offer }}
+          counter={{ game, partnerId: game.trade.proposerId, offer: game.trade.request, request: game.trade.offer }}
           sectionRef={tradeCreateDialogRef}
           onClose={() => setCounteredTrade(undefined)}
           onSubmit={(_, offer, request) => onCounterTrade?.(offer, request)}
