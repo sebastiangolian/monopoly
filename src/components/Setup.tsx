@@ -8,6 +8,7 @@ import type { GameSetup } from '../game/setup-preferences'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import type { Edition } from '../editions/types'
 import { getComputerName, isGeneratedComputerName } from './computerNames'
+import FinishedGames from './FinishedGames'
 import HowToPlay from './HowToPlay'
 import TokenFigure from './TokenFigure'
 import { useInputInView } from './useInputInView'
@@ -90,6 +91,7 @@ export default function Setup({
     >
       <div className="setup__heading">
         <h2 id="setup-heading">{t.setupTitle}</h2>
+        <FinishedGames language={language} />
         <HowToPlay language={language} />
       </div>
       <fieldset className="setup__editions">

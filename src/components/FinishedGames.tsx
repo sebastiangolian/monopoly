@@ -1,0 +1,68 @@
+import { useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
+import { getEdition } from '../editions'
+import { formatCurrency } from '../editions/format'
+import { clearFinishedGames, countWins, readFinishedGames } from '../game/finished-games'
+import { PLAYER_COLORS } from '../game/rules'
+import { getDictionary } from '../i18n'
+import { finishedGamesTexts } from '../i18n/finishedGames'
+import type { Language } from '../i18n/types'
+import { getUi, interpolate } from '../i18n/ui'
+import TokenFigure from './TokenFigure'
+
+/** A button on the new game screen that opens the games finished on this device; nothing before the first one. */
+export default function FinishedGames({ language }: { language: Language }) {
+  const [games, setGames] = useState(readFinishedGames)
+  const [open, setOpen] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  if (games.length === 0) return null
+  const t = finishedGamesTexts[language]
+  const ui = getUi(language)
+  const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' })
+  return (
+    <>
+      <button ref={button} type="button" className="finished-games__open" aria-haspopup="dialog" onClick={() => setOpen(true)}>{interpolate(t.open, { count: games.length })}</button>
+      {open && createPortal(
+        <dialog ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal() }} className="how-to-play finished-games" aria-labelledby="finished-games-title"
+          onClose={() => { setOpen(false); setConfirming(false); button.current?.focus() }}
+          onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
+          <header className="how-to-play__header">
+            <h2 id="finished-games-title">{t.title}</h2>
+            <button type="button" onClick={(event) => event.currentTarget.closest('dialog')?.close()}>{getDictionary(language).common.close}</button>
+          </header>
+          <section className="finished-games__wins" aria-labelledby="finished-games-wins">
+            <h3 id="finished-games-wins">{t.wins}</h3>
+            <ul>{countWins(games).map(({ name, wins }) => <li key={name}><span>{name}</span> <strong>{wins}</strong></li>)}</ul>
+          </section>
+          <ol className="finished-games__list">
+            {games.map((game) => {
+              const edition = getEdition(game.editionId)
+              return (
+                <li key={game.key}>
+                  <p className="finished-games__when"><time dateTime={new Date(game.finishedAt).toISOString()}>{date.format(game.finishedAt)}</time> · {edition.name} · {interpolate(t.round, { count: game.rounds })}</p>
+                  <ol>
+                    {game.players.map((player, place) => (
+                      <li key={player.seat} className={place === 0 ? 'is-winner' : undefined} style={{ '--player-color': PLAYER_COLORS[player.seat] } as CSSProperties}>
+                        <span className="setup__player-token" data-player-number={player.seat + 1} aria-hidden="true"><TokenFigure index={player.seat} /></span>
+                        <span className="finished-games__name">{player.name}</span>
+                        <span className="finished-games__worth">{player.bankrupt ? ui.panel.bankrupt.replace(/[()]/g, '') : formatCurrency(player.netWorth, edition, language)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </li>
+              )
+            })}
+          </ol>
+          <button type="button" className="finished-games__clear" onClick={(event) => {
+            if (!confirming) { setConfirming(true); return }
+            clearFinishedGames()
+            event.currentTarget.closest('dialog')?.close()
+            setGames([])
+          }}>{confirming ? t.confirmClear : t.clear}</button>
+        </dialog>,
+        document.body,
+      )}
+    </>
+  )
+}

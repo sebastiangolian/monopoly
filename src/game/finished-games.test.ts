@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest'
+import { clearFinishedGames, countWins, FINISHED_GAMES_STORAGE_KEY, MAX_FINISHED_GAMES, readFinishedGames, recordFinishedGame } from './finished-games'
+import { createGame } from './rules'
+import type { GameState } from './state'
+
+function memoryStorage(initial: string | null = null) {
+  let value = initial
+  return { getItem: () => value, setItem: (_: string, next: string) => { value = next }, removeItem: () => { value = null } }
+}
+
+const finished = (seed: number, winnerId = 1): GameState => {
+  const game = createGame(['Ann', 'Bob'], { seed })
+  return { ...game, phase: 'gameOver', winnerId, round: 12, bankruptcyOrder: [1 - winnerId], players: game.players.map((player) => player.id === winnerId ? { ...player, cash: 2100 } : { ...player, cash: 0, bankrupt: true }) }
+}
+
+describe('finished games', () => {
+  it('keeps the winner first, with the seat that gives the piece', () => {
+    const storage = memoryStorage()
+    recordFinishedGame(finished(1), 1000, storage)
+    expect(readFinishedGames(storage)).toMatchObject([{ finishedAt: 1000, rounds: 12, players: [{ name: 'Bob', seat: 1, netWorth: 2100, bankrupt: false }, { name: 'Ann', seat: 0, bankrupt: true }] }])
+  })
+
+  it('records a game once, and only when it is over', () => {
+    const storage = memoryStorage()
+    recordFinishedGame(createGame(['Ann', 'Bob'], { seed: 1 }), 1, storage)
+    expect(readFinishedGames(storage)).toEqual([])
+    recordFinishedGame(finished(1), 1, storage)
+    recordFinishedGame(finished(1), 2, storage)
+    expect(readFinishedGames(storage)).toHaveLength(1)
+  })
+
+  it('keeps the newest games up to the limit', () => {
+    const storage = memoryStorage()
+    for (let seed = 1; seed <= MAX_FINISHED_GAMES + 3; seed++) recordFinishedGame(finished(seed), seed, storage)
+    const games = readFinishedGames(storage)
+    expect(games).toHaveLength(MAX_FINISHED_GAMES)
+    expect(games[0].finishedAt).toBe(MAX_FINISHED_GAMES + 3)
+  })
+
+  it('leaves out entries it cannot read and survives a storage that refuses', () => {
+    const good = memoryStorage()
+    recordFinishedGame(finished(1), 5, good)
+    const [entry] = readFinishedGames(good)
+    expect(readFinishedGames(memoryStorage(JSON.stringify([{ ...entry, editionId: 'moon' }, null, entry])))).toEqual([entry])
+    expect(readFinishedGames(memoryStorage('{broken'))).toEqual([])
+    const full = { getItem: () => null, setItem: () => { throw new Error(FINISHED_GAMES_STORAGE_KEY) }, removeItem: () => {} }
+    expect(() => recordFinishedGame(finished(1), 5, full)).not.toThrow()
+  })
+
+  it('counts the wins and forgets everything when cleared', () => {
+    const storage = memoryStorage()
+    recordFinishedGame(finished(1, 0), 1, storage)
+    recordFinishedGame(finished(2, 1), 2, storage)
+    recordFinishedGame(finished(3, 1), 3, storage)
+    expect(countWins(readFinishedGames(storage))).toEqual([{ name: 'Bob', wins: 2 }, { name: 'Ann', wins: 1 }])
+    clearFinishedGames(storage)
+    expect(readFinishedGames(storage)).toEqual([])
+  })
+})

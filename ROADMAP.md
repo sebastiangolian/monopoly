@@ -252,6 +252,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Amounts being typed stay above the keyboard sideways | #294 |
 | The action bar and the tabs with enlarged text | #295 |
 | Final standings and statistics laid out for phones | #296 |
+| The games finished on this device | #297 |
 
 ## Definition of done (version 1.0)
 

@@ -3479,6 +3479,19 @@
     font-size: 1.25rem;
   }
 
+  /* Two buttons beside the title: a word never breaks, also on the narrowest phones. */
+  .setup__heading {
+    gap: 0.5rem;
+  }
+
+  .setup__heading > button {
+    flex: none;
+    max-width: 6.5rem;
+    padding-inline: min(0.8rem, 2.4vw);
+    font-size: min(0.95rem, 4vw);
+    overflow-wrap: normal;
+  }
+
   .setup__editions {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.35rem;
