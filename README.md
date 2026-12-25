@@ -39,7 +39,7 @@ If you cannot pay a required amount, the game pauses on the debt screen. It says
 
 **End turns automatically** in Settings ends a turn two seconds after its last move; touch the screen to keep the turn, for example to build or trade.
 
-**Hints** in Settings, off by default, helps beginners: one line says what a hard computer would do in your place, and why, when you buy, bid, may build or sit in Jail.
+**Hints** in Settings, off by default, helps beginners: one line says what a hard computer would do in your place, and why, when you buy, bid, may build, sit in Jail or answer a trade. A trade worth proposing opens as a form that is already filled in.
 
 ### Play on a phone
 

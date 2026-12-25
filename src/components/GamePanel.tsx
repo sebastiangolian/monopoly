@@ -14,6 +14,7 @@ import { getCounterTable, getDecisionCost, missingMoney } from '../game/rules'
 import { raiseMoneyTexts } from '../i18n/raiseMoney'
 import { undoTexts } from '../i18n/undo'
 import { playersAfterActiveInTurnOrder, type Debt, type DeckName, type GameState, type TradeAssets } from '../game/state'
+import type { ComputerTradeProposal } from '../game/ai/trade-proposal'
 import type { ComputerTurnSpeed } from '../game/ai/turn-preferences'
 import { getComputerActorId } from '../game/ai/driver'
 import type { Language } from '../i18n/types'
@@ -34,6 +35,8 @@ import { getGameView } from './gameView'
 
 /** A tap this soon after the last undo was meant for the undo button. */
 const UNDO_SETTLE_MS = 500
+
+export type TradeRequest = { index: number; proposal?: Pick<ComputerTradeProposal, 'recipientId' | 'offer' | 'request'> }
 
 type GamePanelProps = {
   game: GameState
@@ -92,8 +95,8 @@ type GamePanelProps = {
   moving?: boolean
   /** Increments when Restart is chosen in the header's Settings menu (Stage 56). */
   restartRequest?: number
-  /** A new object opens the trade form with that property of another player already chosen. */
-  tradeRequest?: { index: number } | null
+  /** A new object opens the trade form with that property of another player, or a whole proposal, already chosen. */
+  tradeRequest?: TradeRequest | null
   /** A piece waits on a card space until the card has been read. */
   cardStop?: CardStop | null
   /** The card event that was already shown that way. */
@@ -378,7 +381,7 @@ export default function GamePanel({
   useEffect(() => { setConfirmRestart(false) }, [openedGames])
   // A trade asked for on the board opens the form with the wanted property chosen.
   const handledTradeRequest = useRef(tradeRequest)
-  const [wantedProperty, setWantedProperty] = useState<number | null>(null)
+  const [wantedTrade, setWantedTrade] = useState<TradeRequest | null>(null)
   useEffect(() => {
     if (!tradeRequest || tradeRequest === handledTradeRequest.current) return
     handledTradeRequest.current = tradeRequest
@@ -386,10 +389,10 @@ export default function GamePanel({
     setHiddenSheetKey(null)
     setMobileTab('game')
     tradeCreateOpenerRef.current = document.querySelectorAll<HTMLElement>('.board .space')[tradeRequest.index]?.querySelector<HTMLElement>('.space__details-trigger') ?? null
-    setWantedProperty(tradeRequest.index)
+    setWantedTrade(tradeRequest)
     setTradeSheetOpen(true)
   }, [tradeRequest])
-  useEffect(() => { if (!tradeSheetOpen) setWantedProperty(null) }, [tradeSheetOpen])
+  useEffect(() => { if (!tradeSheetOpen) setWantedTrade(null) }, [tradeSheetOpen])
   // Automatic end of turn: any touch or key keeps the turn until the player ends it.
   const [turnKept, setTurnKept] = useState(false)
   if (turnKept && game.phase !== 'endTurn') setTurnKept(false)
@@ -516,7 +519,7 @@ export default function GamePanel({
         />
       )}
       {game.phase === 'trade' && game.trade && !counterOpen && (
-        <TradeSheet game={game} language={language} trade={game.trade} sheetRef={tradeDialogRef} acceptRef={tradeAcceptRef} revealed={tradeRevealed} sharedDevice={sharedDevice}
+        <TradeSheet game={game} language={language} hints={hints} trade={game.trade} sheetRef={tradeDialogRef} acceptRef={tradeAcceptRef} revealed={tradeRevealed} sharedDevice={sharedDevice}
           onReveal={() => setRevealedTrade(game.trade)} onHaggle={onHaggle} onAcceptTrade={onAcceptTrade} onRejectTrade={onRejectTrade} onCounter={onCounterTrade && (() => setCounteredTrade(game.trade))} />
       )}
       {tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && tradeProposer && (
@@ -524,7 +527,8 @@ export default function GamePanel({
           game={game}
           language={language}
           proposerId={tradeProposer.id}
-          wantedProperty={wantedProperty}
+          wantedProperty={wantedTrade?.index}
+          proposal={wantedTrade?.proposal}
           sectionRef={tradeCreateDialogRef}
           onClose={() => setTradeSheetOpen(false)}
           onSubmit={(recipientId, offer, request) => {

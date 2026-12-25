@@ -23,6 +23,8 @@ type Props = {
   wantedProperty?: number | null
   /** The offer this one answers, seen by the player who answers; its proposer is the only partner. `game` is the real one, with that offer. */
   counter?: { game: GameState; partnerId: number; offer: TradeAssets; request: TradeAssets }
+  /** An offer to start from. */
+  proposal?: { recipientId: number; offer: TradeAssets; request: TradeAssets }
   sectionRef?: Ref<HTMLElement>
   onSubmit: (recipientId: number, offer: TradeAssets, request: TradeAssets) => void
   onClose: () => void
@@ -34,21 +36,22 @@ const CASH_STEP = 50
 const TYPE_ORDER = { property: 0, railroad: 1, utility: 2 } as const
 
 /** Stage 50: the trade offer form, opened on demand as a dialog (desktop) or full-height sheet (phone). */
-export default function TradeProposalForm({ game, language, proposerId, wantedProperty = null, counter, sectionRef, onSubmit, onClose }: Props) {
+export default function TradeProposalForm({ game, language, proposerId, wantedProperty = null, counter, proposal, sectionRef, onSubmit, onClose }: Props) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
   const edition = getEdition(game.editionId)
   const board = edition.spaces.map(({ space }) => space)
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const partners = game.players.filter((candidate) => !candidate.bankrupt && candidate.id !== proposerId && (!counter || candidate.id === counter.partnerId))
+  const start = counter ?? proposal
   // With a single possible partner there is nothing to choose.
   const [recipient, setRecipient] = useState(wantedProperty !== null ? String(game.owners[wantedProperty]) : partners.length === 1 ? String(partners[0].id) : '')
-  const [offerCash, setOfferCash] = useState(String(counter?.offer.cash ?? 0))
-  const [requestCash, setRequestCash] = useState(String(counter?.request.cash ?? 0))
-  const [offerProperties, setOfferProperties] = useState<number[]>([...counter?.offer.properties ?? []])
-  const [requestProperties, setRequestProperties] = useState<number[]>(wantedProperty === null ? [...counter?.request.properties ?? []] : [wantedProperty])
-  const [offerCards, setOfferCards] = useState<DeckName[]>([...counter?.offer.jailFreeCards ?? []])
-  const [requestCards, setRequestCards] = useState<DeckName[]>([...counter?.request.jailFreeCards ?? []])
+  const [offerCash, setOfferCash] = useState(String(start?.offer.cash ?? 0))
+  const [requestCash, setRequestCash] = useState(String(start?.request.cash ?? 0))
+  const [offerProperties, setOfferProperties] = useState<number[]>([...start?.offer.properties ?? []])
+  const [requestProperties, setRequestProperties] = useState<number[]>(start ? [...start.request.properties] : wantedProperty === null ? [] : [wantedProperty])
+  const [offerCards, setOfferCards] = useState<DeckName[]>([...start?.offer.jailFreeCards ?? []])
+  const [requestCards, setRequestCards] = useState<DeckName[]>([...start?.request.jailFreeCards ?? []])
   const sendRef = useRef<HTMLButtonElement>(null)
   const proposer = game.players.find((player) => player.id === proposerId)
   const recipientPlayer = recipient === '' ? undefined : game.players.find((player) => player.id === Number(recipient))

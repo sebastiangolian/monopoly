@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getAdvice } from './advice'
 import { advanceComputerState } from './ai/driver'
-import { createGame, mortgageProperty, pass, rollAndMove } from './rules'
+import { createGame, mortgageProperty, pass, proposeTrade, rejectTrade, rollAndMove } from './rules'
 import type { GameState } from './state'
 
 /** Ann stands on Oriental Avenue (6) and may buy it; Vermont (8) and Connecticut (9) belong with it. */
@@ -100,5 +100,67 @@ describe('advice for beginners', () => {
     getAdvice(game)
     expect(JSON.stringify(game)).toBe(before)
     expect(getAdvice({ ...game, players: game.players.map((player) => ({ ...player, controller: 'computer', difficulty: 'normal' })) })).toBeNull()
+  })
+})
+
+describe('advice about trades', () => {
+  const table = (owners: Record<number, number>, controllers: readonly ('human' | 'computer')[], over: Partial<GameState> = {}): GameState => {
+    const base = createGame(['Ann', 'Bob', 'Cid'])
+    return { ...base, phase: 'endTurn', owners, players: base.players.map((player, index) => controllers[index] === 'computer' ? { ...player, controller: 'computer', difficulty: 'normal' } : player), ...over }
+  }
+
+  it('proposes one that brings a whole colour, and that a computer accepts', () => {
+    const game = table({ 6: 0, 8: 0, 9: 1 }, ['human', 'computer', 'human'])
+    const advice = getAdvice(game)
+    expect(advice).toMatchObject({ type: 'trade', proposal: { recipientId: 1, request: { properties: [9] } } })
+    if (advice?.type !== 'trade') return
+    const { recipientId, offer, request } = advice.proposal
+    const proposed = proposeTrade(game, 0, recipientId, offer, request)
+    expect(advanceComputerState(proposed).owners[9]).toBe(0)
+    // After a refusal the same trade is not proposed again at once.
+    expect(getAdvice(rejectTrade(proposed, 1))).toBeNull()
+  })
+
+  it('puts the trade for a whole colour before building', () => {
+    const own = { 1: 0, 3: 0 }
+    expect(getAdvice(table({ ...own, 6: 0, 8: 0, 9: 1 }, ['human', 'computer', 'human']))?.type).toBe('trade')
+    expect(getAdvice(table({ ...own, 6: 0, 8: 1, 9: 2 }, ['human', 'computer', 'computer']))?.type).toBe('build')
+  })
+
+  it('never tells one person to propose what it tells the other to reject', () => {
+    let seed = 5
+    const random = (limit: number) => { seed = (seed * 48271) % 2147483647; return seed % limit }
+    const streets = [1, 3, 6, 8, 9, 11, 13, 14, 16, 18, 19, 21, 23, 24, 26, 27, 29, 5, 15, 25, 12, 28]
+    let proposals = 0
+    for (let round = 0; round < 400; round++) {
+      const game = table(Object.fromEntries(streets.filter(() => random(10) > 0).map((street) => [street, random(3)])), ['human', 'human', 'human'])
+      const dealt = { ...game, players: game.players.map((player) => ({ ...player, cash: 100 + random(2000) })) }
+      const advice = getAdvice(dealt)
+      if (advice?.type !== 'trade') continue
+      proposals++
+      const { recipientId, offer, request } = advice.proposal
+      expect(getAdvice(proposeTrade(dealt, 0, recipientId, offer, request))).toEqual({ type: 'answer', reason: 'worth' })
+    }
+    expect(proposals).toBeGreaterThan(100)
+    // The last light blue alone is worth more to its owner than anybody should pay.
+    expect(getAdvice(table({ 6: 0, 8: 0, 9: 1 }, ['human', 'human', 'human']))).toBeNull()
+  })
+
+  it('tells what to answer, and why', () => {
+    const answer = (cash: number, proposer: 'human' | 'computer', owners: Record<number, number> = { 5: 1, 6: 0, 8: 0, 9: 1 }, property = 5) => {
+      const game = table(owners, [proposer, 'human', 'human'])
+      return getAdvice(proposeTrade(game, 0, 1, { cash, properties: [], jailFreeCards: [] }, { cash: 0, properties: [property], jailFreeCards: [] }))
+    }
+    expect(answer(50, 'human')).toEqual({ type: 'answer', reason: 'unfavourable' })
+    expect(answer(900, 'human')).toEqual({ type: 'answer', reason: 'worth' })
+    // The last light blue would give Ann the whole colour.
+    expect(answer(150, 'human', undefined, 9)).toEqual({ type: 'answer', reason: 'monopolyRisk' })
+    // Only a computer can be asked for more.
+    expect(answer(900, 'computer')).toEqual({ type: 'answer', reason: 'askMore' })
+    const last = proposeTrade(table({ 5: 1 }, ['computer', 'human', 'human']), 0, 1, { cash: 900, properties: [], jailFreeCards: [] }, { cash: 0, properties: [5], jailFreeCards: [] })
+    expect(getAdvice({ ...last, trade: { ...last.trade!, answer: 'lastWord' } })).toEqual({ type: 'answer', reason: 'worth' })
+    // A computer decides for itself.
+    const toComputer = proposeTrade(table({ 5: 1 }, ['human', 'computer', 'human']), 0, 1, { cash: 900, properties: [], jailFreeCards: [] }, { cash: 0, properties: [5], jailFreeCards: [] })
+    expect(getAdvice(toComputer)).toBeNull()
   })
 })
