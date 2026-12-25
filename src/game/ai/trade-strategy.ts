@@ -1,3 +1,4 @@
+import { expectedLastRound } from '../playTime'
 import { getEdition } from '../../editions'
 import { transferInterest, validateTrade } from '../rules'
 import { CLASSIC_RAILROAD_RENTS, CLASSIC_UTILITY_MULTIPLIERS, PROPERTY_RENT } from '../rents'
@@ -29,12 +30,13 @@ const ROUNDS_TO_EARN = 5
  * any more and only the net worth counts. In the current round only the players after this one move.
  */
 export function timeToEarn(state: GameState): number {
-  if (!state.roundLimit) return 1
+  const lastRound = expectedLastRound(state)
+  if (!lastRound) return 1
   const seats = state.players.length
   const place = (seat: number) => (seat - (state.firstPlayer ?? 0) + seats) % seats
   const playing = state.players.flatMap((player, seat) => player.bankrupt ? [] : [seat])
   const toMove = playing.filter((seat) => place(seat) > place(state.current)).length
-  const rounds = Math.max(0, state.roundLimit - (state.round ?? 1)) + toMove / Math.max(1, playing.length - 1)
+  const rounds = Math.max(0, lastRound - (state.round ?? 1)) + toMove / Math.max(1, playing.length - 1)
   return Math.min(1, rounds / ROUNDS_TO_EARN)
 }
 

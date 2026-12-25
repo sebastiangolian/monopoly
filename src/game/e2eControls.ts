@@ -53,10 +53,10 @@ function isPermutation(order: readonly number[] | undefined, length: number): or
 }
 
 /** Start a game, optionally applying deterministic E2E-only deck and ownership fixtures. */
-export function createAppGame(names: readonly string[], editionId = DEFAULT_EDITION_ID, controllers?: readonly PlayerController[], difficulties?: readonly (ComputerDifficulty | null)[], roundLimit: number | null = null, pieces?: readonly number[], houseRules?: readonly HouseRule[], headStart?: readonly number[]): GameState {
+export function createAppGame(names: readonly string[], editionId = DEFAULT_EDITION_ID, controllers?: readonly PlayerController[], difficulties?: readonly (ComputerDifficulty | null)[], roundLimit: number | null = null, pieces?: readonly number[], houseRules?: readonly HouseRule[], headStart?: readonly number[], timeLimit: number | null = null): GameState {
   diceIndex = 0
   if (!E2E_MODE) {
-    const game = createGame(names, { editionId, seed: randomSeed(), roundLimit, pieces, houseRules, headStart, opening: rollForStart(names.length, () => 1 + Math.floor(Math.random() * 6)) })
+    const game = createGame(names, { editionId, seed: randomSeed(), roundLimit, timeLimit, pieces, houseRules, headStart, opening: rollForStart(names.length, () => 1 + Math.floor(Math.random() * 6)) })
     return controllers ? { ...game, players: game.players.map((player, index) => ({ ...player, controller: controllers[index] ?? 'human', difficulty: controllers[index] === 'computer' ? difficulties?.[index] ?? 'normal' : null })) } : game
   }
 
@@ -65,6 +65,7 @@ export function createAppGame(names: readonly string[], editionId = DEFAULT_EDIT
   const game = createGame(names, {
     editionId,
     roundLimit,
+    timeLimit,
     pieces,
     houseRules,
     headStart,

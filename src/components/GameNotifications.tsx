@@ -23,7 +23,7 @@ export const TURN_BANNER_DURATION_MS = 1900
 const NOTIFIABLE_EVENTS = new Set<GameEvent['type']>([
   'propertyPurchased', 'rentPaid', 'cashCollected', 'payment',
   'taxPaid', 'cardDrawn', 'jail', 'auction', 'debt', 'bankruptcy',
-  'propertyFinancing', 'buildingChanged', 'turnEnded', 'gameWon',
+  'propertyFinancing', 'buildingChanged', 'turnEnded', 'lastRound', 'gameWon',
 ])
 
 export function isNotifiableGameEvent(event: GameEvent): boolean {
@@ -42,7 +42,8 @@ export function getUnseenNotifiableEvents(events: readonly GameEvent[], lastSeen
 export function collapseNotifications(pending: GameNotification | null, incoming: readonly Omit<GameNotification, 'skipped'>[]): GameNotification | null {
   if (incoming.length === 0) return pending
   const latest = incoming[incoming.length - 1]
-  const skipped = incoming.length - 1 + (pending ? pending.skipped + 1 : 0)
+  // Whose turn begins stands on the table anyway.
+  const skipped = incoming.length - 1 + (pending ? pending.skipped + (pending.nextPlayerId === undefined ? 1 : 0) : 0)
   return { ...latest, skipped }
 }
 
@@ -117,7 +118,8 @@ export default function GameNotifications({ game, language, movementPending = fa
   useEffect(() => {
     if (!canPresentNotification(movementPending, pending)) return
     setCurrent(pending)
-    setPending(null)
+    // News that has just been queued behind this one keeps its place.
+    setPending((queued) => queued === pending ? null : queued)
   }, [movementPending, pending])
 
   const nextPlayer = current?.nextPlayerId !== undefined ? game.players.find((player) => player.id === current.nextPlayerId) : undefined

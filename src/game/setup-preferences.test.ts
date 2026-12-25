@@ -12,7 +12,7 @@ const setup: GameSetup = {
   pieces: [5, 1, 0, 3],
   count: 3,
   editionId: 'poland',
-  roundLimit: 20,
+  roundLimit: 20, timeLimit: null,
   houseRules: ['parkingPot', 'noAuctions'],
   headStart: [1],
 }

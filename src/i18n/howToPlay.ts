@@ -8,7 +8,7 @@ type Help = { open: string; title: string; goal: string; topics: Record<HowToPla
 export const howToPlay: Record<Language, Help> = {
   en: {
     open: 'How to play', title: 'How to play',
-    goal: 'Buy streets, collect rent and stay in the game when the others can no longer pay. With a round limit the highest net worth wins.',
+    goal: 'Buy streets, collect rent and stay in the game when the others can no longer pay. With a limit of rounds or time the highest net worth wins.',
     topics: {
       turn: { title: 'Your turn', text: 'The green button is always the next step. You can also tap or click the dice. Doubles give you another roll, the third doubles in a row send you to Jail. The curved arrow takes back what you have just bought, built, sold or mortgaged.' },
       buy: { title: 'Buying and rent', text: 'You can buy a free space you land on. If you pass, it is auctioned, and you can bid too. On a space of another player you pay rent, unless it is mortgaged.' },
@@ -21,7 +21,7 @@ export const howToPlay: Record<Language, Help> = {
   },
   pl: {
     open: 'Jak grać', title: 'Jak grać',
-    goal: 'Kupuj ulice, pobieraj czynsz i zostań w grze, gdy innych nie stać już na płacenie. Przy limicie rund wygrywa największy majątek netto.',
+    goal: 'Kupuj ulice, pobieraj czynsz i zostań w grze, gdy innych nie stać już na płacenie. Przy limicie rund albo czasu wygrywa największy majątek netto.',
     topics: {
       turn: { title: 'Twoja tura', text: 'Zielony przycisk to zawsze następny krok. Możesz też dotknąć albo kliknąć kości. Dublet daje dodatkowy rzut, a trzeci dublet z rzędu prowadzi do więzienia. Zagięta strzałka cofa ostatni zakup, budowę, sprzedaż albo zastaw.' },
       buy: { title: 'Kupno i czynsz', text: 'Wolne pole, na którym staniesz, możesz kupić. Gdy spasujesz, idzie na licytację i też możesz licytować. Na polu innego gracza płacisz czynsz, chyba że jest w hipotece.' },
@@ -34,7 +34,7 @@ export const howToPlay: Record<Language, Help> = {
   },
   es: {
     open: 'Cómo jugar', title: 'Cómo jugar',
-    goal: 'Compra calles, cobra alquileres y sigue en la partida cuando los demás ya no puedan pagar. Con límite de rondas gana el mayor patrimonio neto.',
+    goal: 'Compra calles, cobra alquileres y sigue en la partida cuando los demás ya no puedan pagar. Con límite de rondas o de tiempo gana el mayor patrimonio neto.',
     topics: {
       turn: { title: 'Tu turno', text: 'El botón verde es siempre el siguiente paso. También puedes tocar los dados o hacer clic en ellos. Los dobles te dan otra tirada, y los terceros dobles seguidos te llevan a la cárcel. La flecha curva deshace lo que acabas de comprar, construir, vender o hipotecar.' },
       buy: { title: 'Compras y alquiler', text: 'Puedes comprar la casilla libre en la que caes. Si pasas, sale a subasta y tú también puedes pujar. En la casilla de otro jugador pagas alquiler, salvo que esté hipotecada.' },

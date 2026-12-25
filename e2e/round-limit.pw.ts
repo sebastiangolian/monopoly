@@ -36,6 +36,7 @@ for (const viewport of viewports) {
         await page.getByLabel(/^(Language|Język|Idioma)$/).selectOption(locale.code)
         await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
         const choices = page.locator('.setup__length label')
+        await page.locator('input[name="game-length"][value="rounds"]').check()
         await page.locator('input[name="round-limit"][value="10"]').check()
         const cut = await choices.evaluateAll((labels) => labels.filter((item) => item.scrollWidth > item.clientWidth).map((item) => `${item.textContent}: ${item.scrollWidth}/${item.clientWidth}`))
         expect(cut, `${label}: cut game length labels`).toEqual([])

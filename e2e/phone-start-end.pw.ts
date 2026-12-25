@@ -41,6 +41,7 @@ test.describe('game over', () => {
     void game // installs the deterministic state before the app loads
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
+    await page.locator('input[name="game-length"][value="rounds"]').check()
     await page.locator('input[name="round-limit"][value="10"]').check()
     await page.locator('.setup__start').tap()
     for (let step = 0; step < 4; step++) await page.locator('.mobile-action-bar__actions > button').first().tap()

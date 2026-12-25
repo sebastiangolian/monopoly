@@ -2,6 +2,7 @@ import { readHeadStart } from './headStart'
 import { readHouseRules, type HouseRule } from './houseRules'
 import { DEFAULT_EDITION_ID, isEditionId } from '../editions'
 import { piecesOfSeats } from './pieces'
+import { isTimeLimit, type TimeLimit } from './playTime'
 import { MAX_PLAYERS, MIN_PLAYERS, ROUND_LIMITS, type RoundLimit } from './rules'
 import type { ComputerDifficulty, PlayerController } from './state'
 
@@ -21,6 +22,8 @@ export type GameSetup = {
   editionId: string
   /** Number of rounds to play; null plays until one player is left. */
   roundLimit: RoundLimit
+  /** Minutes to play instead of a number of rounds. */
+  timeLimit: TimeLimit
   houseRules: HouseRule[]
   /** The seats that start with more cash. */
   headStart: number[]
@@ -29,7 +32,7 @@ export type GameSetup = {
 type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 export function defaultSetup(): GameSetup {
-  return { names: [], controllers: [], difficulties: [], pieces: piecesOfSeats(), count: MIN_PLAYERS, editionId: DEFAULT_EDITION_ID, roundLimit: null, houseRules: [], headStart: [] }
+  return { names: [], controllers: [], difficulties: [], pieces: piecesOfSeats(), count: MIN_PLAYERS, editionId: DEFAULT_EDITION_ID, roundLimit: null, timeLimit: null, houseRules: [], headStart: [] }
 }
 
 function isSeatArray(value: unknown): value is unknown[] {
@@ -39,14 +42,14 @@ function isSeatArray(value: unknown): value is unknown[] {
 /** Accept only a complete setup that the new game screen could have produced. */
 function parseSetup(value: unknown): GameSetup | null {
   if (typeof value !== 'object' || value === null) return null
-  const { names, controllers, difficulties, pieces, editionId, roundLimit = null, houseRules, headStart } = value as Record<string, unknown>
+  const { names, controllers, difficulties, pieces, editionId, roundLimit = null, timeLimit = null, houseRules, headStart } = value as Record<string, unknown>
   if (!isSeatArray(names) || !isSeatArray(controllers) || !isSeatArray(difficulties)) return null
   if (controllers.length !== names.length || difficulties.length !== names.length) return null
   if (!names.every((name) => typeof name === 'string' && name.length <= MAX_NAME_LENGTH)) return null
   if (!controllers.every((controller) => controller === 'human' || controller === 'computer')) return null
   if (!difficulties.every((difficulty) => difficulty === null || difficulty === 'easy' || difficulty === 'normal' || difficulty === 'hard')) return null
   if (!isEditionId(editionId)) return null
-  if (!ROUND_LIMITS.some((limit) => limit === roundLimit)) return null
+  if (!ROUND_LIMITS.some((limit) => limit === roundLimit) || !isTimeLimit(timeLimit)) return null
   return {
     names: names as string[],
     controllers: controllers as PlayerController[],
@@ -56,6 +59,7 @@ function parseSetup(value: unknown): GameSetup | null {
     count: names.length,
     editionId,
     roundLimit: roundLimit as RoundLimit,
+    timeLimit,
     houseRules: readHouseRules(houseRules),
     headStart: readHeadStart(headStart, names.length),
   }

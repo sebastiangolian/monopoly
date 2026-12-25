@@ -4,18 +4,20 @@ import { formatCurrency } from '../editions/format'
 import type { GameState } from '../game/state'
 import { describeHouseRule, houseRuleTexts } from '../i18n/houseRules'
 import type { Language } from '../i18n/types'
-import { getUi, interpolate } from '../i18n/ui'
+import { getUi } from '../i18n/ui'
+import { describeGameLength } from './gameLength'
 import TokenFigure from './TokenFigure'
 
 /** What the saved game looks like: the board edition, the round and every player's cash. */
 export default function SavedGame({ game, language }: { game: GameState; language: Language }) {
   const ui = getUi(language)
   const edition = getEdition(game.editionId)
+  const length = describeGameLength(game, language)
   return (
     <div className="saved-game">
       <p className="saved-game__edition">
         <strong>{edition.name}</strong>
-        {game.roundLimit && <span>{interpolate(ui.roundOf, { round: Math.min(game.round ?? 1, game.roundLimit), limit: game.roundLimit })}</span>}
+        {length && <span>{length}</span>}
       </p>
       {game.houseRules && <p className="saved-game__house-rules">{houseRuleTexts[language].title}: {game.houseRules.map((rule) => describeHouseRule(rule, game.editionId, language).title).join(', ')}</p>}
       <ul className="saved-game__players" aria-label={ui.panel.playersCash}>

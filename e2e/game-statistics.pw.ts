@@ -34,6 +34,7 @@ for (const viewport of viewports) {
         await page.goto('/')
         await page.getByLabel(/^(Language|Język|Idioma)$/).selectOption(locale.code)
         await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
+        await page.locator('input[name="game-length"][value="rounds"]').check()
         await page.locator('input[name="round-limit"][value="10"]').check()
         await page.locator('.setup__player-name').nth(0).fill('Ann')
         await page.locator('.setup__player-name').nth(1).fill('Bob')

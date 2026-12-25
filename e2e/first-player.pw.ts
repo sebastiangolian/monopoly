@@ -19,6 +19,7 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
         await page.goto('/')
         await page.locator('.setup__player-name').nth(0).fill('Aleksandra')
         await page.locator('.setup__player-name').nth(1).fill('Maksymilian')
+        await page.locator('input[name="game-length"][value="rounds"]').evaluate((input: HTMLInputElement) => input.click())
         await page.locator('input[name="round-limit"][value="10"]').evaluate((input: HTMLInputElement) => input.click())
         await page.locator('.setup__start').tap()
 

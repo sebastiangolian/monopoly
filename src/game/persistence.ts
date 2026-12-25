@@ -269,6 +269,8 @@ function isGameEvent(value: unknown, players: readonly Player[]): value is GameE
         amount(value.amount)
     case 'undone':
       return true
+    case 'lastRound':
+      return value.reason === 'time'
     case 'playerChanged':
       return [value.name, value.previousName].every((name) => typeof name === 'string' && name.length > 0) &&
         [value.controller, value.previousController].every((controller) => controller === 'human' || controller === 'computer')
@@ -342,6 +344,8 @@ function isGameState(value: unknown): value is GameState {
     (value.firstPlayer !== undefined && !isInteger(value.firstPlayer, 0, players.length - 1)) ||
     (value.finishedEarly !== undefined && value.finishedEarly !== true) ||
     (value.roundLimit !== undefined && value.roundLimit !== null && !isInteger(value.roundLimit, 1)) ||
+    (value.timeLimit !== undefined && !isInteger(value.timeLimit, 1)) ||
+    (value.playedMs !== undefined && !isInteger(value.playedMs)) ||
     (value.houseRules !== undefined && !(Array.isArray(value.houseRules) && readHouseRules(value.houseRules).length === value.houseRules.length)) ||
     (value.parkingPot !== undefined && !isInteger(value.parkingPot)) ||
     !(value.lastCard === null || (

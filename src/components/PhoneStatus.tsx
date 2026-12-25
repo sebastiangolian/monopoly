@@ -13,6 +13,7 @@ import AdviceNote from './AdviceNote'
 import Dice from './Dice'
 import { getDiceRoll, type DiceRoll } from './diceRoll'
 import { describeGameEvent } from './GameLog'
+import { describeGameLength } from './gameLength'
 import { SpaceArt } from './SpaceArt'
 import { SpaceIcon } from './SpaceIcon'
 import { getSpaceArt } from './spaceIcons'
@@ -45,6 +46,7 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
   const edition = getEdition(game.editionId)
   const player = game.players[game.current]
   const { dice, rollId } = diceRoll
+  const length = describeGameLength(game, language)
   const canRoll = Boolean(onRoll) && game.phase === 'roll' && player.controller !== 'computer'
   // A proposed trade stays private until its recipient opens it. The end of a turn needs no words: the head names the next player.
   // Spaces dealt before the first turn are on the board; who starts is the news.
@@ -65,9 +67,7 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
           <span className="phone-status__token" style={{ background: player.color }} data-player-number={game.current + 1} aria-hidden="true"><TokenFigure index={game.current} /></span>
           <strong>{player.name}</strong>
         </p>
-        {game.roundLimit && game.phase !== 'gameOver' && (
-          <p className="phone-status__round">{interpolate(ui.roundOf, { round: Math.min(game.round ?? 1, game.roundLimit), limit: game.roundLimit })}</p>
-        )}
+        {length && game.phase !== 'gameOver' && <p className="phone-status__round">{length}</p>}
       </div>
       <SpaceCard game={game} index={player.position} name={spaceName} language={language} money={(amount) => formatCurrency(amount, edition, language)} />
       <div className="phone-status__roll" data-ready={canRoll}>
