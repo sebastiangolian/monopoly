@@ -133,7 +133,9 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
       const text = event.controller !== event.previousController
         ? event.controller === 'computer' ? texts.logComputer : texts.logPerson
         : event.name !== event.previousName ? texts.logRenamed : texts.logLevel
-      return interpolate(text, { name: event.name, previous: event.previousName })
+      // The other lines carry the new name, so a new name is told also when somebody else plays.
+      const sentences = event.name !== event.previousName && text !== texts.logRenamed ? [text, texts.logRenamed] : [text]
+      return interpolate(sentences.join(' '), { name: event.name, previous: event.previousName })
     }
     case 'turnEnded': return render('turnEnded', { player: name(event.nextPlayerId) })
     case 'gameWon': return render('gameWon', { player: name(event.winnerId) })

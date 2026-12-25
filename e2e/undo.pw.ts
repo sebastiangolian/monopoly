@@ -58,6 +58,8 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       await expect(undo).toHaveCount(0)
 
       // The decision is open again; what follows the next move cannot be taken back any more.
+      // A tap right after the undo would be taken for one undo too many.
+      await page.waitForTimeout(550)
       await page.locator('[data-game-sheet="purchase"] button').first().click()
       await expect(undo).toHaveCount(1)
       await next.click()
@@ -81,6 +83,64 @@ test.describe('a debt', () => {
     await page.locator('.mobile-action-bar__undo').click()
     expect(await read(page)).toMatchObject({ cash: 0, mortgaged: [], phase: 'debt' })
   })
+})
+
+test.describe('a finger that taps once too often', () => {
+  test.use({ viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true, e2eConfig: { dice: [2, 4], propertyOwners: { 1: 0, 3: 0 } } })
+  test('neither rolls the dice nor starts an auction', async ({ game, page }) => {
+    void game
+    await page.goto('/')
+    await page.locator('.setup__start').click()
+    const undo = page.locator('.mobile-action-bar__undo')
+    await page.locator('#mobile-tab-properties').click()
+    await page.locator('.panel__property-item button:not([disabled])').first().click()
+    const box = (await undo.boundingBox())!
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+    await expect(undo).toHaveCount(0)
+    await page.touchscreen.tap(box.x + 8, box.y + box.height / 2)
+    await page.touchscreen.tap(box.x + 8, box.y + box.height / 2)
+    expect(await read(page)).toMatchObject({ cash: 1500, phase: 'roll', last: 'undone' })
+
+    // A purchase taken back opens the decision again, right under the finger.
+    await page.waitForTimeout(600)
+    await page.locator('.mobile-action-bar__actions > button').first().tap()
+    await page.locator('[data-game-sheet="purchase"] .panel__debt-actions button').first().tap()
+    await undo.tap()
+    await page.locator('[data-game-sheet="purchase"] .panel__debt-actions button').nth(1).dispatchEvent('click')
+    expect(await read(page)).toMatchObject({ phase: 'decision', last: 'undone' })
+    await page.waitForTimeout(600)
+    await page.locator('[data-game-sheet="purchase"] .panel__debt-actions button').nth(1).tap()
+    await expect.poll(async () => (await read(page)).phase).toBe('auction')
+  })
+})
+
+test.describe('a house built while a decision waits', () => {
+  for (const [width, height] of [[390, 740], [280, 653], [568, 320]] as const) {
+    test.describe(`${width}x${height}`, () => {
+      test.use({ viewport: { width, height }, hasTouch: true, isMobile: true, e2eConfig: { dice: [2, 4], propertyOwners: { 11: 0, 13: 0, 14: 0 } } })
+      test('can be taken back in the sheet', async ({ game, page }) => {
+        void game
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.goto('/')
+        await page.locator('.setup__start').click()
+        await page.locator('.mobile-action-bar__actions > button').first().click()
+        const sheet = page.locator('[data-game-sheet="purchase"]')
+        await expect(sheet).toBeVisible()
+        const undo = sheet.locator('.panel__sheet-undo')
+        await expect(undo).toHaveCount(0)
+        await page.locator('.space').nth(11).locator('.space__details-trigger').dispatchEvent('click')
+        await page.locator('.space-dialog [data-action="build-house"]').click()
+        await page.locator('.space-dialog__close, .space-dialog button').first().press('Escape')
+        await expect.poll(async () => (await read(page)).cash).toBe(1400)
+        await undo.scrollIntoViewIfNeeded()
+        await page.screenshot({ path: `test-results/sheet-undo-${width}.png` })
+        await undo.click()
+        expect(await read(page)).toMatchObject({ cash: 1500, buildings: {}, phase: 'decision' })
+        await expect(undo).toHaveCount(0)
+        expect(await sheet.evaluate((element) => element.contains(document.activeElement))).toBe(true)
+      })
+    })
+  }
 })
 
 test('another window follows, and does not bring the move back', async ({ page, context }) => {
