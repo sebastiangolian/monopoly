@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createGame } from '../rules'
 import type { GameState } from '../state'
+import { chooseHouseToBuild } from './building-strategy'
 import {
   COMPUTER_DIFFICULTY_PRESETS,
   getDifficultyPreset,
@@ -73,6 +74,16 @@ describe('difficulty decision probability', () => {
     expect(shouldMakeSuboptimalMove(COMPUTER_DIFFICULTY_PRESETS[difficulty], () => {
       throw new Error(`${difficulty} must not use the suboptimal-move random roll.`)
     })).toBe(false)
+  })
+
+  it('lets a hard computer build with cash that a normal one keeps', () => {
+    const base = createGame(['Computer', 'Bob'])
+    const state = (difficulty: 'normal' | 'hard') => ({
+      ...base, phase: 'endTurn' as const, owners: { 6: 0, 8: 0, 9: 0, 39: 1 },
+      players: base.players.map((player) => player.id === 0 ? { ...player, controller: 'computer' as const, difficulty, cash: 250 } : player),
+    })
+    expect(chooseHouseToBuild(state('normal'), 0)).toBeNull()
+    expect(chooseHouseToBuild(state('hard'), 0)).toMatchObject({ cost: 50 })
   })
 
   it('provides explicit, ordered values for every strategy dimension', () => {
