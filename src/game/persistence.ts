@@ -619,8 +619,12 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
       players: migratedPlayers,
       events: migratedEvents,
     }
-    if (!validateGameState(migratedGame)) return { status: 'invalid' }
-    return { status: 'loaded', game: { ...migratedGame, events: migratedEvents as GameEventHistory } }
+    const withLog = { ...migratedGame, events: migratedEvents as GameEventHistory }
+    if (validateGameState(withLog)) return { status: 'loaded', game: withLog }
+    // The log only tells what happened. An entry this version cannot read, such as one written by a
+    // newer version, must not cost the players their money and properties.
+    const withoutLog: unknown = { ...migratedGame, events: [] }
+    return validateGameState(withoutLog) ? { status: 'loaded', game: withoutLog } : { status: 'invalid' }
   } catch {
     return { status: 'unavailable' }
   }
