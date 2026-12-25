@@ -8,6 +8,7 @@ import { getDictionary } from '../i18n/index'
 import { getUi, interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
 import { hyphenateSpaceName } from './phoneSpaceLabel'
+import { isGroupBuiltUp } from './propertyMoves'
 import TokenFigure from './TokenFigure'
 
 type Props = {
@@ -15,6 +16,8 @@ type Props = {
   language: Language
   /** The player making the offer: the debtor during a debt, otherwise the current player. */
   proposerId: number
+  /** A property of another player that the form asks for from the start. */
+  wantedProperty?: number | null
   sectionRef?: Ref<HTMLElement>
   onSubmit: (recipientId: number, offer: TradeAssets, request: TradeAssets) => void
   onClose: () => void
@@ -26,7 +29,7 @@ const CASH_STEP = 50
 const TYPE_ORDER = { property: 0, railroad: 1, utility: 2 } as const
 
 /** Stage 50: the trade offer form, opened on demand as a dialog (desktop) or full-height sheet (phone). */
-export default function TradeProposalForm({ game, language, proposerId, sectionRef, onSubmit, onClose }: Props) {
+export default function TradeProposalForm({ game, language, proposerId, wantedProperty = null, sectionRef, onSubmit, onClose }: Props) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
   const edition = getEdition(game.editionId)
@@ -34,11 +37,11 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const partners = game.players.filter((candidate) => !candidate.bankrupt && candidate.id !== proposerId)
   // With a single possible partner there is nothing to choose.
-  const [recipient, setRecipient] = useState(partners.length === 1 ? String(partners[0].id) : '')
+  const [recipient, setRecipient] = useState(wantedProperty !== null ? String(game.owners[wantedProperty]) : partners.length === 1 ? String(partners[0].id) : '')
   const [offerCash, setOfferCash] = useState('0')
   const [requestCash, setRequestCash] = useState('0')
   const [offerProperties, setOfferProperties] = useState<number[]>([])
-  const [requestProperties, setRequestProperties] = useState<number[]>([])
+  const [requestProperties, setRequestProperties] = useState<number[]>(wantedProperty === null ? [] : [wantedProperty])
   const [offerCards, setOfferCards] = useState<DeckName[]>([])
   const [requestCards, setRequestCards] = useState<DeckName[]>([])
   const proposer = game.players.find((player) => player.id === proposerId)
@@ -52,12 +55,7 @@ export default function TradeProposalForm({ game, language, proposerId, sectionR
     return orderA - orderB || a - b
   })
 
-  // The rules do not let a street change hands while its colour group has buildings.
-  const isBuiltUp = (index: number) => {
-    const street = board[index]
-    return street?.type === 'property' && board.some((other, otherIndex) =>
-      other.type === 'property' && other.group === street.group && Object.hasOwn(game.buildings, otherIndex))
-  }
+  const isBuiltUp = (index: number) => isGroupBuiltUp(game, index)
 
   const propertyChips = (indexes: number[], selected: number[], setSelected: (update: (current: number[]) => number[]) => void) => (
     <ul className="trade-form__chips">

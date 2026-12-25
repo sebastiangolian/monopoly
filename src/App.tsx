@@ -89,6 +89,8 @@ export default function App() {
   // Incremented by Restart in the header's Settings menu; the panel opens its confirmation.
   const [restartRequest, setRestartRequest] = useState(0)
   const [autoEndTurn, setAutoEndTurn] = useState(readAutoEndTurn)
+  // Set by the details of a space on the board; the panel opens the trade form.
+  const [tradeRequest, setTradeRequest] = useState<{ index: number } | null>(null)
 
   useEffect(() => {
     persistComputerTurnSpeed(computerTurnSpeed)
@@ -253,7 +255,7 @@ export default function App() {
       <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
         <div className="game-layout">
-          <Board game={game} language={language} onChangeGame={game === displayGame ? update : undefined} overlay={<GameNotifications game={game} language={language} phone={phone} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
+          <Board game={game} language={language} onChangeGame={game === displayGame ? update : undefined} onAskForProperty={game === displayGame ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} phone={phone} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
             setIsTokenMoving(moving)
             if (!moving) {
               presentedGameRef.current = game
@@ -302,6 +304,7 @@ export default function App() {
               spaceName={space.name}
               isBankAuction={displayGame.bankAuctionQueue !== null}
               restartRequest={restartRequest}
+              tradeRequest={tradeRequest}
               autoEndTurn={autoEndTurn}
               onNewGame={() => {
                 removeGameSave()

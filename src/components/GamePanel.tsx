@@ -71,6 +71,8 @@ type GamePanelProps = {
   onRestart: () => void
   /** Increments when Restart is chosen in the header's Settings menu (Stage 56). */
   restartRequest?: number
+  /** A new object opens the trade form with that property of another player already chosen. */
+  tradeRequest?: { index: number } | null
   /** Ends a person's turn by itself once nothing has to be decided. */
   autoEndTurn?: boolean
 }
@@ -113,6 +115,7 @@ export default function GamePanel({
   onNewGame,
   onRestart,
   restartRequest = 0,
+  tradeRequest = null,
   autoEndTurn = false,
 }: GamePanelProps) {
   const edition = getEdition(game.editionId)
@@ -333,6 +336,18 @@ export default function GamePanel({
     restartOpenerRef.current = document.querySelector<HTMLElement>('.header__settings-button')
     setConfirmRestart(true)
   }, [restartRequest])
+  // A trade asked for on the board opens the form with the wanted property chosen.
+  const handledTradeRequest = useRef(tradeRequest)
+  const [wantedProperty, setWantedProperty] = useState<number | null>(null)
+  useEffect(() => {
+    if (!tradeRequest || tradeRequest === handledTradeRequest.current) return
+    handledTradeRequest.current = tradeRequest
+    setMobileTab('game')
+    tradeCreateOpenerRef.current = document.querySelectorAll<HTMLElement>('.board .space')[tradeRequest.index]?.querySelector<HTMLElement>('.space__details-trigger') ?? null
+    setWantedProperty(tradeRequest.index)
+    setTradeSheetOpen(true)
+  }, [tradeRequest])
+  useEffect(() => { if (!tradeSheetOpen) setWantedProperty(null) }, [tradeSheetOpen])
   // Automatic end of turn: any touch or key keeps the turn until the player ends it.
   const [turnKept, setTurnKept] = useState(false)
   if (turnKept && game.phase !== 'endTurn') setTurnKept(false)
@@ -874,6 +889,7 @@ export default function GamePanel({
           game={game}
           language={language}
           proposerId={tradeProposer.id}
+          wantedProperty={wantedProperty}
           sectionRef={tradeCreateDialogRef}
           onClose={() => setTradeSheetOpen(false)}
           onSubmit={(recipientId, offer, request) => {

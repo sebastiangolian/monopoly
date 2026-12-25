@@ -18,6 +18,8 @@ type BoardProps = {
   onMovementChange?: (moving: boolean) => void
   /** Lets a person build and mortgage from the details of a space. */
   onChangeGame?: ChangeGame
+  /** Opens the trade form for a property of another player. */
+  onAskForProperty?: (index: number) => void
 }
 
 const SIZE = 11
@@ -101,7 +103,7 @@ export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' 
   return Array.from({ length: Math.abs(event.steps) }, (_, index) => (event.from + direction * (index + 1) + SPACES.length) % SPACES.length)
 }
 
-export default function Board({ children, overlay, game, language = 'en', onMovementChange, onChangeGame }: BoardProps) {
+export default function Board({ children, overlay, game, language = 'en', onMovementChange, onChangeGame, onAskForProperty }: BoardProps) {
   const t = getUi(language)
   const activePlayer = game.players[game.current]
   const [tokenPositions, setTokenPositions] = useState<Record<number, number>>(
@@ -332,6 +334,7 @@ export default function Board({ children, overlay, game, language = 'en', onMove
             activePlayerId={activePlayer?.id}
             movingPlayerId={movingPlayerId}
             onChangeGame={onChangeGame}
+            onAskForProperty={onAskForProperty}
           />
         )
       })}
