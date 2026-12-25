@@ -60,6 +60,8 @@ A whole turn fits on one screen that never scrolls. The cards at the top show ev
 
 The game ends when only one player remains solvent. With a round limit it also ends after the last round, and the highest net worth wins. Net worth is cash, plus the price of owned spaces (the mortgage value while mortgaged), plus the building cost of houses and hotels. Ties go to the player with more cash. The Players tab shows everyone's net worth during the game, and the game over screen shows the final standings and game statistics.
 
+A chart shows how everyone's net worth changed from round to round; move the slider to see the amounts of one round. **Games** on the new game screen lists the last 30 games finished on this device and who won how often.
+
 ### Jail
 
 When sent to Jail, you can pay the $50 bail, use a Get Out of Jail Free card, or try to roll doubles (up to three attempts). A successful doubles roll releases you and moves you. After three failed attempts, the $50 bail is due before moving by the third roll.
@@ -67,6 +69,8 @@ When sent to Jail, you can pay the $50 bail, use a Get Out of Jail Free card, or
 ### Save and resume
 
 The game saves automatically in this browser after every action and when you leave the app. Reloading the page resumes the saved game, including an in-progress turn, debt, auction or trade. The save is local to the browser and device; it is not synced between devices. Use **Restart** only when you want to discard the current game and return to setup. When the app and a browser tab are both open, they show the same game: a window you return to goes on with the latest state. Computer players wait while the app is in the background.
+
+To go on with a game on another device, choose **Save the game to a file** in Settings. A phone offers to send the file straight to another one. There, open it with **New game → Games → Open a game from a file**. The file is a copy: both devices can go on from the same moment.
 
 ## Supported rules
 
@@ -81,7 +85,7 @@ The game implements the classic 40-space board and these rules. Amounts are for 
 - **Cards and Jail:** Chance and Community Chest cards, including movement, payments, repairs, collecting from or paying other players, Jail and Get Out of Jail Free; Jail bail and doubles attempts.
 - **Payments and bankruptcy:** rent and other mandatory payments, partial payments and debt resolution; raise funds by selling buildings and mortgaging properties; bankruptcy to the bank or another player, transfer of assets and elimination.
 - **Trading and finish:** player-to-player trades of cash, properties and Get Out of Jail Free cards; winner and final standings when all but one player are bankrupt, or by net worth after an optional round limit.
-- **Persistence:** automatic local save and resume after reload, with validation and recovery for invalid or unsupported saves.
+- **Persistence:** automatic local save and resume after reload, with validation and recovery for invalid or unsupported saves; a game can be moved to another device in a file.
 
 ## Scope and limitations
 
@@ -89,7 +93,7 @@ The game implements the classic 40-space board and these rules. Amounts are for 
 - **Three editions and three languages.** USA, Europe and Poland boards; English, Polish and Spanish interface. Space names belong to the edition and are not translated.
 - **No optional house rules** apart from the round limit. Free Parking does not collect a jackpot; there is no Speed Die or other optional variant.
 - **Income Tax is a fixed $200 payment.** The alternative percentage-based tax rule found in some editions is not offered.
-- **Saves stay in the current browser.** They are not cloud-backed up or shared across devices; clearing browser storage can remove a save. When the browser cannot store the game, for example because the device is full, a notice says so during the game.
+- **Saves stay in the current browser.** They are not cloud-backed up or synced between devices; clearing browser storage can remove a save and the list of finished games. A file made with **Save the game to a file** is the only copy outside the browser. When the browser cannot store the game, for example because the device is full, a notice says so during the game.
 - **PWA support depends on the browser and device.** Where supported, install the app using the browser's native installation option (for example, Chrome's install control or menu). The app does not display its own install banner or button. Offline availability is provided after the app's assets have been cached by a successful visit; installation and offline support vary by browser and device.
 
 ## Development
