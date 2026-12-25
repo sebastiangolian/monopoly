@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getEdition } from '../../editions'
 import { createGame } from '../rules'
 import type { GameState, TradeAssets } from '../state'
-import { evaluateTradeForRecipient, valueTradeProperty } from './trade-strategy'
+import { evaluateTradeForRecipient, tradeRefusal, valueTradeProperty } from './trade-strategy'
 
 const empty: TradeAssets = { cash: 0, properties: [], jailFreeCards: [] }
 
@@ -88,5 +88,24 @@ describe('difficulty-adjusted trade valuation', () => {
     const hard = evaluateTradeForRecipient(withDifficulty('hard'), 0, 1, offer, request)
     expect(hard.score).toBeLessThan(normal.score)
     expect(normal.score).toBeLessThan(easy.score)
+  })
+
+  it.each(['easy', 'normal', 'hard'] as const)('%s: pays in the last round no more than a street adds to the net worth', (difficulty) => {
+    const base = tradeFixture()
+    const players = base.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const, difficulty } : player)
+    const [parkPlace, boardwalk] = [propertyIndex(base, 'Park Place'), propertyIndex(base, 'Boardwalk')]
+    const answer = (round: number, cash: number) => tradeRefusal({ ...base, players, owners: { [parkPlace]: 1, [boardwalk]: 0 }, roundLimit: 10, round }, 0, 1, { ...empty, properties: [boardwalk] }, { ...empty, cash })
+    expect(answer(10, 401)).toBe('unfavourable')
+    expect(answer(10, 300)).toBeNull()
+    expect(answer(2, 700)).toBeNull()
+  })
+
+  it.each(['easy', 'normal', 'hard'] as const)('%s: blames a whole colour only when the other player would get one', (difficulty) => {
+    const base = tradeFixture()
+    const players = base.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const, difficulty } : player)
+    const [mediterranean, baltic] = [propertyIndex(base, 'Mediterranean Avenue'), propertyIndex(base, 'Baltic Avenue')]
+    const ask = (owners: Record<number, number>) => tradeRefusal({ ...base, players, owners }, 0, 1, { ...empty, cash: 100 }, { ...empty, properties: [baltic] })
+    expect(ask({ [mediterranean]: 1, [baltic]: 1 })).toBe('unfavourable')
+    expect(ask({ [mediterranean]: 0, [baltic]: 1 })).toBe('monopolyRisk')
   })
 })

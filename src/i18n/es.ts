@@ -33,7 +33,7 @@ const es = {
     paymentTax: "impuesto", paymentCard: "instrucción de carta", paymentBail: "fianza", paymentRepair: "reparaciones", paymentOther: "pago",
     taxIncome: "sobre la renta", taxLuxury: "de lujo", jailReasonGoToJail: "casilla Ir a la cárcel", jailReasonThreeDoubles: "tres dobles consecutivos",
     jailReasonCard: "efecto de carta", jailReasonBail: "fianza", jailReasonDoubles: "dobles", tradeAccepted: "acepta", tradeRejected: "rechaza",
-    propertyMortgaged: "hipoteca", propertyUnmortgaged: "deshipoteca", buildingBuiltHouse: "construye una casa en",
+    propertyMortgaged: "hipoteca", propertyUnmortgaged: "deshipoteca", buildingBuiltHouses: "construye casas en", buildingBuiltHotels: "construye hoteles en", buildingBuiltHouse: "construye una casa en",
     buildingBuiltHotel: "construye un hotel en", buildingSold: "vende un edificio en",
     bankruptcyToBank: "los bienes vuelven al banco", bankruptcyToPlayer: "bienes transferidos a {player}",
     title: "Registro de la partida", empty: "Todavía no hay acciones registradas.", event: "evento", events: "eventos",

@@ -3419,13 +3419,28 @@
     font-size: 0.75rem;
   }
 
-  .mobile-game-sheet.trade-form form > button[type='submit'] {
-    bottom: 0;
+  .mobile-game-sheet.trade-form .trade-form__footer {
+    padding-block: 0.5rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-game-sheet.trade-form .trade-form__footer > button[type='submit'] {
+    position: static;
     min-height: 3rem;
-    margin: 0 0 calc(0.6rem + env(safe-area-inset-bottom, 0px));
-    font-size: 0.95rem;
+    margin: 0;
+    font-size: min(0.95rem, 5vw, 4.4vh);
     opacity: 1;
-    box-shadow: 0 0 0 0.6rem var(--color-surface);
+  }
+
+  .trade-form__footer > .trade-form__answer {
+    font-size: min(1rem, 4.8vw, 4.2vh);
+  }
+
+  /* Low and wide: the answer beside the button. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .trade-form__footer:has(> .trade-form__answer:not(:empty)) {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: center;
+    }
   }
 
   /* New game and saved game: a sheet from the hero picture down to the bottom of the screen. */

@@ -6,6 +6,7 @@ import type { GameState, TradeAssets } from '../game/state'
 import { getDictionary, type Language } from '../i18n'
 import { getCardText } from '../i18n/cardText'
 import { getUi } from '../i18n/ui'
+import { buildingRun } from './buildingRun'
 import TokenFigure from './TokenFigure'
 
 type GameLogProps = { game: GameState; language?: Language }
@@ -17,7 +18,8 @@ function interpolate(template: string, values: Record<string, string | number>):
   return template.replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g, (_, key: string) => String(values[key] ?? ''))
 }
 
-export function describeGameEvent(event: GameEvent, game: GameState, language: Language): string {
+/** `together` holds the events told in one sentence with this one, as houses built with one tap. */
+export function describeGameEvent(event: GameEvent, game: GameState, language: Language, together: readonly GameEvent[] = [event]): string {
   const edition = getEdition(game.editionId)
   const t = getDictionary(language).log
   const ui = getUi(language)
@@ -107,7 +109,14 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
       cards: event.jailFreeCardsReturned.map((deck) => deck === 'chance' ? getDictionary(language).cards.chance : getDictionary(language).cards.communityChest).join(', ') || getDictionary(language).common.none,
     })
     case 'propertyFinancing': return render('propertyFinancing', { player: actor, action: labels[event.action], property: property(event.propertyIndex), amount: amount(event.amount) })
-    case 'buildingChanged': return render('buildingChanged', { player: actor, action: labels[event.action], property: property(event.propertyIndex), amount: amount(event.amount) })
+    case 'buildingChanged': {
+      const run = buildingRun(together, event)
+      const action = run.length < 2 ? labels[event.action] : event.action === 'builtHotel' ? t.buildingBuiltHotels : t.buildingBuiltHouses
+      return render('buildingChanged', {
+        player: actor, action, amount: amount(run.reduce((sum, built) => sum + built.amount, 0)),
+        property: new Intl.ListFormat(language).format(run.map((built) => property(built.propertyIndex))),
+      })
+    }
     case 'turnEnded': return render('turnEnded', { player: name(event.nextPlayerId) })
     case 'gameWon': return render('gameWon', { player: name(event.winnerId) })
   }

@@ -1,13 +1,18 @@
 import type { GameEvent } from '../game/events'
 import type { GameState } from '../game/state'
-import { groupsCompletedBy } from './completedGroups'
+import { completionsByEvent, type CompletedGroup } from './completedGroups'
 
 export type TurnRecapEntry = {
   playerId: number
   event: GameEvent
   /** What was paid in the end, also when the player had to raise the money first. */
   paid?: number
+  /** The colours this player owns whole because of the event. */
+  colours?: CompletedGroup[]
 }
+
+/** The table has room for one line of each other player. */
+const MAX_LINES = 3
 
 type Turn = { playerId: number | null; events: GameEvent[] }
 
@@ -78,19 +83,29 @@ export function getTurnRecap(game: GameState): TurnRecapEntry[] {
   const own = turns.pop()
   if (!own || own.playerId !== current.id || own.events.some((event) => event.type === 'diceRolled')) return []
 
+  const completions = completionsByEvent(turns.flatMap(({ events }) => events), game)
+  // Nothing a player can do matters more to the others than a whole colour.
+  const importance = (event: GameEvent) => completions.has(event.id) ? 10 : weight(event)
   const recap: TurnRecapEntry[] = []
   for (let index = turns.length - 1; index >= 0; index -= 1) {
     const { playerId, events } = turns[index]
     if (playerId === null || playerId === current.id) break
-    const best = events.reduce<GameEvent | null>((found, event) => (weight(event) > 0 && weight(event) >= (found ? weight(found) : 0) ? event : found), null)
+    const best = events.reduce<GameEvent | null>((found, event) => (importance(event) > 0 && importance(event) >= (found ? importance(found) : 0) ? event : found), null)
     const about = best && subject(best)
     if (!best || about === null) continue
     const paid = best.type === 'rentPaid' || best.type === 'taxPaid' || best.type === 'payment'
       ? events.some((event) => event.type === 'debt' && event.action === 'settled' && event.id > best.id && event.debtorId === about) ? best.amount : best.paid
       : undefined
     // A swap can give both sides a whole colour; the other one gets a line as well.
-    const others = groupsCompletedBy(best, game).filter((completed) => completed.playerId !== about && completed.playerId !== current.id)
-    recap.unshift({ playerId: about, event: best, paid }, ...others.map((completed) => ({ playerId: completed.playerId, event: best })))
+    const colours = completions.get(best.id) ?? []
+    const others = new Set(colours.map((completed) => completed.playerId).filter((id) => id !== about && id !== current.id))
+    const coloursOf = (id: number) => colours.filter((completed) => completed.playerId === id)
+    recap.unshift({ playerId: about, event: best, paid, colours: coloursOf(about) }, ...[...others].map((id) => ({ playerId: id, event: best, colours: coloursOf(id) })))
+  }
+  // A swap can add lines: what matters least to the current player goes first, of equals the oldest.
+  while (recap.length > MAX_LINES) {
+    const least = recap.reduce((lowest, { event }, index) => importance(event) < importance(recap[lowest].event) ? index : lowest, 0)
+    recap.splice(least, 1)
   }
   return recap
 }

@@ -3,7 +3,7 @@ import { validateTrade } from '../rules'
 import { getTradeOfferKey, type GameState, type TradeAssets } from '../state'
 import { getInvestmentCashReserve } from './cash-reserve'
 import { getDifficultyPreset } from './difficulty'
-import { evaluateTradeForRecipient, tradeRefusal } from './trade-strategy'
+import { evaluateTradeForRecipient, PROGRESS_PREMIUM, timeToEarn, tradeRefusal } from './trade-strategy'
 
 export const MAX_COMPUTER_TRADE_PROPOSALS_PER_TURN = 2
 
@@ -24,9 +24,6 @@ function groupIndexes(state: GameState, group: string): number[] {
 
 /** After a refusal the same streets are not asked for again for this many rounds. */
 export const TRADE_REFUSAL_ROUNDS = 6
-
-/** With fewer rounds left than this, a whole colour is worth less and less to buy. */
-const ROUNDS_TO_EARN = 5
 
 /** True when this player refused to part with these streets a short while ago. */
 function refusedLately(state: GameState, proposerId: number, recipientId: number, wanted: readonly number[]): boolean {
@@ -74,9 +71,8 @@ export function chooseComputerTradeProposal(
     : new Set<string>()
 
   // A colour needs time to pay for itself; in the last round only the net worth counts.
-  const roundsLeft = state.roundLimit ? state.roundLimit - (state.round ?? 1) : Infinity
-  if (roundsLeft < 1) return null
-  const timeToEarn = Math.min(1, roundsLeft / ROUNDS_TO_EARN)
+  const time = timeToEarn(state)
+  if (time === 0) return null
 
   const preset = getDifficultyPreset(state, proposerId)
   // Never spend the reserve needed for rent, repairs and outstanding obligations.
@@ -114,8 +110,8 @@ export function chooseComputerTradeProposal(
         const mine = evaluateTradeForRecipient(state, recipient.id, proposerId, request, offer)
         const theirs = evaluateTradeForRecipient(state, proposerId, recipient.id, offer, request)
         const appetite = completes
-          ? mine.ownMonopolyGain * (preset.tradeMonopolyAppetite * timeToEarn - 1) + mine.receivedValue * 0.25 * timeToEarn
-          : mine.receivedValue * 0.15 * timeToEarn
+          ? mine.ownMonopolyGain * (preset.tradeMonopolyAppetite - 1) + mine.receivedValue * 0.25 * time
+          : mine.receivedValue * PROGRESS_PREMIUM * time
         const most = Math.floor(mine.score + appetite)
         // The least a careful player would take, the same as in tradeRefusal.
         const opponentGains = theirs.opponentMonopolyGain > theirs.ownMonopolyGain

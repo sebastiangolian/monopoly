@@ -269,6 +269,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Sharing the result of a game | #311 |
 | The end of a game opens at the winner on a computer | #312 |
 | Every player chooses a playing piece | #313 |
+| Follow-ups of a review of trades and news | #314 |
 
 ## Definition of done (version 1.0)
 

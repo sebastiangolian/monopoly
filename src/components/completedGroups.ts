@@ -22,6 +22,22 @@ export function completedGroups(game: GameState, trade: { proposerId: number; re
 }
 
 /**
+ * The colours that became whole, by the event that did it. Of several events that brought streets of
+ * a colour, only the last one completed it.
+ */
+export function completionsByEvent(events: readonly GameEvent[], game: GameState): Map<number, CompletedGroup[]> {
+  const found = new Set<PropertyGroup>()
+  const completions = new Map<number, CompletedGroup[]>()
+  for (let index = events.length - 1; index >= 0; index--) {
+    const groups = groupsCompletedBy(events[index], game).filter(({ group }) => !found.has(group))
+    if (groups.length === 0) continue
+    groups.forEach(({ group }) => found.add(group))
+    completions.set(events[index].id, groups)
+  }
+  return completions
+}
+
+/**
  * The colour groups that became whole with this event, going by who owns what now, so it is meant for
  * events that have just happened. Whoever got a street did not own its whole colour before.
  */

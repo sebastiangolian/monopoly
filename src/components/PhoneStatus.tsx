@@ -13,7 +13,6 @@ import { SpaceArt } from './SpaceArt'
 import { SpaceIcon } from './SpaceIcon'
 import { getSpaceArt } from './spaceIcons'
 import TokenFigure from './TokenFigure'
-import { groupsCompletedBy } from './completedGroups'
 import { getTurnRecap, type TurnRecapEntry } from './turnRecap'
 
 type PhoneStatusProps = {
@@ -92,14 +91,14 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
         </ul>
       ) : latestEvent && (
         // The cards above the board already name the players, and the pieces show who is a computer.
-        <p className="phone-status__event">{latestEvent.type === 'gameStarted' ? startText(latestEvent.opening) : describeGameEvent(latestEvent, game, language).replaceAll(` 🤖 (${ui.computerPlayer})`, '')}</p>
+        <p className="phone-status__event">{latestEvent.type === 'gameStarted' ? startText(latestEvent.opening) : describeGameEvent(latestEvent, game, language, game.events).replaceAll(` 🤖 (${ui.computerPlayer})`, '')}</p>
       )}
     </div>
   )
 }
 
 /** One line of the recap: the player's piece and, in a few words, what they did. */
-function RecapRow({ game, entry: { playerId, event, paid = 0 }, language }: { game: GameState; entry: TurnRecapEntry; language: Language }) {
+function RecapRow({ game, entry: { playerId, event, paid = 0, colours = [] }, language }: { game: GameState; entry: TurnRecapEntry; language: Language }) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
   const edition = getEdition(game.editionId)
@@ -108,7 +107,6 @@ function RecapRow({ game, entry: { playerId, event, paid = 0 }, language }: { ga
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const text = (() => {
     // Nothing a player can do matters more to the others.
-    const colours = groupsCompletedBy(event, game).filter((completed) => completed.playerId === playerId)
     if (colours.length > 0) return interpolate(ui.panel.recapOwnsColour, { group: colours.map(({ group }) => ui.colourGroups[group]).join(', ') })
     if (event.type === 'playerMoved') return interpolate(ui.panel.recapMoved, { space: edition.spaces[event.to].space.name })
     if (event.type === 'rentPaid') return interpolate(ui.panel.recapRent, { amount: money(paid), player: game.players.find(({ id }) => id === event.creditorId)?.name ?? '' })
@@ -121,7 +119,7 @@ function RecapRow({ game, entry: { playerId, event, paid = 0 }, language }: { ga
       if (got?.properties.length) return interpolate(ui.panel.recapTrade, { assets: got.properties.map((space) => edition.spaces[space].space.name).join(', '), player: game.players.find(({ id }) => id === from)?.name ?? '' })
     }
     // The log's sentence starts with the player, whom the piece shows here.
-    const sentence = describeGameEvent(event, game, language).replaceAll(` 🤖 (${ui.computerPlayer})`, '')
+    const sentence = describeGameEvent(event, game, language, game.events).replaceAll(` 🤖 (${ui.computerPlayer})`, '')
     return sentence.startsWith(`${player.name} `) ? sentence.slice(player.name.length + 1).replace(/\.$/, '') : sentence
   })()
   return (

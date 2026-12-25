@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createGame } from '../game/rules'
+import { buildOnGroup, createGame } from '../game/rules'
 import { readGameSave, saveGame } from '../game/persistence'
 import type { GameState } from '../game/state'
 import { usaEdition } from '../editions/usa'
 import { getCardText } from '../i18n/cardText'
+import { buildingRun } from './buildingRun'
 import GameLog, { describeGameEvent, LOG_PAGE_SIZE } from './GameLog'
 
 function memoryStorage() {
@@ -205,5 +206,20 @@ describe('a trade in the log', () => {
     expect(line('en', street, nothing)).toBe('Trade: Ann gives Boardwalk; Bob gives nothing.')
     expect(line('pl', street, nothing)).toBe('Wymiana: Ann oddaje Boardwalk, Bob nic nie oddaje.')
     expect(line('es', nothing, street)).toBe('Intercambio: Bob entrega Boardwalk; Ann no entrega nada.')
+  })
+})
+
+describe('houses built with one tap', () => {
+  it('are told in one sentence with the whole price', () => {
+    const ready = { ...createGame(['Ann', 'Bob']), owners: { 6: 0, 8: 0, 9: 0 } }
+    const game = buildOnGroup(ready, 6)
+    const last = game.events!.at(-1)!
+    expect(describeGameEvent(last, game, 'en', game.events)).toBe('Ann built houses on Oriental Avenue, Vermont Avenue, and Connecticut Avenue ($150).')
+    expect(describeGameEvent(last, game, 'pl', game.events)).toBe('Ann buduje domy na polach Oriental Avenue, Vermont Avenue i Connecticut Avenue ($150).')
+    expect(describeGameEvent(last, game, 'es', game.events)).toBe('Ann construye casas en Oriental Avenue, Vermont Avenue y Connecticut Avenue ($150).')
+    // The log keeps an entry for every street.
+    expect(describeGameEvent(last, game, 'pl')).toBe('Ann buduje dom na polu Connecticut Avenue ($50).')
+    const twice = buildOnGroup(game, 6)
+    expect(buildingRun(twice.events!, twice.events!.at(-1)!)).toHaveLength(3)
   })
 })

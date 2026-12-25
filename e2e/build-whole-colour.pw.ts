@@ -29,7 +29,13 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
         expect(box.height).toBeGreaterThanOrEqual(44)
         expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
         await page.screenshot({ path: `test-results/build-whole-colour-${viewport.width}-${locale}.png` })
-        for (let house = 0; house < 4; house++) {
+        await build.click()
+        const news = page.locator('.game-notification')
+        await expect(news, 'one price for all three').toContainText('$150')
+        await expect(news).not.toContainText('$50')
+        await expect(news).toContainText('Connecticut')
+        await expect(news).toContainText('Oriental')
+        for (let house = 1; house < 4; house++) {
           await expect(build).toContainText(t.houses)
           await build.click()
         }

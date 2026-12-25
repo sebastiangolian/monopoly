@@ -40,6 +40,27 @@ describe('getTurnRecap', () => {
     expect(summary(played([opened, bought(2, 3), ended(2, 0)]))).toEqual([[2, 'propertyPurchased']])
   })
 
+  it('prefers a completed colour to anything that happened later in the turn', () => {
+    const game = played([started, ended(0, 1), bought(1, 3), rent(1, 0), ended(1, 0)], { owners: { 1: 1, 3: 1 } })
+    expect(getTurnRecap(game)).toMatchObject([{ playerId: 1, event: { type: 'propertyPurchased' }, colours: [{ playerId: 1, group: 'brown' }] }])
+  })
+
+  it('credits a colour only to the event that completed it', () => {
+    const assets = (cash: number, properties: number[]) => ({ cash, properties, jailFreeCards: [] })
+    const sold: Draft = { actorId: 1, type: 'trade', action: 'accepted', proposerId: 2, recipientId: 1, offer: assets(0, [1]), request: assets(200, []) }
+    const game = played([started, ended(0, 1), bought(1, 3), ended(1, 2), sold, ended(2, 0)], { owners: { 1: 1, 3: 1 } })
+    expect(getTurnRecap(game).map(({ colours }) => colours?.length)).toEqual([0, 1])
+  })
+
+  it('keeps to three lines and drops what matters least', () => {
+    const assets = (properties: number[]) => ({ cash: 0, properties, jailFreeCards: [] })
+    const swap: Draft = { actorId: 1, type: 'trade', action: 'accepted', proposerId: 1, recipientId: 2, offer: assets([29]), request: assets([24]) }
+    const four = createGame(['Ann', 'Bob', 'Cid', 'Dan'])
+    const game = played([{ ...started, playerIds: [0, 1, 2, 3] } as Draft, ended(0, 1), swap, ended(1, 2), moved(2, 10), ended(2, 3), bought(3, 12), ended(3, 0)],
+      { players: four.players, owners: { 21: 1, 23: 1, 24: 1, 26: 2, 27: 2, 29: 2, 12: 3 } })
+    expect(summary(game)).toEqual([[1, 'trade'], [2, 'trade'], [3, 'propertyPurchased']])
+  })
+
   it('gives both sides a line when a swap completes a colour for each', () => {
     const assets = (properties: number[]) => ({ cash: 0, properties, jailFreeCards: [] })
     const swap: Draft = { actorId: 2, type: 'trade', action: 'accepted', proposerId: 1, recipientId: 2, offer: assets([29]), request: assets([24]) }

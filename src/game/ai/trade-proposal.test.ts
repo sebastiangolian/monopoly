@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getEdition } from '../../editions'
-import { createGame, proposeTrade, rejectTrade, validateTrade } from '../rules'
+import { acceptTrade, createGame, proposeTrade, rejectTrade, validateTrade } from '../rules'
 import { getTradeOfferKey, type GameState } from '../state'
 import { advanceComputerState } from './driver'
 import { createComputerGame } from './simulation'
@@ -222,5 +222,23 @@ describe('difficulty-adjusted trade proposal fairness', () => {
     expect(normal).not.toBeNull()
     expect(hard).not.toBeNull()
     expect(hard!.cashOffer).toBeLessThan(normal!.cashOffer)
+  })
+
+  it.each(['easy', 'normal', 'hard'] as const)('%s: does not sell a street back for less than it paid', (difficulty) => {
+    const edition = getEdition('usa')
+    for (const name of ['pink', 'orange', 'red', 'yellow', 'green'] as const) {
+      const [first, second, third] = edition.colourGroups[name].map((id) => edition.spaces.findIndex((entry) => entry.id === id))
+      const base = createGame(['Leo', 'Ann', 'Bob'])
+      const state: GameState = {
+        ...base, phase: 'endTurn', owners: { [first]: 0, [second]: 1, [third]: 2 },
+        players: base.players.map((player) => ({ ...player, cash: 3000, ...(player.id === 0 ? { controller: 'computer' as const, difficulty } : {}) })),
+      }
+      const bought = chooseComputerTradeProposal(state, 0)
+      expect(bought, name).not.toBeNull()
+      const { recipientId, offer, request } = bought!
+      const after = acceptTrade(proposeTrade(state, 0, recipientId, offer, request), recipientId)
+      expect(after.owners[request.properties[0]], name).toBe(0)
+      expect(tradeRefusal(after, recipientId, 0, offer, request), `${name} for ${offer.cash}`).not.toBeNull()
+    }
   })
 })

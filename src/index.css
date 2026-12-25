@@ -2225,6 +2225,17 @@ body {
 .trade-form__answer:empty {
   position: absolute;
 }
+.trade-form__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  gap: 0.4rem;
+  padding-block: 0.5rem;
+  background: var(--color-surface);
+  /* Hides what scrolls through the padding of the window under it. */
+  box-shadow: 0 1.25rem 0 var(--color-surface);
+}
 /* The strip has the colour the sentence names. */
 .trade-outcome > li {
   display: grid;
@@ -2255,8 +2266,8 @@ body {
 .panel__trade-check input { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; }
 .panel__trade-hint { color: var(--color-text-muted); font-size: .9rem; }
 .panel__trade-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.panel__trade-actions button, .panel__trade form > button { min-height: 2.75rem; padding: .55rem .85rem; }
-.panel__trade-actions button:first-child, .panel__trade form > button { background: #0b6e4f; color: white; }
+.panel__trade-actions button, .panel__trade form > .trade-form__footer > button { min-height: 2.75rem; padding: .55rem .85rem; }
+.panel__trade-actions button:first-child, .panel__trade form > .trade-form__footer > button { background: #0b6e4f; color: white; }
 .panel__trade-actions .panel__trade-reject { background: var(--color-surface); color: var(--color-danger); border: 1px solid var(--color-danger); }
 .panel__trade :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 /* Stage 50: trade form dialog. Sheets are display: block, so sections are spaced with margins. */
@@ -4236,7 +4247,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 .board-center-actions button:not(.board-center-actions__secondary),
 .panel__auction-form button[type='submit'],
 .panel__trade-actions button:first-child,
-.panel__trade form > button,
+.panel__trade form > .trade-form__footer > button,
 .panel__debt-actions > button:first-child,
 .pwa-update button:not(.pwa-update__anyway),
 .pwa-install button,
@@ -4265,7 +4276,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
   .board-center-actions button:not(:disabled):not(.board-center-actions__secondary):hover,
   .panel__auction-form button[type='submit']:not(:disabled):hover,
   .panel__trade-actions button:first-child:not(:disabled):hover,
-  .panel__trade form > button:not(:disabled):hover,
+  .panel__trade form > .trade-form__footer > button:not(:disabled):hover,
   .panel__debt-actions > button:first-child:not(:disabled):hover,
   .pwa-update button:not(.pwa-update__anyway):not(:disabled):hover,
   .pwa-install button:not(:disabled):hover,
