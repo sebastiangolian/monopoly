@@ -2052,6 +2052,32 @@
   flex: 0 0 3.25rem;
   padding: 0;
 }
+/* Two small buttons beside the next action: they give way to its words, and so does the name of the player,
+   whose card is marked anyway. The name stays for screen readers. */
+.mobile-action-bar__actions:has(> .mobile-action-bar__undo) > .mobile-action-bar__trade {
+  flex: 0 1 min(3.25rem, 15vw);
+  min-width: min(2.75rem, 15vw);
+}
+.mobile-action-bar__actions:has(> .mobile-action-bar__undo) > button:not(.mobile-action-bar__trade) {
+  overflow-wrap: normal;
+}
+.mobile-action-bar__status:has(+ .mobile-action-bar__actions > .mobile-action-bar__undo) strong {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (orientation: landscape) and (max-width: 42rem) {
+  .mobile-action-bar__status:has(+ .mobile-action-bar__actions > .mobile-action-bar__undo) {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .mobile-action-bar__actions:has(> .mobile-action-bar__undo) > button:not(.mobile-action-bar__trade) {
+    padding-inline: 0.25rem;
+    font-size: min(0.95rem, 2.9vw);
+  }
+}
 .mobile-action-bar__trade .tab-icon,
 .mobile-action-bar__pause svg {
   width: min(1.5rem, 7vw);
@@ -2760,6 +2786,10 @@
   font-size: 1.1rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
+}
+/* Below the name and the cash also where the row has room for it. */
+.panel__players > li > .panel__computer-label {
+  flex: 0 0 100%;
 }
 .panel__net-worth {
   display: flex;

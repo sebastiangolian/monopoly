@@ -55,6 +55,7 @@ import {
 import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, keepGameSave, noteOpenedGame, readGameSave, removeGameSave, saveGame } from './game/persistence'
 import { changePlayer } from './game/change-player'
 import { askMore } from './game/haggle'
+import { isReversible, takeBack, type Move } from './game/undo'
 import { recordFinishedGame } from './game/finished-games'
 import { keepForLater, readOtherGames, removeCopiesOf } from './game/other-games'
 import { persistHints, readHints } from './components/AdviceNote'
@@ -131,6 +132,7 @@ export default function App() {
   const [keepProblem, setKeepProblem] = useState<KeepProblem | null>(null)
   const [changingPlayer, setChangingPlayer] = useState(false)
   const [hints, setHints] = useState(readHints)
+  const [moves, setMoves] = useState<readonly Move[]>([])
   const askedAt = useRef(0)
   const keepSavedGame = (instead?: GameState): boolean => {
     if (!savedGame) return true
@@ -361,6 +363,22 @@ export default function App() {
   // Nothing may change the game behind them: not a second quick tap on the dice, not a house or a mortgage.
   const still = game === displayGame
   const update = (fn: (g: GameState) => GameState) => { if (still) setGame((g) => (g ? fn(g) : g)) }
+  /** For what a person can take back, as long as nothing else has happened. */
+  const updateReversibly = (fn: (g: GameState) => GameState) => {
+    if (!still) return
+    const move = { before: game, after: fn(game) }
+    if (move.after === game) return
+    setGame((current) => current === game ? move.after : current)
+    setMoves((earlier) => isReversible(move) ? [...earlier.at(-1)?.after === game ? earlier : [], move] : [])
+  }
+  const undo = () => {
+    const move = moves.at(-1)
+    if (!still || move?.after !== game) return
+    const undone = takeBack(move)
+    setGame((current) => current === game ? undone : current)
+    // The move before this one led to a moment that the log now shows a little differently.
+    setMoves(moves.slice(0, -1).map((earlier) => earlier.after === move.before ? { ...earlier, after: undone } : earlier))
+  }
   // The board catches up with the token, but the dice show the roll at once.
   const diceRoll = getDiceRoll(game)
 
@@ -405,7 +423,7 @@ export default function App() {
       {saveFailure === 'shown' && <SaveFailureNotice language={language} onDismiss={() => setSaveFailure('dismissed')} />}
       <main className="app__main">
         <div className="game-layout">
-          <Board key={openedGames} game={game} pot={displayGame.parkingPot ?? 0} language={language} onCardStop={handleCardStop} computerCards={computerActionsPaused ? 'hold' : computerTurnSpeed === 'instant' ? 'skip' : 'show'} onChangeGame={still ? update : undefined} onAskForProperty={still ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
+          <Board key={openedGames} game={game} pot={displayGame.parkingPot ?? 0} language={language} onCardStop={handleCardStop} computerCards={computerActionsPaused ? 'hold' : computerTurnSpeed === 'instant' ? 'skip' : 'show'} onChangeGame={still ? updateReversibly : undefined} onAskForProperty={still ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
             setIsTokenMoving(moving)
             if (!moving) {
               // The latest game: a board that makes room for another game reports this as well.
@@ -467,17 +485,18 @@ export default function App() {
               onDeclareBankruptcy={() => update(declareBankruptcy)}
               onUseJailCard={() => update(useJailCard)}
               onRollForDoubles={() => update((g) => rollForDoubles(g, rollAppDice()))}
-              onBuy={() => update(buy)}
+              onBuy={() => updateReversibly(buy)}
+              onUndo={still && moves.at(-1)?.after === game ? undo : undefined}
               onPass={() => update(pass)}
               onAuctionBid={(playerId, amount) => update((g) => placeAuctionBid(g, playerId, amount))}
               onAuctionDropOut={(playerId) => update((g) => dropOutOfAuction(g, playerId))}
               onEndTurn={() => update(endTurn)}
-              onMortgage={(index) => update((g) => mortgageProperty(g, index))}
-              onUnmortgage={(index) => update((g) => unmortgageProperty(g, index))}
-              onBuildHouse={(index) => update((g) => buildHouse(g, index))}
-              onBuildHotel={(index) => update((g) => buildHotel(g, index))}
-              onBuildGroup={(index) => update((g) => buildOnGroup(g, index))}
-              onSellBuilding={(index) => update((g) => sellBuilding(g, index))}
+              onMortgage={(index) => updateReversibly((g) => mortgageProperty(g, index))}
+              onUnmortgage={(index) => updateReversibly((g) => unmortgageProperty(g, index))}
+              onBuildHouse={(index) => updateReversibly((g) => buildHouse(g, index))}
+              onBuildHotel={(index) => updateReversibly((g) => buildHotel(g, index))}
+              onBuildGroup={(index) => updateReversibly((g) => buildOnGroup(g, index))}
+              onSellBuilding={(index) => updateReversibly((g) => sellBuilding(g, index))}
               onProposeTrade={(recipientId, offer, request) => update((g) => proposeTrade(g, g.phase === 'debt' ? g.debt!.debtorId : g.players[g.current].id, recipientId, offer, request))}
               onAcceptTrade={() => update((g) => acceptTrade(g, g.trade?.recipientId ?? -1))}
               onRejectTrade={() => update((g) => rejectTrade(g, g.trade?.recipientId ?? -1))}

@@ -26,6 +26,7 @@ import BuildingIcon from './BuildingIcon'
 import ChangePlayer from './ChangePlayer'
 import type { PlayerChange } from '../game/change-player'
 import { askMore, canHaggle, HAGGLE_STEPS } from '../game/haggle'
+import { undoTexts } from '../i18n/undo'
 import { haggleTexts } from '../i18n/haggle'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
@@ -90,6 +91,8 @@ type GamePanelProps = {
   openedGames?: number
   /** Beginners see what a hard computer would do. */
   hints?: boolean
+  /** Takes back what the person has just bought, built, sold or mortgaged; left out when there is nothing. */
+  onUndo?: () => void
   /** Asks a computer to add this much to the trade it proposed. */
   onHaggle?: (more: number) => void
   onChangePlayer?: (playerId: number, change: PlayerChange) => void
@@ -151,6 +154,7 @@ export default function GamePanel({
   openedGames,
   hints = false,
   onHaggle,
+  onUndo,
   onChangePlayer,
   onChangingPlayer,
   restartRequest = 0,
@@ -956,6 +960,9 @@ export default function GamePanel({
               setConfirmBankruptcy(true)
             }}>{ui.panel.declareBankruptcy}</button>}
           </>}
+          {onUndo && !computerActs && (
+            <button type="button" className="mobile-action-bar__secondary mobile-action-bar__trade mobile-action-bar__undo" aria-label={undoTexts[language].undo} title={undoTexts[language].undo} onClick={onUndo}><TabIcon name="undo" /></button>
+          )}
           {!computerActs && ['roll', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
             <button type="button" className="mobile-action-bar__secondary mobile-action-bar__trade" disabled={moving} aria-label={dictionary.dialogs.proposeTrade} title={dictionary.dialogs.proposeTrade}
               onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event.currentTarget; setTradeSheetOpen(true) }}><TabIcon name="trade" /></button>

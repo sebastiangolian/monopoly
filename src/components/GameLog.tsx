@@ -7,6 +7,7 @@ import { getDictionary, type Language } from '../i18n'
 import { getCardText } from '../i18n/cardText'
 import { getUi } from '../i18n/ui'
 import { changePlayerTexts } from '../i18n/changePlayer'
+import { undoTexts } from '../i18n/undo'
 import { houseRuleTexts } from '../i18n/houseRules'
 import { logFilterTexts } from '../i18n/logFilter'
 import { buildingRun } from './buildingRun'
@@ -126,6 +127,7 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
         property: new Intl.ListFormat(language).format(run.map((built) => property(built.propertyIndex))),
       })
     }
+    case 'undone': return interpolate(undoTexts[language].log, { player: actor })
     case 'playerChanged': {
       const texts = changePlayerTexts[language]
       const text = event.controller !== event.previousController
