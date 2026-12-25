@@ -3731,6 +3731,13 @@
     }
   }
 
+  /* On its side only a strip is left above the keyboard: it belongs to the amount being typed. */
+  @media (max-height: 15rem) {
+    .trade-form:has(.trade-form__cash > input:focus) .trade-form__footer {
+      position: static;
+    }
+  }
+
   .setup__player-name,
   .mobile-game-sheet input[type='number'] {
     scroll-margin-block: 0.75rem;
