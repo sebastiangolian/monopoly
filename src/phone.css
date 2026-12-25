@@ -2562,6 +2562,16 @@
   width: 100%;
   margin: 0;
 }
+/* What is missing, and what would bring it in. */
+.panel__debt > .panel__debt-plan {
+  grid-column: 1 / -1;
+  margin: 0;
+  line-height: 1.35;
+}
+/* The proposal, or the payment once the money is there, before all other ways. */
+.panel__debt-actions > .panel__debt-wide {
+  grid-column: 1 / -1;
+}
 /* A third answer to an offer, less in view than yes and no. */
 .mobile-game-sheet .panel__trade-counter {
   justify-self: center;

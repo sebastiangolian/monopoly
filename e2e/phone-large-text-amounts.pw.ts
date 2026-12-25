@@ -44,7 +44,7 @@ for (const [width, height, textSize] of [[280, 653, 16], [280, 653, 24], [320, 6
         await page.screenshot({ path: `test-results/amount-debt-${width}-${textSize}.png` })
         expect(await broken(page, '.panel__debt .money-transfer__amount', '.money-transfer__amount')).toEqual([])
         // Two lines each: the role and the name below it.
-        const heights = await page.locator('.panel__debt > p:visible').evaluateAll((lines) => lines.map((line) => Math.round(line.getBoundingClientRect().height / parseFloat(getComputedStyle(line).fontSize) * 10) / 10))
+        const heights = await page.locator('.panel__debt > p:not(.panel__debt-plan):visible').evaluateAll((lines) => lines.map((line) => Math.round(line.getBoundingClientRect().height / parseFloat(getComputedStyle(line).fontSize) * 10) / 10))
         expect(heights.filter((height) => height > 3.2)).toEqual([])
       })
     })
