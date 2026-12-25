@@ -1,5 +1,6 @@
 import { chooseDebtLiquidationAction } from './ai/debt-strategy'
-import { canPayDebt, mortgageProperty, sellBuilding, sellColour } from './rules'
+import { getEdition } from '../editions'
+import { canPayDebt, getDecisionCost, missingMoney, mortgageProperty, sellBuilding, sellColour } from './rules'
 import type { GameState } from './state'
 
 type Step = { type: 'mortgageProperty' | 'sellBuilding' | 'sellColour'; propertyIndex: number; amount: number; spaces: number[] }
@@ -9,19 +10,36 @@ export type RaisePlan = {
   steps: Step[]
   /** What the steps bring in together. */
   raised: number
-  /** False when even everything the player has does not pay the debt. */
+  /** False when even everything the player has does not pay the sum. */
   enough: boolean
 }
 
 const RULES = { mortgageProperty, sellBuilding, sellColour }
 
 /**
- * What a hard computer would mortgage and sell in the place of the person who owes money: single spaces first, whole
- * colours and buildings last, and nothing more than the debt needs. Null when nobody has to raise money.
+ * What a hard computer would mortgage and sell in the place of the person who owes money, or lacks it for a purchase or
+ * bail: single spaces first, whole colours and buildings last, and nothing more than is needed. Null when nobody has to
+ * raise money.
  */
 export function getRaisePlan(game: GameState): RaisePlan | null {
+  if (game.phase === 'debt') return planFor(game)
+  if (missingMoney(game) === null) return null
+  // A price or bail is raised like a debt to the bank.
+  const player = game.players[game.current]
+  const asDebt: GameState = { ...game, phase: 'debt', debt: { debtorId: player.id, creditorId: null, amount: getDecisionCost(game)! } }
+  if (game.phase !== 'decision') return planFor(asDebt)
+  // The others of the colour that the space belongs to are kept, if possible: a mortgage there would stand in the way of building.
+  const { spaces } = getEdition(game.editionId)
+  const groupOf = (index: number) => { const { space } = spaces[index]; return space.type === 'property' ? space.group : null }
+  const group = groupOf(player.position)
+  const others = Object.fromEntries(Object.entries(game.owners).filter(([index]) => group === null || groupOf(Number(index)) !== group))
+  const plan = planFor({ ...asDebt, owners: others })
+  return plan?.enough ? plan : planFor(asDebt)
+}
+
+function planFor(game: GameState): RaisePlan | null {
   const debtor = game.players.find(({ id }) => id === game.debt?.debtorId)
-  if (game.phase !== 'debt' || !game.debt || !debtor || debtor.controller === 'computer' || canPayDebt(game)) return null
+  if (!game.debt || !debtor || debtor.controller === 'computer' || canPayDebt(game)) return null
   // The log is of no use here, and a long one would be copied with every step.
   let state: GameState = {
     ...game,

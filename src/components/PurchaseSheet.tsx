@@ -2,10 +2,14 @@ import type { Ref } from 'react'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getGameView } from './gameView'
-import { canRaiseMissing, missingMoney } from '../game/rules'
+import { missingMoney } from '../game/rules'
 import { houseRuleTexts } from '../i18n/houseRules'
 import { interpolate } from '../i18n/ui'
 import { raiseMoneyTexts } from '../i18n/raiseMoney'
+import { debtPlanTexts } from '../i18n/debtPlan'
+import { carryOut, getRaisePlan } from '../game/raisePlan'
+import { describePlan } from './describePlan'
+import type { ChangeGame } from './propertyMoves'
 import { undoTexts } from '../i18n/undo'
 import AdviceNote from './AdviceNote'
 import GroupProgress from './GroupProgress'
@@ -21,16 +25,20 @@ type Props = {
   canBuy: boolean
   onBuy: () => void
   onPass: () => void
+  /** Opens the properties, for another choice than the proposed one. */
   onRaiseMoney: () => void
+  /** Carries out the proposed mortgages and sales. */
+  onChange?: ChangeGame
   onUndo?: () => void
 }
 
 /** Buying the space a player stands on, or leaving it to an auction. */
-export default function PurchaseSheet({ game, language, sheetRef, spaceName, hints, canBuy, onBuy, onPass, onRaiseMoney, onUndo }: Props) {
+export default function PurchaseSheet({ game, language, sheetRef, spaceName, hints, canBuy, onBuy, onPass, onRaiseMoney, onChange, onUndo }: Props) {
   const { board, money, priceFor, ui } = getGameView(game, language)
   // A little money is missing, and the player's own properties can bring it in.
   const missing = missingMoney(game)
-  const raisable = canRaiseMissing(game)
+  const plan = getRaisePlan(game)
+  const raisable = plan?.enough ? plan : null
   const price = priceFor(game.players[game.current].position)
   const purchaseSpace = board[game.players[game.current].position]
   return (
@@ -47,14 +55,15 @@ export default function PurchaseSheet({ game, language, sheetRef, spaceName, hin
       <RentStrip game={game} index={game.players[game.current].position} language={language} />
       <GroupProgress game={game} index={game.players[game.current].position} language={language} />
       {game.players[game.current].cash >= price && <p className="panel__purchase-cash">{ui.panel.cashAfterPurchase} <strong>{money(game.players[game.current].cash - price)}</strong></p>}
-      {raisable && <p className="panel__money-short">{interpolate(raiseMoneyTexts[language].short, { amount: money(missing ?? 0) })}</p>}
+      {raisable && <p className="panel__money-short"><strong>{interpolate(debtPlanTexts[language].short, { amount: money(missing ?? 0) })}</strong> {describePlan(raisable, game, language)}</p>}
       {hints && <AdviceNote id="purchase-advice" game={game} language={language} />}
       <p id="purchase-pass-hint" className="panel__purchase-hint">{game.houseRules?.includes('noAuctions') ? houseRuleTexts[language].passHint : ui.panel.passHint}</p>
       <div className="panel__debt-actions">
         {raisable
-          ? <button type="button" className="panel__raise-money" onClick={onRaiseMoney} data-dialog-initial-focus>{raiseMoneyTexts[language].raise}</button>
+          ? <button type="button" className="panel__raise-money" onClick={() => onChange?.((current) => carryOut(current, raisable))} data-dialog-initial-focus>{raiseMoneyTexts[language].raise}<small> +{money(raisable.raised)}</small></button>
           : <button type="button" onClick={onBuy} disabled={!canBuy} data-dialog-initial-focus>{ui.panel.buyProperty}<small> {money(price)}</small></button>}
         <button type="button" className="board-center-actions__secondary" onClick={onPass}>{game.houseRules?.includes('noAuctions') ? houseRuleTexts[language].pass : ui.panel.pass}</button>
+        {raisable && <button type="button" className="panel__raise-other" onClick={onRaiseMoney}>{debtPlanTexts[language].chooseOther}</button>}
         {onUndo && <button type="button" className="panel__sheet-undo" onClick={onUndo}><TabIcon name="undo" />{undoTexts[language].undo}</button>}
       </div>
     </section>

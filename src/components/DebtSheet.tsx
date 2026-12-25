@@ -1,10 +1,11 @@
 import { useRef, type Ref } from 'react'
-import { carryOut, getRaisePlan, type RaisePlan } from '../game/raisePlan'
+import { carryOut, getRaisePlan } from '../game/raisePlan'
 import type { Debt, GameState } from '../game/state'
 import { debtPlanTexts } from '../i18n/debtPlan'
 import type { Language } from '../i18n/types'
 import { getGameView } from './gameView'
 import { interpolate } from '../i18n/ui'
+import { describePlan } from './describePlan'
 import MoneyTransfer from './MoneyTransfer'
 import type { ChangeGame } from './propertyMoves'
 import TabIcon from './TabIcon'
@@ -30,20 +31,9 @@ type Props = {
   onUndo?: () => void
 }
 
-/** The spaces of a plan in words; several buildings of one street are counted. */
-function describePlan({ steps }: RaisePlan, nameOf: (index: number) => string, texts: { mortgage: string; sell: string }): string {
-  const mortgaged = steps.filter(({ type }) => type === 'mortgageProperty').map(({ propertyIndex }) => nameOf(propertyIndex))
-  const sold = new Map<number, number>()
-  for (const { type, spaces } of steps) if (type !== 'mortgageProperty') for (const index of spaces) sold.set(index, (sold.get(index) ?? 0) + 1)
-  return [
-    ...(mortgaged.length ? [interpolate(texts.mortgage, { spaces: mortgaged.join(', ') })] : []),
-    ...(sold.size ? [interpolate(texts.sell, { spaces: [...sold].map(([index, count]) => nameOf(index) + (count > 1 ? ` ×${count}` : '')).join(', ') })] : []),
-  ].join(' ')
-}
-
 /** A payment that a player cannot make at once, and the ones that wait behind it. */
 export default function DebtSheet({ game, language, debt, paymentQueue, open, sheetRef, bankruptcyDialogRef, canPayDebt, confirmBankruptcy, onConfirmBankruptcy, onPayDebt, onDeclareBankruptcy, onManage, onChange, onUndo }: Props) {
-  const { board, money, ui, dictionary, playerName } = getGameView(game, language)
+  const { money, ui, dictionary, playerName } = getGameView(game, language)
   const t = debtPlanTexts[language]
   const plan = getRaisePlan(game)
   const proposal = plan?.enough && onChange ? plan : null
@@ -68,7 +58,7 @@ export default function DebtSheet({ game, language, debt, paymentQueue, open, sh
       {plan && (
         <p className="panel__debt-plan">
           <strong>{interpolate(t.short, { amount: money(debt.amount - cash) })}</strong>{' '}
-          {plan.enough ? describePlan(plan, (index) => board[index].name, t) : plan.raised > 0 ? interpolate(t.notEnough, { amount: money(plan.raised) }) : t.nothingToSell}
+          {plan.enough ? describePlan(plan, game, language) : plan.raised > 0 ? interpolate(t.notEnough, { amount: money(plan.raised) }) : t.nothingToSell}
         </p>
       )}
       {!proposal && (

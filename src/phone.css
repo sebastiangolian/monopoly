@@ -2586,8 +2586,8 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-/* The action bar with its undo button is behind the sheet. */
-.panel__debt-actions > .panel__sheet-undo {
+/* The action bar with its undo button is behind the sheet. Another choice than the proposed one is as little in view. */
+.panel__debt-actions > :is(.panel__sheet-undo, .panel__raise-other) {
   display: flex;
   grid-column: 1 / -1;
   flex: 1 0 100%;
@@ -2599,6 +2599,10 @@
   background: none;
   color: var(--color-text-strong);
   font-size: 0.9rem;
+}
+.panel__debt-actions > .panel__raise-other {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .panel__sheet-undo .tab-icon {
   display: block;

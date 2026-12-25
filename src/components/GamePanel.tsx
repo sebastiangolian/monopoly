@@ -489,10 +489,10 @@ export default function GamePanel({
         : game.lastCard && !closedNotices.includes(game.lastCard) && !sheetsWait && lastDrawnCardId !== readCardId &&
           drawnCard(game.lastCard.deck, game.lastCard.text, noticeClose(game.lastCard))}
       {game.phase === 'jail' && decisionOpen && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
-        <JailSheet game={game} language={language} sheetRef={jailDialogRef} hints={hints} canPayBail={canPayBail} canUseJailCard={canUseJailCard} onPayBail={onPayBail} onUseJailCard={onUseJailCard} onRollForDoubles={onRollForDoubles} onRaiseMoney={raiseMoney} onUndo={undo} />
+        <JailSheet game={game} language={language} sheetRef={jailDialogRef} hints={hints} canPayBail={canPayBail} canUseJailCard={canUseJailCard} onPayBail={onPayBail} onUseJailCard={onUseJailCard} onRollForDoubles={onRollForDoubles} onRaiseMoney={raiseMoney} onChange={onChangeGroup} onUndo={undo} />
       )}
       {game.phase === 'decision' && decisionOpen && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
-        <PurchaseSheet game={game} language={language} sheetRef={purchaseDialogRef} spaceName={spaceName} hints={hints} canBuy={canBuy} onBuy={onBuy} onPass={onPass} onRaiseMoney={raiseMoney} onUndo={undo} />
+        <PurchaseSheet game={game} language={language} sheetRef={purchaseDialogRef} spaceName={spaceName} hints={hints} canBuy={canBuy} onBuy={onBuy} onPass={onPass} onRaiseMoney={raiseMoney} onChange={onChangeGroup} onUndo={undo} />
       )}
       {game.phase === 'auction' && !sheetsWait && game.auction && (
         <AuctionSheet game={game} language={language} auction={game.auction} sheetRef={auctionDialogRef} isBankAuction={isBankAuction} hints={hints} onAuctionBid={onAuctionBid} onAuctionDropOut={onAuctionDropOut} />

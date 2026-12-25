@@ -2,9 +2,13 @@ import type { Ref } from 'react'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getGameView } from './gameView'
-import { canRaiseMissing, jailAttemptsLeft, MAX_JAIL_ATTEMPTS, missingMoney } from '../game/rules'
+import { jailAttemptsLeft, MAX_JAIL_ATTEMPTS, missingMoney } from '../game/rules'
 import { interpolate } from '../i18n/ui'
 import { raiseMoneyTexts } from '../i18n/raiseMoney'
+import { debtPlanTexts } from '../i18n/debtPlan'
+import { carryOut, getRaisePlan } from '../game/raisePlan'
+import { describePlan } from './describePlan'
+import type { ChangeGame } from './propertyMoves'
 import { undoTexts } from '../i18n/undo'
 import AdviceNote from './AdviceNote'
 import { SpaceIcon } from './SpaceIcon'
@@ -20,16 +24,20 @@ type Props = {
   onPayBail: () => void
   onUseJailCard: () => void
   onRollForDoubles: () => void
+  /** Opens the properties, for another choice than the proposed one. */
   onRaiseMoney: () => void
+  /** Carries out the proposed mortgages and sales. */
+  onChange?: ChangeGame
   onUndo?: () => void
 }
 
 /** The three ways out of Jail. */
-export default function JailSheet({ game, language, sheetRef, hints, canPayBail, canUseJailCard, onPayBail, onUseJailCard, onRollForDoubles, onRaiseMoney, onUndo }: Props) {
+export default function JailSheet({ game, language, sheetRef, hints, canPayBail, canUseJailCard, onPayBail, onUseJailCard, onRollForDoubles, onRaiseMoney, onChange, onUndo }: Props) {
   const { edition, money, ui, dictionary } = getGameView(game, language)
   // A little money is missing, and the player's own properties can bring it in.
   const missing = missingMoney(game)
-  const raisable = canRaiseMissing(game)
+  const plan = getRaisePlan(game)
+  const raisable = plan?.enough ? plan : null
   return (
     <section ref={sheetRef} className="contextual-decision mobile-game-sheet panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" aria-describedby={hints ? 'jail-advice' : undefined} tabIndex={-1} data-game-sheet="jail">
       <h2 id="jail-decision-heading">{dictionary.game.jail}</h2>
@@ -45,14 +53,15 @@ export default function JailSheet({ game, language, sheetRef, hints, canPayBail,
         <strong>{interpolate(ui.panel.jailTries, { remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</strong>
         <p>{interpolate(ui.panel.jailRule, { bail: money(edition.economy.jailBail) })}</p>
       </div>
-      {raisable && <p className="panel__money-short">{interpolate(raiseMoneyTexts[language].short, { amount: money(missing ?? 0) })}</p>}
+      {raisable && <p className="panel__money-short"><strong>{interpolate(debtPlanTexts[language].short, { amount: money(missing ?? 0) })}</strong> {describePlan(raisable, game, language)}</p>}
       {hints && <AdviceNote id="jail-advice" game={game} language={language} />}
       <div className="panel__debt-actions">
         {raisable
-          ? <button type="button" className="panel__raise-money" onClick={onRaiseMoney} data-dialog-initial-focus>{raiseMoneyTexts[language].raise}</button>
+          ? <button type="button" className="panel__raise-money" onClick={() => onChange?.((current) => carryOut(current, raisable))} data-dialog-initial-focus>{raiseMoneyTexts[language].raise}<small> +{money(raisable.raised)}</small></button>
           : <button type="button" onClick={onPayBail} disabled={!canPayBail} data-dialog-initial-focus>{ui.panel.payBail} {money(edition.economy.jailBail)}</button>}
         {canUseJailCard && <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>}
         <button type="button" onClick={onRollForDoubles}>{ui.panel.rollDoubles}</button>
+        {raisable && <button type="button" className="panel__raise-other" onClick={onRaiseMoney}>{debtPlanTexts[language].chooseOther}</button>}
         {onUndo && <button type="button" className="panel__sheet-undo" onClick={onUndo}><TabIcon name="undo" />{undoTexts[language].undo}</button>}
       </div>
     </section>

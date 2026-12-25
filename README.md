@@ -35,7 +35,7 @@ The new game screen remembers the players, edition, length and house rules of th
 4. Use **Trade** to offer another player cash, properties or Get Out of Jail Free cards. The other player must accept the offer.
 5. When all actions are resolved, select **End turn**. Rolling doubles grants another roll, except when doubles are used to leave Jail.
 
-If you cannot pay a required amount, the game pauses on the debt screen. It says how much is missing and proposes what to mortgage and sell; one tap does it, and it can be taken back until you pay. You can also choose yourself in Properties. If you cannot pay, declare bankruptcy. You can raise money in the same way when you land on a space you cannot quite afford, or for bail: **Raise the money** in the purchase or Jail sheet opens your properties.
+If you cannot pay a required amount, the game pauses on the debt screen. It says how much is missing and proposes what to mortgage and sell; one tap does it, and it can be taken back until you pay. You can also choose yourself in Properties. If you cannot pay, declare bankruptcy. You can raise money in the same way when you land on a space you cannot quite afford, or for bail: **Raise the money** in the purchase or Jail sheet.
 
 **End turns automatically** in Settings ends a turn two seconds after its last move; touch the screen to keep the turn, for example to build or trade.
 

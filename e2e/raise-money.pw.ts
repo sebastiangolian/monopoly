@@ -32,7 +32,21 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       await expect(raise).toBeFocused()
       await page.screenshot({ path: `test-results/raise-${width}.png` })
       expect(await sheet.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+      // The proposal names the railroad, and one tap mortgages it.
+      await expect(sheet.locator('.panel__money-short')).toContainText('Reading Railroad')
+      await expect(raise).toHaveText(`${t.raise} +$100`)
+      expect(await sheet.locator('button').evaluateAll((buttons) => buttons.every((button) => button.scrollWidth <= button.clientWidth))).toBe(true)
       await raise.click()
+      await expect.poll(() => read(page)).toMatchObject({ cash: 140, mortgaged: [5], phase: 'decision' })
+      await expect(sheet.locator('.panel__debt-actions > button').first()).toBeFocused()
+      await expect(sheet.locator('.panel__debt-actions > button').first()).toBeEnabled()
+      await sheet.locator('.panel__sheet-undo').click()
+      await expect.poll(() => read(page)).toMatchObject({ cash: 40, mortgaged: [] })
+      await page.waitForTimeout(600)
+
+      // The player can also choose in the properties.
+      const other = sheet.locator('.panel__raise-other')
+      await other.click()
       await expect(sheet).toHaveCount(0)
       await expect(page.locator('#mobile-tab-properties')).toHaveAttribute('aria-selected', 'true')
       await expect(page.locator('#mobile-properties-panel')).toBeFocused()
@@ -42,7 +56,7 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       // Back to the decision, and to the properties again.
       await bar.filter({ hasText: t.back }).click()
       await expect(sheet).toBeVisible()
-      await raise.click()
+      await other.click()
 
       await page.locator('[data-space-index="5"] .panel__property-actions button:not([disabled])').click()
       await expect.poll(async () => (await read(page)).cash).toBe(140)
@@ -87,7 +101,7 @@ test.describe('a trade instead of a mortgage', () => {
     await page.goto('/')
     await page.locator('.setup__start').click()
     await page.locator('.mobile-action-bar__actions > button').first().click()
-    await page.locator('.panel__raise-money').click()
+    await page.locator('.panel__raise-other').click()
     await page.locator('.space').nth(15).locator('.space__details-trigger').click()
     await page.locator('.space-dialog__trade').click()
     // With the focus inside, the form also listens to the keyboard.
@@ -110,9 +124,10 @@ test('bail is raised in the same way', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('monopoly.game.save', localStorage.getItem('prepared')!))
   await page.goto('/')
   await page.locator('.setup--saved .setup__start').click()
-  await page.locator('[data-game-sheet="jail"] .panel__raise-money').click()
-  await page.locator('[data-space-index="5"] .panel__property-actions button:not([disabled])').click()
-  await page.locator('.mobile-action-bar__actions > button').first().click()
+  const jail = page.locator('[data-game-sheet="jail"]')
+  await jail.locator('.panel__raise-money').click()
+  await expect(jail.locator('.panel__sheet-undo')).toBeVisible()
+  await jail.locator('.panel__debt-actions > button').first().click()
   await expect.poll(async () => (await read(page)).cash).toBe(70)
   expect((await read(page)).phase).toBe('roll')
 })
