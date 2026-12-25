@@ -1967,7 +1967,8 @@ function finishAuction(state: GameState): GameState {
     const charged = mortgageInterestDue > 0
       ? chargePayment(won, winner.id, null, mortgageInterestDue, 'mortgage transfer interest')
       : won
-    return charged.debt ? charged : startNextBankAuction(charged)
+    // After the debt the bank goes on with its next auction, or with the turn that its queue remembers.
+    return charged.debt ? { ...charged, debtResumePhase: 'endTurn' } : startNextBankAuction(charged)
   }
 
   const ended = recordEvent(settle({

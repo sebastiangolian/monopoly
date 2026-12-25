@@ -33,8 +33,8 @@ import PurchaseSheet from './PurchaseSheet'
 import TradeSheet from './TradeSheet'
 import { getGameView } from './gameView'
 
-/** A tap this soon after the last undo was meant for the undo button. */
-const UNDO_SETTLE_MS = 500
+/** A tap this soon after the last undo was meant for the undo button; the same after a sheet has changed under the finger. */
+const SETTLE_MS = 500
 
 export type TradeRequest = { index: number; proposal?: Pick<ComputerTradeProposal, 'recipientId' | 'offer' | 'request'> }
 
@@ -210,6 +210,13 @@ export default function GamePanel({
   }
   // With the last move taken back its button goes away, and End turn or Pass may take its place under the finger.
   const undoneAt = useRef(-Infinity)
+  // Raising money with one tap, or a limit in an auction, changes the sheet at once: a payment, a roll or a higher sum may
+  // stand where the button was. A double tap must not take that as well.
+  const sheetChangedAt = useRef(-Infinity)
+  const changeFromSheet = onChangeGroup && ((change: (game: GameState) => GameState) => {
+    sheetChangedAt.current = performance.now()
+    onChangeGroup(change)
+  })
   const undo = onUndo && (() => {
     undoneAt.current = performance.now()
     onUndo()
@@ -436,10 +443,13 @@ export default function GamePanel({
   return (
     <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1} onClickCapture={(event) => {
       const target = event.target as HTMLElement
-      if (target.closest('.mobile-action-bar__undo, .panel__sheet-undo')) return
-      if (performance.now() - undoneAt.current > UNDO_SETTLE_MS || !target.closest('.mobile-action-bar, .mobile-game-sheet')) {
+      const inReach = target.closest('.mobile-action-bar, .mobile-game-sheet') !== null
+      const changed = performance.now() - sheetChangedAt.current <= SETTLE_MS
+      if (!changed && target.closest('.mobile-action-bar__undo, .panel__sheet-undo')) return
+      if (!inReach || !(changed || performance.now() - undoneAt.current <= SETTLE_MS)) {
         // The player has moved on; what they tap next is meant.
         undoneAt.current = -Infinity
+        sheetChangedAt.current = -Infinity
         return
       }
       event.preventDefault()
@@ -494,18 +504,21 @@ export default function GamePanel({
         : game.lastCard && !closedNotices.includes(game.lastCard) && !sheetsWait && lastDrawnCardId !== readCardId &&
           drawnCard(game.lastCard.deck, game.lastCard.text, noticeClose(game.lastCard))}
       {game.phase === 'jail' && decisionOpen && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
-        <JailSheet game={game} language={language} sheetRef={jailDialogRef} hints={hints} canPayBail={canPayBail} canUseJailCard={canUseJailCard} onPayBail={onPayBail} onUseJailCard={onUseJailCard} onRollForDoubles={onRollForDoubles} onRaiseMoney={raiseMoney} onChange={onChangeGroup} onUndo={undo} />
+        <JailSheet game={game} language={language} sheetRef={jailDialogRef} hints={hints} canPayBail={canPayBail} canUseJailCard={canUseJailCard} onPayBail={onPayBail} onUseJailCard={onUseJailCard} onRollForDoubles={onRollForDoubles} onRaiseMoney={raiseMoney} onChange={changeFromSheet} onUndo={undo} />
       )}
       {game.phase === 'decision' && decisionOpen && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
-        <PurchaseSheet game={game} language={language} sheetRef={purchaseDialogRef} spaceName={spaceName} hints={hints} canBuy={canBuy} onBuy={onBuy} onPass={onPass} onRaiseMoney={raiseMoney} onChange={onChangeGroup} onUndo={undo} />
+        <PurchaseSheet game={game} language={language} sheetRef={purchaseDialogRef} spaceName={spaceName} hints={hints} canBuy={canBuy} onBuy={onBuy} onPass={onPass} onRaiseMoney={raiseMoney} onChange={changeFromSheet} onUndo={undo} />
       )}
       {game.phase === 'auction' && !sheetsWait && game.auction && (
-        <AuctionSheet game={game} language={language} auction={game.auction} sheetRef={auctionDialogRef} isBankAuction={isBankAuction} hints={hints} onAuctionBid={onAuctionBid} onAuctionLimit={onAuctionLimit} onAuctionDropOut={onAuctionDropOut} />
+        <AuctionSheet game={game} language={language} auction={game.auction} sheetRef={auctionDialogRef} isBankAuction={isBankAuction} hints={hints} onAuctionBid={onAuctionBid} onAuctionLimit={onAuctionLimit && ((playerId, limit) => {
+          sheetChangedAt.current = performance.now()
+          onAuctionLimit(playerId, limit)
+        })} onAuctionDropOut={onAuctionDropOut} />
       )}
       {game.phase === 'debt' && !sheetsWait && game.debt && (
         <DebtSheet game={game} language={language} debt={game.debt} paymentQueue={paymentQueue} open={debtSheetOpen} sheetRef={debtDialogRef} bankruptcyDialogRef={bankruptcyDialogRef}
           canPayDebt={canPayDebt} confirmBankruptcy={confirmBankruptcy} onConfirmBankruptcy={askAboutBankruptcy} onPayDebt={onPayDebt} onDeclareBankruptcy={onDeclareBankruptcy}
-          onManage={() => { setHiddenSheetKey(debtKey); selectTab('properties') }} onChange={onChangeGroup} onUndo={undo} />
+          onManage={() => { setHiddenSheetKey(debtKey); selectTab('properties') }} onChange={changeFromSheet} onUndo={undo} />
       )}
       {counterTable && game.trade && (
         <TradeProposalForm
