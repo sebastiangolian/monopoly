@@ -103,6 +103,7 @@ test.describe('a computer', () => {
     await game.roll()
     await expect(page.locator('.token--moving')).toHaveCount(1)
     await expect(page.locator('.mobile-action-bar__trade')).toBeDisabled()
-    await expect(page.locator('.mobile-action-bar__trade')).toBeEnabled({ timeout: 10_000 })
+    await game.buy()
+    await expect(page.locator('.mobile-action-bar__trade')).toBeEnabled()
   })
 })

@@ -90,9 +90,10 @@ for (const language of ['en', 'pl', 'es'] as const) {
     await expect(page.locator('html')).toHaveAttribute('lang', language)
     await page.getByRole('button', { name: copy.endTurn }).click()
     await page.getByRole('button', { name: copy.roll }).click()
-    await expect(movingToken).toHaveCount(1, { timeout: 5_000 })
+    await expect(page.locator('.card-draw__text')).toHaveText(copy.card, { timeout: 15_000 })
+    // The piece goes on when the card is read.
+    await page.locator('.card-draw button').click()
     await expect(movingToken).toHaveCount(0, { timeout: 15_000 })
-    await expect(page.locator('.card-draw__text')).toHaveText(copy.card)
     await expect(page.locator('.game-log__entries')).toContainText(copy.cardLog)
     await expect(page.locator('.game-log__entries')).toContainText(copy.card)
 

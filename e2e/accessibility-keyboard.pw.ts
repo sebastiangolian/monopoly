@@ -34,7 +34,9 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await expect(page.getByRole('heading', { name: 'Monopoly' })).toBeVisible()
   await expect(page.locator('.phone-status__turn')).toContainText('Ann')
 
-  await tabToButton('Roll dice')
+  // The focus is on the next action by itself. A key pressed at once still belongs to the button before.
+  await expect(page.getByRole('button', { name: 'Roll dice' })).toBeFocused()
+  await page.waitForTimeout(600)
   await page.keyboard.press('Enter')
   const purchaseDialog = page.getByRole('dialog', { name: 'Buy property' })
   await expect(purchaseDialog).toBeVisible()
