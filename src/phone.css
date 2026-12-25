@@ -130,7 +130,8 @@
     justify-items: center;
     gap: 1.6cqw;
     box-sizing: border-box;
-    width: calc(100% - 11cqw);
+    /* Wide enough for most names of spaces in one line: a second line pushes the dice under the news. */
+    width: calc(100% - 5cqw);
     height: calc(100% - 11cqw);
     min-width: 0;
     color: #17231d;
