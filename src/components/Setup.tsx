@@ -8,7 +8,10 @@ import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS, ROUND_LIMITS, type RoundLimit 
 import type { ComputerDifficulty, GameState, PlayerController } from '../game/state'
 import { choosePiece, piecesOfSeats } from '../game/pieces'
 import type { GameSetup } from '../game/setup-preferences'
-import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
+import { DEFAULT_EDITION_ID, EDITIONS, getEdition } from '../editions'
+import { readOwnEditionId } from '../game/own-board'
+import { ownBoardTexts } from '../i18n/ownBoard'
+import OwnBoardEditor from './OwnBoardEditor'
 import type { Edition } from '../editions/types'
 import { getComputerName, isGeneratedComputerName } from './computerNames'
 import FinishedGames from './FinishedGames'
@@ -61,6 +64,15 @@ export default function Setup({
   const rules = houseRuleTexts[language]
   const [count, setCount] = useState(initialCount ?? MIN_PLAYERS)
   const [editionId, setEditionId] = useState(initialEditionId)
+  const own = ownBoardTexts[language]
+  const ownEdition = editionId.startsWith('own:') ? getEdition(editionId) : null
+  const [editingBoard, setEditingBoard] = useState(false)
+  // The board typed before is one tap away; without one the card opens the form.
+  const chooseOwnBoard = () => {
+    const typed = readOwnEditionId(own.defaultName)
+    if (typed) setEditionId(typed)
+    else setEditingBoard(true)
+  }
   const [controllers, setControllers] = useState<PlayerController[]>(() =>
     Array.from({ length: MAX_PLAYERS }, (_, i) => initialControllers?.[i] ?? 'human'),
   )
@@ -126,7 +138,21 @@ export default function Setup({
             </span>
           </label>
         ))}
+        <label className="setup__edition setup__edition--own">
+          <input type="radio" name="board-edition" value="own" checked={ownEdition !== null} onClick={() => { if (!ownEdition) chooseOwnBoard() }} onChange={() => {}} />
+          <span className="setup__edition-strip" aria-hidden="true">
+            {GROUP_ORDER.map((group) => <span key={group} className={`space--group-${group}`} />)}
+          </span>
+          <span className="setup__edition-text">
+            <strong>{own.card}</strong>
+            <span className="setup__edition-description">{own.title}</span>
+          </span>
+        </label>
+        {ownEdition && (
+          <p className="setup__own-board"><strong>{ownEdition.name}</strong> <button type="button" onClick={() => setEditingBoard(true)}>{own.edit}</button></p>
+        )}
       </fieldset>
+      {editingBoard && <OwnBoardEditor language={language} base={ownEdition?.base ?? editionId} onSave={setEditionId} onClose={() => setEditingBoard(false)} />}
       <fieldset className="setup__players">
         <legend>{t.playersTitle}</legend>
         <p className="setup__player-count" aria-live="polite">{interpolate(t.playerCount, { count, max: MAX_PLAYERS })}</p>

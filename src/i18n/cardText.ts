@@ -13,6 +13,6 @@ export function getCardText(edition: Edition, deck: DeckName, cardId: number, la
   if (!card) return ''
   const { effect } = card
   const target = effect.type === 'moveTo' ? edition.spaces.find(({ id }) => id === effect.spaceId)?.space.name ?? '' : ''
-  const text = edition.id === 'poland' ? card.text : getUi(language).cards[deck][cardId] ?? card.text
+  const text = (edition.base ?? edition.id) === 'poland' ? card.text : getUi(language).cards[deck][cardId] ?? card.text
   return formatCardCurrency(text.replace('{space}', () => target).replace('{start}', () => edition.spaces[0].space.name), edition, language)
 }

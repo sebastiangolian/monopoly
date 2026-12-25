@@ -1,5 +1,5 @@
 import { readHouseRules, type HouseRule } from './houseRules'
-import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
+import { DEFAULT_EDITION_ID, isEditionId } from '../editions'
 import { piecesOfSeats } from './pieces'
 import { MAX_PLAYERS, MIN_PLAYERS, ROUND_LIMITS, type RoundLimit } from './rules'
 import type { ComputerDifficulty, PlayerController } from './state'
@@ -42,7 +42,7 @@ function parseSetup(value: unknown): GameSetup | null {
   if (!names.every((name) => typeof name === 'string' && name.length <= MAX_NAME_LENGTH)) return null
   if (!controllers.every((controller) => controller === 'human' || controller === 'computer')) return null
   if (!difficulties.every((difficulty) => difficulty === null || difficulty === 'easy' || difficulty === 'normal' || difficulty === 'hard')) return null
-  if (typeof editionId !== 'string' || !Object.hasOwn(EDITIONS, editionId)) return null
+  if (!isEditionId(editionId)) return null
   if (!ROUND_LIMITS.some((limit) => limit === roundLimit)) return null
   return {
     names: names as string[],

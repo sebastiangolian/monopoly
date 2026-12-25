@@ -112,6 +112,8 @@ export type EditionDecks = {
  */
 export type Edition = {
   id: string
+  /** The printed edition under a board with the player's own names. */
+  base?: string
   name: string
   description: EditionDescription
   currency: CurrencyFormat

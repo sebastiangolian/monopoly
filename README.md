@@ -11,7 +11,7 @@ A classic-rules Monopoly game for 2–4 players on one device: people taking tur
 ### Start a game
 
 1. Open the [live game](https://sebastiangolian.github.io/monopoly/).
-2. Choose the board edition: USA, Europe or Poland.
+2. Choose the board edition: USA, Europe or Poland, or **Your own** to name the streets, railroads and utilities yourself. The money and the cards then come from one of the three editions.
 3. Add 2–4 players. Set each one to **Human** or **Computer** (easy, normal or hard); at least one must be human. Tap the piece next to a name to choose another one.
 4. Choose the game length: no limit, or 10, 20 or 30 rounds.
 5. Select **Start game**. Each player starts on GO with $1,500 (or the same amount in the edition's currency). The game rolls the dice for everyone, and the highest roll starts.
@@ -93,7 +93,7 @@ The game implements the classic 40-space board and these rules. Amounts are for 
 ## Scope and limitations
 
 - **One device only.** Players take turns on the same screen. There is no online multiplayer, matchmaking or accounts.
-- **Three editions and three languages.** USA, Europe and Poland boards; English, Polish and Spanish interface. Space names belong to the edition and are not translated.
+- **Three printed editions and one board of your own.** USA, Europe and Poland boards; on your own board only the names change. One such board is kept on the device; a saved game or a game file carries its names with it. Three languages: English, Polish and Spanish interface. Space names belong to the edition and are not translated.
 - **Five optional house rules**, all off by default, and the round limit. There is no Speed Die or other variant.
 - **Income Tax is a fixed $200 payment.** The alternative percentage-based tax rule found in some editions is not offered.
 - **Saves stay in the current browser.** They are not cloud-backed up or synced between devices; clearing browser storage can remove a save and the list of finished games. A file made with **Save the game to a file** is the only copy outside the browser. When the browser cannot store the game, for example because the device is full, a notice says so during the game.

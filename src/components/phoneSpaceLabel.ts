@@ -1,3 +1,5 @@
+import { EDITIONS } from '../editions'
+
 const SOFT_HYPHEN = '\u00ad'
 
 /** Where the few long words on the boards may break; side spaces on a phone are about nine letters wide. */
@@ -28,9 +30,35 @@ const LONG_WORDS: Readonly<Record<string, string>> = {
   Brussels: 'Brus|sels',
 }
 
+/** The words of the printed boards, which are listed above when they need a hyphen. */
+const PRINTED_WORDS = new Set(Object.values(EDITIONS).flatMap(({ spaces }) => spaces.flatMap(({ space }) => space.name.split(' '))))
+const VOWEL = /[aeiouyąęóáéíúüöäàèìòùâêîôû]/i
+/** Two letters for one sound stay together. */
+const ONE_SOUND = /^(ch|cz|dz|rz|sz|dż|dź|ll|rr|qu|sh|th|ph|ck)$/i
+
+/** Consonants that begin a syllable together. */
+const SYLLABLE_START = /^[bdfgkpt][rl]$/i
+
+/** A long word that a player made up, with a mark near its middle where a syllable ends. */
+function breakLongWord(word: string): string {
+  if (word.length <= 9 || PRINTED_WORDS.has(word) || !/^\p{L}+$/u.test(word)) return word
+  const ends = (at: number) => {
+    const [before, after] = [word[at - 1], word[at]]
+    if (ONE_SOUND.test(before + after) || VOWEL.test(after)) return false
+    if (VOWEL.test(before)) return VOWEL.test(word[at + 1]) || ONE_SOUND.test(after + word[at + 1]) || SYLLABLE_START.test(after + word[at + 1])
+    return VOWEL.test(word[at - 2]) && VOWEL.test(word.slice(at, at + 4))
+  }
+  const middle = word.length / 2
+  const places = Array.from({ length: word.length - 5 }, (_, index) => index + 3)
+  const best = (candidates: number[]) => candidates.reduce((near, at) => Math.abs(at - middle) < Math.abs(near - middle) ? at : near, candidates[0])
+  const syllables = places.filter(ends)
+  const at = best(syllables.length > 0 ? syllables : places)
+  return `${breakLongWord(word.slice(0, at))}|${breakLongWord(word.slice(at))}`
+}
+
 /** The name with soft hyphens in its long words, so that every browser breaks them in the same places. */
 export function hyphenateSpaceName(name: string): string {
-  return name.split(' ').map((word) => (LONG_WORDS[word] ?? word).replace('|', SOFT_HYPHEN)).join(' ')
+  return name.split(' ').map((word) => (LONG_WORDS[word] ?? breakLongWord(word)).replaceAll('|', SOFT_HYPHEN)).join(' ')
 }
 
 /** Letter widths in em of a bold sans-serif font, with a little room for wider system fonts. */
@@ -65,7 +93,7 @@ export function getNarrowSpaceName(name: string): { text: string; width: number 
  */
 export function getPhoneSpaceLabel(name: string): { text: string; width: number; lines: number } {
   const words = name.replace(/ Avenue$/, '').split(' / ')[0].split(' ')
-    .map((word) => (LONG_WORDS[word] ?? word).replace('|', SOFT_HYPHEN))
+    .map((word) => (LONG_WORDS[word] ?? breakLongWord(word)).replaceAll('|', SOFT_HYPHEN))
   const parts = wordParts(words)
   return { text: words.join(' '), width: longestPart(parts), lines: parts.length }
 }

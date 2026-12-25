@@ -1,6 +1,6 @@
 import { readHouseRules } from './houseRules'
 import { isPiece } from './pieces'
-import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
+import { DEFAULT_EDITION_ID, isEditionId } from '../editions'
 import { SPACES } from '../board/spaces'
 import { CARDS } from './cards'
 import type { GameEvent, GameEventHistory } from './events'
@@ -290,7 +290,7 @@ function isWorthHistory(value: unknown, seats: number, rounds: number): boolean 
 }
 
 function isGameState(value: unknown): value is GameState {
-  if (!isRecord(value) || typeof value.editionId !== 'string' || !Object.hasOwn(EDITIONS, value.editionId)) return false
+  if (!isRecord(value) || !isEditionId(value.editionId)) return false
   const players = value.players
   if (
     !Array.isArray(players) ||
