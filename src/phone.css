@@ -4180,6 +4180,60 @@
   }
 }
 
+/* Enlarged browser text on the shortest screens: the buttons of a purchase and an auction come first.
+   The headings and the hint stay for screen readers; the buttons already say what is decided. */
+@media (max-width: 899px) and (orientation: portrait) and (max-height: 28rem),
+  (orientation: landscape) and (max-width: 1099px) and (max-height: 19.75rem) {
+  .panel > .mobile-game-sheet:is([data-game-sheet='purchase'], [data-game-sheet='auction']) > h2,
+  .panel > .panel__purchase-decision > .panel__purchase-hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .panel > .mobile-game-sheet:is([data-game-sheet='purchase'], [data-game-sheet='auction'])[role='dialog'] {
+    gap: 6px;
+    padding-block: 8px;
+  }
+
+  [data-game-sheet='purchase'] .panel__auction-property > .panel__auction-property-name {
+    font-size: min(1.05rem, 5vmin);
+  }
+
+  [data-game-sheet='purchase'] .panel__auction-property > .panel__auction-price {
+    font-size: min(0.85rem, 3.8vmin);
+  }
+}
+
+@media (orientation: landscape) and (max-width: 1099px) and (max-height: 19.75rem) {
+  .panel__auction-summary > div {
+    padding-block: 2px;
+  }
+
+  .panel__auction-summary dt,
+  .panel__auction-form label {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .panel__auction-summary dd,
+  .panel__auction-participants ol {
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  .mobile-game-sheet .panel__auction-form button,
+  .mobile-game-sheet .panel__auction-form > button[type='submit'],
+  .mobile-game-sheet .panel__auction-raises button,
+  .panel .panel__auction-form input {
+    min-height: 44px;
+    padding-block: 2px;
+    font-size: 16px;
+  }
+}
+
 /* An evening game: the panels, sheets and bars of a phone follow a dark system setting. Paper stays light (see index.css). */
 @media (prefers-color-scheme: dark) and (max-width: 899px) and (orientation: portrait),
   (prefers-color-scheme: dark) and (orientation: landscape) and (max-width: 1099px) {
