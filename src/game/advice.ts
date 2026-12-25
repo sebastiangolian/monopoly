@@ -2,7 +2,7 @@ import { getEdition } from '../editions'
 import { chooseAuctionBid } from './ai/auction-strategy'
 import { chooseHotelToBuild, chooseHouseToBuild } from './ai/building-strategy'
 import { getCashReserve } from './ai/cash-reserve'
-import { chooseComputerAction } from './ai/index'
+import { chooseComputerAction, completesGroup } from './ai/index'
 import { chooseMortgageForPurchase } from './ai/debt-strategy'
 import { canBuy, canPayBail, canRaiseMissing, jailAttemptsLeft } from './rules'
 import type { GameState } from './state'
@@ -13,7 +13,7 @@ export type Advice =
   | { type: 'buy'; reason: 'blocks'; playerId: number }
   /** Mortgages bring in the price of the last space of a set, to bid with or, without auctions, to buy it. */
   | { type: 'raise'; auction: boolean }
-  | { type: 'pass' }
+  | { type: 'pass'; reason?: 'auction' }
   | { type: 'bid'; limit: number }
   | { type: 'dropOut'; reason: 'value' | 'cash' }
   | { type: 'jail'; action: 'payBail' | 'useJailCard' }
@@ -33,6 +33,12 @@ function whyBuy(game: GameState, playerId: number, index: number): Advice {
   return { type: 'buy', reason: others.includes(playerId) ? 'collects' : 'rent' }
 }
 
+/** True when the last thing that happened is a mortgage or a sold building. */
+function hasRaisedMoney(game: GameState): boolean {
+  const last = game.events?.at(-1)
+  return (last?.type === 'propertyFinancing' && last.action === 'mortgaged') || (last?.type === 'buildingChanged' && last.action === 'soldBuilding')
+}
+
 /** What a hard computer would do in the place of the person who decides now, and why; null when there is nothing to choose. */
 export function getAdvice(game: GameState): Advice | null {
   const actorId = game.phase === 'auction' ? game.auction?.currentBidderId : game.players[game.current]?.id
@@ -46,7 +52,12 @@ export function getAdvice(game: GameState): Advice | null {
   switch (game.phase) {
     case 'decision':
       if (!canBuy(game)) return chooseMortgageForPurchase(asComputer, actor.id) !== null ? { type: 'raise', auction: !game.houseRules?.includes('noAuctions') } : canRaiseMissing(game) ? { type: 'pass' } : null
-      return choose() === 'buy' ? whyBuy(game, actor.id, actor.position) : { type: 'pass' }
+      if (choose() === 'buy') return whyBuy(game, actor.id, actor.position)
+      // The player has just raised the money for the last space of a set, as the hint said.
+      if (hasRaisedMoney(game) && completesGroup(asComputer, actor.id)) {
+        return game.houseRules?.includes('noAuctions') ? whyBuy(game, actor.id, actor.position) : { type: 'pass', reason: 'auction' }
+      }
+      return { type: 'pass' }
     case 'auction': {
       const { bid, maximumBid, reason } = chooseAuctionBid(asComputer, actor.id)
       if (bid !== null) return { type: 'bid', limit: maximumBid }

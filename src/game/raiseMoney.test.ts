@@ -60,6 +60,17 @@ describe('raising money for a purchase', () => {
     expect(limit(410)).toBe(limit(210) + 200)
   })
 
+  it('does not let a hard computer mortgage in vain, nor decline what it cannot pay for', () => {
+    // $40 and a railroad make $140: enough for Baltic Avenue, but not for a bid beyond the reserve of $180.
+    const start = short(40, { phase: 'roll', owners: { 1: 0, 5: 0 } })
+    const hard = { ...start, players: start.players.map((player) => player.id === 0 ? { ...player, position: 0, controller: 'computer' as const, difficulty: 'hard' as const } : player) }
+    let game = advanceComputerState(rollAndMove(hard, [1, 2]), () => 0.5)
+    expect(game).toMatchObject({ phase: 'auction', mortgaged: [] })
+    expect(game.events?.some((event) => event.type === 'purchaseDeclined')).toBe(false)
+    game = advanceComputerState(rollAndMove({ ...hard, owners: { 1: 1, 5: 0 }, houseRules: ['noAuctions'] }, [1, 2]), () => 0.5)
+    expect(game.events?.find((event) => event.type === 'purchaseDeclined')).toMatchObject({ cannotAfford: true })
+  })
+
   it('buys at once for a hard computer when there are no auctions', () => {
     const game = short(210, { owners: { 37: 0, 5: 0, 15: 0 }, houseRules: ['noAuctions'] })
     let hard: GameState = { ...game, players: game.players.map((player) => player.id === 0 ? { ...player, controller: 'computer' as const, difficulty: 'hard' as const } : player) }

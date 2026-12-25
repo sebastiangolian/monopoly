@@ -2051,7 +2051,10 @@ function leaveWithBank(state: GameState, propertyIndex: number, cannotAfford = f
 export function pass(state: GameState): GameState {
   if (state.phase === 'gameOver' || state.phase !== 'decision') return state
   const player = state.players[state.current]
-  if (hasRule(state, 'noAuctions')) return leaveWithBank({ ...state, message: `${player.name} passed on ${getSpaces(state)[player.position].name}.` }, player.position)
+  // A person could have raised the money; a computer that passes without it has nothing to decline.
+  const cannotAfford = player.controller === 'computer' && !canBuy(state)
+  if (cannotAfford && !hasRule(state, 'noAuctions')) return startAuction({ ...state, message: `${player.name} cannot afford ${getSpaces(state)[player.position].name}; auction starts.` }, player.position)
+  if (hasRule(state, 'noAuctions')) return leaveWithBank({ ...state, message: `${player.name} passed on ${getSpaces(state)[player.position].name}.` }, player.position, cannotAfford)
   const declined = recordEvent(state, { type: 'purchaseDeclined', propertyIndex: player.position }, player.id)
   return startAuction({
     ...declined,

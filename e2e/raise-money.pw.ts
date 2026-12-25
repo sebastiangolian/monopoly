@@ -28,13 +28,14 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       const sheet = page.locator('[data-game-sheet="purchase"]')
       const raise = sheet.locator('.panel__raise-money')
       await expect(sheet.locator('.panel__money-short')).toContainText('60')
-      await expect(sheet.locator('.advice')).toContainText(adviceTexts[locale].raise)
+      await expect(sheet.locator('.advice')).toContainText(adviceTexts[locale].pass)
       await expect(raise).toBeFocused()
       await page.screenshot({ path: `test-results/raise-${width}.png` })
       expect(await sheet.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
       await raise.click()
       await expect(sheet).toHaveCount(0)
       await expect(page.locator('#mobile-tab-properties')).toHaveAttribute('aria-selected', 'true')
+      await expect(page.locator('#mobile-properties-panel')).toBeFocused()
       await expect(bar.first()).toBeDisabled()
       await expect(bar.first()).toContainText('60')
 
@@ -53,6 +54,9 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
         cut: [...element.children].filter((button) => button.scrollWidth > button.clientWidth + 1).length,
       }))
       expect(small).toEqual({ fits: true, inBar: true, cut: 0 })
+
+      // What was just mortgaged is taken back with the arrow, not by paying interest for it.
+      await expect(page.locator('[data-space-index="5"]').getByRole('button').and(page.locator(':enabled'))).toHaveCount(0)
 
       // The mortgage can still be taken back; then the money is missing again.
       await page.locator('.mobile-action-bar__undo').click()
@@ -73,6 +77,22 @@ test.describe('nothing to mortgage', () => {
     await page.locator('.setup__start').click()
     await page.locator('.mobile-action-bar__actions > button').first().click()
     await expect(page.locator('[data-game-sheet="auction"]')).toBeVisible()
+  })
+})
+
+test.describe('a trade instead of a mortgage', () => {
+  test.use({ e2eConfig: { dice: [2, 4], propertyOwners: { 5: 0, 15: 1 }, playerCash: [40, 1500] } })
+  test('the decision is there again when the form is closed', async ({ game, page }) => {
+    void game
+    await page.goto('/')
+    await page.locator('.setup__start').click()
+    await page.locator('.mobile-action-bar__actions > button').first().click()
+    await page.locator('.panel__raise-money').click()
+    await page.locator('.space').nth(15).locator('.space__details-trigger').click()
+    await page.locator('.space-dialog__trade').click()
+    await expect(page.locator('[data-game-sheet="trade-create"]')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[data-game-sheet="purchase"]')).toBeVisible()
   })
 })
 
