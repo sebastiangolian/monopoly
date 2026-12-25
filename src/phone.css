@@ -4271,7 +4271,7 @@ form.setup {
   }
 
   /* The lit card says who bids now; only a computer's turn needs the words. */
-  [data-game-sheet='auction']:has(.panel__auction-drop:not(:disabled)) > .panel__auction-hint {
+  [data-game-sheet='auction']:has(.panel__auction-drop:not(:disabled)) > .panel__auction-hint:not(.panel__auction-outbid) {
     position: absolute;
     width: 1px;
     height: 1px;

@@ -1,5 +1,8 @@
 import { useEffect, useState, type CSSProperties, type Ref } from 'react'
+import { getAdvice } from '../game/advice'
+import { getLoneBidder } from '../game/autoBid'
 import type { AuctionState, GameState } from '../game/state'
+import { autoBidTexts } from '../i18n/autoBid'
 import type { Language } from '../i18n/types'
 import { getGameView } from './gameView'
 import { interpolate } from '../i18n/ui'
@@ -19,20 +22,34 @@ type Props = {
   isBankAuction: boolean
   hints: boolean
   onAuctionBid: (playerId: number, amount: number) => void
+  /** Bids for the only person among computers, up to this sum. */
+  onAuctionLimit?: (playerId: number, limit: number) => void
   onAuctionDropOut: (playerId: number) => void
 }
 
 /** One bid after another for a property that nobody bought. */
-export default function AuctionSheet({ game, language, auction, sheetRef, isBankAuction, hints, onAuctionBid, onAuctionDropOut }: Props) {
+export default function AuctionSheet({ game, language, auction, sheetRef, isBankAuction, hints, onAuctionBid, onAuctionLimit, onAuctionDropOut }: Props) {
   const { board, money, priceFor, mortgageInterestFor, ui, dictionary } = getGameView(game, language)
-  const [auctionBid, setAuctionBid] = useState(String(auction.currentBid + 1))
+  // Against computers alone the field holds a limit, up to which the game bids by itself.
+  const lone = onAuctionLimit ? game.players.find((player) => player.id === getLoneBidder(game)) : undefined
+  const suggestBid = () => {
+    if (!lone) return String(auction.currentBid + 1)
+    const advice = hints ? getAdvice(game) : null
+    const limit = advice?.type === 'bid' ? advice.limit : Math.max(priceFor(auction.propertyIndex), auction.currentBid + 50)
+    return String(Math.min(lone.cash, limit))
+  }
+  const [auctionBid, setAuctionBid] = useState(suggestBid())
+  /** The limit that was given last, to say that it was not enough. */
+  const [givenLimit, setGivenLimit] = useState<number | null>(null)
   useEffect(() => {
-    setAuctionBid(String(auction.currentBid + 1))
-  }, [auction.currentBid, auction.currentBidderId])
+    setAuctionBid(suggestBid())
+  }, [auction.currentBid, auction.currentBidderId, auction.propertyIndex, lone?.id])
+  useEffect(() => { setGivenLimit(null) }, [auction.propertyIndex])
   const auctionProperty = board[auction.propertyIndex]
   const auctionBidder = game.players.find((player) => player.id === auction.currentBidderId)
   // A computer places its own bid; people wait with the controls in place, so nothing jumps.
   const computerBids = auctionBidder?.controller === 'computer'
+  const outbid = !computerBids && givenLimit !== null && auction.currentBid >= givenLimit
   const auctionLeader = game.players.find((player) => player.id === auction.highestBidderId)
   const nextAuctionParticipant = auction.currentBidderId !== null
     ? (() => {
@@ -86,7 +103,10 @@ export default function AuctionSheet({ game, language, auction, sheetRef, isBank
             event.preventDefault()
             const amount = Number(auctionBid)
             if (Number.isSafeInteger(amount) && amount > auction.currentBid && amount > 0 && amount <= auctionBidder.cash) {
-              onAuctionBid(auctionBidder.id, amount)
+              if (lone) {
+                setGivenLimit(amount)
+                onAuctionLimit?.(auctionBidder.id, amount)
+              } else onAuctionBid(auctionBidder.id, amount)
             }
           }}>
             <div className="panel__auction-raises" role="group" aria-label={ui.panel.quickRaise}>
@@ -94,7 +114,7 @@ export default function AuctionSheet({ game, language, auction, sheetRef, isBank
                 <button
                   key={raise}
                   type="button"
-                  onClick={() => onAuctionBid(auctionBidder.id, auction.currentBid + raise)}
+                  onClick={() => { setGivenLimit(null); onAuctionBid(auctionBidder.id, auction.currentBid + raise) }}
                   disabled={computerBids || auction.currentBid + raise > auctionBidder.cash}
                   // Focusing the amount would open the on-screen keyboard over the auction.
                   data-dialog-initial-focus={index === 0 ? true : undefined}
@@ -103,18 +123,20 @@ export default function AuctionSheet({ game, language, auction, sheetRef, isBank
                 </button>
               ))}
             </div>
-            <label htmlFor="auction-bid">{interpolate(ui.panel.offerRange, { minimum: money(auction.currentBid + 1), maximum: money(auctionBidder.cash) })}</label>
+            <label htmlFor="auction-bid">{lone ? interpolate(autoBidTexts[language].limit, { maximum: money(lone.cash) }) : interpolate(ui.panel.offerRange, { minimum: money(auction.currentBid + 1), maximum: money(auctionBidder.cash) })}</label>
             <input id="auction-bid" name="bid" type="number" disabled={computerBids} inputMode="numeric" min={auction.currentBid + 1}
               max={auctionBidder.cash} step="1" required value={auctionBid}
               onChange={(event) => setAuctionBid(event.target.value)} />
             <button type="submit" disabled={computerBids || !Number.isSafeInteger(Number(auctionBid)) || Number(auctionBid) <= auction.currentBid || Number(auctionBid) > auctionBidder.cash}>
-              {ui.panel.raiseOffer}
+              {lone ? autoBidTexts[language].bid : ui.panel.raiseOffer}
             </button>
             <button type="button" className="panel__auction-drop" disabled={computerBids} onClick={() => onAuctionDropOut(auctionBidder.id)}>
               {ui.panel.dropOut}
             </button>
           </form>
-          <p className="panel__auction-hint">{computerBids
+          <p className={outbid ? 'panel__auction-hint panel__auction-outbid' : 'panel__auction-hint'} role={outbid ? 'alert' : undefined}>{outbid
+            ? interpolate(autoBidTexts[language].outbid, { amount: money(givenLimit) })
+            : computerBids
             ? interpolate(dictionary.game.computerThinking, { player: auctionBidder.name })
             : interpolate(ui.panel.biddingNow, { player: auctionBidder.name })}</p>
         </>

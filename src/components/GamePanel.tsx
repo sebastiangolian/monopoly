@@ -59,6 +59,7 @@ type GamePanelProps = {
   onBuy: () => void
   onPass: () => void
   onAuctionBid: (playerId: number, amount: number) => void
+  onAuctionLimit?: (playerId: number, limit: number) => void
   onAuctionDropOut: (playerId: number) => void
   onEndTurn: () => void
   onMortgage: (index: number) => void
@@ -124,6 +125,7 @@ export default function GamePanel({
   onBuy,
   onPass,
   onAuctionBid,
+  onAuctionLimit,
   onAuctionDropOut,
   onEndTurn,
   onMortgage,
@@ -495,7 +497,7 @@ export default function GamePanel({
         <PurchaseSheet game={game} language={language} sheetRef={purchaseDialogRef} spaceName={spaceName} hints={hints} canBuy={canBuy} onBuy={onBuy} onPass={onPass} onRaiseMoney={raiseMoney} onChange={onChangeGroup} onUndo={undo} />
       )}
       {game.phase === 'auction' && !sheetsWait && game.auction && (
-        <AuctionSheet game={game} language={language} auction={game.auction} sheetRef={auctionDialogRef} isBankAuction={isBankAuction} hints={hints} onAuctionBid={onAuctionBid} onAuctionDropOut={onAuctionDropOut} />
+        <AuctionSheet game={game} language={language} auction={game.auction} sheetRef={auctionDialogRef} isBankAuction={isBankAuction} hints={hints} onAuctionBid={onAuctionBid} onAuctionLimit={onAuctionLimit} onAuctionDropOut={onAuctionDropOut} />
       )}
       {game.phase === 'debt' && !sheetsWait && game.debt && (
         <DebtSheet game={game} language={language} debt={game.debt} paymentQueue={paymentQueue} open={debtSheetOpen} sheetRef={debtDialogRef} bankruptcyDialogRef={bankruptcyDialogRef}
