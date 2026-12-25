@@ -160,6 +160,8 @@ export default function GamePanel({
   const computerIsThinking = computerActs && !computerActionsPaused
   // Computer speed and pause matter only while a computer player is still in the game.
   const hasComputerPlayer = game.players.some((player) => player.controller === 'computer' && !player.bankrupt)
+  // On a phone the decision sheets lie over the table; they leave it free while a piece moves or its card is read.
+  const sheetsWait = phone && moving
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
   const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
@@ -169,12 +171,15 @@ export default function GamePanel({
     if (!phone) return null
     return <button type="button" className="panel__notice-close" onClick={() => setClosedNotices((closed) => [...closed, notice])}>{getDictionary(language).common.continue}</button>
   }
+  const cardDialogRef = useRef<HTMLDivElement>(null)
+  // The game goes on only when this person has read the card.
+  const cardWaits = Boolean(cardStop?.resume)
   const lastDrawnCardId = game.events?.findLast((event) => event.type === 'cardDrawn')?.id
-  const drawnCard = (deck: DeckName, text: string, close: ReactNode) => (
-    <div className={`card-draw card-draw--${deck} panel__notice`}>
+  const drawnCard = (deck: DeckName, text: string, close: ReactNode, waits = false) => (
+    <div className={`card-draw card-draw--${deck} panel__notice`} {...(waits && { ref: cardDialogRef, role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'waiting-card-deck', 'aria-describedby': 'waiting-card-text', tabIndex: -1 })}>
       <span className="card-draw__figure" aria-hidden="true"><SpaceIcon name={deck === 'chance' ? 'chance' : 'community'} /></span>
-      <strong className="card-draw__deck">{deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}</strong>
-      <p className="card-draw__text">{getCardText(edition, deck, edition.decks[deck].findIndex((card) => card.text === text), language) || text}</p>
+      <strong className="card-draw__deck" id={waits ? 'waiting-card-deck' : undefined}>{deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}</strong>
+      <p className="card-draw__text" id={waits ? 'waiting-card-text' : undefined}>{getCardText(edition, deck, edition.decks[deck].findIndex((card) => card.text === text), language) || text}</p>
       {close}
     </div>
   )
@@ -186,7 +191,7 @@ export default function GamePanel({
     : null
   // Once the debt is settled, forget the hidden one so a later identical debt opens again.
   if (debtKey === null && hiddenDebtKey !== null) setHiddenDebtKey(null)
-  const debtSheetOpen = debtKey !== null && debtKey !== hiddenDebtKey && !tradeSheetOpen
+  const debtSheetOpen = debtKey !== null && debtKey !== hiddenDebtKey && !tradeSheetOpen && !sheetsWait
   const selectTab = (tab: 'game' | 'players' | 'properties' | 'log') => {
     if (tab === 'game') setHiddenDebtKey(null)
     setMobileTab(tab)
@@ -249,13 +254,14 @@ export default function GamePanel({
     : 0
   useEffect(() => {
     const dialog = confirmRestart ? restartDialogRef.current
+      : cardWaits ? cardDialogRef.current
       : confirmBankruptcy ? bankruptcyDialogRef.current
         : game.phase === 'trade' && game.trade ? tradeDialogRef.current
-          : game.phase === 'auction' ? auctionDialogRef.current
+          : game.phase === 'auction' && !sheetsWait ? auctionDialogRef.current
             : tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) ? tradeCreateDialogRef.current
               : game.phase === 'debt' && debtSheetOpen ? debtDialogRef.current
-                : game.phase === 'decision' ? purchaseDialogRef.current
-                  : game.phase === 'jail' ? jailDialogRef.current
+                : game.phase === 'decision' && !sheetsWait ? purchaseDialogRef.current
+                  : game.phase === 'jail' && !sheetsWait ? jailDialogRef.current
                     : game.phase === 'gameOver' ? gameOverDialogRef.current : null
     if (!dialog) return
     const activeDialog = dialog
@@ -341,7 +347,7 @@ export default function GamePanel({
         else if (panelRef.current?.isConnected) panelRef.current.focus()
       }
     }
-  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, computerTradeRecipient, mobileTab, debtSheetOpen, onRejectTrade])
+  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, computerTradeRecipient, mobileTab, debtSheetOpen, sheetsWait, cardWaits, onRejectTrade])
   useEffect(() => {
     if (game.phase === 'trade' && tradeRevealed && !computerTradeRecipient) tradeAcceptRef.current?.focus()
   }, [game.phase, game.trade, tradeRevealed, computerTradeRecipient])
@@ -534,7 +540,7 @@ export default function GamePanel({
       )}
       <div className="panel__navigation-actions" role="group" aria-label={language === 'pl' ? 'Dodatkowe akcje gry' : language === 'es' ? 'Acciones adicionales del juego' : 'Additional game actions'}>
         {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
-          <button type="button" className="panel__navigation-trade" onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event?.currentTarget ?? null; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
+          <button type="button" className="panel__navigation-trade" disabled={moving} onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event?.currentTarget ?? null; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
         )}
         {/* Stage 56: Restart lives in the header's Settings menu. */}
         {game.phase === 'gameOver' && (
@@ -635,10 +641,10 @@ export default function GamePanel({
         </section>
       )}
       {cardStop
-        ? drawnCard(cardStop.card.deck, edition.decks[cardStop.card.deck][cardStop.card.cardId].text, cardStop.resume && <button type="button" className="panel__notice-close" onClick={cardStop.resume}>{dictionary.common.continue}</button>)
-        : game.lastCard && !closedNotices.includes(game.lastCard) && !(phone && lastDrawnCardId === readCardId) &&
+        ? drawnCard(cardStop.card.deck, edition.decks[cardStop.card.deck][cardStop.card.cardId].text, cardStop.resume && <button type="button" className="panel__notice-close" onClick={cardStop.resume} data-dialog-initial-focus>{dictionary.common.continue}</button>, cardWaits)
+        : game.lastCard && !closedNotices.includes(game.lastCard) && !sheetsWait && !(phone && lastDrawnCardId === readCardId) &&
           drawnCard(game.lastCard.deck, game.lastCard.text, noticeClose(game.lastCard))}
-      {game.phase === 'jail' && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
+      {game.phase === 'jail' && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
         <section ref={jailDialogRef} className="contextual-decision mobile-game-sheet panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" tabIndex={-1} data-game-sheet="jail">
           <h2 id="jail-decision-heading">{dictionary.game.jail}</h2>
           {phone && <span className="panel__jail-figure" aria-hidden="true"><SpaceIcon name="jail" /></span>}
@@ -664,7 +670,7 @@ export default function GamePanel({
           </div>
         </section>
       )}
-      {game.phase === 'decision' && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
+      {game.phase === 'decision' && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
         <section ref={purchaseDialogRef} className="contextual-decision mobile-game-sheet panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" aria-describedby="purchase-decision-description purchase-pass-hint" tabIndex={-1} data-game-sheet="purchase">
           <h2 id="purchase-decision-heading">{ui.panel.buyProperty}</h2>
           <p id="purchase-decision-description" className={`panel__auction-property${purchaseSpace.type === 'property' ? ` space--group-${purchaseSpace.group}` : ''}`}>
@@ -685,7 +691,7 @@ export default function GamePanel({
           </div>
         </section>
       )}
-      {game.phase === 'auction' && auction && auctionProperty && (
+      {game.phase === 'auction' && !sheetsWait && auction && auctionProperty && (
         <section ref={auctionDialogRef} className="panel__auction mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="auction-heading" tabIndex={-1} data-game-sheet="auction" data-auction-kind={isBankAuction ? 'bankruptcy' : 'declined-property'}>
           <h2 id="auction-heading">{isBankAuction ? ui.panel.auctionTitleBankruptcy : ui.panel.auctionTitleProperty}</h2>
           {isBankAuction && (
@@ -781,7 +787,7 @@ export default function GamePanel({
           </section>
         </section>
       )}
-      {game.phase === 'debt' && game.debt && (
+      {game.phase === 'debt' && !sheetsWait && game.debt && (
         <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role={debtSheetOpen ? "dialog" : "region"} aria-modal={debtSheetOpen ? true : undefined} aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={debtSheetOpen} data-single-payment={paymentQueue.length === 1}>
           <h2 id="debt-heading">{ui.panel.paymentRequired}</h2>
           {phone && <MoneyTransfer game={game} move={{ from: game.debt.debtorId, to: game.debt.creditorId, amount: game.debt.amount }} amount={money(game.debt.amount)} />}
@@ -951,7 +957,7 @@ export default function GamePanel({
             }}>{ui.panel.declareBankruptcy}</button>}
           </>}
           {phone && !computerActs && ['roll', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
-            <button type="button" className="mobile-action-bar__secondary mobile-action-bar__trade" aria-label={dictionary.dialogs.proposeTrade} title={dictionary.dialogs.proposeTrade}
+            <button type="button" className="mobile-action-bar__secondary mobile-action-bar__trade" disabled={moving} aria-label={dictionary.dialogs.proposeTrade} title={dictionary.dialogs.proposeTrade}
               onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event.currentTarget; setTradeSheetOpen(true) }}><TabIcon name="trade" /></button>
           )}
           {game.phase === 'trade' && tradeRevealed && !computerTradeRecipient && <>
@@ -1034,7 +1040,7 @@ export default function GamePanel({
                 const groupIsBuildable = groupProperties.length > 0 && groupProperties.every(({ candidateIndex }) =>
                   game.owners[candidateIndex] === propertyManager.id && !game.mortgaged.includes(candidateIndex),
                 )
-                const canBuildHouse = space.type === 'property' && isOwnTurnBuildPhase &&
+                const canBuildHouse = !moving && space.type === 'property' && isOwnTurnBuildPhase &&
                   !propertyManager.bankrupt && groupIsBuildable &&
                   developmentLevel < 4 &&
                   groupLevels.every((level) => Number.isInteger(level) && level >= 0 && level <= 4) &&
@@ -1057,7 +1063,7 @@ export default function GamePanel({
                   const level = game.buildings[candidateIndex]
                   return level === 4 || level === 'hotel'
                 })
-                const canBuildHotel = space.type === 'property' && isOwnTurnBuildPhase &&
+                const canBuildHotel = !moving && space.type === 'property' && isOwnTurnBuildPhase &&
                   !propertyManager.bankrupt && development === 4 && groupFullyDeveloped &&
                   groupIsBuildable && propertyManager.cash >= houseCost && availableHotelSupply(game) > 0
                 const hotelDisabledReason = !isOwnTurnBuildPhase
@@ -1085,13 +1091,13 @@ export default function GamePanel({
                 const groupHasBuildings = space.type === 'property' && groupProperties.some(({ candidateIndex }) =>
                   Object.hasOwn(game.buildings, candidateIndex),
                 )
-                const canMortgage = mortgagePhaseAllowed && !propertyManager.bankrupt && !mortgaged &&
+                const canMortgage = !moving && mortgagePhaseAllowed && !propertyManager.bankrupt && !mortgaged &&
                   !groupHasBuildings && debtActionAllowed
-                const canSellBuilding = game.phase === 'debt' && space.type === 'property' &&
+                const canSellBuilding = !moving && game.phase === 'debt' && space.type === 'property' &&
                   hasDevelopment && !propertyManager.bankrupt && debtActionAllowed &&
                   sellBuilding(game, index) !== game
                 const releaseCost = unmortgageCostFor(index)
-                const canUnmortgage = !propertyManager.bankrupt && mortgaged &&
+                const canUnmortgage = !moving && !propertyManager.bankrupt && mortgaged &&
                   propertyManager.cash >= releaseCost && debtActionAllowed
                 const developmentStatus = space.type === 'property'
                   ? development === 'hotel'
