@@ -50,3 +50,19 @@ export function getHighlights(state: GameState): Highlight[] {
   if (lucky) highlights.push({ kind: 'doubles', playerId: lucky[0], count: lucky[1] })
   return highlights
 }
+
+/** Checks a highlight that was stored; `players` and `spaces` are how many of them there are. */
+export function isHighlight(value: unknown, players: number, spaces: number): value is Highlight {
+  if (typeof value !== 'object' || value === null) return false
+  const { kind, ...rest } = value as Record<string, unknown>
+  const below = (limit: number, ...fields: string[]) => fields.every((field) => Number.isSafeInteger(rest[field]) && (rest[field] as number) >= 0 && (rest[field] as number) < limit)
+  const amounts = (...fields: string[]) => below(Infinity, ...fields)
+  switch (kind) {
+    case 'leader': return below(players, 'playerId') && amounts('round')
+    case 'highestRent': return below(spaces, 'spaceIndex') && below(players, 'debtorId', 'creditorId') && amounts('amount')
+    case 'bestSpace': return below(spaces, 'spaceIndex') && amounts('rent')
+    case 'mostVisited': return below(spaces, 'spaceIndex') && amounts('visits')
+    case 'doubles': return below(players, 'playerId') && amounts('count')
+    default: return false
+  }
+}

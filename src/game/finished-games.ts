@@ -1,4 +1,6 @@
-import { isEditionId } from '../editions'
+import { getEdition, isEditionId } from '../editions'
+import { getHighlights, isHighlight, type Highlight } from './highlights'
+import { netWorthSeries } from './netWorthSeries'
 import { isPiece } from './pieces'
 import { calculateFinalStandings, MAX_PLAYERS, MIN_PLAYERS } from './rules'
 import type { GameState } from './state'
@@ -26,11 +28,28 @@ export type FinishedGame = {
   rounds: number
   /** The winner first. */
   players: FinishedGamePlayer[]
+  /** Everyone's net worth in seat order: at the start, after each round and at the end. Games from before it was kept have none. */
+  worth?: number[][]
+  /** What stood out; player ids are seats. */
+  highlights?: Highlight[]
 }
 
 type HistoryStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 const defaultStorage = () => (typeof window === 'undefined' ? undefined : window.localStorage)
+
+/** The chart needs a line, not a dot; and a game that never seems to end must not fill the storage. */
+const [MIN_WORTH_POINTS, MAX_WORTH_POINTS] = [3, 250]
+
+/** What there is to look back on, as far as the game was followed from its start. */
+function storyOf(game: GameState): Pick<FinishedGame, 'worth' | 'highlights'> {
+  const worth = netWorthSeries(game)
+  const highlights = getHighlights(game)
+  return {
+    ...(worth && worth.length >= MIN_WORTH_POINTS && worth.length <= MAX_WORTH_POINTS ? { worth } : {}),
+    ...(highlights.length > 0 ? { highlights } : {}),
+  }
+}
 
 export function summarizeFinishedGame(game: GameState, finishedAt: number): FinishedGame {
   const seat = (id: number) => game.players.findIndex((player) => player.id === id)
@@ -39,6 +58,7 @@ export function summarizeFinishedGame(game: GameState, finishedAt: number): Fini
     finishedAt,
     editionId: game.editionId,
     rounds: game.round ?? 1,
+    ...storyOf(game),
     players: calculateFinalStandings(game).map(({ playerId, playerName, netWorth, bankrupt }) => ({
       name: playerName, seat: seat(playerId), computer: game.players[seat(playerId)]?.controller === 'computer', netWorth, bankrupt, piece: game.players[seat(playerId)]?.piece,
     })),
@@ -60,11 +80,26 @@ function isFinishedGame(value: unknown): value is FinishedGame {
     })
 }
 
+/** Leaves out the chart or the highlights when they cannot be shown; the game itself stays in the list. */
+function withReadableStory({ worth, highlights, ...game }: FinishedGame): FinishedGame {
+  const seats = game.players.length
+  const spaces = getEdition(game.editionId).spaces.length
+  const showsWorth = Array.isArray(worth) && worth.length >= MIN_WORTH_POINTS && worth.length <= MAX_WORTH_POINTS &&
+    worth.every((point: unknown) => Array.isArray(point) && point.length === seats && point.every(isCount))
+  // The seats name the lines and the players of the highlights.
+  const seated = new Set(game.players.map(({ seat }) => seat)).size === seats && game.players.every(({ seat }) => seat < seats)
+  return {
+    ...game,
+    ...(seated && showsWorth ? { worth } : {}),
+    ...(seated && Array.isArray(highlights) && highlights.length > 0 && highlights.every((entry) => isHighlight(entry, seats, spaces)) ? { highlights } : {}),
+  }
+}
+
 /** The finished games of this device, newest first. An entry that cannot be read is left out, the others stay. */
 export function readFinishedGames(storage?: HistoryStorage): FinishedGame[] {
   try {
     const stored: unknown = JSON.parse((storage ?? defaultStorage())?.getItem(FINISHED_GAMES_STORAGE_KEY) ?? '[]')
-    return Array.isArray(stored) ? stored.filter(isFinishedGame).slice(0, MAX_FINISHED_GAMES) : []
+    return Array.isArray(stored) ? stored.filter(isFinishedGame).slice(0, MAX_FINISHED_GAMES).map(withReadableStory) : []
   } catch {
     return []
   }
@@ -76,7 +111,14 @@ export function recordFinishedGame(game: GameState, finishedAt = Date.now(), sto
     const entry = summarizeFinishedGame(game, finishedAt)
     const games = readFinishedGames(storage)
     if (games.some(({ key }) => key === entry.key)) return
-    ;(storage ?? defaultStorage())?.setItem(FINISHED_GAMES_STORAGE_KEY, JSON.stringify([entry, ...games].slice(0, MAX_FINISHED_GAMES)))
+    const list = [entry, ...games].slice(0, MAX_FINISHED_GAMES)
+    const write = (value: FinishedGame[]) => (storage ?? defaultStorage())?.setItem(FINISHED_GAMES_STORAGE_KEY, JSON.stringify(value))
+    try {
+      write(list)
+    } catch {
+      // Who won matters more than the charts.
+      write(list.map(({ worth: _worth, highlights: _highlights, ...bare }) => bare))
+    }
   } catch {
     // The history is an extra; a full storage must not disturb the end of the game.
   }

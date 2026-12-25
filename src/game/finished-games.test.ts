@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { clearFinishedGames, countWins, FINISHED_GAMES_STORAGE_KEY, MAX_FINISHED_GAMES, readFinishedGames, recordFinishedGame } from './finished-games'
+import { simulateComputerGame } from './ai/simulation'
 import { createGame } from './rules'
 import type { GameState } from './state'
 
@@ -63,5 +64,47 @@ describe('finished games', () => {
     expect(countWins(readFinishedGames(storage))).toEqual([{ name: 'Bob', wins: 2 }, { name: 'Ann', wins: 1 }])
     clearFinishedGames(storage)
     expect(readFinishedGames(storage)).toEqual([])
+  })
+})
+
+describe('the story of a finished game', () => {
+  const { state } = simulateComputerGame(['Ann', 'Bob', 'Cid'], { seed: 7 })
+  const stored = (change: (entry: Record<string, unknown>) => void) => {
+    const storage = memoryStorage()
+    recordFinishedGame(state, 1, storage)
+    const [entry] = JSON.parse(storage.getItem()!)
+    change(entry)
+    return readFinishedGames(memoryStorage(JSON.stringify([entry])))[0]
+  }
+
+  it('keeps the chart in seat order and what stood out', () => {
+    const entry = stored(() => {})
+    expect(entry.worth?.length).toBeGreaterThan(20)
+    expect(entry.worth?.[0]).toEqual([1500, 1500, 1500])
+    const winner = entry.players[0]
+    expect(entry.worth?.at(-1)?.[winner.seat]).toBe(winner.netWorth)
+    expect(entry.highlights?.[0]).toMatchObject({ kind: 'leader', playerId: winner.seat })
+  })
+
+  it('stays in the list when its chart or highlights cannot be read', () => {
+    expect(stored((entry) => { (entry.worth as number[][])[3] = [1, 2] })).toMatchObject({ rounds: state.round, highlights: expect.any(Array) })
+    expect(stored((entry) => { (entry.worth as number[][])[3] = [1, 2] }).worth).toBeUndefined()
+    for (const broken of [[{ kind: 'leader', playerId: 9, round: 1 }], [{ kind: 'bestSpace', spaceIndex: 40, rent: 5 }], [{ kind: 'moon' }], 'none', [null]]) {
+      const entry = stored((value) => { value.highlights = broken })
+      expect(entry.players).toHaveLength(3)
+      expect(entry.highlights).toBeUndefined()
+      expect(entry.worth).toBeDefined()
+    }
+    // A game from before the charts were kept.
+    expect(stored((entry) => { delete entry.worth; delete entry.highlights })).toMatchObject({ rounds: state.round })
+  })
+
+  it('gives way when the storage is full: who won matters more', () => {
+    let value: string | null = null
+    const small = { getItem: () => value, setItem: (_: string, next: string) => { if (next.length > 700) throw new Error('full'); value = next }, removeItem: () => {} }
+    recordFinishedGame(state, 1, small)
+    const [entry] = readFinishedGames(small)
+    expect(entry.players).toHaveLength(3)
+    expect(entry.worth).toBeUndefined()
   })
 })

@@ -1,5 +1,5 @@
-import { calculateNetWorth } from '../game/rules'
-import type { GameState } from '../game/state'
+import { calculateNetWorth } from './rules'
+import type { GameState } from './state'
 
 /** Everyone's net worth from the start to the end of the game; null for a game that was not followed from its start. */
 export function netWorthSeries(game: GameState): number[][] | null {
