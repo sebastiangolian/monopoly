@@ -2750,9 +2750,21 @@
   font-weight: 800;
 }
 .panel__net-worth {
+  display: flex;
   flex: 0 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
   font-size: 0.85rem;
+}
+.panel__net-worth > span {
+  margin-inline-start: auto;
   text-align: end;
+}
+.change-player__open {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  font-size: 0.85rem;
 }
 /* Everything a player owns, as small deeds: the houses stand on the street's colour. */
 .panel__owned {

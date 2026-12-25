@@ -1004,6 +1004,19 @@ body {
   background: var(--color-primary);
   color: var(--color-text-on-primary, #fff);
 }
+.change-player .setup__segmented {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.change-player .setup__segmented label {
+  font-size: min(1rem, 4.6vw);
+}
+.change-player .setup__segmented label:has(input:disabled) {
+  opacity: 0.5;
+}
+.change-player select {
+  width: 100%;
+  min-height: 2.75rem;
+}
 .setup__saved-note {
   display: flex;
   flex-wrap: wrap;
