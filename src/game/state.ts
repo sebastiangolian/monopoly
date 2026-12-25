@@ -215,7 +215,7 @@ export type GameState = {
   timeLimit?: number
   /** Milliseconds played so far, up to the last turn that is over; only with a time limit. */
   playedMs?: number
-  /** The players ended the game before it was over by itself. */
+  /** The players ended the game before it was over by itself: at once, or after the round that is being played. */
   finishedEarly?: true
   /** House rules of this game; absent means the classic rules. */
   houseRules?: readonly HouseRule[]

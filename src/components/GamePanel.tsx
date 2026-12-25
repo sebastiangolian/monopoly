@@ -11,6 +11,7 @@ import TradeProposalForm from './TradeProposalForm'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import type { PlayerChange } from '../game/change-player'
 import { calculateNetWorth, getCounterTable, getDecisionCost, getLeader, missingMoney } from '../game/rules'
+import { isLastRound } from '../game/finish-now'
 import { finishNowTexts } from '../i18n/finishNow'
 import { peopleOutTexts } from '../i18n/peopleOut'
 import { raiseMoneyTexts } from '../i18n/raiseMoney'
@@ -101,6 +102,8 @@ type GamePanelProps = {
   /** The same for the end of the game before it is over by itself. */
   finishRequest?: number
   onFinishNow?: () => void
+  /** The round being played becomes the last one. */
+  onFinishAfterRound?: () => void
   /** A new object opens the trade form with that property of another player, or a whole proposal, already chosen. */
   tradeRequest?: TradeRequest | null
   /** A piece waits on a card space until the card has been read. */
@@ -159,6 +162,7 @@ export default function GamePanel({
   restartRequest = 0,
   finishRequest = 0,
   onFinishNow,
+  onFinishAfterRound,
   tradeRequest = null,
   cardStop = null,
   readCardId = 0,
@@ -511,6 +515,7 @@ export default function GamePanel({
                 {interpolate(finishNowTexts[language].description, { player: getLeader(game).name, amount: money(calculateNetWorth(game, getLeader(game).id)) })}
                 {game.debt && ` ${interpolate(finishNowTexts[language].debt, { player: game.players.find(({ id }) => id === game.debt?.debtorId)?.name ?? '' })}`}
               </p>
+              {onFinishAfterRound && !isLastRound(game) && <button type="button" className="panel__finish-round" onClick={() => { setConfirmRestart(false); onFinishAfterRound() }}>{finishNowTexts[language].afterRound}</button>}
               <button type="button" className="panel__finish-now" onClick={() => { setConfirmRestart(false); onFinishNow?.() }}>{finishNowTexts[language].confirm}</button>
               <button type="button" onClick={() => setConfirmRestart(false)} data-dialog-initial-focus>{dictionary.common.cancel}</button>
             </section>

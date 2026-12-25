@@ -56,7 +56,7 @@ import {
 import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, isEarlierMoment, keepGameSave, noteOpenedGame, readGameSave, removeGameSave, saveGame } from './game/persistence'
 import { changePlayer } from './game/change-player'
 import { bidUpTo } from './game/autoBid'
-import { finishNow } from './game/finish-now'
+import { finishAfterRound, finishNow } from './game/finish-now'
 import { addPlayedTime } from './game/playTime'
 import { usePlayTime } from './components/usePlayTime'
 import { finishNowTexts } from './i18n/finishNow'
@@ -483,6 +483,7 @@ export default function App() {
               restartRequest={restartRequest}
               finishRequest={finishRequest}
               // Also while a piece moves or computers play on behind the question.
+              onFinishAfterRound={() => setGame((current) => current && finishAfterRound(current))}
               onFinishNow={() => { if (gameRef.current) showNow(finishNow(gameRef.current)) }}
               tradeRequest={tradeRequest}
               cardStop={cardStop}
