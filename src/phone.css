@@ -3370,12 +3370,12 @@
   font-size: min(0.95rem, 5vw, 4.4vh);
   opacity: 1;
 }
-.trade-form__footer > .trade-form__answer {
+.trade-form__reply {
   font-size: min(1rem, 4.8vw, 4.2vh);
 }
 /* Low and wide: the answer beside the button. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .trade-form__footer:has(> .trade-form__answer:not(:empty)) {
+  .trade-form__footer:has(.trade-form__answer:not(:empty)) {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: center;
   }

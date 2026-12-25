@@ -1,4 +1,5 @@
 import { getEdition } from '../../editions'
+import { validateTrade } from '../rules'
 import { CLASSIC_RAILROAD_RENTS, CLASSIC_UTILITY_MULTIPLIERS, PROPERTY_RENT } from '../rents'
 import type { DeckName, GameState, TradeAssets } from '../state'
 import { getDifficultyPreset } from './difficulty'
@@ -254,4 +255,36 @@ export function tradeRefusal(
     score < Math.max(50, evaluation.opponentMonopolyGain * 0.35 * preset.tradeMonopolyPenalty)) return 'monopolyRisk'
   const acceptanceThreshold = Math.max(25, Math.round(evaluation.givenValue * 0.08 * preset.tradeAcceptanceThreshold))
   return score >= acceptanceThreshold ? null : 'unfavourable'
+}
+
+/** Sums that people say: nobody asks for 137. */
+const PRICE_STEP = 10
+
+/**
+ * The least cash that turns a refusal into a yes: first less is asked for, then more is given.
+ * Null when the computer agrees already, or would not even for all the cash of the proposer.
+ */
+export function cashToAgree(
+  state: GameState,
+  proposerId: number,
+  recipientId: number,
+  offer: TradeAssets,
+  request: TradeAssets,
+): { offer: number; request: number } | null {
+  const refuses = (cash: { offer: number; request: number }) =>
+    tradeRefusal(state, proposerId, recipientId, { ...offer, cash: cash.offer }, { ...request, cash: cash.request }) !== null
+  const paid = offer.cash - request.cash
+  const most = state.players.find((player) => player.id === proposerId)?.cash ?? 0
+  // The same sum on both sides is no part of the deal.
+  const split = (sum: number) => ({ offer: Math.max(0, sum), request: Math.max(0, -sum) })
+  if (!refuses({ offer: offer.cash, request: request.cash }) || most <= paid || refuses(split(most))) return null
+  let refused = paid
+  let accepted = most
+  while (accepted - refused > 1) {
+    const middle = Math.floor((accepted + refused) / 2)
+    if (refuses(split(middle))) refused = middle
+    else accepted = middle
+  }
+  const price = split(Math.min(most, Math.ceil(accepted / PRICE_STEP) * PRICE_STEP))
+  return validateTrade(state, proposerId, recipientId, { ...offer, cash: price.offer }, { ...request, cash: price.request }) ? price : null
 }
