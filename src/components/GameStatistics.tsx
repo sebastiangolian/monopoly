@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import type { GameState } from '../game/state'
@@ -5,10 +6,10 @@ import { calculateGameStatistics, type PlayerStatistics } from '../game/statisti
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 
-type GameStatisticsProps = { game: GameState; language?: Language }
+type GameStatisticsProps = { game: GameState; language?: Language; /** Phones: the piece of a player heads the narrow column, the name is for screen readers. */ playerHeading?: (playerId: number) => ReactNode }
 
 /** Per-player numbers of a finished game, with one column per player. */
-export default function GameStatistics({ game, language = 'en' }: GameStatisticsProps) {
+export default function GameStatistics({ game, language = 'en', playerHeading }: GameStatisticsProps) {
   // A log that does not reach back to the start would give numbers that look complete and are not.
   if (game.events?.[0]?.type !== 'gameStarted') return null
   const t = getUi(language)
@@ -30,7 +31,7 @@ export default function GameStatistics({ game, language = 'en' }: GameStatistics
           <thead>
             <tr>
               <td />
-              {game.players.map((player) => <th key={player.id} scope="col">{player.name}</th>)}
+              {game.players.map((player) => <th key={player.id} scope="col">{playerHeading ? <>{playerHeading(player.id)}<span className="sr-only">{player.name}</span></> : player.name}</th>)}
             </tr>
           </thead>
           <tbody>

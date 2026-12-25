@@ -1004,7 +1004,7 @@ describe('GamePanel payment queue', () => {
         : { ...player, cash: 0, bankrupt: true }),
     }
 
-    const markup = renderPanel(game, false)
+    const markup = renderPanel(game, false).replace(/ (role|data-label)="[^"]*"/g, '')
     const winnerRow = markup.indexOf('<th scope="row">Ann</th>')
     const caraRow = markup.indexOf('<th scope="row">Cara</th>')
     const bobRow = markup.indexOf('<th scope="row">Bob</th>')
