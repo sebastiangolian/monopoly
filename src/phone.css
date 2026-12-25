@@ -4012,8 +4012,9 @@ form.setup {
   vertical-align: middle;
 }
 /* Game over: the winner first, tables without sideways scrolling, New game always in view. */
+/* With very large text a name of ten letters still stands in one line. */
 .panel__winner {
-  font-size: 1.6rem;
+  font-size: min(1.6rem, 8vw);
 }
 .panel__game-over .panel__standings {
   min-width: 0;

@@ -421,6 +421,8 @@ export default function GamePanel({
   // Automatic end of turn: any touch or key keeps the turn until the player ends it.
   const [turnKept, setTurnKept] = useState(false)
   if (turnKept && game.phase !== 'endTurn') setTurnKept(false)
+  // A game that ends behind the question answers it; the result needs the focus and the back gesture.
+  if (confirmRestart && game.phase === 'gameOver') setConfirmRestart(false)
   const turnEndsItself = autoEndTurn && !turnKept && game.phase === 'endTurn' && !computerActs &&
     mobileTab === 'game' && !tradeSheetOpen && !confirmRestart
   const onEndTurnRef = useRef(onEndTurn)
