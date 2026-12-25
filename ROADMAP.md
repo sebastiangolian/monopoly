@@ -320,6 +320,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | House rules: a first lap without buying, no rent for a player in Jail | #362 |
 | Follow-ups of a review of the time limit and the highlights | #363 |
 | The rent a space has earned so far, in its details | #364 |
+| The whole card of a space on a low table | #365 |
 
 ## Definition of done (version 1.0)
 

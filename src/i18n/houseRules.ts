@@ -21,7 +21,8 @@ type HouseRuleTexts = {
   notYet: string
   /** In the log, for a visit to a space whose owner is in Jail. */
   rentWaived: string
-  /** Instead of the rent of such a space. */
+  /** Instead of the rent of such a space: on the table, where the news says why, and in its details. */
+  noRent: string
   ownerInJail: string
   /** In the help instead of the words about an auction. */
   buying: string
@@ -39,7 +40,7 @@ export const houseRuleTexts: Record<Language, HouseRuleTexts> = {
     title: 'House rules', none: 'none', inThisGame: 'House rules in this game', pot: 'In the pot', fromPot: ' from the Free Parking pot',
     pass: 'Do not buy', passHint: 'If you do not buy it, the space stays with the bank.',
     cannotAfford: '{player} cannot afford {property}.',
-    notYet: '{player} cannot buy {property} before passing {start}.', rentWaived: '{owner} is in Jail and gets no rent from {player} for {property}.', ownerInJail: 'No rent: the owner is in Jail',
+    notYet: '{player} cannot buy {property} before passing {start}.', rentWaived: '{owner} is in Jail and gets no rent from {player} for {property}.', noRent: 'No rent', ownerInJail: 'No rent (in Jail)',
     buying: 'You can buy a free space you land on. If you do not, it stays with the bank. On a space of another player you pay rent, unless it is mortgaged.',
     dealt: '{player} starts with {properties}.', untilBankruptcy: 'Play until somebody goes bankrupt; the highest net worth wins.', endedByBankruptcy: 'The first bankruptcy ends the game. The highest net worth wins.',
     rules: {
@@ -56,7 +57,7 @@ export const houseRuleTexts: Record<Language, HouseRuleTexts> = {
     title: 'Zasady domowe', none: 'brak', inThisGame: 'Zasady domowe w tej grze', pot: 'W puli', fromPot: ' z puli na parkingu',
     pass: 'Nie kupuj', passHint: 'Jeśli nie kupisz pola, zostaje w banku.',
     cannotAfford: 'Graczowi {player} brakuje gotówki na {property}.',
-    notYet: '{player} nie może jeszcze kupić {property}: najpierw trzeba przejść przez {start}.', rentWaived: '{owner} siedzi w więzieniu i nie dostaje czynszu za {property}. Nie płaci: {player}.', ownerInJail: 'Bez czynszu: właściciel w więzieniu',
+    notYet: '{player} nie może jeszcze kupić {property}: najpierw trzeba przejść przez {start}.', rentWaived: '{owner} siedzi w więzieniu i nie dostaje czynszu za {property}. Nie płaci: {player}.', noRent: 'Bez czynszu', ownerInJail: 'Bez czynszu (więzienie)',
     buying: 'Wolne pole, na którym staniesz, możesz kupić. Jeśli tego nie zrobisz, zostaje w banku. Na polu innego gracza płacisz czynsz, chyba że jest w hipotece.',
     dealt: '{player} dostaje na start: {properties}.', untilBankruptcy: 'Gra trwa do pierwszego bankructwa. Wygrywa największy majątek netto.', endedByBankruptcy: 'Pierwsze bankructwo kończy grę. Wygrywa największy majątek netto.',
     rules: {
@@ -73,7 +74,7 @@ export const houseRuleTexts: Record<Language, HouseRuleTexts> = {
     title: 'Reglas de la casa', none: 'ninguna', inThisGame: 'Reglas de la casa en esta partida', pot: 'En el bote', fromPot: ' del bote del aparcamiento',
     pass: 'No comprar', passHint: 'Si no la compras, la casilla se queda en el banco.',
     cannotAfford: '{player} no tiene efectivo para {property}.',
-    notYet: '{player} aún no puede comprar {property}: antes hay que pasar por {start}.', rentWaived: '{owner} está en la cárcel y no cobra a {player} el alquiler de {property}.', ownerInJail: 'Sin alquiler: el dueño está en la cárcel',
+    notYet: '{player} aún no puede comprar {property}: antes hay que pasar por {start}.', rentWaived: '{owner} está en la cárcel y no cobra a {player} el alquiler de {property}.', noRent: 'Sin alquiler', ownerInJail: 'Sin alquiler (cárcel)',
     buying: 'Puedes comprar la casilla libre en la que caes. Si no lo haces, se queda en el banco. En la casilla de otro jugador pagas alquiler, salvo que esté hipotecada.',
     dealt: '{player} empieza con {properties}.', untilBankruptcy: 'Se juega hasta la primera bancarrota. Gana el mayor patrimonio neto.', endedByBankruptcy: 'La primera bancarrota termina la partida. Gana el mayor patrimonio neto.',
     rules: {

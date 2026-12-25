@@ -163,9 +163,10 @@ function SpaceCard({ game, index, name, language, money }: { game: GameState; in
     if (space.type === 'corner' && space.kind === 'freeParking' && game.parkingPot) return `${houseRuleTexts[language].pot}: ${money(game.parkingPot)}`
     if (!purchasable) return null
     if (!owner) return `${ui.purchasePrice}: ${money(price)}`
-    if (game.mortgaged.includes(index)) return ui.mortgaged
-    if (isRentWaived(game, index)) return houseRuleTexts[language].ownerInJail
-    if (space.type === 'utility' && !game.dice) return ui.rentDependsDice
+    if (game.mortgaged.includes(index)) return ui.cardMortgaged
+    if (isRentWaived(game, index)) return houseRuleTexts[language].noRent
+    // The rent of a roll of one is what the roll is multiplied by.
+    if (space.type === 'utility' && !game.dice) return interpolate(ui.cardDiceRent, { multiplier: calculateRent(index, game.owners, 1, game.mortgaged, game.buildings, edition) })
     return `${ui.rent}: ${money(calculateRent(index, game.owners, game.dice ? game.dice[0] + game.dice[1] : 0, game.mortgaged, game.buildings, edition))}`
   })()
 

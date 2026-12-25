@@ -118,11 +118,59 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       await page.locator(act).first().click()
       await expect(page.locator('.game-notification')).toHaveText(words(t.rentWaived))
       await expect(page.locator('.player-hud__cash').nth(1)).toHaveText('$1,500')
-      await expect(page.locator('.phone-space-card__detail')).toContainText(t.ownerInJail)
+      await expect(page.locator('.phone-space-card__detail')).toContainText(t.noRent)
       expect(await page.locator('.phone-space-card').evaluate((card) => [card.scrollWidth <= card.clientWidth, card.scrollHeight <= card.clientHeight + 1])).toEqual([true, true])
       await page.locator('.game-notification').click()
       await page.screenshot({ path: `test-results/rent-in-jail-${width}.png` })
       await expect(page.locator('.save-failure')).toHaveCount(0)
+    })
+  })
+}
+
+for (const [width, height, locale] of [[360, 560, 'pl'], [360, 560, 'en'], [360, 560, 'es'], [320, 568, 'pl']] as const) {
+  test.describe(`a full table ${width}x${height} ${locale}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true, e2eConfig: { dice: [1, 2] } })
+    test('the card says in whole words that no rent is due', async ({ game, page }) => {
+      void game
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.addInitScript((value) => localStorage.setItem('monopoly-language', value), locale)
+      await page.goto('/')
+      for (let player = 2; player < 4; player++) await page.locator('.setup__add-player').click()
+      await page.locator('.setup__player-name').nth(2).fill('Aleksandra Konstancja')
+      await page.locator('.setup__start').click()
+      // The other three have played since: one line of news for each of them.
+      await page.evaluate(() => {
+        const save = JSON.parse(localStorage.getItem('monopoly.game.save')!)
+        const { events } = save.game
+        const add = (event: object) => events.push({ id: events.length + 1, turn: events.at(-1).turn, ...event })
+        for (const id of [0, 1, 2, 3]) {
+          add({ type: 'propertyPurchased', actorId: id, propertyIndex: [6, 8, 9, 11][id], price: 100 })
+          add({ type: 'turnEnded', actorId: id, nextPlayerId: (id + 1) % 4, phase: 'roll' })
+        }
+        Object.assign(save.game, { current: 0, phase: 'roll', dice: null, houseRules: ['noRentInJail'], timeLimit: 60, owners: { 3: 2, 6: 0, 8: 1, 9: 2, 11: 3 } })
+        Object.assign(save.game.players[2], { inJail: true, position: 10 })
+        Object.assign(save.game.players[0], { position: 3 })
+        localStorage.setItem('prepared', JSON.stringify(save))
+      })
+      await page.goto('icon.svg')
+      await page.evaluate(() => localStorage.setItem('monopoly.game.save', localStorage.getItem('prepared')!))
+      await page.goto('/')
+      await page.locator('.setup--saved .setup__start').click()
+      await expect(page.locator('.phone-status__recap li')).toHaveCount(3)
+      const card = page.locator('.phone-space-card')
+      await expect(card).toContainText(houseRuleTexts[locale].noRent)
+      await page.screenshot({ path: `test-results/full-table-${width}-${locale}.png` })
+      const cut = await card.evaluate((element) => {
+        const box = element.getBoundingClientRect()
+        const range = document.createRange()
+        range.selectNodeContents(element.querySelector('.phone-space-card__detail > span:last-child')!)
+        return [...range.getClientRects()].filter((line) => line.bottom > box.bottom || line.right > box.right).length
+      })
+      expect(cut).toBe(0)
+      // Enough of the name to know whose space it is, and the reason in the details.
+      expect(await card.locator('.phone-space-card__owner').evaluate((owner) => owner.clientWidth / parseFloat(getComputedStyle(owner).fontSize))).toBeGreaterThan(5)
+      await page.locator('.board > .space').nth(3).locator('.space__details-trigger').click()
+      await expect(page.locator('.space-dialog__facts')).toContainText(houseRuleTexts[locale].ownerInJail)
     })
   })
 }
