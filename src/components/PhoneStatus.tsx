@@ -1,12 +1,14 @@
 import type { CSSProperties } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
+import { getAdvice } from '../game/advice'
 import { calculateRent } from '../game/rules'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { houseRuleTexts } from '../i18n/houseRules'
 import { getUi, interpolate } from '../i18n/ui'
+import AdviceNote from './AdviceNote'
 import Dice from './Dice'
 import { getDiceRoll, type DiceRoll } from './diceRoll'
 import { describeGameEvent } from './GameLog'
@@ -25,6 +27,8 @@ type PhoneStatusProps = {
   diceRoll?: DiceRoll
   /** Rolls the dice when a person taps them; without it the dice only show the last roll. */
   onRoll?: () => void
+  /** Beginners see what a hard computer would do. */
+  hints?: boolean
 }
 
 /**
@@ -32,7 +36,7 @@ type PhoneStatusProps = {
  * the dice and the latest event. Everyone's cash is in the cards above the board and the actions
  * are in the bar below it.
  */
-export default function PhoneStatus({ game, language, spaceName, diceRoll = getDiceRoll(game), onRoll }: PhoneStatusProps) {
+export default function PhoneStatus({ game, language, spaceName, diceRoll = getDiceRoll(game), onRoll, hints = false }: PhoneStatusProps) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
   const edition = getEdition(game.editionId)
@@ -92,6 +96,9 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
         <ul className="phone-status__recap" aria-label={ui.panel.recapTitle}>
           {recap.map((entry) => <RecapRow key={`${entry.event.id}-${entry.playerId}`} game={game} entry={entry} language={language} />)}
         </ul>
+      ) : hints && game.phase === 'endTurn' && getAdvice(game) ? (
+        // Everybody has just seen the latest event; that there is something to build is easily missed.
+        <div className="phone-status__event"><AdviceNote game={game} language={language} /></div>
       ) : latestEvent && (
         // The cards above the board already name the players, and the pieces show who is a computer.
         <p className="phone-status__event">{latestEvent.type === 'gameStarted' ? startText(latestEvent.opening) : describeGameEvent(latestEvent, game, language, game.events).replaceAll(` 🤖 (${ui.computerPlayer})`, '')}</p>
