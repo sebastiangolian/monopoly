@@ -1649,17 +1649,17 @@
   }
 
   /* The save failed: the reason and both choices. */
-  .pwa-update:has([role='alert']) {
+  .pwa-update:has(.pwa-update__anyway) {
     flex-wrap: wrap;
     padding-block: 0.4rem;
     font-size: 0.78rem;
   }
 
-  .pwa-update:has([role='alert']) > [role='status'] {
+  .pwa-update:has(.pwa-update__anyway) > [role='status'] {
     display: none;
   }
 
-  .pwa-update:has([role='alert']) > button {
+  .pwa-update:has(.pwa-update__anyway) > button {
     flex: 1 1 0;
   }
 

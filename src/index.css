@@ -2546,6 +2546,10 @@ label:has(> input[type='radio']),
   flex-basis: 100%;
   color: var(--color-danger);
 }
+/* One notice at a time: the update says itself when the game could not be saved. */
+.pwa-update + .save-failure {
+  display: none;
+}
 .pwa-update button {
   min-height: 2.75rem;
   padding: 0.55rem 0.85rem;
