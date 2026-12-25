@@ -5,7 +5,12 @@ import { useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../App'
+import AuctionSheet from './AuctionSheet'
+import DebtSheet from './DebtSheet'
 import GamePanel from './GamePanel'
+import PlayersTab from './PlayersTab'
+import PropertiesTab from './PropertiesTab'
+import TradeSheet from './TradeSheet'
 import { getUi } from '../i18n/ui'
 import Setup from './Setup'
 import { SPACES, unmortgageCost } from '../board/spaces'
@@ -19,6 +24,9 @@ vi.mock('react', async (importOriginal) => {
   return { ...actual, useState: vi.fn((initial: unknown) => [initial, vi.fn()]), useEffect: vi.fn(), useLayoutEffect: vi.fn(), useRef: vi.fn(() => ({ current: null })) }
 })
 
+/** The parts of the panel that these tests look into. */
+const PARTS = new Set<unknown>([AuctionSheet, DebtSheet, PlayersTab, PropertiesTab, TradeSheet])
+
 function findElement(
   node: React.ReactNode,
   predicate: (element: React.ReactElement<any>) => boolean,
@@ -31,7 +39,7 @@ function findElement(
       found = element
       return
     }
-    found = findElement(element.props.children, predicate)
+    found = findElement(PARTS.has(element.type) ? (element.type as (props: unknown) => React.ReactNode)(element.props) : element.props.children, predicate)
   })
   return found
 }
@@ -1255,7 +1263,12 @@ describe('GamePanel property auction', () => {
     expect(markup).toContain('inputMode="numeric"')
     expect(markup).toContain('min="101"')
     expect(markup).toContain('max="1500"')
-    expect(markup).toContain('disabled="">Raise offer</button>')
+    expect(markup).toContain('value="101"')
+    expect(markup).toContain('<button type="submit">Raise offer</button>')
+
+    const game = auctionGame(0, 100)
+    const poor = renderPanel({ ...game, players: game.players.map((player) => player.id === 0 ? { ...player, cash: 100 } : player) }, false)
+    expect(poor).toContain('disabled="">Raise offer</button>')
     expect(markup).toContain('Drop out')
   })
 
