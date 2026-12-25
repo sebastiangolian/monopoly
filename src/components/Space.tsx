@@ -9,6 +9,7 @@ import type { BoardSpace } from '../board/types'
 import type { GameState, Player, PropertyDevelopment } from '../game/state'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from '../game/rents'
 import { calculateRent, isRentWaived } from '../game/rules'
+import { getRentEarned } from '../game/statistics'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { houseRuleTexts } from '../i18n/houseRules'
@@ -188,6 +189,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
       : sameKindOwned - 1
   const diceTotal = game.dice ? game.dice[0] + game.dice[1] : null
   const currentRent = calculateRent(index, game.owners, diceTotal ?? 0, game.mortgaged, game.buildings, getEdition(game.editionId))
+  const earned = getRentEarned(game, index)
   const spaceId = edition.spaces[index]?.id
   const price = edition.pricing.mode === 'custom' && spaceId && edition.pricing.prices?.[spaceId] !== undefined
     ? edition.pricing.prices[spaceId]
@@ -248,8 +250,8 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
           <div><dt>{t.purchasePrice}</dt><dd>{money(price)}</dd></div>
           <div><dt>{t.owner}</dt><dd>{owner ? owner.name : t.noOwner}</dd></div>
           <div><dt>{t.mortgageValue}</dt><dd>{money(mortgage)}</dd></div>
-          <div><dt>{t.status}</dt><dd>{mortgaged ? t.mortgaged : t.notMortgaged}</dd></div>
           <div><dt>{t.currentRent}</dt><dd>{currentRentLabel}</dd></div>
+          {earned !== null && <div data-fact="earned"><dt>{t.rentEarned}</dt><dd>{money(earned)}</dd></div>}
           {space.type === 'property' && <div><dt>{t.houseCost}</dt><dd>{money(edition.pricing.mode === 'custom' ? edition.pricing.houseCosts[space.group] : HOUSE_COST_BY_GROUP[space.group])}</dd></div>}
         </dl>
         {onChangeGame && <PropertyActions game={game} index={index} language={language} onChange={onChangeGame} dialogRef={dialogRef} />}

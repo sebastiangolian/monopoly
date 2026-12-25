@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { simulateComputerGame } from './ai/simulation'
 import type { GameEvent, GameEventPayload } from './events'
 import { createGame, payDebt } from './rules'
-import { calculateGameStatistics } from './statistics'
+import { calculateGameStatistics, getRentEarned } from './statistics'
 import type { GameState } from './state'
 
 const withEvents = (events: (GameEventPayload & { actorId?: number })[]): GameState => ({
@@ -65,5 +65,22 @@ describe('game statistics', () => {
       expect(players.reduce((total, player) => total + player.rentPaid, 0), `seed ${seed}`).toBe(collected)
       expect(bestSpace!.rent, `seed ${seed}`).toBeLessThanOrEqual(collected)
     }
+  })
+})
+
+describe('the rent a space has earned', () => {
+  const start = { type: 'gameStarted', playerIds: [0, 1] } as const
+
+  it('is what its present owner got for it, raised money included', () => {
+    const settled = { type: 'debt', action: 'settled', debtorId: 0, creditorId: 1, amount: 70, paid: 70 } as const
+    const earlier = { type: 'rentPaid', propertyIndex: 3, debtorId: 1, creditorId: 0, amount: 8, paid: 8, unpaid: 0 } as const
+    const game = { ...withEvents([start, earlier, rent(3, 30, 70), settled, rent(5, 25), rent(3, 4)]), owners: { 3: 1, 6: 1 } }
+    expect(getRentEarned(game, 3)).toBe(104)
+    expect(getRentEarned(game, 6)).toBe(0)
+    expect(getRentEarned(game, 5)).toBeNull()
+  })
+
+  it('is not told without the beginning of the log', () => {
+    expect(getRentEarned({ ...withEvents([rent(3, 30)]), owners: { 3: 1 } }, 3)).toBeNull()
   })
 })
