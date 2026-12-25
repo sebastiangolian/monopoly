@@ -1,5 +1,6 @@
 import type { GameEvent } from '../game/events'
 import type { GameState } from '../game/state'
+import { groupsCompletedBy } from './completedGroups'
 
 export type TurnRecapEntry = {
   playerId: number
@@ -87,7 +88,9 @@ export function getTurnRecap(game: GameState): TurnRecapEntry[] {
     const paid = best.type === 'rentPaid' || best.type === 'taxPaid' || best.type === 'payment'
       ? events.some((event) => event.type === 'debt' && event.action === 'settled' && event.id > best.id && event.debtorId === about) ? best.amount : best.paid
       : undefined
-    recap.unshift({ playerId: about, event: best, paid })
+    // A swap can give both sides a whole colour; the other one gets a line as well.
+    const others = groupsCompletedBy(best, game).filter((completed) => completed.playerId !== about && completed.playerId !== current.id)
+    recap.unshift({ playerId: about, event: best, paid }, ...others.map((completed) => ({ playerId: completed.playerId, event: best })))
   }
   return recap
 }

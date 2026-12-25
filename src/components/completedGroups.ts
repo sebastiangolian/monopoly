@@ -1,5 +1,6 @@
 import { getEdition } from '../editions'
 import type { PropertyGroup } from '../board/types'
+import type { GameEvent } from '../game/events'
 import type { GameState, TradeAssets } from '../game/state'
 
 export type CompletedGroup = { playerId: number; group: PropertyGroup }
@@ -18,4 +19,25 @@ export function completedGroups(game: GameState, trade: { proposerId: number; re
     const playerId = owner(after, indexes)
     return playerId !== undefined && owner(game.owners, indexes) !== playerId ? [{ playerId, group }] : []
   })
+}
+
+/**
+ * The colour groups that became whole with this event, going by who owns what now, so it is meant for
+ * events that have just happened. Whoever got a street did not own its whole colour before.
+ */
+export function groupsCompletedBy(event: GameEvent, game: GameState): CompletedGroup[] {
+  const received: [playerId: number | null | undefined, streets: readonly number[]][] =
+    event.type === 'propertyPurchased' ? [[event.actorId, [event.propertyIndex]]]
+    : event.type === 'auction' && event.action === 'won' ? [[event.bidderId, [event.propertyIndex]]]
+    : event.type === 'bankruptcy' ? [[event.creditorId, event.propertyIndices]]
+    : event.type === 'trade' && event.action === 'accepted' ? [[event.recipientId, event.offer?.properties ?? []], [event.proposerId, event.request?.properties ?? []]]
+    : []
+  const board = getEdition(game.editionId).spaces.map(({ space }) => space)
+  const found = new Map<PropertyGroup, CompletedGroup>()
+  for (const [playerId, streets] of received) for (const index of streets) {
+    const street = board[index]
+    if (street?.type !== 'property' || playerId === null || playerId === undefined) continue
+    if (board.every((space, other) => space.type !== 'property' || space.group !== street.group || game.owners[other] === playerId)) found.set(street.group, { playerId, group: street.group })
+  }
+  return [...found.values()]
 }

@@ -3,11 +3,11 @@ import { test, expect } from './fixtures'
 type AxeWindow = { axe: { run: (context: string) => Promise<{ violations: Array<{ id: string }> }> } }
 
 const SAVE = 'monopoly.game.save'
-/** What the person reads: the swap in words, and what Leo got since their last turn. */
+/** What the person reads: the swap in words, and what it gave Leo. */
 const words = {
-  en: { settled: /^Trade: Leo gives .*Marvin Gardens; Mia gives Illinois Avenue\.$/, recap: 'got Illinois Avenue from Mia' },
-  pl: { settled: /^Wymiana: Leo oddaje .*Marvin Gardens, Mia oddaje Illinois Avenue\.$/, recap: 'dostaje Illinois Avenue od: Mia' },
-  es: { settled: /^Intercambio: Leo entrega .*Marvin Gardens; Mia entrega Illinois Avenue\.$/, recap: 'recibe Illinois Avenue de Mia' },
+  en: { settled: /^Trade: Leo gives .*Marvin Gardens; Mia gives Illinois Avenue\.$/, recap: 'Red: whole colour' },
+  pl: { settled: /^Wymiana: Leo oddaje .*Marvin Gardens, Mia oddaje Illinois Avenue\.$/, recap: 'Czerwone: cały kolor' },
+  es: { settled: /^Intercambio: Leo entrega .*Marvin Gardens; Mia entrega Illinois Avenue\.$/, recap: 'Rojo: color completo' },
 } as const
 
 for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }, { width: 844, height: 390 }]) {
@@ -51,6 +51,15 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
 
         const recap = page.locator('.phone-status__recap > li').first()
         await expect(recap).toContainText(words[locale].recap, { timeout: 15_000 })
+        // Mia has the yellow streets now, then comes what she did in her own turn.
+        const rows = page.locator('.phone-status__recap > li')
+        await expect(rows).toHaveCount(3)
+        const table = await page.evaluate(() => {
+          const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+          const [status, recap, roll] = ['.phone-status', '.phone-status__recap', '.phone-status__roll'].map(box)
+          return { inside: recap.bottom <= status.bottom + 1 && recap.right <= status.right + 1, clear: recap.top >= roll.bottom - 1 }
+        })
+        expect(table, 'the lines have room on the table').toEqual({ inside: true, clear: true })
         await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
         expect((await page.evaluate(() => (window as unknown as AxeWindow).axe.run('.phone-status'))).violations.map(({ id }) => id)).toEqual([])
         await page.waitForTimeout(1500)
