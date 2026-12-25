@@ -313,6 +313,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | A double tap never takes the move of the next player | #355 |
 | The result at once when only computers are left | #356 |
 | A game finished at any time, by net worth | #357 |
+| The next turn after a bankruptcy during bank auctions, the result behind an open question | #358 |
 
 ## Definition of done (version 1.0)
 

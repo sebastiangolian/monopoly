@@ -579,6 +579,26 @@ describe('next player after the active player goes bankrupt', () => {
     expect(state).toMatchObject({ current: 1, phase: 'jail', bankAuctionQueue: null })
     expect(validateGameState(state)).toBe(true)
   })
+
+  it.each([['roll', true, 'jail'], ['endTurn', false, 'roll']] as const)(
+    'does not take over what the auctions of an earlier bankruptcy returned to (%s)', (resumePhase, inJail, expected) => {
+      // The active player cannot pay the interest on what they won in the auction.
+      const base = createGame(['Ann', 'Bob', 'Cara', 'Dan'])
+      let state = declareBankruptcy({
+        ...base,
+        phase: 'debt',
+        debt: { debtorId: 0, creditorId: null, amount: 10 },
+        debtResumePhase: 'endTurn',
+        bankAuctionQueue: { propertyIndices: [3], resumePhase },
+        players: base.players.map((player) => player.id === 0
+          ? { ...player, cash: 0 }
+          : player.id === 3 ? { ...player, bankrupt: true, cash: 0, position: -1 }
+          : player.id === 1 ? { ...player, inJail, position: inJail ? 10 : 0 } : player),
+        bankruptcyOrder: [3],
+      })
+      while (state.phase === 'auction') state = dropOutOfAuction(state, state.auction!.currentBidderId!)
+      expect(state).toMatchObject({ current: 1, phase: expected, bankAuctionQueue: null })
+    })
 })
 
 describe('the bankruptcy that ends the game', () => {

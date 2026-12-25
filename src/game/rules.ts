@@ -1456,8 +1456,10 @@ export function declareBankruptcy(state: GameState): GameState {
   const resumePhase = bankruptingActivePlayer
     ? players[nextCurrent].inJail ? 'jail' as const : 'roll' as const
     : state.debtResumePhase ?? 'endTurn'
+  // What the running auctions return to belongs to the active player, so it goes with them.
   const bankAuctionResumePhase: NonNullable<GameState['bankAuctionQueue']>['resumePhase'] =
-    state.bankAuctionQueue?.resumePhase ?? (resumePhase === 'gameOver' ? 'endTurn' : resumePhase)
+    (bankruptingActivePlayer ? undefined : state.bankAuctionQueue?.resumePhase) ??
+    (resumePhase === 'gameOver' ? 'endTurn' : resumePhase)
   const survivors = players.filter((player) => !player.bankrupt).length
   const endsGame = survivors === 1 || hasRule(state, 'firstBankruptcy')
   const bankruptState = withWorthOfRound(state, {
@@ -1484,7 +1486,7 @@ export function declareBankruptcy(state: GameState): GameState {
     debt: null,
     pendingPayments: remainingPayments,
     bankAuctionQueue: creditor
-      ? state.bankAuctionQueue
+      ? state.bankAuctionQueue && { ...state.bankAuctionQueue, resumePhase: bankAuctionResumePhase }
       : (() => {
           const returnedProperties = transferredProperties
             .filter((index) => isPurchasable(getSpaces(state)[index]))

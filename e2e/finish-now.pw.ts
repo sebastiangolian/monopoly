@@ -97,4 +97,26 @@ test.describe('while computers play', () => {
     await page.locator('.panel__finish-now').click()
     await expect(page.locator('.panel__game-over')).toContainText(finishNowTexts.en.ended, { timeout: 4000 })
   })
+
+  test('a game that ends behind the open question shows its result as a dialog', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('.setup__segmented').nth(1).locator('label').last().click()
+    await page.locator('.setup__start').click()
+    await page.evaluate(() => {
+      const save = JSON.parse(localStorage.getItem('monopoly.game.save')!)
+      // The turn of the computer is the last one.
+      Object.assign(save.game, { current: 1, phase: 'endTurn', dice: [1, 2], roundLimit: 20, round: 20 })
+      localStorage.setItem('prepared', JSON.stringify(save))
+    })
+    await page.goto('icon.svg')
+    await page.evaluate(() => localStorage.setItem('monopoly.game.save', localStorage.getItem('prepared')!))
+    await page.goto('/')
+    await page.locator('.setup--saved .setup__start').click()
+    await page.locator('.header__settings-button').click()
+    await page.locator('.header__finish').click()
+    await expect(page.getByRole('alertdialog')).toBeVisible()
+    await expect(page.locator('.panel__game-over')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+    await expect(page.locator('.panel__game-over :focus, .panel__game-over:focus')).toHaveCount(1)
+  })
 })
