@@ -40,8 +40,9 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
   const { dice, rollId } = diceRoll
   const canRoll = Boolean(onRoll) && game.phase === 'roll' && player.controller !== 'computer'
   // A proposed trade stays private until its recipient opens it. The end of a turn needs no words: the head names the next player.
+  // Spaces dealt before the first turn are on the board; who starts is the news.
   const latestEvent = (game.events ?? [])
-    .filter((event) => event.type !== 'turnEnded' && !(event.type === 'trade' && event.action === 'proposed'))
+    .filter((event) => event.type !== 'turnEnded' && event.type !== 'propertiesDealt' && !(event.type === 'trade' && event.action === 'proposed'))
     .at(-1)
   const recap = getTurnRecap(game)
   const startText = (opening?: { playerId: number; total: number }) => opening

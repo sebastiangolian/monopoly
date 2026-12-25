@@ -417,8 +417,9 @@ export default function GamePanel({
   const paymentQueue: Debt[] = game.debt
     ? [game.debt, ...game.pendingPayments]
     : []
-  // More than one player left at the end means that the round limit decided the game.
-  const endedByRoundLimit = game.phase === 'gameOver' && game.players.filter((player) => !player.bankrupt).length > 1
+  // More than one player left at the end means that net worth decided the game: after the last round or, by a house rule, the first bankruptcy.
+  const endedByNetWorth = game.phase === 'gameOver' && game.players.filter((player) => !player.bankrupt).length > 1
+  const endedByBankruptcy = game.houseRules?.includes('firstBankruptcy') && game.players.some((player) => player.bankrupt)
   const standingToken = (playerId: number) => {
     const index = game.players.findIndex((player) => player.id === playerId)
     return (
@@ -549,7 +550,7 @@ export default function GamePanel({
           )}
           <h2 id="winner-heading">{dictionary.game.gameOver}</h2>
           <p className="panel__winner"><strong>{interpolate(dictionary.game.winner, { player: playerName(game.winnerId) })}</strong></p>
-          {endedByRoundLimit && <p className="panel__round-limit-reached">{ui.roundLimitReached}</p>}
+          {endedByNetWorth && <p className="panel__round-limit-reached">{endedByBankruptcy ? houseRuleTexts[language].endedByBankruptcy : ui.roundLimitReached}</p>}
           <h3>{dictionary.game.finalStandings}</h3>
           <div className="panel__standings-scroll" role="region" aria-label={dictionary.accessibility.standings} tabIndex={0}>
             {/* The rows look like cards; the roles keep them a table for screen readers. */}

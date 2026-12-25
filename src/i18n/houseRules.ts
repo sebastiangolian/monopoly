@@ -1,5 +1,5 @@
-import type { HouseRule } from '../game/houseRules'
 import { getEdition } from '../editions'
+import { DEALT_SPACES, type HouseRule } from '../game/houseRules'
 import type { Language } from './types'
 
 type HouseRuleTexts = {
@@ -19,6 +19,12 @@ type HouseRuleTexts = {
   cannotAfford: string
   /** In the help instead of the words about an auction. */
   buying: string
+  /** In the log, for the spaces somebody got before the first turn. */
+  dealt: string
+  /** Under the length of the game, when it lasts until the first bankruptcy. */
+  untilBankruptcy: string
+  /** At the end of a game that a bankruptcy ended with several players left. */
+  endedByBankruptcy: string
   rules: Record<HouseRule, { title: string; text: string }>
 }
 
@@ -28,10 +34,13 @@ export const houseRuleTexts: Record<Language, HouseRuleTexts> = {
     pass: 'Do not buy', passHint: 'If you do not buy it, the space stays with the bank.',
     cannotAfford: '{player} cannot afford {property}.',
     buying: 'You can buy a free space you land on. If you do not, it stays with the bank. On a space of another player you pay rent, unless it is mortgaged.',
+    dealt: '{player} starts with {properties}.', untilBankruptcy: 'Play until somebody goes bankrupt; the highest net worth wins.', endedByBankruptcy: 'The first bankruptcy ends the game. The highest net worth wins.',
     rules: {
       parkingPot: { title: 'Free Parking pot', text: 'Taxes, bail and other payments to the bank wait on Free Parking for whoever lands there.' },
       doubleSalary: { title: 'Double pay on {start}', text: 'A roll that ends exactly on {start} pays twice.' },
       noAuctions: { title: 'No auctions', text: 'A space nobody buys stays with the bank.' },
+      dealtSpaces: { title: 'Spaces from the start', text: `Everyone gets ${DEALT_SPACES} random spaces for free. The game is shorter.` },
+      firstBankruptcy: { title: 'Until the first bankruptcy', text: 'The game ends when somebody goes bankrupt. The highest net worth wins.' },
     },
   },
   pl: {
@@ -39,10 +48,13 @@ export const houseRuleTexts: Record<Language, HouseRuleTexts> = {
     pass: 'Nie kupuj', passHint: 'Jeśli nie kupisz pola, zostaje w banku.',
     cannotAfford: 'Graczowi {player} brakuje gotówki na {property}.',
     buying: 'Wolne pole, na którym staniesz, możesz kupić. Jeśli tego nie zrobisz, zostaje w banku. Na polu innego gracza płacisz czynsz, chyba że jest w hipotece.',
+    dealt: '{player} dostaje na start: {properties}.', untilBankruptcy: 'Gra trwa do pierwszego bankructwa. Wygrywa największy majątek netto.', endedByBankruptcy: 'Pierwsze bankructwo kończy grę. Wygrywa największy majątek netto.',
     rules: {
       parkingPot: { title: 'Pula na parkingu', text: 'Podatki, kaucje i inne wpłaty do banku czekają na tego, kto stanie na bezpłatnym parkingu.' },
       doubleSalary: { title: 'Podwójna wypłata na {start}', text: 'Rzut, który kończy się dokładnie na polu {start}, daje dwie wypłaty.' },
       noAuctions: { title: 'Bez licytacji', text: 'Pole, którego nikt nie kupi, zostaje w banku.' },
+      dealtSpaces: { title: 'Pola na start', text: `Każdy dostaje za darmo ${DEALT_SPACES} losowe pola. Gra jest krótsza.` },
+      firstBankruptcy: { title: 'Do pierwszego bankructwa', text: 'Gra kończy się, gdy ktoś zbankrutuje. Wygrywa największy majątek netto.' },
     },
   },
   es: {
@@ -50,10 +62,13 @@ export const houseRuleTexts: Record<Language, HouseRuleTexts> = {
     pass: 'No comprar', passHint: 'Si no la compras, la casilla se queda en el banco.',
     cannotAfford: '{player} no tiene efectivo para {property}.',
     buying: 'Puedes comprar la casilla libre en la que caes. Si no lo haces, se queda en el banco. En la casilla de otro jugador pagas alquiler, salvo que esté hipotecada.',
+    dealt: '{player} empieza con {properties}.', untilBankruptcy: 'Se juega hasta la primera bancarrota. Gana el mayor patrimonio neto.', endedByBankruptcy: 'La primera bancarrota termina la partida. Gana el mayor patrimonio neto.',
     rules: {
       parkingPot: { title: 'Bote en el aparcamiento', text: 'Los impuestos, las fianzas y otros pagos al banco esperan a quien caiga en el aparcamiento gratuito.' },
       doubleSalary: { title: 'Doble paga en {start}', text: 'Una tirada que termina justo en {start} paga el doble.' },
       noAuctions: { title: 'Sin subastas', text: 'La casilla que nadie compra se queda en el banco.' },
+      dealtSpaces: { title: 'Casillas al empezar', text: `Cada jugador recibe gratis ${DEALT_SPACES} casillas al azar. La partida es más corta.` },
+      firstBankruptcy: { title: 'Hasta la primera bancarrota', text: 'La partida acaba cuando alguien quiebra. Gana el mayor patrimonio neto.' },
     },
   },
 }

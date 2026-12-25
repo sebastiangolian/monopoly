@@ -190,6 +190,8 @@ function isGameEvent(value: unknown, players: readonly Player[]): value is GameE
         value.playerIds.every((id) => isId(id, players)) &&
         new Set(value.playerIds).size === value.playerIds.length &&
         (value.opening === undefined || (isRecord(value.opening) && isId(value.opening.playerId, players) && isInteger(value.opening.total, 2, 12)))
+    case 'propertiesDealt':
+      return isUniqueIntegerArray(value.propertyIndices, 0, SPACES.length - 1) && value.propertyIndices.every(propertyIndex)
     case 'diceRolled':
       return dice(value.dice) && value.total === (value.dice as [number, number])[0] + (value.dice as [number, number])[1] &&
         value.doubles === ((value.dice as [number, number])[0] === (value.dice as [number, number])[1]) &&
@@ -454,9 +456,10 @@ function isGameState(value: unknown): value is GameState {
       state.auction !== null && state.auction.propertyIndex === index)) return false
   }
   if (state.phase === 'gameOver') {
-    // Several players may remain only when the round limit ended the game.
-    const endedByRoundLimit = Boolean(state.roundLimit) && state.round === state.roundLimit
-    if ((players.filter((player) => !player.bankrupt).length !== 1 && !endedByRoundLimit) ||
+    // Several players may remain only when the round limit or a house rule ended the game.
+    const endedEarly = (Boolean(state.roundLimit) && state.round === state.roundLimit) ||
+      (Array.isArray(state.houseRules) && state.houseRules.includes('firstBankruptcy') && players.some((player) => player.bankrupt))
+    if ((players.filter((player) => !player.bankrupt).length !== 1 && !endedEarly) ||
       players[state.winnerId as number].bankrupt) return false
   } else if (state.winnerId !== null) return false
   if (state.bankruptcySummary !== null && !(
