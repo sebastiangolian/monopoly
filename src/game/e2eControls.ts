@@ -1,5 +1,5 @@
 import { getEdition, DEFAULT_EDITION_ID } from '../editions'
-import { createGame } from './rules'
+import { createGame, rollForStart } from './rules'
 import type { ComputerDifficulty, DeckName, GameState, PlayerController, PropertyDevelopment } from './state'
 
 /**
@@ -20,6 +20,8 @@ type E2EControls = {
   playerPositions?: number[]
   /** Test-only round to start in, to reach a round limit quickly. */
   round?: number
+  /** Test-only winner of the roll for the first turn; without it the first seat begins. */
+  opening?: { seat: number; total: number }
 }
 
 declare global {
@@ -53,7 +55,7 @@ function isPermutation(order: readonly number[] | undefined, length: number): or
 export function createAppGame(names: readonly string[], editionId = DEFAULT_EDITION_ID, controllers?: readonly PlayerController[], difficulties?: readonly (ComputerDifficulty | null)[], roundLimit: number | null = null): GameState {
   diceIndex = 0
   if (!E2E_MODE) {
-    const game = createGame(names, { editionId, seed: randomSeed(), roundLimit })
+    const game = createGame(names, { editionId, seed: randomSeed(), roundLimit, opening: rollForStart(names.length, () => 1 + Math.floor(Math.random() * 6)) })
     return controllers ? { ...game, players: game.players.map((player, index) => ({ ...player, controller: controllers[index] ?? 'human', difficulty: controllers[index] === 'computer' ? difficulties?.[index] ?? 'normal' : null })) } : game
   }
 
@@ -62,6 +64,7 @@ export function createAppGame(names: readonly string[], editionId = DEFAULT_EDIT
   const game = createGame(names, {
     editionId,
     roundLimit,
+    opening: getControls()?.opening,
     shuffle: (items) => {
       const deck: DeckName = deckIndex++ === 0 ? 'chance' : 'communityChest'
       const order = getControls()?.cardOrder?.[deck]

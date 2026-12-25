@@ -33,9 +33,23 @@ const DECK_LABELS: Record<DeckName, string> = { chance: 'Chance', communityChest
 /** Reorders card ids when a game starts; inject a seeded/identity function for deterministic decks. */
 export type Shuffle = <T>(items: readonly T[]) => T[]
 
+/** The seat that rolled the highest before the game, and its total. */
+export type OpeningRoll = { seat: number; total: number }
+
+/** Everyone rolls two dice; those who tie for the highest roll again until one is left. */
+export function rollForStart(players: number, rollDie: () => number): OpeningRoll {
+  let seats = Array.from({ length: players }, (_, seat) => seat)
+  for (;;) {
+    const totals = seats.map(() => rollDie() + rollDie())
+    const total = Math.max(...totals)
+    seats = seats.filter((_, index) => totals[index] === total)
+    if (seats.length === 1) return { seat: seats[0], total }
+  }
+}
+
 export function createGame(
   names: readonly string[],
-  options: { seed?: number; shuffle?: Shuffle; editionId?: string; roundLimit?: number | null } = {},
+  options: { seed?: number; shuffle?: Shuffle; editionId?: string; roundLimit?: number | null; opening?: OpeningRoll } = {},
 ): GameState {
   const edition = getEdition(options.editionId ?? DEFAULT_EDITION_ID)
   const seed = options.seed ?? 0x6d2b79f5
@@ -55,6 +69,8 @@ export function createGame(
     bankrupt: false,
     jailFreeCards: [],
   }))
+  const first = options.opening?.seat ?? 0
+  if (!players[first]) throw new RangeError('The first player has no seat in this game.')
   const cardIds = { chance: edition.decks.chance.map((_, i) => i), communityChest: edition.decks.communityChest.map((_, i) => i) }
   const chance = options.shuffle
     ? { items: options.shuffle(cardIds.chance), seed }
@@ -75,8 +91,9 @@ export function createGame(
     auction: null,
     bankAuctionQueue: null,
     trade: null,
-    computerTradeTracking: { turnPlayerId: players[0].id, proposalsThisTurn: 0, rejectedOffers: [] },
-    current: 0,
+    computerTradeTracking: { turnPlayerId: players[first].id, proposalsThisTurn: 0, rejectedOffers: [] },
+    current: first,
+    firstPlayer: first,
     phase: 'roll',
     owners: {},
     buildings: {},
@@ -93,8 +110,12 @@ export function createGame(
     lastCard: null,
     dice: null,
     doublesCount: 0,
-    message: `${players[0].name} to roll.`,
-  }, { type: 'gameStarted', playerIds: players.map((player) => player.id) }, null)
+    message: `${players[first].name} to roll.`,
+  }, {
+    type: 'gameStarted',
+    playerIds: players.map((player) => player.id),
+    ...(options.opening ? { opening: { playerId: players[first].id, total: options.opening.total } } : {}),
+  }, null)
 }
 
 /**
@@ -1096,9 +1117,10 @@ function finishIfRoundLimitPassed(state: GameState): GameState {
   )
 }
 
-/** The round of the next turn: the turn passing back to an earlier seat completes a round. */
+/** The round of the next turn: the turn passing the seat that began the game completes a round. */
 function roundAfterTurn(state: GameState, next: number): number {
-  return (state.round ?? 1) + (next <= state.current ? 1 : 0)
+  const place = (seat: number) => (seat - (state.firstPlayer ?? 0) + state.players.length) % state.players.length
+  return (state.round ?? 1) + (place(next) <= place(state.current) ? 1 : 0)
 }
 
 /** Adds everyone's net worth when `after` stands in a later round than `before`. */

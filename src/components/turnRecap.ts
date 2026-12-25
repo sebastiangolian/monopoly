@@ -48,7 +48,7 @@ function subject(event: GameEvent): number | null {
 function splitTurns(game: GameState, events: readonly GameEvent[]): Turn[] {
   const seats = game.players.map((player) => player.id)
   const bankrupt = new Set<number>()
-  const turns: Turn[] = [{ playerId: events[0]?.type === 'gameStarted' ? seats[0] : null, events: [] }]
+  const turns: Turn[] = [{ playerId: events[0]?.type === 'gameStarted' ? events[0].opening?.playerId ?? seats[0] : null, events: [] }]
   for (const event of events) {
     const turn = turns[turns.length - 1]
     if (event.type === 'turnEnded') {
