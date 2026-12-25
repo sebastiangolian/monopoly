@@ -763,3 +763,21 @@ describe('a save written by another window', () => {
     expect(JSON.parse(store.value!).game.events).toHaveLength(later.events!.length)
   })
 })
+
+describe('a log that started again', () => {
+  const started = { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] }
+  const rolled = { id: 2, turn: 1, actorId: 0, type: 'diceRolled', dice: [4, 6], total: 10, doubles: false, context: 'turn' }
+  const ended = { id: 3, turn: 1, actorId: 0, type: 'turnEnded', nextPlayerId: 1 }
+  const withLog = (events: unknown[]) => ({ ...createGame(['Ann', 'Bob']), randomState: 7, events }) as unknown as GameState
+
+  it('is no earlier moment only because one event is the same', () => {
+    const full = withLog([started, rolled, ended, { ...rolled, id: 4, turn: 2, actorId: 1 }])
+    expect(isEarlierMoment(withLog([started, rolled, ended]), full)).toBe(true)
+    expect(isEarlierMoment(withLog([{ ...rolled, id: 1 }, { ...rolled, id: 2, dice: [1, 2], total: 3 }, ended]), full)).toBe(false)
+  })
+
+  it('does not reject a save whose log is not a list', () => {
+    const game = { ...createGame(['Ann', 'Bob']), events: null }
+    expect(readGameSave(memoryStorage(JSON.stringify({ version: GAME_SAVE_VERSION, game })))).toMatchObject({ status: 'loaded', game: { events: [] } })
+  })
+})

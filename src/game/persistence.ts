@@ -494,7 +494,8 @@ function peekGameSave(): GameState | null {
 /**
  * True when `saved` is an earlier moment of the same game: a tab that still runs an older version of the
  * app writes its old state whenever it is left. Games are told apart by the seed of their shuffle, which
- * changes only when a deck runs out; a long common history tells the same.
+ * changes only when a deck runs out; a long common history tells the same. The whole history has to agree:
+ * a log that started again, because an entry could not be read, may repeat a single event by chance.
  */
 export function isEarlierMoment(saved: GameState, game: GameState): boolean {
   const last = saved.events?.at(-1)
@@ -502,7 +503,7 @@ export function isEarlierMoment(saved: GameState, game: GameState): boolean {
   if (!last || !since || last.id >= since.id || saved.editionId !== game.editionId) return false
   if (saved.players.map(({ name }) => name).join('\n') !== game.players.map(({ name }) => name).join('\n')) return false
   if (saved.randomState !== game.randomState && last.id < 20) return false
-  return JSON.stringify(game.events?.find(({ id }) => id === last.id)) === JSON.stringify(last)
+  return JSON.stringify(game.events?.slice(0, saved.events?.length)) === JSON.stringify(saved.events)
 }
 
 /**
@@ -586,8 +587,7 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
       return { status: 'invalid' }
     }
     const savedGame = parsed.game as unknown as GameState
-    if (savedGame.events !== undefined && !Array.isArray(savedGame.events)) return { status: 'invalid' }
-    const migratedEvents = (savedGame.events ?? []).map((event) => {
+    const migratedEvents = (Array.isArray(savedGame.events) ? savedGame.events : []).map((event) => {
       if (!isRecord(event) || event.type !== 'cardDrawn' || typeof event.cardText !== 'string') return event
       const deck = event.deck
       if (!isDeckName(deck)) return event

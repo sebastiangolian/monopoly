@@ -241,6 +241,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The auction with enlarged browser text on phones | #283 |
 | The purchase and the sideways auction with enlarged text | #284 |
 | Trades, the Jail sheet and space details with enlarged text | #285 |
+| Follow-ups about failed saves, unreadable logs and narrow screens | #286 |
 
 ## Definition of done (version 1.0)
 
