@@ -27,6 +27,7 @@ import GameOverSheet from './GameOverSheet'
 import JailSheet from './JailSheet'
 import PlayersTab from './PlayersTab'
 import PropertiesTab from './PropertiesTab'
+import type { ChangeGame } from './propertyMoves'
 import PurchaseSheet from './PurchaseSheet'
 import TradeSheet from './TradeSheet'
 import { getGameView } from './gameView'
@@ -64,8 +65,8 @@ type GamePanelProps = {
   onUnmortgage: (index: number) => void
   onBuildHouse: (index: number) => void
   onBuildHotel: (index: number) => void
-  /** One building on every street of the colour. */
-  onBuildGroup?: (index: number) => void
+  /** One building on every street of a colour, or the sale of them all. */
+  onChangeGroup?: ChangeGame
   onSellBuilding: (index: number) => void
   onProposeTrade?: (recipientId: number, offer: TradeAssets, request: TradeAssets) => void
   onAcceptTrade?: () => void
@@ -128,7 +129,7 @@ export default function GamePanel({
   onUnmortgage,
   onBuildHouse,
   onBuildHotel,
-  onBuildGroup,
+  onChangeGroup,
   onSellBuilding,
   onProposeTrade,
   onAcceptTrade,
@@ -525,7 +526,7 @@ export default function GamePanel({
           {!computerActs && game.phase === 'endTurn' && <button type="button" className={turnEndsItself ? 'is-ending' : undefined} onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
           {!computerActs && game.phase === 'debt' && game.debt && <>
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
-            {!canPayDebt && <button type="button" className="mobile-action-bar__secondary" onClick={(event) => {
+            {!canPayDebt && <button type="button" className="mobile-action-bar__secondary mobile-action-bar__bankruptcy" onClick={(event) => {
               // The question is in the debt sheet, which is hidden while the player looks at the properties.
               setHiddenSheetKey(null)
               askAboutBankruptcy(event.currentTarget)
@@ -553,7 +554,7 @@ export default function GamePanel({
       </div>
       {propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
         <PropertiesTab game={game} language={language} propertyManager={propertyManager} moving={moving} onMortgage={onMortgage} onUnmortgage={onUnmortgage}
-          onBuildHouse={onBuildHouse} onBuildHotel={onBuildHotel} onBuildGroup={onBuildGroup} onSellBuilding={onSellBuilding} />
+          onBuildHouse={onBuildHouse} onBuildHotel={onBuildHotel} onChangeGroup={onChangeGroup} onSellBuilding={onSellBuilding} />
       )}
       <PlayersTab game={game} language={language} paymentQueue={paymentQueue} tradeRevealed={tradeRevealed} openedGames={openedGames} onChangePlayer={onChangePlayer} onChangingPlayer={onChangingPlayer} />
     </div>

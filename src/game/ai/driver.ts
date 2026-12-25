@@ -17,6 +17,7 @@ import {
   rollAndMove,
   rollForDoubles,
   sellBuilding,
+  sellColour,
   mortgageProperty,
   unmortgageProperty,
   useJailCard,
@@ -74,6 +75,10 @@ export function advanceComputerState(
     if (liquidation.type === 'sellBuilding') {
       const liquidated = sellBuilding(state, liquidation.propertyIndex)
       return liquidated !== state && canPayDebt(liquidated) ? payDebt(liquidated) : liquidated
+    }
+    if (liquidation.type === 'sellColour') {
+      const liquidated = sellColour(state, liquidation.propertyIndex)
+      return canPayDebt(liquidated) ? payDebt(liquidated) : liquidated
     }
     if (liquidation.type === 'mortgageProperty') {
       const liquidated = mortgageProperty(state, liquidation.propertyIndex)

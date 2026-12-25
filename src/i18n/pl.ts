@@ -32,7 +32,7 @@ const pl = {
     taxIncome: "dochodowy", taxLuxury: "luksusowy", jailReasonGoToJail: "pole Idź do więzienia", jailReasonThreeDoubles: "trzy kolejne dublety",
     jailReasonCard: "efekt karty", jailReasonDoubles: "dublet", tradeAccepted: "akceptuje", tradeRejected: "odrzuca",
     propertyMortgaged: "zastawia", propertyUnmortgaged: "wykupuje z hipoteki", buildingBuiltHouses: "buduje domy na polach", buildingBuiltHotels: "buduje hotele na polach", buildingBuiltHouse: "buduje dom na polu",
-    buildingBuiltHotel: "buduje hotel na polu", buildingSold: "sprzedaje budynek na polu",
+    buildingBuiltHotel: "buduje hotel na polu", buildingSold: "sprzedaje budynek na polu", buildingsSold: "sprzedaje wszystkie budynki:",
     bankruptcyToBank: "majątek wraca do banku", bankruptcyToPlayer: "majątek przekazany graczowi {player}",
     title: "Dziennik gry", empty: "Brak zarejestrowanych działań.", event: "zdarzenie", eventsFew: "zdarzenia", events: "zdarzeń",
     showEarlier: "Pokaż wcześniejsze zdarzenia ({count})", newestFirst: "Zdarzenia gry, od najnowszych", startsFirst: "Zaczyna {player}: najwyższy rzut, {total}.", gameStarted: "Rozpoczęto grę. Gracze: {players}.",

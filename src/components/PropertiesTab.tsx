@@ -2,10 +2,10 @@ import type { PropertyGroup } from '../board/types'
 import type { GameState, Player } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getGameView } from './gameView'
-import { availableHotelSupply, availableHouseSupply, MAX_HOTELS, MAX_HOUSES, missingMoney, ownedBy, sellBuilding } from '../game/rules'
+import { availableHotelSupply, availableHouseSupply, MAX_HOTELS, MAX_HOUSES, ownedBy, sellBuilding } from '../game/rules'
 import { interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
-import { getGroupMove } from './propertyMoves'
+import { getGroupMove, getGroupSale, sellsBuildings, type ChangeGame } from './propertyMoves'
 import TokenFigure from './TokenFigure'
 import { useSteadyTap } from './useSteadyTap'
 
@@ -18,17 +18,16 @@ type Props = {
   onUnmortgage: (index: number) => void
   onBuildHouse: (index: number) => void
   onBuildHotel: (index: number) => void
-  /** One building on every street of the colour. */
-  onBuildGroup?: (index: number) => void
+  /** One building on every street of a colour, or the sale of them all. */
+  onChangeGroup?: ChangeGame
   onSellBuilding: (index: number) => void
 }
 
 /** The properties of the player who decides: building, selling and mortgages. */
-export default function PropertiesTab({ game, language, propertyManager, moving, onMortgage, onUnmortgage, onBuildHouse, onBuildHotel, onBuildGroup, onSellBuilding }: Props) {
+export default function PropertiesTab({ game, language, propertyManager, moving, onMortgage, onUnmortgage, onBuildHouse, onBuildHotel, onChangeGroup, onSellBuilding }: Props) {
   const { board, money, priceFor, mortgageValueFor, unmortgageCostFor, houseCostFor, ui, dictionary } = getGameView(game, language)
   const isSteady = useSteadyTap()
-  // Selling costs half the price of a building, so it is offered only where money is missing.
-  const sellsBuildings = game.phase === 'debt' || missingMoney(game) !== null
+  const selling = sellsBuildings(game)
   const manageableProperties = ownedBy(game.owners, propertyManager.id).filter((index) => {
     const space = board[index]
     return space.type === 'property' || space.type === 'railroad' || space.type === 'utility'
@@ -68,7 +67,8 @@ export default function PropertiesTab({ game, language, propertyManager, moving,
       ) : (
         <div className="panel__property-groups">
           {propertyGroups.map((group) => {
-            const groupMove = group.type === 'property' && onBuildGroup && !moving ? getGroupMove(game, group.indexes[0], language) : null
+            const groupMove = group.type === 'property' && onChangeGroup && !moving
+              ? getGroupSale(game, group.indexes[0], language) ?? getGroupMove(game, group.indexes[0], language) : null
             return (
             <section
               key={group.key}
@@ -87,7 +87,7 @@ export default function PropertiesTab({ game, language, propertyManager, moving,
                   </span>
                 </h3>
                 {groupMove && (
-                  <button type="button" className="panel__build-group" onClick={() => { if (isSteady('build-group')) onBuildGroup?.(group.indexes[0]) }}>
+                  <button type="button" className="panel__build-group" data-action={groupMove.key} onClick={() => { if (isSteady(groupMove.key)) onChangeGroup?.(groupMove.change) }}>
                     <span className="sr-only">{ui.colourGroups[group.key as PropertyGroup]}: </span>{groupMove.label}
                   </button>
                 )}
@@ -171,7 +171,7 @@ export default function PropertiesTab({ game, language, propertyManager, moving,
             )
             const canMortgage = !moving && mortgagePhaseAllowed && !propertyManager.bankrupt && !mortgaged &&
               !groupHasBuildings && debtActionAllowed
-            const canSellBuilding = !moving && sellsBuildings && space.type === 'property' &&
+            const canSellBuilding = !moving && selling && space.type === 'property' &&
               hasDevelopment && !propertyManager.bankrupt && debtActionAllowed &&
               sellBuilding(game, index) !== game
             const releaseCost = unmortgageCostFor(index)
@@ -253,7 +253,7 @@ export default function PropertiesTab({ game, language, propertyManager, moving,
                           title={canBuildHotel ? undefined : hotelDisabledReason}>
                           {interpolate(ui.panel.buildHotelWithCost, { amount: money(houseCost) })}
                         </button>
-                        {sellsBuildings && hasDevelopment && (
+                        {selling && hasDevelopment && (
                           <button type="button" onClick={() => onSellBuilding(index)} disabled={!canSellBuilding}
                             title={canSellBuilding ? undefined : ui.panel.buildingCannotSell}>
                             {interpolate(ui.panel.sellBuildingWithCost, { amount: money(Math.floor(houseCost / 2)) })}

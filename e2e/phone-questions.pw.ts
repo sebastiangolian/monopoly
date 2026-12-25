@@ -25,7 +25,10 @@ for (const viewport of [{ width: 360, height: 560 }, { width: 390, height: 740 }
       await expect(page.locator('[data-game-sheet="debt"]')).toBeVisible({ timeout: 8_000 })
       await page.locator('.panel__debt-manage').tap()
       await expect(page.locator('#mobile-tab-properties')).toHaveAttribute('aria-selected', 'true')
-      await page.locator('.mobile-action-bar').getByRole('button', { name: /Declare bankruptcy/ }).tap()
+      // The narrowest bars have no room for these words; the sheet holds the button there.
+      const narrow = viewport.width === 640
+      if (narrow) await page.locator('#mobile-tab-game').tap()
+      await page.locator(narrow ? '[data-game-sheet="debt"]' : '.mobile-action-bar').getByRole('button', { name: /Declare bankruptcy/ }).tap()
       const question = page.getByRole('alertdialog')
       await expect(question).toBeInViewport({ ratio: 1 })
       await question.getByRole('button', { name: 'Cancel' }).tap({ timeout: 3_000 })

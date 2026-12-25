@@ -32,7 +32,7 @@ const es = {
     taxIncome: "sobre la renta", taxLuxury: "de lujo", jailReasonGoToJail: "casilla Ir a la cárcel", jailReasonThreeDoubles: "tres dobles consecutivos",
     jailReasonCard: "efecto de carta", jailReasonDoubles: "dobles", tradeAccepted: "acepta", tradeRejected: "rechaza",
     propertyMortgaged: "hipoteca", propertyUnmortgaged: "deshipoteca", buildingBuiltHouses: "construye casas en", buildingBuiltHotels: "construye hoteles en", buildingBuiltHouse: "construye una casa en",
-    buildingBuiltHotel: "construye un hotel en", buildingSold: "vende un edificio en",
+    buildingBuiltHotel: "construye un hotel en", buildingSold: "vende un edificio en", buildingsSold: "vende todos los edificios de",
     bankruptcyToBank: "los bienes vuelven al banco", bankruptcyToPlayer: "bienes transferidos a {player}",
     title: "Registro de la partida", empty: "Todavía no hay acciones registradas.", event: "evento", eventsFew: "eventos", events: "eventos",
     showEarlier: "Mostrar eventos anteriores ({count})", newestFirst: "Eventos de la partida, del más reciente al más antiguo", startsFirst: "Empieza {player}: la tirada más alta, {total}.", gameStarted: "Partida iniciada con {players}.",

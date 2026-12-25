@@ -121,7 +121,8 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
     case 'propertyFinancing': return render('propertyFinancing', { player: actor, action: labels[event.action], property: property(event.propertyIndex), amount: amount(event.amount) })
     case 'buildingChanged': {
       const run = buildingRun(together, event)
-      const action = run.length < 2 ? labels[event.action] : event.action === 'builtHotel' ? t.buildingBuiltHotels : t.buildingBuiltHouses
+      const soldAll = event.action === 'soldBuilding' && (run.length > 1 || (event.nextLevel === null && event.previousLevel !== 1))
+      const action = soldAll ? t.buildingsSold : run.length < 2 ? labels[event.action] : event.action === 'builtHotel' ? t.buildingBuiltHotels : t.buildingBuiltHouses
       return render('buildingChanged', {
         player: actor, action, amount: amount(run.reduce((sum, built) => sum + built.amount, 0)),
         property: new Intl.ListFormat(language).format(run.map((built) => property(built.propertyIndex))),
