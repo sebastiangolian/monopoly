@@ -307,6 +307,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Computers keep their word in a counter-offer, and mortgage enough for a bid | #349 |
 | A debt says what is missing, and raises it with one tap | #350 |
 | The same proposal for a purchase or bail | #351 |
+| The game bids for you up to a limit in an auction with computers | #352 |
 
 ## Definition of done (version 1.0)
 

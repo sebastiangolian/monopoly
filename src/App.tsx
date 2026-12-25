@@ -54,6 +54,7 @@ import {
 } from './game/rules'
 import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, isEarlierMoment, keepGameSave, noteOpenedGame, readGameSave, removeGameSave, saveGame } from './game/persistence'
 import { changePlayer } from './game/change-player'
+import { bidUpTo } from './game/autoBid'
 import { askMore } from './game/haggle'
 import { isReversible, takeBack, type Move } from './game/undo'
 import { recordFinishedGame } from './game/finished-games'
@@ -493,6 +494,7 @@ export default function App() {
               onUndo={still && moves.at(-1)?.after === game ? undo : undefined}
               onPass={() => update(pass)}
               onAuctionBid={(playerId, amount) => update((g) => placeAuctionBid(g, playerId, amount))}
+              onAuctionLimit={(playerId, limit) => update((g) => bidUpTo(g, playerId, limit))}
               onAuctionDropOut={(playerId) => update((g) => dropOutOfAuction(g, playerId))}
               onEndTurn={() => update(endTurn)}
               onMortgage={(index) => updateReversibly((g) => mortgageProperty(g, index))}
