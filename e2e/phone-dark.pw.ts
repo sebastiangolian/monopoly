@@ -97,12 +97,13 @@ test.describe('the field of an auction', () => {
 
 test.describe('a computer', () => {
   test.use({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' })
-  test('keeps its light panel, and no trade can be started while a piece moves', async ({ game, page }) => {
+  test('follows the dark system look too, and no trade can be started while a piece moves', async ({ game, page }) => {
     await game.startGame()
-    expect(await brightness(page, '.game-layout__panel')).toBeGreaterThan(0.9)
+    expect(await brightness(page, '.game-layout__panel')).toBeLessThan(0.2)
     await game.roll()
     await expect(page.locator('.token--moving')).toHaveCount(1)
-    await expect(page.locator('.panel__trade-launch')).toBeDisabled()
-    await expect(page.locator('.panel__trade-launch')).toBeEnabled({ timeout: 10_000 })
+    await expect(page.locator('.mobile-action-bar__trade')).toBeDisabled()
+    await game.buy()
+    await expect(page.locator('.mobile-action-bar__trade')).toBeEnabled()
   })
 })

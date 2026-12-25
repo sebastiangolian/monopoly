@@ -24,6 +24,7 @@ import { PiecesContext } from './components/TokenFigure'
 import Setup from './components/Setup'
 import StartHero from './components/StartHero'
 import VibrationControl from './components/VibrationControl'
+import { isTouchDevice } from './components/touchDevice'
 import { usePhoneLayout } from './components/usePhoneLayout'
 import { useLeadingWindow, useWindowVisible } from './components/useWindowVisible'
 import {
@@ -71,6 +72,7 @@ export default function App() {
   const [computerActionsPaused, setComputerActionsPaused] = useState(false)
   const ui = getUi(language)
   const phone = usePhoneLayout()
+  const touch = isTouchDevice()
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
   const [isTokenMoving, setIsTokenMoving] = useState(false)
@@ -325,9 +327,9 @@ export default function App() {
           </label>
           <span id="auto-end-turn-hint" className="header__preference-hint">{ui.panel.autoEndTurnHint}</span>
         </div>
-        {phone && <VibrationControl events={displayGame.events} rollId={diceRoll.rollId} language={language} />}
+        {touch && <VibrationControl events={displayGame.events} rollId={diceRoll.rollId} language={language} />}
         <PwaWakeLockControl language={language} />
-        {game.phase !== 'gameOver' && <SaveGameFile game={game} language={language} share={phone} />}
+        {game.phase !== 'gameOver' && <SaveGameFile game={game} language={language} share={touch} />}
         <HowToPlay language={language} />
         {game.phase !== 'gameOver' && (
           <button type="button" className="header__restart" data-closes-menu onClick={() => setRestartRequest((count) => count + 1)}>

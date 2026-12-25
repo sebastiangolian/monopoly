@@ -30,7 +30,7 @@ for (const viewport of viewports) {
           await page.locator(`#mobile-tab-${tab}`).click()
           await expect(page.locator(`#mobile-tab-${tab}`)).toHaveAttribute('aria-selected', 'true')
           const roll = viewport.width > 900
-            ? page.locator('.board-center-actions__buttons button').first()
+            ? page.locator('.mobile-action-bar__actions > button').first()
             : page.locator('.mobile-action-bar__actions button').first()
           await roll.click()
 

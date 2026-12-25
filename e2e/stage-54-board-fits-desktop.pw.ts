@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }]) {
-  test(`${viewport.width}x${viewport.height}: board and Game tab visible without page scroll, no zoom bar`, async ({ page }) => {
+  test(`${viewport.width}x${viewport.height}: board and action bar visible without page scroll, no zoom bar`, async ({ page }) => {
     await page.setViewportSize(viewport)
     for (const locale of locales) {
       for (const edition of editions) {
@@ -31,13 +31,13 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 800
             innerHeight: window.innerHeight,
             boardBottom: Math.round(box('.board-viewport__stage').bottom),
             boardSize: Math.round(box('.board-viewport__stage').width),
-            turnBottom: Math.round(box('.panel__turn').bottom),
+            barBottom: Math.round(box('.mobile-action-bar').bottom),
           }
         })
         expect(metrics.scrollHeight, `${label}: page scrolls (${JSON.stringify(metrics)})`).toBeLessThanOrEqual(metrics.innerHeight)
         expect(metrics.boardBottom, `${label}: board bottom (${JSON.stringify(metrics)})`).toBeLessThanOrEqual(metrics.innerHeight)
-        expect(metrics.turnBottom, `${label}: Game tab turn line (${JSON.stringify(metrics)})`).toBeLessThanOrEqual(metrics.innerHeight)
-        await expect(page.locator('.board-viewport__controls'), `${label}: zoom bar on desktop`).toBeHidden()
+        expect(metrics.barBottom, `${label}: action bar (${JSON.stringify(metrics)})`).toBeLessThanOrEqual(metrics.innerHeight)
+        await expect(page.locator('.board-viewport__controls'), `${label}: zoom bar over an unzoomed board`).toHaveCSS('opacity', '0')
       }
     }
   })

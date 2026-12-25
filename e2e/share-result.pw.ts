@@ -21,7 +21,7 @@ async function finish(page: Page, locale: string, share: boolean) {
   await page.locator('.setup__player-name').nth(1).fill('Maksymilian')
   await page.locator('input[name="round-limit"][value="10"]').evaluate((input: HTMLInputElement) => input.click())
   await page.locator('.setup__start').click()
-  for (let step = 0; step < 4; step++) await page.locator('.mobile-action-bar__actions > button, .board-center-actions button:not(.board-center-actions__secondary)').filter({ visible: true }).first().click()
+  for (let step = 0; step < 4; step++) await page.locator('.mobile-action-bar__actions > button').filter({ visible: true }).first().click()
   await expect(page.locator('.panel__game-over')).toBeVisible()
 }
 

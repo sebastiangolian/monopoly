@@ -27,7 +27,8 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1100, height: 600
       // At the end of the window the button covers nothing.
       await dialog.evaluate((element) => { element.scrollTop = element.scrollHeight })
       const last = (await dialog.locator('.panel__statistics').last().boundingBox())!
-      expect((await newGame.boundingBox())!.y).toBeGreaterThanOrEqual(last.y + last.height)
+      const button = (await newGame.boundingBox())!
+      expect(button.y >= last.y + last.height || button.y + button.height <= last.y || button.x >= last.x + last.width).toBe(true)
       await page.screenshot({ path: `test-results/game-over-end-${viewport.width}.png` })
     })
   })

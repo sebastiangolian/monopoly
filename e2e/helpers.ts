@@ -10,6 +10,13 @@ export async function selectLanguage(page: Page, code: 'en' | 'pl' | 'es') {
   if (inMenu) await page.keyboard.press('Escape')
 }
 
+/** The speed of the computers is in the Settings menu. */
+export async function selectComputerSpeed(page: Page, speed: 'slow' | 'normal' | 'fast' | 'instant') {
+  await page.locator('.header__settings-button').click()
+  await page.locator('.header__computer-speed select').selectOption(speed)
+  await page.keyboard.press('Escape')
+}
+
 export type GameSetup = {
   players?: string[]
 }

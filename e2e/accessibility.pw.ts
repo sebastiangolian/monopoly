@@ -1,3 +1,4 @@
+import { selectLanguage } from './helpers'
 import { test, expect } from './fixtures'
 
 type AxeResult = {
@@ -62,9 +63,9 @@ test('wake-lock hint meets WCAG AA text contrast in an active game', async ({ ga
 
 test('Stage 41 navigation and board remain axe-clean in EN/PL/ES across phone, landscape and desktop', async ({ game, page }) => {
   const locales = [
-    { code: 'en', label: 'Language', navigation: 'Game panel navigation' },
-    { code: 'pl', label: 'Język', navigation: 'Nawigacja panelu gry' },
-    { code: 'es', label: 'Idioma', navigation: 'Navegación del panel de juego' },
+    { code: 'en', navigation: 'Game panel navigation' },
+    { code: 'pl', navigation: 'Nawigacja panelu gry' },
+    { code: 'es', navigation: 'Navegación del panel de juego' },
   ] as const
   const viewports = [
     { width: 390, height: 844 },
@@ -75,11 +76,8 @@ test('Stage 41 navigation and board remain axe-clean in EN/PL/ES across phone, l
   await game.startGame()
   await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
 
-  // The language select is labelled in the language shown before the switch.
-  let languageLabel = 'Language'
   for (const locale of locales) {
-    await page.getByLabel(languageLabel, { exact: true }).selectOption(locale.code)
-    languageLabel = locale.label
+    await selectLanguage(page, locale.code)
     await expect(page.locator('html')).toHaveAttribute('lang', locale.code)
 
     for (const viewport of viewports) {

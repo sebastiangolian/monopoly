@@ -6,13 +6,12 @@ const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
 const phoneCss = readFileSync(new URL('./phone.css', import.meta.url), 'utf8')
 
 describe('responsive layout regression contract', () => {
-  it.each([360, 768, 1280])('defines responsive layout coverage for %i px viewports', (width) => {
-    if (width === 360) {
-      expect(css).toMatch(/@media\s*\(max-width:\s*520px\)/)
-      expect(phoneCss).toMatch(/@media\s*\(max-width:\s*899px\)\s*and\s*\(orientation:\s*portrait\)/)
-    }
-    if (width === 768) expect(css).toMatch(/@media \(min-width: 900px\), \(min-width: 768px\) and \(orientation: landscape\)/)
-    if (width === 1280) expect(css).toMatch(/@media\s*\(min-width:\s*1280px\)/)
+  it('has one layout for every screen: upright the actions are under the board, on its side beside it', () => {
+    expect(phoneCss).toContain('@media (orientation: portrait), (orientation: landscape) {')
+    expect(phoneCss).toMatch(/@media \(orientation: portrait\) \{/)
+    expect(phoneCss).toMatch(/@media \(orientation: landscape\) \{/)
+    // No screen is too wide for it.
+    expect(css + phoneCss).not.toMatch(/899px|1099px|1100px/)
   })
 
   it('prevents application-wide horizontal overflow while allowing local table scrolling', () => {
@@ -60,59 +59,31 @@ describe('responsive layout regression contract', () => {
 
 
 describe('Stage 29 mobile viewport contract', () => {
-  it.each([360, 390, 412])('covers the %i px mobile layout breakpoint', (width) => {
-    expect(width).toBeLessThan(600)
-    expect(css).toMatch(/@media\s*\(max-width:\s*599px\)/)
-  })
-
   it('fixes the phone screen to the viewport and accounts for device safe areas', () => {
     expect(phoneCss).toMatch(/\.app:has\(\.game-layout\)\s*\{[^}]*height:\s*100dvh/)
     expect(phoneCss).toMatch(/\.mobile-panel-tabs\s*\{[^}]*height:\s*calc\(var\(--phone-tabs-height\) \+ env\(safe-area-inset-bottom, 0px\)\)/)
     expect(css).toMatch(/env\(safe-area-inset-left, 0px\)/)
     expect(css).toMatch(/env\(safe-area-inset-right, 0px\)/)
   })
-
-  it('keeps the action bar hidden and places secondary panels below the board on tablet and desktop', () => {
-    expect(css).toMatch(/\.mobile-action-bar\s*\{[^}]*display:\s*none/)
-    expect(css).toMatch(/\.game-layout__panel\s*\{[^}]*position:\s*relative/)
-    expect(css).toMatch(/\.board-center-actions\s*\{[^}]*display:\s*grid/)
-    expect(css).toMatch(/@media \(min-width: 900px\), \(min-width: 768px\) and \(orientation: landscape\)/)
-    expect(css).toMatch(/@media\s*\(min-width:\s*1280px\)/)
-  })
-})
-
-
-describe('Stage 41 desktop navigation layout contract', () => {
-  it('shows shared navigation on desktop and hides it on phones', () => {
-    expect(css).toMatch(/@media \(min-width: 900px\), \(min-width: 600px\) and \(orientation: landscape\)[\s\S]*?\.mobile-panel-tabs\s*\{[^}]*display:\s*grid/)
-    expect(css).toMatch(/@media \(max-width: 599px\)[\s\S]*?\.mobile-panel-tabs\s*\{[^}]*display:\s*grid/)
-    expect(css).toMatch(/\.panel__navigation-actions\s*\{[^}]*display:\s*none/)
-  })
-
-  it('places the board and accessible side panel side by side on wide desktop', () => {
-    expect(css).toMatch(/@media \(min-width: 1100px\)[\s\S]*?\.game-layout\s*\{[^}]*display:\s*grid/)
-    expect(css).toMatch(/\.panel\[data-mobile-tab-active='players'\][^\{]*\{[^}]*display:\s*none/)
-  })
 })
 
 describe('Stage 41 board-first layout contract', () => {
-  it('keeps compact centre actions on desktop and hides them on phone layouts', () => {
-    expect(css).toMatch(/\.board-center-actions\s*\{[^}]*display:\s*grid/)
+  it('leaves the middle of the board to the table, with the actions in the bar', () => {
     expect(phoneCss).toMatch(/\.board-center-actions\s*\{[^}]*display:\s*none/)
   })
 
-  it('puts the action bar and the navigation beside the board on phones and small tablets on their side', () => {
-    expect(phoneCss).toMatch(/@media \(orientation: landscape\) and \(max-width: 1099px\)[\s\S]*?\.game-layout\s*\{[^}]*grid-template-columns:\s*var\(--phone-board-width\)/)
-    expect(phoneCss).toMatch(/@media \(orientation: landscape\) and \(max-width: 1099px\)[\s\S]*?\.mobile-panel-tabs\s*\{[^}]*order:\s*2/)
+  it('puts the action bar and the navigation beside the board on a screen on its side', () => {
+    expect(phoneCss).toMatch(/@media \(orientation: landscape\)[\s\S]*?\.game-layout\s*\{[^}]*grid-template-columns:\s*var\(--phone-board-width\)/)
+    expect(phoneCss).toMatch(/@media \(orientation: landscape\)[\s\S]*?\.mobile-panel-tabs\s*\{[^}]*order:\s*2/)
   })
 })
 
 
 describe('Stage 41 contextual decisions and notifications', () => {
-  it('renders mandatory decision sheets above the board with bounded desktop and phone layouts', () => {
+  it('renders mandatory decision sheets above the board with bounded layouts', () => {
     expect(css).toMatch(/\.panel > \.mobile-game-sheet\[role='dialog'\]\s*\{[^}]*position:\s*fixed/)
     expect(css).toMatch(/\.panel > \.mobile-game-sheet\[role='dialog'\]\s*\{[^}]*z-index:\s*1000/)
-    expect(css).toMatch(/@media \(max-width: 599px\)[\s\S]*?\.panel > \.mobile-game-sheet\[role='dialog'\]\s*\{[^}]*height:\s*100dvh/)
+    expect(css).toMatch(/@media \(max-width: 599px\), \(orientation: portrait\)[\s\S]*?\.panel > \.mobile-game-sheet\[role='dialog'\]\s*\{[^}]*height:\s*100dvh/)
     expect(css).toMatch(/\.panel > \.mobile-game-sheet\[role='dialog'\]::before\s*\{[^}]*pointer-events:\s*auto/)
     expect(css).toMatch(/\.contextual-decision button:focus-visible\s*\{[^}]*outline:\s*3px solid/)
   })

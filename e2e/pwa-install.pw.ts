@@ -1,3 +1,4 @@
+import { selectLanguage } from './helpers'
 import { expect, test } from '@playwright/test'
 
 test.describe('PWA install experience', () => {
@@ -82,7 +83,7 @@ test.describe('PWA install experience', () => {
     await page.getByRole('button', { name: /start game/i }).click()
 
     for (const language of ['en', 'pl', 'es']) {
-      await page.locator('header select').selectOption(language)
+      await selectLanguage(page, language)
       await expect(installUi).toHaveCount(0)
       await expect(installCopy).toHaveCount(0)
     }

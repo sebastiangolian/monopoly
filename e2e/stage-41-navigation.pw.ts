@@ -31,14 +31,14 @@ test.describe('Stage 41 desktop game navigation', () => {
     await expect(page.locator('#mobile-log-panel')).toContainText('Game log')
 
     await tabs.getByRole('tab', { name: 'Game', exact: true }).click()
-    await expect(page.locator('#mobile-game-panel')).toBeVisible()
-    await expect(page.locator('.board-center-actions')).toBeVisible()
-    await expect(page.locator('.board-center-actions').getByRole('button', { name: 'Roll dice' })).toBeVisible()
+    await expect(page.locator('#mobile-tab-game')).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('.phone-status')).toBeVisible()
+    await expect(page.locator('.mobile-action-bar').getByRole('button', { name: 'Roll dice' })).toBeVisible()
   })
 
   test('opens the existing trade sheet from navigation and keeps its form available', async ({ game, page }) => {
     await game.startGame()
-    await page.locator('.panel__navigation-actions').getByRole('button', { name: 'Propose trade' }).click()
+    await page.locator('.mobile-action-bar__trade').click()
 
     const trade = page.locator('[data-game-sheet="trade-create"]')
     await expect(trade).toBeVisible()
@@ -117,7 +117,7 @@ test.describe('Stage 41 navigation state and restored games', () => {
     await game.startGame()
     await game.roll()
     await game.buy()
-    await expect(page.locator('#mobile-game-panel')).toBeVisible()
+    await expect(page.locator('#mobile-tab-game')).toHaveAttribute('aria-selected', 'true')
     await page.waitForFunction(() => localStorage.getItem('monopoly.game.save') !== null)
 
     await page.reload()

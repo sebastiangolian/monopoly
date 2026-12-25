@@ -52,7 +52,7 @@ for (const viewport of [
       // On a phone the turn is on the Game tab, hidden while the Players tab is open.
       const gameTab = page.locator('#mobile-tab-game')
       if (await gameTab.isVisible()) await gameTab.click()
-      await expect(page.locator('.panel__turn:visible, .phone-status__turn:visible')).toHaveCount(1)
+      await expect(page.locator('.phone-status__turn:visible')).toHaveCount(1)
     })
   })
 }

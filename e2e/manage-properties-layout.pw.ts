@@ -63,11 +63,9 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
           const layout = await panel.evaluate((element) => {
             const panelRect = element.getBoundingClientRect()
             const cards = [...element.querySelectorAll<HTMLElement>('.panel__property-card')]
-            const actions = [...element.querySelectorAll<HTMLElement>('.panel__property-actions')]
-            // Phones held upright list only the actions available now, side by side.
-            const phone = window.matchMedia('(max-width: 899px) and (orientation: portrait)').matches
+            // Only the actions available now are listed, side by side.
             const buttons = [...element.querySelectorAll<HTMLButtonElement>('.panel__property-actions button')]
-              .filter((button) => !phone || !button.disabled)
+              .filter((button) => !button.disabled)
             return {
               clientWidth: element.clientWidth,
               scrollWidth: element.scrollWidth,
@@ -102,10 +100,6 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
                 const longestWordWidth = Math.max(...words.map((word) => context.measureText(word).width))
                 return rect.width + 1 >= longestWordWidth
               }),
-              narrowActionsAreStacked: !phone && panelRect.width > 0 && panelRect.width <= 544
-                ? actions.every((action) => getComputedStyle(action).display === 'grid' &&
-                    [...action.querySelectorAll('button')].every((button) => button.getBoundingClientRect().width >= action.clientWidth - 1))
-                : true,
             }
           })
 
@@ -115,7 +109,6 @@ test.describe('Stage 44 manage-properties responsive layout', () => {
           expect(layout.buttonsFit, `${edition}/${language}/${width}: clipped action button`).toBe(true)
           expect(layout.touchButtonsMeetMinimumHeight, `${edition}/${language}/${width}: touch action button is shorter than 44px; measured heights: ${JSON.stringify(layout.touchButtonHeights)}`).toBe(true)
           expect(layout.textFitsLongestWord, `${edition}/${language}/${width}: text column is narrower than its longest word`).toBe(true)
-          expect(layout.narrowActionsAreStacked, `${edition}/${language}/${width}: narrow actions are not full width`).toBe(true)
 
           await panel.screenshot({
             path: `artifacts/manage-properties-layout/${edition}-${language}-${width}.png`,

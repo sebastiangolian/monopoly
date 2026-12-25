@@ -6,7 +6,7 @@ import { test, expect } from './fixtures'
 const locales = ['en', 'pl', 'es'] as const
 const editions = ['usa', 'europe', 'poland'] as const
 const viewports = [
-  { name: 'desktop', width: 1440, height: 900, opener: '.panel__navigation-trade' },
+  { name: 'desktop', width: 1440, height: 900, opener: '.mobile-action-bar__trade' },
   { name: 'phone', width: 390, height: 844, opener: '.mobile-action-bar__trade' },
 ] as const
 

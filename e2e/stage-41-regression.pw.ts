@@ -1,3 +1,4 @@
+import { selectLanguage } from './helpers'
 import { test, expect } from './fixtures'
 const locales = {
   en: { language: 'Language', navigation: 'Game panel navigation', game: 'Game', players: 'Players', properties: 'Properties', log: 'Log' },
@@ -18,7 +19,7 @@ const viewports = [
 for (const language of ['en', 'pl', 'es'] as const) {
   test(`Stage 41 ${language.toUpperCase()} navigation remains accessible across representative viewports`, async ({ game, page }) => {
     await game.startGame()
-    await page.getByLabel('Language').selectOption(language)
+    await selectLanguage(page, language)
     await expect(page.locator('html')).toHaveAttribute('lang', language)
 
     const tabNames = [
@@ -63,7 +64,7 @@ test('Stage 41 restores localized navigation and owned properties after save/res
   await game.startGame()
   await game.roll()
   await game.buy()
-  await page.getByLabel('Language').selectOption('pl')
+  await selectLanguage(page, 'pl')
   await page.setViewportSize({ width: 390, height: 844 })
 
   await page.reload()

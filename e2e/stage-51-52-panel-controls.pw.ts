@@ -55,11 +55,10 @@ for (const viewport of viewports) {
         const label = `${viewport.name} ${locale}/${edition}`
 
         await startGame(page, locale, edition, false)
-        await expect(page.locator('#computer-turn-speed'), `${label}: humans-only game shows the speed select`).toHaveCount(0)
+        await expect(page.locator('.header__computer-speed'), `${label}: humans-only game shows the speed select`).toHaveCount(0)
         await expect(page.locator('.panel__computer-pause'), `${label}: humans-only game shows Pause computer`).toHaveCount(0)
 
-        // On phones the board centre names the player.
-        const turnSelector = viewport.name === 'phone' ? '.phone-status__turn' : '.panel__turn'
+        const turnSelector = '.phone-status__turn'
         const turn = page.locator(turnSelector)
         await expect(turn, `${label}: turn line`).toBeVisible()
         await expect(turn.locator('strong'), `${label}: turn line names the player`).toContainText('Anna')
@@ -67,23 +66,9 @@ for (const viewport of viewports) {
         expect(name.ratio, `${label}: turn name "${name.text}" is ${name.color} on ${name.background}`).toBeGreaterThanOrEqual(4.5)
 
         await startGame(page, locale, edition, true)
-        // On phones the speed is in the Settings menu and the pause button in the action bar.
-        if (viewport.name === 'phone') {
-          await page.locator('.header__settings-button').click()
-          await expect(page.locator('.header__computer-speed select'), `${label}: speed select`).toBeVisible()
-          continue
-        }
-        const speedLabel = page.locator('.panel__computer-speed label')
-        const speed = page.locator('#computer-turn-speed')
-        await expect(speedLabel, `${label}: speed label`).toBeVisible()
-        await expect(speed, `${label}: speed select`).toBeVisible()
-        await expect(page.locator('.panel__computer-pause'), `${label}: pause button`).toBeVisible()
-        const labelContrast = await textContrast(page, '.panel__computer-speed label')
-        expect(labelContrast.ratio, `${label}: speed label "${labelContrast.text}" is ${labelContrast.color} on ${labelContrast.background}`).toBeGreaterThanOrEqual(4.5)
-        const [labelBox, speedBox] = [await speedLabel.boundingBox(), await speed.boundingBox()]
-        const labelCentre = labelBox!.y + labelBox!.height / 2
-        const speedCentre = speedBox!.y + speedBox!.height / 2
-        expect(Math.abs(labelCentre - speedCentre), `${label}: label centre y=${labelCentre}, select centre y=${speedCentre}`).toBeLessThanOrEqual(4)
+        // The speed is in the Settings menu and the pause button in the action bar.
+        await page.locator('.header__settings-button').click()
+        await expect(page.locator('.header__computer-speed select'), `${label}: speed select`).toBeVisible()
       }
     }
   })

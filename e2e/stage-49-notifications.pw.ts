@@ -66,7 +66,7 @@ test('the notification covers neither the title nor the board controls nor the p
     await game.buy()
     await expect(notification(page)).toBeVisible()
     const toast = (await notification(page).boundingBox())!
-    for (const selector of ['.header__title', '.board-viewport__controls', '.game-layout__panel', '.board-center-actions']) {
+    for (const selector of ['.header__title', '.player-hud', '.mobile-panel-tabs', '.mobile-action-bar', '.phone-status__dice']) {
       const target = page.locator(selector).first()
       if (!(await target.isVisible())) continue
       const box = (await target.boundingBox())!

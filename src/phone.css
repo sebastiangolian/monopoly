@@ -8,20 +8,20 @@
 
 /* A tablet is held as far away as a phone but has twice its width: everything grows with the screen.
    Text that the player enlarged in the browser stays at least as large. */
-@media (min-width: 600px) and (max-width: 899px) and (orientation: portrait) {
+@media (min-width: 600px) and (orientation: portrait) {
   html {
-    font-size: clamp(100%, min(2.7vw, 1.9vh), 140%);
+    font-size: clamp(100%, min(2.7vw, 1.9vh), 170%);
   }
 }
 
-@media (min-height: 600px) and (max-width: 1099px) and (orientation: landscape) {
+@media (min-height: 600px) and (orientation: landscape) {
   html {
-    font-size: clamp(100%, min(2.3vh, 1.9vw), 130%);
+    font-size: clamp(100%, min(2.3vh, 1.9vw), 170%);
   }
 }
 
 /* The picture needs room above a two-player form that fits without scrolling. */
-@media (max-width: 899px) and (orientation: portrait) and (min-height: 740px) {
+@media (orientation: portrait) and (min-height: 740px) {
   .start-hero {
     display: flex;
     align-items: center;
@@ -135,8 +135,7 @@
   from { transform: translate(3rem, -5rem) rotateX(520deg) rotateY(-600deg) rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg)); }
 }
 
-@media (max-width: 599px), (max-width: 899px) and (orientation: portrait),
-  (orientation: landscape) and (min-width: 480px) and (max-width: 1099px) {
+@media (orientation: portrait), (orientation: landscape) {
   .phone-status {
     display: grid;
     grid-template-rows: auto auto auto minmax(0, 1fr) auto;
@@ -485,7 +484,7 @@
 }
 
 /* Low upright screens: a payment stays below the dice, also with long names. */
-@media (max-width: 899px) and (orientation: portrait) and (max-height: 600px) {
+@media (orientation: portrait) and (max-height: 600px) {
   .game-notification:not(.game-notification--turn) {
     bottom: 14.5%;
     gap: 0.1rem;
@@ -570,8 +569,7 @@
 
 /* The board: every space with its name, owner, houses and pieces. Its proportions and the room
    for the names follow below for each orientation. */
-@media (max-width: 899px) and (orientation: portrait),
-  (orientation: landscape) and (max-width: 1099px) {
+@media (orientation: portrait), (orientation: landscape) {
   .board-viewport__stage {
     height: 100%;
     aspect-ratio: auto;
@@ -628,7 +626,7 @@
     -webkit-hyphens: manual;
   }
 
-  .board .space__name-abbreviation {
+  .board :is(.space__name-full, .space__name-abbreviation) {
     display: none;
   }
 
@@ -1034,7 +1032,7 @@
 /* Upright: one fixed screen that never scrolls. The players' cards are on top, the board takes
    all the room in the middle, the action and the navigation stay at the bottom; the other tabs
    open as sheets over the board. */
-@media (max-width: 899px) and (orientation: portrait) {
+@media (orientation: portrait) {
   :root {
     --phone-tabs-height: 3.4rem;
     --phone-actions-height: 3.9rem;
@@ -1073,8 +1071,8 @@
 }
 
 /* A tall board: upright, and on its side when the screen is high enough. */
-@media (max-width: 899px) and (orientation: portrait),
-  (orientation: landscape) and (max-width: 1099px) and (min-height: 501px) {
+@media (orientation: portrait),
+  (orientation: landscape) and (min-height: 501px) {
   .board-viewport__stage .board {
     grid-template-columns: 1.95fr repeat(9, minmax(0, 1fr)) 1.95fr;
     grid-template-rows: 1.9fr repeat(9, minmax(0, 1fr)) 1.9fr;
@@ -1234,7 +1232,7 @@
 /* On its side, also an unfolded phone or a small tablet: the board fills the height on the left;
    the players' cards, the action bar, the navigation and every decision share the column on the
    right. */
-@media (orientation: landscape) and (max-width: 1099px) {
+@media (orientation: landscape) {
   :root {
     --phone-tabs-height: 3.2rem;
     --phone-actions-height: 3.75rem;
@@ -1325,7 +1323,7 @@
 }
 
 /* A phone on its side: the table in the middle is wide and low, the space card beside the dice. */
-@media (orientation: landscape) and (max-width: 1099px) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500px) {
   .phone-status {
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(min-content, 0.87fr);
     align-items: center;
@@ -1423,7 +1421,7 @@
 }
 
 /* The board of a phone on its side. */
-@media (orientation: landscape) and (max-width: 1099px) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500px) {
   /* Wide and low: names run across every space, and the tags of the owners stand at the outer
      edge of the side spaces, where the row is too low for them. */
   .board-viewport__stage .board {
@@ -1580,7 +1578,7 @@
 }
 
 /* The players' cards beside the board, on every screen on its side. */
-@media (orientation: landscape) and (max-width: 1099px) {
+@media (orientation: landscape) {
   /* On the board tab the players' cards take the room of the column, one below the other. */
   .app:has(.panel[data-mobile-tab-active='game']) > .header--hud {
     align-items: flex-start;
@@ -1671,8 +1669,7 @@
 }
 
 /* Both orientations. */
-@media (max-width: 899px) and (orientation: portrait),
-  (orientation: landscape) and (max-width: 1099px) {
+@media (orientation: portrait), (orientation: landscape) {
   /* Safari zooms the page into a field with letters below 16 px, and the game then no longer fits the screen. */
   .panel .panel__auction-form input,
   .panel .panel__trade input[type='number'],
@@ -1739,6 +1736,11 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  .header__settings-button svg {
+    width: min(1.25rem, 6vw);
+    height: min(1.25rem, 6vw);
   }
 
   /* Enlarged text does not widen the button: the cards of the players need the room. */
@@ -2070,6 +2072,12 @@
   .mobile-action-bar__actions > .mobile-action-bar__trade {
     flex: 0 0 3.25rem;
     padding: 0;
+  }
+
+  .mobile-action-bar__trade .tab-icon,
+  .mobile-action-bar__pause svg {
+    width: min(1.5rem, 7vw);
+    height: min(1.5rem, 7vw);
   }
 
   /* Paying a debt or declaring bankruptcy needs the whole row; the cards show who is on turn. */
@@ -3533,13 +3541,17 @@
     padding: 0;
   }
 
+  .app:has(> .app__main--start) > .header {
+    max-width: 46rem;
+  }
+
   .app__main--start > .setup {
     box-sizing: border-box;
     flex: 1;
     align-content: start;
     width: 100%;
-    max-width: none;
-    margin: 0;
+    max-width: 46rem;
+    margin: 0 auto;
     padding: 0.9rem 0.9rem 0;
     border-radius: 1.25rem 1.25rem 0 0;
   }
@@ -4080,7 +4092,7 @@
 
 /* Phone in landscape: decisions, the trade form and space details open from the right and leave
    the middle of the board in view. The hand-over screen and game over take the full screen. */
-@media (orientation: landscape) and (max-width: 1099px) {
+@media (orientation: landscape) {
   .panel > .mobile-game-sheet[role='dialog'][data-game-sheet] {
     inset: 0 0 0 var(--phone-sheet-start);
     width: auto;
@@ -4476,7 +4488,7 @@
 
 /* Upright there is no room for six columns: a player takes two lines, the name with the net worth and
    below them the cash and the properties. */
-@media (max-width: 899px) and (orientation: portrait) {
+@media (orientation: portrait) {
   .panel__game-over .panel__standings:not(.panel__statistics),
   .panel__game-over .panel__standings:not(.panel__statistics) tbody {
     display: block;
@@ -4543,7 +4555,7 @@
 
 /* Enlarged browser text on an upright phone: the action needs the width of the bar. The piece and the marked
    card tell whose turn it is; the name stays for screen readers. The tabs share the width of the screen. */
-@media (max-width: 899px) and (orientation: portrait) and (max-width: 19rem) {
+@media (orientation: portrait) and (max-width: 19rem) {
   .mobile-action-bar:not(.mobile-action-bar--computer) .mobile-action-bar__status strong {
     position: absolute;
     width: 1px;
@@ -4564,7 +4576,7 @@
 }
 
 /* The same on its side, where the four tabs share a narrow column. */
-@media (orientation: landscape) and (max-width: 1099px) and (max-height: 19.75rem) {
+@media (orientation: landscape) and (max-height: 19.75rem) {
   .panel .mobile-panel-tabs button {
     padding-inline: 1px;
     font-size: 11px;
@@ -4574,8 +4586,8 @@
 
 /* Enlarged browser text on the shortest screens: the buttons of a purchase and an auction come first.
    The headings and the hint stay for screen readers; the buttons already say what is decided. */
-@media (max-width: 899px) and (orientation: portrait) and (max-height: 28rem),
-  (orientation: landscape) and (max-width: 1099px) and (max-height: 19.75rem) {
+@media (orientation: portrait) and (max-height: 28rem),
+  (orientation: landscape) and (max-height: 19.75rem) {
   .panel > .mobile-game-sheet:is([data-game-sheet='purchase'], [data-game-sheet='auction']) > h2,
   .panel > .panel__purchase-decision > .panel__purchase-hint {
     position: absolute;
@@ -4599,7 +4611,7 @@
   }
 }
 
-@media (orientation: landscape) and (max-width: 1099px) and (max-height: 19.75rem) {
+@media (orientation: landscape) and (max-height: 19.75rem) {
   .panel__auction-summary > div {
     padding-block: 2px;
   }
@@ -4627,8 +4639,7 @@
 }
 
 /* An evening game: the panels, sheets and bars of a phone follow a dark system setting. Paper stays light (see index.css). */
-@media (prefers-color-scheme: dark) and (max-width: 899px) and (orientation: portrait),
-  (prefers-color-scheme: dark) and (orientation: landscape) and (max-width: 1099px) {
+@media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --color-primary-subtle: #1d3d30;

@@ -30,7 +30,7 @@ for (const viewport of viewports) {
           await page.locator('form.setup').evaluate((form: HTMLFormElement) => form.requestSubmit())
           await page.locator('#mobile-tab-log').click()
           const roll = viewport.width > 900
-            ? page.locator('.board-center-actions__buttons button').first()
+            ? page.locator('.mobile-action-bar__actions > button').first()
             : page.locator('.mobile-action-bar__actions button').first()
           await roll.click()
           await expect(page.locator('[data-game-sheet="purchase"]'), `${label}: roll finished`).toBeVisible({ timeout: 8_000 })

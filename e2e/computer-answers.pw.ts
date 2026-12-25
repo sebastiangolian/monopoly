@@ -24,7 +24,7 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
         await page.locator('input[name="player-controller-1"][value="computer"]').evaluate((input: HTMLInputElement) => input.click())
         await page.locator('.setup__player-name').nth(1).fill('Leo')
         await page.locator('.setup__start').click()
-        await page.locator(phone ? '.mobile-action-bar__trade' : '.panel__navigation-trade').first().click()
+        await page.locator('.mobile-action-bar__trade').first().click()
 
         const form = page.locator('.trade-form')
         const answer = form.locator('.trade-form__answer')
@@ -67,7 +67,7 @@ for (const [viewport, textSize] of [[{ width: 280, height: 653 }, 16], [{ width:
       await page.locator('input[name="player-controller-1"][value="computer"]').evaluate((input: HTMLInputElement) => input.click())
       await page.locator('.setup__player-name').nth(1).fill('Leo')
       await page.locator('.setup__start').click()
-      await page.locator(phone ? '.mobile-action-bar__trade' : '.panel__navigation-trade').first().click()
+      await page.locator('.mobile-action-bar__trade').first().click()
       const form = page.locator('.trade-form')
       await form.locator('label').filter({ hasText: /^Illinois/ }).click()
       await form.locator('.trade-form__cash button').nth(1).click()

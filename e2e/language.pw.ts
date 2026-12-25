@@ -1,3 +1,4 @@
+import { selectLanguage } from './helpers'
 import { expect, test, type Page } from '@playwright/test'
 
 const languages = {
@@ -55,7 +56,7 @@ for (const language of ['en', 'pl', 'es'] as const) {
     await page.evaluate(() => window.localStorage.clear())
     await page.reload()
 
-    await page.getByLabel('Language').selectOption(language)
+    await selectLanguage(page, language)
     await expect(page.locator('html')).toHaveAttribute('lang', language)
     await expect(page.getByRole('heading', { name: copy.setup })).toBeVisible()
     await page.getByRole('textbox', { name: copy.player1Label }).fill(copy.player1)
@@ -78,20 +79,21 @@ for (const language of ['en', 'pl', 'es'] as const) {
     const readBalances = () => page.locator('.panel__players > li').evaluateAll(rows => rows.map(row => row.textContent?.match(/— \$([\d.,\u00a0\u202f]+)/)?.[1].replace(/\D/g, '') ?? ''))
     const balancesBeforeSwitch = await readBalances()
     const nextLanguage: Language = language === 'en' ? 'pl' : language === 'pl' ? 'es' : 'pl'
-    await page.getByLabel(copy.languageLabel).selectOption(nextLanguage)
+    await selectLanguage(page, nextLanguage)
     await expect(page.locator('html')).toHaveAttribute('lang', nextLanguage)
     await expect(page.locator('.panel__players')).toContainText(copy.player1)
     await expect(page.locator('.panel__players')).toContainText(copy.player2)
     await expect(page.locator('.panel__properties')).toContainText('Baltic Avenue')
     expect(await readBalances()).toEqual(balancesBeforeSwitch)
 
-    await page.getByLabel(languages[nextLanguage].languageLabel).selectOption(language)
+    await selectLanguage(page, language)
     await expect(page.locator('html')).toHaveAttribute('lang', language)
     await page.getByRole('button', { name: copy.endTurn }).click()
     await page.getByRole('button', { name: copy.roll }).click()
-    await expect(movingToken).toHaveCount(1, { timeout: 5_000 })
+    await expect(page.locator('.card-draw__text')).toHaveText(copy.card, { timeout: 15_000 })
+    // The piece goes on when the card is read.
+    await page.locator('.card-draw button').click()
     await expect(movingToken).toHaveCount(0, { timeout: 15_000 })
-    await expect(page.locator('.card-draw__text')).toHaveText(copy.card)
     await expect(page.locator('.game-log__entries')).toContainText(copy.cardLog)
     await expect(page.locator('.game-log__entries')).toContainText(copy.card)
 
@@ -112,7 +114,7 @@ test('English, Polish and Spanish game layouts fit mobile, tablet and desktop vi
     await page.goto('/')
     await page.evaluate(() => window.localStorage.clear())
     await page.reload()
-    await page.getByLabel('Language').selectOption(language)
+    await selectLanguage(page, language)
     await page.getByRole('textbox', { name: copy.player1Label }).fill(copy.player1)
     await page.getByRole('textbox', { name: copy.player2Label }).fill(copy.player2)
     await page.getByRole('button', { name: copy.start }).click()
@@ -127,7 +129,7 @@ test('English, Polish and Spanish game layouts fit mobile, tablet and desktop vi
       await page.setViewportSize(viewport)
       await expect(page.getByRole('group', { name: copy.board })).toBeVisible()
       // On a phone the language is in the Settings menu, which stays mounted while closed.
-      await expect(page.locator(viewport.width < 900 ? '.header__settings-button' : '.header__language select')).toBeVisible()
+      await expect(page.locator('.header__settings-button')).toBeVisible()
       await expect(page.locator('.header__language select')).toHaveAttribute('aria-label', copy.languageLabel)
       const dimensions = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,

@@ -20,7 +20,7 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
         await page.locator('.setup__player-name').nth(0).fill('Aleksandra')
         await page.locator('.setup__player-name').nth(1).fill('Maksymilian')
         await page.locator('.setup__start').click()
-        const next = page.locator(viewport.width < 1000 ? '.mobile-action-bar__actions > button' : '.board-center-actions button').first()
+        const next = page.locator('.mobile-action-bar__actions > button').first()
         await next.click()
         await page.getByRole('button', { name: { en: /^Buy/, pl: /^Kup/, es: /^Comprar/ }[locale] }).first().click()
         const notice = page.locator('.game-notification')
@@ -36,11 +36,11 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
   }
 }
 
-test.describe('on a computer', () => {
+test.describe('a computer completes a colour', () => {
   // Leo has Mediterranean Avenue, lands on Baltic Avenue and builds at once.
   test.use({ viewport: { width: 1280, height: 800 }, e2eConfig: { dice: [1, 3, 1, 2], playerCash: [1500, 1500], propertyOwners: { 1: 1 } } })
 
-  test('the news of a whole colour stays while the computer goes on', async ({ game, page }) => {
+  test('the table keeps the news while the computer goes on', async ({ game, page }) => {
     void game
     await page.goto('/')
     await page.locator('input[name="player-controller-1"][value="computer"]').check()
@@ -48,6 +48,7 @@ test.describe('on a computer', () => {
     await page.locator('.setup__start').click()
     await page.getByRole('button', { name: 'Roll dice' }).click()
     await page.getByRole('button', { name: 'End turn' }).click()
-    await expect(page.locator('.game-notification')).toContainText(/built a house.*Leo owns the whole colour: Brown\./, { timeout: 15_000 })
+    await expect(page.locator('.game-log__entries')).toContainText(/Leo.*built a house/, { timeout: 15_000 })
+    await expect(page.locator('.phone-status__recap')).toContainText('Brown: whole colour', { timeout: 15_000 })
   })
 })

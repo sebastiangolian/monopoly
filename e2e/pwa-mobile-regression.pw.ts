@@ -17,7 +17,7 @@ test.describe('mobile PWA game persistence', () => {
       await page.reload()
 
       await page.locator(`input[name="board-edition"][value="${edition.id}"]`).check()
-      await page.getByLabel('Language').selectOption('pl')
+      await selectLanguage(page, 'pl')
       await page.getByLabel('Imię gracza 1').fill('Alicja')
       await page.getByLabel('Imię gracza 2').fill('Bartek')
       await page.getByRole('button', { name: 'Rozpocznij grę' }).click()
