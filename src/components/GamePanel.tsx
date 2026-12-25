@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import BackToClose from './BackToClose'
+import { useKeepFocus } from './useKeepFocus'
 import type { CardStop } from './movements'
 import GameLog from './GameLog'
 import GameStatistics from './GameStatistics'
@@ -222,6 +223,7 @@ export default function GamePanel({
   const jailDialogRef = useRef<HTMLElement>(null)
   const gameOverDialogRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const actionBarRef = useRef<HTMLDivElement>(null)
   const [auctionBid, setAuctionBid] = useState('')
   const tradeRevealed = Boolean(game.trade && (revealedTrade === game.trade || computerTradeRecipient || !sharedDevice))
   const auction = game.phase === 'auction' ? game.auction : null
@@ -351,6 +353,7 @@ export default function GamePanel({
   useEffect(() => {
     if (game.phase === 'trade' && tradeRevealed && !computerTradeRecipient) tradeAcceptRef.current?.focus()
   }, [game.phase, game.trade, tradeRevealed, computerTradeRecipient])
+  useKeepFocus(phone, panelRef, actionBarRef)
   // Only a new request opens the confirmation; a panel mounted for a new game ignores old ones.
   const handledRestartRequest = useRef(restartRequest)
   useEffect(() => {
@@ -923,7 +926,7 @@ export default function GamePanel({
           }}
         />
       )}
-      <div className={`mobile-action-bar${computerActs ? ' mobile-action-bar--computer' : ''}`} role="region" aria-label={ui.panel.availableActions}>
+      <div ref={actionBarRef} tabIndex={-1} className={`mobile-action-bar${computerActs ? ' mobile-action-bar--computer' : ''}`} role="region" aria-label={ui.panel.availableActions}>
         <div className="mobile-action-bar__status">
           <span className="token" style={{ background: actionPlayer?.color }} data-player-number={game.players.findIndex((player) => player.id === actionPlayer?.id) + 1} aria-hidden="true">
             <TokenFigure index={game.players.findIndex((player) => player.id === actionPlayer?.id)} />
