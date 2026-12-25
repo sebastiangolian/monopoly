@@ -263,6 +263,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The trade form says what a computer thinks of the offer | #305 |
 | Follow-ups about computer trades | #306 |
 | News when somebody owns a whole colour | #307 |
+| The table on the board with enlarged text | #308 |
 
 ## Definition of done (version 1.0)
 

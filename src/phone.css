@@ -126,6 +126,7 @@
   .phone-status {
     display: grid;
     grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 1.6cqw;
     box-sizing: border-box;
@@ -154,7 +155,7 @@
     align-items: center;
     gap: 0.35em;
     min-width: 0;
-    font-size: clamp(0.9rem, 4.2cqw, 1.15rem);
+    font-size: clamp(min(0.9rem, 5.4cqw), 4.2cqw, 1.15rem);
   }
 
   .phone-status__turn strong {
@@ -177,7 +178,7 @@
 
   .phone-status__round {
     flex: none;
-    font-size: clamp(0.72rem, 3cqw, 0.85rem);
+    font-size: clamp(min(0.72rem, 4.3cqw), 3cqw, 0.85rem);
     font-weight: 650;
   }
 
@@ -189,7 +190,7 @@
     gap: 0.15rem;
     box-sizing: border-box;
     width: min(100%, 15rem);
-    padding: 0.45rem 0.6rem;
+    padding: min(0.45rem, 1.7cqh) min(0.6rem, 2.6cqw);
     overflow: hidden;
     border: 1.5px solid #26332c;
     border-radius: 0.6rem;
@@ -199,14 +200,14 @@
   }
 
   .phone-space-card--property {
-    padding-top: 1.05rem;
+    padding-top: min(1.05rem, 4cqh);
   }
 
   .phone-space-card--property::before {
     content: '';
     position: absolute;
     inset: 0 0 auto;
-    height: 0.65rem;
+    height: min(0.65rem, 2.5cqh);
     border-bottom: 1.5px solid #26332c;
     background: var(--group-color);
   }
@@ -217,7 +218,7 @@
   }
 
   .phone-status__space {
-    font-size: clamp(0.95rem, 4.6cqw, 1.2rem);
+    font-size: clamp(min(0.95rem, 5.6cqw), 4.6cqw, 1.2rem);
     font-weight: 750;
     overflow-wrap: anywhere;
   }
@@ -228,7 +229,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.1rem 0.45rem;
-    font-size: clamp(0.78rem, 3.5cqw, 0.92rem);
+    font-size: clamp(min(0.78rem, 4.6cqw), 3.5cqw, 0.92rem);
   }
 
   .phone-space-card__owner {
@@ -255,16 +256,17 @@
     align-self: start;
     justify-items: center;
     margin-top: 2.5cqh;
-    padding: 0.6rem 1rem;
+    /* Everything on the table grows with the text only as far as the board has room for it. */
+    padding: min(0.6rem, 1.8cqh) min(1rem, 4cqw);
     border-radius: 1rem;
   }
 
   .phone-status__dice {
-    gap: 1.4rem;
+    gap: min(1.4rem, 7cqw);
   }
 
   .phone-status__dice .die--solid {
-    --die: clamp(2.1rem, min(14cqw, 9.5cqh), 3.6rem);
+    --die: clamp(min(2.1rem, 12.5cqw), min(14cqw, 9.5cqh), 3.6rem);
   }
 
   .phone-status__dice[data-rolled='false'] .die--solid {
@@ -272,9 +274,9 @@
   }
 
   .phone-status .phone-status__roll-hint {
-    margin-top: 0.7rem;
+    margin-top: min(0.7rem, 2.6cqh);
     color: #0a5a41;
-    font-size: clamp(0.72rem, 3cqw, 0.82rem);
+    font-size: clamp(min(0.72rem, 4.3cqw), 3cqw, 0.82rem);
     font-weight: 650;
   }
 
@@ -303,7 +305,7 @@
     grid-row: 5;
     display: -webkit-box;
     overflow: hidden;
-    font-size: clamp(0.75rem, 3.2cqw, 0.88rem);
+    font-size: clamp(min(0.75rem, 4.5cqw), 3.2cqw, 0.88rem);
     overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -317,7 +319,7 @@
     max-width: 100%;
     margin: 0;
     padding: 0;
-    font-size: clamp(0.75rem, 3.2cqw, 0.88rem);
+    font-size: clamp(min(0.75rem, 4.5cqw), 3.2cqw, 0.88rem);
     list-style: none;
     text-align: start;
   }
@@ -436,8 +438,8 @@
   .money-transfer__party {
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: min(2rem, 9vw);
+    height: min(2rem, 9vw);
     border: 2px solid #fff;
     border-radius: 50%;
     box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
@@ -456,11 +458,11 @@
 
   .money-transfer__amount {
     position: relative;
-    padding: 0.2rem 1rem 0.2rem 0.4rem;
+    padding: 0.2rem min(1rem, 5vw) 0.2rem min(0.4rem, 2vw);
     background: #0b6e4f;
     clip-path: polygon(0 18%, calc(100% - 0.9rem) 18%, calc(100% - 0.9rem) 0, 100% 50%, calc(100% - 0.9rem) 100%, calc(100% - 0.9rem) 82%, 0 82%);
     color: #fff;
-    font-size: 1.05rem;
+    font-size: min(1.05rem, 6vw);
     font-variant-numeric: tabular-nums;
     font-weight: 800;
     line-height: 1.6;
@@ -946,6 +948,22 @@
 @container (max-height: 45.625rem) {
   .phone-status:has(> .phone-status__recap > :nth-child(2)) .phone-status__decks {
     display: none;
+  }
+}
+
+/* With enlarged text the space and the latest news need the room; the green button says the same. */
+@container (max-height: 24rem) and (orientation: portrait) {
+  .phone-status .phone-status__roll-hint {
+    display: none;
+  }
+
+  .phone-status__dice .die--solid {
+    --die: min(13cqw, 9.2cqh);
+  }
+
+  .phone-status .phone-status__roll {
+    margin-top: 0;
+    padding-block: 1.7cqh;
   }
 }
 
