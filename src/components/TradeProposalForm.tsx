@@ -198,7 +198,8 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
         <p className="panel__trade-hint">{ui.panel.tradeRestriction}</p>
         {/* Always in view, so that the answer to every change of the offer is seen at once. */}
         <div className="trade-form__footer">
-          <div className="trade-form__reply">
+          {/* Not with :empty in the styles: Safari kept the old place, and the answer lay over the button that sends the offer. */}
+          <div className="trade-form__reply" data-silent={!answer || undefined}>
             <p className="trade-form__answer" role="status">{answer?.text}</p>
             {answer?.price && (
               <button type="button" className="trade-form__agree" onClick={() => {

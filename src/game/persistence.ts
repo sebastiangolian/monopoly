@@ -157,6 +157,7 @@ function isTrade(value: unknown, players: readonly Player[]): value is TradeStat
     value.proposerId !== value.recipientId &&
     isAssets(value.offer, players) &&
     isAssets(value.request, players) &&
+    (value.answer === undefined || value.answer === 'lastWord') &&
     (resumePhases.includes(value.resumePhase as Phase) || value.resumePhase === 'debt')
 }
 

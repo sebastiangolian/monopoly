@@ -3387,7 +3387,7 @@
 }
 /* Low and wide: the answer beside the button. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .trade-form__footer:has(.trade-form__answer:not(:empty)) {
+  .trade-form__footer:has(> .trade-form__reply:not([data-silent])) {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: center;
   }
@@ -3709,7 +3709,8 @@ form.setup {
   gap: 0.35rem;
 }
 .trade-assets__cash {
-  font-size: 1.35rem;
+  font-size: min(1.35rem, 5.4vw);
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
 }
@@ -3741,8 +3742,14 @@ form.setup {
   padding: 0;
   list-style: none;
 }
+/* Always in view: an offer with a wish for more can be taller than a phone on its side. */
 .mobile-game-sheet[data-revealed='true'] .panel__trade-actions {
-  position: static;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--color-surface);
+  /* Hides what scrolls through the padding of the sheet under it. */
+  box-shadow: 0 0 0 0.4rem var(--color-surface), 0 1.5rem 0 0.4rem var(--color-surface);
   display: grid;
   gap: 0.5rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3752,6 +3759,45 @@ form.setup {
 }
 .mobile-game-sheet[data-revealed='true'] ul.trade-outcome {
   margin: 0;
+}
+/* What is scrolled to stops above the two buttons. */
+.panel > .mobile-game-sheet[data-revealed='true'] {
+  scroll-padding-bottom: 5.5rem;
+}
+/* A low phone on its side: both sides, the wish for more and the answer without scrolling. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mobile-game-sheet[data-revealed='true'] > #trade-handover-instructions {
+    display: none;
+  }
+
+  .haggle {
+    grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
+    align-items: center;
+    font-size: 0.85rem;
+  }
+
+  .haggle > p {
+    grid-column: auto;
+    line-height: 1.15;
+  }
+
+  .panel > .mobile-game-sheet[data-revealed='true'] {
+    gap: 0.4rem;
+  }
+
+  .mobile-game-sheet[data-revealed='true'] .panel__trade-sides > section {
+    padding: 0.35rem 0.5rem;
+  }
+
+  .mobile-game-sheet[data-revealed='true'] .panel__trade-sides > section > h3 {
+    font-size: 0.8rem;
+  }
+
+  .mobile-game-sheet[data-revealed='true'] .panel__trade-actions button {
+    padding-block: 0.25rem;
+    font-size: 0.8rem;
+    line-height: 1.15;
+  }
 }
 .mobile-game-sheet .trade-outcome > li {
   padding-block: min(0.35rem, 1.2vh);

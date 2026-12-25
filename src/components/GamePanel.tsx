@@ -25,6 +25,8 @@ import AdviceNote from './AdviceNote'
 import BuildingIcon from './BuildingIcon'
 import ChangePlayer from './ChangePlayer'
 import type { PlayerChange } from '../game/change-player'
+import { askMore, canHaggle, HAGGLE_STEPS } from '../game/haggle'
+import { haggleTexts } from '../i18n/haggle'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
@@ -88,6 +90,8 @@ type GamePanelProps = {
   openedGames?: number
   /** Beginners see what a hard computer would do. */
   hints?: boolean
+  /** Asks a computer to add this much to the trade it proposed. */
+  onHaggle?: (more: number) => void
   onChangePlayer?: (playerId: number, change: PlayerChange) => void
   /** The computers wait while the form for a player is open. */
   onChangingPlayer?: (open: boolean) => void
@@ -104,6 +108,8 @@ type GamePanelProps = {
   /** Ends a person's turn by itself once nothing has to be decided. */
   autoEndTurn?: boolean
 }
+
+const scrollToAnswer = (answer: HTMLElement | null) => answer?.scrollIntoView({ block: 'nearest' })
 
 export default function GamePanel({
   game,
@@ -144,6 +150,7 @@ export default function GamePanel({
   onKeepForLater,
   openedGames,
   hints = false,
+  onHaggle,
   onChangePlayer,
   onChangingPlayer,
   restartRequest = 0,
@@ -223,7 +230,7 @@ export default function GamePanel({
   const computerTradeRecipient = tradeRecipientPlayer?.controller === 'computer'
   // Handing the device over makes sense only when at least two people play on it.
   const sharedDevice = game.players.filter((player) => player.controller !== 'computer' && !player.bankrupt).length > 1
-  const privateTradePending = game.phase === 'trade' && Boolean(game.trade) && revealedTrade !== game.trade && !computerTradeRecipient && sharedDevice
+  const privateTradePending = game.phase === 'trade' && Boolean(game.trade) && revealedTrade !== game.trade && !game.trade?.answer && !computerTradeRecipient && sharedDevice
   const visibleEvents = privateTradePending
     ? game.events?.filter((event) => !(event.type === 'trade' && event.action === 'proposed' &&
       event.proposerId === game.trade?.proposerId && event.recipientId === game.trade?.recipientId))
@@ -246,7 +253,7 @@ export default function GamePanel({
   const panelRef = useRef<HTMLDivElement>(null)
   const actionBarRef = useRef<HTMLDivElement>(null)
   const [auctionBid, setAuctionBid] = useState('')
-  const tradeRevealed = Boolean(game.trade && (revealedTrade === game.trade || computerTradeRecipient || !sharedDevice))
+  const tradeRevealed = Boolean(game.trade && (revealedTrade === game.trade || game.trade.answer || computerTradeRecipient || !sharedDevice))
   const auction = game.phase === 'auction' ? game.auction : null
   const auctionProperty = auction ? board[auction.propertyIndex] : null
   const auctionBidder = auction?.currentBidderId === null || !auction
@@ -376,7 +383,8 @@ export default function GamePanel({
     if (game.phase !== 'trade' || !tradeRevealed || computerTradeRecipient) return
     tradeAcceptRef.current?.focus({ preventScroll: true })
     // The screen that hands the device over may have been scrolled to its button.
-    if (tradeDialogRef.current) tradeDialogRef.current.scrollTop = 0
+    // The answer to a wish for more is scrolled to instead.
+    if (tradeDialogRef.current && !game.trade?.answer) tradeDialogRef.current.scrollTop = 0
   }, [game.phase, game.trade, tradeRevealed, computerTradeRecipient])
   useKeepFocus(panelRef, actionBarRef)
   useInputInView()
@@ -876,10 +884,21 @@ export default function GamePanel({
                 {language === 'pl' ? 'Komputer analizuje ofertę…' : language === 'es' ? 'El ordenador está evaluando la oferta…' : 'The computer is evaluating the offer…'}
               </p>
             ) : (
+              <>
+              {onHaggle && canHaggle(game) && (
+                <div className="haggle" role="group" aria-labelledby="haggle-label">
+                  <p id="haggle-label">{haggleTexts[language].ask}</p>
+                  {HAGGLE_STEPS.map((more) => (
+                    <button key={more} type="button" disabled={askMore(game, more) === game} onClick={() => onHaggle(more)}>+{money(more)}</button>
+                  ))}
+                </div>
+              )}
+              {trade.answer && <p className="haggle__answer" role="status" ref={scrollToAnswer}>{interpolate(haggleTexts[language].lastWord, { player: proposer?.name ?? '' })}</p>}
               <div className="panel__trade-actions">
                 <button ref={tradeAcceptRef} type="button" onClick={() => onAcceptTrade?.()}>{dictionary.dialogs.acceptTrade}</button>
                 <button type="button" className="panel__trade-reject" onClick={() => onRejectTrade?.()} data-dialog-initial-focus>{dictionary.dialogs.rejectTrade}</button>
               </div>
+              </>
             )}
               </>
             )}

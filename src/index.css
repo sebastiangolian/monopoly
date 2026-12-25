@@ -2198,6 +2198,28 @@ body {
 .panel__purchase-decision:has(> .advice) > .panel__purchase-hint {
   display: none;
 }
+/* Ask a computer for more: three sums in a row. */
+.haggle {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: min(0.35rem, 1.5vw) min(0.5rem, 1.5vw);
+}
+.haggle > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 700;
+}
+.panel > .mobile-game-sheet .haggle > button {
+  min-height: 2.75rem;
+  padding-inline: 0;
+  font-size: min(1rem, 4.2vw);
+  white-space: nowrap;
+  font-weight: 700;
+}
+.haggle__answer {
+  margin: 0;
+  font-weight: 700;
+}
 .panel__auction-participants h3 {
   margin: 0;
   font-size: 1rem;
@@ -2256,9 +2278,6 @@ body {
   margin: 0;
   font-weight: 700;
 }
-.trade-form__answer:empty {
-  position: absolute;
-}
 /* The computer's answer and, beside it, the sum it would take. */
 .trade-form__reply {
   display: flex;
@@ -2267,7 +2286,7 @@ body {
   justify-content: space-between;
   gap: 0.4rem 0.6rem;
 }
-.trade-form__reply:has(> .trade-form__answer:empty) {
+.trade-form__reply[data-silent] {
   position: absolute;
 }
 .trade-form__reply > .trade-form__answer {

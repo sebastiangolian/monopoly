@@ -1,6 +1,6 @@
 import { getEdition } from '../../editions'
 import { validateTrade } from '../rules'
-import { getTradeOfferKey, type GameState, type TradeAssets } from '../state'
+import { getTradeOfferKey, type GameState, type TradeAssets, type TradeState } from '../state'
 import { getInvestmentCashReserve } from './cash-reserve'
 import { getDifficultyPreset } from './difficulty'
 import { evaluateTradeForRecipient, PROGRESS_PREMIUM, timeToEarn, tradeRefusal } from './trade-strategy'
@@ -44,6 +44,25 @@ function refusedLately(state: GameState, proposerId: number, recipientId: number
 }
 
 const properties = (indexes: readonly number[], cash = 0): TradeAssets => ({ cash, properties: [...indexes], jailFreeCards: [] })
+
+/**
+ * Up to where a computer raises the offer it has made: what the streets are worth to it, and never the cash it
+ * keeps for rents. It would ask at least as much to sell them back, or a person could earn by doing that again and
+ * again. The sum is what the other player gets; below zero, what that player pays.
+ */
+export function limitOfOffer(state: GameState, { proposerId, recipientId, offer, request }: Pick<TradeState, 'proposerId' | 'recipientId' | 'offer' | 'request'>): number {
+  const now = offer.cash - request.cash
+  const mine = evaluateTradeForRecipient(state, recipientId, proposerId, { ...request, cash: 0 }, { ...offer, cash: 0 })
+  const completes = mine.ownMonopolyGain > 0
+  // It gives a whole colour away only on the terms it has chosen itself.
+  if (!completes && mine.opponentMonopolyGain > 0) return now
+  const premium = completes
+    ? mine.ownMonopolyGain * (getDifficultyPreset(state, proposerId).tradeMonopolyAppetite - 1)
+    : mine.receivedValue * PROGRESS_PREMIUM * timeToEarn(state)
+  const cash = state.players.find((player) => player.id === proposerId)?.cash ?? 0
+  const affordable = Math.max(0, cash - getInvestmentCashReserve(state, proposerId))
+  return Math.max(now, Math.min(affordable, Math.floor(mine.score + premium)))
+}
 
 /**
  * Find one legal, affordable offer that completes a bot's colour group, or brings it closer once
