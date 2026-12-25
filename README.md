@@ -31,7 +31,7 @@ The new game screen remembers the players, edition, length and house rules of th
    - Pay rent to the owner, or pay the listed tax.
    - Draw and resolve a Chance or Community Chest card.
    - Follow the Jail instructions when sent there.
-3. Use **Manage properties** to build or sell houses and hotels (the button beside a colour puts one building on each of its streets), mortgage or unmortgage assets, and review ownership and rent details.
+3. Use **Manage properties** to build or sell houses and hotels (the button beside a colour puts one building on each of its streets), mortgage or unmortgage assets, and review ownership and rent details. The curved arrow beside the next action takes back what you have just bought, built, sold or mortgaged, step by step, until the game goes on.
 4. Use **Trade** to offer another player cash, properties or Get Out of Jail Free cards. The other player must accept the offer.
 5. When all actions are resolved, select **End turn**. Rolling doubles grants another roll, except when doubles are used to leave Jail.
 

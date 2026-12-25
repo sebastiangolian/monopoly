@@ -31,6 +31,8 @@ export type GameEvent =
   | (GameEventBase & { type: 'buildingChanged'; action: 'builtHouse' | 'builtHotel' | 'soldBuilding'; propertyIndex: number; previousLevel: number | 'hotel' | null; nextLevel: number | 'hotel' | null; amount: number })
   /** Names as they were: later the players may be called differently again. */
   | (GameEventBase & { type: 'playerChanged'; name: string; previousName: string; controller: PlayerController; previousController: PlayerController })
+  /** A person took back the last purchase, building or mortgage, whose own events are gone. */
+  | (GameEventBase & { type: 'undone' })
   | (GameEventBase & { type: 'turnEnded'; nextPlayerId: number; phase: Phase })
   | (GameEventBase & { type: 'gameWon'; winnerId: number })
 

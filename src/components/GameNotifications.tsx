@@ -58,6 +58,7 @@ export function canPresentNotification(movementPending: boolean, pending: GameNo
 export default function GameNotifications({ game, language, movementPending = false }: Props) {
   const latest = game.events?.[game.events.length - 1]
   const lastSeenId = useRef<number>(latest?.id ?? 0)
+  const lastUndone = useRef(latest)
   const [pending, setPending] = useState<GameNotification | null>(null)
   const [current, setCurrent] = useState<GameNotification | null>(null)
   const dictionary = getDictionary(language)
@@ -68,6 +69,15 @@ export default function GameNotifications({ game, language, movementPending = fa
   useEffect(() => {
     const events = game.events ?? []
     const latestId = events[events.length - 1]?.id ?? 0
+    // What was taken back is not news any more, and its place in the log has been given to this.
+    const undone = events[events.length - 1]
+    if (undone?.type === 'undone' && undone !== lastUndone.current) {
+      lastUndone.current = undone
+      lastSeenId.current = latestId
+      setPending({ eventId: undone.id, message: describeGameEvent(undone, game, language, []), skipped: 0 })
+      setCurrent(null)
+      return
+    }
     if (latestId < lastSeenId.current) {
       lastSeenId.current = latestId
       setPending(null)
