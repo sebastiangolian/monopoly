@@ -3214,19 +3214,6 @@ label:has(> input[type='radio']),
     border-top: 1px solid #d1d5db;
   }
 
-  .mobile-game-sheet [role='alertdialog'] {
-    position: fixed;
-    inset: 50% 1rem auto;
-    z-index: 1002;
-    transform: translateY(-50%);
-    max-height: calc(100dvh - 2rem);
-    overflow-y: auto;
-    padding: 1rem;
-    border: 1px solid #6b7280;
-    border-radius: 0.75rem;
-    background: #fff;
-    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 58%);
-  }
 }
 
 .panel__debt-manage {
