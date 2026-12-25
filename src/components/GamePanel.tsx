@@ -301,8 +301,8 @@ export default function GamePanel({
       : activeDialog
     if (!activeDialog.contains(document.activeElement)) {
       const initialFocus = activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog
-      // An offer is read from the top, also when its buttons are further down.
-      initialFocus.focus({ preventScroll: game.phase === 'trade' })
+      // An offer and the result of a game are read from the top, also when the button is further down.
+      initialFocus.focus({ preventScroll: game.phase === 'trade' || game.phase === 'gameOver' })
       lastFocused = initialFocus
     }
     function handleFocusIn(event: FocusEvent) {

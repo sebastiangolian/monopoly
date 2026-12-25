@@ -1218,6 +1218,12 @@ body {
 .panel__game-over h2 {
   margin-bottom: 0.25rem;
 }
+.panel__game-over > .panel__new-game {
+  position: sticky;
+  bottom: 0;
+  /* The second shadow hides what scrolls through the padding under the button. */
+  box-shadow: 0 0 0 0.75rem var(--color-surface), 0 0.75rem 0 0.75rem var(--color-surface);
+}
 .panel__game-over .panel__best-space {
   margin: 0.5rem 0;
 }
@@ -2419,7 +2425,6 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* The players keep their colours; the dark edge makes the yellow line visible on a light surface. */
 .share-result {
   display: flex;
   flex-wrap: wrap;
@@ -2430,6 +2435,7 @@ body {
 .share-result p {
   margin: 0;
 }
+/* The players keep their colours; the dark edge makes the yellow line visible on a light surface. */
 .net-worth-chart__plot {
   display: grid;
   grid-template-rows: 10rem auto;

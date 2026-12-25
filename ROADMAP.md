@@ -267,6 +267,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Building on a whole colour with one tap | #309 |
 | Properties and the log with enlarged text | #310 |
 | Sharing the result of a game | #311 |
+| The end of a game opens at the winner on a computer | #312 |
 
 ## Definition of done (version 1.0)
 
