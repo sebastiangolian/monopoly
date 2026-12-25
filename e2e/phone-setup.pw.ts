@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { localStorage.removeItem('monopoly.game.save'); localStorage.removeItem('monopoly-last-setup') })
 })
 
-for (const viewport of [{ width: 390, height: 664 }, { width: 360, height: 640 }]) {
+for (const viewport of [{ width: 390, height: 740 }, { width: 390, height: 664 }, { width: 360, height: 640 }]) {
   for (const locale of locales) {
     test.describe(`${viewport.width}x${viewport.height} ${locale}`, () => {
       test.use({ viewport, hasTouch: true, isMobile: true })

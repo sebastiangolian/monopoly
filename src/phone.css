@@ -1485,6 +1485,7 @@
   }
 
   .board .space:is(.space--left, .space--right):not(.space--owned) :is(.space__note, .space__icon),
+  .board .space--corner:has(.space__note) .space__icon,
   .board .space:is(.space--top, .space--bottom) .space__icon {
     display: none;
   }
@@ -3578,6 +3579,22 @@ form.setup {
   min-height: 2.75rem;
   font-size: min(0.8rem, 4vw);
 }
+/* A low phone: the count stands beside its heading and the usual length needs no words, so two players fit without scrolling. */
+@media (orientation: portrait) and (max-height: 760px) and (min-width: 20rem) {
+  form.setup {
+    gap: 0.65rem;
+  }
+
+  .setup__player-count {
+    margin-top: calc(-1.2em - 0.5rem);
+    text-align: end;
+  }
+
+  .setup__length:has(input[value='']:checked) > .setup__length-hint {
+    display: none;
+  }
+}
+
 form.setup > .setup__start {
   position: sticky;
   bottom: 0;
