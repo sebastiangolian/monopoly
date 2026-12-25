@@ -2105,6 +2105,8 @@ body {
   overflow-wrap: anywhere;
 }
 .game-log__entry:last-child { border-bottom: 0; }
+.game-log__earlier { padding: .6rem 0; list-style: none; text-align: center; }
+.game-log__earlier button { min-height: 2.75rem; padding: .4rem 1rem; }
 .game-log__entry--computer {
   border-left: 0.25rem solid var(--color-info);
   border-radius: 0.25rem;

@@ -5,7 +5,7 @@ import { readGameSave, saveGame } from '../game/persistence'
 import type { GameState } from '../game/state'
 import { usaEdition } from '../editions/usa'
 import { getCardText } from '../i18n/cardText'
-import GameLog, { describeGameEvent } from './GameLog'
+import GameLog, { describeGameEvent, LOG_PAGE_SIZE } from './GameLog'
 
 function memoryStorage() {
   let value: string | null = null
@@ -172,5 +172,25 @@ describe('what is owed to the bank', () => {
   ] as const)('is not said like a debt to a player in %s', (language, bank, player) => {
     expect(describeGameEvent(debt(null), game, language)).toBe(bank)
     expect(describeGameEvent(debt(1), game, language)).toBe(player)
+  })
+})
+
+describe('a long game', () => {
+  const longGame = (count: number): GameState => ({
+    ...createGame(['Ann', 'Bob']),
+    events: Array.from({ length: count }, (_, index) => ({ id: index + 1, turn: index + 1, actorId: 0, type: 'turnEnded', nextPlayerId: 1, phase: 'roll' as const })),
+  })
+
+  it('draws only the newest entries and offers the earlier ones', () => {
+    const markup = renderToStaticMarkup(<GameLog game={longGame(LOG_PAGE_SIZE + 40)} />)
+    expect(markup.match(/game-log__meta/g)).toHaveLength(LOG_PAGE_SIZE)
+    expect(markup).toContain(`#${LOG_PAGE_SIZE + 40}<`)
+    expect(markup).toContain('#41<')
+    expect(markup).not.toContain('#40<')
+    expect(markup).toContain('Show earlier events (40)')
+  })
+
+  it('offers nothing when everything is shown', () => {
+    expect(renderToStaticMarkup(<GameLog game={longGame(LOG_PAGE_SIZE)} />)).not.toContain('game-log__earlier')
   })
 })
