@@ -4,7 +4,7 @@ import { finishedGamesTexts } from '../src/i18n/finishedGames'
 import { gameFileTexts } from '../src/i18n/gameFile'
 
 type AxeWindow = { axe: { run: (context: string) => Promise<{ violations: Array<{ id: string }> }> } }
-type ShareWindow = { shared?: { name: string; text: string }; cancelShare?: boolean }
+type ShareWindow = { shared?: { name: string; text: string }; cancelShare?: boolean; sheetOpen?: boolean }
 
 const SAVE = 'monopoly.game.save'
 
@@ -76,7 +76,7 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
         await start.click()
         await expect(page.locator('.setup')).toHaveCount(0)
         await expect(page.locator('dialog[open]')).toHaveCount(0)
-        expect(JSON.parse((await page.evaluate((key) => localStorage.getItem(key), SAVE))!)).toEqual(JSON.parse(text))
+        expect(JSON.parse((await page.evaluate((key) => localStorage.getItem(key), SAVE))!).game).toEqual(JSON.parse(text).game)
 
         // With a game on the device, the found says what is lost.
         await page.reload()
@@ -99,6 +99,7 @@ test.describe('share sheet', () => {
         canShare: () => true,
         share: async ({ files }: { files: File[] }) => {
           const state = window as unknown as ShareWindow
+          if (state.sheetOpen) throw new DOMException('already sharing', 'InvalidStateError')
           if (state.cancelShare) throw new DOMException('closed', 'AbortError')
           state.shared = { name: files[0].name, text: await files[0].text() }
         },
@@ -113,6 +114,8 @@ test.describe('share sheet', () => {
     await save.click()
     await expect.poll(() => page.evaluate(() => (window as unknown as ShareWindow).shared?.name)).toMatch(/^monopoly-.*\.txt$/)
     await page.evaluate(() => { (window as unknown as ShareWindow).cancelShare = true })
+    await save.click()
+    await page.evaluate(() => { (window as unknown as ShareWindow).sheetOpen = true })
     await save.click()
     await page.waitForTimeout(300)
     expect(downloads).toBe(0)

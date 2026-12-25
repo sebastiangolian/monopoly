@@ -50,7 +50,7 @@ import {
   acceptTrade,
   rejectTrade,
 } from './game/rules'
-import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, keepGameSave, readGameSave, removeGameSave, saveGame } from './game/persistence'
+import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, keepGameSave, noteOpenedGame, readGameSave, removeGameSave, saveGame } from './game/persistence'
 import { recordFinishedGame } from './game/finished-games'
 import { persistLastSetup, readLastSetup } from './game/setup-preferences'
 import type { GameState } from './game/state'
@@ -276,6 +276,7 @@ export default function App() {
               <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialRoundLimit={setup.roundLimit} onDraft={(draft) => { setupDraft.current = draft }} replacesSavedGame={hasSavedGame} onOpenGame={(opened) => {
                 setSavedGame(null)
                 setSettingUpNewGame(false)
+                noteOpenedGame()
                 openGame(opened)
               }} onStart={(names, controllers, difficulties, editionId, roundLimit) => {
                 const nextSetup = { names, controllers, difficulties, count: names.length, editionId, roundLimit }

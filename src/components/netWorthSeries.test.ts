@@ -38,6 +38,8 @@ describe('net worth by round', () => {
     expect(read([[1500, 1500], [1400, 1600]])).toEqual([[1500, 1500], [1400, 1600]])
     expect(read([[1500], 'x'])).toBeUndefined()
     expect(read(undefined)).toBeUndefined()
+    // More rounds than the game has had.
+    expect(read([[1500, 1500], [1400, 1600], [1300, 1700]])).toBeUndefined()
   })
 })
 

@@ -58,10 +58,13 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
         await expect(open).toBeFocused()
         await open.click()
         const clear = dialog.locator('.finished-games__clear')
-        await clear.click()
+        // A double tap asks, but does not answer.
+        await clear.dblclick()
         await expect(clear).toHaveText(t.confirmClear)
+        await page.waitForTimeout(600)
         await clear.click()
         await expect(open).toHaveText(t.title)
+        await expect(open).toBeFocused()
         await page.reload()
         await expect(open).toHaveText(t.title)
         await open.click()
@@ -70,3 +73,39 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
     })
   }
 }
+
+test.describe('text at 150%', () => {
+  for (const width of [280, 320, 360]) {
+    test.describe(`${width} px`, () => {
+      test.use({ viewport: { width, height: 653 }, hasTouch: true, isMobile: true })
+
+      test('names stay whole and the heading keeps its buttons', async ({ game, page }) => {
+        void game
+        await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 24 } })
+        await page.addInitScript(() => {
+          localStorage.setItem('monopoly-language', 'es')
+          const player = (name: string, seat: number, netWorth: number, bankrupt: boolean) => ({ name, seat, computer: false, netWorth, bankrupt })
+          localStorage.setItem('monopoly-finished-games', JSON.stringify(Array.from({ length: 30 }, (_, index) => ({
+            key: `game ${index}`, finishedAt: 1_798_000_000_000 - index, editionId: 'usa', rounds: 42,
+            players: [player('Aleksandra', 0, 12_345, false), player('Bob', 1, 0, true)],
+          }))))
+        })
+        await page.goto('/')
+        const inside = (selector: string) => page.locator(selector).evaluateAll((elements) => elements.every((element) => {
+          const box = element.getBoundingClientRect()
+          return box.left >= 0 && box.right <= innerWidth && element.scrollWidth <= element.clientWidth + 1
+        }))
+        expect(await inside('.setup__heading button')).toBe(true)
+        await page.locator('.finished-games__open').click()
+        expect(await inside('.finished-games button')).toBe(true)
+        await page.screenshot({ path: `test-results/finished-games-large-${width}.png` })
+        const lines = await page.locator('.finished-games__list > li').first().locator('.finished-games__name').evaluateAll((names) => names.map((name) => {
+          const range = document.createRange()
+          range.selectNodeContents(name)
+          return range.getClientRects().length
+        }))
+        expect(lines).toEqual([1, 1])
+      })
+    })
+  }
+})
