@@ -12,11 +12,14 @@ export const isTimeLimit = (value: unknown): value is TimeLimit => value === nul
 
 /** True when a round has begun and nobody has played in it yet. */
 function isUnplayedRound(state: GameState): boolean {
-  const seats = state.players.map((_, place) => ((state.firstPlayer ?? 0) + place) % state.players.length)
-  if (seats.find((seat) => !state.players[seat].bankrupt) !== state.current) return false
+  const place = (seat: number) => (seat - (state.firstPlayer ?? 0) + state.players.length) % state.players.length
+  if (state.players.some(({ bankrupt }, seat) => !bankrupt && place(seat) < place(state.current))) return false
   const events = state.events ?? []
-  const begun = events.findLastIndex(({ type }) => type === 'turnEnded' || type === 'bankruptcy')
-  return !events.slice(begun + 1).some(({ type }) => type === 'diceRolled')
+  const ended = events.findLastIndex(({ type }) => type === 'turnEnded')
+  // A bankrupt player's turn passes on without an end of its own. The rolls of those who sit after
+  // the current player were made in the round before, all the others in this one.
+  return !events.slice(ended + 1).some(({ type, actorId }) => type === 'diceRolled' &&
+    place(state.players.findIndex(({ id }) => id === actorId)) <= place(state.current))
 }
 
 /**

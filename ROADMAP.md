@@ -324,6 +324,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Follow-ups of a review of the house rules and the end by time | #366 |
 | Patterns on the colours of the streets for colour-blind players | #367 |
 | The chart and the highlights of every finished game | #368 |
+| The end by time after a bankruptcy, and computers that leave Jail for one more round of rents | #369 |
 
 ## Definition of done (version 1.0)
 

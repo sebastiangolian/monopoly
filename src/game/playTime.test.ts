@@ -3,7 +3,7 @@ import { timeToEarn } from './ai/trade-strategy'
 import { skipComputerActionsUntilHuman } from './ai/skip-to-human'
 import { validateGameState } from './persistence'
 import { addPlayedTime, expectedLastRound, LONGEST_TURN_MS, minutesLeft } from './playTime'
-import { createGame, endTurn, payDebt, rollAndMove } from './rules'
+import { createGame, declareBankruptcy, endTurn, payDebt, rollAndMove } from './rules'
 import type { GameState } from './state'
 
 const MINUTE = 60_000
@@ -55,6 +55,22 @@ describe('a game with a time limit', () => {
     expect(addPlayedTime(played, 5, 7)).toMatchObject({ phase: 'roll', round: 8, roundLimit: 8 })
     // Also after an extra roll of the first player.
     expect(addPlayedTime({ ...rollAndMove(start, [2, 2]), phase: 'roll' }, 5, 7)).toMatchObject({ phase: 'roll', roundLimit: 8 })
+  })
+
+  it('knows whose bankruptcy ended a round', () => {
+    const last = timed({ current: 2, round: 7, phase: 'endTurn', playedMs: 30 * MINUTE - 5 })
+    const bankrupt = (state: GameState, debtorId: number) => declareBankruptcy({ ...state, phase: 'debt', debtResumePhase: 'endTurn', debt: { debtorId, creditorId: null, amount: 9000 } })
+    // The last player of the round rolls and is out: nobody has played in the round that follows.
+    const rolled = rollAndMove(endTurn({ ...last, current: 1 }), [1, 3])
+    const next = bankrupt(rolled, 2)
+    expect(next).toMatchObject({ round: 8, current: 0 })
+    expect(addPlayedTime(next, 5, 7)).toMatchObject({ phase: 'gameOver', round: 7, roundLimit: 7 })
+    // The first player of the new round has rolled, then somebody else is out: this round goes on.
+    const begun = rollAndMove(endTurn(last), [1, 3])
+    expect(addPlayedTime(bankrupt(begun, 2), 5, 7)).toMatchObject({ round: 8, current: 0, roundLimit: 8 })
+    expect(addPlayedTime(bankrupt(begun, 2), 5, 7).phase).not.toBe('gameOver')
+    // The first player of the new round has rolled and is out: this round goes on too.
+    expect(addPlayedTime(bankrupt(begun, 0), 5, 7)).toMatchObject({ phase: 'roll', round: 8, current: 1, roundLimit: 8 })
   })
 
   it('waits for a debt that the last turn of the round left', () => {
