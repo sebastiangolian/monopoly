@@ -152,6 +152,8 @@ export type TradeState = {
   offer: TradeAssets
   request: TradeAssets
   resumePhase: TradeResumePhase
+  /** A person asked a computer for more, and this is all it gives; it is asked only once. */
+  answer?: 'lastWord'
 }
 
 export type BankruptcySummary = {

@@ -54,6 +54,7 @@ import {
 } from './game/rules'
 import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, keepGameSave, noteOpenedGame, readGameSave, removeGameSave, saveGame } from './game/persistence'
 import { changePlayer } from './game/change-player'
+import { askMore } from './game/haggle'
 import { recordFinishedGame } from './game/finished-games'
 import { keepForLater, readOtherGames, removeCopiesOf } from './game/other-games'
 import { persistHints, readHints } from './components/AdviceNote'
@@ -431,6 +432,7 @@ export default function App() {
               readCardId={readCardId}
               autoEndTurn={autoEndTurn}
               hints={hints}
+              onHaggle={(more) => update((g) => askMore(g, more))}
               onNewGame={() => {
                 removeGameSave()
                 leaveGame(readOtherGames()[0]?.game ?? null)
