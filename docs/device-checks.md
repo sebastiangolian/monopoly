@@ -117,6 +117,13 @@ available offline without a blank page or unrecoverable loading state.
 **Pass condition:** the saved game can be resumed after a real process close,
 including when the device is offline after the app has been cached.
 
+- [ ] In **Settings**, choose **Save the game to a file** and send the file to
+      another phone from the share sheet.
+- [ ] On the other phone, open it with **New game**, **Games**, **Open a game
+      from a file**, and verify players, balances and turn before starting.
+
+**Pass condition:** the game goes on from the same moment on the other phone.
+
 ### E. Automatic update
 
 This check requires two deployed app builds at the same origin and path. Coordinate
@@ -348,6 +355,7 @@ emulated browser runs.
 | Complete a full two-player turn | NOT RUN | NOT RUN |
 | Offline operation and reload | NOT RUN | NOT RUN |
 | Force-close, relaunch and resume saved game | NOT RUN | NOT RUN |
+| Move a game to another phone in a file | NOT RUN | NOT RUN |
 | Production automatic update from release A to B | NOT RUN | NOT RUN |
 | Switch language and board edition; verify persistence | NOT RUN | NOT RUN |
 
