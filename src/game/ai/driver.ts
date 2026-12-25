@@ -56,7 +56,9 @@ export function advanceComputerState(
     const recipient = state.players.find((player) => player.id === recipientId)
     if (!recipient || recipient.bankrupt || recipient.controller !== 'computer') return state
     const preset = getDifficultyPreset(state, recipientId)
-    if (shouldMakeSuboptimalMove(preset, difficultyRandom)) return rejectTrade(state, recipientId, 'unfavourable')
+    // The form told a person what this computer thinks of the offer, so an easy one keeps its word.
+    const fromPerson = state.players.find((player) => player.id === proposerId)?.controller === 'human'
+    if (!fromPerson && shouldMakeSuboptimalMove(preset, difficultyRandom)) return rejectTrade(state, recipientId, 'unfavourable')
     const refusal = tradeRefusal(state, proposerId, recipientId, offer, request)
     return refusal ? rejectTrade(state, recipientId, refusal) : acceptTrade(state, recipientId, 'favourable')
   }
