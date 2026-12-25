@@ -1269,8 +1269,22 @@ body {
   min-width: 0;
   max-width: 100%;
 }
+.panel__property-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+.panel__property-group-header > .panel__build-group:not(.space__details-trigger) {
+  min-height: 2.75rem;
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-ink);
+  font-variant-numeric: tabular-nums;
+}
 .panel__property-group-title {
-  margin: 0 0 0.35rem;
+  margin: 0;
   font-size: 0.82rem;
   font-weight: 700;
 }

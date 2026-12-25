@@ -38,6 +38,7 @@ import {
   dropOutOfAuction,
   buildHouse,
   buildHotel,
+  buildOnGroup,
   sellBuilding,
   mortgageProperty,
   unmortgageProperty,
@@ -418,6 +419,7 @@ export default function App() {
               onUnmortgage={(index) => update((g) => unmortgageProperty(g, index))}
               onBuildHouse={(index) => update((g) => buildHouse(g, index))}
               onBuildHotel={(index) => update((g) => buildHotel(g, index))}
+              onBuildGroup={(index) => update((g) => buildOnGroup(g, index))}
               onSellBuilding={(index) => update((g) => sellBuilding(g, index))}
               onProposeTrade={(recipientId, offer, request) => update((g) => proposeTrade(g, g.phase === 'debt' ? g.debt!.debtorId : g.players[g.current].id, recipientId, offer, request))}
               onAcceptTrade={() => update((g) => acceptTrade(g, g.trade?.recipientId ?? -1))}

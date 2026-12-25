@@ -1,6 +1,6 @@
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
-import { buildHotel, buildHouse, mortgageProperty, sellBuilding, unmortgageProperty } from '../game/rules'
+import { buildHotel, buildHouse, buildOnGroup, mortgageProperty, sellBuilding, unmortgageProperty } from '../game/rules'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
@@ -48,4 +48,17 @@ export function getPropertyMoves(game: GameState, index: number, language: Langu
     const cash = next.players.find((player) => player.id === actor.id)!.cash
     return [{ key, label: label(formatCurrency(Math.abs(cash - actor.cash), edition, language)), change }]
   })
+}
+
+/** Building on a whole colour with one tap; null when it would be a single building, which has its own button. */
+export function getGroupMove(game: GameState, index: number, language: Language): PropertyMove | null {
+  const ui = getUi(language)
+  const player = game.players[game.current]
+  if (!player || player.controller === 'computer' || game.owners[index] !== player.id) return null
+  const next = buildOnGroup(game, index)
+  const built = Object.keys(next.buildings).filter((street) => next.buildings[Number(street)] !== game.buildings[Number(street)])
+  if (built.length < 2) return null
+  const amount = formatCurrency(player.cash - next.players[game.current].cash, getEdition(game.editionId), language)
+  const text = next.buildings[Number(built[0])] === 'hotel' ? ui.panel.buildHotels : ui.panel.buildHouses
+  return { key: 'build-group', label: interpolate(text, { count: built.length, amount }), change: (state) => buildOnGroup(state, index) }
 }

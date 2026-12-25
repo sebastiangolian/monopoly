@@ -15,6 +15,7 @@ import { hyphenateSpaceName } from './phoneSpaceLabel'
 import TokenFigure from './TokenFigure'
 import TradeOutcome from './TradeOutcome'
 import TradeProposalForm from './TradeProposalForm'
+import { getGroupMove } from './propertyMoves'
 import { useSteadyTap } from './useSteadyTap'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import BuildingIcon from './BuildingIcon'
@@ -69,6 +70,8 @@ type GamePanelProps = {
   onUnmortgage: (index: number) => void
   onBuildHouse: (index: number) => void
   onBuildHotel: (index: number) => void
+  /** One building on every street of the colour. */
+  onBuildGroup?: (index: number) => void
   onSellBuilding: (index: number) => void
   onProposeTrade?: (recipientId: number, offer: TradeAssets, request: TradeAssets) => void
   onAcceptTrade?: () => void
@@ -121,6 +124,7 @@ export default function GamePanel({
   onUnmortgage,
   onBuildHouse,
   onBuildHotel,
+  onBuildGroup,
   onSellBuilding,
   onProposeTrade,
   onAcceptTrade,
@@ -1013,7 +1017,9 @@ export default function GamePanel({
             <p>{ui.panel.noProperties}</p>
           ) : (
             <div className="panel__property-groups">
-              {propertyGroups.map((group) => (
+              {propertyGroups.map((group) => {
+                const groupMove = group.type === 'property' && onBuildGroup && !moving ? getGroupMove(game, group.indexes[0], language) : null
+                return (
                 <section
                   key={group.key}
                   className={`panel__property-group panel__property-group--${group.type}`}
@@ -1023,12 +1029,19 @@ export default function GamePanel({
                     : group.type === 'railroad' ? dictionary.property.railroadCount : dictionary.property.utilityCount}
                 >
                   {group.type === 'property' && (
+                    <div className="panel__property-group-header">
                     <h3 className="panel__property-group-title">
                       {ui.colourGroups[group.key as PropertyGroup]}{' '}
                       <span className="panel__property-group-count">
                         {group.indexes.length}/{board.filter((space) => space.type === 'property' && space.group === group.key).length}
                       </span>
                     </h3>
+                    {groupMove && (
+                      <button type="button" className="panel__build-group" onClick={() => { if (isSteady('build-group')) onBuildGroup?.(group.indexes[0]) }}>
+                        <span className="sr-only">{ui.colourGroups[group.key as PropertyGroup]}: </span>{groupMove.label}
+                      </button>
+                    )}
+                    </div>
                   )}
                   <ul className="panel__property-list">
                     {group.indexes.map((index) => {
@@ -1213,7 +1226,8 @@ export default function GamePanel({
                     })}
                   </ul>
                 </section>
-              ))}
+                )
+              })}
             </div>
           )}
         </section>
