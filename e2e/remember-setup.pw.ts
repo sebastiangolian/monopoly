@@ -43,3 +43,20 @@ for (const viewport of viewports) {
     })
   })
 }
+
+test('a computer that gave its name to a person gets it back in the next game', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 })
+  await page.goto('/')
+  const names = page.locator('.setup__player-name')
+  await page.locator('input[name="player-controller-1"][value="computer"]').check()
+  await names.first().fill('Leo')
+  await page.locator('.setup__start').click()
+  await expect(page.locator('.player-hud__card')).toContainText(['Leo', 'Ada'])
+
+  await page.locator('.header__settings-button').click()
+  await page.locator('.header__restart').click()
+  await page.getByRole('alertdialog').getByRole('button').first().click()
+  await names.first().fill('Ada')
+  await page.locator('.setup__start').click()
+  await expect(page.locator('.player-hud__card')).toContainText(['Ada', 'Leo'])
+})

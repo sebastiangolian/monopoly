@@ -10,7 +10,7 @@ describe('getCardText', () => {
     for (const edition of [EDITIONS.usa, EDITIONS.europe]) {
       for (const language of languages) {
         edition.decks.chance.forEach(({ effect }, cardId) => {
-          if (effect.type !== 'moveTo' || cardId === 0) return
+          if (effect.type !== 'moveTo') return
           const target = edition.spaces.find(({ id }) => id === effect.spaceId)!.space.name
           expect(getCardText(edition, 'chance', cardId, language), `${edition.id} ${language}`).toContain(target)
         })
@@ -18,6 +18,14 @@ describe('getCardText', () => {
     }
     expect(getCardText(EDITIONS.europe, 'chance', 1, 'pl')).toBe('Przejdź na pole Venice.')
     expect(getCardText(EDITIONS.usa, 'chance', 11, 'es')).toBe('Haz un viaje hasta Reading Railroad.')
+  })
+
+  it('calls the first space what the board calls it, also on the way to Jail', () => {
+    for (const language of languages) for (const cardId of [0, 9]) {
+      expect(getCardText(EDITIONS.europe, 'chance', cardId, language)).toMatch(/\bSTART\b/)
+      expect(getCardText(EDITIONS.europe, 'chance', cardId, language)).not.toMatch(/\bGO\b|SALIDA/)
+      expect(getCardText(EDITIONS.usa, 'chance', cardId, language)).toMatch(/\bGO\b/)
+    }
   })
 
   it('leaves no unfilled placeholder and no foreign space name on any card', () => {

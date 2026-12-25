@@ -16,8 +16,8 @@ vi.mock('./components/usePhoneLayout', () => ({ usePhoneLayout: () => false }))
 vi.mock('./components/Setup', async () => {
   const React = await import('react')
   return {
-    default: (props: { onStart: (names: string[]) => void }) =>
-      React.createElement('button', { type: 'button', onClick: () => props.onStart(['Ann', 'Bob']) }, 'Start game'),
+    default: (props: { onStart: (names: string[], controllers: string[]) => void }) =>
+      React.createElement('button', { type: 'button', onClick: () => props.onStart(['Ann', 'Bob'], ['human', 'human']) }, 'Start game'),
   }
 })
 
@@ -82,7 +82,7 @@ describe('App saved-game startup', () => {
     vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'missing' })
     const setters = mockStateHooks()
     const tree = App()
-    findElement(tree, (element) => typeof element.props.onStart === 'function')?.props.onStart(['Ann', 'Bob'])
+    findElement(tree, (element) => typeof element.props.onStart === 'function')?.props.onStart(['Ann', 'Bob'], ['human', 'human'])
     expect(setters[4]).toHaveBeenCalledWith(expect.objectContaining({
       players: expect.arrayContaining([expect.objectContaining({ name: 'Ann' })]),
     }))

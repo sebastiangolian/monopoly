@@ -4,6 +4,7 @@ import { advanceComputerState, getComputerActorId } from './game/ai/driver'
 import Board from './components/Board'
 import { movesPiece, type CardStop } from './components/movements'
 import BoardCenterActions from './components/BoardCenterActions'
+import { withDistinctComputerNames } from './components/computerNames'
 import { getDiceRoll } from './components/diceRoll'
 import GamePanel from './components/GamePanel'
 import GameNotifications from './components/GameNotifications'
@@ -228,7 +229,7 @@ export default function App() {
                 persistLastSetup(nextSetup)
                 setSavedGame(null)
                 setSettingUpNewGame(false)
-                openGame(createAppGame(names, editionId, controllers, difficulties, roundLimit))
+                openGame(createAppGame(withDistinctComputerNames(names, controllers), editionId, controllers, difficulties, roundLimit))
               }} />
             </>
           )}

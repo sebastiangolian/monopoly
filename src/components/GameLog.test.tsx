@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createGame } from '../game/rules'
 import { readGameSave, saveGame } from '../game/persistence'
 import type { GameState } from '../game/state'
-import { getUi } from '../i18n/ui'
+import { usaEdition } from '../editions/usa'
+import { getCardText } from '../i18n/cardText'
 import GameLog, { describeGameEvent } from './GameLog'
 
 function memoryStorage() {
@@ -39,7 +40,7 @@ describe('localized saved game history', () => {
     expect(markup).toContain(translatedText)
     expect(markup).toContain('Ann')
     expect(markup).toContain('Bob')
-    expect(markup).toContain(getUi(language).cards.chance[0])
+    expect(markup).toContain(getCardText(usaEdition, 'chance', 0, language))
   })
 })
 
@@ -74,8 +75,8 @@ describe('structured game event localization', () => {
     const polish = describeGameEvent(event, game, 'pl')
     const spanish = describeGameEvent(event, game, 'es')
 
-    expect(polish).toContain(getUi('pl').cards.chance[0])
-    expect(spanish).toContain(getUi('es').cards.chance[0])
+    expect(polish).toContain(getCardText(usaEdition, 'chance', 0, 'pl'))
+    expect(spanish).toContain(getCardText(usaEdition, 'chance', 0, 'es'))
     expect(polish).not.toContain('Advance to GO')
     expect(spanish).not.toContain('Advance to GO')
     expect(polish).toContain('Ann')
@@ -96,7 +97,7 @@ describe('structured game event localization', () => {
     expect(polishCard).toContain('200 zł')
     expect(polishCard).not.toContain('€')
     expect(polishCard).not.toContain('Advance to GO')
-    expect(europeanCard).toContain('Przejdź na START.')
+    expect(europeanCard).toContain('Przejdź na pole START.')
     expect(europeanCard).toContain('200 €')
     expect(europeanCard).not.toContain('$200')
   })
