@@ -312,12 +312,14 @@ describe('game persistence', () => {
       { id: 1, turn: 1, actorId: null, type: 'gameStarted', playerIds: [0, 1] },
       { id: 2, turn: 1, actorId: 0, type: 'diceRolled', dice: [2, 5], total: 8, doubles: false, context: 'turn' },
     ] },
-  ])('rejects invalid event history: $label', ({ events }) => {
+  ])('never writes an invalid event history and reads the game without it: $label', ({ events }) => {
     const game = { ...createGame(['Ann', 'Bob']), events } as unknown as GameState
     const storage = memoryStorage()
     expect(saveGame(game, storage)).toBe(false)
     expect(storage.setItem).not.toHaveBeenCalled()
-    expect(readGameSave(memoryStorage(JSON.stringify({ version: GAME_SAVE_VERSION, game })))).toEqual({ status: 'invalid' })
+    const restored = readGameSave(memoryStorage(JSON.stringify({ version: GAME_SAVE_VERSION, game })))
+    expect(restored).toMatchObject({ status: 'loaded', game: { players: game.players, events: [] } })
+    if (restored.status === 'loaded') expect(saveGame(restored.game, storage)).toBe(true)
   })
 
   it('preserves the full progressed state, including an outstanding trade offer', () => {
