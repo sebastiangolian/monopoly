@@ -1,0 +1,31 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import type { GameEvent } from '../game/events'
+import { createGame } from '../game/rules'
+import RecentEvents from './RecentEvents'
+
+type Draft = GameEvent extends infer Event ? Event extends GameEvent ? Omit<Event, 'id' | 'turn'> : never : never
+const base = createGame(['Ann', 'Bob'])
+const render = (drafts: Draft[], language: 'en' | 'pl' = 'en') => renderToStaticMarkup(
+  <RecentEvents language={language} game={{ ...base, events: [...base.events!, ...drafts.map((draft, index) => ({ ...draft, id: index + 2, turn: 1 }) as GameEvent)] }} />)
+const assets = (cash: number) => ({ cash, properties: [], jailFreeCards: [] })
+const trade = (action: 'proposed' | 'accepted'): Draft => ({ actorId: 0, type: 'trade', action, proposerId: 0, recipientId: 1, offer: assets(77), request: assets(5) })
+const bought = (propertyIndex: number): Draft => ({ actorId: 1, type: 'propertyPurchased', propertyIndex, price: 60 })
+
+describe('RecentEvents', () => {
+  it('is not there before anything has happened', () => {
+    expect(render([])).toBe('')
+    expect(render([{ actorId: 0, type: 'diceRolled', dice: [1, 2], total: 3, doubles: false, context: 'turn' }])).toBe('')
+  })
+
+  it('keeps an offer private until it is accepted', () => {
+    expect(render([trade('proposed')])).toBe('')
+    expect(render([trade('proposed'), trade('accepted')])).toContain('$77')
+  })
+
+  it('shows the newest events first, in the language of the player', () => {
+    const markup = render([bought(1), bought(3)], 'pl')
+    expect(markup).toContain('Ostatnie zdarzenia')
+    expect(markup.indexOf('Baltic Avenue')).toBeLessThan(markup.indexOf('Mediterranean Avenue'))
+  })
+})
