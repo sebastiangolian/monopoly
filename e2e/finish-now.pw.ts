@@ -55,6 +55,13 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       const over = page.locator('.panel__game-over')
       await expect(over).toContainText(t.ended)
       await expect(over.locator('tbody tr').first()).toContainText('$1,990')
+      // The first name of the winner stands in one line.
+      expect(await over.locator('.panel__winner strong').evaluate((element) => {
+        const text = element.firstChild!, range = document.createRange(), start = text.textContent!.indexOf('Aleksandra')
+        range.setStart(text, start)
+        range.setEnd(text, start + 'Aleksandra'.length)
+        return range.getClientRects().length
+      })).toBe(1)
       await expect(over.locator('tbody tr').nth(1)).toContainText('$150')
       await page.screenshot({ path: `test-results/finished-${width}.png` })
 
