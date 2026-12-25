@@ -89,7 +89,7 @@ export default function PwaWakeLockControl({ language }: { language: Language })
   }
 
   return (
-    <aside className="pwa-wake-lock">
+    <div className="pwa-wake-lock">
       <label>
         <input
           type="checkbox"
@@ -102,6 +102,6 @@ export default function PwaWakeLockControl({ language }: { language: Language })
       <span className="pwa-wake-lock__hint">
         {supported ? labels.wakeLockDescription : labels.wakeLockUnavailable}
       </span>
-    </aside>
+    </div>
   )
 }

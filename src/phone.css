@@ -305,7 +305,7 @@
   inset: 0 0 auto;
   height: min(0.65rem, 2.5cqh);
   border-bottom: 1.5px solid #26332c;
-  background: var(--group-color);
+  background: var(--group-pattern, none), var(--group-color);
 }
 
 .phone-space-card__icon {
@@ -2400,7 +2400,7 @@
 .panel__auction-property > .panel__auction-property-name {
   padding: 0.5rem 0.6rem;
   border-bottom: 2px solid #26332c;
-  background: var(--group-color, #d8dcd9);
+  background: var(--group-pattern, none) 0 100% / 8px 8px repeat-x, var(--group-color, #d8dcd9);
   color: var(--group-ink, #17231d);
   font-size: 1.3rem;
   font-weight: 800;
@@ -3330,7 +3330,7 @@
   padding: 0.5rem 0.75rem;
   border: 2px solid #26332c;
   border-radius: 0.6rem;
-  background: var(--group-color, #d8dcd9);
+  background: var(--group-pattern, none) 0 100% / 8px 8px repeat-x, var(--group-color, #d8dcd9);
   color: var(--group-ink, #17231d);
   font-size: min(1.2rem, 5.6vmin);
   line-height: 1.15;

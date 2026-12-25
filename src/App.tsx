@@ -66,6 +66,8 @@ import { recordFinishedGame } from './game/finished-games'
 import { keepForLater, readOtherGames, removeCopiesOf } from './game/other-games'
 import { persistHints, readHints } from './components/AdviceNote'
 import { adviceTexts } from './i18n/advice'
+import { colourPatternTexts } from './i18n/colourPatterns'
+import { applyColourPatterns, persistColourPatterns, readColourPatterns } from './components/colourPatterns'
 import KeepAlert from './components/KeepAlert'
 import OtherGames from './components/OtherGames'
 import type { KeepProblem } from './i18n/otherGames'
@@ -147,6 +149,7 @@ export default function App() {
   const [moves, setMoves] = useState<readonly Move[]>([])
   const [changedGames, setChangedGames] = useState(0)
   const [finishRequest, setFinishRequest] = useState(0)
+  const [colourPatterns, setColourPatterns] = useState(readColourPatterns)
   const askedAt = useRef(0)
   const keepSavedGame = (instead?: GameState): boolean => {
     if (!savedGame) return true
@@ -188,6 +191,8 @@ export default function App() {
     setSetup(setupDraft.current)
     setSettingUpNewGame(false)
   }
+
+  useEffect(() => applyColourPatterns(colourPatterns), [colourPatterns])
 
   useEffect(() => {
     persistComputerTurnSpeed(computerTurnSpeed)
@@ -436,6 +441,16 @@ export default function App() {
             <span>{adviceTexts[language].setting}</span>
           </label>
           <span id="hints-hint" className="header__preference-hint">{adviceTexts[language].settingHint}</span>
+        </div>
+        <div className="header__preference">
+          <label>
+            <input type="checkbox" checked={colourPatterns} aria-describedby="colour-patterns-hint" onChange={(event) => {
+              setColourPatterns(event.target.checked)
+              persistColourPatterns(event.target.checked)
+            }} />
+            <span>{colourPatternTexts[language].setting}</span>
+          </label>
+          <span id="colour-patterns-hint" className="header__preference-hint">{colourPatternTexts[language].hint}</span>
         </div>
         {touch && <VibrationControl events={displayGame.events} rollId={diceRoll.rollId} language={language} />}
         <PwaWakeLockControl language={language} />

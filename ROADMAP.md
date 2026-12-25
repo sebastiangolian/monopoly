@@ -322,6 +322,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The rent a space has earned so far, in its details | #364 |
 | The whole card of a space on a low table | #365 |
 | Follow-ups of a review of the house rules and the end by time | #366 |
+| Patterns on the colours of the streets for colour-blind players | #367 |
 
 ## Definition of done (version 1.0)
 
