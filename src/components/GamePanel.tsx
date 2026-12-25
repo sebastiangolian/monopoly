@@ -410,7 +410,8 @@ export default function GamePanel({
 
   return (
     <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1} onClickCapture={(event) => {
-      if (performance.now() - undoneAt.current > UNDO_SETTLE_MS || (event.target as HTMLElement).closest('.mobile-action-bar__undo, .panel__sheet-undo')) return
+      const target = event.target as HTMLElement
+      if (performance.now() - undoneAt.current > UNDO_SETTLE_MS || !target.closest('.mobile-action-bar, .mobile-game-sheet') || target.closest('.mobile-action-bar__undo, .panel__sheet-undo')) return
       event.preventDefault()
       event.stopPropagation()
     }}>
