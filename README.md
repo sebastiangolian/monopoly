@@ -52,7 +52,7 @@ A whole turn fits on one screen that never scrolls. The cards at the top show ev
 - Tap any space to see its price, owner and rents; swipe sideways or use the buttons to move to the next property.
 - Pinch or double-tap the board to zoom in.
 - On Android, the back gesture closes what you opened: a tab, a space, a trade or the settings. It never answers a decision.
-- Unfolded phones and small tablets use the same layout with a larger board, upright and on their side.
+- Tablets and computers use the same layout with a larger board and larger text.
 - On its side, the phone shows a wide board with the players beside it. Decisions open from the right.
 - Phones that can vibrate tick for the dice, payments and a new turn. **Vibrate** in Settings switches this off.
 

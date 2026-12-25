@@ -149,7 +149,7 @@ test.describe('player token visibility', () => {
     expect(await activeToken.evaluate((token) => getComputedStyle(token).animationName)).toBe('token-hop')
     await activeToken.evaluate((token) => token.classList.remove('token--moving'))
     await expect.poll(() => activeToken.evaluate((token) => getComputedStyle(token).animationName))
-      .toBe('token-active-pulse')
+      .toBe('phone-token-pulse')
   })
 
   const groups = [
@@ -180,12 +180,12 @@ test.describe('player token visibility', () => {
         return { x: rect.x, y: rect.y, right: rect.right, bottom: rect.bottom }
       }))
       const name = await space.locator('.space__name-full:visible, .space__name-abbreviation:visible, .space__name-phone:visible').first().boundingBox()
-      const price = await space.locator('.space__note').boundingBox()
+      // The price shows only while nobody owns the space.
+      await expect(space.locator('.space__note')).toBeHidden()
       const spaceBox = await space.boundingBox()
       expect(name).not.toBeNull()
-      expect(price).not.toBeNull()
       expect(spaceBox).not.toBeNull()
-      const visibleContent = [name!, price!].map((box) => visibleWithin(box, spaceBox!)).filter((box): box is Box => box !== null)
+      const visibleContent = [name!].map((box) => visibleWithin(box, spaceBox!)).filter((box): box is Box => box !== null)
       for (const token of tokenBoxes) {
         for (const content of visibleContent) {
           const separated = token.right <= content.x || token.x >= content.x + content.width ||

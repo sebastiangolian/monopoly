@@ -23,7 +23,7 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
         await page.locator('.setup__player-name').nth(0).fill('Aleksandra')
         await page.locator('.setup__player-name').nth(1).fill('Maksymilian')
         await page.locator('.setup__start').click()
-        await page.locator(phone ? '.mobile-action-bar__trade' : '.panel__navigation-actions .panel__trade-launch, .panel__navigation-actions button').last().click()
+        await page.locator('.mobile-action-bar__trade').last().click()
 
         const form = page.locator('.trade-form')
         const lines = form.locator('.trade-outcome > li')
@@ -99,7 +99,7 @@ test.describe('a mortgaged street in an offer', () => {
 
   test('is marked on a computer screen too', async ({ game, page }) => {
     await game.startGame()
-    await page.locator('.panel__navigation-trade').click()
+    await page.locator('.mobile-action-bar__trade').click()
     const form = page.locator('.trade-form')
     await form.locator('label').filter({ hasText: /^Illinois/ }).click()
     await form.locator('button[type="submit"]').click()

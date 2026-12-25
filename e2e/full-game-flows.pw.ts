@@ -62,6 +62,8 @@ test.describe('Jail card flow', () => {
     await expect(selectors.card(page, 'chance').locator('.card-draw__text')).toHaveText(
       'Go to Jail. Do not pass GO, do not collect $200.',
     )
+    // The piece waits until the card is read.
+    await selectors.card(page, 'chance').getByRole('button', { name: 'Continue' }).click()
     await expect(selectors.actions(page)).toContainText('End turn')
 
     // Jail status takes effect on Alice's next turn, after Bob completes his turn.
@@ -71,7 +73,6 @@ test.describe('Jail card flow', () => {
     await game.endTurn()
 
     await expect(selectors.turn(page)).toContainText("Alice's turn")
-    await expect(page.getByText(/In Jail — bail \$50/)).toBeVisible()
     const jail = page.getByRole('dialog', { name: 'In Jail' })
     await expect(jail.getByRole('button', { name: 'Pay bail $50' })).toBeVisible()
     await expect(jail.getByRole('button', { name: 'Roll for doubles' })).toBeVisible()

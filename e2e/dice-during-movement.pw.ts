@@ -6,7 +6,7 @@ import { test, expect } from './fixtures'
 const locales = ['en', 'pl', 'es'] as const
 const editions = ['usa', 'europe', 'poland'] as const
 const viewports = [
-  { width: 1440, height: 900, dice: '.board-center-actions .dice' },
+  { width: 1440, height: 900, dice: '.phone-status__dice' },
   { width: 390, height: 844, dice: '.phone-status__dice' },
 ] as const
 
@@ -39,10 +39,7 @@ for (const viewport of viewports) {
           await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
           await page.locator('form.setup').evaluate((form: HTMLFormElement) => form.requestSubmit())
 
-          const roll = viewport.width > 900
-            ? page.locator('.board-center-actions__buttons button').first()
-            : page.locator('.mobile-action-bar__actions button').first()
-          await roll.click()
+          await page.locator('.mobile-action-bar__actions > button').first().click()
           const state = await diceWhileMoving(page, viewport.dice)
           expect(state.moving, `${label}: token stopped before the dice were read`).toBe(true)
           expect(state.values, `${label}: ${JSON.stringify(state)}`).toEqual(['5', '6'])

@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 
 function rollButton(page: import('@playwright/test').Page, width: number) {
   return width > 900
-    ? page.locator('.board-center-actions__buttons button').first()
+    ? page.locator('.mobile-action-bar__actions > button').first()
     : page.locator('.mobile-action-bar__actions button').first()
 }
 

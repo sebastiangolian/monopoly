@@ -8,14 +8,14 @@ test.describe('player trades', () => {
     await game.startGame()
 
     // Stage 50: the trade form opens on demand.
-    await page.locator('.panel__navigation-trade').click()
+    await page.locator('.mobile-action-bar__trade').click()
     await page.getByRole('radiogroup', { name: 'Trade with' }).getByRole('radio', { name: /Bob/ }).check()
     await selectors.textbox(page, 'Cash requested').fill('100')
     await page.getByLabel('Baltic Avenue', { exact: true }).check()
     await selectors.button(page, 'Review and send offer').click()
 
-    const offer = selectors.dialog(page, 'Trade offer — pass the device')
-    await offer.getByRole('button', { name: /Bob.*Continue/i }).click()
+    await selectors.dialog(page, 'Trade offer — pass the device').getByRole('button', { name: /Bob.*Continue/i }).click()
+    const offer = page.locator('[data-game-sheet="trade-confirmation"]')
     await expect(offer).toContainText('Alice gives')
     await expect(offer).toContainText('Baltic Avenue')
     await expect(offer).toContainText('Bob gives')
@@ -63,14 +63,14 @@ test.describe('bankruptcy and winner', () => {
     // Alice trades all remaining cash for Reading Railroad. Bob keeps Vermont,
     // the next space Alice will land on, so the subsequent rent is unaffordable.
     // Stage 50: the trade form opens on demand.
-    await page.locator('.panel__navigation-trade').click()
+    await page.locator('.mobile-action-bar__trade').click()
     await page.getByRole('radiogroup', { name: 'Trade with' }).getByRole('radio', { name: /Bob/ }).check()
     await page.getByLabel(/Cash \(available:/).fill('1340')
     await page.getByLabel('Reading Railroad', { exact: true }).check()
     await selectors.button(page, 'Review and send offer').click()
 
-    const offer = selectors.dialog(page, 'Trade offer — pass the device')
-    await offer.getByRole('button', { name: /Bob.*Continue/i }).click()
+    await selectors.dialog(page, 'Trade offer — pass the device').getByRole('button', { name: /Bob.*Continue/i }).click()
+    const offer = page.locator('[data-game-sheet="trade-confirmation"]')
     await expect(offer).toContainText('Alice gives')
     await expect(offer).toContainText('Cash: $1,340')
     await expect(offer).toContainText('Bob gives')

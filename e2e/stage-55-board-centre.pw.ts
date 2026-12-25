@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 
-// Stage 55: the board centre is the game table with the status card centred and dice in every phase.
+// Stage 55: the board centre is the game table with the table centred and dice in every phase.
 
 const locales = ['en', 'pl', 'es'] as const
 const editions = ['usa', 'europe', 'poland'] as const
@@ -10,8 +10,8 @@ const viewports = [{ width: 1440, height: 900 }, { width: 1024, height: 1366 }] 
 async function expectCentredCardWithDice(page: Page, label: string) {
   const metrics = await page.evaluate(() => {
     const centre = document.querySelector('.board__center')!.getBoundingClientRect()
-    const card = document.querySelector('.board-center-actions')!.getBoundingClientRect()
-    const dice = Array.from(document.querySelectorAll('.board-center-actions .die'))
+    const card = document.querySelector('.phone-status')!.getBoundingClientRect()
+    const dice = Array.from(document.querySelectorAll('.phone-status__dice .die'))
       .filter((die) => die.getBoundingClientRect().width > 0).length
     return {
       dx: Math.round(Math.abs(card.left + card.width / 2 - (centre.left + centre.width / 2))),
@@ -33,7 +33,7 @@ for (const viewport of viewports) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {
     test.use({ e2eConfig: { dice: Array.from({ length: 40 }, (_, index) => (index % 2 === 0 ? 1 : 2)) } })
 
-    test('status card is centred with two dice in roll, decision, auction and end-turn phases', async ({ game, page }) => {
+    test('table is centred with two dice in roll, decision, auction and end-turn phases', async ({ game, page }) => {
       void game // installs the deterministic dice before the app loads
       await page.setViewportSize(viewport)
       for (const locale of locales) {
@@ -46,14 +46,14 @@ for (const viewport of viewports) {
           await names.nth(0).fill('Anna')
           await names.nth(1).fill('Bartek')
           await page.locator('form.setup').evaluate((form: HTMLFormElement) => form.requestSubmit())
-          await expect(page.locator('.board-center-actions')).toBeVisible()
-          await expect(page.locator('.board-center-actions .dice')).toHaveAttribute('data-rolled', 'false')
+          await expect(page.locator('.phone-status')).toBeVisible()
+          await expect(page.locator('.phone-status__dice')).toHaveAttribute('data-rolled', 'false')
           await expectCentredCardWithDice(page, `${label} roll`)
 
-          await page.locator('.board-center-actions__buttons button').first().click()
+          await page.locator('.mobile-action-bar__actions > button').first().click()
           const pass = page.locator('[data-game-sheet="purchase"] .board-center-actions__secondary')
           await expect(pass).toBeVisible({ timeout: 8_000 })
-          await expect(page.locator('.board-center-actions .dice')).toHaveAttribute('data-rolled', 'true')
+          await expect(page.locator('.phone-status__dice')).toHaveAttribute('data-rolled', 'true')
           await expectCentredCardWithDice(page, `${label} decision`)
 
           await pass.click()
@@ -76,9 +76,9 @@ test.describe('reduced motion', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await game.startGame()
     await game.roll()
-    const dice = page.locator('.board-center-actions .dice')
+    const dice = page.locator('.phone-status__dice')
     await expect(dice).toHaveAttribute('data-rolled', 'true')
-    const animations = await dice.locator('.die').evaluateAll((dies) => dies.map((die) => getComputedStyle(die).animationName))
+    const animations = await dice.locator('.die__cube').evaluateAll((dies) => dies.map((die) => getComputedStyle(die).animationName))
     expect(animations).toEqual(['none', 'none'])
   })
 
@@ -86,9 +86,9 @@ test.describe('reduced motion', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await game.startGame()
     await game.roll()
-    const dice = page.locator('.board-center-actions .dice')
+    const dice = page.locator('.phone-status__dice')
     await expect(dice).toHaveAttribute('data-rolled', 'true')
-    const animations = await dice.locator('.die').evaluateAll((dies) => dies.map((die) => getComputedStyle(die).animationName))
-    expect(animations).toEqual(['die-roll', 'die-roll'])
+    const animations = await dice.locator('.die__cube').evaluateAll((dies) => dies.map((die) => getComputedStyle(die).animationName))
+    expect(animations).toEqual(['die-tumble', 'die-tumble-back'])
   })
 })

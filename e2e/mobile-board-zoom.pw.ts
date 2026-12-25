@@ -123,29 +123,6 @@ for (const viewport of phoneViewports) {
   })
 }
 
-test('tablet and desktop board geometry stays within the established centered panel', async ({ game, page }) => {
-  await game.startGame()
-  for (const viewport of [{ width: 1024, height: 1366 }, { width: 1280, height: 900 }]) {
-    await page.setViewportSize(viewport)
-    await expect(page.locator('.mobile-action-bar')).toBeHidden()
-    const geometry = await page.locator('.game-layout__panel').evaluate((panel) => {
-      const board = document.querySelector('.board')!.getBoundingClientRect()
-      const panelRect = panel.getBoundingClientRect()
-      return {
-        panelPosition: getComputedStyle(panel).position,
-        board: { left: board.left, right: board.right, top: board.top, bottom: board.bottom },
-        panel: { left: panelRect.left, right: panelRect.right, top: panelRect.top, bottom: panelRect.bottom },
-      }
-    })
-    expect(geometry.panelPosition).toBe('relative')
-    if (viewport.width >= 1100) {
-      expect(geometry.panel.left).toBeGreaterThanOrEqual(geometry.board.right - 1)
-    } else {
-      expect(geometry.panel.top).toBeGreaterThanOrEqual(geometry.board.bottom - 1)
-    }
-  }
-})
-
 test('prices remain available on tablet and phone boards', async ({ game, page }) => {
   await page.setViewportSize({ width: 768, height: 1024 })
   await game.startGame()

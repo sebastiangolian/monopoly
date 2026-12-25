@@ -17,6 +17,7 @@ import TradeOutcome from './TradeOutcome'
 import TradeProposalForm from './TradeProposalForm'
 import { getGroupMove } from './propertyMoves'
 import ShareResult from './ShareResult'
+import { isTouchDevice } from './touchDevice'
 import { useSteadyTap } from './useSteadyTap'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import BuildingIcon from './BuildingIcon'
@@ -630,7 +631,7 @@ export default function GamePanel({
               </tbody>
             </table>
           </div>
-          <ShareResult game={game} language={language} phone={phone} />
+          <ShareResult game={game} language={language} phone={isTouchDevice()} />
           <NetWorthChart game={game} language={language} />
           <GameStatistics game={game} language={language} playerHeading={phone ? standingToken : undefined} />
           <button type="button" className="panel__new-game" onClick={onNewGame} data-dialog-initial-focus>{dictionary.game.newGame}</button>
@@ -953,7 +954,7 @@ export default function GamePanel({
             ? interpolate(dictionary.game.computerThinking, { player: actionPlayer?.name ?? '' })
             : actionPlayer?.name}</strong>
         </div>
-        <div className="mobile-action-bar__actions" role="group">
+        <div className="mobile-action-bar__actions" role="group" aria-label={ui.panel.availableActions}>
           {/* The speed is set in the Game tab; here are only the controls needed during the turn. */}
           {computerActs && (
             <>

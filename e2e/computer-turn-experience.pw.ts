@@ -1,3 +1,4 @@
+import { selectComputerSpeed } from './helpers'
 import { expect, test } from './fixtures'
 import { selectors } from './selectors'
 
@@ -38,14 +39,14 @@ test.describe('Stage 40 computer turn experience', () => {
     for (let added = 2; added < 4; added++) await page.getByRole('button', { name: 'Add player' }).click()
     await configureControllers(page, 3)
     await selectors.button(page, 'Start game').click()
-    await page.locator('#computer-turn-speed').selectOption('fast')
+    await selectComputerSpeed(page, 'fast')
     await finishHumanRoll(page)
 
     await expect(selectors.turn(page)).toContainText("Alice's turn", { timeout: 30_000 })
     await expect(selectors.events(page)).toContainText('Bob', { timeout: 5_000 })
     await expect(selectors.events(page)).toContainText('Cara')
     await expect(selectors.events(page)).toContainText('Dan')
-    await expect(page.locator('#computer-turn-speed')).toHaveValue('fast')
+    await expect(page.locator('.header__computer-speed select')).toHaveValue('fast')
     const save = await page.evaluate(() => JSON.parse(localStorage.getItem('monopoly.game.save') ?? 'null'))
     expect(save?.game?.players).toHaveLength(4)
     expect(save?.game?.events?.length).toBeGreaterThan(5)
@@ -55,12 +56,12 @@ test.describe('Stage 40 computer turn experience', () => {
     await page.goto('/')
     await configureControllers(page, 1)
     await selectors.button(page, 'Start game').click()
-    await page.locator('#computer-turn-speed').selectOption('slow')
+    await selectComputerSpeed(page, 'slow')
     await finishHumanRoll(page)
 
-    await expect(page.locator('.panel__computer-thinking')).toContainText('Bob', { timeout: 5_000 })
+    await expect(page.locator('.mobile-action-bar__status')).toContainText('Bob is thinking', { timeout: 5_000 })
     await page.getByRole('button', { name: 'Pause computer' }).click()
-    await expect(page.locator('.panel__computer-thinking')).toHaveAttribute('data-paused', 'true')
+    await expect(page.getByRole('button', { name: 'Resume computer' })).toHaveAttribute('aria-pressed', 'true')
     const before = await page.locator('.game-log__entries').innerText()
     await page.waitForTimeout(1_500)
     await expect(page.locator('.game-log__entries')).toHaveText(before)

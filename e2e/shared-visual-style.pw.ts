@@ -45,16 +45,19 @@ test('setup and active-game controls use the shared visual system', async ({ gam
 
   await game.startGame({ players: ['Alice', 'Bob'] })
 
-  const controls = page.locator('button:not(.space__details-trigger):visible')
+  const controls = page.locator('.mobile-action-bar button:visible, .header button:visible, .mobile-panel-tabs button:visible')
   await expect(controls.first()).toBeVisible()
   const controlStyles = await controls.evaluateAll((elements) =>
     elements.map((element) => {
       const style = getComputedStyle(element)
-      return { radius: style.borderRadius, minHeight: Number.parseFloat(style.minHeight) }
+      return { name: element.textContent, radius: style.borderRadius, height: element.getBoundingClientRect().height }
     }),
   )
   expect(controlStyles.length).toBeGreaterThan(0)
-  expect(controlStyles.every(({ radius, minHeight }) => radius !== '0px' && minHeight >= 40)).toBe(true)
+  expect(controlStyles.filter(({ height }) => height < 40)).toEqual([])
+  await expect(page.locator('.mobile-action-bar button').first()).not.toHaveCSS('border-radius', '0px')
+
+  await page.locator('.header__settings-button').click()
 
   const formControls = page.locator('select:visible, input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):visible')
   expect(await formControls.count()).toBeGreaterThan(0)

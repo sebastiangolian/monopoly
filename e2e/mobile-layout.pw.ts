@@ -56,21 +56,20 @@ for (const viewport of [
   { width: 1024, height: 1366, name: 'tablet' },
   { width: 1280, height: 900, name: 'desktop' },
 ]) {
-  test(`${viewport.name} layout preserves the centered panel and hides the mobile action bar`, async ({ game, page }) => {
+  test(`${viewport.name} layout keeps the board, the action bar and the tabs apart on one screen`, async ({ game, page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height })
     await game.startGame()
 
-    await expect(page.locator('.mobile-action-bar')).toBeHidden()
-    const layout = await page.locator('.game-layout__panel').evaluate((element) => ({
-      position: getComputedStyle(element).position,
-      board: document.querySelector('.board')!.getBoundingClientRect().toJSON(),
-      panel: element.getBoundingClientRect().toJSON(),
-    }))
-    expect(layout.position).toBe('relative')
-    if (viewport.width >= 1100) {
-      expect(layout.panel.left).toBeGreaterThanOrEqual(layout.board.right - 1)
-    } else {
-      expect(layout.panel.top).toBeGreaterThanOrEqual(layout.board.bottom - 1)
+    const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!
+    const [board, bar, tabs] = [await box('.board'), await box('.mobile-action-bar'), await box('.mobile-panel-tabs')]
+    for (const [name, other] of [['action bar', bar], ['tabs', tabs]] as const) {
+      const apart = viewport.width > viewport.height
+        ? other.x >= board.x + board.width - 1
+        : other.y >= board.y + board.height - 1
+      expect(apart, `${name} ${JSON.stringify(other)} on the board ${JSON.stringify(board)}`).toBe(true)
+      expect(other.y + other.height).toBeLessThanOrEqual(viewport.height)
+      expect(other.x + other.width).toBeLessThanOrEqual(viewport.width)
     }
+    expect(await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight)).toBe(false)
   })
 }

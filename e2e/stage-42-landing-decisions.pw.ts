@@ -1,3 +1,4 @@
+import { selectComputerSpeed } from './helpers'
 import { expect, test } from './fixtures'
 import { selectors } from './selectors'
 
@@ -13,7 +14,7 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       const purchase = page.getByRole('dialog', { name: 'Buy property' })
       await expect(token).toHaveCount(1)
       await expect(purchase).toBeHidden()
-      await expect(page.locator('.board-center-actions').getByRole('button', { name: /Buy property|Pass/ })).toHaveCount(0)
+      await expect(page.locator('.mobile-action-bar').getByRole('button', { name: /Buy property|Pass/ })).toHaveCount(0)
 
       await expect(token).toHaveCount(0, { timeout: 5_000 })
       await expect(purchase).toBeVisible()
@@ -48,6 +49,9 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       const notification = page.locator('.game-notification')
       await expect(token).toHaveCount(1)
       await expect(notification).toBeHidden()
+      // The piece waits on the card space until the card is read.
+      await selectors.card(page, 'chance').getByRole('button', { name: 'Continue' }).click()
+      await expect(notification).toBeHidden()
       await expect(token).toHaveCount(0, { timeout: 8_000 })
       await expect(notification).toBeVisible()
       // Stage 49: only the latest event is shown (the tax after moving back); the card that
@@ -72,7 +76,7 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       await selectors.textbox(page, 'Player 1 name').fill('Alice')
       await selectors.textbox(page, 'Player 2 name').fill('Bot')
       await selectors.button(page, 'Start game').click()
-      await page.locator('#computer-turn-speed').selectOption('fast')
+      await selectComputerSpeed(page, 'fast')
 
       // Alice rolls 1+3 to Income Tax; Bot rolls 1+2 from GO to Baltic Avenue.
       await selectors.button(page, /^(Roll dice|Roll again)$/).click()
@@ -83,7 +87,7 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       await expect(endTurn).toBeVisible()
       await endTurn.click()
 
-      await expect(page.locator('.panel__computer-thinking')).toContainText('Bot', { timeout: 5_000 })
+      await expect(page.locator('.mobile-action-bar__status')).toContainText('Bot is thinking', { timeout: 5_000 })
       const token = page.locator('.token--moving[title="Bot"]')
       const gameLog = page.locator('.game-log__entries')
       await expect(token).toHaveCount(1, { timeout: 5_000 })

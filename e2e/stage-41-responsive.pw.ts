@@ -25,7 +25,7 @@ test.describe('Stage 41 responsive large tablet portrait', () => {
   test('keeps board actions visible and secondary panels reachable below the board', async ({ game, page }) => {
     await game.startGame()
     await expect(page.locator('.board-viewport')).toBeVisible()
-    await expect(page.locator('.board-center-actions')).toBeVisible()
+    await expect(page.locator('.mobile-action-bar').getByRole('button', { name: 'Roll dice' })).toBeInViewport({ ratio: 1 })
     const tabs = page.getByRole('tablist', { name: 'Game panel navigation' })
     await expect(tabs).toBeVisible()
     await tabs.getByRole('tab', { name: 'Players' }).click()

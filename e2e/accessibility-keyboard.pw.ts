@@ -32,7 +32,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
   await tabToButton('Start game')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Monopoly' })).toBeVisible()
-  await expect(page.locator('.panel__turn')).toContainText("Ann's turn")
+  await expect(page.locator('.phone-status__turn')).toContainText('Ann')
 
   await tabToButton('Roll dice')
   await page.keyboard.press('Enter')
@@ -69,7 +69,7 @@ test('plays a complete Monopoly turn using real keyboard input only', async ({ p
 
   await tabToButton('End turn')
   await page.keyboard.press('Enter')
-  await expect(page.locator('.panel__turn')).toContainText("Bob's turn")
+  await expect(page.locator('.phone-status__turn')).toContainText('Bob')
   await expect(page.getByRole('status')).toContainText('Turn ended. Bob is next.')
 
   // Stage 56: Restart lives in the header's Settings menu.

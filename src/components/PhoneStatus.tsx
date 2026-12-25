@@ -13,6 +13,7 @@ import { SpaceArt } from './SpaceArt'
 import { SpaceIcon } from './SpaceIcon'
 import { getSpaceArt } from './spaceIcons'
 import TokenFigure from './TokenFigure'
+import { isTouchDevice } from './touchDevice'
 import { getTurnRecap, type TurnRecapEntry } from './turnRecap'
 
 type PhoneStatusProps = {
@@ -76,7 +77,7 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
             })
             : ui.panel.diceNotRolled}
         />
-        {canRoll && <p className="phone-status__roll-hint" aria-hidden="true">{ui.panel.tapToRoll}</p>}
+        {canRoll && <p className="phone-status__roll-hint" aria-hidden="true">{isTouchDevice() ? ui.panel.tapToRoll : ui.panel.clickToRoll}</p>}
         {/* A shortcut for fingers. Keyboards and screen readers use the same action in the action bar. */}
         {canRoll && <button type="button" className="phone-status__roll-target" tabIndex={-1} aria-hidden="true" onClick={onRoll} />}
       </div>

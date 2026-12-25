@@ -27,17 +27,24 @@ const viewports = [
   { width: 844, height: 390, smallest: 7 },
   // Small phones on their side show short names in the narrow top and bottom rows.
   { width: 667, height: 375, smallest: 5.8 },
+  // A large tablet and computers.
+  { width: 1024, height: 1366, smallest: 10 },
+  { width: 1280, height: 800, smallest: 10 },
+  { width: 1440, height: 900, smallest: 10 },
+  { width: 1920, height: 1080, smallest: 12 },
 ] as const
 
 for (const { smallest, ...viewport } of viewports) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true })
 
-    for (const edition of editions) for (const state of ['new', 'owned'] as const) {
-      test.describe(`${edition} ${state}`, () => {
+    // Corners, taxes and cards are named in the player's language.
+    for (const locale of [360, 667, 1280].includes(viewport.width) ? ['en', 'pl', 'es'] : ['en']) for (const edition of editions) for (const state of ['new', 'owned'] as const) {
+      test.describe(`${locale} ${edition} ${state}`, () => {
         test.use({ e2eConfig: state === 'owned' ? owned : {} })
         test('every space shows its name', async ({ game, page }) => {
           void game // installs the owners before the app loads
+          await page.addInitScript((value) => localStorage.setItem('monopoly-language', value), locale)
           await page.goto('/')
           await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
           for (let player = 2; player < 4; player++) await page.locator('.setup__add-player').tap()
@@ -63,7 +70,7 @@ for (const { smallest, ...viewport } of viewports) {
             })
             return { height: Math.round(board.height), gap: Math.round(gap), labels }
         })
-        const label = `${viewport.width}x${viewport.height} ${edition} ${state}`
+        const label = `${viewport.width}x${viewport.height} ${locale} ${edition} ${state}`
         expect(result.gap - result.height, `${label}: unused height around the board ${result.height} px of ${result.gap} px`).toBeLessThanOrEqual(16)
         expect(result.labels).toHaveLength(40)
         const broken = result.labels.filter((space) => space.outside > 1 || space.covered > 2 || space.initialsCovered > 1 || space.size < smallest)

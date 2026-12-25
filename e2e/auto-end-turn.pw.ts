@@ -23,7 +23,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 664 
         await page.goto('/')
         await page.getByLabel(/^(Language|Język|Idioma)$/).selectOption(locale.code)
         await page.locator('form.setup').evaluate((form: HTMLFormElement) => form.requestSubmit())
-        const action = page.locator('.board-center-actions__buttons button, .mobile-action-bar__actions > button').filter({ visible: true }).first()
+        const action = page.locator('.mobile-action-bar__actions > button').filter({ visible: true }).first()
         const current = page.locator(':is(.panel__cash-list, .player-hud) li[aria-current="true"]').filter({ visible: true })
 
         await action.click()

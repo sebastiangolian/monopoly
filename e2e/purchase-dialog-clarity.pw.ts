@@ -34,7 +34,7 @@ for (const viewport of viewports) {
           await page.getByLabel(/^(Language|Język|Idioma)$/).selectOption(locale.code)
           await page.locator(`input[name="board-edition"][value="${edition}"]`).check()
           await page.locator('.setup__start').click()
-          await page.locator('.board-center-actions button, .mobile-action-bar button').filter({ visible: true }).first().click()
+          await page.locator('.mobile-action-bar button').filter({ visible: true }).first().click()
 
           const dialog = page.locator('[data-game-sheet="purchase"]')
           await expect(dialog, `${label}: dialog`).toBeVisible()
