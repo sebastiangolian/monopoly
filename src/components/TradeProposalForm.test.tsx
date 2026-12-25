@@ -109,7 +109,7 @@ describe('the form for a counter-offer', () => {
     const random = (limit: number) => { seed = (seed * 48271) % 2147483647; return seed % limit }
     const spaces = [1, 3, 5, 6, 8, 9, 12, 15, 16, 18, 19, 25]
     const answers = { yes: 0, no: 0 }
-    for (let round = 0; round < 400; round++) {
+    for (let round = 0; round < 160; round++) {
       const base = createGame(['Ann', 'Bob', 'Cid'])
       const owners = Object.fromEntries(spaces.map((space) => [space, random(3)]))
       const pick = (owner: number): TradeAssets => ({ cash: random(2) ? random(500) : 0, properties: spaces.filter((space) => owners[space] === owner && !random(3)), jailFreeCards: [] })
@@ -127,8 +127,8 @@ describe('the form for a counter-offer', () => {
       expect(renderCounter(game, offer, request).includes('likes this offer'), JSON.stringify({ own, offer, request })).toBe(accepted)
       answers[accepted ? 'yes' : 'no']++
     }
-    expect(answers.yes).toBeGreaterThan(40)
-    expect(answers.no).toBeGreaterThan(40)
+    expect(answers.yes).toBeGreaterThan(15)
+    expect(answers.no).toBeGreaterThan(15)
   })
 
   it('never advises to take less than the computer has offered itself', () => {

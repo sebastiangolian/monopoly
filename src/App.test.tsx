@@ -148,7 +148,7 @@ describe('App language integration', () => {
     vi.spyOn(persistence, 'readGameSave').mockReturnValue({ status: 'missing' })
     mockStateHooks()
     const setItem = vi.fn()
-    vi.stubGlobal('document', { documentElement: { lang: 'en' } })
+    vi.stubGlobal('document', { documentElement: { lang: 'en' }, addEventListener: vi.fn() })
     vi.stubGlobal('window', { localStorage: { setItem }, addEventListener: vi.fn() })
     vi.mocked(React.useEffect).mockImplementation(((effect: () => void) => effect()) as never)
 
