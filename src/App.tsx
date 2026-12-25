@@ -50,6 +50,7 @@ import {
   rejectTrade,
 } from './game/rules'
 import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, keepGameSave, readGameSave, removeGameSave, saveGame } from './game/persistence'
+import { recordFinishedGame } from './game/finished-games'
 import { persistLastSetup, readLastSetup } from './game/setup-preferences'
 import type { GameState } from './game/state'
 import { createAppGame, rollAppDice, rollAppRandom } from './game/e2eControls'
@@ -141,6 +142,7 @@ export default function App() {
     if (!game) return
     const saved = saveGame(game)
     setSaveFailure((failure) => saved ? 'none' : failure === 'none' ? 'shown' : failure)
+    recordFinishedGame(game)
   }, [game])
 
   // Save again when the tab is hidden or the app is closed, so leaving never loses the latest snapshot.
