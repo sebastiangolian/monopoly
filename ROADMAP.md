@@ -278,6 +278,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Fair swaps with a computer, whole amounts with enlarged text and other review findings | #320 |
 | The old computer layout removed from the code, styles and tests | #321 |
 | The latest events beside the board on a wide screen | #322 |
+| The end of a game, the deeds and the help on a wide screen | #323 |
 
 ## Definition of done (version 1.0)
 

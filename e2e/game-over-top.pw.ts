@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures'
 
-for (const viewport of [{ width: 1280, height: 800 }, { width: 1100, height: 600 }]) {
+for (const viewport of [{ width: 1280, height: 800 }, { width: 1100, height: 600 }, { width: 1920, height: 1080 }]) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {
     // The last two rounds of ten: enough for the net worth chart, so the window is longer than the screen.
     test.use({ viewport, e2eConfig: { round: 9, dice: [1, 3, 1, 3, 1, 5, 1, 5], playerCash: [900, 1500] } })
@@ -30,6 +30,17 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1100, height: 600
       const button = (await newGame.boundingBox())!
       expect(button.y >= last.y + last.height || button.y + button.height <= last.y || button.x >= last.x + last.width).toBe(true)
       await page.screenshot({ path: `test-results/game-over-end-${viewport.width}.png` })
+      // Names and amounts stay close together, and the place does not touch the piece beside it.
+      const table = (await dialog.locator('.panel__standings').first().boundingBox())!
+      const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))
+      expect(table.width / rem).toBeLessThanOrEqual(viewport.width > 1280 ? 48.1 : 69)
+      expect(Math.abs(table.x + table.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(12)
+      const gap = await dialog.locator('.panel__standings td').first().evaluate((cell) => {
+        const range = document.createRange()
+        range.selectNode(cell.firstChild!)
+        return cell.querySelector('.panel__standings-token')!.getBoundingClientRect().left - range.getBoundingClientRect().right
+      })
+      expect(gap).toBeGreaterThanOrEqual(5)
     })
   })
 }

@@ -378,7 +378,7 @@ describe('Board property indicators and details', () => {
     vi.mocked(useState).mockReturnValue([true, vi.fn()])
     const markup = renderSpace(state(), utilityIndex, 'pl')
     expect(markup).toContain('Brak (pole dostępne)')
-    expect(markup).toContain('$0 (Brak (pole dostępne))')
+    expect(markup).toContain('<dt>Aktualny czynsz</dt><dd>$0</dd>')
     expect(markup).toContain('aria-haspopup="dialog"')
     expect(markup).toContain('Pokaż szczegóły: Electric Company')
   })
