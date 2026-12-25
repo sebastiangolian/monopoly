@@ -3,13 +3,16 @@ import { chooseAuctionBid } from './ai/auction-strategy'
 import { chooseHotelToBuild, chooseHouseToBuild } from './ai/building-strategy'
 import { getCashReserve } from './ai/cash-reserve'
 import { chooseComputerAction } from './ai/index'
-import { canBuy, canPayBail, jailAttemptsLeft } from './rules'
+import { chooseMortgageForPurchase } from './ai/debt-strategy'
+import { canBuy, canPayBail, canRaiseMissing, jailAttemptsLeft } from './rules'
 import type { GameState } from './state'
 
 export type Advice =
   | { type: 'buy'; reason: 'completes' | 'collects' | 'rent' }
   /** Another player is one space short of the set. */
   | { type: 'buy'; reason: 'blocks'; playerId: number }
+  /** Mortgages bring in the price of the last space of a set, to bid with or, without auctions, to buy it. */
+  | { type: 'raise'; auction: boolean }
   | { type: 'pass' }
   | { type: 'bid'; limit: number }
   | { type: 'dropOut'; reason: 'value' | 'cash' }
@@ -42,7 +45,7 @@ export function getAdvice(game: GameState): Advice | null {
   const choose = () => chooseComputerAction(asComputer, actor.id, () => 0.5).type
   switch (game.phase) {
     case 'decision':
-      if (!canBuy(game)) return null
+      if (!canBuy(game)) return chooseMortgageForPurchase(asComputer, actor.id) !== null ? { type: 'raise', auction: !game.houseRules?.includes('noAuctions') } : canRaiseMissing(game) ? { type: 'pass' } : null
       return choose() === 'buy' ? whyBuy(game, actor.id, actor.position) : { type: 'pass' }
     case 'auction': {
       const { bid, maximumBid, reason } = chooseAuctionBid(asComputer, actor.id)

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { chooseAuctionBid } from './ai/auction-strategy'
+import { advanceComputerState } from './ai/driver'
 import { buy, canRaiseMissing, createGame, missingMoney, mortgageProperty, payBail, rollAndMove, sellBuilding } from './rules'
 import type { GameState } from './state'
 
@@ -36,12 +38,40 @@ describe('raising money for a purchase', () => {
     expect(sellBuilding(short(290, built), 1).players[0].cash).toBe(315)
   })
 
-  it('offers nothing without properties, with enough cash, or to a computer', () => {
+  it('offers nothing without properties or with enough cash', () => {
     expect(canRaiseMissing(short(399))).toBe(false)
     expect(canRaiseMissing(short(399, { owners: { 5: 0 }, mortgaged: [5] }))).toBe(false)
     expect(missingMoney(short(400))).toBeNull()
-    const game = short(10)
-    expect(missingMoney({ ...game, players: game.players.map((player) => ({ ...player, controller: 'computer' as const })) })).toBeNull()
+  })
+
+  it('gives a hard computer the money to bid for the last street of its colour', () => {
+    const start = short(150, { phase: 'roll', owners: { 37: 0, 5: 0, 15: 0, 1: 0, 3: 0, 25: 1 } })
+    const hard = { ...start, players: start.players.map((player) => player.id === 0 ? { ...player, position: 36, controller: 'computer' as const, difficulty: 'hard' as const } : player) }
+    let game = rollAndMove(hard, [1, 2])
+    expect(game.phase).toBe('decision')
+    // Two railroads of its own bring in $200; that is not enough, so nothing is mortgaged in vain.
+    expect(advanceComputerState(game).mortgaged).toEqual([])
+    game = { ...game, players: game.players.map((player) => player.id === 0 ? { ...player, cash: 210 } : player) }
+    for (let step = 0; step < 3 && game.phase === 'decision'; step++) game = advanceComputerState(game, () => 0.5)
+    expect(game.phase).toBe('auction')
+    expect([...game.mortgaged].sort((a, b) => a - b)).toEqual([5, 15])
+    expect(game.players[0].cash).toBe(410)
+    const limit = (cash: number) => chooseAuctionBid({ ...game, auction: { ...game.auction!, currentBidderId: 0 }, players: game.players.map((player) => player.id === 0 ? { ...player, cash } : player) }, 0).maximumBid
+    expect(limit(410)).toBe(limit(210) + 200)
+  })
+
+  it('buys at once for a hard computer when there are no auctions', () => {
+    const game = short(210, { owners: { 37: 0, 5: 0, 15: 0 }, houseRules: ['noAuctions'] })
+    let hard: GameState = { ...game, players: game.players.map((player) => player.id === 0 ? { ...player, controller: 'computer' as const, difficulty: 'hard' as const } : player) }
+    for (let step = 0; step < 3 && hard.phase === 'decision'; step++) hard = advanceComputerState(hard, () => 0.5)
+    expect(hard.owners[39]).toBe(0)
+    expect(hard.players[0].cash).toBe(10)
+  })
+
+  it('leaves the auction to the other computers', () => {
+    const start = short(210, { phase: 'roll', owners: { 37: 0, 5: 0, 15: 0 } })
+    const normal = { ...start, players: start.players.map((player) => player.id === 0 ? { ...player, position: 36, controller: 'computer' as const, difficulty: 'normal' as const } : player) }
+    expect(rollAndMove(normal, [1, 2]).phase).toBe('auction')
   })
 
   it('brings in the bail, and never the property of someone else', () => {

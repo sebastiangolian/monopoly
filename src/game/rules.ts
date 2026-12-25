@@ -851,8 +851,9 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
     case 'utility':
       if (ownerId === undefined) {
         const decision: GameState = { ...state, phase: 'decision', message: `${landed} Buy it for ${space.price}?` }
-        // A person who can raise what is missing decides; for everyone else the auction starts at once.
-        if (player.cash < space.price && !canRaiseMissing(decision)) {
+        // Whoever can raise what is missing decides; for everyone else the auction starts at once. Of the computers
+        // only the hard ones raise money for a purchase.
+        if (player.cash < space.price && !((player.controller !== 'computer' || player.difficulty === 'hard') && canRaiseMissing(decision))) {
           if (hasRule(state, 'noAuctions')) return leaveWithBank({ ...state, message: `${landed} ${player.name} cannot afford ${space.name}.` }, position, true)
           return startAuction({
             ...state,
@@ -1999,11 +2000,11 @@ export function getDecisionCost(state: GameState): number | null {
   return state.phase === 'decision' ? getPrice(state, state.players[state.current].position) : null
 }
 
-/** What the person lacks for the purchase or the bail in front of them; null when they can pay or have to decide nothing. */
+/** What the player lacks for the purchase or the bail in front of them; null when they can pay or have to decide nothing. */
 export function missingMoney(game: GameState): number | null {
   const cost = getDecisionCost(game)
   const player = game.players[game.current]
-  return cost !== null && player.controller !== 'computer' && player.cash < cost ? cost - player.cash : null
+  return cost !== null && player.cash < cost ? cost - player.cash : null
 }
 
 /** True when mortgages and sold buildings would bring in what is missing. The rules themselves are asked, step by step. */

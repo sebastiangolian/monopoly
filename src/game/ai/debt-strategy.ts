@@ -1,13 +1,79 @@
 import { getEdition } from '../../editions'
-import { mortgageProperty, sellBuilding, sellColour } from '../rules'
+import { missingMoney, mortgageProperty, sellBuilding, sellColour } from '../rules'
 import type { GameState } from '../state'
 import { getDifficultyPreset } from './difficulty'
+import { completesGroup } from './index'
 
 export type DebtLiquidationAction =
   | { type: 'sellBuilding'; propertyIndex: number }
   | { type: 'sellColour'; propertyIndex: number }
   | { type: 'mortgageProperty'; propertyIndex: number }
   | { type: 'none' }
+
+/** What a player can mortgage, the least painful first: a complete colour goes last. */
+function getMortgageCandidates(state: GameState, playerId: number) {
+  const ownedIndexes = Object.keys(state.owners).map(Number).filter((index) => state.owners[index] === playerId)
+  const edition = getEdition(state.editionId)
+  const groupIndexes = (group: string) => {
+    const ids = edition.colourGroups[group as keyof typeof edition.colourGroups] ?? []
+    return ids.map((id) => edition.spaces.findIndex((entry) => entry.id === id)).filter((index) => index >= 0)
+  }
+  return ownedIndexes
+    .filter((index) => !state.mortgaged.includes(index))
+    .map((index) => {
+      const space = edition.spaces[index]?.space
+      if (!space || !['property', 'railroad', 'utility'].includes(space.type)) return null
+      const entry = edition.spaces[index]
+      const price = edition.pricing.mode === 'custom'
+        ? edition.pricing.prices?.[entry.id] ?? ('price' in space ? space.price : 0)
+        : ('price' in space ? space.price : 0)
+      let strategicPremium = 0
+      let complete = false
+      if (space.type === 'property') {
+        const group = groupIndexes(space.group)
+        const ownedCount = group.filter((member) => state.owners[member] === playerId).length
+        // Retain a complete colour set ahead of isolated streets.
+        if (group.length > 0 && ownedCount === group.length) {
+          strategicPremium += price * 2.5
+          complete = true
+        }
+      } else if (space.type === 'railroad') {
+        const count = edition.spaces.filter((candidate, candidateIndex) =>
+          candidate.space.type === 'railroad' && state.owners[candidateIndex] === playerId,
+        ).length
+        strategicPremium += price * Math.max(0, count - 1) * 0.35
+      } else {
+        const count = edition.spaces.filter((candidate, candidateIndex) =>
+          candidate.space.type === 'utility' && state.owners[candidateIndex] === playerId,
+        ).length
+        strategicPremium += price * Math.max(0, count - 1) * 0.25
+      }
+      return { index, score: price + strategicPremium, complete }
+    })
+    .filter((candidate): candidate is { index: number; score: number; complete: boolean } => candidate !== null)
+    .sort((a, b) => a.score - b.score || a.index - b.index)
+}
+
+/**
+ * The next mortgage that brings a computer the price of the space which completes its colour, railroads or utilities;
+ * null when it has the money, cannot raise enough, or the space completes nothing. Its complete colours are not touched for it.
+ */
+export function chooseMortgageForPurchase(state: GameState, playerId: number): number | null {
+  if (missingMoney(state) === null || !completesGroup(state, playerId)) return null
+  const position = state.players[state.current].position
+  const group = (index: number) => { const { space } = getEdition(state.editionId).spaces[index]; return space.type === 'property' ? space.group : space.type }
+  let after = state
+  let first: number | null = null
+  for (const { index, complete } of getMortgageCandidates(state, playerId)) {
+    if (complete || group(index) === group(position)) continue
+    const next = mortgageProperty(after, index)
+    if (next === after) continue
+    first ??= index
+    after = next
+    if (missingMoney(after) === null) return first
+  }
+  return null
+}
 
 /** Choose one legal liquidation step; domain rules remain responsible for legality. */
 export function chooseDebtLiquidationAction(state: GameState, playerId: number): DebtLiquidationAction {
@@ -34,42 +100,7 @@ export function chooseDebtLiquidationAction(state: GameState, playerId: number):
     }
   }
 
-  const edition = getEdition(state.editionId)
-  const groupIndexes = (group: string) => {
-    const ids = edition.colourGroups[group as keyof typeof edition.colourGroups] ?? []
-    return ids.map((id) => edition.spaces.findIndex((entry) => entry.id === id)).filter((index) => index >= 0)
-  }
-  const mortgageCandidates = ownedIndexes
-    .filter((index) => !state.mortgaged.includes(index))
-    .map((index) => {
-      const space = edition.spaces[index]?.space
-      if (!space || !['property', 'railroad', 'utility'].includes(space.type)) return null
-      const entry = edition.spaces[index]
-      const price = edition.pricing.mode === 'custom'
-        ? edition.pricing.prices?.[entry.id] ?? ('price' in space ? space.price : 0)
-        : ('price' in space ? space.price : 0)
-      let strategicPremium = 0
-      if (space.type === 'property') {
-        const group = groupIndexes(space.group)
-        const ownedCount = group.filter((member) => state.owners[member] === playerId).length
-        // Retain a complete colour set ahead of isolated streets.
-        if (group.length > 0 && ownedCount === group.length) strategicPremium += price * 2.5
-      } else if (space.type === 'railroad') {
-        const count = edition.spaces.filter((candidate, candidateIndex) =>
-          candidate.space.type === 'railroad' && state.owners[candidateIndex] === playerId,
-        ).length
-        strategicPremium += price * Math.max(0, count - 1) * 0.35
-      } else {
-        const count = edition.spaces.filter((candidate, candidateIndex) =>
-          candidate.space.type === 'utility' && state.owners[candidateIndex] === playerId,
-        ).length
-        strategicPremium += price * Math.max(0, count - 1) * 0.25
-      }
-      return { index, score: price + strategicPremium }
-    })
-    .filter((candidate): candidate is { index: number; score: number } => candidate !== null)
-    .sort((a, b) => a.score - b.score || a.index - b.index)
-
+  const mortgageCandidates = getMortgageCandidates(state, playerId)
   for (const candidate of mortgageCandidates) {
     if (mortgageProperty(state, candidate.index) !== state) {
       return { type: 'mortgageProperty', propertyIndex: candidate.index }

@@ -31,6 +31,7 @@ export function describeAdvice(advice: Advice, game: GameState, language: Langua
     case 'buy': return advice.reason === 'blocks'
       ? interpolate(t.blocks, { player: game.players.find(({ id }) => id === advice.playerId)?.name ?? '' })
       : t[advice.reason]
+    case 'raise': return advice.auction ? t.raise : t.raiseToBuy
     case 'pass': return t.pass
     case 'bid': return interpolate(t.bid, { amount: formatCurrency(advice.limit, edition, language) })
     case 'dropOut': return advice.reason === 'cash' ? t.dropCash : t.dropValue

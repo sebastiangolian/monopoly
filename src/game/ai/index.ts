@@ -57,7 +57,7 @@ function isLateGame(state: GameState): boolean {
 const LAST_SPACE_RESERVE = 0.25
 
 /** Whether the space under the current player is the last one missing from a colour, the railroads or the utilities. */
-function completesGroup(state: GameState, playerId: number): boolean {
+export function completesGroup(state: GameState, playerId: number): boolean {
   const spaces = getEdition(state.editionId).spaces.map(({ space }) => space)
   const position = state.players[state.current].position
   const groupOf = (index: number) => {

@@ -300,6 +300,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Follow-ups of a review of undo, player changes and the log | #342 |
 | All buildings of a colour sold at once, also when the bank has no houses | #343 |
 | The properties of the person, not of the computer that plays | #344 |
+| Hard computers mortgage to complete a colour, and a hint to do the same | #345 |
 
 ## Definition of done (version 1.0)
 
