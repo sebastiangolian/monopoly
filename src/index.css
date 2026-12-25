@@ -176,80 +176,8 @@ body {
   overflow: hidden;
 }
 
-.board-center-actions {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: clamp(0.25rem, 0.9cqw, 0.55rem);
-  width: min(100%, 24rem);
-  max-width: 100%;
-  min-width: 0;
-  padding: clamp(0.4rem, 1.6cqw, 1rem);
-  border: 1px solid rgb(23 35 29 / 18%);
-  border-radius: 0.75rem;
-  background: rgb(255 255 255 / 78%);
-  box-shadow: 0 0.4rem 1.2rem rgb(23 35 29 / 14%);
-  color: #17231d;
-  font-size: clamp(0.62rem, 1.8cqw, 1rem);
-  line-height: 1.2;
-}
-
-.board-center-actions__player {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  gap: 0.25rem 0.5rem;
-  font-size: 1.1em;
-  margin: 0;
-}
-
-.board-center-actions__location {
-  margin: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  opacity: 0.8;
-}
-
 /* Stage 55: the centre is the game table: brand and edition, current player with token and
    cash, two dice in every phase (blank before the first roll) and the primary action. */
-.board-center-actions__brand {
-  display: grid;
-  justify-items: center;
-  margin: 0 0 0.15em;
-  line-height: 1;
-}
-
-.board-center-actions__logo {
-  color: #0b6e4f;
-  font-size: 1.35em;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-
-.board-center-actions__edition {
-  margin-top: 0.3em;
-  color: #3f4a44;
-  font-size: 0.85em;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.board-center-actions__token {
-  align-self: center;
-  width: 0.85em;
-  height: 0.85em;
-  border: 1px solid rgb(0 0 0 / 40%);
-  border-radius: 50%;
-}
-
-.board-center-actions__cash {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.85;
-}
 
 .dice {
   display: inline-flex;
@@ -299,71 +227,6 @@ body {
   100% { transform: none; }
 }
 
-.board-center-actions__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.3rem;
-}
-
-.board-center-actions button {
-  min-height: 2.25rem;
-  padding: 0.35rem 0.75rem;
-  border: 1px solid #07583f;
-  border-radius: 0.4rem;
-  background: #0b6e4f;
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.board-center-actions button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.board-center-actions button:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.board-center-actions .board-center-actions__secondary {
-  border-color: #52645a;
-  background: #fff;
-  color: #17231d;
-}
-
-.board-center-actions__waiting {
-  margin: 0;
-  font-weight: 650;
-}
-
-.board-center-actions__buttons input {
-  width: min(7rem, 100%);
-  min-width: 4.5rem;
-  min-height: 2.25rem;
-  padding: 0.35rem;
-  border: 1px solid #52645a;
-  border-radius: 0.4rem;
-  background: #fff;
-  color: #17231d;
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-}
-
-.board-center-actions__bid-label {
-  max-width: 100%;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 600px) and (orientation: landscape) {
-  .game-layout__panel .panel__actions {
-    display: none;
-  }
-}
-
 /* ---- Board ---- */
 
 .board {
@@ -392,11 +255,6 @@ body {
   text-align: center;
   border: 1px solid var(--board-border);
   font-size: clamp(0.7rem, 2.4cqw, 1.2rem);
-}
-
-.board__placeholder {
-  margin: 0;
-  opacity: 0.6;
 }
 
 .space {
@@ -594,11 +452,6 @@ body {
   overflow: auto;
   max-height: 100%;
 }
-.panel__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
 .panel__players {
   list-style: none;
   margin: 0;
@@ -695,64 +548,6 @@ body {
 .panel__debt {
   color: #fff;
   font-weight: 650;
-}
-
-.panel__turn,
-.panel__message {
-  margin: 0;
-}
-
-/* The app shell is dark green; keep the turn summary readable on that surface. */
-.panel__turn { color: #fff; }
-.panel__round {
-  margin: 0.25rem 0 0;
-  color: #fff;
-  font-size: 0.9rem;
-}
-
-/* Every player's cash on the Game tab: a light card that reads on the dark and the light panel. */
-.panel__cash-list {
-  display: grid;
-  gap: 0.15rem;
-  margin: 0.5rem 0 0;
-  padding: 0.35rem;
-  list-style: none;
-  border-radius: 0.6rem;
-  background: #fff;
-  color: #171717;
-}
-.panel__cash-list li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.3rem 0.5rem;
-  border-radius: 0.4rem;
-}
-.panel__cash-list li.is-current {
-  background: #ecfdf5;
-  box-shadow: inset 3px 0 0 #0b6e4f;
-  font-weight: 700;
-}
-.panel__cash-token {
-  width: 0.85rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid rgb(0 0 0 / 35%);
-}
-.panel__cash-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.panel__cash-amount {
-  font-variant-numeric: tabular-nums;
-}
-.panel__cash-list li.is-bankrupt {
-  color: #57534e;
-}
-.panel__cash-list li.is-bankrupt .panel__cash-name {
-  text-decoration: line-through;
 }
 /* Stage 59: the new game screen is a light card with edition cards, player cards and a large
    Start game button, built from the shared control styles. */
@@ -1236,7 +1031,6 @@ body {
 .card-draw--communityChest { border-color: #1e88e5; }
 .card-draw__deck { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
 .card-draw__text { margin: 0.25rem 0; font-style: italic; }
-.card-draw__outcome { margin: 0; font-size: 0.9rem; }
 
 
 .panel__next-action {
@@ -2166,15 +1960,6 @@ body {
 .panel__auction-participants li[data-status='dropped'] {
   color: var(--color-text-muted);
 }
-.panel__auction-dot {
-  display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-inline-end: 0.35rem;
-  border: 1px solid rgb(0 0 0 / 35%);
-  border-radius: 50%;
-  vertical-align: -0.05em;
-}
 .panel__auction-participants li {
   display: flex;
   flex-wrap: wrap;
@@ -2382,31 +2167,7 @@ body {
   color: var(--color-info);
   font-weight: 700;
 }
-.panel__computer-thinking {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin: 0.4rem 0;
-  padding: 0.65rem 0.8rem;
-  border: 1px solid var(--color-info);
-  border-radius: 0.5rem;
-  background: var(--color-info-subtle);
-  color: var(--color-text-strong);
-  font-weight: 700;
-}
-.panel__computer-thinking[data-paused='true'] {
-  border-color: #64748b;
-  background: var(--color-surface-muted);
-  color: var(--color-text-strong);
-}
-.panel__computer-thinking-indicator {
-  color: var(--color-info);
-  font-size: 0.9rem;
-  animation: computer-thinking-pulse 1.2s ease-in-out infinite;
-}
-.panel__computer-thinking[data-paused='true'] .panel__computer-thinking-indicator { animation: none; color: #64748b; }
 @keyframes computer-thinking-pulse { 50% { opacity: 0.3; } }
-@media (prefers-reduced-motion: reduce) { .panel__computer-thinking-indicator { animation: none; } }
 /* Players' pieces belong to the phone log. */
 .game-log__token { display: none; }
 .game-log__meta {
@@ -2480,7 +2241,6 @@ body {
   min-height: 2.75rem;
 }
 
-.panel__actions button,
 .panel__debt-actions button {
   min-height: 2.75rem;
   max-width: 100%;
@@ -2787,13 +2547,11 @@ label:has(> input[type='radio']),
   cursor: pointer;
 }
 
-.panel__actions,
 .panel__debt-actions,
 .panel__trade-actions {
   gap: 0.65rem;
 }
 
-.panel__actions button,
 .panel__debt-actions button,
 .panel__trade-actions button {
   min-height: 2.75rem;
@@ -2823,14 +2581,6 @@ label:has(> input[type='radio']),
 }
 
 @media (max-width: 520px), (orientation: portrait) {
-  .panel__actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .panel__actions button {
-    width: 100%;
-    min-width: 0;
-  }
 
   .panel__debt-actions {
     display: grid;
@@ -3252,10 +3002,6 @@ label:has(> input[type='radio']),
     min-width: 0;
     overflow-wrap: anywhere;
   }
-
-  .panel > .panel__actions {
-    display: none;
-  }
 }
 
 
@@ -3434,10 +3180,6 @@ label:has(> input[type='radio']),
   display: none;
 }
 
-.panel__navigation-actions {
-  display: none;
-}
-
 @media (min-width: 600px) and (orientation: landscape) {
   .mobile-panel-tabs {
     display: grid;
@@ -3449,8 +3191,7 @@ label:has(> input[type='radio']),
     background: #fff;
   }
 
-  .mobile-panel-tabs button,
-  .panel__navigation-actions button {
+  .mobile-panel-tabs button {
     min-width: 0;
     min-height: 2.75rem;
     padding: 0.45rem 0.45rem;
@@ -3469,26 +3210,11 @@ label:has(> input[type='radio']),
     color: #14532d;
   }
 
-  .mobile-panel-tabs button:focus-visible,
-  .panel__navigation-actions button:focus-visible {
+  .mobile-panel-tabs button:focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
 
-  .panel__navigation-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin: 0 0 0.75rem;
-  }
-
-  .panel__navigation-trade {
-    border-color: #07583f !important;
-    background: #0b6e4f !important;
-    color: #fff !important;
-  }
-
-  .panel__trade-launch,
   .panel__restart > button {
     display: none;
   }
@@ -3566,11 +3292,6 @@ label:has(> input[type='radio']),
 /* Stage 31: transactional game flows use full-height, scroll-contained phone sheets. */
 .mobile-game-sheet {
   display: block;
-}
-
-.panel__trade-launch {
-  min-height: 2.75rem;
-  margin: 0.5rem 0;
 }
 
 @media (max-width: 599px), (orientation: portrait) {
@@ -3711,63 +3432,6 @@ label:has(> input[type='radio']),
 
 /* Stage 31: tablets in landscape keep the board and active controls side by side.
    Phones in landscape (up to 500px high) are in phone.css. */
-
-/* Stage 32: show the native browser install action only when it is available. */
-.pwa-install {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: min(100% - 2rem, 56rem);
-  margin: 0.5rem auto;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.65rem;
-  background: var(--color-primary-subtle);
-  color: var(--color-primary-ink);
-}
-
-.pwa-install p {
-  margin: 0.2rem 0 0;
-  font-size: 0.9rem;
-}
-
-.pwa-install button {
-  flex: 0 0 auto;
-  min-height: 2.75rem;
-  padding: 0.55rem 1rem;
-  border: 0;
-  border-radius: 0.45rem;
-  background: #0b6e4f;
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
-}
-
-.pwa-install button:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 3px;
-}
-
-@media (max-width: 420px) {
-  .pwa-install {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-inline: 0.25rem;
-    width: auto;
-  }
-}
-
-
-.pwa-ios-install ol {
-  margin: 0.5rem 0;
-  padding-left: 1.5rem;
-}
-
-.pwa-ios-install li {
-  margin: 0.25rem 0;
-}
 
 
 /* Stage 53: the wake-lock preference lives in the header's Settings menu (light surface). */
@@ -3958,29 +3622,9 @@ label:has(> input[type='radio']),
   overscroll-behavior: contain;
 }
 
-.board-center-actions {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.board-center-actions__buttons button {
+.mobile-panel-tabs button {
   min-width: 2.75rem;
   min-height: 2.75rem;
-}
-
-.mobile-panel-tabs button,
-.panel__navigation-actions button {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-}
-
-.panel__navigation-actions {
-  min-width: 0;
-}
-
-.panel__navigation-actions button {
-  flex: 0 1 auto;
-  overflow-wrap: anywhere;
 }
 
 .panel__players,
@@ -4068,13 +3712,6 @@ label:has(> input[type='radio']),
   }
 }
 
-@media (max-width: 380px) {
-
-  .panel__navigation-actions button {
-    flex: 1 1 100%;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -4094,37 +3731,6 @@ label:has(> input[type='radio']),
 /* The portrait phone rule above sizes the board by height only; on short, narrow phones keep the
    earlier cap so the board stays above the fixed action bar (360x640: it reached 352px and
    overlapped the bar). */
-
-/* Computer controls (shown only when a computer plays): label, speed select and
-   pause share one row, and a long label wraps instead of pushing the controls down.
-   The paused status and skip follow on their own rows, aligned to the start. */
-.panel__computer-speed {
-  display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(7rem, 1fr) auto;
-  align-items: center;
-  justify-items: start;
-  gap: var(--space-2);
-  margin: 0 0 0.75rem;
-}
-
-.panel__computer-speed label {
-  color: #fff;
-  font-weight: 650;
-}
-
-.panel__computer-speed select {
-  justify-self: stretch;
-  width: auto;
-}
-
-.panel__computer-speed > :not(label, select, .panel__computer-pause) {
-  grid-column: 1 / -1;
-}
-
-.panel__computer-paused {
-  margin: 0;
-  color: #fff;
-}
 
 /* The computer-speed label sits on the dark green panel in portrait layouts. In
    landscape on phones and tablets, and on wide desktop screens, the panel is light,
@@ -4197,25 +3803,13 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 }
 
 /* Primary: decisive actions and form submissions. */
-:is(.setup, .game-file) .setup__start,
-.panel__game-over > .panel__new-game,
-.board-center-actions button:not(.board-center-actions__secondary),
-.panel__auction-form button[type='submit'],
-.panel__trade-actions button:first-child,
-.panel__trade form > .trade-form__footer > button,
-.panel__debt-actions > button:first-child,
-.pwa-update button:not(.pwa-update__anyway),
-.pwa-install button,
-.app-error__actions button:first-child,
-.contextual-decision button:first-child,
-.mobile-action-bar__actions > button:not(.mobile-action-bar__secondary) {
+:is(.setup, .game-file) .setup__start, .panel__game-over > .panel__new-game, .panel__auction-form button[type='submit'], .panel__trade-actions button:first-child, .panel__trade form > .trade-form__footer > button, .panel__debt-actions > button:first-child, .pwa-update button:not(.pwa-update__anyway), .app-error__actions button:first-child, .contextual-decision button:first-child, .mobile-action-bar__actions > button:not(.mobile-action-bar__secondary) {
   border-color: var(--color-primary-hover);
   background: var(--color-primary);
   color: var(--color-text-on-primary);
 }
 
 /* A primary action that is not available yet must not look ready to press. */
-.board-center-actions button:not(.board-center-actions__secondary):disabled,
 .panel__auction-form button[type='submit']:disabled,
 .panel__debt-actions > button:first-child:disabled,
 .contextual-decision button:first-child:disabled,
@@ -4226,18 +3820,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 }
 
 @media (hover: hover) {
-  :is(.setup, .game-file) .setup__start:not(:disabled):hover,
-  .panel__game-over > .panel__new-game:not(:disabled):hover,
-  .board-center-actions button:not(:disabled):not(.board-center-actions__secondary):hover,
-  .panel__auction-form button[type='submit']:not(:disabled):hover,
-  .panel__trade-actions button:first-child:not(:disabled):hover,
-  .panel__trade form > .trade-form__footer > button:not(:disabled):hover,
-  .panel__debt-actions > button:first-child:not(:disabled):hover,
-  .pwa-update button:not(.pwa-update__anyway):not(:disabled):hover,
-  .pwa-install button:not(:disabled):hover,
-  .app-error__actions button:first-child:not(:disabled):hover,
-  .contextual-decision button:first-child:not(.share-result__button):not(:disabled):hover,
-  .mobile-action-bar__actions > button:not(.mobile-action-bar__secondary):not(:disabled):hover {
+  :is(.setup, .game-file) .setup__start:not(:disabled):hover, .panel__game-over > .panel__new-game:not(:disabled):hover, .panel__auction-form button[type='submit']:not(:disabled):hover, .panel__trade-actions button:first-child:not(:disabled):hover, .panel__trade form > .trade-form__footer > button:not(:disabled):hover, .panel__debt-actions > button:first-child:not(:disabled):hover, .pwa-update button:not(.pwa-update__anyway):not(:disabled):hover, .app-error__actions button:first-child:not(:disabled):hover, .contextual-decision button:first-child:not(.share-result__button):not(:disabled):hover, .mobile-action-bar__actions > button:not(.mobile-action-bar__secondary):not(:disabled):hover {
     border-color: var(--color-primary-active);
     background: var(--color-primary-hover);
     color: var(--color-text-on-primary);
@@ -4245,7 +3828,6 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 }
 
 /* Secondary: neutral actions. */
-.board-center-actions .board-center-actions__secondary,
 .contextual-decision .share-result > .share-result__button,
 .setup button:not(.setup__start),
 .mobile-action-bar__actions > .mobile-action-bar__secondary,
@@ -4261,8 +3843,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 .panel__trade-actions .panel__trade-reject,
 .panel__restart button,
 .header__settings-menu .header__restart,
-.panel__bankruptcy button,
-.app-error__actions .is-danger {
+.panel__bankruptcy button {
   border-color: var(--color-danger);
   background: var(--color-danger-subtle);
   color: var(--color-danger);
@@ -4272,8 +3853,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
   .panel__trade-actions .panel__trade-reject:not(:disabled):hover,
   .panel__restart button:not(:disabled):hover,
   .header__settings-menu .header__restart:not(:disabled):hover,
-  .panel__bankruptcy button:not(:disabled):hover,
-  .app-error__actions .is-danger:not(:disabled):hover {
+  .panel__bankruptcy button:not(:disabled):hover {
     border-color: var(--color-danger-hover);
     background: var(--color-danger-subtle);
     color: var(--color-danger-hover);
@@ -4281,10 +3861,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 }
 
 /* Ghost: navigation and low-emphasis actions. */
-.mobile-panel-tabs button,
-.panel__navigation-actions button,
-.panel__computer-pause,
-.panel__skip-to-human {
+.mobile-panel-tabs button {
   border-color: transparent;
   background: transparent;
   color: var(--color-text-strong);
@@ -4292,10 +3869,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 }
 
 @media (hover: hover) {
-  .mobile-panel-tabs button:not(:disabled):hover,
-  .panel__navigation-actions button:not(:disabled):hover,
-  .panel__computer-pause:not(:disabled):hover,
-  .panel__skip-to-human:not(:disabled):hover {
+  .mobile-panel-tabs button:not(:disabled):hover {
     border-color: var(--color-border);
     background: var(--state-hover-overlay);
   }
@@ -4331,7 +3905,6 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 
 /* Icon buttons keep a square target; markup may opt in with this class. */
 button.button--icon,
-button.icon-button,
 .space-dialog__close {
   width: var(--control-min-height);
   min-width: var(--control-min-height);
@@ -4474,9 +4047,6 @@ fieldset:disabled > legend {
 }
 
 /* Keep existing compact layouts while allowing the shared control treatment. */
-.board-center-actions__buttons input {
-  width: min(7rem, 100%);
-}
 .panel__auction-form input,
 .panel__trade select,
 .panel__trade input[type='number'] {

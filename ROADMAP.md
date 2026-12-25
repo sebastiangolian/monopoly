@@ -276,6 +276,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Text, dice and pieces that grow with a tablet | #318 |
 | One layout for phones, tablets and computers | #319 |
 | Fair swaps with a computer, whole amounts with enlarged text and other review findings | #320 |
+| The old computer layout removed from the code, styles and tests | #321 |
 
 ## Definition of done (version 1.0)
 

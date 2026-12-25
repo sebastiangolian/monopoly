@@ -23,7 +23,6 @@ type BoardProps = {
    */
   onCardStop?: (stop: CardStop | null) => void
   /** Phones only: elsewhere the card stands beside the board during the move. */
-  stopsAtCards?: boolean
   /** The card of a computer player goes by itself after a moment (`show`), stays while the computers are paused (`hold`) or does not stop the piece (`skip`). */
   computerCards?: 'show' | 'hold' | 'skip'
   /** Lets a person build and mortgage from the details of a space. */
@@ -117,7 +116,7 @@ export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' 
   return Array.from({ length: Math.abs(event.steps) }, (_, index) => (event.from + direction * (index + 1) + SPACES.length) % SPACES.length)
 }
 
-export default function Board({ children, overlay, game, language = 'en', onMovementChange, onCardStop, stopsAtCards = false, computerCards = 'show', onChangeGame, onAskForProperty }: BoardProps) {
+export default function Board({ children, overlay, game, language = 'en', onMovementChange, onCardStop, computerCards = 'show', onChangeGame, onAskForProperty }: BoardProps) {
   const t = getUi(language)
   const activePlayer = game.players[game.current]
   // Space names come from the selected edition; the shared SPACES list only defines the layout.
@@ -134,8 +133,6 @@ export default function Board({ children, overlay, game, language = 'en', onMove
   onMovementChangeRef.current = onMovementChange
   const onCardStopRef = useRef(onCardStop)
   onCardStopRef.current = onCardStop
-  const stopsAtCardsRef = useRef(stopsAtCards)
-  stopsAtCardsRef.current = stopsAtCards
   const computerCardsRef = useRef(computerCards)
   computerCardsRef.current = computerCards
   // The way on from a computer's card whose time ran out while the computers are paused.
@@ -313,7 +310,7 @@ export default function Board({ children, overlay, game, language = 'en', onMove
       const byComputer = player.controller === 'computer'
       // Somebody else has moved since, for example after "Skip to my turn": the card is old news.
       const passed = movementQueue.current.some(({ event }) => event.actorId !== player.id)
-      if (!card || !stopsAtCardsRef.current || (byComputer && (passed || computerCardsRef.current === 'skip'))) {
+      if (!card || (byComputer && (passed || computerCardsRef.current === 'skip'))) {
         animateStep(0)
         return
       }

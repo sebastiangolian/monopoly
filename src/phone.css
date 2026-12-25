@@ -135,353 +135,357 @@
   from { transform: translate(3rem, -5rem) rotateX(520deg) rotateY(-600deg) rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg)); }
 }
 
-@media (orientation: portrait), (orientation: landscape) {
-  .phone-status {
-    display: grid;
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 1.6cqw;
-    box-sizing: border-box;
-    /* Wide enough for most names of spaces in one line: a second line pushes the dice under the news. */
-    width: calc(100% - 5cqw);
-    height: calc(100% - 11cqw);
-    min-width: 0;
-    color: #17231d;
-    line-height: 1.15;
-  }
+.phone-status {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1.6cqw;
+  box-sizing: border-box;
+  /* Wide enough for most names of spaces in one line: a second line pushes the dice under the news. */
+  width: calc(100% - 5cqw);
+  height: calc(100% - 11cqw);
+  min-width: 0;
+  color: #17231d;
+  line-height: 1.15;
+}
 
-  .phone-status p {
-    max-width: 100%;
-    margin: 0;
-  }
+.phone-status p {
+  max-width: 100%;
+  margin: 0;
+}
 
-  .phone-status__head {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.25rem 0.75rem;
-    max-width: 100%;
-  }
+.phone-status__head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  max-width: 100%;
+}
 
-  .phone-status__turn {
-    display: flex;
-    align-items: center;
-    gap: 0.35em;
-    min-width: 0;
-    font-size: clamp(min(0.9rem, 5.4cqw), 4.2cqw, 1.15rem);
-  }
+.phone-status__turn {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  min-width: 0;
+  font-size: clamp(min(0.9rem, 5.4cqw), 4.2cqw, 1.15rem);
+}
 
-  .phone-status__turn strong {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+.phone-status__turn strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  .phone-status__token {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 1.45em;
-    height: 1.45em;
-    border: 1.5px solid #fff;
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 50%);
-  }
+.phone-status__token {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 50%);
+}
 
-  .phone-status__round {
-    flex: none;
-    font-size: clamp(min(0.72rem, 4.3cqw), 3cqw, 0.85rem);
-    font-weight: 650;
-  }
+.phone-status__round {
+  flex: none;
+  font-size: clamp(min(0.72rem, 4.3cqw), 3cqw, 0.85rem);
+  font-weight: 650;
+}
 
-  .phone-space-card {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 0.15rem;
-    box-sizing: border-box;
-    width: min(100%, 15rem);
-    padding: min(0.45rem, 1.7cqh) min(0.6rem, 2.6cqw);
-    overflow: hidden;
-    border: 1.5px solid #26332c;
-    border-radius: 0.6rem;
-    background: #fffdf6;
-    box-shadow: 0 0.2rem 0.7rem rgb(23 35 29 / 28%);
-    text-align: center;
-  }
+.phone-space-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.15rem;
+  box-sizing: border-box;
+  width: min(100%, 15rem);
+  padding: min(0.45rem, 1.7cqh) min(0.6rem, 2.6cqw);
+  overflow: hidden;
+  border: 1.5px solid #26332c;
+  border-radius: 0.6rem;
+  background: #fffdf6;
+  box-shadow: 0 0.2rem 0.7rem rgb(23 35 29 / 28%);
+  text-align: center;
+}
 
-  .phone-space-card--property {
-    padding-top: min(1.05rem, 4cqh);
-  }
+.phone-space-card--property {
+  padding-top: min(1.05rem, 4cqh);
+}
 
-  .phone-space-card--property::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: min(0.65rem, 2.5cqh);
-    border-bottom: 1.5px solid #26332c;
-    background: var(--group-color);
-  }
+.phone-space-card--property::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(0.65rem, 2.5cqh);
+  border-bottom: 1.5px solid #26332c;
+  background: var(--group-color);
+}
 
-  .phone-space-card__icon {
-    font-size: 1.5rem;
-    line-height: 1;
-  }
+.phone-space-card__icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
 
-  .phone-status__space {
-    font-size: clamp(min(0.95rem, 5.6cqw), 4.6cqw, 1.2rem);
-    font-weight: 750;
-    overflow-wrap: anywhere;
-  }
+.phone-status__space {
+  font-size: clamp(min(0.95rem, 5.6cqw), 4.6cqw, 1.2rem);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
 
-  .phone-space-card__detail {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.1rem 0.45rem;
-    font-size: clamp(min(0.78rem, 4.6cqw), 3.5cqw, 0.92rem);
-  }
+.phone-space-card__detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem 0.45rem;
+  font-size: clamp(min(0.78rem, 4.6cqw), 3.5cqw, 0.92rem);
+}
 
-  .phone-space-card__owner {
-    max-width: min(9rem, 100%);
-    box-sizing: border-box;
-    padding: 0.05rem 0.45rem;
-    overflow: hidden;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--owner-color) 82%, #000);
-    color: #fff;
-    font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+.phone-space-card__owner {
+  max-width: min(9rem, 100%);
+  box-sizing: border-box;
+  padding: 0.05rem 0.45rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--owner-color) 82%, #000);
+  color: #fff;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  .phone-space-card__owner[data-owner-number='4'] {
-    background: var(--owner-color);
-    color: #1f1f1f;
-  }
+.phone-space-card__owner[data-owner-number='4'] {
+  background: var(--owner-color);
+  color: #1f1f1f;
+}
 
-  .phone-status__roll {
-    position: relative;
-    display: grid;
-    align-self: start;
-    justify-items: center;
-    margin-top: 2.5cqh;
-    /* Everything on the table grows with the text only as far as the board has room for it. */
-    padding: min(0.6rem, 1.8cqh) min(1rem, 4cqw);
-    border-radius: 1rem;
-  }
+.phone-status__roll {
+  position: relative;
+  display: grid;
+  align-self: start;
+  justify-items: center;
+  margin-top: 2.5cqh;
+  /* Everything on the table grows with the text only as far as the board has room for it. */
+  padding: min(0.6rem, 1.8cqh) min(1rem, 4cqw);
+  border-radius: 1rem;
+}
 
-  .phone-status__dice {
-    gap: min(1.4rem, 7cqw);
-  }
+.phone-status__dice {
+  gap: min(1.4rem, 7cqw);
+}
 
-  .phone-status__dice .die--solid {
-    --die: clamp(min(2.1rem, 12.5cqw), min(14cqw, 9.5cqh), 3.6rem);
-  }
+.phone-status__dice .die--solid {
+  --die: clamp(min(2.1rem, 12.5cqw), min(14cqw, 9.5cqh), 3.6rem);
+}
 
-  .phone-status__dice[data-rolled='false'] .die--solid {
-    opacity: 1;
-  }
+.phone-status__dice[data-rolled='false'] .die--solid {
+  opacity: 1;
+}
 
-  .phone-status .phone-status__roll-hint {
-    margin-top: min(0.7rem, 2.6cqh);
-    color: #0a5a41;
-    font-size: clamp(min(0.72rem, 4.3cqw), 3cqw, 0.82rem);
-    font-weight: 650;
-  }
+.phone-status .phone-status__roll-hint {
+  margin-top: min(0.7rem, 2.6cqh);
+  color: #0a5a41;
+  font-size: clamp(min(0.72rem, 4.3cqw), 3cqw, 0.82rem);
+  font-weight: 650;
+}
 
-  .phone-status__roll-target:not(.space__details-trigger) {
-    position: absolute;
-    inset: 0;
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    border-radius: inherit;
-    background: none;
-    box-shadow: none;
-  }
+.phone-status__roll-target:not(.space__details-trigger) {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  box-shadow: none;
+}
 
-  /* The dice wait for the player's finger. */
-  .phone-status__roll[data-ready='true'] {
-    background: rgb(255 255 255 / 45%);
-    box-shadow: 0 0 0 2px rgb(11 110 79 / 55%);
-  }
+/* The dice wait for the player's finger. */
 
-  .phone-status__decks {
-    display: none;
-  }
+.phone-status__roll[data-ready='true'] {
+  background: rgb(255 255 255 / 45%);
+  box-shadow: 0 0 0 2px rgb(11 110 79 / 55%);
+}
 
-  .phone-status__event {
-    grid-row: 5;
-    display: -webkit-box;
-    overflow: hidden;
-    font-size: clamp(min(0.75rem, 4.5cqw), 3.2cqw, 0.88rem);
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
+.phone-status__decks {
+  display: none;
+}
 
-  /* What the others did since the player's last turn, a line for each. */
-  .phone-status__recap {
-    display: grid;
-    grid-row: 5;
-    gap: 0.2rem;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    font-size: clamp(min(0.75rem, 4.5cqw), 3.2cqw, 0.88rem);
-    list-style: none;
-    text-align: start;
-  }
+.phone-status__event {
+  grid-row: 5;
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: clamp(min(0.75rem, 4.5cqw), 3.2cqw, 0.88rem);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 
-  .phone-status__recap > li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 0.35rem;
-  }
+/* What the others did since the player's last turn, a line for each. */
 
-  .phone-status__recap > li > span:last-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+.phone-status__recap {
+  display: grid;
+  grid-row: 5;
+  gap: 0.2rem;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(min(0.75rem, 4.5cqw), 3.2cqw, 0.88rem);
+  list-style: none;
+  text-align: start;
+}
 
-  /* A trade names streets and a player: it may take more lines, so that both can be read. */
-  .phone-status__recap > li[data-event='trade'] > span:last-child {
-    display: -webkit-box;
-    white-space: normal;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
+.phone-status__recap > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem;
+}
 
-  /* The notification takes the place of the latest event. */
-  .app:has(.game-notification:not(.game-notification--turn)) :is(.phone-status__event, .phone-status__recap) {
-    visibility: hidden;
-  }
+.phone-status__recap > li > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  .game-notification {
-    top: auto;
-    bottom: 16.5%;
-    display: grid;
-    justify-items: center;
-    gap: 0.35rem;
-    width: min(66%, 20rem);
-    padding: 0.5rem 0.6rem;
-    border: 1.5px solid #26332c;
-    border-radius: 0.8rem;
-    background: #fffdf6;
-    font-size: 0.8rem;
-    line-height: 1.25;
-    text-align: center;
-  }
+/* A trade names streets and a player: it may take more lines, so that both can be read. */
 
-  /* A new turn: a ribbon in the player's colour across the table, above the dice. */
-  .game-notification--turn {
-    top: 16.5%;
-    bottom: auto;
-    display: block;
-    width: min(66%, 24rem);
-    padding: 0;
-    overflow: hidden;
-    border: 0;
-    background: color-mix(in srgb, var(--player-color) 82%, #000);
-    color: #fff;
-    box-shadow: 0 0 0 3px #fff, 0 0.6rem 1.6rem rgb(0 0 0 / 45%);
-  }
+.phone-status__recap > li[data-event='trade'] > span:last-child {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
 
-  .turn-banner {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.8rem;
-    padding: 0.7rem 0.9rem;
-  }
+/* The notification takes the place of the latest event. */
 
-  .turn-banner[data-player-number='4'] {
-    background: var(--player-color);
-    color: #1f1f1f;
-  }
+.app:has(.game-notification:not(.game-notification--turn)) :is(.phone-status__event, .phone-status__recap) {
+  visibility: hidden;
+}
 
-  .turn-banner__piece {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 3.4rem;
-    height: 3.4rem;
-    border: 3px solid #fff;
-    border-radius: 50%;
-    background: var(--player-color);
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
-  }
+.game-notification {
+  top: auto;
+  bottom: 16.5%;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: min(66%, 20rem);
+  padding: 0.5rem 0.6rem;
+  border: 1.5px solid #26332c;
+  border-radius: 0.8rem;
+  background: #fffdf6;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-align: center;
+}
 
-  .turn-banner__text {
-    display: grid;
-    min-width: 0;
-    line-height: 1.15;
-    text-align: start;
-  }
+/* A new turn: a ribbon in the player's colour across the table, above the dice. */
 
-  .turn-banner__label {
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
+.game-notification--turn {
+  top: 16.5%;
+  bottom: auto;
+  display: block;
+  width: min(66%, 24rem);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: color-mix(in srgb, var(--player-color) 82%, #000);
+  color: #fff;
+  box-shadow: 0 0 0 3px #fff, 0 0.6rem 1.6rem rgb(0 0 0 / 45%);
+}
 
-  .turn-banner strong {
-    overflow: hidden;
-    font-size: 1.45rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+.turn-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.9rem;
+}
 
-  /* Who pays whom: two pieces with the amount travelling between them. */
-  .money-transfer {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    order: -1;
-    gap: 0.4rem;
-    width: 100%;
-  }
+.turn-banner[data-player-number='4'] {
+  background: var(--player-color);
+  color: #1f1f1f;
+}
 
-  .money-transfer__party {
-    display: grid;
-    place-items: center;
-    width: min(2rem, 9vw);
-    height: min(2rem, 9vw);
-    border: 2px solid #fff;
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
-  }
+.turn-banner__piece {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--player-color);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
+}
 
-  .money-transfer__party--bank {
-    border-radius: 0.5rem;
-    background: #3d4a43;
-    color: #fff;
-  }
+.turn-banner__text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.15;
+  text-align: start;
+}
 
-  .money-transfer__party svg {
-    width: 82%;
-    height: 82%;
-  }
+.turn-banner__label {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 
-  .money-transfer__amount {
-    position: relative;
-    padding: 0.2rem min(1rem, 5vw) 0.2rem min(0.4rem, 2vw);
-    background: #0b6e4f;
-    clip-path: polygon(0 18%, calc(100% - 0.9rem) 18%, calc(100% - 0.9rem) 0, 100% 50%, calc(100% - 0.9rem) 100%, calc(100% - 0.9rem) 82%, 0 82%);
-    color: #fff;
-    font-size: min(1.05rem, 6vw);
-    font-variant-numeric: tabular-nums;
-    font-weight: 800;
-    line-height: 1.6;
-    white-space: nowrap;
-  }
+.turn-banner strong {
+  overflow: hidden;
+  font-size: 1.45rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Who pays whom: two pieces with the amount travelling between them. */
+
+.money-transfer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  order: -1;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.money-transfer__party {
+  display: grid;
+  place-items: center;
+  width: min(2rem, 9vw);
+  height: min(2rem, 9vw);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
+}
+
+.money-transfer__party--bank {
+  border-radius: 0.5rem;
+  background: #3d4a43;
+  color: #fff;
+}
+
+.money-transfer__party svg {
+  width: 82%;
+  height: 82%;
+}
+
+.money-transfer__amount {
+  position: relative;
+  padding: 0.2rem min(1rem, 5vw) 0.2rem min(0.4rem, 2vw);
+  background: #0b6e4f;
+  clip-path: polygon(0 18%, calc(100% - 0.9rem) 18%, calc(100% - 0.9rem) 0, 100% 50%, calc(100% - 0.9rem) 100%, calc(100% - 0.9rem) 82%, 0 82%);
+  color: #fff;
+  font-size: min(1.05rem, 6vw);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1.6;
+  white-space: nowrap;
 }
 
 /* Low upright screens: a payment stays below the dice, also with long names. */
@@ -570,368 +574,301 @@
 
 /* The board: every space with its name, owner, houses and pieces. Its proportions and the room
    for the names follow below for each orientation. */
-@media (orientation: portrait), (orientation: landscape) {
-  .board-viewport__stage {
-    height: 100%;
-    aspect-ratio: auto;
-    border-radius: 0.5rem;
-  }
-
-  .board-viewport__stage .board {
-    height: 100%;
-    aspect-ratio: auto;
-    overflow: hidden;
-    border-radius: 0.5rem;
-    container-type: size;
-  }
-
-  .board .space {
-    padding: 1px;
-  }
-
-  .board .space .space__content {
-    gap: 1px;
-    padding: 0;
-  }
-
-  .space--top .space__band,
-  .space--bottom .space__band {
-    height: 0.75rem;
-  }
-
-  .space--left .space__band,
-  .space--right .space__band {
-    width: 0.5rem;
-  }
-
-  .board .space--top.space--property { padding-bottom: 0.8rem; }
-  .board .space--bottom.space--property { padding-top: 0.8rem; }
-  .board .space--left.space--property { padding-right: 0.55rem; }
-  .board .space--right.space--property { padding-left: 0.55rem; }
-
-  /* The font follows the longest word and the number of lines, so a name always fits its space
-     and never breaks in the wrong place. The room is measured along and across the lines. */
-  .board .space--corner {
-    --name-across: 2.5rem;
-  }
-
-  .board .space__name,
-  .board[data-zoom-detail] .space__name {
-    display: block;
-    width: auto;
-    font-size: clamp(6.5px, min(var(--name-along) / var(--name-width), var(--name-across) / (var(--name-lines) * 1.05)), max(11px, min(1.9cqw, 2.3cqh)));
-    font-weight: 650;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    hyphens: manual;
-    -webkit-hyphens: manual;
-  }
-
-  .board :is(.space__name-full, .space__name-abbreviation) {
-    display: none;
-  }
-
-  .board .space__name-phone {
-    display: inline;
-    letter-spacing: inherit;
-  }
-
-  .board .space__note,
-  .board[data-zoom-detail] .space__note {
-    display: block;
-    font-size: clamp(8px, 2.35cqw, max(10px, min(1.7cqw, 2cqh)));
-    line-height: 1;
-    letter-spacing: -0.04em;
-    opacity: 1;
-  }
-
-  .board .space__note-prefix {
-    display: none;
-  }
-
-  .board .space__icon,
-  .board[data-zoom-detail] .space__icon {
-    font-size: 1rem;
-  }
-
-  /* "Tax" is in the name; the amount needs the room more than an icon. */
-  .board .space--tax .space__icon {
-    display: none;
-  }
-
-  .board .space--corner .space__icon {
-    font-size: 1.6rem;
-  }
-
-  /* Side spaces are low: the icon stands beside the price. */
-  .board .space--property {
-    justify-content: center;
-    background-color: #fbfaf2;
-  }
-
-  :is(.space--left, .space--right) .space__content {
-    flex-flow: row wrap;
-    align-content: center;
-  }
-
-  :is(.space--left, .space--right) .space__name {
-    flex: 0 0 100%;
-  }
-
-  .board :is(.space--left, .space--right) .space__icon {
-    font-size: 0.7rem;
-  }
-
-  /* An owned space wears its owner's colour, and the owner's tag takes the place of the price,
-     which matters only until somebody buys the space. */
-  .board .space--owned {
-    --note-room: 0.75rem;
-    background: color-mix(in srgb, var(--owner-color) 24%, #fff);
-    box-shadow: none;
-  }
-
-  .board .space--owned :is(.space__note, .space__icon) {
-    display: none;
-  }
-
-  .space .space__indicators {
-    inset: 0;
-    width: auto;
-    height: auto;
-  }
-
-  .space .space__ownership {
-    position: absolute;
-    width: auto;
-    min-width: 0;
-    height: 0.7rem;
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 2px;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
-    inset: auto 1px 1px;
-  }
-
-  .space .space__ownership-initials {
-    font-size: 0.6rem;
-    letter-spacing: 0.02em;
-  }
-
-  .space--top .space__ownership {
-    inset: 1px 1px auto;
-  }
-
-  .space--left.space--property .space__ownership {
-    right: calc(0.5rem + 1px);
-  }
-
-  .space--right.space--property .space__ownership {
-    left: calc(0.5rem + 1px);
-  }
-
-  .board .space--owned:not(.space--top) {
-    padding-bottom: 0.75rem;
-  }
-
-  .board .space--owned.space--top {
-    padding-top: 0.75rem;
-  }
-
-  .board .space--owned.space--bottom:not(.space--property) {
-    padding-top: 1px;
-  }
-
-  .board .space--owned.space--top:not(.space--property) {
-    padding-bottom: 1px;
-  }
-
-  /* Houses stand on the colour band; on the sides the band widens to hold them. */
-  .space .space__buildings {
-    position: absolute;
-    gap: 0;
-    font-size: min(0.68rem, 1.95cqw);
-  }
-
-  .space .space__buildings--hotel {
-    font-size: 0.7rem;
-  }
-
-  .space--top .space__buildings,
-  .space--bottom .space__buildings {
-    inset-inline: 0;
-    height: 0.75rem;
-  }
-
-  .space--bottom .space__buildings { top: 0; }
-  .space--top .space__buildings { bottom: 0; }
-
-  .space--left .space__buildings,
-  .space--right .space__buildings {
-    inset-block: 0;
-    width: 0.5rem;
-    font-size: min(0.62rem, 1.9cqh);
-  }
-
-  .space--left .space__buildings { right: 0; }
-  .space--right .space__buildings { left: 0; }
-
-  :is(.space--left, .space--right) .building--hotel {
-    width: 1em;
-    rotate: 90deg;
-  }
-
-  /* A mortgaged space is crossed out with stripes and earns nothing; its name stays readable. */
-  .board .space--mortgaged {
-    background: repeating-linear-gradient(135deg, #e2e2e2 0 4px, #f7f7f7 4px 8px);
-  }
-
-  .space--mortgaged .space__band {
-    opacity: 0.45;
-  }
-
-  .board .space--mortgaged .space__name {
-    color: #4a4a4a;
-    text-decoration: none;
-  }
-
-  .space .space__mortgage {
-    position: absolute;
-    right: 1px;
-    bottom: 1px;
-    z-index: 1;
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 2px;
-    font-size: 0.55rem;
-  }
-
-  /* A mortgaged street has no houses, so the mark stands on its colour band, clear of the owner's initials. */
-  .space--property .space__mortgage,
-  :is(.space--top, .space--bottom) .space__mortgage {
-    inset: 1px 0 auto;
-    margin-inline: auto;
-  }
-
-  .space--top .space__mortgage {
-    inset: auto 0 1px;
-  }
-
-  :is(.space--left, .space--right).space--property .space__mortgage {
-    inset: 0 0 0 auto;
-    width: 0.5rem;
-    margin-block: auto;
-    border-inline-width: 0;
-    font-size: 0.5rem;
-  }
-
-  .space--right.space--property .space__mortgage {
-    inset: 0 auto 0 0;
-  }
-
-  /* The playing pieces stand on the inner edge of their space, half on the table: the name stays
-     readable. Players who share a space stand close behind each other. */
-  .space .space__tokens {
-    display: flex;
-    gap: 0;
-    padding: 0;
-    background: none;
-  }
-
-  .space__tokens .token {
-    flex: none;
-    width: clamp(24px, 6.8cqw, max(30px, min(5.2cqw, 6cqh)));
-    height: clamp(24px, 6.8cqw, max(30px, min(5.2cqw, 6cqh)));
-  }
-
-  .space__tokens .token + .token {
-    margin-left: -9px;
-  }
-
-  .space--bottom .space__tokens { bottom: calc(100% - 0.7rem); }
-  .space--top .space__tokens { top: calc(100% - 0.7rem); }
-  .space--left .space__tokens { left: calc(100% - 0.7rem); }
-  .space--right .space__tokens { right: calc(100% - 0.7rem); }
-
-  /* Spaces without a colour band have their name closer to the edge. */
-  .space--bottom:not(.space--property) .space__tokens { bottom: calc(100% - 0.3rem); }
-  .space--top:not(.space--property) .space__tokens { top: calc(100% - 0.3rem); }
-  .space--left:not(.space--property) .space__tokens { left: calc(100% - 0.3rem); }
-  .space--right:not(.space--property) .space__tokens { right: calc(100% - 0.3rem); }
-
-  /* The corners are large enough to hold everybody; their name moves down. */
-  .space--corner .space__tokens {
-    display: grid;
-    grid-template-columns: repeat(2, max-content);
-    inset: 3px auto auto 50%;
-    translate: -50%;
-  }
-
-  .space--corner .space__tokens .token:nth-child(even) {
-    margin-left: -7px;
-  }
-
-  .space--corner .space__tokens .token:nth-child(odd) {
-    margin-left: 0;
-  }
-
-  .space--corner .space__tokens .token:nth-child(n + 3) {
-    margin-top: -6px;
-  }
-
-  /* Three or four pieces are smaller, so that they leave the name of the corner free. */
-  .space--corner .space__tokens:has(> :nth-child(3)) {
-    inset-block-start: 2px;
-  }
-
-  .space--corner .space__tokens:has(> :nth-child(3)) .token {
-    width: max(20px, min(3.6cqw, 4.2cqh));
-    height: max(20px, min(3.6cqw, 4.2cqh));
-  }
-
-  .space--corner .space__tokens:has(> :nth-child(3)) .token:nth-child(even) {
-    margin-left: -2px;
-  }
-
-  .space--corner .space__tokens:has(> :nth-child(3)) .token.is-active {
-    box-shadow: 0 0 0 1px #171717, 0 0 0 3px #ffd23f;
-    animation: none;
-  }
-
-  .space--corner:has(> .space__tokens) {
-    justify-content: flex-end;
-    padding-bottom: 0.3rem;
-  }
-
-  .board .space--corner:has(> .space__tokens) .space__icon {
-    display: none;
-  }
-
-  .token.is-active {
-    z-index: 2;
-    outline: 0;
-    box-shadow: 0 0 0 2px #171717, 0 0 0 5px #ffd23f, 0 3px 8px 4px rgb(0 0 0 / 35%);
-  }
-
-  .space__tokens .token.is-active:not(.token--moving) {
-    animation-name: phone-token-pulse;
-  }
-
-  /* The current player's space is framed in gold, around its own borders. */
-  .board .space--active-player {
-    outline: 0;
-    background-image: none;
-  }
-
-  .space--active-player::after {
-    content: '';
-    position: absolute;
-    z-index: 4;
-    inset: -2px;
-    border: 3px solid #ffc400;
-    box-shadow: 0 0 0 1.5px #171717;
-    pointer-events: none;
-  }
+.board-viewport__stage {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0.5rem;
+}
+.board-viewport__stage .board {
+  height: 100%;
+  aspect-ratio: auto;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  container-type: size;
+}
+.board .space {
+  padding: 1px;
+}
+.board .space .space__content {
+  gap: 1px;
+  padding: 0;
+}
+.space--top .space__band,
+.space--bottom .space__band {
+  height: 0.75rem;
+}
+.space--left .space__band,
+.space--right .space__band {
+  width: 0.5rem;
+}
+.board .space--top.space--property { padding-bottom: 0.8rem; }
+.board .space--bottom.space--property { padding-top: 0.8rem; }
+.board .space--left.space--property { padding-right: 0.55rem; }
+.board .space--right.space--property { padding-left: 0.55rem; }
+/* The font follows the longest word and the number of lines, so a name always fits its space
+   and never breaks in the wrong place. The room is measured along and across the lines. */
+.board .space--corner {
+  --name-across: 2.5rem;
+}
+.board .space__name,
+.board[data-zoom-detail] .space__name {
+  display: block;
+  width: auto;
+  font-size: clamp(6.5px, min(var(--name-along) / var(--name-width), var(--name-across) / (var(--name-lines) * 1.05)), max(11px, min(1.9cqw, 2.3cqh)));
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+.board :is(.space__name-full, .space__name-abbreviation) {
+  display: none;
+}
+.board .space__name-phone {
+  display: inline;
+  letter-spacing: inherit;
+}
+.board .space__note,
+.board[data-zoom-detail] .space__note {
+  display: block;
+  font-size: clamp(8px, 2.35cqw, max(10px, min(1.7cqw, 2cqh)));
+  line-height: 1;
+  letter-spacing: -0.04em;
+  opacity: 1;
+}
+.board .space__note-prefix {
+  display: none;
+}
+.board .space__icon,
+.board[data-zoom-detail] .space__icon {
+  font-size: 1rem;
+}
+/* "Tax" is in the name; the amount needs the room more than an icon. */
+.board .space--tax .space__icon {
+  display: none;
+}
+.board .space--corner .space__icon {
+  font-size: 1.6rem;
+}
+/* Side spaces are low: the icon stands beside the price. */
+.board .space--property {
+  justify-content: center;
+  background-color: #fbfaf2;
+}
+:is(.space--left, .space--right) .space__content {
+  flex-flow: row wrap;
+  align-content: center;
+}
+:is(.space--left, .space--right) .space__name {
+  flex: 0 0 100%;
+}
+.board :is(.space--left, .space--right) .space__icon {
+  font-size: 0.7rem;
+}
+/* An owned space wears its owner's colour, and the owner's tag takes the place of the price,
+   which matters only until somebody buys the space. */
+.board .space--owned {
+  --note-room: 0.75rem;
+  background: color-mix(in srgb, var(--owner-color) 24%, #fff);
+  box-shadow: none;
+}
+.board .space--owned :is(.space__note, .space__icon) {
+  display: none;
+}
+.space .space__indicators {
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+.space .space__ownership {
+  position: absolute;
+  width: auto;
+  min-width: 0;
+  height: 0.7rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
+  inset: auto 1px 1px;
+}
+.space .space__ownership-initials {
+  font-size: 0.6rem;
+  letter-spacing: 0.02em;
+}
+.space--top .space__ownership {
+  inset: 1px 1px auto;
+}
+.space--left.space--property .space__ownership {
+  right: calc(0.5rem + 1px);
+}
+.space--right.space--property .space__ownership {
+  left: calc(0.5rem + 1px);
+}
+.board .space--owned:not(.space--top) {
+  padding-bottom: 0.75rem;
+}
+.board .space--owned.space--top {
+  padding-top: 0.75rem;
+}
+.board .space--owned.space--bottom:not(.space--property) {
+  padding-top: 1px;
+}
+.board .space--owned.space--top:not(.space--property) {
+  padding-bottom: 1px;
+}
+/* Houses stand on the colour band; on the sides the band widens to hold them. */
+.space .space__buildings {
+  position: absolute;
+  gap: 0;
+  font-size: min(0.68rem, 1.95cqw);
+}
+.space .space__buildings--hotel {
+  font-size: 0.7rem;
+}
+.space--top .space__buildings,
+.space--bottom .space__buildings {
+  inset-inline: 0;
+  height: 0.75rem;
+}
+.space--bottom .space__buildings { top: 0; }
+.space--top .space__buildings { bottom: 0; }
+.space--left .space__buildings,
+.space--right .space__buildings {
+  inset-block: 0;
+  width: 0.5rem;
+  font-size: min(0.62rem, 1.9cqh);
+}
+.space--left .space__buildings { right: 0; }
+.space--right .space__buildings { left: 0; }
+:is(.space--left, .space--right) .building--hotel {
+  width: 1em;
+  rotate: 90deg;
+}
+/* A mortgaged space is crossed out with stripes and earns nothing; its name stays readable. */
+.board .space--mortgaged {
+  background: repeating-linear-gradient(135deg, #e2e2e2 0 4px, #f7f7f7 4px 8px);
+}
+.space--mortgaged .space__band {
+  opacity: 0.45;
+}
+.board .space--mortgaged .space__name {
+  color: #4a4a4a;
+  text-decoration: none;
+}
+.space .space__mortgage {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  z-index: 1;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  font-size: 0.55rem;
+}
+/* A mortgaged street has no houses, so the mark stands on its colour band, clear of the owner's initials. */
+.space--property .space__mortgage,
+:is(.space--top, .space--bottom) .space__mortgage {
+  inset: 1px 0 auto;
+  margin-inline: auto;
+}
+.space--top .space__mortgage {
+  inset: auto 0 1px;
+}
+:is(.space--left, .space--right).space--property .space__mortgage {
+  inset: 0 0 0 auto;
+  width: 0.5rem;
+  margin-block: auto;
+  border-inline-width: 0;
+  font-size: 0.5rem;
+}
+.space--right.space--property .space__mortgage {
+  inset: 0 auto 0 0;
+}
+/* The playing pieces stand on the inner edge of their space, half on the table: the name stays
+   readable. Players who share a space stand close behind each other. */
+.space .space__tokens {
+  display: flex;
+  gap: 0;
+  padding: 0;
+  background: none;
+}
+.space__tokens .token {
+  flex: none;
+  width: clamp(24px, 6.8cqw, max(30px, min(5.2cqw, 6cqh)));
+  height: clamp(24px, 6.8cqw, max(30px, min(5.2cqw, 6cqh)));
+}
+.space__tokens .token + .token {
+  margin-left: -9px;
+}
+.space--bottom .space__tokens { bottom: calc(100% - 0.7rem); }
+.space--top .space__tokens { top: calc(100% - 0.7rem); }
+.space--left .space__tokens { left: calc(100% - 0.7rem); }
+.space--right .space__tokens { right: calc(100% - 0.7rem); }
+/* Spaces without a colour band have their name closer to the edge. */
+.space--bottom:not(.space--property) .space__tokens { bottom: calc(100% - 0.3rem); }
+.space--top:not(.space--property) .space__tokens { top: calc(100% - 0.3rem); }
+.space--left:not(.space--property) .space__tokens { left: calc(100% - 0.3rem); }
+.space--right:not(.space--property) .space__tokens { right: calc(100% - 0.3rem); }
+/* The corners are large enough to hold everybody; their name moves down. */
+.space--corner .space__tokens {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  inset: 3px auto auto 50%;
+  translate: -50%;
+}
+.space--corner .space__tokens .token:nth-child(even) {
+  margin-left: -7px;
+}
+.space--corner .space__tokens .token:nth-child(odd) {
+  margin-left: 0;
+}
+.space--corner .space__tokens .token:nth-child(n + 3) {
+  margin-top: -6px;
+}
+/* Three or four pieces are smaller, so that they leave the name of the corner free. */
+.space--corner .space__tokens:has(> :nth-child(3)) {
+  inset-block-start: 2px;
+}
+.space--corner .space__tokens:has(> :nth-child(3)) .token {
+  width: max(20px, min(3.6cqw, 4.2cqh));
+  height: max(20px, min(3.6cqw, 4.2cqh));
+}
+.space--corner .space__tokens:has(> :nth-child(3)) .token:nth-child(even) {
+  margin-left: -2px;
+}
+.space--corner .space__tokens:has(> :nth-child(3)) .token.is-active {
+  box-shadow: 0 0 0 1px #171717, 0 0 0 3px #ffd23f;
+  animation: none;
+}
+.space--corner:has(> .space__tokens) {
+  justify-content: flex-end;
+  padding-bottom: 0.3rem;
+}
+.board .space--corner:has(> .space__tokens) .space__icon {
+  display: none;
+}
+.token.is-active {
+  z-index: 2;
+  outline: 0;
+  box-shadow: 0 0 0 2px #171717, 0 0 0 5px #ffd23f, 0 3px 8px 4px rgb(0 0 0 / 35%);
+}
+.space__tokens .token.is-active:not(.token--moving) {
+  animation-name: phone-token-pulse;
+}
+/* The current player's space is framed in gold, around its own borders. */
+.board .space--active-player {
+  outline: 0;
+  background-image: none;
+}
+.space--active-player::after {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  inset: -2px;
+  border: 3px solid #ffc400;
+  box-shadow: 0 0 0 1.5px #171717;
+  pointer-events: none;
 }
 
 /* The card piles lie on the free part of a tall table; larger text needs a taller one. */
@@ -1670,2478 +1607,2124 @@
 }
 
 /* Both orientations. */
-@media (orientation: portrait), (orientation: landscape) {
-  /* Safari zooms the page into a field with letters below 16 px, and the game then no longer fits the screen. */
-  .panel .panel__auction-form input,
-  .panel .panel__trade input[type='number'],
-  .header .header__language select,
-  .setup .setup__difficulty select {
-    font-size: max(16px, 1rem);
+/* Safari zooms the page into a field with letters below 16 px, and the game then no longer fits the screen. */
+.panel .panel__auction-form input,
+.panel .panel__trade input[type='number'],
+.header .header__language select,
+.setup .setup__difficulty select {
+  font-size: max(16px, 1rem);
+}
+.app:has(.game-layout) {
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.header {
+  padding-block: 0.15rem;
+}
+/* An available update waits in one low row, so the board keeps its size. */
+.pwa-update {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.15rem 0.5rem;
+  border-block-width: 1px;
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+.pwa-update button {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+}
+/* The save failed: the reason and both choices. */
+.pwa-update:has(.pwa-update__anyway) {
+  flex-wrap: wrap;
+  padding-block: 0.4rem;
+  font-size: 0.78rem;
+}
+.pwa-update:has(.pwa-update__anyway) > [role='status'] {
+  display: none;
+}
+.pwa-update:has(.pwa-update__anyway) > button {
+  flex: 1 1 0;
+}
+/* During a game the players' cards take the place of the title. */
+.header--hud {
+  gap: min(0.35rem, 2vw);
+  padding: 0.3rem min(0.35rem, 2vw);
+}
+.header--hud .header__title,
+.header__settings-button > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.header__settings-button svg {
+  width: min(1.25rem, 6vw);
+  height: min(1.25rem, 6vw);
+}
+/* Enlarged text does not widen the button: the cards of the players need the room. */
+.header--hud .header__settings-button {
+  width: min(2.75rem, max(44px, 13vw));
+  min-width: 0;
+  padding-inline: 0;
+}
+.header__settings-menu {
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
+}
+.header__settings-menu .header__language {
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: inherit;
+}
+.header__settings-menu .header__language > span {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+}
+.header__settings-menu select {
+  min-width: 8.5rem;
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
+.header__computer-speed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.header__settings-menu .header__version {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+.player-hud {
+  display: grid;
+  flex: 1;
+  /* A card is never narrower than its cash; the names share what is left. */
+  grid-auto-columns: minmax(max-content, 1fr);
+  grid-auto-flow: column;
+  gap: min(0.3rem, 1.4vw);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.player-hud__card {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 0.05rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.2rem min(0.3rem, 1.4vw);
+  border: 2px solid transparent;
+  border-bottom-color: var(--player-color);
+  border-radius: 0.6rem;
+  background: rgb(4 48 34 / 60%);
+  color: #fff;
+  line-height: 1.15;
+}
+.player-hud__card.is-current {
+  border-color: var(--player-color);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 2px #fff, 0 0.2rem 0.7rem rgb(0 0 0 / 35%);
+  color: var(--color-text-strong);
+}
+/* What a player just gained or lost drops out of their card. */
+.player-hud__change {
+  position: absolute;
+  z-index: 960;
+  top: calc(100% - 0.35rem);
+  left: 50%;
+  padding: 0.1rem 0.5rem;
+  border: 1.5px solid #fff;
+  border-radius: 999px;
+  box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 40%);
+  color: #fff;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-decoration: none;
+  translate: -50%;
+}
+.player-hud__change--gain {
+  background: #14733f;
+}
+.player-hud__change--loss {
+  background: #b42318;
+}
+.player-hud__card:first-child .player-hud__change {
+  left: 0;
+  translate: 0;
+}
+.player-hud__card.is-bankrupt {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.player-hud__name {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  /* A long name does not widen the card. */
+  width: 0;
+  min-width: 100%;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.player-hud__name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Four names: the last letter fades, as dots would take the room of two more letters. */
+.player-hud:has(> :nth-child(4)) .player-hud__name {
+  gap: 0.15rem;
+  letter-spacing: -0.02em;
+}
+.player-hud:has(> :nth-child(4)) .player-hud__card {
+  padding-inline: min(0.3rem, 1vw);
+}
+.player-hud:has(> :nth-child(4)) .player-hud__name-text {
+  flex: 1;
+  text-overflow: clip;
+  mask-image: linear-gradient(to left, transparent, #000 0.5rem);
+}
+.player-hud__token {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: var(--player-color);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
+}
+.player-hud__cash {
+  overflow: hidden;
+  /* The room for the digits of all cards, shared by their number. Enlarged text gets no more than there is. */
+  font-size: min(clamp(0.85rem, 4vw, 1.05rem), max(min(0.6rem, 10px, 3.3vw), (100vw - min(8.5rem, 49vw)) / (var(--cash-total) * 0.66)));
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.game-layout > .board-viewport {
+  position: relative;
+  margin-block: 0;
+}
+.board__center {
+  padding: 1.5cqw;
+}
+/* Pinch or double-tap to zoom. The controls appear over the board only while it is zoomed in
+   (or when they get keyboard focus), so they take no space from the board. */
+.board-viewport__controls {
+  position: absolute;
+  z-index: 910;
+  inset-inline: 0;
+  bottom: 0.5rem;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.25rem;
+  border-radius: var(--radius-lg);
+  background: rgb(16 24 20 / 78%);
+  color: #fff;
+}
+.board-viewport__controls[data-zoomed='false']:not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+.board-viewport__zoom {
+  min-width: 3rem;
+  padding-inline-end: 0.35rem;
+}
+/* The game's navigation: an icon above a short label. */
+.mobile-panel-tabs {
+  position: static;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  border: 0;
+  background: var(--color-surface);
+}
+.mobile-panel-tabs button {
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+  padding: 0.2rem 0;
+  border: 0;
+  border-radius: 0;
+  font-size: clamp(0.66rem, 3vw, 0.75rem);
+  line-height: 1.2;
+}
+.mobile-panel-tabs button[aria-selected='true'] {
+  border: 0;
+  background: linear-gradient(var(--color-primary-line) 0 3px, var(--color-primary-subtle) 3px);
+  box-shadow: none;
+}
+.mobile-panel-tabs .tab-icon {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+/* Players, properties and the log open as sheets over the board and scroll on their own. */
+.panel > [data-mobile-tab]:not([data-mobile-tab='game']) {
+  position: absolute;
+  z-index: 920;
+  margin: 0;
+  padding: 0.75rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: var(--color-surface-raised);
+  box-shadow: 0 -0.25rem 1.5rem rgb(0 0 0 / 35%);
+  color: var(--color-text-strong);
+}
+/* One row: whose turn it is on the left, the action on the right. */
+.mobile-action-bar {
+  position: static;
+  z-index: 930;
+  box-sizing: border-box;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 14%);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.5rem;
+}
+.mobile-action-bar__status {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.15rem;
+  overflow: visible;
+  font-size: 0.85rem;
+}
+.mobile-action-bar__status strong {
+  max-width: 7rem;
+}
+.mobile-action-bar__actions {
+  display: flex;
+  flex: 1 1 9rem;
+  gap: 0.4rem;
+  width: auto;
+}
+.mobile-action-bar__actions:empty {
+  display: none;
+}
+.mobile-action-bar__actions > button {
+  flex: 1 1 0;
+  min-height: 3rem;
+  border-radius: 0.8rem;
+  font-size: 1.05rem;
+  line-height: 1.15;
+}
+/* The piece is on its way; the next roll waits for it. */
+.mobile-action-bar__actions > button[aria-disabled='true'] {
+  border-color: var(--color-busy);
+  background: var(--color-busy);
+  color: var(--color-text-strong);
+}
+.mobile-action-bar__actions:has(> .mobile-action-bar__secondary:not(.mobile-action-bar__trade)) > button {
+  padding-inline: 0.35rem;
+  font-size: clamp(0.75rem, 3.6vmin, 0.95rem);
+}
+.mobile-action-bar__actions > .mobile-action-bar__trade {
+  flex: 0 0 3.25rem;
+  padding: 0;
+}
+.mobile-action-bar__trade .tab-icon,
+.mobile-action-bar__pause svg {
+  width: min(1.5rem, 7vw);
+  height: min(1.5rem, 7vw);
+}
+/* Paying a debt or declaring bankruptcy needs the whole row; the cards show who is on turn. */
+.mobile-action-bar__status:has(+ .mobile-action-bar__actions > .mobile-action-bar__secondary:not(.mobile-action-bar__trade, .mobile-action-bar__pause)):not(.mobile-action-bar--computer > *) {
+  display: none;
+}
+/* The name keeps room for itself: in a narrow column the label of the skip button takes two lines instead. */
+.mobile-action-bar--computer .mobile-action-bar__status {
+  flex: 1 1 0;
+  justify-content: start;
+  min-width: 5.75rem;
+}
+.mobile-action-bar--computer .mobile-action-bar__status strong {
+  display: -webkit-box;
+  min-width: 0;
+  max-width: none;
+  overflow: hidden;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.mobile-action-bar--computer .mobile-action-bar__actions {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.mobile-action-bar--computer .mobile-action-bar__actions > button {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: min-content;
+  padding-inline: clamp(0.4rem, 2vw, 0.7rem);
+  overflow-wrap: normal;
+  white-space: normal;
+  text-wrap: balance;
+}
+.mobile-action-bar--computer .mobile-action-bar__actions > .mobile-action-bar__pause {
+  flex: none;
+}
+/* The action bar shows who is thinking and holds pause and skip. */
+.panel__restart:empty {
+  display: none;
+}
+/* "Restart?" and "Declare bankruptcy?" stand over everything, also over the players' cards,
+   which fill the column beside the board when the phone is on its side. */
+:is(.panel__restart, .mobile-game-sheet) [role='alertdialog'] {
+  position: fixed;
+  z-index: 1002;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  gap: 0.6rem;
+  box-sizing: border-box;
+  width: min(100vw - 2rem, 26rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 1rem;
+  overflow-y: auto;
+  translate: -50% -50%;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 58%);
+}
+:is(.panel__restart, .mobile-game-sheet) [role='alertdialog'] > :is(h2, h3, p) {
+  margin: 0;
+}
+:is(.panel__restart, .mobile-game-sheet) [role='alertdialog'] > button {
+  width: 100%;
+  min-height: 2.9rem;
+  margin: 0;
+  border: 1px solid #b91c1c;
+  background: #b91c1c;
+  color: #fff;
+}
+:is(.panel__restart, .mobile-game-sheet) [role='alertdialog'] > button[data-dialog-initial-focus] {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+}
+/* A drawn card or a bankruptcy summary lies on the table until it is closed. */
+.panel > .panel__notice {
+  position: absolute;
+  z-index: 940;
+  max-height: 60dvh;
+  margin: 0;
+  padding: 0.9rem;
+  overflow-y: auto;
+  border-radius: 0.9rem;
+  background: var(--color-surface);
+  box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 45%);
+  color: var(--color-text-strong);
+}
+.panel__notice-close {
+  width: 100%;
+  margin-top: 0.6rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel > .card-draw {
+    animation: phone-card-turn 520ms cubic-bezier(0.2, 0.8, 0.3, 1.1);
   }
 
-  .app:has(.game-layout) {
-    overscroll-behavior: none;
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
-    -webkit-tap-highlight-color: transparent;
+  .panel > .mobile-game-sheet[role='dialog']:not(.panel__game-over) {
+    animation: phone-sheet-rise 220ms ease-out;
   }
-
-  .header {
-    padding-block: 0.15rem;
-  }
-
-  /* An available update waits in one low row, so the board keeps its size. */
-  .pwa-update {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.15rem 0.5rem;
-    border-block-width: 1px;
-    font-size: 0.85rem;
-    line-height: 1.2;
-  }
-
-  .pwa-update button {
-    flex: none;
-    min-height: 2.75rem;
-    padding: 0.25rem 0.75rem;
-  }
-
-  /* The save failed: the reason and both choices. */
-  .pwa-update:has(.pwa-update__anyway) {
-    flex-wrap: wrap;
-    padding-block: 0.4rem;
-    font-size: 0.78rem;
-  }
-
-  .pwa-update:has(.pwa-update__anyway) > [role='status'] {
-    display: none;
-  }
-
-  .pwa-update:has(.pwa-update__anyway) > button {
-    flex: 1 1 0;
-  }
-
-  /* During a game the players' cards take the place of the title. */
-  .header--hud {
-    gap: min(0.35rem, 2vw);
-    padding: 0.3rem min(0.35rem, 2vw);
-  }
-
-  .header--hud .header__title,
-  .header__settings-button > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .header__settings-button svg {
-    width: min(1.25rem, 6vw);
-    height: min(1.25rem, 6vw);
-  }
-
-  /* Enlarged text does not widen the button: the cards of the players need the room. */
-  .header--hud .header__settings-button {
-    width: min(2.75rem, max(44px, 13vw));
-    min-width: 0;
-    padding-inline: 0;
-  }
-
-  .header__settings-menu {
-    max-height: calc(100dvh - 5rem);
-    overflow-y: auto;
-  }
-
-  .header__settings-menu .header__language {
-    justify-content: space-between;
-    gap: 0.75rem;
-    font-size: inherit;
-  }
-
-  .header__settings-menu .header__language > span {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip: auto;
-  }
-
-  .header__settings-menu select {
-    min-width: 8.5rem;
-    min-height: 2.75rem;
-    font-size: 1rem;
-  }
-
-  .header__computer-speed {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  .header__settings-menu .header__version {
-    color: var(--color-text-muted);
-    font-size: 0.75rem;
-  }
-
-  .player-hud {
-    display: grid;
-    flex: 1;
-    /* A card is never narrower than its cash; the names share what is left. */
-    grid-auto-columns: minmax(max-content, 1fr);
-    grid-auto-flow: column;
-    gap: min(0.3rem, 1.4vw);
-    min-width: 0;
+}
+/* Chance and Community Chest: a card turned over on the table. */
+.panel > .card-draw {
+  --card-colour: #e8710a;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 0.9rem;
+  border: 0.45rem solid var(--card-colour);
+  border-radius: 1rem;
+  background: #fffdf6;
+  text-align: center;
+}
+.panel > .card-draw--communityChest {
+  --from-pile: 4rem;
+  --card-colour: #1e6fc2;
+}
+.card-draw .card-draw__figure {
+  display: block;
+  color: var(--card-colour);
+  font-size: 3.6rem;
+  line-height: 1;
+}
+.card-draw .card-draw__deck {
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+}
+.card-draw .card-draw__text {
+  margin: 0;
+  font-size: 1.1rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.card-draw .panel__notice-close:not(.space__details-trigger) {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary);
+  color: #fff;
+}
+/* An open sheet holds its own buttons, so the action bar behind it goes away;
+   it keeps its place, so the board does not move. */
+.panel:has(> .mobile-game-sheet[role='dialog']) > .mobile-action-bar {
+  visibility: hidden;
+}
+/* Purchase, Jail, auction and debt rise from the bottom and keep the board and the cash in view. */
+.panel > .mobile-game-sheet[data-game-sheet='purchase'],
+.panel > .mobile-game-sheet[data-game-sheet='jail'],
+.panel > .mobile-game-sheet[data-game-sheet='auction'],
+.panel > .mobile-game-sheet[data-game-sheet='trade-confirmation'][data-revealed='true'],
+.panel > .mobile-game-sheet[data-game-sheet='debt'][role='dialog'] {
+  display: grid !important;
+  align-content: start;
+  grid-auto-rows: max-content;
+  gap: 0.5rem;
+  top: auto;
+  bottom: 0;
+  height: auto;
+  max-height: 80dvh;
+  padding: 0.85rem 0.85rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
+  border-radius: 1rem 1rem 0 0;
+  box-shadow: 0 0 0 100vmax rgb(16 24 20 / 22%), 0 -0.5rem 1.75rem rgb(16 24 20 / 35%);
+}
+.panel > .mobile-game-sheet:is([data-game-sheet='purchase'], [data-game-sheet='jail'], [data-game-sheet='auction'], [data-game-sheet='trade-confirmation'][data-revealed='true'], [data-game-sheet='debt'][role='dialog']) {
+  & > h2 {
     margin: 0;
     padding: 0;
-    list-style: none;
+    border: 0;
+    font-size: 1.05rem;
   }
 
-  .player-hud__card {
-    position: relative;
-    display: grid;
-    align-content: center;
-    gap: 0.05rem;
-    min-width: 0;
-    min-height: 2.75rem;
-    padding: 0.2rem min(0.3rem, 1.4vw);
-    border: 2px solid transparent;
-    border-bottom-color: var(--player-color);
-    border-radius: 0.6rem;
-    background: rgb(4 48 34 / 60%);
-    color: #fff;
-    line-height: 1.15;
-  }
-
-  .player-hud__card.is-current {
-    border-color: var(--player-color);
-    background: var(--color-surface);
-    box-shadow: 0 0 0 2px #fff, 0 0.2rem 0.7rem rgb(0 0 0 / 35%);
-    color: var(--color-text-strong);
-  }
-
-  /* What a player just gained or lost drops out of their card. */
-  .player-hud__change {
-    position: absolute;
-    z-index: 960;
-    top: calc(100% - 0.35rem);
-    left: 50%;
-    padding: 0.1rem 0.5rem;
-    border: 1.5px solid #fff;
-    border-radius: 999px;
-    box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 40%);
-    color: #fff;
-    font-size: 0.95rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-    text-decoration: none;
-    translate: -50%;
-  }
-
-  .player-hud__change--gain {
-    background: #14733f;
-  }
-
-  .player-hud__change--loss {
-    background: #b42318;
-  }
-
-  .player-hud__card:first-child .player-hud__change {
-    left: 0;
-    translate: 0;
-  }
-
-  .player-hud__card.is-bankrupt {
-    opacity: 0.6;
-    text-decoration: line-through;
-  }
-
-  .player-hud__name {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    /* A long name does not widen the card. */
-    width: 0;
-    min-width: 100%;
-    font-size: 0.72rem;
-    font-weight: 600;
-  }
-
-  .player-hud__name-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* Four names: the last letter fades, as dots would take the room of two more letters. */
-  .player-hud:has(> :nth-child(4)) .player-hud__name {
-    gap: 0.15rem;
-    letter-spacing: -0.02em;
-  }
-
-  .player-hud:has(> :nth-child(4)) .player-hud__card {
-    padding-inline: min(0.3rem, 1vw);
-  }
-
-  .player-hud:has(> :nth-child(4)) .player-hud__name-text {
-    flex: 1;
-    text-overflow: clip;
-    mask-image: linear-gradient(to left, transparent, #000 0.5rem);
-  }
-
-  .player-hud__token {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 1.1rem;
-    height: 1.1rem;
-    border: 1.5px solid #fff;
-    border-radius: 50%;
-    background: var(--player-color);
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
-  }
-
-  .player-hud__cash {
-    overflow: hidden;
-    /* The room for the digits of all cards, shared by their number. Enlarged text gets no more than there is. */
-    font-size: min(clamp(0.85rem, 4vw, 1.05rem), max(min(0.6rem, 10px, 3.3vw), (100vw - min(8.5rem, 49vw)) / (var(--cash-total) * 0.66)));
-    font-variant-numeric: tabular-nums;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    white-space: nowrap;
-  }
-
-  .game-layout > .board-viewport {
-    position: relative;
-    margin-block: 0;
-  }
-
-  .board__center {
-    padding: 1.5cqw;
-  }
-
-  .board-center-actions {
-    display: none;
-  }
-
-  /* Pinch or double-tap to zoom. The controls appear over the board only while it is zoomed in
-     (or when they get keyboard focus), so they take no space from the board. */
-  .board-viewport__controls {
-    position: absolute;
-    z-index: 910;
-    inset-inline: 0;
-    bottom: 0.5rem;
-    width: fit-content;
-    margin-inline: auto;
-    padding: 0.25rem;
-    border-radius: var(--radius-lg);
-    background: rgb(16 24 20 / 78%);
-    color: #fff;
-  }
-
-  .board-viewport__controls[data-zoomed='false']:not(:focus-within) {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .board-viewport__zoom {
-    min-width: 3rem;
-    padding-inline-end: 0.35rem;
-  }
-
-  /* The game's navigation: an icon above a short label. */
-  .mobile-panel-tabs {
-    position: static;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
+  & > p {
     margin: 0;
-    border: 0;
-    background: var(--color-surface);
+    font-size: 0.9rem;
   }
 
-  .mobile-panel-tabs button {
-    flex-direction: column;
-    gap: 0.05rem;
-    min-width: 0;
-    padding: 0.2rem 0;
+  & .panel__debt-actions {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.5rem;
+    margin: 0.15rem 0 0;
+    padding: 0;
     border: 0;
-    border-radius: 0;
-    font-size: clamp(0.66rem, 3vw, 0.75rem);
-    line-height: 1.2;
   }
 
-  .mobile-panel-tabs button[aria-selected='true'] {
-    border: 0;
-    background: linear-gradient(var(--color-primary-line) 0 3px, var(--color-primary-subtle) 3px);
+  & .panel__debt-actions > button {
+    position: static;
+    width: 100%;
+    min-height: 3rem;
+    margin: 0;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.95rem;
     box-shadow: none;
   }
-
-  .mobile-panel-tabs .tab-icon {
-    display: block;
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-
-  /* Players, properties and the log open as sheets over the board and scroll on their own. */
-  .panel > [data-mobile-tab]:not([data-mobile-tab='game']) {
-    position: absolute;
-    z-index: 920;
-    margin: 0;
-    padding: 0.75rem;
-    overflow: hidden auto;
-    overscroll-behavior: contain;
-    border: 0;
-    background: var(--color-surface-raised);
-    box-shadow: 0 -0.25rem 1.5rem rgb(0 0 0 / 35%);
-    color: var(--color-text-strong);
-  }
-
-  /* The cards above the board and its centre show the turn, the round and the cash. */
-  .panel > .panel__game-summary,
-  .panel > .panel__navigation-actions {
-    display: none;
-  }
-
-  /* One row: whose turn it is on the left, the action on the right. */
-  .mobile-action-bar {
-    position: static;
-    z-index: 930;
-    box-sizing: border-box;
-    border-top: 1px solid var(--color-border);
-    background: var(--color-surface);
-    box-shadow: 0 -4px 16px rgb(0 0 0 / 14%);
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.4rem 0.5rem;
-  }
-
-  .mobile-action-bar__status {
-    display: flex;
-    flex: 0 1 auto;
-    align-items: center;
-    gap: 0.35rem;
-    min-width: 0;
-    min-height: 0;
-    padding: 0.15rem;
-    overflow: visible;
-    font-size: 0.85rem;
-  }
-
-  .mobile-action-bar__status strong {
-    max-width: 7rem;
-  }
-
-  .mobile-action-bar__actions {
-    display: flex;
-    flex: 1 1 9rem;
-    gap: 0.4rem;
-    width: auto;
-  }
-
-  .mobile-action-bar__actions:empty {
-    display: none;
-  }
-
-  .mobile-action-bar__actions > button {
-    flex: 1 1 0;
-    min-height: 3rem;
-    border-radius: 0.8rem;
-    font-size: 1.05rem;
-    line-height: 1.15;
-  }
-
-  /* The piece is on its way; the next roll waits for it. */
-  .mobile-action-bar__actions > button[aria-disabled='true'] {
-    border-color: var(--color-busy);
-    background: var(--color-busy);
-    color: var(--color-text-strong);
-  }
-
-  .mobile-action-bar__actions:has(> .mobile-action-bar__secondary:not(.mobile-action-bar__trade)) > button {
-    padding-inline: 0.35rem;
-    font-size: clamp(0.75rem, 3.6vmin, 0.95rem);
-  }
-
-  .mobile-action-bar__actions > .mobile-action-bar__trade {
-    flex: 0 0 3.25rem;
-    padding: 0;
-  }
-
-  .mobile-action-bar__trade .tab-icon,
-  .mobile-action-bar__pause svg {
-    width: min(1.5rem, 7vw);
-    height: min(1.5rem, 7vw);
-  }
-
-  /* Paying a debt or declaring bankruptcy needs the whole row; the cards show who is on turn. */
-  .mobile-action-bar__status:has(+ .mobile-action-bar__actions > .mobile-action-bar__secondary:not(.mobile-action-bar__trade, .mobile-action-bar__pause)):not(.mobile-action-bar--computer > *) {
-    display: none;
-  }
-
-  /* The name keeps room for itself: in a narrow column the label of the skip button takes two lines instead. */
-  .mobile-action-bar--computer .mobile-action-bar__status {
-    flex: 1 1 0;
-    justify-content: start;
-    min-width: 5.75rem;
-  }
-
-  .mobile-action-bar--computer .mobile-action-bar__status strong {
-    display: -webkit-box;
-    min-width: 0;
-    max-width: none;
-    overflow: hidden;
-    white-space: normal;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .mobile-action-bar--computer .mobile-action-bar__actions {
-    display: flex;
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-
-  .mobile-action-bar--computer .mobile-action-bar__actions > button {
-    flex: 0 1 auto;
-    width: auto;
-    min-width: min-content;
-    padding-inline: clamp(0.4rem, 2vw, 0.7rem);
-    overflow-wrap: normal;
-    white-space: normal;
-    text-wrap: balance;
-  }
-
-  .mobile-action-bar--computer .mobile-action-bar__actions > .mobile-action-bar__pause {
-    flex: none;
-  }
-
-  /* The action bar shows who is thinking and holds pause and skip. */
-  .panel > .panel__computer-thinking,
-  .panel__restart:empty {
-    display: none;
-  }
-
-  /* "Restart?" and "Declare bankruptcy?" stand over everything, also over the players' cards,
-     which fill the column beside the board when the phone is on its side. */
-  :is(.panel__restart, .mobile-game-sheet) [role='alertdialog'] {
-    position: fixed;
-    z-index: 1002;
-    top: 50%;
-    left: 50%;
-    display: grid;
-    gap: 0.6rem;
-    box-sizing: border-box;
-    width: min(100vw - 2rem, 26rem);
-    max-height: calc(100dvh - 2rem);
-    padding: 1rem;
-    overflow-y: auto;
-    translate: -50% -50%;
-    border: 0;
-    border-radius: 1rem;
-    background: var(--color-surface);
-    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 58%);
-  }
-
-  :is(.panel__restart, .mobile-game-sheet) [role='alertdialog'] > :is(h2, h3, p) {
-    margin: 0;
-  }
-
-  :is(.panel__restart, .mobile-game-sheet) [role='alertdialog'] > button {
-    width: 100%;
-    min-height: 2.9rem;
-    margin: 0;
-    border: 1px solid #b91c1c;
-    background: #b91c1c;
-    color: #fff;
-  }
-
-  :is(.panel__restart, .mobile-game-sheet) [role='alertdialog'] > button[data-dialog-initial-focus] {
-    border-color: var(--color-border-strong);
-    background: var(--color-surface);
-    color: var(--color-text-strong);
-  }
-
-  /* A drawn card or a bankruptcy summary lies on the table until it is closed. */
-  .panel > .panel__notice {
-    position: absolute;
-    z-index: 940;
-    max-height: 60dvh;
-    margin: 0;
-    padding: 0.9rem;
-    overflow-y: auto;
-    border-radius: 0.9rem;
-    background: var(--color-surface);
-    box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 45%);
-    color: var(--color-text-strong);
-  }
-
-  .panel__notice-close {
-    width: 100%;
-    margin-top: 0.6rem;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .panel > .card-draw {
-      animation: phone-card-turn 520ms cubic-bezier(0.2, 0.8, 0.3, 1.1);
-    }
-
-    .panel > .mobile-game-sheet[role='dialog']:not(.panel__game-over) {
-      animation: phone-sheet-rise 220ms ease-out;
-    }
-  }
-
-  /* Chance and Community Chest: a card turned over on the table. */
-  .panel > .card-draw {
-    --card-colour: #e8710a;
-    display: grid;
-    justify-items: center;
-    gap: 0.4rem;
-    padding: 0.9rem;
-    border: 0.45rem solid var(--card-colour);
-    border-radius: 1rem;
-    background: #fffdf6;
-    text-align: center;
-  }
-
-  .panel > .card-draw--communityChest {
-    --from-pile: 4rem;
-    --card-colour: #1e6fc2;
-  }
-
-  .card-draw .card-draw__figure {
-    display: block;
-    color: var(--card-colour);
-    font-size: 3.6rem;
-    line-height: 1;
-  }
-
-  .card-draw .card-draw__deck {
-    font-size: 0.95rem;
-    letter-spacing: 0.08em;
-  }
-
-  .card-draw .card-draw__text {
-    margin: 0;
-    font-size: 1.1rem;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 1.35;
-  }
-
-  .card-draw .panel__notice-close:not(.space__details-trigger) {
-    border-color: var(--color-primary-hover);
-    background: var(--color-primary);
-    color: #fff;
-  }
-
-  /* An open sheet holds its own buttons, so the action bar behind it goes away;
-     it keeps its place, so the board does not move. */
-  .panel:has(> .mobile-game-sheet[role='dialog']) > .mobile-action-bar {
-    visibility: hidden;
-  }
-
-  /* Purchase, Jail, auction and debt rise from the bottom and keep the board and the cash in view. */
-  .panel > .mobile-game-sheet[data-game-sheet='purchase'],
-  .panel > .mobile-game-sheet[data-game-sheet='jail'],
-  .panel > .mobile-game-sheet[data-game-sheet='auction'],
-  .panel > .mobile-game-sheet[data-game-sheet='trade-confirmation'][data-revealed='true'],
-  .panel > .mobile-game-sheet[data-game-sheet='debt'][role='dialog'] {
-    display: grid !important;
-    align-content: start;
-    grid-auto-rows: max-content;
-    gap: 0.5rem;
-    top: auto;
-    bottom: 0;
-    height: auto;
-    max-height: 80dvh;
-    padding: 0.85rem 0.85rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
-    border-radius: 1rem 1rem 0 0;
-    box-shadow: 0 0 0 100vmax rgb(16 24 20 / 22%), 0 -0.5rem 1.75rem rgb(16 24 20 / 35%);
-  }
-
-  .panel > .mobile-game-sheet:is([data-game-sheet='purchase'], [data-game-sheet='jail'], [data-game-sheet='auction'], [data-game-sheet='trade-confirmation'][data-revealed='true'], [data-game-sheet='debt'][role='dialog']) {
-    & > h2 {
-      margin: 0;
-      padding: 0;
-      border: 0;
-      font-size: 1.05rem;
-    }
-
-    & > p {
-      margin: 0;
-      font-size: 0.9rem;
-    }
-
-    & .panel__debt-actions {
-      position: static;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-      gap: 0.5rem;
-      margin: 0.15rem 0 0;
-      padding: 0;
-      border: 0;
-    }
-
-    & .panel__debt-actions > button {
-      position: static;
-      width: 100%;
-      min-height: 3rem;
-      margin: 0;
-      padding: 0.4rem 0.5rem;
-      font-size: 0.95rem;
-      box-shadow: none;
-    }
-  }
-
-  .panel > .mobile-game-sheet {
-    font-size: 0.95rem;
-  }
-
-  /* Six rents in a row, also with large text. */
-  .rent-strip-box {
-    container-type: inline-size;
-    min-width: 0;
-  }
-
-  .rent-strip dd {
-    font-size: min(0.85rem, 3.5vw, 100cqi / (var(--cells) * (var(--longest) * 0.66 + 0.5)));
-  }
-
-  /* A title deed: the street's name on its colour, the price below. */
-  .panel__auction-property {
+}
+.panel > .mobile-game-sheet {
+  font-size: 0.95rem;
+}
+/* Six rents in a row, also with large text. */
+.rent-strip-box {
+  container-type: inline-size;
+  min-width: 0;
+}
+.rent-strip dd {
+  font-size: min(0.85rem, 3.5vw, 100cqi / (var(--cells) * (var(--longest) * 0.66 + 0.5)));
+}
+/* A title deed: the street's name on its colour, the price below. */
+.panel__auction-property {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border: 2px solid #26332c;
+  border-radius: 0.7rem;
+  background: #fffdf6;
+  box-shadow: 0 0.2rem 0.7rem rgb(23 35 29 / 22%);
+  text-align: center;
+}
+.panel__auction-property .panel__auction-band {
+  display: none;
+}
+.panel__auction-property > .panel__auction-property-name {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 2px solid #26332c;
+  background: var(--group-color, #d8dcd9);
+  color: var(--group-ink, #17231d);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.panel__auction-property > .panel__auction-price {
+  padding: 0.35rem 0.6rem;
+  font-size: 1rem;
+}
+.group-progress {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.group-progress li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.35rem 0.2rem;
+  border: 1px solid var(--color-border);
+  border-top: 0.35rem solid var(--group-color, #6b7280);
+  border-radius: 0.4rem;
+  background: var(--color-surface);
+  font-size: 0.7rem;
+  line-height: 1.15;
+  text-align: center;
+}
+.group-progress li.is-this {
+  background: var(--color-highlight);
+  box-shadow: 0 0 0 2px #ffc400;
+}
+.group-progress__mark {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 1.5px dashed #87988d;
+  border-radius: 50%;
+}
+.group-progress__mark[data-player-number] {
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
+}
+.group-progress__name {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+/* Small enough for the longest part of the name, so that no word breaks in the middle. */
+.group-progress__name > span:first-child {
+  display: block;
+  font-size: min(1em, 94cqi / var(--name-width));
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  overflow-wrap: anywhere;
+}
+/* Too narrow for the piece beside the name: it sits on the corner, and a street without an owner has none. */
+@media (max-width: 22rem) and (orientation: portrait) {
+  ul.group-progress > li {
+    position: relative;
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    border: 2px solid #26332c;
-    border-radius: 0.7rem;
-    background: #fffdf6;
-    box-shadow: 0 0.2rem 0.7rem rgb(23 35 29 / 22%);
+    padding: 0.2rem 2px;
     text-align: center;
   }
 
-  .panel__auction-property .panel__auction-band {
-    display: none;
+  ul.group-progress .group-progress__mark {
+    position: absolute;
+    top: max(-0.95rem, -16px);
+    right: -0.15rem;
+    width: min(1.05rem, 18px);
+    height: min(1.05rem, 18px);
   }
 
-  .panel__auction-property > .panel__auction-property-name {
-    padding: 0.5rem 0.6rem;
-    border-bottom: 2px solid #26332c;
-    background: var(--group-color, #d8dcd9);
-    color: var(--group-ink, #17231d);
-    font-size: 1.3rem;
-    font-weight: 800;
-    line-height: 1.15;
+  ul.group-progress .group-progress__mark:not([data-player-number]) {
+    display: none;
+  }
+}
+.panel__debt-actions > button:has(> small) {
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.2;
+}
+.panel__debt-actions > button small {
+  font-size: 1em;
+  font-weight: 800;
+}
+/* The bars of the Jail behind its choices. */
+.panel > .mobile-game-sheet[data-game-sheet='jail'] {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.8rem;
+}
+.panel__jail-dialog > * {
+  grid-column: 2;
+}
+.panel__jail-dialog > .panel__jail-figure {
+  display: grid;
+  grid-row: 1 / 3;
+  grid-column: 1;
+  place-items: center;
+  width: 4rem;
+  border: 2px solid #26332c;
+  border-radius: 0.7rem;
+  background: #f4e8b8;
+  color: #26332c;
+  font-size: 2.8rem;
+}
+.panel__jail-dialog > .panel__debt-actions {
+  grid-column: 1 / -1;
+}
+/* One pair of dice for every try that is left. */
+.panel__jail-tries {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+.panel__jail-tries p {
+  margin: 0;
+}
+.panel__jail-dice {
+  display: flex;
+  gap: min(0.5rem, 2vw);
+  min-width: 0;
+}
+/* Three pairs share the width, also when the browser's text is enlarged. */
+.panel__jail-dice svg {
+  flex: 0 1 3rem;
+  width: 3rem;
+  min-width: 0;
+  fill: #fffdf6;
+  stroke: #26332c;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+.panel__jail-dice .panel__jail-pips {
+  fill: #26332c;
+  stroke: none;
+}
+.panel__jail-dice .is-used {
+  opacity: 0.28;
+}
+/* A payment that is still owed. */
+.panel__debt .money-transfer__amount {
+  background: #b42318;
+  /* What the two pieces, the gaps and the arrow's own padding leave for the digits. */
+  font-size: min(1.3rem, (100cqi - 2 * var(--party) - 0.8rem - 7vw) / (var(--length) * 0.62));
+  text-align: center;
+}
+.panel__debt .money-transfer__party {
+  width: var(--party);
+  height: var(--party);
+}
+.panel__debt > .money-transfer {
+  --party: min(2.75rem, 15vw);
+  order: 0;
+  container-type: inline-size;
+}
+.panel > .panel__debt.mobile-game-sheet[data-single-payment='true'][role='dialog'] > p {
+  font-size: min(0.9rem, 5.4vw);
+}
+/* The names stand under the two pieces and the arrow holds the amount. */
+.panel > .panel__debt.mobile-game-sheet[data-single-payment='true'][role='dialog'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.panel__debt[data-single-payment='true'] > :not(p) {
+  grid-column: 1 / -1;
+}
+.panel__debt[data-single-payment='true'] > .panel__debt-context + p + p {
+  text-align: end;
+}
+.panel__debt[data-single-payment='true'] > .panel__debt-amount {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.panel__purchase-decision > .panel__purchase-hint {
+  font-size: 0.8rem;
+}
+/* Short screens keep the dice in view above the sheet. */
+@media (max-height: 45rem) {
+  .panel > .mobile-game-sheet:is([data-game-sheet='purchase'], [data-game-sheet='auction']) {
+    gap: 0.3rem;
+    padding-top: 0.6rem;
+  }
+
+  .panel__auction-property {
+    grid-template-columns: minmax(min-content, 1fr) minmax(0, auto);
+    overflow-wrap: break-word;
+  }
+
+  .panel__auction-property > .panel__auction-property-name,
+  .panel__auction-property > .panel__auction-price {
+    display: grid;
+    align-items: center;
+    padding: 0.3rem 0.5rem;
+    border-bottom: 0;
+    font-size: 1.05rem;
   }
 
   .panel__auction-property > .panel__auction-price {
-    padding: 0.35rem 0.6rem;
-    font-size: 1rem;
-  }
-
-  .group-progress {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
-    gap: 0.35rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    font-size: 0.85rem;
   }
 
   .group-progress li {
-    display: grid;
-    align-content: start;
-    justify-items: center;
-    gap: 0.2rem;
-    min-width: 0;
-    padding: 0.35rem 0.2rem;
-    border: 1px solid var(--color-border);
-    border-top: 0.35rem solid var(--group-color, #6b7280);
-    border-radius: 0.4rem;
-    background: var(--color-surface);
-    font-size: 0.7rem;
-    line-height: 1.15;
-    text-align: center;
-  }
-
-  .group-progress li.is-this {
-    background: var(--color-highlight);
-    box-shadow: 0 0 0 2px #ffc400;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    padding: 0.2rem;
+    font-size: 0.65rem;
+    text-align: start;
   }
 
   .group-progress__mark {
-    display: grid;
-    place-items: center;
-    width: 1.35rem;
-    height: 1.35rem;
-    border: 1.5px dashed #87988d;
-    border-radius: 50%;
+    width: 1.1rem;
+    height: 1.1rem;
   }
 
-  .group-progress__mark[data-player-number] {
-    border: 1.5px solid #fff;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
-  }
-
-  .group-progress__name {
-    container-type: inline-size;
-    width: 100%;
-    min-width: 0;
-  }
-
-  /* Small enough for the longest part of the name, so that no word breaks in the middle. */
-  .group-progress__name > span:first-child {
-    display: block;
-    font-size: min(1em, 94cqi / var(--name-width));
-    hyphens: manual;
-    -webkit-hyphens: manual;
-    overflow-wrap: anywhere;
-  }
-
-  /* Too narrow for the piece beside the name: it sits on the corner, and a street without an owner has none. */
-  @media (max-width: 22rem) and (orientation: portrait) {
-    ul.group-progress > li {
-      position: relative;
-      grid-template-columns: minmax(0, 1fr);
-      padding: 0.2rem 2px;
-      text-align: center;
-    }
-
-    ul.group-progress .group-progress__mark {
-      position: absolute;
-      top: max(-0.95rem, -16px);
-      right: -0.15rem;
-      width: min(1.05rem, 18px);
-      height: min(1.05rem, 18px);
-    }
-
-    ul.group-progress .group-progress__mark:not([data-player-number]) {
-      display: none;
-    }
-  }
-
-  .panel__debt-actions > button:has(> small) {
-    flex-direction: column;
-    gap: 0;
-    line-height: 1.2;
-  }
-
-  .panel__debt-actions > button small {
-    font-size: 1em;
-    font-weight: 800;
-  }
-
-  /* The bars of the Jail behind its choices. */
-  .panel > .mobile-game-sheet[data-game-sheet='jail'] {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 0.8rem;
-  }
-
-  .panel__jail-dialog > * {
-    grid-column: 2;
-  }
-
-  .panel__jail-dialog > .panel__jail-figure {
-    display: grid;
-    grid-row: 1 / 3;
-    grid-column: 1;
-    place-items: center;
-    width: 4rem;
-    border: 2px solid #26332c;
-    border-radius: 0.7rem;
-    background: #f4e8b8;
-    color: #26332c;
-    font-size: 2.8rem;
-  }
-
-  .panel__jail-dialog > .panel__debt-actions {
-    grid-column: 1 / -1;
-  }
-
-  /* One pair of dice for every try that is left. */
-  .panel__jail-tries {
-    display: grid;
-    gap: 0.25rem;
-    font-size: 0.9rem;
-  }
-
-  .panel__jail-tries p {
-    margin: 0;
-  }
-
-  .panel__jail-dice {
-    display: flex;
-    gap: min(0.5rem, 2vw);
-    min-width: 0;
-  }
-
-  /* Three pairs share the width, also when the browser's text is enlarged. */
-  .panel__jail-dice svg {
-    flex: 0 1 3rem;
-    width: 3rem;
-    min-width: 0;
-    fill: #fffdf6;
-    stroke: #26332c;
-    stroke-linejoin: round;
-    stroke-width: 1.4;
-  }
-
-  .panel__jail-dice .panel__jail-pips {
-    fill: #26332c;
-    stroke: none;
-  }
-
-  .panel__jail-dice .is-used {
-    opacity: 0.28;
-  }
-
-  /* A payment that is still owed. */
-  .panel__debt .money-transfer__amount {
-    background: #b42318;
-    /* What the two pieces, the gaps and the arrow's own padding leave for the digits. */
-    font-size: min(1.3rem, (100cqi - 2 * var(--party) - 0.8rem - 7vw) / (var(--length) * 0.62));
-    text-align: center;
-  }
-
-  .panel__debt .money-transfer__party {
-    width: var(--party);
-    height: var(--party);
-  }
-
-  .panel__debt > .money-transfer {
-    --party: min(2.75rem, 15vw);
-    order: 0;
-    container-type: inline-size;
-  }
-
-  .panel > .panel__debt.mobile-game-sheet[data-single-payment='true'][role='dialog'] > p {
-    font-size: min(0.9rem, 5.4vw);
-  }
-
-  /* The names stand under the two pieces and the arrow holds the amount. */
-  .panel > .panel__debt.mobile-game-sheet[data-single-payment='true'][role='dialog'] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .panel__debt[data-single-payment='true'] > :not(p) {
-    grid-column: 1 / -1;
-  }
-
-  .panel__debt[data-single-payment='true'] > .panel__debt-context + p + p {
-    text-align: end;
-  }
-
-  .panel__debt[data-single-payment='true'] > .panel__debt-amount {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
+  .panel__purchase-cash,
   .panel__purchase-decision > .panel__purchase-hint {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
+    line-height: 1.25;
   }
-
-  /* Short screens keep the dice in view above the sheet. */
-  @media (max-height: 45rem) {
-    .panel > .mobile-game-sheet:is([data-game-sheet='purchase'], [data-game-sheet='auction']) {
-      gap: 0.3rem;
-      padding-top: 0.6rem;
-    }
-
-    .panel__auction-property {
-      grid-template-columns: minmax(min-content, 1fr) minmax(0, auto);
-      overflow-wrap: break-word;
-    }
-
-    .panel__auction-property > .panel__auction-property-name,
-    .panel__auction-property > .panel__auction-price {
-      display: grid;
-      align-items: center;
-      padding: 0.3rem 0.5rem;
-      border-bottom: 0;
-      font-size: 1.05rem;
-    }
-
-    .panel__auction-property > .panel__auction-price {
-      font-size: 0.85rem;
-    }
-
-    .group-progress li {
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      padding: 0.2rem;
-      font-size: 0.65rem;
-      text-align: start;
-    }
-
-    .group-progress__mark {
-      width: 1.1rem;
-      height: 1.1rem;
-    }
-
-    .panel__purchase-cash,
-    .panel__purchase-decision > .panel__purchase-hint {
-      font-size: 0.75rem;
-      line-height: 1.25;
-    }
-  }
-
-  .panel__debt-manage {
-    width: 100%;
-    margin: 0;
-  }
-
-  /* One payment: who pays whom and how much says it all. */
-  [data-game-sheet='debt'] > .panel__next-action,
-  [data-game-sheet='debt'][data-single-payment='true'] > .panel__debt-context,
-  [data-game-sheet='debt'][data-single-payment='true'] > .panel__payment-queue {
-    display: none;
-  }
-
-  /* Properties: one short row per property with only the actions available now. Prices and rents
-     are in the space details on the board. */
-  .panel__properties h2 {
-    margin-bottom: 0.4rem;
-  }
-
+}
+.panel__debt-manage {
+  width: 100%;
+  margin: 0;
+}
+/* One payment: who pays whom and how much says it all. */
+[data-game-sheet='debt'] > .panel__next-action,
+[data-game-sheet='debt'][data-single-payment='true'] > .panel__debt-context,
+[data-game-sheet='debt'][data-single-payment='true'] > .panel__payment-queue {
+  display: none;
+}
+/* Properties: one short row per property with only the actions available now. Prices and rents
+   are in the space details on the board. */
+.panel__properties h2 {
+  margin-bottom: 0.4rem;
+}
+.panel__properties-owner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* The bank's houses and hotels stand at the end of the same line. */
+  padding-inline-end: 9rem;
+  line-height: 1.75rem;
+}
+/* With enlarged text the bank gets a line of its own. */
+@media (max-width: 16.5rem) {
   .panel__properties-owner {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    /* The bank's houses and hotels stand at the end of the same line. */
-    padding-inline-end: 9rem;
-    line-height: 1.75rem;
+    padding-inline-end: 0;
   }
 
-  /* With enlarged text the bank gets a line of its own. */
-  @media (max-width: 16.5rem) {
-    .panel__properties-owner {
-      padding-inline-end: 0;
-    }
-
-    .panel__properties > .panel__bank-supply {
-      margin-top: 0;
-    }
-  }
-
-  .panel__properties-owner > .token {
-    flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-
-  .panel__properties-owner > span:last-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .panel__bank-supply {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0 0.6rem;
-    height: 1.75rem;
-    margin: -2.15rem 0 0.4rem auto;
-    color: var(--color-text-muted);
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-
-  .panel__bank-supply .building {
-    color: var(--color-house);
-    vertical-align: -0.1em;
-  }
-
-  .panel__bank-supply .building--hotel {
-    color: var(--color-hotel);
-  }
-
-  .panel__bank-supply p {
-    margin: 0;
-  }
-
-  .panel__property-groups {
-    gap: 0.6rem;
-  }
-
-  .panel__property-group-header {
-    margin-bottom: 0.2rem;
-  }
-
-  .panel__build-group {
-    min-width: min-content;
-    padding: 0.3rem min(0.6rem, 2vw);
-    font-size: min(0.85rem, 3.9vw);
-  }
-
-  .panel__property-list {
-    gap: 0.3rem;
-  }
-
-  .panel__property-item {
-    position: relative;
-    padding: 0.3rem 0.4rem 0.3rem 1rem;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: 0.6rem;
-    background: var(--color-paper);
-  }
-
-  /* The street's colour runs down the whole row, like the edge of its deed. */
-  .panel__property-header > .panel__property-swatch {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 0.6rem;
-    height: auto;
-    border-radius: 0;
-  }
-
-  .panel__property-item[data-mortgaged='true'] {
-    background: repeating-linear-gradient(135deg, var(--color-surface-muted) 0 6px, var(--color-paper) 6px 12px);
-  }
-
-  .panel__property-houses {
-    display: inline-flex;
-    gap: 0.15rem;
-    margin-inline-start: 0.4rem;
-    color: var(--color-border);
-    font-size: 0.85rem;
-    vertical-align: -0.12rem;
-  }
-
-  .panel__property-houses .is-built {
-    color: var(--color-house);
-  }
-
-  .panel__property-houses > .building--hotel {
-    color: var(--color-hotel);
-  }
-
-  .panel__property-houses > span {
-    display: inline-flex;
-  }
-
-  .panel__property-card {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.3rem 0.5rem;
-    min-height: 2.75rem;
-  }
-
-  .panel__property-header {
-    flex: 1 1 7.5rem;
-    gap: 0 0.45rem;
-  }
-
-  .panel__property-name {
-    flex: 1 1 5rem;
-    font-size: min(0.9rem, 5.2vw);
-    line-height: 1.2;
-  }
-
-  .panel__property-status {
-    color: var(--color-text-muted);
-    font-size: 0.78rem;
-  }
-
-  .panel__property-details,
-  .panel__property-status-plain,
-  .panel__property-actions button:disabled {
-    display: none;
-  }
-
-  .panel__property-actions {
-    display: flex;
-    flex: 0 1 auto;
-    flex-wrap: nowrap;
-    justify-content: flex-end;
-    gap: 0.3rem;
-    min-width: 0;
-    margin-inline-start: auto;
-  }
-
-  .panel__property-actions button {
-    flex: 0 1 auto;
-    width: auto;
-    padding: 0.3rem min(0.5rem, 2vw);
-    min-width: min-content;
-    /* Enlarged text stops growing where a word would break. */
-    font-size: min(0.8rem, 4.6vw);
-    overflow-wrap: normal;
-  }
-
-  /* Two buttons share a line, each with its text in two if it has to; enlarged text needs a line for each. */
-  @media (max-width: 18rem) {
-    .panel__property-actions {
-      flex-wrap: wrap;
-    }
-  }
-
-  /* Building is what the list is for; mortgaging is the way out. */
-  .panel__property-actions > button:not(:last-child):not(.space__details-trigger) {
-    border-color: var(--color-primary);
-    background: var(--color-primary-subtle);
-    color: var(--color-primary-ink);
-  }
-
-  .panel__properties {
-    border: 0;
-  }
-
-  .panel__properties h2 {
-    font-size: 1.15rem;
-  }
-
-  .game-log__header h2 {
-    font-size: min(1.05rem, 5.8vw);
-    overflow-wrap: normal;
-  }
-
-  .game-log__header span {
-    font-size: min(0.85rem, 4.4vw);
-  }
-
-  .panel__property-group-title {
-    font-size: min(0.95rem, 5vw);
-    overflow-wrap: normal;
-  }
-
-  /* Players: their piece and colour, then their streets as small deeds. */
-  .panel__players {
-    gap: 0.6rem;
-  }
-
-  .panel__players > li {
-    padding: 0.6rem 0.7rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.8rem;
-    background: var(--color-surface);
-    font-size: 1rem;
-  }
-
-  .panel__players > li.is-current {
-    border: 2px solid #ffc400;
-    background: var(--color-highlight);
-    box-shadow: 0 0 0 1px #171717;
-  }
-
-  .panel__players > li > .token {
-    width: 2rem;
-    height: 2rem;
-    margin-inline-end: 0.3rem;
-  }
-
-  .panel__players > li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.1rem 0.4rem;
-  }
-
-  /* The first line of a player: piece, name and cash. Everything else follows below. */
-  .panel__players > li > :is(.token, strong, .panel__player-cash) {
-    order: -1;
-  }
-
-  .panel__players > li > strong {
-    flex: 1 1 4rem;
-    min-width: 0;
-    overflow: hidden;
-    font-size: 1.05rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .panel__player-cash {
-    margin-inline-start: auto;
-    font-size: 1.1rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 800;
-  }
-
-  .panel__net-worth {
-    flex: 0 0 100%;
-    font-size: 0.85rem;
-    text-align: end;
-  }
-
-  /* Everything a player owns, as small deeds: the houses stand on the street's colour. */
-  .panel__owned {
-    display: grid;
-    flex: 0 0 100%;
-    grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
-    gap: 0.35rem;
-    font-size: clamp(0.66rem, 3vw, 0.8rem);
-    overflow-wrap: anywhere;
-  }
-
-  .panel__owned:not(:has(> ul)) {
-    display: block;
-    font-size: 0.85rem;
-  }
-
-  .panel__owned-group {
-    display: contents;
-  }
-
-  .panel__owned .panel__owned-chip {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    place-items: center;
-    min-height: 3.1rem;
-    padding: 1.05rem 0.2rem 0.2rem;
-    overflow: hidden;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 0.35rem;
-    background: var(--color-paper);
-    font-weight: 600;
-    line-height: 1.1;
-    text-align: center;
-  }
-
-  .panel__owned .panel__owned-chip.is-mortgaged {
-    background: repeating-linear-gradient(135deg, var(--color-surface-muted) 0 6px, var(--color-paper) 6px 12px);
-  }
-
-  .panel__owned-chip > .panel__owned-swatch {
-    position: absolute;
-    inset: 0 0 auto;
-    width: auto;
-    height: 0.9rem;
-    border: 0;
-    border-bottom: 1px solid var(--color-border-strong);
-    border-radius: 0;
-  }
-
-  .panel__owned-chip > .panel__owned-swatch--plain {
-    background: var(--color-surface-muted);
-  }
-
-  .panel__owned-chip > .panel__owned-buildings {
-    position: absolute;
-    inset: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    height: 0.9rem;
-    color: var(--color-house);
-    font-size: 0.8rem;
-  }
-
-  .panel__owned-buildings .building--hotel {
-    color: var(--color-hotel);
-  }
-
-  .panel__owned-chip > .panel__owned-buildings ~ .panel__owned-marker {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .panel__owned-marker--mortgage {
-    padding: 0;
-    background: none;
-    color: var(--color-danger);
-    font-size: 0.7rem;
-  }
-
-  /* The log: who did it on the left, what happened on the right. */
-  .panel > [data-mobile-tab='log'] .game-log {
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-  }
-
-  .panel[data-mobile-tab-active='log'] .game-log__entries {
-    display: grid;
-    gap: 0.4rem;
-    max-height: none;
-    padding: 0;
-    overflow: visible;
-    list-style: none;
-  }
-
-  .game-log__entries > .game-log__entry {
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
-    column-gap: 0.6rem;
-    align-items: center;
-    padding: 0.45rem 0.6rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.6rem;
-    background: var(--color-surface);
-    font-size: 0.9rem;
-  }
-
-  .game-log__entry > * {
-    grid-column: 2;
-  }
-
-  .game-log__entry > .game-log__token {
-    display: grid;
-    grid-row: 1 / 3;
-    grid-column: 1;
-    place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    border: 2px solid #fff;
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 50%);
-  }
-
-  /* Auction: the offer, one-tap raises and everyone's cash on one screen. The turn order and the
-     bidder's cash are in the list of participants. */
-  .panel > .mobile-game-sheet[data-game-sheet='auction'] {
-    max-height: 94dvh;
-  }
-
-  .panel__auction > * + * {
+  .panel__properties > .panel__bank-supply {
     margin-top: 0;
   }
-
-  .panel__auction-property-name,
-  .panel__auction-price {
-    padding-block: 0.25rem 0.35rem;
+}
+.panel__properties-owner > .token {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.panel__properties-owner > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel__bank-supply {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 0.6rem;
+  height: 1.75rem;
+  margin: -2.15rem 0 0.4rem auto;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.panel__bank-supply .building {
+  color: var(--color-house);
+  vertical-align: -0.1em;
+}
+.panel__bank-supply .building--hotel {
+  color: var(--color-hotel);
+}
+.panel__bank-supply p {
+  margin: 0;
+}
+.panel__property-groups {
+  gap: 0.6rem;
+}
+.panel__property-group-header {
+  margin-bottom: 0.2rem;
+}
+.panel__build-group {
+  min-width: min-content;
+  padding: 0.3rem min(0.6rem, 2vw);
+  font-size: min(0.85rem, 3.9vw);
+}
+.panel__property-list {
+  gap: 0.3rem;
+}
+.panel__property-item {
+  position: relative;
+  padding: 0.3rem 0.4rem 0.3rem 1rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-paper);
+}
+/* The street's colour runs down the whole row, like the edge of its deed. */
+.panel__property-header > .panel__property-swatch {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.6rem;
+  height: auto;
+  border-radius: 0;
+}
+.panel__property-item[data-mortgaged='true'] {
+  background: repeating-linear-gradient(135deg, var(--color-surface-muted) 0 6px, var(--color-paper) 6px 12px);
+}
+.panel__property-houses {
+  display: inline-flex;
+  gap: 0.15rem;
+  margin-inline-start: 0.4rem;
+  color: var(--color-border);
+  font-size: 0.85rem;
+  vertical-align: -0.12rem;
+}
+.panel__property-houses .is-built {
+  color: var(--color-house);
+}
+.panel__property-houses > .building--hotel {
+  color: var(--color-hotel);
+}
+.panel__property-houses > span {
+  display: inline-flex;
+}
+.panel__property-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  min-height: 2.75rem;
+}
+.panel__property-header {
+  flex: 1 1 7.5rem;
+  gap: 0 0.45rem;
+}
+.panel__property-name {
+  flex: 1 1 5rem;
+  font-size: min(0.9rem, 5.2vw);
+  line-height: 1.2;
+}
+.panel__property-status {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+.panel__property-details,
+.panel__property-status-plain,
+.panel__property-actions button:disabled {
+  display: none;
+}
+.panel__property-actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  min-width: 0;
+  margin-inline-start: auto;
+}
+.panel__property-actions button {
+  flex: 0 1 auto;
+  width: auto;
+  padding: 0.3rem min(0.5rem, 2vw);
+  min-width: min-content;
+  /* Enlarged text stops growing where a word would break. */
+  font-size: min(0.8rem, 4.6vw);
+  overflow-wrap: normal;
+}
+/* Two buttons share a line, each with its text in two if it has to; enlarged text needs a line for each. */
+@media (max-width: 18rem) {
+  .panel__property-actions {
+    flex-wrap: wrap;
   }
-
-  .panel__auction-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.4rem;
-  }
-
-  .panel__auction-summary > div {
-    padding: 0.35rem 0.6rem;
-  }
-
-  .panel__auction-summary > div:nth-child(n + 3),
-  .panel__auction-participants h3 {
-    display: none;
-  }
-
-  .panel__auction-summary dd {
-    margin: 0;
-  }
-
-  .panel__auction-hint {
-    order: 2;
-    padding: 0;
-    border: 0;
-    background: none;
-    font-size: 1rem;
-    font-weight: 700;
-    text-align: center;
-  }
-
-  .panel__auction-form {
-    order: 3;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0.4rem 0.5rem;
-  }
-
-  .panel__auction-participants {
-    order: 1;
-  }
-
-  .panel__auction-form label {
-    font-size: 0.8rem;
-  }
-
-  .mobile-game-sheet .panel__auction-form button,
-  .mobile-game-sheet .panel__auction-form > button[type='submit'] {
-    grid-column: auto;
-    position: static;
-    width: 100%;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.3rem 0.5rem;
-    box-shadow: none;
-  }
-
-  .mobile-game-sheet .panel__auction-form .panel__auction-drop {
-    grid-column: 1 / -1;
-  }
-
-  .panel__auction-raises button strong {
-    font-size: min(1.05rem, 4.6vw);
-    white-space: nowrap;
-  }
-
-  /* The bidders sit side by side; the one who decides now is lit in their colour. */
-  .panel__auction-participants ol {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
-    gap: 0.35rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: 0.8rem;
-  }
-
-  .panel__auction-participants li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 0 0.35rem;
-    padding: 0.3rem 0.35rem;
-    border: 2px solid var(--color-border);
-    border-radius: 0.6rem;
-    line-height: 1.2;
-    container-type: inline-size;
-  }
-
-  .panel__auction-participants li[aria-current] {
-    border-color: var(--player-color);
-    background: color-mix(in srgb, var(--player-color) 14%, var(--color-surface));
-    box-shadow: 0 0 0 1px var(--player-color);
-  }
-
-  .panel__auction-participants li[data-status='dropped'] {
-    background: var(--color-disabled-bg);
-    color: var(--color-disabled-text);
-  }
-
-  .panel__auction-participants li[data-status='dropped'] .panel__auction-token {
-    filter: grayscale(1);
-  }
-
+}
+/* Building is what the list is for; mortgaging is the way out. */
+.panel__property-actions > button:not(:last-child):not(.space__details-trigger) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-ink);
+}
+.panel__properties {
+  border: 0;
+}
+.panel__properties h2 {
+  font-size: 1.15rem;
+}
+.game-log__header h2 {
+  font-size: min(1.05rem, 5.8vw);
+  overflow-wrap: normal;
+}
+.game-log__header span {
+  font-size: min(0.85rem, 4.4vw);
+}
+.panel__property-group-title {
+  font-size: min(0.95rem, 5vw);
+  overflow-wrap: normal;
+}
+/* Players: their piece and colour, then their streets as small deeds. */
+.panel__players {
+  gap: 0.6rem;
+}
+.panel__players > li {
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.8rem;
+  background: var(--color-surface);
+  font-size: 1rem;
+}
+.panel__players > li.is-current {
+  border: 2px solid #ffc400;
+  background: var(--color-highlight);
+  box-shadow: 0 0 0 1px #171717;
+}
+.panel__players > li > .token {
+  width: 2rem;
+  height: 2rem;
+  margin-inline-end: 0.3rem;
+}
+.panel__players > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.4rem;
+}
+/* The first line of a player: piece, name and cash. Everything else follows below. */
+.panel__players > li > :is(.token, strong, .panel__player-cash) {
+  order: -1;
+}
+.panel__players > li > strong {
+  flex: 1 1 4rem;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.05rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel__player-cash {
+  margin-inline-start: auto;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.panel__net-worth {
+  flex: 0 0 100%;
+  font-size: 0.85rem;
+  text-align: end;
+}
+/* Everything a player owns, as small deeds: the houses stand on the street's colour. */
+.panel__owned {
+  display: grid;
+  flex: 0 0 100%;
+  grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
+  gap: 0.35rem;
+  font-size: clamp(0.66rem, 3vw, 0.8rem);
+  overflow-wrap: anywhere;
+}
+.panel__owned:not(:has(> ul)) {
+  display: block;
+  font-size: 0.85rem;
+}
+.panel__owned-group {
+  display: contents;
+}
+.panel__owned .panel__owned-chip {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-height: 3.1rem;
+  padding: 1.05rem 0.2rem 0.2rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.35rem;
+  background: var(--color-paper);
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+}
+.panel__owned .panel__owned-chip.is-mortgaged {
+  background: repeating-linear-gradient(135deg, var(--color-surface-muted) 0 6px, var(--color-paper) 6px 12px);
+}
+.panel__owned-chip > .panel__owned-swatch {
+  position: absolute;
+  inset: 0 0 auto;
+  width: auto;
+  height: 0.9rem;
+  border: 0;
+  border-bottom: 1px solid var(--color-border-strong);
+  border-radius: 0;
+}
+.panel__owned-chip > .panel__owned-swatch--plain {
+  background: var(--color-surface-muted);
+}
+.panel__owned-chip > .panel__owned-buildings {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: 0.9rem;
+  color: var(--color-house);
+  font-size: 0.8rem;
+}
+.panel__owned-buildings .building--hotel {
+  color: var(--color-hotel);
+}
+.panel__owned-chip > .panel__owned-buildings ~ .panel__owned-marker {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.panel__owned-marker--mortgage {
+  padding: 0;
+  background: none;
+  color: var(--color-danger);
+  font-size: 0.7rem;
+}
+/* The log: who did it on the left, what happened on the right. */
+.panel > [data-mobile-tab='log'] .game-log {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.panel[data-mobile-tab-active='log'] .game-log__entries {
+  display: grid;
+  gap: 0.4rem;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  list-style: none;
+}
+.game-log__entries > .game-log__entry {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  column-gap: 0.6rem;
+  align-items: center;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  font-size: 0.9rem;
+}
+.game-log__entry > * {
+  grid-column: 2;
+}
+.game-log__entry > .game-log__token {
+  display: grid;
+  grid-row: 1 / 3;
+  grid-column: 1;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 50%);
+}
+/* Auction: the offer, one-tap raises and everyone's cash on one screen. The turn order and the
+   bidder's cash are in the list of participants. */
+.panel > .mobile-game-sheet[data-game-sheet='auction'] {
+  max-height: 94dvh;
+}
+.panel__auction > * + * {
+  margin-top: 0;
+}
+.panel__auction-property-name,
+.panel__auction-price {
+  padding-block: 0.25rem 0.35rem;
+}
+.panel__auction-summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.panel__auction-summary > div {
+  padding: 0.35rem 0.6rem;
+}
+.panel__auction-summary > div:nth-child(n + 3),
+.panel__auction-participants h3 {
+  display: none;
+}
+.panel__auction-summary dd {
+  margin: 0;
+}
+.panel__auction-hint {
+  order: 2;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+}
+.panel__auction-form {
+  order: 3;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.4rem 0.5rem;
+}
+.panel__auction-participants {
+  order: 1;
+}
+.panel__auction-form label {
+  font-size: 0.8rem;
+}
+.mobile-game-sheet .panel__auction-form button,
+.mobile-game-sheet .panel__auction-form > button[type='submit'] {
+  grid-column: auto;
+  position: static;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  box-shadow: none;
+}
+.mobile-game-sheet .panel__auction-form .panel__auction-drop {
+  grid-column: 1 / -1;
+}
+.panel__auction-raises button strong {
+  font-size: min(1.05rem, 4.6vw);
+  white-space: nowrap;
+}
+/* The bidders sit side by side; the one who decides now is lit in their colour. */
+.panel__auction-participants ol {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+}
+.panel__auction-participants li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 0.35rem;
+  padding: 0.3rem 0.35rem;
+  border: 2px solid var(--color-border);
+  border-radius: 0.6rem;
+  line-height: 1.2;
+  container-type: inline-size;
+}
+.panel__auction-participants li[aria-current] {
+  border-color: var(--player-color);
+  background: color-mix(in srgb, var(--player-color) 14%, var(--color-surface));
+  box-shadow: 0 0 0 1px var(--player-color);
+}
+.panel__auction-participants li[data-status='dropped'] {
+  background: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+}
+.panel__auction-participants li[data-status='dropped'] .panel__auction-token {
+  filter: grayscale(1);
+}
+.panel__auction-token {
+  display: grid;
+  grid-row: 1 / 3;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--player-color);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
+}
+.panel__auction-name {
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel__auction-cash {
+  grid-column: 2;
+  font-size: min(1em, (100cqi - 2.1rem) / (var(--cash-longest) * 0.56));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.panel__auction-participants li > strong {
+  grid-column: 1 / -1;
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  text-align: center;
+}
+/* Everybody bids until they lead or drop out; only that is worth a line. */
+.panel__auction-participants li[data-status='active'] > strong {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.panel__auction-participants li[data-status='leading'] > strong {
+  border-radius: 999px;
+  background: #f2b705;
+  color: #1f1f1f;
+}
+@media (max-width: 349px) {
   .panel__auction-token {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+}
+.panel__auction-participants ol:has(> :nth-child(4)) .panel__auction-token {
+  display: none;
+}
+.panel__auction-participants ol:has(> :nth-child(4)) li {
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline: 0.1rem;
+  text-align: center;
+}
+.panel__auction-participants ol:has(> :nth-child(4)) .panel__auction-cash {
+  grid-column: 1;
+  font-size: min(0.72rem, 100cqi / (var(--cash-longest) * 0.56));
+}
+/* Enlarged text: the pieces say who it is, as in the cards above, and the cash gets the whole width. */
+@media (max-width: 16rem) {
+  .panel__auction-participants li {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding-inline: 0.1rem;
+  }
+
+  .panel__auction-participants ol .panel__auction-token,
+  .panel__auction-participants ol:has(> :nth-child(4)) .panel__auction-token {
     display: grid;
-    grid-row: 1 / 3;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border: 2px solid #fff;
-    border-radius: 50%;
-    background: var(--player-color);
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
+    grid-row: auto;
+    width: 1.2rem;
+    height: 1.2rem;
   }
 
   .panel__auction-name {
-    overflow: hidden;
-    font-weight: 650;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .panel__auction-cash {
-    grid-column: 2;
-    font-size: min(1em, (100cqi - 2.1rem) / (var(--cash-longest) * 0.56));
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .panel__auction-participants li > strong {
-    grid-column: 1 / -1;
-    margin-top: 0.15rem;
-    font-size: 0.72rem;
-    text-align: center;
-  }
-
-  /* Everybody bids until they lead or drop out; only that is worth a line. */
-  .panel__auction-participants li[data-status='active'] > strong {
     position: absolute;
     width: 1px;
     height: 1px;
-    overflow: hidden;
     clip-path: inset(50%);
   }
 
-  .panel__auction-participants li[data-status='leading'] > strong {
-    border-radius: 999px;
-    background: #f2b705;
-    color: #1f1f1f;
-  }
-
-  @media (max-width: 349px) {
-    .panel__auction-token {
-      width: 1.35rem;
-      height: 1.35rem;
-    }
-  }
-
-  .panel__auction-participants ol:has(> :nth-child(4)) .panel__auction-token {
-    display: none;
-  }
-
-  .panel__auction-participants ol:has(> :nth-child(4)) li {
-    grid-template-columns: minmax(0, 1fr);
-    padding-inline: 0.1rem;
-    text-align: center;
-  }
-
-  .panel__auction-participants ol:has(> :nth-child(4)) .panel__auction-cash {
+  .panel__auction-participants ol .panel__auction-cash {
     grid-column: 1;
     font-size: min(0.72rem, 100cqi / (var(--cash-longest) * 0.56));
   }
-
-  /* Enlarged text: the pieces say who it is, as in the cards above, and the cash gets the whole width. */
-  @media (max-width: 16rem) {
-    .panel__auction-participants li {
-      grid-template-columns: minmax(0, 1fr);
-      justify-items: center;
-      padding-inline: 0.1rem;
-    }
-
-    .panel__auction-participants ol .panel__auction-token,
-    .panel__auction-participants ol:has(> :nth-child(4)) .panel__auction-token {
-      display: grid;
-      grid-row: auto;
-      width: 1.2rem;
-      height: 1.2rem;
-    }
-
-    .panel__auction-name {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      clip-path: inset(50%);
-    }
-
-    .panel__auction-participants ol .panel__auction-cash {
-      grid-column: 1;
-      font-size: min(0.72rem, 100cqi / (var(--cash-longest) * 0.56));
-    }
+}
+/* Enlarged browser text on an upright phone: bidding has to fit without scrolling, so everything
+   that is only good to know gets smaller or gives way. The heading stays for screen readers. */
+@media (orientation: portrait) and (max-height: 32.5rem) {
+  .panel > .mobile-game-sheet[data-game-sheet='auction'] {
+    max-height: 98dvh;
   }
 
-  /* Enlarged browser text on an upright phone: bidding has to fit without scrolling, so everything
-     that is only good to know gets smaller or gives way. The heading stays for screen readers. */
-  @media (orientation: portrait) and (max-height: 32.5rem) {
-    .panel > .mobile-game-sheet[data-game-sheet='auction'] {
-      max-height: 98dvh;
-    }
-
-    [data-game-sheet='auction'] > h2 {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-
-    [data-game-sheet='auction'] .panel__auction-property > .panel__auction-property-name {
-      font-size: min(1.05rem, 5vw);
-    }
-
-    [data-game-sheet='auction'] .panel__auction-property > .panel__auction-price,
-    .panel__auction-summary dt,
-    .panel__auction-form label {
-      font-size: min(0.8rem, 3.8vw);
-      line-height: 1.2;
-    }
-
-    .panel__auction-summary > div {
-      padding: 0.15rem 0.4rem;
-    }
-
-    .panel__auction-summary dd {
-      font-size: min(1rem, 4.8vw);
-      line-height: 1.2;
-    }
-
-    .panel__auction-hint {
-      font-size: min(1rem, 4.4vw);
-      line-height: 1.2;
-    }
-
-    .mobile-game-sheet .panel__auction-form button,
-    .mobile-game-sheet .panel__auction-form > button[type='submit'],
-    .panel .panel__auction-form input {
-      min-height: 48px;
-      padding-block: 0.1rem;
-      font-size: min(1rem, 4.8vw);
-      line-height: 1.15;
-    }
-  }
-
-  @media (orientation: portrait) and (max-height: 28rem) {
-    [data-game-sheet='auction'] > .group-progress {
-      display: none;
-    }
-  }
-
-  /* The whole space opens its details, not only the price in the middle of it. */
-  .space__details-trigger {
-    position: static;
-  }
-
-  .space__details-trigger::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-
-  /* Space details: short enough to leave part of the board in view, above the action bar. */
-  .space-dialog__backdrop {
-    z-index: 1100;
-    align-items: flex-end;
-    padding: 0;
-    background: rgb(16 24 20 / 40%);
-  }
-
-  .space-dialog {
-    max-height: 90dvh;
-    padding: 0.6rem 0.9rem calc(0.8rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .space-dialog h2 {
-    margin: 0 3.4rem 0.6rem 0;
-    padding: 0.5rem 0.75rem;
-    border: 2px solid #26332c;
-    border-radius: 0.6rem;
-    background: var(--group-color, #d8dcd9);
-    color: var(--group-ink, #17231d);
-    font-size: min(1.2rem, 5.6vmin);
-    line-height: 1.15;
-  }
-
-  .space-dialog__band {
-    display: none;
-  }
-
-  /* The sign from the action bar, beside the cross: a row of its own would hide the board. */
-  .space-dialog .space-dialog__trade {
-    position: absolute;
-    top: 0.65rem;
-    right: 3.9rem;
-    width: 2.75rem;
-    margin: 0;
-    padding: 0;
-  }
-
-  .space-dialog__trade > span {
+  [data-game-sheet='auction'] > h2 {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
-    white-space: nowrap;
   }
 
-  .space-dialog:has(.space-dialog__trade) h2 {
-    margin-right: 6.8rem;
-  }
-
-  .space-dialog h3 {
-    margin: 0.5rem 0 0.25rem;
-    font-size: 0.9rem;
-  }
-
-  .space-dialog__facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.3rem 0.75rem;
-  }
-
-  .space-dialog__facts > div {
-    display: block;
-    padding-bottom: 0.2rem;
-  }
-
-  .space-dialog__facts dt {
-    color: var(--color-text-muted);
-    font-size: 0.75rem;
-    font-weight: 500;
-  }
-
-  .space-dialog__facts dd {
-    font-size: 0.95rem;
-    font-weight: 650;
-  }
-
-  .space-dialog__rent-table th,
-  .space-dialog__rent-table td {
-    padding: 0.2rem 0.5rem;
-  }
-
-  .space-dialog__hint {
-    margin: 0.4rem 0 0;
-    font-size: 0.78rem;
-  }
-
-  /* Trade: both sides next to each other, the title and the send button always in view. */
-  .panel > .mobile-game-sheet.trade-form {
-    display: grid !important;
-    grid-template-rows: auto minmax(0, 1fr);
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .trade-form > * + * {
-    margin-top: 0;
-  }
-
-  .trade-form__header {
-    padding: calc(env(safe-area-inset-top, 0px) + 0.4rem) 0.75rem 0.4rem;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .trade-form__header h2 {
-    padding: 0;
-    border: 0;
-    font-size: min(1.1rem, 5vw);
-  }
-
-  .trade-form__description {
-    display: none;
-  }
-
-  .trade-form__header .mobile-game-sheet__close {
-    flex-shrink: 0;
-    overflow-wrap: normal;
-  }
-
-  .panel__trade.trade-form form {
-    align-content: start;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 0.6rem 0.75rem 0;
-  }
-
-  .mobile-game-sheet .panel__trade-sides.trade-form__sides {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-
-  .trade-form__sides fieldset {
-    padding: 0.4rem 0.45rem 0.5rem;
-  }
-
-  .trade-form__sides label:not(.trade-form__chip) {
-    display: flex;
-    align-items: flex-end;
-    min-height: 2.6em;
-    font-size: 0.78rem;
-  }
-
-  /* Half of the screen for the longest word, "nieruchomości": it follows enlarged text only as far as it fits. */
-  .trade-form__sides .trade-form__group-title {
-    font-size: min(0.85rem, 4vw);
-  }
-
-  .trade-form__sides legend {
-    max-width: 100%;
-    padding-inline: 0.2rem;
-    font-size: min(1rem, 4.4vw);
-    white-space: nowrap;
-  }
-
-  /* Five digits need the whole field, also in a wide system font. */
-  .trade-form__sides .trade-form__cash > input[type='number'] {
-    padding-inline: 0.15rem;
-  }
-
-  /* Below 390px, or the same width in enlarged text, five digits do not fit between the buttons. */
-  @media (max-width: 24.34rem), (orientation: landscape) and (max-width: 35.4rem) {
-    .trade-form__cash {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .trade-form__cash > input {
-      grid-area: 1 / 1 / auto / -1;
-    }
-  }
-
-  .panel__trade-sides ul.trade-form__chips {
-    display: grid;
-    gap: 0.3rem;
-  }
-
-  .trade-form__chips .trade-form__chip {
-    min-height: 2.75rem;
-    padding: 0.2rem 0.45rem;
-    border-radius: 0.6rem;
-    font-size: min(0.82rem, 3.8vw);
-    line-height: 1.15;
-  }
-
-  /* Players and deeds are picked by tapping the card itself; the tick marks what is chosen. */
-  .trade-form__chip {
-    position: relative;
-    overflow: hidden;
-    border: 1.5px solid var(--color-border-strong);
-    background: var(--color-paper);
-  }
-
-  .trade-form__chip > input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-  }
-
-  .trade-form__chips .trade-form__chip {
-    padding-inline-start: 0.95rem;
-  }
-
-  @media (max-width: 18rem) {
-    .trade-form__chips .trade-form__chip {
-      gap: 0.2rem;
-      padding-inline: 0.8rem 0.25rem;
-      font-size: max(11px, 3.4vw);
-    }
-  }
-
-  @media (max-width: 349px) {
-    .trade-form__chips .trade-form__chip {
-      gap: 0.2rem;
-      padding-inline-end: 0.25rem;
-      font-size: min(0.75rem, 3.75vw);
-    }
-  }
-
-  @media (max-width: 299px) {
-    .trade-form__chips .trade-form__chip {
-      padding-inline-start: 0.8rem;
-      font-size: min(0.68rem, 11px);
-    }
-
-    .panel__auction-raises button strong {
-      font-size: min(0.85rem, 4.6vw);
-    }
-  }
-
-  .trade-form__chip > .trade-form__swatch {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 0.5rem;
-    height: auto;
-    border-radius: 0;
-  }
-
-  .trade-form__chip:has(> input:checked) {
-    border-color: var(--color-primary-line);
-    background: var(--color-primary-subtle);
-    box-shadow: 0 0 0 1.5px var(--color-primary-line);
-  }
-
-  .trade-form__chip:has(> input:checked)::after {
-    content: '✓';
-    margin-inline-start: auto;
-    color: var(--color-primary-ink);
-    font-size: 1.1rem;
-    font-weight: 800;
-  }
-
-  .trade-form__chip:has(> input:focus-visible) {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .trade-form .panel__trade-hint {
-    font-size: 0.75rem;
-  }
-
-  /* Someone who moves through the deeds with a keyboard sees them above the answer and the button. */
-  .mobile-game-sheet.trade-form > form {
-    scroll-padding-bottom: min(8rem, 40vh);
-  }
-
-  .trade-form__partner-name {
-    font-size: min(1em, 4.8vw);
-  }
-
-  .trade-form__partner small {
-    font-size: min(0.83em, 4.2vw);
-    white-space: nowrap;
-  }
-
-  .mobile-game-sheet.trade-form .trade-form__footer {
-    padding-block: 0.5rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .mobile-game-sheet.trade-form .trade-form__footer > button[type='submit'] {
-    position: static;
-    min-height: 3rem;
-    margin: 0;
-    font-size: min(0.95rem, 5vw, 4.4vh);
-    opacity: 1;
-  }
-
-  .trade-form__footer > .trade-form__answer {
-    font-size: min(1rem, 4.8vw, 4.2vh);
-  }
-
-  /* Low and wide: the answer beside the button. */
-  @media (orientation: landscape) and (max-height: 500px) {
-    .trade-form__footer:has(> .trade-form__answer:not(:empty)) {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-      align-items: center;
-    }
-  }
-
-  /* New game and saved game: a sheet from the hero picture down to the bottom of the screen. */
-  .app__main--start {
-    display: flex;
-    flex-direction: column;
-    padding: 0;
-  }
-
-  .app:has(> .app__main--start) > .header {
-    max-width: 46rem;
-  }
-
-  .app__main--start > .setup {
-    box-sizing: border-box;
-    flex: 1;
-    align-content: start;
-    width: 100%;
-    max-width: 46rem;
-    margin: 0 auto;
-    padding: 0.9rem 0.9rem 0;
-    border-radius: 1.25rem 1.25rem 0 0;
-  }
-
-  /* Editions in one row, a player per row and Start game always in view. */
-  form.setup {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .setup__player-token {
-    width: 2.1rem;
-    height: 2.1rem;
-  }
-
-  .setup--saved {
-    gap: 0.75rem;
-  }
-
-  .setup__saved-note {
-    flex-wrap: nowrap;
-    margin: 0 0.6rem 0.5rem;
-    padding: 0.3rem 0.4rem 0.3rem 0.7rem;
-    font-size: 0.8rem;
-    line-height: 1.25;
-  }
-
-  .setup__message {
-    margin: 0;
-    padding: 0 0.85rem 0.6rem;
-    font-size: 0.9rem;
-    line-height: 1.3;
-  }
-
-  .setup__saved-note button {
-    flex: 0 1 auto;
-    padding: 0.3rem 0.6rem;
-    font-size: 0.8rem;
-  }
-
-  .setup--saved > p {
-    margin: 0;
-  }
-
-  .setup--saved .saved-game__player {
-    padding-block: 0.6rem;
-    font-size: 1.05rem;
-  }
-
-  .setup--saved .saved-game__player.is-current {
-    border-color: #f2b705;
-    border-left-color: var(--player-color);
-    box-shadow: 0 0 0 1px #f2b705;
-  }
-
-  .setup--saved > button {
-    min-height: 3.25rem;
-  }
-
-  .start-hero__piece,
-  .game-over-hero__piece {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: min(3rem, 12vw);
-    height: min(3rem, 12vw);
-    border: 3px solid #fff;
-    border-radius: 50%;
-    background: var(--player-color);
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 45%), 0 4px 8px rgb(0 0 0 / 30%);
-  }
-
-  /* Outer pieces stand a little lower than the inner ones. */
-  .start-hero__piece:first-child,
-  .start-hero__piece:last-child {
-    translate: 0 0.6rem;
-  }
-
-  .start-hero .dice {
-    display: flex;
-    gap: min(1.1rem, 4.4vw);
-    margin-inline: min(0.6rem, 2.4vw);
-  }
-
-  .start-hero .die--solid {
-    --die: min(3rem, 12vw);
-  }
-
-  .start-hero .die--solid:first-child {
-    rotate: -8deg;
-  }
-
-  .start-hero .die--solid:last-child {
-    rotate: 7deg;
-  }
-
-  .setup__heading > h2 {
-    margin: 0;
-    font-size: 1.25rem;
-  }
-
-  /* Two buttons beside the title: a word never breaks, also on the narrowest phones. */
-  .setup__heading {
-    gap: 0.5rem;
-  }
-
-  .setup__heading > button {
-    flex: none;
-    max-width: 7.5rem;
-    padding-inline: min(0.8rem, 1.8vw);
-    font-size: min(0.95rem, 3.8vw);
-    overflow-wrap: normal;
-  }
-
-  /* With enlarged text the title stands above its buttons, and names keep room beside the amounts. */
-  @media (max-width: 16rem) {
-    .setup__heading {
-      flex-wrap: wrap;
-    }
-
-    .setup__heading > h2 {
-      flex: 1 1 100%;
-    }
-
-    .finished-games__open {
-      margin-inline-start: 0;
-    }
-
-    .finished-games__list .finished-games__worth {
-      grid-column: 2;
-    }
-
-    .finished-games__list .setup__player-token {
-      grid-row: 1 / 3;
-    }
-  }
-
-  .finished-games {
-    font-size: min(1rem, 4.6vw);
-  }
-
-  .finished-games .how-to-play__header h2 {
-    font-size: min(1.25rem, 5.8vw);
-  }
-
-  .finished-games h3 {
+  [data-game-sheet='auction'] .panel__auction-property > .panel__auction-property-name {
     font-size: min(1.05rem, 5vw);
   }
 
-  .finished-games button {
-    font-size: min(1rem, 4.6vw);
-  }
-
-  .finished-games__when {
-    font-size: min(0.85rem, 3.9vw);
-  }
-
-  .setup__editions {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.35rem;
-  }
-
-  /* Enlarged text stops growing where the three names would leave their cards. */
-  .setup__edition {
-    min-width: 0;
-    min-height: 2.75rem;
-    padding: min(0.45rem, 2vw);
-    text-align: center;
-  }
-
-  .setup__edition strong {
-    font-size: min(1rem, 5vw);
-  }
-
-  .setup__edition-description {
-    display: none;
-  }
-
-  .setup__editions > legend,
-  .setup__players > legend,
-  .setup__length > legend {
-    margin-bottom: 0.25rem;
-  }
-
-  .setup__player {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 0.4rem;
-    padding: 0.4rem;
-  }
-
-  .setup__player-legend {
-    grid-row: 1;
-    grid-column: 1;
-  }
-
-  /* The name field has the same label for screen readers. */
-  .setup__player-legend-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .setup__player-name {
-    grid-row: 1;
-    grid-column: 2;
-    padding-inline: 0.5rem;
-  }
-
-  .setup__player .setup__segmented {
-    grid-row: 1;
-    grid-column: 3;
-    padding: 0.1rem;
-  }
-
-  .setup__player .setup__segmented label {
-    min-height: 2.75rem;
-    padding-inline: min(0.35rem, 2vw);
-    font-size: min(0.8rem, 4.6vw);
-  }
-
-  /* One row for the difficulty too, so that four players fit with fewer swipes. */
-  .setup .setup__player .setup__difficulty {
-    flex-wrap: nowrap;
-    padding-inline-start: 0.25rem;
-  }
-
-  .setup__player .setup__difficulty select {
-    flex: 0 1 11rem;
-    width: auto;
-    min-width: 0;
-  }
-
-  /* Large text: the name needs the whole row, person or computer goes below it. */
-  .setup__players {
-    container-type: inline-size;
-  }
-
-  @container (max-width: 18rem) {
-    .setup__player-name {
-      grid-column: 2 / -1;
-    }
-
-    .setup__player .setup__segmented {
-      grid-row: 2;
-      grid-column: 1 / -1;
-    }
-  }
-
-  .setup__length .setup__segmented label {
-    min-height: 2.75rem;
-    font-size: min(0.8rem, 4vw);
-  }
-
-  form.setup > .setup__start {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    flex: none;
-    margin: auto 0 calc(0.6rem + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 0 0 0.6rem var(--color-surface);
-  }
-
-  /* With the keyboard open the button would lie on the name being typed. These heights are left only
-     then: a phone on its side without the keyboard is taller than 15rem or wider than 35rem. */
-  @media (max-height: 15rem), (max-height: 28rem) and (max-width: 35rem) {
-    form.setup:has(.setup__player-name:focus) > .setup__start {
-      position: static;
-    }
-  }
-
-  /* On its side only a strip is left above the keyboard: it belongs to the amount being typed. */
-  @media (max-height: 15rem) {
-    .trade-form:has(.trade-form__cash > input:focus) .trade-form__footer {
-      position: static;
-    }
-  }
-
-  .setup__player-name,
-  .mobile-game-sheet input[type='number'] {
-    scroll-margin-block: 0.75rem;
-  }
-
-  /* The phone changes hands: the piece of the player it goes to. */
-  .panel__trade-handover-gate {
-    justify-items: center;
-  }
-
-  .panel__trade-handover-piece {
-    display: grid;
-    place-items: center;
-    width: 7rem;
-    height: 7rem;
-    border: 5px solid #fff;
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 45%), 0 0.5rem 1.25rem rgb(0 0 0 / 30%);
-  }
-
-  .panel__trade-handover-gate .panel__trade-hint {
-    font-size: 1.2rem;
-  }
-
-  .panel__trade-handover-gate .panel__trade-reveal:not(.space__details-trigger) {
-    width: 100%;
-    min-height: 3.25rem;
-    border-color: var(--color-primary-hover);
-    background: var(--color-primary);
-    color: #fff;
-    font-size: 1.05rem;
-  }
-
-  .trade-assets {
-    display: grid;
-    gap: 0.35rem;
-  }
-
-  .trade-assets__cash {
-    font-size: 1.35rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 800;
-  }
-
-  .trade-assets__deed {
-    padding: min(0.4rem, 2vw) min(0.5rem, 2.2vw);
-    border: 1px solid var(--color-border-strong);
-    border-left: min(0.5rem, 2.4vw) solid var(--group-color, #6b7280);
-    border-radius: 0.5rem;
-    background: var(--color-paper);
-    font-size: min(0.85rem, 4vw);
+  [data-game-sheet='auction'] .panel__auction-property > .panel__auction-price,
+  .panel__auction-summary dt,
+  .panel__auction-form label {
+    font-size: min(0.8rem, 3.8vw);
     line-height: 1.2;
   }
 
-  .trade-assets__deed--chance { border-left-color: #c75300; }
-  .trade-assets__deed--communityChest { border-left-color: #1a5fb4; }
-
-  /* A trade offer: both sides next to each other above Accept and Reject. The hand-over screen
-     before it stays full height, so nobody sees the offer too early. */
-  .mobile-game-sheet[data-revealed='true'] .panel__trade-sides {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
+  .panel__auction-summary > div {
+    padding: 0.15rem 0.4rem;
   }
 
-  .mobile-game-sheet[data-revealed='true'] .panel__trade-sides > section {
-    padding: 0.5rem;
+  .panel__auction-summary dd {
+    font-size: min(1rem, 4.8vw);
+    line-height: 1.2;
   }
 
-  .mobile-game-sheet[data-revealed='true'] .panel__trade-sides > section > h3 {
-    font-size: min(1.05rem, 4.8vw);
+  .panel__auction-hint {
+    font-size: min(1rem, 4.4vw);
+    line-height: 1.2;
   }
 
-  .mobile-game-sheet[data-revealed='true'] .panel__trade-sides ul {
-    margin: 0.3rem 0 0;
-    padding: 0;
-    list-style: none;
+  .mobile-game-sheet .panel__auction-form button,
+  .mobile-game-sheet .panel__auction-form > button[type='submit'],
+  .panel .panel__auction-form input {
+    min-height: 48px;
+    padding-block: 0.1rem;
+    font-size: min(1rem, 4.8vw);
+    line-height: 1.15;
   }
-
-  .mobile-game-sheet[data-revealed='true'] .panel__trade-actions {
-    position: static;
-    display: grid;
-    gap: 0.5rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .mobile-game-sheet[data-revealed='true'] ul.trade-outcome {
-    margin: 0;
-  }
-
-  .mobile-game-sheet .trade-outcome > li {
-    padding-block: min(0.35rem, 1.2vh);
-    font-size: min(1rem, 4.6vw, 4.4vh);
-  }
-
-  /* No word breaks in the middle, also in Spanish on the narrowest phones. */
-  .mobile-game-sheet[data-revealed='true'] .panel__trade-actions button {
-    position: static;
-    margin: 0;
-    padding-inline: 0.35rem;
-    font-size: min(0.95rem, 4.2vw);
-    box-shadow: none;
-  }
-
-  /* The winner's piece under a crown, with confetti falling once. */
-  .game-over-hero {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    margin: -0.25rem 0 0.5rem;
-    padding-block: 0.5rem 0.25rem;
-    overflow: hidden;
-  }
-
-  .game-over-hero__piece {
-    z-index: 1;
-    width: 5rem;
-    height: 5rem;
-    border-width: 4px;
-    outline: 4px solid #f2b705;
-  }
-
-  .game-over-hero__crown {
-    z-index: 1;
-    width: 3.4rem;
-    margin-bottom: -0.35rem;
-    fill: #f2b705;
-    stroke: #7a5200;
-    stroke-linejoin: round;
-    stroke-width: 1.5;
-  }
-
-  .game-over-hero > i {
-    position: absolute;
-    top: calc(8% + mod(var(--i) * 37%, 80%));
-    left: calc(3% + mod(var(--i) * 29%, 94%));
-    width: 0.45rem;
-    height: 0.7rem;
-    border-radius: 1px;
-    background: #d62828;
-    rotate: calc(var(--i) * 47deg);
-  }
-
-  .game-over-hero > i:nth-of-type(4n + 1) { background: #1b4fd8; }
-  .game-over-hero > i:nth-of-type(4n + 2) { background: #f2b705; }
-  .game-over-hero > i:nth-of-type(4n + 3) { background: #1f9d55; }
-
-  .panel__game-over > h2,
-  .panel__game-over > .panel__winner,
-  .panel__game-over > .panel__round-limit-reached {
-    text-align: center;
-  }
-
-  .panel__game-over > h2 {
-    padding-bottom: 0;
-    border-bottom: 0;
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-  }
-
-  .panel__game-over .panel__standings tbody tr {
-    border-top: 1px solid var(--color-border);
-  }
-
-  .panel__game-over .panel__standings .is-winner {
-    background: var(--color-highlight);
-  }
-
-  .panel__game-over .panel__standings td:has(> .panel__standings-token) {
-    padding-inline: 0;
-    white-space: nowrap;
-  }
-
-  .panel__standings-token {
-    display: inline-grid;
-    place-items: center;
-    width: 1.2rem;
-    height: 1.2rem;
-    margin-inline-start: 0.2rem;
-    border-radius: 50%;
-    background: var(--player-color);
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
-    vertical-align: middle;
-  }
-
-  /* Game over: the winner first, tables without sideways scrolling, New game always in view. */
-  .panel__winner {
-    font-size: 1.6rem;
-  }
-
-  .panel__game-over .panel__standings {
-    min-width: 0;
-    table-layout: auto;
-    font-size: 0.78rem;
-  }
-
-  .panel__game-over .panel__standings caption {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .panel__game-over .panel__standings th,
-  .panel__game-over .panel__standings td {
-    padding: 0.35rem 0.15rem;
-    overflow-wrap: normal;
-    white-space: normal;
-  }
-
-  /* Amounts stay whole; only a long player name may break. */
-  .panel__game-over .panel__standings td {
-    white-space: nowrap;
-  }
-
-  .panel__game-over .panel__standings:not(.panel__statistics) tbody th {
-    min-width: 3.4rem;
-    overflow-wrap: anywhere;
-  }
-
-  .panel__game-over .panel__statistics .panel__standings-token {
-    width: 1.6rem;
-    height: 1.6rem;
-    margin: 0;
-  }
-
-  /* The status repeats what the order and the net worth already say. */
-  .panel__game-over .panel__standings:not(.panel__statistics) :is(th, td):nth-child(6) {
+}
+@media (orientation: portrait) and (max-height: 28rem) {
+  [data-game-sheet='auction'] > .group-progress {
     display: none;
   }
-
-  .panel > .panel__game-over.mobile-game-sheet[role='dialog'] {
-    padding-bottom: 0;
+}
+/* The whole space opens its details, not only the price in the middle of it. */
+.space__details-trigger {
+  position: static;
+}
+.space__details-trigger::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+/* Space details: short enough to leave part of the board in view, above the action bar. */
+.space-dialog__backdrop {
+  z-index: 1100;
+  align-items: flex-end;
+  padding: 0;
+  background: rgb(16 24 20 / 40%);
+}
+.space-dialog {
+  max-height: 90dvh;
+  padding: 0.6rem 0.9rem calc(0.8rem + env(safe-area-inset-bottom, 0px));
+}
+.space-dialog h2 {
+  margin: 0 3.4rem 0.6rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #26332c;
+  border-radius: 0.6rem;
+  background: var(--group-color, #d8dcd9);
+  color: var(--group-ink, #17231d);
+  font-size: min(1.2rem, 5.6vmin);
+  line-height: 1.15;
+}
+.space-dialog__band {
+  display: none;
+}
+/* The sign from the action bar, beside the cross: a row of its own would hide the board. */
+.space-dialog .space-dialog__trade {
+  position: absolute;
+  top: 0.65rem;
+  right: 3.9rem;
+  width: 2.75rem;
+  margin: 0;
+  padding: 0;
+}
+.space-dialog__trade > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.space-dialog:has(.space-dialog__trade) h2 {
+  margin-right: 6.8rem;
+}
+.space-dialog h3 {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.9rem;
+}
+.space-dialog__facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem 0.75rem;
+}
+.space-dialog__facts > div {
+  display: block;
+  padding-bottom: 0.2rem;
+}
+.space-dialog__facts dt {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.space-dialog__facts dd {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.space-dialog__rent-table th,
+.space-dialog__rent-table td {
+  padding: 0.2rem 0.5rem;
+}
+.space-dialog__hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+}
+/* Trade: both sides next to each other, the title and the send button always in view. */
+.panel > .mobile-game-sheet.trade-form {
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0;
+  overflow: hidden;
+}
+.trade-form > * + * {
+  margin-top: 0;
+}
+.trade-form__header {
+  padding: calc(env(safe-area-inset-top, 0px) + 0.4rem) 0.75rem 0.4rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.trade-form__header h2 {
+  padding: 0;
+  border: 0;
+  font-size: min(1.1rem, 5vw);
+}
+.trade-form__description {
+  display: none;
+}
+.trade-form__header .mobile-game-sheet__close {
+  flex-shrink: 0;
+  overflow-wrap: normal;
+}
+.panel__trade.trade-form form {
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.6rem 0.75rem 0;
+}
+.mobile-game-sheet .panel__trade-sides.trade-form__sides {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.trade-form__sides fieldset {
+  padding: 0.4rem 0.45rem 0.5rem;
+}
+.trade-form__sides label:not(.trade-form__chip) {
+  display: flex;
+  align-items: flex-end;
+  min-height: 2.6em;
+  font-size: 0.78rem;
+}
+/* Half of the screen for the longest word, "nieruchomości": it follows enlarged text only as far as it fits. */
+.trade-form__sides .trade-form__group-title {
+  font-size: min(0.85rem, 4vw);
+}
+.trade-form__sides legend {
+  max-width: 100%;
+  padding-inline: 0.2rem;
+  font-size: min(1rem, 4.4vw);
+  white-space: nowrap;
+}
+/* Five digits need the whole field, also in a wide system font. */
+.trade-form__sides .trade-form__cash > input[type='number'] {
+  padding-inline: 0.15rem;
+}
+/* Below 390px, or the same width in enlarged text, five digits do not fit between the buttons. */
+@media (max-width: 24.34rem), (orientation: landscape) and (max-width: 35.4rem) {
+  .trade-form__cash {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .panel__game-over .panel__new-game {
-    position: sticky;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
-    width: 100%;
-    min-height: 3rem;
-    margin-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
-    border-color: var(--color-primary-hover);
-    background: var(--color-primary);
-    box-shadow: 0 0 0 0.75rem var(--color-surface);
-    color: var(--color-text-on-primary);
-    font-size: 1rem;
+  .trade-form__cash > input {
+    grid-area: 1 / 1 / auto / -1;
+  }
+}
+.panel__trade-sides ul.trade-form__chips {
+  display: grid;
+  gap: 0.3rem;
+}
+.trade-form__chips .trade-form__chip {
+  min-height: 2.75rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.6rem;
+  font-size: min(0.82rem, 3.8vw);
+  line-height: 1.15;
+}
+/* Players and deeds are picked by tapping the card itself; the tick marks what is chosen. */
+.trade-form__chip {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-paper);
+}
+.trade-form__chip > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+.trade-form__chips .trade-form__chip {
+  padding-inline-start: 0.95rem;
+}
+@media (max-width: 18rem) {
+  .trade-form__chips .trade-form__chip {
+    gap: 0.2rem;
+    padding-inline: 0.8rem 0.25rem;
+    font-size: max(11px, 3.4vw);
+  }
+}
+@media (max-width: 349px) {
+  .trade-form__chips .trade-form__chip {
+    gap: 0.2rem;
+    padding-inline-end: 0.25rem;
+    font-size: min(0.75rem, 3.75vw);
+  }
+}
+@media (max-width: 299px) {
+  .trade-form__chips .trade-form__chip {
+    padding-inline-start: 0.8rem;
+    font-size: min(0.68rem, 11px);
   }
 
-  .panel__game-over .panel__new-game:not(:disabled):not(.space__details-trigger):hover {
-    border-color: var(--color-primary-active);
-    background: var(--color-primary-hover);
+  .panel__auction-raises button strong {
+    font-size: min(0.85rem, 4.6vw);
   }
+}
+.trade-form__chip > .trade-form__swatch {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.5rem;
+  height: auto;
+  border-radius: 0;
+}
+.trade-form__chip:has(> input:checked) {
+  border-color: var(--color-primary-line);
+  background: var(--color-primary-subtle);
+  box-shadow: 0 0 0 1.5px var(--color-primary-line);
+}
+.trade-form__chip:has(> input:checked)::after {
+  content: '✓';
+  margin-inline-start: auto;
+  color: var(--color-primary-ink);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.trade-form__chip:has(> input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.trade-form .panel__trade-hint {
+  font-size: 0.75rem;
+}
+/* Someone who moves through the deeds with a keyboard sees them above the answer and the button. */
+.mobile-game-sheet.trade-form > form {
+  scroll-padding-bottom: min(8rem, 40vh);
+}
+.trade-form__partner-name {
+  font-size: min(1em, 4.8vw);
+}
+.trade-form__partner small {
+  font-size: min(0.83em, 4.2vw);
+  white-space: nowrap;
+}
+.mobile-game-sheet.trade-form .trade-form__footer {
+  padding-block: 0.5rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+}
+.mobile-game-sheet.trade-form .trade-form__footer > button[type='submit'] {
+  position: static;
+  min-height: 3rem;
+  margin: 0;
+  font-size: min(0.95rem, 5vw, 4.4vh);
+  opacity: 1;
+}
+.trade-form__footer > .trade-form__answer {
+  font-size: min(1rem, 4.8vw, 4.2vh);
+}
+/* Low and wide: the answer beside the button. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .trade-form__footer:has(> .trade-form__answer:not(:empty)) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+/* New game and saved game: a sheet from the hero picture down to the bottom of the screen. */
+.app__main--start {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.app:has(> .app__main--start) > .header {
+  max-width: 46rem;
+}
+.app__main--start > .setup {
+  box-sizing: border-box;
+  flex: 1;
+  align-content: start;
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0.9rem 0.9rem 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+}
+/* Editions in one row, a player per row and Start game always in view. */
+form.setup {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.setup__player-token {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+.setup--saved {
+  gap: 0.75rem;
+}
+.setup__saved-note {
+  flex-wrap: nowrap;
+  margin: 0 0.6rem 0.5rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.7rem;
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+.setup__message {
+  margin: 0;
+  padding: 0 0.85rem 0.6rem;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+.setup__saved-note button {
+  flex: 0 1 auto;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+}
+.setup--saved > p {
+  margin: 0;
+}
+.setup--saved .saved-game__player {
+  padding-block: 0.6rem;
+  font-size: 1.05rem;
+}
+.setup--saved .saved-game__player.is-current {
+  border-color: #f2b705;
+  border-left-color: var(--player-color);
+  box-shadow: 0 0 0 1px #f2b705;
+}
+.setup--saved > button {
+  min-height: 3.25rem;
+}
+.start-hero__piece,
+.game-over-hero__piece {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: min(3rem, 12vw);
+  height: min(3rem, 12vw);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--player-color);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%), 0 4px 8px rgb(0 0 0 / 30%);
+}
+/* Outer pieces stand a little lower than the inner ones. */
+.start-hero__piece:first-child,
+.start-hero__piece:last-child {
+  translate: 0 0.6rem;
+}
+.start-hero .dice {
+  display: flex;
+  gap: min(1.1rem, 4.4vw);
+  margin-inline: min(0.6rem, 2.4vw);
+}
+.start-hero .die--solid {
+  --die: min(3rem, 12vw);
+}
+.start-hero .die--solid:first-child {
+  rotate: -8deg;
+}
+.start-hero .die--solid:last-child {
+  rotate: 7deg;
+}
+.setup__heading > h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+/* Two buttons beside the title: a word never breaks, also on the narrowest phones. */
+.setup__heading {
+  gap: 0.5rem;
+}
+.setup__heading > button {
+  flex: none;
+  max-width: 7.5rem;
+  padding-inline: min(0.8rem, 1.8vw);
+  font-size: min(0.95rem, 3.8vw);
+  overflow-wrap: normal;
+}
+/* With enlarged text the title stands above its buttons, and names keep room beside the amounts. */
+@media (max-width: 16rem) {
+  .setup__heading {
+    flex-wrap: wrap;
+  }
+
+  .setup__heading > h2 {
+    flex: 1 1 100%;
+  }
+
+  .finished-games__open {
+    margin-inline-start: 0;
+  }
+
+  .finished-games__list .finished-games__worth {
+    grid-column: 2;
+  }
+
+  .finished-games__list .setup__player-token {
+    grid-row: 1 / 3;
+  }
+}
+.finished-games {
+  font-size: min(1rem, 4.6vw);
+}
+.finished-games .how-to-play__header h2 {
+  font-size: min(1.25rem, 5.8vw);
+}
+.finished-games h3 {
+  font-size: min(1.05rem, 5vw);
+}
+.finished-games button {
+  font-size: min(1rem, 4.6vw);
+}
+.finished-games__when {
+  font-size: min(0.85rem, 3.9vw);
+}
+.setup__editions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+/* Enlarged text stops growing where the three names would leave their cards. */
+.setup__edition {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: min(0.45rem, 2vw);
+  text-align: center;
+}
+.setup__edition strong {
+  font-size: min(1rem, 5vw);
+}
+.setup__edition-description {
+  display: none;
+}
+.setup__editions > legend,
+.setup__players > legend,
+.setup__length > legend {
+  margin-bottom: 0.25rem;
+}
+.setup__player {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.4rem;
+  padding: 0.4rem;
+}
+.setup__player-legend {
+  grid-row: 1;
+  grid-column: 1;
+}
+/* The name field has the same label for screen readers. */
+.setup__player-legend-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.setup__player-name {
+  grid-row: 1;
+  grid-column: 2;
+  padding-inline: 0.5rem;
+}
+.setup__player .setup__segmented {
+  grid-row: 1;
+  grid-column: 3;
+  padding: 0.1rem;
+}
+.setup__player .setup__segmented label {
+  min-height: 2.75rem;
+  padding-inline: min(0.35rem, 2vw);
+  font-size: min(0.8rem, 4.6vw);
+}
+/* One row for the difficulty too, so that four players fit with fewer swipes. */
+.setup .setup__player .setup__difficulty {
+  flex-wrap: nowrap;
+  padding-inline-start: 0.25rem;
+}
+.setup__player .setup__difficulty select {
+  flex: 0 1 11rem;
+  width: auto;
+  min-width: 0;
+}
+/* Large text: the name needs the whole row, person or computer goes below it. */
+.setup__players {
+  container-type: inline-size;
+}
+@container (max-width: 18rem) {
+  .setup__player-name {
+    grid-column: 2 / -1;
+  }
+
+  .setup__player .setup__segmented {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+.setup__length .setup__segmented label {
+  min-height: 2.75rem;
+  font-size: min(0.8rem, 4vw);
+}
+form.setup > .setup__start {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex: none;
+  margin: auto 0 calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 0 0 0.6rem var(--color-surface);
+}
+/* With the keyboard open the button would lie on the name being typed. These heights are left only
+   then: a phone on its side without the keyboard is taller than 15rem or wider than 35rem. */
+@media (max-height: 15rem), (max-height: 28rem) and (max-width: 35rem) {
+  form.setup:has(.setup__player-name:focus) > .setup__start {
+    position: static;
+  }
+}
+/* On its side only a strip is left above the keyboard: it belongs to the amount being typed. */
+@media (max-height: 15rem) {
+  .trade-form:has(.trade-form__cash > input:focus) .trade-form__footer {
+    position: static;
+  }
+}
+.setup__player-name,
+.mobile-game-sheet input[type='number'] {
+  scroll-margin-block: 0.75rem;
+}
+/* The phone changes hands: the piece of the player it goes to. */
+.panel__trade-handover-gate {
+  justify-items: center;
+}
+.panel__trade-handover-piece {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%), 0 0.5rem 1.25rem rgb(0 0 0 / 30%);
+}
+.panel__trade-handover-gate .panel__trade-hint {
+  font-size: 1.2rem;
+}
+.panel__trade-handover-gate .panel__trade-reveal:not(.space__details-trigger) {
+  width: 100%;
+  min-height: 3.25rem;
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 1.05rem;
+}
+.trade-assets {
+  display: grid;
+  gap: 0.35rem;
+}
+.trade-assets__cash {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.trade-assets__deed {
+  padding: min(0.4rem, 2vw) min(0.5rem, 2.2vw);
+  border: 1px solid var(--color-border-strong);
+  border-left: min(0.5rem, 2.4vw) solid var(--group-color, #6b7280);
+  border-radius: 0.5rem;
+  background: var(--color-paper);
+  font-size: min(0.85rem, 4vw);
+  line-height: 1.2;
+}
+.trade-assets__deed--chance { border-left-color: #c75300; }
+.trade-assets__deed--communityChest { border-left-color: #1a5fb4; }
+/* A trade offer: both sides next to each other above Accept and Reject. The hand-over screen
+   before it stays full height, so nobody sees the offer too early. */
+.mobile-game-sheet[data-revealed='true'] .panel__trade-sides {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.mobile-game-sheet[data-revealed='true'] .panel__trade-sides > section {
+  padding: 0.5rem;
+}
+.mobile-game-sheet[data-revealed='true'] .panel__trade-sides > section > h3 {
+  font-size: min(1.05rem, 4.8vw);
+}
+.mobile-game-sheet[data-revealed='true'] .panel__trade-sides ul {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mobile-game-sheet[data-revealed='true'] .panel__trade-actions {
+  position: static;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mobile-game-sheet[data-revealed='true'] ul.trade-outcome {
+  margin: 0;
+}
+.mobile-game-sheet .trade-outcome > li {
+  padding-block: min(0.35rem, 1.2vh);
+  font-size: min(1rem, 4.6vw, 4.4vh);
+}
+/* No word breaks in the middle, also in Spanish on the narrowest phones. */
+.mobile-game-sheet[data-revealed='true'] .panel__trade-actions button {
+  position: static;
+  margin: 0;
+  padding-inline: 0.35rem;
+  font-size: min(0.95rem, 4.2vw);
+  box-shadow: none;
+}
+/* The winner's piece under a crown, with confetti falling once. */
+.game-over-hero {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin: -0.25rem 0 0.5rem;
+  padding-block: 0.5rem 0.25rem;
+  overflow: hidden;
+}
+.game-over-hero__piece {
+  z-index: 1;
+  width: 5rem;
+  height: 5rem;
+  border-width: 4px;
+  outline: 4px solid #f2b705;
+}
+.game-over-hero__crown {
+  z-index: 1;
+  width: 3.4rem;
+  margin-bottom: -0.35rem;
+  fill: #f2b705;
+  stroke: #7a5200;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+.game-over-hero > i {
+  position: absolute;
+  top: calc(8% + mod(var(--i) * 37%, 80%));
+  left: calc(3% + mod(var(--i) * 29%, 94%));
+  width: 0.45rem;
+  height: 0.7rem;
+  border-radius: 1px;
+  background: #d62828;
+  rotate: calc(var(--i) * 47deg);
+}
+.game-over-hero > i:nth-of-type(4n + 1) { background: #1b4fd8; }
+.game-over-hero > i:nth-of-type(4n + 2) { background: #f2b705; }
+.game-over-hero > i:nth-of-type(4n + 3) { background: #1f9d55; }
+.panel__game-over > h2,
+.panel__game-over > .panel__winner,
+.panel__game-over > .panel__round-limit-reached {
+  text-align: center;
+}
+.panel__game-over > h2 {
+  padding-bottom: 0;
+  border-bottom: 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+.panel__game-over .panel__standings tbody tr {
+  border-top: 1px solid var(--color-border);
+}
+.panel__game-over .panel__standings .is-winner {
+  background: var(--color-highlight);
+}
+.panel__game-over .panel__standings td:has(> .panel__standings-token) {
+  padding-inline: 0;
+  white-space: nowrap;
+}
+.panel__standings-token {
+  display: inline-grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-inline-start: 0.2rem;
+  border-radius: 50%;
+  background: var(--player-color);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
+  vertical-align: middle;
+}
+/* Game over: the winner first, tables without sideways scrolling, New game always in view. */
+.panel__winner {
+  font-size: 1.6rem;
+}
+.panel__game-over .panel__standings {
+  min-width: 0;
+  table-layout: auto;
+  font-size: 0.78rem;
+}
+.panel__game-over .panel__standings caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.panel__game-over .panel__standings th,
+.panel__game-over .panel__standings td {
+  padding: 0.35rem 0.15rem;
+  overflow-wrap: normal;
+  white-space: normal;
+}
+/* Amounts stay whole; only a long player name may break. */
+.panel__game-over .panel__standings td {
+  white-space: nowrap;
+}
+.panel__game-over .panel__standings:not(.panel__statistics) tbody th {
+  min-width: 3.4rem;
+  overflow-wrap: anywhere;
+}
+.panel__game-over .panel__statistics .panel__standings-token {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+}
+/* The status repeats what the order and the net worth already say. */
+.panel__game-over .panel__standings:not(.panel__statistics) :is(th, td):nth-child(6) {
+  display: none;
+}
+.panel > .panel__game-over.mobile-game-sheet[role='dialog'] {
+  padding-bottom: 0;
+}
+.panel__game-over .panel__new-game {
+  position: sticky;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  width: 100%;
+  min-height: 3rem;
+  margin-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary);
+  box-shadow: 0 0 0 0.75rem var(--color-surface);
+  color: var(--color-text-on-primary);
+  font-size: 1rem;
+}
+.panel__game-over .panel__new-game:not(:disabled):not(.space__details-trigger):hover {
+  border-color: var(--color-primary-active);
+  background: var(--color-primary-hover);
 }
 
 /* Phone in landscape: decisions, the trade form and space details open from the right and leave
@@ -4183,18 +3766,6 @@
     padding-right: calc(0.9rem + env(safe-area-inset-right, 0px));
     border: 0;
     border-radius: 1rem 0 0 1rem;
-  }
-
-  .panel__navigation-actions {
-    display: none;
-  }
-
-  .panel > .panel__trade-launch {
-    display: block;
-  }
-
-  .panel__actions {
-    display: none;
   }
 
   .panel > .panel__game-over.mobile-game-sheet[role='dialog'] {

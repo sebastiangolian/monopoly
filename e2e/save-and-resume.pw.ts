@@ -7,7 +7,7 @@ test.describe('save and resume', () => {
   test('restores the active player, turn phase, cash and property ownership after reload', async ({ game, page }) => {
     await game.startGame({ players: ['Alice', 'Bob'] })
 
-    await expect(selectors.turn(page)).toContainText("Alice's turn")
+    await expect(selectors.turn(page)).toContainText('Alice')
     await game.roll()
     await expect(page.getByRole('dialog', { name: 'Buy property' })).toBeVisible()
     await game.buy()
@@ -17,7 +17,7 @@ test.describe('save and resume', () => {
     await expect(selectors.actions(page)).toContainText('End turn')
 
     await game.endTurn()
-    await expect(selectors.turn(page)).toContainText("Bob's turn")
+    await expect(selectors.turn(page)).toContainText('Bob')
     await expect(selectors.button(page, 'Roll dice')).toBeVisible()
 
     await page.reload()
@@ -25,7 +25,7 @@ test.describe('save and resume', () => {
     await expect(page.getByRole('heading', { name: 'Saved game found' })).toBeVisible()
     await page.getByRole('button', { name: 'Resume game' }).click()
 
-    await expect(selectors.turn(page)).toContainText("Bob's turn")
+    await expect(selectors.turn(page)).toContainText('Bob')
     await expect(selectors.button(page, 'Roll dice')).toBeVisible()
     await expect(selectors.players(page)).toContainText('Alice — $1,300')
     await expect(selectors.players(page)).toContainText('Bob — $1,500')

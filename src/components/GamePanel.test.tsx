@@ -13,7 +13,6 @@ import { getEdition } from '../editions'
 import { createGame, MAX_HOTELS } from '../game/rules'
 import type { GameState } from '../game/state'
 
-vi.mock('./usePhoneLayout', () => ({ usePhoneLayout: () => false }))
 vi.mock('./useWindowVisible', () => ({ useWindowVisible: () => true, useLeadingWindow: () => true }))
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
@@ -130,43 +129,36 @@ function withComputer(game: GameState, playerId = 1): GameState {
 }
 
 describe('computer controls visibility', () => {
-  it('shows no computer speed or pause controls when only humans play', () => {
+  it('shows no controls of the computers when only humans play', () => {
     const markup = renderPanel(createGame(['Ann', 'Bob']), false)
-    expect(markup).not.toContain('id="computer-turn-speed"')
     expect(markup).not.toContain('Pause computer')
-    expect(markup).not.toContain('Computer turn speed')
-  })
-
-  it('shows a labelled speed select and the pause control when a computer plays', () => {
-    const markup = renderPanel(withComputer(createGame(['Ann', 'Bob'])), false)
-    expect(markup).toContain('<label for="computer-turn-speed">Computer turn speed</label>')
-    expect(markup).toContain('Pause computer</button>')
+    expect(markup).not.toContain('Skip to my turn')
   })
 
   it('hides the controls once every computer player is bankrupt', () => {
     const game = withComputer(createGame(['Ann', 'Bob', 'Cid']))
     const markup = renderPanel({ ...game, players: game.players.map((player) => player.id === 1 ? { ...player, bankrupt: true } : player) }, false)
-    expect(markup).not.toContain('id="computer-turn-speed"')
+    expect(markup).not.toContain('Pause computer')
   })
 })
 
 describe('computer action pause controls', () => {
   it('exposes an accessible pause action and a resumable paused status without changing game state', () => {
-    const game = withComputer(createGame(['Ann', 'Bob']))
+    const game = withComputer(createGame(['Ann', 'Bob']), 0)
     const active = renderPanel(game, false)
-    expect(active).toContain('Pause computer</button>')
+    expect(active).toContain('aria-label="Pause computer"')
     expect(active).toContain('aria-pressed="false"')
 
     const paused = renderPanel(game, false, false, 'en', true)
-    expect(paused).toContain('Resume computer</button>')
+    expect(paused).toContain('aria-label="Resume computer"')
     expect(paused).toContain('aria-pressed="true"')
-    expect(paused).toContain('Computer actions are paused. Resume to continue.')
   })
 })
 
 describe('skip to human turn control', () => {
   it('shows the skip action when a computer actor is active', () => {
-    const markup = renderPanel(withComputer(createGame(['Ann', 'Bob'])), false)
+    const game = withComputer(createGame(['Ann', 'Bob']))
+    const markup = renderPanel({ ...game, current: 1 }, false)
     expect(markup).toContain('Skip to my turn</button>')
   })
 })
@@ -213,20 +205,17 @@ describe('mobile game panel navigation', () => {
 
 
 describe('Stage 41 shared game navigation', () => {
-  it('exposes accessible Game, Players, Properties and Log panels on desktop and phones', () => {
+  it('exposes accessible Game, Players, Properties and Log panels', () => {
     const markup = renderPanel(createGame(['Ann', 'Bob']), false)
-    expect(markup).toContain('id="mobile-game-panel" role="tabpanel"')
-    expect(markup).toContain('aria-controls="mobile-game-panel"')
     expect(markup).toContain('aria-controls="mobile-players-panel"')
     expect(markup).toContain('aria-controls="mobile-properties-panel"')
     expect(markup).toContain('aria-controls="mobile-log-panel"')
-    expect(markup).toContain('class="panel__navigation-actions"')
     expect(markup).toContain('role="tablist"')
   })
 
   it('shows Trade only for an active human proposer; Restart moved to Settings', () => {
     const humanMarkup = renderPanel(createGame(['Ann', 'Bob']), false)
-    expect(humanMarkup).toContain('class="panel__navigation-trade"')
+    expect(humanMarkup).toContain('aria-label="Propose trade"')
     expect(humanMarkup).not.toContain('>Restart</button>')
 
     const base = createGame(['Ann', 'Bot'])
@@ -235,7 +224,7 @@ describe('Stage 41 shared game navigation', () => {
       players: base.players.map((player) => player.id === 0 ? { ...player, controller: 'computer' as const } : player),
     }
     const computerMarkup = renderPanel(computerGame, false)
-    expect(computerMarkup).not.toContain('class="panel__navigation-trade"')
+    expect(computerMarkup).not.toContain('aria-label="Propose trade"')
   })
 
   it('offers New game from navigation after the game is over', () => {
@@ -1223,7 +1212,7 @@ describe('GamePanel property auction', () => {
     expect(markup).toContain('Current participant</dt><dd>Ann')
     expect(markup).toContain('Available cash</dt><dd>$1,500')
     expect(markup).toContain('Withdrawn')
-    expect(markup).toContain('Pass the device to Ann')
+    expect(markup).toContain('Bidding now: Ann')
   })
 
 
@@ -1428,8 +1417,7 @@ describe('mobile gameplay sheets', () => {
 
   it('renders the trade form only on demand, behind an explicit Propose trade trigger', () => {
     const markup = renderPanel(createGame(['Ann', 'Bob']), false)
-    expect(markup).toContain('class="panel__trade-launch"')
-    expect(markup).toContain('class="panel__navigation-trade"')
+    expect(markup).toContain('aria-label="Propose trade"')
     // Stage 50: the Game tab shows no trade form until Propose trade is pressed.
     expect(markup).not.toContain('data-game-sheet="trade-create"')
     expect(markup).not.toContain('Review and send offer')
@@ -1453,8 +1441,8 @@ describe('mobile gameplay sheets', () => {
     expect(markup).toContain('data-dialog-initial-focus')
     expect(markup).toContain('data-trade-private="true"')
     expect(markup).toContain('Bob — Continue')
-    expect(markup).not.toContain('Cash: $125')
-    expect(markup).not.toContain('Cash: $75')
+    expect(markup).not.toContain('$125')
+    expect(markup).not.toContain('$75')
     expect(markup).not.toContain('Accept trade')
     expect(markup).not.toContain('Reject trade')
   })
@@ -1500,8 +1488,8 @@ describe('player trade interface', () => {
     const markup = renderPanel({ ...base, events: [...(base.events ?? []), proposal] }, false)
     expect(markup).toContain('Game log')
     expect(markup).not.toContain('proposed')
-    expect(markup).not.toContain('Cash: $125')
-    expect(markup).not.toContain('Cash: $75')
+    expect(markup).not.toContain('$125')
+    expect(markup).not.toContain('$75')
     expect(markup).not.toContain('Baltic Avenue')
     expect(markup).not.toContain('Boardwalk')
   })
@@ -1513,10 +1501,10 @@ describe('player trade interface', () => {
     expect(markup).toContain('data-trade-private="true"')
     expect(markup).not.toContain('Ann gives')
     expect(markup).not.toContain('Bob gives')
-    expect(markup).not.toContain('Cash: $125')
+    expect(markup).not.toContain('$125')
     expect(markup).not.toContain('Baltic Avenue')
     expect(markup).not.toContain('Chance')
-    expect(markup).not.toContain('Cash: $75')
+    expect(markup).not.toContain('$75')
     expect(markup).not.toContain('Boardwalk')
     expect(markup).not.toContain('Community Chest')
   })
@@ -1529,8 +1517,8 @@ describe('player trade interface', () => {
     expect(markup).not.toContain('Give the device to')
     expect(markup).toContain('Ann gives')
     expect(markup).toContain('Bob gives')
-    expect(markup).toContain('Cash: $125')
-    expect(markup).toContain('Cash: $75')
+    expect(markup).toContain('$125')
+    expect(markup).toContain('$75')
     expect(markup).toContain('The computer is evaluating the offer')
     expect(markup).not.toContain('Accept trade')
     expect(markup).not.toContain('Reject trade')
@@ -1549,7 +1537,7 @@ describe('player trade interface', () => {
     expect(markup).toContain('Trade offer — pass the device')
     expect(markup).toContain('Give the device to <strong>Bob</strong>')
     expect(markup).toContain('data-trade-private="true"')
-    expect(markup).not.toContain('Cash: $125')
+    expect(markup).not.toContain('$125')
     expect(markup).not.toContain('Accept trade')
   })
 
@@ -1586,10 +1574,10 @@ describe('player trade interface', () => {
       const revealedMarkup = renderToStaticMarkup(React.createElement(GamePanel, props))
       expect(revealedMarkup).toContain('Ann gives')
       expect(revealedMarkup).toContain('Bob gives')
-      expect(revealedMarkup).toContain('Cash: $125')
+      expect(revealedMarkup).toContain('$125')
       expect(revealedMarkup).toContain('Baltic Avenue')
       expect(revealedMarkup).toContain('Chance')
-      expect(revealedMarkup).toContain('Cash: $75')
+      expect(revealedMarkup).toContain('$75')
       expect(revealedMarkup).toContain('Boardwalk')
       expect(revealedMarkup).toContain('Community Chest')
       expect(revealedMarkup).toContain('Accept trade')
@@ -1631,7 +1619,7 @@ describe('player trade interface', () => {
   it('offers trade creation during debt', () => {
     // The form itself is covered in TradeProposalForm.test.tsx.
     const markup = renderPanel(pendingTrade('debt'), false)
-    expect(markup).toContain('Propose trade</button>')
+    expect(markup).toContain('aria-label="Propose trade"')
   })
 })
 
@@ -1653,776 +1641,7 @@ describe('edition-aware currency in GamePanel controls and panels', () => {
 
     const markup = renderPanel(game, false)
 
-    expect(markup).toContain(`<strong>Ann</strong> — ${cash}`)
-    expect(markup).toContain(`<dt>Purchase price:</dt><dd>${price}</dd>`)
-    expect(markup).toContain(`<dt>Mortgage value:</dt><dd>${mortgage}</dd>`)
-    expect(markup).toContain(`Build house — ${house}`)
-    expect(markup).not.toContain(`${cash.replace(/[0-9., ]/g, '')}${cash}`)
-  })
-})
-
-
-describe('mobile action bar phase coverage', () => {
-  it.each([
-    ['roll', 'Roll dice'],
-    ['jail', ''],
-    ['decision', ''],
-    ['endTurn', 'End turn'],
-    // Stage 48: the auction sheet holds the bid controls; the bar does not repeat them.
-    ['auction', ''],
-    ['debt', 'Settle debt'],
-    ['trade', ''],
-    ['gameOver', ''],
-  ] as const)('renders the primary mobile action for the %s phase', (phase, expectedAction) => {
-    const base = createGame(['Ann', 'Bob'])
-    const game: GameState = {
-      ...base,
-      phase,
-      debt: phase === 'debt' ? { debtorId: 0, creditorId: 1, amount: 100 } : null,
-      auction: phase === 'auction' ? {
-        propertyIndex: 1,
-        participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
-        turnOrder: [0, 1], currentBidderId: 1, currentBid: 0, highestBidderId: null,
-      } : null,
-      trade: phase === 'trade' ? {
-        proposerId: 0, recipientId: 1,
-        offer: { cash: 0, properties: [], jailFreeCards: [] },
-        request: { cash: 0, properties: [], jailFreeCards: [] },
-        resumePhase: 'roll',
-      } : null,
-    }
-    const markup = renderPanel(game, false)
-    const actionBar = markup.slice(markup.indexOf('class="mobile-action-bar"'), markup.indexOf('<div class="panel__actions"'))
-    expect(actionBar).toContain('role="region"')
-    if (expectedAction) {
-      expect(actionBar).toContain(expectedAction)
-    } else {
-      expect(actionBar).not.toContain('<button')
-    }
-  })
-})
-
-describe('computer player presentation', () => {
-  it.each([
-    ['en', 'Computer', 'Normal'],
-    ['pl', 'Komputer', 'Normalny'],
-    ['es', 'Ordenador', 'Normal'],
-  ] as const)('labels computer players and their difficulty in the Players panel in %s', (language, label, difficulty) => {
-    const baseGame = createGame(['Human', 'Bot'])
-    const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const, difficulty: 'normal' as const } : player) }
-    const markup = renderPanel(game, false, false, language)
-    expect(markup).toContain(label)
-    expect(markup).toContain('🤖')
-    expect(markup).toContain('aria-label=')
-    expect(markup).toContain('Bot')
-    expect(markup).toContain(difficulty)
-  })
-
-  it.each([
-    ['en', 'Easy', 'Normal', 'Hard'],
-    ['pl', 'Łatwy', 'Normalny', 'Trudny'],
-    ['es', 'Fácil', 'Normal', 'Difícil'],
-  ] as const)('shows every computer difficulty in the Players panel in %s', (language, easy, normal, hard) => {
-    for (const [difficulty, label] of [['easy', easy], ['normal', normal], ['hard', hard]] as const) {
-      const baseGame = createGame(['Human', 'Bot'])
-      const game = {
-        ...baseGame,
-        players: baseGame.players.map((player) => player.id === 1
-          ? { ...player, controller: 'computer' as const, difficulty }
-          : player),
-      }
-      expect(renderPanel(game, false, false, language)).toContain(label)
-    }
-  })
-
-  it.each(['usa', 'europe', 'poland'] as const)('shows computer status in the Players panel on the %s edition', (editionId) => {
-    for (const [language, label] of [['en', 'Computer'], ['pl', 'Komputer'], ['es', 'Ordenador']] as const) {
-      const baseGame = createGame(['Human', 'Bot'], { editionId })
-      const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
-      const markup = renderPanel(game, false, false, language)
-      expect(markup).toContain('🤖')
-      expect(markup).toContain(label)
-      expect(markup).toContain('Bot')
-    }
-  })
-})
-
-
-describe('Stage 41 navigation state and panel content', () => {
-  it('marks the correct active player after a turn change without hiding secondary panels', () => {
-    const base = createGame(['Ann', 'Bob'])
-    const game: GameState = {
-      ...base,
-      current: 1,
-      phase: 'roll',
-      owners: { 1: 0, 3: 1 },
-    }
-    const tree = GamePanel({
-      game, spaceName: 'Mediterranean Avenue', canBuy: false,
-      canPayBail: false, canPayDebt: false, canUseJailCard: false,
-      onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
-      onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
-      onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
-      onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
-      onSellBuilding: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
-    })
-    const players = findElement(tree, (element) => element.props.id === 'mobile-players-panel')
-    const properties = findElement(tree, (element) => element.props.id === 'mobile-properties-panel')
-    const log = findElement(tree, (element) => element.props.id === 'mobile-log-panel')
-    const activePlayer = findElement(players, (element) =>
-      element.type === 'li' && element.props['aria-current'] === 'true',
-    )
-    expect(activePlayer).toBeDefined()
-    expect(activePlayer?.props.children).toEqual(expect.anything())
-    expect(findElement(activePlayer, (element) => element.type === 'strong')?.props.children).toBe('Bob')
-    expect(findElement(properties, (element) => element.type === 'strong' && element.props.children === 'Mediterranean Avenue')).toBeUndefined()
-    expect(findElement(properties, (element) => element.type === 'strong' && element.props.children === 'Baltic Avenue')).toBeDefined()
-    expect(log).toBeDefined()
-  })
-
-  it('keeps the existing player list, owned-property summary and event history available through navigation', () => {
-    const base = createGame(['Ann', 'Bob'])
-    const game: GameState = {
-      ...base,
-      owners: { 1: 0 },
-      events: [
-        ...(base.events ?? []),
-        { id: 2, turn: 1, actorId: 0, type: 'propertyPurchased', propertyIndex: 1, price: 60 },
-      ],
-    }
-    const markup = renderPanel(game, false)
-    expect(markup).toContain('id="mobile-players-panel"')
-    expect(markup).toContain('Ann')
-    expect(markup).toContain('Mediterranean Avenue')
-    expect(markup).toContain('id="mobile-properties-panel"')
-    expect(markup).toContain('id="mobile-log-panel"')
-    expect(markup).toContain('Ann bought Mediterranean Avenue for $60')
-  })
-})
-
-
-describe('Stage 41 mandatory contextual decisions', () => {
-  it('presents property purchase and pass as a focused mandatory dialog', () => {
-    const base = createGame(['Ann', 'Bob'])
-    const game: GameState = {
-      ...base,
-      phase: 'decision',
-      players: base.players.map((player) => player.id === 0 ? { ...player, position: 5 } : player),
-    }
-    const markup = renderPanel(game, false)
-    expect(markup).toContain('data-game-sheet="purchase"')
-    expect(markup).toContain('role="dialog"')
-    expect(markup).toContain('aria-modal="true"')
-    expect(markup).toContain('Reading Railroad')
-    expect(markup).toContain('Buy property')
-    expect(markup).toContain('Pass')
-    expect(markup).not.toContain('class="panel__message"')
-  })
-
-  it('presents jail choices as a mandatory dialog and removes duplicate inline actions', () => {
-    const base = createGame(['Ann', 'Bob'])
-    const game: GameState = {
-      ...base,
-      phase: 'jail',
-      players: base.players.map((player) => player.id === 0 ? { ...player, inJail: true } : player),
-    }
-    const markup = renderPanel(game, false)
-    expect(markup).toContain('data-game-sheet="jail"')
-    expect(markup).toContain('role="dialog"')
-    expect(markup).toContain('aria-modal="true"')
-    expect(markup).toContain('Pay bail')
-    expect(markup).toContain('Roll for doubles')
-    expect(markup.match(/Pay bail/g)?.length).toBe(1)
-  })
-
-  it('presents final standings and New game inside a focused game-over dialog', () => {
-    const game: GameState = { ...createGame(['Ann', 'Bob']), phase: 'gameOver', winnerId: 0 }
-    const markup = renderPanel(game, false)
-    expect(markup).toContain('class="panel__game-over contextual-decision mobile-game-sheet"')
-    expect(markup).toContain('role="dialog"')
-    expect(markup).toContain('aria-modal="true"')
-    expect(markup).toContain('Final standings')
-    expect(markup).toContain('New game')
-  })
-
-  it('keeps auction, debt and trade as modal decisions with dialog semantics', () => {
-    const base = createGame(['Ann', 'Bob'])
-    const auction: GameState = {
-      ...base,
-      phase: 'auction',
-      auction: {
-        propertyIndex: 1,
-        participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
-        turnOrder: [0, 1],
-        currentBidderId: 0,
-        currentBid: 0,
-        highestBidderId: null,
-      },
-    }
-    expect(renderPanel(auction, false)).toContain('data-game-sheet="auction"')
-    expect(renderPanel(auction, false)).toContain('aria-modal="true"')
-
-    const debt: GameState = {
-      ...base,
-      phase: 'debt',
-      debt: { debtorId: 0, creditorId: 1, amount: 100 },
-    }
-    expect(renderPanel(debt, false)).toContain('data-game-sheet="debt"')
-    expect(renderPanel(debt, false)).toContain('aria-modal="true"')
-
-    const trade: GameState = {
-      ...base,
-      phase: 'trade',
-      trade: {
-        proposerId: 0, recipientId: 1,
-        offer: { cash: 0, properties: [], jailFreeCards: [] },
-        request: { cash: 0, properties: [], jailFreeCards: [] },
-        resumePhase: 'roll',
-      },
-    }
-    expect(renderPanel(trade, false)).toContain('data-game-sheet="trade-confirmation"')
-    expect(renderPanel(trade, false)).toContain('aria-modal="true"')
-    expect(renderPanel(trade, false)).toContain('data-trade-private="true"')
-  })
-})
-
-
-  it('does not open human decision dialogs for computer-controlled turns', () => {
-    const base = createGame(['Ann', 'Bot'])
-    const computer = {
-      ...base,
-      current: 1,
-      players: base.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player),
-    }
-    expect(renderPanel({ ...computer, phase: 'decision' }, false)).not.toContain('data-game-sheet="purchase"')
-    expect(renderPanel({ ...computer, phase: 'jail' }, false)).not.toContain('data-game-sheet="jail"')
-  })
-
-
-describe('Stage 41 localized navigation semantics', () => {
-  it.each([
-    ['en', 'Game panel navigation', 'Game'],
-    ['pl', 'Nawigacja panelu gry', 'Gra'],
-    ['es', 'Navegación del panel de juego', 'Juego'],
-  ] as const)('renders translated tab names and accessible relationships in %s', (language, navigationLabel, gameLabel) => {
-    const markup = renderPanel(createGame(['Ann', 'Bob']), false, false, language)
-
-    expect(markup).toContain(`aria-label="${navigationLabel}"`)
-    expect(markup).toContain(`<span>${gameLabel}</span></button>`)
-    // Stage 57: short tab labels that fit on one line in every language.
-    const tabs = getUi(language).panel
-    expect(markup).toContain(`<span>${tabs.tabPlayers}</span></button>`)
-    expect(markup).toContain(`<span>${tabs.tabProperties}</span></button>`)
-    expect(markup).toContain(`<span>${tabs.tabLog}</span></button>`)
-    expect(markup).toContain('aria-controls="mobile-game-panel"')
-    expect(markup).toContain('aria-controls="mobile-players-panel"')
-    expect(markup).toContain('aria-controls="mobile-properties-panel"')
-    expect(markup).toContain('aria-controls="mobile-log-panel"')
-  })
-})
-
-
-describe('Debt building sale controls', () => {
-  it('enables selling an eligible building while the debtor resolves an obligation', () => {
-    const base = createGame(['Ann', 'Bob'])
-    const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
-    const oriental = SPACES.findIndex((space) => space.name === 'Mediterranean Avenue')
-    const game: GameState = {
-      ...base,
-      phase: 'debt',
-      debt: { debtorId: 0, creditorId: 1, amount: 100 },
-      owners: { [baltic]: 0, [oriental]: 0 },
-      buildings: { [baltic]: 1 },
-      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
-    }
-    const markup = renderPanel(game, false)
-    const saleLabelIndex = markup.indexOf('Sell building — $25')
-    const saleButtonStart = markup.lastIndexOf('<button', saleLabelIndex)
-    const saleButtonEnd = markup.indexOf('</button>', saleLabelIndex) + '</button>'.length
-    const saleButton = markup.slice(saleButtonStart, saleButtonEnd)
-    expect(saleButton).toBeDefined()
-    expect(saleButton).not.toContain("disabled")
-    expect(markup).toMatch(/>Mortgage — \$\d+<\/button>/)
-    expect(markup).toContain('Settle debt — $100')
-  })
-})
-
-describe('Debt building sale actions', () => {
-  it('shows an enabled sale action for the debtor during another player’s turn', () => {
-    const base = createGame(['Ann', 'Bob'])
-    const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
-    const mediterranean = SPACES.findIndex((space) => space.name === 'Mediterranean Avenue')
-    const game: GameState = {
-      ...base,
-      current: 1,
-      phase: 'debt',
-      debt: { debtorId: 0, creditorId: 1, amount: 100 },
-      owners: { [baltic]: 0, [mediterranean]: 0 },
-      buildings: { [baltic]: 1 },
-      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
-    }
-    const markup = renderPanel(game, false)
-    const label = 'Sell building — $25'
-    const labelIndex = markup.indexOf(label)
-    expect(labelIndex).toBeGreaterThanOrEqual(0)
-    const buttonStart = markup.lastIndexOf('<button', labelIndex)
-    const buttonEnd = markup.indexOf('</button>', labelIndex)
-    expect(markup.slice(buttonStart, buttonEnd)).not.toContain('disabled')
-  })
-})
-
-
-describe('GamePanel property auction', () => {
-  const auctionGame = (currentBidderId: number | null = 0, currentBid = 0): GameState => {
-    const base = createGame(['Ann', 'Bob', 'Cara'])
-    return {
-      ...base,
-      phase: 'auction',
-      auction: {
-        propertyIndex: SPACES.findIndex((space) => space.name === 'Baltic Avenue'),
-        participants: [
-          { playerId: 0, status: 'active' },
-          { playerId: 1, status: 'active' },
-          { playerId: 2, status: 'dropped' },
-        ],
-        turnOrder: [0, 1, 2],
-        currentBidderId,
-        currentBid,
-        highestBidderId: currentBid > 0 ? 1 : null,
-      },
-      players: base.players.map((player) => player.id === 1
-        ? { ...player, cash: 1200 }
-        : player.id === 2 ? { ...player, cash: 900 } : player),
-    }
-  }
-
-  it('presents the property, offer, leader, next bidder, cash and participant statuses', () => {
-    const markup = renderPanel(auctionGame(0, 75), false)
-
-    expect(markup).toContain('Property auction')
-    expect(markup).toContain('Baltic Avenue')
-    expect(markup).toContain('Current offer</dt><dd>$75')
-    expect(markup).toContain('Leading bidder</dt><dd>Bob')
-    expect(markup).toContain('Current participant</dt><dd>Ann')
-    expect(markup).toContain('Available cash</dt><dd>$1,500')
-    expect(markup).toContain('Withdrawn')
-    expect(markup).toContain('Pass the device to Ann')
-  })
-
-
-  it('identifies a bankruptcy auction, mortgage interest, remaining queue and next participant', () => {
-    const base = auctionGame(0, 75)
-    const propertyIndex = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
-    const game: GameState = {
-      ...base,
-      bankAuctionQueue: { propertyIndices: [SPACES.findIndex((space) => space.name === 'Park Place')], resumePhase: 'roll' },
-      mortgaged: [propertyIndex],
-    }
-
-    const markup = renderPanel(game, false, true)
-
-    expect(markup).toContain('Bankruptcy property auction')
-    expect(markup).toContain('Bank auction — more properties will be auctioned after this one (1 remaining)')
-    expect(markup).toContain('Mortgage retained on transfer. Winner must immediately pay $3 interest to the bank.')
-    expect(markup).toContain('Current participant</dt><dd>Ann')
-    expect(markup).toContain('Next participant</dt><dd>Bob')
-    expect(markup).toContain('data-auction-kind="bankruptcy"')
-  })
-
-  it('shows the final bank auction in the queue without claiming more properties remain', () => {
-    const game: GameState = {
-      ...auctionGame(0, 0),
-      bankAuctionQueue: { propertyIndices: [], resumePhase: 'endTurn' },
-    }
-
-    const markup = renderPanel(game, false, true)
-
-    expect(markup).toContain('Bankruptcy property auction')
-    expect(markup).toContain('Bank auction — final property in this queue')
-    expect(markup).not.toContain('remaining)')
-  })
-
-  it('provides labelled, mobile-friendly numeric bidding controls and disables invalid offers', () => {
-    const markup = renderPanel(auctionGame(0, 100), false)
-
-    expect(markup).toContain('for="auction-bid"')
-    expect(markup).toContain('inputMode="numeric"')
-    expect(markup).toContain('min="101"')
-    expect(markup).toContain('max="1500"')
-    expect(markup).toContain('disabled="">Raise offer</button>')
-    expect(markup).toContain('Drop out')
-  })
-
-  it('blocks invalid submissions and sends a valid bid for the acting participant', () => {
-    const originalUseState = vi.mocked(useState).getMockImplementation()!
-    const values: unknown[] = []
-    let stateIndex = 0
-    vi.mocked(useState).mockImplementation(((initial: unknown) => {
-      const index = stateIndex++
-      values[index] ??= initial
-      return [
-        values[index],
-        (next: unknown) => { values[index] = typeof next === 'function' ? next(values[index]) : next },
-      ]
-    }) as unknown as typeof useState)
-
-    const onAuctionBid = vi.fn()
-    const onAuctionDropOut = vi.fn()
-    const render = () => {
-      stateIndex = 0
-      return GamePanel({
-        game: auctionGame(1, 75),
-        spaceName: 'Baltic Avenue',
-        canBuy: false,
-        canPayBail: false,
-        canPayDebt: false,
-        canUseJailCard: false,
-        onRoll: vi.fn(),
-        onPayBail: vi.fn(),
-        onPayDebt: vi.fn(),
-        onDeclareBankruptcy: vi.fn(),
-        onUseJailCard: vi.fn(),
-        onRollForDoubles: vi.fn(),
-        onBuy: vi.fn(),
-        onPass: vi.fn(),
-        onAuctionBid,
-        onAuctionDropOut,
-        onEndTurn: vi.fn(),
-        onMortgage: vi.fn(),
-        onUnmortgage: vi.fn(),
-        onBuildHouse: vi.fn(),
-        onBuildHotel: vi.fn(),
-        onSellBuilding: vi.fn(),
-        onNewGame: vi.fn(),
-        onRestart: vi.fn(),
-      })
-    }
-
-    try {
-      const tree = render()
-      const bidInput = findElement(tree, (element) => element.type === 'input' && element.props.id === 'auction-bid')
-      const form = findElement(tree, (element) => element.type === 'form')
-      expect(bidInput).toBeDefined()
-      expect(form).toBeDefined()
-
-      bidInput?.props.onChange?.({ target: { value: '75' } } as never)
-      findElement(render(), (element) => element.type === 'form')?.props.onSubmit?.({ preventDefault: vi.fn() } as never)
-      expect(onAuctionBid).not.toHaveBeenCalled()
-
-      findElement(render(), (element) => element.type === 'input' && element.props.id === 'auction-bid')
-        ?.props.onChange?.({ target: { value: '1201' } } as never)
-      findElement(render(), (element) => element.type === 'form')?.props.onSubmit?.({ preventDefault: vi.fn() } as never)
-      expect(onAuctionBid).not.toHaveBeenCalled()
-
-      findElement(render(), (element) => element.type === 'input' && element.props.id === 'auction-bid')
-        ?.props.onChange?.({ target: { value: '120' } } as never)
-      findElement(render(), (element) => element.type === 'form')?.props.onSubmit?.({ preventDefault: vi.fn() } as never)
-      expect(onAuctionBid).toHaveBeenCalledWith(1, 120)
-    } finally {
-      vi.mocked(useState).mockImplementation(originalUseState)
-    }
-  })
-
-  it('routes drop-out to the current bidder and changes the displayed participant when state advances', () => {
-    const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial, vi.fn()]) as unknown as typeof useState)
-    const onAuctionBid = vi.fn()
-    const onAuctionDropOut = vi.fn()
-    const game = auctionGame(1, 75)
-    try {
-      const tree = GamePanel({
-      game,
-      spaceName: 'Baltic Avenue',
-      canBuy: false,
-      canPayBail: false,
-      canPayDebt: false,
-      canUseJailCard: false,
-      onRoll: vi.fn(),
-      onPayBail: vi.fn(),
-      onPayDebt: vi.fn(),
-      onDeclareBankruptcy: vi.fn(),
-      onUseJailCard: vi.fn(),
-      onRollForDoubles: vi.fn(),
-      onBuy: vi.fn(),
-      onPass: vi.fn(),
-      onAuctionBid,
-      onAuctionDropOut,
-      onEndTurn: vi.fn(),
-      onMortgage: vi.fn(),
-      onUnmortgage: vi.fn(),
-      onBuildHouse: vi.fn(),
-      onBuildHotel: vi.fn(),
-      onSellBuilding: vi.fn(),
-      onNewGame: vi.fn(),
-      onRestart: vi.fn(),
-    })
-    const dropButton = findElement(tree, (element) =>
-      element.type === 'button' && element.props.children === 'Drop out',
-    )
-
-      dropButton?.props.onClick?.()
-      expect(onAuctionDropOut).toHaveBeenCalledWith(1)
-      expect(renderPanel(auctionGame(0, 75), false)).toContain('Current participant</dt><dd>Ann')
-    } finally {
-      vi.mocked(useState).mockImplementation(originalUseState)
-    }
-  })
-
-  it('announces when no bidder action remains instead of showing active controls', () => {
-    const markup = renderPanel(auctionGame(null, 50), false)
-
-    expect(markup).toContain('The auction has no remaining bidder actions.')
-    expect(markup).not.toContain('Raise offer')
-    expect(markup).not.toContain('Drop out')
-  })
-})
-
-
-describe('mobile gameplay sheets', () => {
-  it('exposes auction and debt as labelled modal workflows with their primary actions', () => {
-    const base = createGame(['Ann', 'Bob'])
-    const auction: GameState = {
-      ...base,
-      phase: 'auction',
-      auction: {
-        propertyIndex: SPACES.findIndex((space) => space.name === 'Baltic Avenue'),
-        participants: [{ playerId: 0, status: 'active' }, { playerId: 1, status: 'active' }],
-        turnOrder: [0, 1], currentBidderId: 0, currentBid: 0, highestBidderId: null,
-      },
-    }
-    const auctionMarkup = renderPanel(auction, false)
-    expect(auctionMarkup).toContain('data-game-sheet="auction"')
-    expect(auctionMarkup).toContain('role="dialog" aria-modal="true"')
-    expect(auctionMarkup).toContain('tabindex="-1" data-game-sheet="auction"')
-    expect(auctionMarkup).toContain('Raise offer')
-
-    const debt: GameState = {
-      ...base,
-      phase: 'debt',
-      debt: { debtorId: 0, creditorId: 1, amount: 100 },
-    }
-    const debtMarkup = renderPanel(debt, false)
-    expect(debtMarkup).toContain('data-game-sheet="debt"')
-    expect(debtMarkup).toContain('role="dialog" aria-modal="true"')
-    expect(debtMarkup).toContain('tabindex="-1" data-game-sheet="debt"')
-    expect(debtMarkup).toContain('Settle debt — $100')
-    expect(debtMarkup).toContain('Declare bankruptcy')
-  })
-
-  it('renders the trade form only on demand, behind an explicit Propose trade trigger', () => {
-    const markup = renderPanel(createGame(['Ann', 'Bob']), false)
-    expect(markup).toContain('class="panel__trade-launch"')
-    expect(markup).toContain('class="panel__navigation-trade"')
-    // Stage 50: the Game tab shows no trade form until Propose trade is pressed.
-    expect(markup).not.toContain('data-game-sheet="trade-create"')
-    expect(markup).not.toContain('Review and send offer')
-  })
-
-  it('shows a private handover gate before exposing trade details or actions', () => {
-    const game = {
-      ...createGame(['Ann', 'Bob']),
-      phase: 'trade' as const,
-      trade: {
-        proposerId: 0, recipientId: 1,
-        offer: { cash: 125, properties: [], jailFreeCards: [] },
-        request: { cash: 75, properties: [], jailFreeCards: [] },
-        resumePhase: 'roll' as const,
-      },
-    }
-    const markup = renderPanel(game, false)
-    expect(markup).toContain('data-game-sheet="trade-confirmation"')
-    expect(markup).toContain('role="dialog" aria-modal="true"')
-    expect(markup).toContain('tabindex="-1" data-game-sheet="trade-confirmation"')
-    expect(markup).toContain('data-dialog-initial-focus')
-    expect(markup).toContain('data-trade-private="true"')
-    expect(markup).toContain('Bob — Continue')
-    expect(markup).not.toContain('Cash: $125')
-    expect(markup).not.toContain('Cash: $75')
-    expect(markup).not.toContain('Accept trade')
-    expect(markup).not.toContain('Reject trade')
-  })
-})
-
-describe('player trade interface', () => {
-  const baltic = SPACES.findIndex((space) => space.name === 'Baltic Avenue')
-  const boardwalk = SPACES.findIndex((space) => space.name === 'Boardwalk')
-
-  function pendingTrade(phase: 'trade' | 'debt' = 'trade'): GameState {
-    const base = createGame(['Ann', 'Bob'])
-    return {
-      ...base,
-      phase,
-      trade: phase === 'trade' ? {
-        proposerId: 0,
-        recipientId: 1,
-        offer: { cash: 125, properties: [baltic], jailFreeCards: ['chance'] },
-        request: { cash: 75, properties: [boardwalk], jailFreeCards: ['communityChest'] },
-        resumePhase: 'roll',
-      } : null,
-      owners: { [baltic]: 0, [boardwalk]: 1 },
-      players: base.players.map((player) => player.id === 0
-        ? { ...player, jailFreeCards: ['chance'] as const }
-        : { ...player, jailFreeCards: ['communityChest'] as const }),
-      debt: phase === 'debt' ? { debtorId: 0, creditorId: 1, amount: 200 } : null,
-    }
-  }
-
-  it('keeps a pending human trade proposal out of the persistent log until handover', () => {
-    const base = pendingTrade()
-    const proposal = {
-      id: 2,
-      turn: 1,
-      actorId: 0,
-      type: 'trade',
-      action: 'proposed',
-      proposerId: 0,
-      recipientId: 1,
-      offer: { cash: 125, properties: [baltic], jailFreeCards: ['chance'] },
-      request: { cash: 75, properties: [boardwalk], jailFreeCards: ['communityChest'] },
-    } as unknown as NonNullable<GameState['events']>[number]
-    const markup = renderPanel({ ...base, events: [...(base.events ?? []), proposal] }, false)
-    expect(markup).toContain('Game log')
-    expect(markup).not.toContain('proposed')
-    expect(markup).not.toContain('Cash: $125')
-    expect(markup).not.toContain('Cash: $75')
-    expect(markup).not.toContain('Baltic Avenue')
-    expect(markup).not.toContain('Boardwalk')
-  })
-
-  it('keeps offer values, properties and cards out of the DOM until the recipient takes control', () => {
-    const markup = renderPanel(pendingTrade(), false)
-    expect(markup).toContain('Trade offer — pass the device')
-    expect(markup).toContain('Give the device to <strong>Bob</strong>')
-    expect(markup).toContain('data-trade-private="true"')
-    expect(markup).not.toContain('Ann gives')
-    expect(markup).not.toContain('Bob gives')
-    expect(markup).not.toContain('Cash: $125')
-    expect(markup).not.toContain('Baltic Avenue')
-    expect(markup).not.toContain('Chance')
-    expect(markup).not.toContain('Cash: $75')
-    expect(markup).not.toContain('Boardwalk')
-    expect(markup).not.toContain('Community Chest')
-  })
-
-  it('skips the private handover gate when the receiving player is computer-controlled', () => {
-    const baseGame = pendingTrade()
-    const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
-    const markup = renderPanel(game, false)
-    expect(markup).not.toContain('data-trade-private="true"')
-    expect(markup).not.toContain('Give the device to')
-    expect(markup).toContain('Ann gives')
-    expect(markup).toContain('Bob gives')
-    expect(markup).toContain('Cash: $125')
-    expect(markup).toContain('Cash: $75')
-    expect(markup).toContain('The computer is evaluating the offer')
-    expect(markup).not.toContain('Accept trade')
-    expect(markup).not.toContain('Reject trade')
-  })
-
-  it('keeps bot-originated offers private until the human recipient takes the device', () => {
-    const baseGame = pendingTrade()
-    const game = {
-      ...baseGame,
-      // A second person on the same device: Bob must not see the offer before taking it.
-      players: [...baseGame.players.map((player) => player.id === 0
-        ? { ...player, controller: 'computer' as const }
-        : player), { ...baseGame.players[1], id: 2, name: 'Cid' }],
-    }
-    const markup = renderPanel(game, false)
-    expect(markup).toContain('Trade offer — pass the device')
-    expect(markup).toContain('Give the device to <strong>Bob</strong>')
-    expect(markup).toContain('data-trade-private="true"')
-    expect(markup).not.toContain('Cash: $125')
-    expect(markup).not.toContain('Accept trade')
-  })
-
-  it('renders both sides only after the recipient handover state is revealed', () => {
-    const game = pendingTrade()
-    const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation(((initial: unknown) => [
-      initial === null ? game.trade : initial,
-      vi.fn(),
-    ]) as unknown as typeof useState)
-    try {
-      const props = {
-        game, spaceName: 'GO', canBuy: false, canPayBail: false, canPayDebt: false, canUseJailCard: false,
-        onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
-        onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
-        onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
-        onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
-        onSellBuilding: vi.fn(), onAcceptTrade: vi.fn(), onRejectTrade: vi.fn(), onNewGame: vi.fn(), onRestart: vi.fn(),
-      }
-      const revealedMarkup = renderToStaticMarkup(React.createElement(GamePanel, props))
-      expect(revealedMarkup).toContain('Ann gives')
-      expect(revealedMarkup).toContain('Bob gives')
-      expect(revealedMarkup).toContain('Cash: $125')
-      expect(revealedMarkup).toContain('Baltic Avenue')
-      expect(revealedMarkup).toContain('Chance')
-      expect(revealedMarkup).toContain('Cash: $75')
-      expect(revealedMarkup).toContain('Boardwalk')
-      expect(revealedMarkup).toContain('Community Chest')
-      expect(revealedMarkup).toContain('Accept trade')
-    } finally {
-      vi.mocked(useState).mockImplementation(originalUseState)
-    }
-  })
-
-  it('provides labelled accept and decline actions for keyboard and assistive technology', () => {
-    const game = pendingTrade()
-    const onAcceptTrade = vi.fn()
-    const onRejectTrade = vi.fn()
-    const originalUseState = vi.mocked(useState).getMockImplementation()!
-    vi.mocked(useState).mockImplementation(((initial: unknown) => [initial === null ? game.trade : initial, vi.fn()]) as unknown as typeof useState)
-    try {
-      const tree = GamePanel({
-      game, spaceName: 'GO', canBuy: false, canPayBail: false, canPayDebt: false, canUseJailCard: false,
-      onRoll: vi.fn(), onPayBail: vi.fn(), onPayDebt: vi.fn(), onDeclareBankruptcy: vi.fn(),
-      onUseJailCard: vi.fn(), onRollForDoubles: vi.fn(), onBuy: vi.fn(), onPass: vi.fn(),
-      onAuctionBid: vi.fn(), onAuctionDropOut: vi.fn(), onEndTurn: vi.fn(),
-      onMortgage: vi.fn(), onUnmortgage: vi.fn(), onBuildHouse: vi.fn(), onBuildHotel: vi.fn(),
-        onSellBuilding: vi.fn(), onAcceptTrade, onRejectTrade, onNewGame: vi.fn(), onRestart: vi.fn(),
-      })
-    const dialog = findElement(tree, (element) => element.type === 'section' && element.props.role === 'dialog')
-    expect(dialog?.props['aria-modal']).toBe('true')
-    const accept = findElement(tree, (element) => element.type === 'button' && element.props.children === 'Accept trade')
-    const decline = findElement(tree, (element) => element.type === 'button' && element.props.children === 'Reject trade')
-    expect(accept).toBeDefined()
-    expect(decline).toBeDefined()
-    accept?.props.onClick()
-    decline?.props.onClick()
-      expect(onAcceptTrade).toHaveBeenCalledOnce()
-      expect(onRejectTrade).toHaveBeenCalledOnce()
-    } finally {
-      vi.mocked(useState).mockImplementation(originalUseState)
-    }
-  })
-
-  it('offers trade creation during debt', () => {
-    // The form itself is covered in TradeProposalForm.test.tsx.
-    const markup = renderPanel(pendingTrade('debt'), false)
-    expect(markup).toContain('Propose trade</button>')
-  })
-})
-
-
-describe('edition-aware currency in GamePanel controls and panels', () => {
-  it.each([
-    { editionId: 'usa', cash: '$1,234', price: '$60', mortgage: '$30', house: '$50' },
-    { editionId: 'europe', cash: '1.234\u00a0€', price: '60\u00a0€', mortgage: '30\u00a0€', house: '50\u00a0€' },
-    { editionId: 'poland', cash: '1\u00a0234\u00a0zł', price: '60\u00a0zł', mortgage: '30\u00a0zł', house: '50\u00a0zł' },
-  ])('formats player balances and property action amounts for the $editionId edition without duplicate symbols', ({
-    editionId, cash, price, mortgage, house,
-  }) => {
-    const base = createGame(['Ann', 'Bob'], { editionId })
-    const game: GameState = {
-      ...base,
-      players: base.players.map((player) => player.id === 0 ? { ...player, cash: 1234 } : player),
-      owners: { 1: 0, 3: 0 },
-    }
-
-    const markup = renderPanel(game, false)
-
-    expect(markup).toContain(`<strong>Ann</strong> — ${cash}`)
+    expect(markup).toContain(`<span class="sr-only"> — </span>${cash}`)
     expect(markup).toContain(`<dt>Purchase price:</dt><dd>${price}</dd>`)
     expect(markup).toContain(`<dt>Mortgage value:</dt><dd>${mortgage}</dd>`)
     expect(markup).toContain(`Build house — ${house}`)
@@ -2697,7 +1916,6 @@ describe('Stage 41 localized navigation semantics', () => {
     expect(markup).toContain(`<span>${tabs.tabPlayers}</span></button>`)
     expect(markup).toContain(`<span>${tabs.tabProperties}</span></button>`)
     expect(markup).toContain(`<span>${tabs.tabLog}</span></button>`)
-    expect(markup).toContain('aria-controls="mobile-game-panel"')
     expect(markup).toContain('aria-controls="mobile-players-panel"')
     expect(markup).toContain('aria-controls="mobile-properties-panel"')
     expect(markup).toContain('aria-controls="mobile-log-panel"')
@@ -2755,37 +1973,6 @@ describe('Stage 58 Players tab', () => {
     expect(markup).toMatch(/<li class="is-bankrupt">[\s\S]*?Ann/)
     expect(markup).toMatch(/<li class="is-current" aria-current="true">[\s\S]*?Bob/)
     expect(markup).toContain('class="panel__badge panel__badge--bankrupt"')
-  })
-})
-
-describe('cash of every player on the Game tab', () => {
-  const cashList = (markup: string) => markup.match(/<ul class="panel__cash-list"[\s\S]*?<\/ul>/)?.[0] ?? ''
-
-  it('lists every player with their cash and marks the current one', () => {
-    const base = createGame(['Ann', 'Bob', 'Cid'])
-    const game: GameState = {
-      ...base,
-      current: 1,
-      players: base.players.map((player, index) => ({ ...player, cash: [1200, 875, 40][index] })),
-    }
-    const list = cashList(renderPanel(game, false))
-    expect(list).toContain('aria-label="Players’ cash"')
-    expect(list.match(/<li/g)).toHaveLength(3)
-    for (const [name, cash] of [['Ann', '$1,200'], ['Bob', '$875'], ['Cid', '$40']]) {
-      expect(list).toMatch(new RegExp(`${name}</span><span class="panel__cash-amount">\\${cash}<`))
-    }
-    expect(list).toMatch(/<li class="is-current" aria-current="true">[^]*?Bob</)
-  })
-
-  it('marks a bankrupt player instead of showing cash, in every language', () => {
-    const base = createGame(['Ann', 'Bob'])
-    const game: GameState = { ...base, players: base.players.map((player, index) => (index === 1 ? { ...player, bankrupt: true, cash: 0 } : player)) }
-    for (const language of ['en', 'pl', 'es'] as const) {
-      const list = cashList(renderPanel(game, false, false, language))
-      expect(list).toContain(`aria-label="${getUi(language).panel.playersCash}"`)
-      expect(list).toMatch(/<li class="is-bankrupt">[^]*?Bob<\/span>/)
-      expect(list).toContain(`Bob</span><span class="panel__cash-amount">${getUi(language).panel.bankrupt}</span>`)
-    }
   })
 })
 

@@ -163,7 +163,7 @@ describe('accessibility audit', () => {
 
     async function activate(label: string) {
       const button = Array.from(document.querySelectorAll('button'))
-        .find((candidate) => candidate.textContent?.trim() === label)
+        .find((candidate) => candidate.textContent?.trim().startsWith(label))
       expect(button, `Expected keyboard action: ${label}`).toBeDefined()
       button!.focus()
       expect(document.activeElement).toBe(button)
@@ -179,7 +179,7 @@ describe('accessibility audit', () => {
       await activate('Buy property')
       expect(document.body.textContent).toContain('End turn')
       await activate('End turn')
-      expect(document.querySelector('.panel__turn')?.textContent).toContain('Bob')
+      expect(document.querySelector('.mobile-action-bar__status')?.textContent).toContain('Bob')
       expect(document.body.textContent).toContain('Bob is next.')
     } finally {
       await act(async () => root.unmount())
@@ -207,6 +207,8 @@ describe('accessibility audit', () => {
       getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
       IS_REACT_ACT_ENVIRONMENT: true,
     })
+    // JSDOM has no layout, so nothing would count as visible.
+    Object.defineProperty(dom.window.Element.prototype, 'checkVisibility', { value: () => true })
     const container = dom.window.document.getElementById('root')!
     const root = createRoot(container)
     const game = createGame(['Ann', 'Bob'])

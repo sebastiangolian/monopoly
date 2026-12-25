@@ -24,12 +24,12 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 664 
         await page.getByLabel(/^(Language|Język|Idioma)$/).selectOption(locale.code)
         await page.locator('form.setup').evaluate((form: HTMLFormElement) => form.requestSubmit())
         const action = page.locator('.mobile-action-bar__actions > button').filter({ visible: true }).first()
-        const current = page.locator(':is(.panel__cash-list, .player-hud) li[aria-current="true"]').filter({ visible: true })
+        const current = page.locator('.player-hud li[aria-current="true"]').filter({ visible: true })
 
         await action.click()
         await page.waitForTimeout(2_600)
         await expect(current, 'off by default: still the first player').toContainText('1')
-        await expect(page.locator(':is(.panel__cash-list, .player-hud) li').filter({ visible: true }).first()).toHaveAttribute('aria-current', 'true')
+        await expect(page.locator('.player-hud li').filter({ visible: true }).first()).toHaveAttribute('aria-current', 'true')
 
         await page.getByRole('button', { name: locale.settings }).click()
         await page.getByLabel(locale.option).check()
@@ -37,7 +37,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 664 
         await action.click()
 
         // The second player's turn passes by itself.
-        const rows = page.locator(':is(.panel__cash-list, .player-hud) li').filter({ visible: true })
+        const rows = page.locator('.player-hud li').filter({ visible: true })
         await expect(rows.nth(1)).toHaveAttribute('aria-current', 'true')
         await action.click()
         await expect(rows.nth(0), 'the turn ended by itself').toHaveAttribute('aria-current', 'true', { timeout: 4_000 })

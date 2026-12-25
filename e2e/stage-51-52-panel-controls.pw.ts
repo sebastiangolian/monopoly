@@ -56,7 +56,7 @@ for (const viewport of viewports) {
 
         await startGame(page, locale, edition, false)
         await expect(page.locator('.header__computer-speed'), `${label}: humans-only game shows the speed select`).toHaveCount(0)
-        await expect(page.locator('.panel__computer-pause'), `${label}: humans-only game shows Pause computer`).toHaveCount(0)
+        await expect(page.locator('.mobile-action-bar__pause'), `${label}: humans-only game shows Pause computer`).toHaveCount(0)
 
         const turnSelector = '.phone-status__turn'
         const turn = page.locator(turnSelector)

@@ -42,7 +42,7 @@ test.describe('Stage 40 computer turn experience', () => {
     await selectComputerSpeed(page, 'fast')
     await finishHumanRoll(page)
 
-    await expect(selectors.turn(page)).toContainText("Alice's turn", { timeout: 30_000 })
+    await expect(selectors.turn(page)).toContainText('Alice', { timeout: 30_000 })
     await expect(selectors.events(page)).toContainText('Bob', { timeout: 5_000 })
     await expect(selectors.events(page)).toContainText('Cara')
     await expect(selectors.events(page)).toContainText('Dan')
@@ -69,7 +69,7 @@ test.describe('Stage 40 computer turn experience', () => {
     await page.reload()
     await expect(page.getByRole('button', { name: 'Resume game' })).toBeVisible()
     await page.getByRole('button', { name: 'Resume game' }).click()
-    await expect(selectors.turn(page)).toContainText("Alice's turn", { timeout: 20_000 })
+    await expect(selectors.turn(page)).toContainText('Alice', { timeout: 20_000 })
     await expect(selectors.events(page)).toContainText('Bob')
   })
 
@@ -85,7 +85,7 @@ test.describe('Stage 40 computer turn experience', () => {
     const skip = page.locator('.mobile-action-bar').getByRole('button', { name: 'Skip to my turn' })
     await expect(skip).toBeVisible()
     await skip.click()
-    await expect(selectors.turn(page)).toContainText("Alice's turn", { timeout: 5_000 })
+    await expect(selectors.turn(page)).toContainText('Alice', { timeout: 5_000 })
     await expect(page.locator('.mobile-action-bar')).toBeVisible()
     await expect(page.locator('.mobile-action-bar').getByRole('button', { name: 'Roll dice' })).toBeVisible()
   })
@@ -109,7 +109,7 @@ test.describe('Stage 40 computer turn experience', () => {
     await pause.focus()
     await expect(pause).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(page.locator('.panel__computer-thinking')).toHaveAttribute('data-paused', 'true')
+    await expect(page.locator('.mobile-action-bar__pause')).toHaveAttribute('aria-pressed', 'true')
 
     // Half-faded notices have too little contrast: wait until everything stands still.
     await expect(page.locator('.game-notification')).toHaveCount(0, { timeout: 10_000 })

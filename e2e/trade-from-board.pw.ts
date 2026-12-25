@@ -39,7 +39,7 @@ for (const viewport of [{ width: 390, height: 740 }, { width: 844, height: 390 }
       await form.locator('.mobile-game-sheet__close').click()
       await expect(form).toHaveCount(0)
       await expect(space(6)).toBeFocused()
-      await page.locator('.mobile-action-bar__trade, .panel__navigation-trade, .panel__trade-launch').filter({ visible: true }).first().click()
+      await page.locator('.mobile-action-bar__trade').click()
       await expect(form.getByRole('radio', { name: /Bob/ })).not.toBeChecked()
     })
   })

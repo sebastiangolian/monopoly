@@ -13,7 +13,7 @@ test.describe('property purchase and rent', () => {
   test('sets up players, buys a railroad and charges rent on the next visit', async ({ game, page }) => {
     await game.startGame({ players: ['Alice', 'Bob'] })
 
-    await expect(selectors.turn(page)).toContainText("Alice's turn")
+    await expect(selectors.turn(page)).toContainText('Alice')
     await game.roll()
     await expect(page.getByRole('dialog', { name: 'Buy property' })).toBeVisible()
     await game.buy()
@@ -21,7 +21,7 @@ test.describe('property purchase and rent', () => {
     await expect(selectors.actions(page)).toContainText('End turn')
 
     await game.endTurn()
-    await expect(selectors.turn(page)).toContainText("Bob's turn")
+    await expect(selectors.turn(page)).toContainText('Bob')
     await game.roll()
 
     // A solvent player pays rent immediately; the debt UI is only for unpaid obligations.
@@ -72,7 +72,7 @@ test.describe('Jail card flow', () => {
     await game.buy()
     await game.endTurn()
 
-    await expect(selectors.turn(page)).toContainText("Alice's turn")
+    await expect(selectors.turn(page)).toContainText('Alice')
     const jail = page.getByRole('dialog', { name: 'In Jail' })
     await expect(jail.getByRole('button', { name: 'Pay bail $50' })).toBeVisible()
     await expect(jail.getByRole('button', { name: 'Roll for doubles' })).toBeVisible()

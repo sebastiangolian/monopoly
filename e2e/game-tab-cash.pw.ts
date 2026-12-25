@@ -44,12 +44,12 @@ for (const viewport of viewports) {
           const rows = list.getByRole('listitem')
           await expect(rows, `${label}: one row per player`).toHaveCount(3)
           for (let index = 0; index < 3; index++) {
-            await expect(rows.nth(index).locator('.panel__cash-amount, .player-hud__cash'), `${label}: player ${index + 1} cash`).toHaveText(startingCash)
+            await expect(rows.nth(index).locator('.player-hud__cash'), `${label}: player ${index + 1} cash`).toHaveText(startingCash)
           }
           await expect(rows.nth(0), `${label}: current player`).toHaveAttribute('aria-current', 'true')
 
           await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
-          const audit = await page.evaluate(() => (window as unknown as AxeWindow).axe.run(document.querySelector('.player-hud') ? '.player-hud' : '.panel__cash-list'))
+          const audit = await page.evaluate(() => (window as unknown as AxeWindow).axe.run('.player-hud'))
           const violations = audit.violations.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target.join(' ')) }))
           expect(violations, `${label}: ${JSON.stringify(violations)}`).toEqual([])
         }
