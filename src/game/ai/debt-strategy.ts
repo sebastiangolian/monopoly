@@ -1,10 +1,11 @@
 import { getEdition } from '../../editions'
-import { mortgageProperty, sellBuilding } from '../rules'
+import { mortgageProperty, sellBuilding, sellColour } from '../rules'
 import type { GameState } from '../state'
 import { getDifficultyPreset } from './difficulty'
 
 export type DebtLiquidationAction =
   | { type: 'sellBuilding'; propertyIndex: number }
+  | { type: 'sellColour'; propertyIndex: number }
   | { type: 'mortgageProperty'; propertyIndex: number }
   | { type: 'none' }
 
@@ -79,6 +80,11 @@ export function chooseDebtLiquidationAction(state: GameState, playerId: number):
     for (const propertyIndex of buildingIndexes) {
       if (sellBuilding(state, propertyIndex) !== state) return { type: 'sellBuilding', propertyIndex }
     }
+  }
+
+  // Hotels are left when the bank has no houses to swap them for; a whole colour can still be sold.
+  for (const propertyIndex of buildingIndexes) {
+    if (sellColour(state, propertyIndex) !== state) return { type: 'sellColour', propertyIndex }
   }
 
   return { type: 'none' }

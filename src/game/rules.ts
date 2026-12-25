@@ -310,31 +310,26 @@ export function availableHotelSupply(state: GameState): number {
   return Math.max(0, MAX_HOTELS - hotelsInUse)
 }
 
-
-/**
- * Sell one house or hotel to the bank for half its group's house cost.
- * Houses must be sold evenly across the complete colour group. A hotel is
- * exchanged for four houses only when the bank has all four houses available.
- */
-export function sellBuilding(state: GameState, index: number): GameState {
+/** The player who may sell buildings of this street's colour now, and the streets of the colour. */
+function getSeller(state: GameState, index: number) {
   if (
     !MONEY_RAISING_PHASES.includes(state.phase) ||
     !Number.isInteger(index) ||
     index < 0 ||
     index >= getSpaces(state).length
-  ) return state
+  ) return null
 
   const space = getSpaces(state)[index]
-  if (space.type !== 'property') return state
+  if (space.type !== 'property') return null
 
   const ownerId = state.owners[index]
   const actorId = state.phase === 'debt'
     ? state.debt?.debtorId
     : state.players[state.current]?.id
-  if (ownerId === undefined || actorId === undefined || ownerId !== actorId) return state
+  if (ownerId === undefined || actorId === undefined || ownerId !== actorId) return null
 
   const owner = state.players.find((player) => player.id === ownerId)
-  if (!owner || owner.bankrupt) return state
+  if (!owner || owner.bankrupt) return null
   if (state.phase === 'debt') {
     const creditor = state.debt?.creditorId === null
       ? undefined
@@ -346,7 +341,7 @@ export function sellBuilding(state: GameState, index: number): GameState {
       (state.debt.creditorId !== null && (
         !creditor || creditor.bankrupt || creditor.id === owner.id
       ))
-    ) return state
+    ) return null
   }
 
   const group = getSpaces(state)
@@ -357,8 +352,19 @@ export function sellBuilding(state: GameState, index: number): GameState {
     group.some(({ index: groupIndex }) =>
       state.owners[groupIndex] !== owner.id || state.mortgaged.includes(groupIndex),
     )
-  ) return state
+  ) return null
+  return { owner, space, group }
+}
 
+/**
+ * Sell one house or hotel to the bank for half its group's house cost.
+ * Houses must be sold evenly across the complete colour group. A hotel is
+ * exchanged for four houses only when the bank has all four houses available.
+ */
+export function sellBuilding(state: GameState, index: number): GameState {
+  const seller = getSeller(state, index)
+  if (!seller) return state
+  const { owner, space, group } = seller
   if (!Object.hasOwn(state.buildings, index) || !Number.isFinite(owner.cash)) return state
   const development = state.buildings[index]
   const cost = getHouseCost(state, space.group)
@@ -398,6 +404,29 @@ export function sellBuilding(state: GameState, index: number): GameState {
     buildings,
     message: `${owner.name} sold a house on ${space.name} for ${proceeds}.`,
   }, { type: 'buildingChanged', action: 'soldBuilding', propertyIndex: index, previousLevel: development, nextLevel: development === 1 ? null : development - 1, amount: proceeds }, owner.id)
+}
+
+/**
+ * Every building of a colour at once, for half of what they cost. The bank needs no spare houses for it: a
+ * hotel sold on its own is swapped for four houses, and without them a debtor could not touch its value.
+ */
+export function sellColour(state: GameState, index: number): GameState {
+  const seller = getSeller(state, index)
+  if (!seller || !Number.isFinite(seller.owner.cash)) return state
+  const { owner, space, group } = seller
+  return group.reduce((next, { index: street }) => {
+    const development = next.buildings[street]
+    if (development === undefined) return next
+    const amount = (development === 'hotel' ? 5 : development) * getHouseCost(state, space.group) / 2
+    const buildings = { ...next.buildings }
+    delete buildings[street]
+    return recordEvent({
+      ...next,
+      players: updatePlayer(next, owner.id, { cash: next.players.find(({ id }) => id === owner.id)!.cash + amount }),
+      buildings,
+      message: `${owner.name} sold the buildings on ${getSpaces(state)[street].name} for ${amount}.`,
+    }, { type: 'buildingChanged', action: 'soldBuilding', propertyIndex: street, previousLevel: development, nextLevel: null, amount }, owner.id)
+  }, state)
 }
 
 export function buildHouse(state: GameState, index: number): GameState {
@@ -1985,7 +2014,7 @@ export function canRaiseMissing(game: GameState): boolean {
     before = state
     for (const index of ownedBy(state.owners, state.players[state.current].id)) {
       if (missingMoney(state) === null) return true
-      state = mortgageProperty(sellBuilding(state, index), index)
+      state = mortgageProperty(sellColour(state, index), index)
     }
   }
   return missingMoney(state) === null

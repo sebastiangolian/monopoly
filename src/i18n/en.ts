@@ -30,7 +30,7 @@ const en = {
     taxIncome: "income", taxLuxury: "luxury", jailReasonGoToJail: "Go To Jail", jailReasonThreeDoubles: "three consecutive doubles",
     jailReasonCard: "card effect", jailReasonDoubles: "doubles", tradeAccepted: "accepted", tradeRejected: "rejected",
     propertyMortgaged: "mortgaged", propertyUnmortgaged: "unmortgaged", buildingBuiltHouses: "built houses on", buildingBuiltHotels: "built hotels on", buildingBuiltHouse: "built a house on",
-    buildingBuiltHotel: "built a hotel on", buildingSold: "sold a building on",
+    buildingBuiltHotel: "built a hotel on", buildingSold: "sold a building on", buildingsSold: "sold all buildings on",
     bankruptcyToBank: "assets returned to the Bank", bankruptcyToPlayer: "assets transferred to {player}",
     title: "Game log", empty: "No recorded actions yet.", event: "event", eventsFew: "events", events: "events",
     showEarlier: "Show earlier events ({count})", newestFirst: "Game events, newest first", startsFirst: "{player} starts with the highest roll, {total}.", gameStarted: "Game started with {players}.",

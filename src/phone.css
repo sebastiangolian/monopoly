@@ -2658,6 +2658,18 @@
   padding: 0.3rem min(0.6rem, 2vw);
   font-size: min(0.85rem, 3.9vw);
 }
+/* On the narrowest bars its long words would be cut. The debt sheet, one tap on Game away, has the same button. */
+@media (orientation: portrait) and (max-width: 19rem), (orientation: landscape) and (max-width: 42rem) {
+  .mobile-action-bar__actions > .mobile-action-bar__bankruptcy {
+    display: none;
+  }
+}
+/* A sale stands out less than building does. */
+.panel__property-group-header > .panel__build-group[data-action='sell-group'] {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+}
 .panel__property-list {
   gap: 0.3rem;
 }
