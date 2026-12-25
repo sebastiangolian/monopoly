@@ -196,7 +196,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
   const previous = getNeighbourProperty(boardSpaces, index, -1)
   const next = getNeighbourProperty(boardSpaces, index, 1)
   const currentRentLabel = ownerId === undefined
-    ? money(0) + ' (' + t.noOwner + ')'
+    ? money(0)
     : mortgaged
       ? money(0) + ' (' + t.mortgaged + ')'
       : space.type === 'utility' && diceTotal === null

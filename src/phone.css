@@ -3745,7 +3745,7 @@ form.setup > .setup__start {
   place-items: center;
   width: 1.2rem;
   height: 1.2rem;
-  margin-inline-start: 0.2rem;
+  margin-inline-start: 0.4rem;
   border-radius: 50%;
   background: var(--player-color);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
@@ -3855,31 +3855,40 @@ form.setup > .setup__start {
     display: block;
   }
 
-  /* The screen is low: a smaller winner, and New game in the corner instead of over the tables. */
-  .game-over-hero {
-    margin: 0;
-    padding-block: 0.25rem;
+  /* A low screen: a smaller winner, and New game in the corner instead of over the tables. */
+  @media (max-height: 599px) {
+    .game-over-hero {
+      margin: 0;
+      padding-block: 0.25rem;
+    }
+
+    .game-over-hero__piece {
+      width: 3.4rem;
+      height: 3.4rem;
+    }
+
+    .game-over-hero__crown {
+      width: 2.4rem;
+    }
+
+    .panel__game-over .panel__new-game {
+      position: fixed;
+      z-index: 2;
+      top: calc(0.75rem + env(safe-area-inset-top, 0px));
+      right: calc(1rem + env(safe-area-inset-right, 0px));
+      bottom: auto;
+      width: auto;
+      margin: 0;
+      padding-inline: 1.25rem;
+      box-shadow: 0 0.2rem 0.7rem rgb(16 24 20 / 30%);
+    }
   }
 
-  .game-over-hero__piece {
-    width: 3.4rem;
-    height: 3.4rem;
-  }
-
-  .game-over-hero__crown {
-    width: 2.4rem;
-  }
-
-  .panel__game-over .panel__new-game {
-    position: fixed;
-    z-index: 2;
-    top: calc(0.75rem + env(safe-area-inset-top, 0px));
-    right: calc(1rem + env(safe-area-inset-right, 0px));
-    bottom: auto;
-    width: auto;
-    margin: 0;
-    padding-inline: 1.25rem;
-    box-shadow: 0 0.2rem 0.7rem rgb(16 24 20 / 30%);
+  /* A wide screen: one column in the middle, so that a name and its amounts stay close together. */
+  @media (min-height: 600px) {
+    .panel > .panel__game-over.mobile-game-sheet[role='dialog'] {
+      padding-inline: max(1rem, (100vw - 48rem) / 2);
+    }
   }
 
   .space-dialog .space-dialog__close {
