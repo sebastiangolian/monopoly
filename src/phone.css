@@ -4485,6 +4485,15 @@ form.setup {
   }
 }
 
+/* Safari ignores the height of its own lists, which leaves 23 px for a finger. Drawn here they are the same everywhere. */
+:is(.app, dialog) select {
+  appearance: none;
+  padding-inline-end: 1.9rem;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-position: right 1.05rem center, right 0.7rem center;
+  background-size: 0.36rem 0.36rem;
+}
 /* An evening game: the panels, sheets and bars of a phone follow a dark system setting. Paper stays light (see index.css). */
 @media (prefers-color-scheme: dark) {
   :root {

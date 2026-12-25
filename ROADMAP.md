@@ -293,6 +293,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Hints for beginners: what a hard computer would do, and why | #335 |
 | Asking a computer for more in a trade it proposes | #336 |
 | Follow-ups of a review of player changes, prices and hints | #337 |
+| Safari: larger lists, the focus after a form, and its engine in the checks of every pull request | #338 |
 
 ## Definition of done (version 1.0)
 

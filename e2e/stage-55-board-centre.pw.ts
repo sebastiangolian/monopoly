@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
+import { settled } from './helpers'
 
 // Stage 55: the board centre is the game table with the table centred and dice in every phase.
 
@@ -60,7 +61,7 @@ for (const viewport of viewports) {
           const auction = page.locator('[data-game-sheet="auction"]')
           await expect(auction).toBeVisible()
           await expectCentredCardWithDice(page, `${label} auction`)
-          for (let step = 0; step < 2 && await auction.isVisible(); step++) await auction.locator('.panel__auction-drop').click()
+          for (let step = 0; step < 2 && await auction.isVisible(); step++) await (await settled(auction)).locator('.panel__auction-drop').click()
           await expect(auction).toHaveCount(0)
           await expectCentredCardWithDice(page, `${label} end turn`)
         }

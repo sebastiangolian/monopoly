@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { selectors } from './selectors'
 
 /** Changes the language: in the header, or in the Settings menu during a game on a phone. */
@@ -15,6 +15,12 @@ export async function selectComputerSpeed(page: Page, speed: 'slow' | 'normal' |
   await page.locator('.header__settings-button').click()
   await page.locator('.header__computer-speed select').selectOption(speed)
   await page.keyboard.press('Escape')
+}
+
+/** A click on a sheet that still slides in, or changes its height, can land beside its button. */
+export async function settled(sheet: Locator) {
+  await sheet.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity).map((animation) => animation.finished.catch(() => undefined))))
+  return sheet
 }
 
 export type GameSetup = {
