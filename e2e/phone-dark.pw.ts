@@ -96,7 +96,7 @@ test.describe('the field of an auction', () => {
 })
 
 test.describe('a computer', () => {
-  test.use({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' })
+  test.use({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark', e2eConfig: { dice: [1, 2] } })
   test('follows the dark system look too, and no trade can be started while a piece moves', async ({ game, page }) => {
     await game.startGame()
     expect(await brightness(page, '.game-layout__panel')).toBeLessThan(0.2)
