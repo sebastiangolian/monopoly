@@ -3375,7 +3375,7 @@
     rotate: 7deg;
   }
 
-  .setup > h2 {
+  .setup__heading > h2 {
     margin: 0;
     font-size: 1.25rem;
   }
