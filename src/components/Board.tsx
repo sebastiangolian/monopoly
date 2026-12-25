@@ -5,6 +5,7 @@ import type { GameEvent } from '../game/events'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getUi } from '../i18n/ui'
+import { getMovements, type CardStop, type Movement } from './movements'
 import type { ChangeGame } from './propertyMoves'
 import Space, { type BoardSide } from './Space'
 import { useTokenMotion } from './tokenMotion'
@@ -17,6 +18,13 @@ type BoardProps = {
   language?: Language
   onMovementChange?: (moving: boolean) => void
   /** Lets a person build and mortgage from the details of a space. */
+  /**
+   * Called when a piece stands on Chance or Community Chest and the card sends it on. The piece
+   * waits for `resume`, so that the card is read before the move it causes; null when it goes on.
+   */
+  onCardStop?: (stop: CardStop | null) => void
+  /** Phones only: elsewhere the card stands beside the board during the move. */
+  stopsAtCards?: boolean
   onChangeGame?: ChangeGame
   /** Opens the trade form for a property of another player. */
   onAskForProperty?: (index: number) => void
@@ -27,6 +35,8 @@ const MIN_ZOOM = 1
 const MAX_ZOOM = 3
 const ZOOM_STEP = 0.25
 const DOUBLE_TAP_DELAY = 320
+/** How long the card of a computer player lies on the table before the piece goes on. */
+const COMPUTER_CARD_MS = 1500
 /** Time a token takes to hop to the next space. A card can send it round the board, so long ways go faster. */
 const STEP_MS = 170
 const LONGEST_MOVE_MS = 2400
@@ -103,7 +113,7 @@ export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' 
   return Array.from({ length: Math.abs(event.steps) }, (_, index) => (event.from + direction * (index + 1) + SPACES.length) % SPACES.length)
 }
 
-export default function Board({ children, overlay, game, language = 'en', onMovementChange, onChangeGame, onAskForProperty }: BoardProps) {
+export default function Board({ children, overlay, game, language = 'en', onMovementChange, onCardStop, stopsAtCards = false, onChangeGame, onAskForProperty }: BoardProps) {
   const t = getUi(language)
   const activePlayer = game.players[game.current]
   const [tokenPositions, setTokenPositions] = useState<Record<number, number>>(
@@ -112,10 +122,14 @@ export default function Board({ children, overlay, game, language = 'en', onMove
   const [movingPlayerId, setMovingPlayerId] = useState<number | null>(null)
   const processedEventId = useRef(game.events?.[game.events.length - 1]?.id ?? 0)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  const movementQueue = useRef<Extract<GameEvent, { type: 'playerMoved' }>[]>([])
+  const movementQueue = useRef<Movement[]>([])
   const animationRunning = useRef(false)
   const onMovementChangeRef = useRef(onMovementChange)
   onMovementChangeRef.current = onMovementChange
+  const onCardStopRef = useRef(onCardStop)
+  onCardStopRef.current = onCardStop
+  const stopsAtCardsRef = useRef(stopsAtCards)
+  stopsAtCardsRef.current = stopsAtCards
   const pointers = useRef<Map<number, Point>>(new Map())
   const gesture = useRef<{ scale: number; x: number; y: number; distance: number; center: Point } | null>(null)
   const lastTap = useRef(0)
@@ -219,18 +233,17 @@ export default function Board({ children, overlay, game, language = 'en', onMove
       processedEventId.current = latestEventId
       setMovingPlayerId(null)
       setTokenPositions(Object.fromEntries(game.players.map((player) => [player.id, player.position])))
+      onCardStopRef.current?.(null)
       onMovementChangeRef.current?.(false)
       return
     }
-    movementQueue.current.push(...events.filter(
-      (event): event is Extract<GameEvent, { type: 'playerMoved' }> =>
-        event.id > processedEventId.current && event.type === 'playerMoved',
-    ))
+    movementQueue.current.push(...getMovements(events, processedEventId.current))
     processedEventId.current = latestEventId
 
     const playNextMovement = () => {
-      const movement = movementQueue.current.shift()
-      if (!movement) {
+      const next = movementQueue.current.shift()
+      const movement = next?.event
+      if (!next || !movement) {
         animationRunning.current = false
         setMovingPlayerId(null)
         onMovementChangeRef.current?.(false)
@@ -276,7 +289,20 @@ export default function Board({ children, overlay, game, language = 'en', onMove
           }
         }, duration))
       }
-      animateStep(0)
+      const card = next.card
+      if (!card || !stopsAtCardsRef.current) {
+        animateStep(0)
+        return
+      }
+      let waiting = true
+      const resume = () => {
+        if (!waiting) return
+        waiting = false
+        onCardStopRef.current?.(null)
+        animateStep(0)
+      }
+      if (player.controller === 'computer') timers.current.push(setTimeout(resume, COMPUTER_CARD_MS))
+      onCardStopRef.current?.({ card, resume: player.controller === 'computer' ? undefined : resume })
     }
 
     if (!animationRunning.current) {
@@ -290,6 +316,7 @@ export default function Board({ children, overlay, game, language = 'en', onMove
     timers.current = []
     movementQueue.current = []
     animationRunning.current = false
+    onCardStopRef.current?.(null)
     onMovementChangeRef.current?.(false)
   }, [])
   // Space names come from the selected edition; the shared SPACES list only defines the layout.

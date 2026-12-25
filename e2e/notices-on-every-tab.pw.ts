@@ -67,8 +67,8 @@ for (const viewport of viewports) {
         await page.locator('form.setup').evaluate((form: HTMLFormElement) => form.requestSubmit())
         await page.locator('#mobile-tab-players').click()
         await rollButton(page, viewport.width).click()
-        await expect(page.locator('.token--moving')).toHaveCount(0, { timeout: 8_000 })
-        await expect(page.locator('.card-draw'), `${label}: card on the Players tab`).toBeVisible()
+        // On a phone the piece waits on Chance until the card is read, so it may still be "moving".
+        await expect(page.locator('.card-draw'), `${label}: card on the Players tab`).toBeVisible({ timeout: 8_000 })
         if (await page.locator('[role="dialog"]').count() === 0) {
           await page.locator('#mobile-tab-log').click()
           await expect(page.locator('.card-draw'), `${label}: card on the Log tab`).toBeVisible()

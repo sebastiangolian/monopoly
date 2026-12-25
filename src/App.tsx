@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { getEdition } from './editions'
 import { advanceComputerState, getComputerActorId } from './game/ai/driver'
 import Board from './components/Board'
+import type { CardStop } from './components/movements'
 import BoardCenterActions from './components/BoardCenterActions'
 import { getDiceRoll } from './components/diceRoll'
 import GamePanel from './components/GamePanel'
@@ -91,6 +92,13 @@ export default function App() {
   const [autoEndTurn, setAutoEndTurn] = useState(readAutoEndTurn)
   // Set by the details of a space on the board; the panel opens the trade form.
   const [tradeRequest, setTradeRequest] = useState<{ index: number } | null>(null)
+  // On a phone a card that sends the piece on is read before the piece goes; it is not shown again afterwards.
+  const [cardStop, setCardStop] = useState<CardStop | null>(null)
+  const [readCardId, setReadCardId] = useState(0)
+  const handleCardStop = (stop: CardStop | null) => {
+    setCardStop(stop)
+    if (stop) setReadCardId(stop.card.id)
+  }
   // What was typed in the new game form waits there while the player looks at the saved game again.
   const setupDraft = useRef(setup)
   const backToSavedGame = () => {
@@ -264,7 +272,7 @@ export default function App() {
       <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
         <div className="game-layout">
-          <Board game={game} language={language} onChangeGame={game === displayGame ? update : undefined} onAskForProperty={game === displayGame ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} phone={phone} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
+          <Board game={game} language={language} onCardStop={handleCardStop} stopsAtCards={phone} onChangeGame={game === displayGame ? update : undefined} onAskForProperty={game === displayGame ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} phone={phone} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
             setIsTokenMoving(moving)
             if (!moving) {
               presentedGameRef.current = game
@@ -315,6 +323,8 @@ export default function App() {
               isBankAuction={displayGame.bankAuctionQueue !== null}
               restartRequest={restartRequest}
               tradeRequest={tradeRequest}
+              cardStop={cardStop}
+              readCardId={readCardId}
               autoEndTurn={autoEndTurn}
               onNewGame={() => {
                 removeGameSave()
