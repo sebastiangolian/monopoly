@@ -1,3 +1,4 @@
+import { getHeadStart } from './headStart'
 import { DEALT_SPACES, type HouseRule } from './houseRules'
 import type { BoardSpace } from '../board/types'
 import { shuffledWithSeed } from './cards'
@@ -50,7 +51,7 @@ export function rollForStart(players: number, rollDie: () => number): OpeningRol
 
 export function createGame(
   names: readonly string[],
-  options: { seed?: number; shuffle?: Shuffle; editionId?: string; roundLimit?: number | null; opening?: OpeningRoll; pieces?: readonly number[]; houseRules?: readonly HouseRule[] } = {},
+  options: { seed?: number; shuffle?: Shuffle; editionId?: string; roundLimit?: number | null; opening?: OpeningRoll; pieces?: readonly number[]; houseRules?: readonly HouseRule[]; /** Seats that get more cash than the others. */ headStart?: readonly number[] } = {},
 ): GameState {
   const edition = getEdition(options.editionId ?? DEFAULT_EDITION_ID)
   const seed = options.seed ?? 0x6d2b79f5
@@ -62,7 +63,7 @@ export function createGame(
     controller: 'human' as const,
     difficulty: null,
     name: name.trim() || `Player ${id + 1}`,
-    cash: edition.economy.startingCash,
+    cash: edition.economy.startingCash + (options.headStart?.includes(id) ? getHeadStart(edition) : 0),
     position: 0,
     color: PLAYER_COLORS[id],
     ...(options.pieces ? { piece: options.pieces[id] } : {}),
@@ -118,6 +119,7 @@ export function createGame(
     type: 'gameStarted',
     playerIds: players.map((player) => player.id),
     ...(options.opening ? { opening: { playerId: players[first].id, total: options.opening.total } } : {}),
+    ...(options.headStart?.length ? { headStart: [...options.headStart] } : {}),
   }, null)
   return hasRule(started, 'dealtSpaces') ? dealSpaces(started, options.shuffle) : started
 }

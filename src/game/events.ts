@@ -11,7 +11,7 @@ export type GameEventBase = {
 }
 
 export type GameEvent =
-  | (GameEventBase & { type: 'gameStarted'; playerIds: readonly number[]; /** Who rolled the highest before the game, and how much. */ opening?: { playerId: number; total: number } })
+  | (GameEventBase & { type: 'gameStarted'; playerIds: readonly number[]; /** Who rolled the highest before the game, and how much. */ opening?: { playerId: number; total: number }; /** Who got more cash than the others. */ headStart?: readonly number[] })
   | (GameEventBase & { type: 'propertiesDealt'; propertyIndices: readonly number[] })
   | (GameEventBase & { type: 'diceRolled'; dice: readonly [number, number]; total: number; doubles: boolean; context: 'turn' | 'jail' })
   | (GameEventBase & { type: 'playerMoved'; from: number; to: number; steps: number; viaCard: boolean; passedGo: boolean; salary: number })

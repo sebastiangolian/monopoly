@@ -883,6 +883,37 @@ body {
   font-size: 0.85rem;
   line-height: 1.35;
 }
+/* Who gets more cash: one box for every player, as many in a row as fit. */
+.setup__head-start {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.55rem 0.75rem;
+}
+.setup__head-start > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+.setup .setup__head-start label {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+}
+.setup__head-start label > span {
+  overflow-wrap: anywhere;
+}
+.setup__head-start input {
+  margin: 0;
+}
 .saved-game__house-rules {
   margin: 0;
   color: var(--color-text-muted);

@@ -342,12 +342,12 @@ export default function App() {
                   <button type="button" onClick={backToSavedGame}>{ui.backToSavedGame}</button>
                 </p>
               )}
-              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialPieces={setup.pieces} initialRoundLimit={setup.roundLimit} initialHouseRules={setup.houseRules} onDraft={(draft) => { setupDraft.current = draft }} savedGame={savedGame} keepProblem={keepProblem} onOpenGame={playInstead} onStart={(names, controllers, difficulties, editionId, roundLimit, pieces, houseRules) => {
-                const nextSetup = { names, controllers, difficulties, pieces, count: names.length, editionId, roundLimit, houseRules }
+              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialPieces={setup.pieces} initialRoundLimit={setup.roundLimit} initialHouseRules={setup.houseRules} initialHeadStart={setup.headStart} onDraft={(draft) => { setupDraft.current = draft }} savedGame={savedGame} keepProblem={keepProblem} onOpenGame={playInstead} onStart={(names, controllers, difficulties, editionId, roundLimit, pieces, houseRules, headStart) => {
+                const nextSetup = { names, controllers, difficulties, pieces, count: names.length, editionId, roundLimit, houseRules, headStart }
                 setSetup(nextSetup)
                 persistLastSetup(nextSetup)
                 if (!keepSavedGame()) return
-                play(createAppGame(withDistinctComputerNames(names, controllers), editionId, controllers, difficulties, roundLimit, pieces, houseRules))
+                play(createAppGame(withDistinctComputerNames(names, controllers), editionId, controllers, difficulties, roundLimit, pieces, houseRules, headStart))
               }} />
             </>
           )}

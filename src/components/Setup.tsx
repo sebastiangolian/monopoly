@@ -1,4 +1,7 @@
 import { HOUSE_RULES, type HouseRule } from '../game/houseRules'
+import { formatCurrency } from '../editions/format'
+import { getHeadStart } from '../game/headStart'
+import { headStartTexts } from '../i18n/headStart'
 import { describeHouseRule, houseRuleTexts } from '../i18n/houseRules'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Language } from '../i18n/types'
@@ -40,6 +43,7 @@ type SetupProps = {
   initialPieces?: number[]
   initialRoundLimit?: RoundLimit
   initialHouseRules?: readonly HouseRule[]
+  initialHeadStart?: readonly number[]
   /** Called with everything chosen so far, so that leaving the form does not lose it. */
   onDraft?: (draft: GameSetup) => void
   /** Called with a game from a file or one of those that wait on this device. */
@@ -47,7 +51,7 @@ type SetupProps = {
   savedGame?: GameState | null
   /** Why the saved game cannot simply wait; a second tap goes on all the same. */
   keepProblem?: KeepProblem | null
-  onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string, roundLimit: RoundLimit, pieces: number[], houseRules: HouseRule[]) => void
+  onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string, roundLimit: RoundLimit, pieces: number[], houseRules: HouseRule[], headStart: number[]) => void
 }
 
 export default function Setup({
@@ -59,6 +63,7 @@ export default function Setup({
   initialPieces,
   initialRoundLimit = null,
   initialHouseRules = [],
+  initialHeadStart = [],
   onDraft,
   onOpenGame,
   savedGame = null,
@@ -97,6 +102,9 @@ export default function Setup({
   )
   const [roundLimit, setRoundLimit] = useState<RoundLimit>(initialRoundLimit)
   const [houseRules, setHouseRules] = useState<HouseRule[]>(() => [...initialHouseRules])
+  const [headStart, setHeadStart] = useState<number[]>(() => [...initialHeadStart])
+  const extra = headStart.filter((seat) => count > seat)
+  const extraTitle = interpolate(headStartTexts[language].title, { amount: formatCurrency(getHeadStart(getEdition(editionId)), getEdition(editionId), language) })
   const [validationError, setValidationError] = useState(false)
   const canRemovePlayer = count > MIN_PLAYERS
   const [names, setNames] = useState<string[]>(() =>
@@ -115,9 +123,9 @@ export default function Setup({
   }, [language, t.defaultPlayerName])
 
   useEffect(() => {
-    onDraft?.({ names, controllers, difficulties, pieces, count, editionId, roundLimit, houseRules })
+    onDraft?.({ names, controllers, difficulties, pieces, count, editionId, roundLimit, houseRules, headStart })
     // Only a choice of the player makes a new draft.
-  }, [names, controllers, difficulties, pieces, count, editionId, roundLimit, houseRules])
+  }, [names, controllers, difficulties, pieces, count, editionId, roundLimit, houseRules, headStart])
 
   useInputInView()
 
@@ -132,7 +140,7 @@ export default function Setup({
           setValidationError(true)
           return
         }
-        onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit, pieces.slice(0, count), houseRules)
+        onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit, pieces.slice(0, count), houseRules, extra)
       }}
     >
       <div className="setup__heading">
@@ -235,7 +243,7 @@ export default function Setup({
       <details className="setup__house-rules">
         <summary>
           <span>{rules.title}</span>
-          <span className="setup__house-rules-chosen">{houseRules.length === 0 ? rules.none : houseRules.map((rule) => describeHouseRule(rule, editionId, language).title).join(', ')}</span>
+          <span className="setup__house-rules-chosen">{[...houseRules.map((rule) => describeHouseRule(rule, editionId, language).title), ...(extra.length ? [extraTitle] : [])].join(', ') || rules.none}</span>
         </summary>
         {HOUSE_RULES.map((rule) => (
           <label key={rule}>
@@ -247,6 +255,19 @@ export default function Setup({
             </span>
           </label>
         ))}
+        <div className="setup__head-start" role="group" aria-labelledby="head-start-title" aria-describedby="head-start-hint">
+          <strong id="head-start-title">{extraTitle}</strong>
+          <small id="head-start-hint">{headStartTexts[language].hint}</small>
+          <div>
+            {names.slice(0, count).map((name, seat) => (
+              <label key={seat}>
+                <input type="checkbox" name="head-start" value={seat} checked={headStart.includes(seat)}
+                  onChange={(event) => setHeadStart((current) => event.target.checked ? [...current, seat].sort() : current.filter((other) => other !== seat))} />
+                <span>{name || interpolate(t.defaultPlayerName, { number: seat + 1 })}</span>
+              </label>
+            ))}
+          </div>
+        </div>
       </details>
       <div className="setup__footer">
         {validationError && <p role="alert">{t.requireHumanPlayer}</p>}
