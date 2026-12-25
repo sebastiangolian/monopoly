@@ -73,7 +73,7 @@ function splitTurns(game: GameState, events: readonly GameEvent[]): Turn[] {
 }
 
 /**
- * What the others did since the current player's last turn, one entry per turn, oldest first.
+ * What the others did since the current player's last turn, one entry per turn or whole colour, oldest first.
  * Only until the person rolls: later their own moves matter more.
  */
 export function getTurnRecap(game: GameState): TurnRecapEntry[] {
@@ -91,16 +91,21 @@ export function getTurnRecap(game: GameState): TurnRecapEntry[] {
     const { playerId, events } = turns[index]
     if (playerId === null || playerId === current.id) break
     const best = events.reduce<GameEvent | null>((found, event) => (importance(event) > 0 && importance(event) >= (found ? importance(found) : 0) ? event : found), null)
-    const about = best && subject(best)
-    if (!best || about === null) continue
-    const paid = best.type === 'rentPaid' || best.type === 'taxPaid' || best.type === 'payment'
-      ? events.some((event) => event.type === 'debt' && event.action === 'settled' && event.id > best.id && event.debtorId === about) ? best.amount : best.paid
-      : undefined
-    // A swap can give both sides a whole colour; the other one gets a line as well.
-    const colours = completions.get(best.id) ?? []
-    const others = new Set(colours.map((completed) => completed.playerId).filter((id) => id !== about && id !== current.id))
-    const coloursOf = (id: number) => colours.filter((completed) => completed.playerId === id)
-    recap.unshift({ playerId: about, event: best, paid, colours: coloursOf(about) }, ...[...others].map((id) => ({ playerId: id, event: best, colours: coloursOf(id) })))
+    if (!best) continue
+    // Every whole colour is told: the auctions after a bankruptcy can complete several in one turn.
+    const told = completions.has(best.id) ? events.filter((event) => completions.has(event.id)) : [best]
+    recap.unshift(...told.flatMap((event): TurnRecapEntry[] => {
+      const about = subject(event)
+      if (about === null) return []
+      const paid = event.type === 'rentPaid' || event.type === 'taxPaid' || event.type === 'payment'
+        ? events.some((later) => later.type === 'debt' && later.action === 'settled' && later.id > event.id && later.debtorId === about) ? event.amount : event.paid
+        : undefined
+      // A swap can give both sides a whole colour; the other one gets a line as well.
+      const colours = completions.get(event.id) ?? []
+      const others = new Set(colours.map((completed) => completed.playerId).filter((id) => id !== about && id !== current.id))
+      const coloursOf = (id: number) => colours.filter((completed) => completed.playerId === id)
+      return [{ playerId: about, event, paid, colours: coloursOf(about) }, ...[...others].map((id) => ({ playerId: id, event, colours: coloursOf(id) }))]
+    }))
   }
   // A swap can add lines: what matters least to the current player goes first, of equals the oldest.
   while (recap.length > MAX_LINES) {

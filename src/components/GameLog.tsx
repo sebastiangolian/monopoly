@@ -136,7 +136,11 @@ function LogToken({ game, actorId }: { game: GameState; actorId: number | null }
 export default function GameLog({ game, language = 'en' }: GameLogProps) {
   const t = getDictionary(language).log
   const [shown, setShown] = useState(LOG_PAGE_SIZE)
-  const [playerId, setPlayerId] = useState<number | null>(null)
+  const [filter, setFilter] = useState<{ game: string; playerId: number } | null>(null)
+  // Another window can start a new game under an open log: its players are not the ones that were filtered.
+  const gameKey = game.players.map(({ id, name }) => `${id} ${name}`).join(' ')
+  const playerId = filter?.game === gameKey ? filter.playerId : null
+  const setPlayerId = (id: number | null) => setFilter(id === null ? null : { game: gameKey, playerId: id })
   const all = game.events ?? []
   const filters = all.length >= FILTER_FROM
   const events = filters && playerId !== null ? all.filter((event) => eventPlayers(event).includes(playerId)) : all
@@ -154,7 +158,7 @@ export default function GameLog({ game, language = 'en' }: GameLogProps) {
     <section className="game-log" aria-labelledby="game-log-heading">
       <div className="game-log__header">
         <h2 id="game-log-heading">{t.title}</h2>
-        <span>{events.length} {events.length === 1 ? t.event : t.events}</span>
+        <span>{events.length} {{ one: t.event, few: t.eventsFew }[new Intl.PluralRules(language).select(events.length) as 'one' | 'few'] ?? t.events}</span>
       </div>
       {filters && (
         <div className="game-log__filter" role="group" aria-label={logFilterTexts[language].label}>

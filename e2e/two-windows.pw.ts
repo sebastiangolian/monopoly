@@ -189,3 +189,26 @@ test('a game opened from a file takes the other window back to its moment', asyn
   await second.locator(roll).click()
   await expect(page.locator('.player-hud__cash').first()).toContainText('$1,300', { timeout: 10_000 })
 })
+
+test('a log filtered by a player starts over with the new game of another window', async ({ game, page, context }) => {
+  const rolls = (target: Page, seats: number) => target.evaluate(([key, count]) => {
+    const save = JSON.parse(localStorage.getItem(key as string)!)
+    for (let index = 0; index < 16; index++) save.game.events.push({ id: save.game.events.length + 1, turn: 1, actorId: index % (count as number), type: 'diceRolled', dice: [1, 2], total: 3, doubles: false, context: 'turn' })
+    localStorage.setItem(key as string, JSON.stringify(save))
+  }, [SAVE_KEY, seats] as const)
+  await game.startGame({ players: ['Alice', 'Bob', 'Cid', 'Dan'] })
+  const other = await openWindow(context)
+  await rolls(other, 4)
+  await page.locator('#mobile-tab-log').click()
+  await page.locator('.game-log__filter-player').nth(3).click()
+  await expect(page.locator('.game-log__entry')).toHaveCount(4)
+
+  await other.locator('.setup--saved button').last().click()
+  for (let count = 4; count > 2; count--) await other.locator('.setup__remove-player').last().click()
+  await other.locator('.setup__start').click()
+  await expect(page.locator('.player-hud__card')).toHaveCount(2)
+  const third = await openWindow(context)
+  await rolls(third, 2)
+  await expect(page.locator('.game-log__filter button').first()).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.game-log__entry').nth(10)).toBeAttached()
+})

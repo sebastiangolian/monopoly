@@ -23,10 +23,18 @@ export const TRADE_VALUE_WEIGHTS = {
 /** With fewer rounds left than this, rents and whole colours are worth less and less. */
 const ROUNDS_TO_EARN = 5
 
-/** How much of its rents a street still earns: all without a limit, nothing in the last round, when only the net worth counts. */
+/**
+ * How much of its rents a street still earns: all without a limit, nothing once nobody else moves
+ * any more and only the net worth counts. In the current round only the players after this one move.
+ */
 export function timeToEarn(state: GameState): number {
   if (!state.roundLimit) return 1
-  return Math.min(1, Math.max(0, state.roundLimit - (state.round ?? 1)) / ROUNDS_TO_EARN)
+  const seats = state.players.length
+  const place = (seat: number) => (seat - (state.firstPlayer ?? 0) + seats) % seats
+  const playing = state.players.flatMap((player, seat) => player.bankrupt ? [] : [seat])
+  const toMove = playing.filter((seat) => place(seat) > place(state.current)).length
+  const rounds = Math.max(0, state.roundLimit - (state.round ?? 1)) + toMove / Math.max(1, playing.length - 1)
+  return Math.min(1, rounds / ROUNDS_TO_EARN)
 }
 
 function roundMortgage(value: number, rounding: 'floor' | 'ceil' | 'round'): number {
@@ -65,63 +73,53 @@ function groupIndexes(state: GameState, group: string): number[] {
     .filter((index) => index >= 0)
 }
 
-function propertyRentValue(state: GameState, playerId: number, index: number): number {
+type Owners = Readonly<Record<number, number>>
+
+/** What everything a player owns earns together: a station or a whole colour is worth more beside its others. */
+function holdingsRentValue(state: GameState, playerId: number, owners: Owners): number {
   const edition = getEdition(state.editionId)
-  const entry = edition.spaces[index]
-  if (!entry || !('price' in entry.space)) return 0
-
-  if (entry.space.type === 'property') {
-    const rents = edition.pricing.mode === 'custom'
-      ? edition.pricing.propertyRents[entry.id] ?? PROPERTY_RENT[index]
-      : PROPERTY_RENT[index]
-    if (!rents) return 0
+  const custom = edition.pricing.mode === 'custom' ? edition.pricing : null
+  const owned = edition.spaces.flatMap((entry, index) => owners[index] === playerId ? [{ entry, index }] : [])
+  const inOrder = (type: 'railroad' | 'utility', values: readonly number[]) =>
+    owned.filter(({ entry }) => entry.space.type === type).reduce((total, _, place) => total + (values[Math.min(place, values.length - 1)] ?? 0), 0)
+  const streets = owned.reduce((total, { entry, index }) => {
+    if (entry.space.type !== 'property') return total
+    const rents = custom?.propertyRents[entry.id] ?? PROPERTY_RENT[index]
+    if (!rents) return total
     const development = state.buildings[index]
-    if (development === 'hotel') return rents[5] * TRADE_VALUE_WEIGHTS.rentHorizon
-    if (typeof development === 'number' && development > 0) {
-      return rents[development] * TRADE_VALUE_WEIGHTS.rentHorizon
-    }
-    const group = groupIndexes(state, entry.space.group)
-    const ownsWholeGroup = group.length > 0 && group.every((groupIndex) =>
-      state.owners[groupIndex] === playerId || groupIndex === index,
-    )
-    return rents[0] * TRADE_VALUE_WEIGHTS.rentHorizon * (ownsWholeGroup ? 2 : 1)
-  }
+    if (development === 'hotel') return total + rents[5]
+    if (typeof development === 'number' && development > 0) return total + rents[development]
+    const ownsWholeGroup = groupIndexes(state, entry.space.group).every((street) => owners[street] === playerId)
+    return total + rents[0] * (ownsWholeGroup ? 2 : 1)
+  }, 0)
+  return TRADE_VALUE_WEIGHTS.rentHorizon * (
+    streets +
+    inOrder('railroad', custom?.railroadRents ?? CLASSIC_RAILROAD_RENTS) +
+    7 * inOrder('utility', custom?.utilityMultipliers ?? CLASSIC_UTILITY_MULTIPLIERS)
+  )
+}
 
-  if (entry.space.type === 'railroad') {
-    const rents = edition.pricing.mode === 'custom'
-      ? edition.pricing.railroadRents
-      : CLASSIC_RAILROAD_RENTS
-    const owned = edition.spaces.filter((candidate, candidateIndex) =>
-      candidate.space.type === 'railroad' &&
-      (state.owners[candidateIndex] === playerId || candidateIndex === index),
-    ).length
-    return (rents[Math.max(0, Math.min(owned - 1, rents.length - 1))] ?? 0) *
-      TRADE_VALUE_WEIGHTS.rentHorizon
+/** Owners with these properties moved to a player, or to nobody. */
+function moved(owners: Owners, properties: readonly number[], playerId?: number): Owners {
+  const after: Record<number, number> = { ...owners }
+  for (const index of properties) {
+    if (playerId === undefined) delete after[index]
+    else after[index] = playerId
   }
-
-  if (entry.space.type === 'utility') {
-    const multipliers = edition.pricing.mode === 'custom'
-      ? edition.pricing.utilityMultipliers
-      : CLASSIC_UTILITY_MULTIPLIERS
-    const owned = edition.spaces.filter((candidate, candidateIndex) =>
-      candidate.space.type === 'utility' &&
-      (state.owners[candidateIndex] === playerId || candidateIndex === index),
-    ).length
-    return 7 * (multipliers[Math.max(0, Math.min(owned - 1, multipliers.length - 1))] ?? 0) *
-      TRADE_VALUE_WEIGHTS.rentHorizon
-  }
-
-  return 0
+  return after
 }
 
 /** Value one transferable property for its prospective owner, including mortgage burden. */
 export function valueTradeProperty(state: GameState, playerId: number, index: number): number {
-  const edition = getEdition(state.editionId)
-  const entry = edition.spaces[index]
-  if (!entry || !('price' in entry.space)) return 0
-  return purchasePrice(state, index) +
-    propertyRentValue(state, playerId, index) * timeToEarn(state) -
-    mortgageBurden(state, index)
+  return propertiesValue(state, playerId, [index], moved(state.owners, [index]))
+}
+
+/** What these properties add to the others a player owns. */
+function propertiesValue(state: GameState, playerId: number, properties: readonly number[], others: Owners): number {
+  const spaces = getEdition(state.editionId).spaces
+  const known = properties.filter((index) => spaces[index] && 'price' in spaces[index].space)
+  return known.reduce((total, index) => total + purchasePrice(state, index) - mortgageBurden(state, index), 0) +
+    (holdingsRentValue(state, playerId, moved(others, known, playerId)) - holdingsRentValue(state, playerId, others)) * timeToEarn(state)
 }
 
 function cardValue(state: GameState, cards: readonly DeckName[]): number {
@@ -131,13 +129,12 @@ function cardValue(state: GameState, cards: readonly DeckName[]): number {
   const distinctDecks = Number(chanceCount > 0) + Number(chestCount > 0)
   const duplicateCards = Math.max(0, chanceCount - 1) + Math.max(0, chestCount - 1)
   return Math.round(startingCash * TRADE_VALUE_WEIGHTS.jailCardFractionOfStartingCash *
-    (distinctDecks + duplicateCards * 0.25))
+    (distinctDecks + duplicateCards * 0.25) * timeToEarn(state))
 }
 
-function assetsValue(state: GameState, playerId: number, assets: TradeAssets): number {
-  return assets.cash +
-    assets.properties.reduce((total, index) => total + valueTradeProperty(state, playerId, index), 0) +
-    cardValue(state, assets.jailFreeCards)
+/** What one side of a trade is worth to a player beside the properties that stay with them either way. */
+function assetsValue(state: GameState, playerId: number, assets: TradeAssets, others: Owners): number {
+  return assets.cash + propertiesValue(state, playerId, assets.properties, others) + cardValue(state, assets.jailFreeCards)
 }
 
 function ownershipAfterTrade(
@@ -206,8 +203,10 @@ export function evaluateTradeForRecipient(
   const ownersAfter = ownershipAfterTrade(state, proposerId, recipientId, offer, request)
   const ownMonopolyGain = monopolyDelta(state, recipientId, ownersAfter)
   const opponentMonopolyGain = monopolyDelta(state, proposerId, ownersAfter)
-  const receivedValue = assetsValue(state, recipientId, offer)
-  const givenValue = assetsValue(state, recipientId, request)
+  // Both sides count beside what the recipient keeps, so swapping like for like gains nothing.
+  const kept = moved(state.owners, request.properties)
+  const receivedValue = assetsValue(state, recipientId, offer, kept)
+  const givenValue = assetsValue(state, recipientId, request, kept)
 
   return {
     receivedValue,

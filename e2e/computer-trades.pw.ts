@@ -5,9 +5,9 @@ type AxeWindow = { axe: { run: (context: string) => Promise<{ violations: Array<
 const SAVE = 'monopoly.game.save'
 /** What the person reads: the swap in words, and what it gave Leo. */
 const words = {
-  en: { settled: /^Trade: Leo gives .*Marvin Gardens; Mia gives Illinois Avenue\.$/, recap: 'Red: whole colour' },
-  pl: { settled: /^Wymiana: Leo oddaje .*Marvin Gardens, Mia oddaje Illinois Avenue\.$/, recap: 'Czerwone: cały kolor' },
-  es: { settled: /^Intercambio: Leo entrega .*Marvin Gardens; Mia entrega Illinois Avenue\.$/, recap: 'Rojo: color completo' },
+  en: { settled: /^Trade: Leo gives .*Marvin Gardens; Mia gives .*Illinois Avenue\.$/, recap: 'Red: whole colour' },
+  pl: { settled: /^Wymiana: Leo oddaje .*Marvin Gardens, Mia oddaje .*Illinois Avenue\.$/, recap: 'Czerwone: cały kolor' },
+  es: { settled: /^Intercambio: Leo entrega .*Marvin Gardens; Mia entrega .*Illinois Avenue\.$/, recap: 'Rojo: color completo' },
 } as const
 
 for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }, { width: 844, height: 390 }]) {

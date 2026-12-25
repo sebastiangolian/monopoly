@@ -76,6 +76,14 @@ describe('getTurnRecap', () => {
   const roll = (actorId: number): Draft => ({ actorId, type: 'diceRolled', dice: [1, 2], total: 3, doubles: false, context: 'turn' })
   const bankrupt = (debtorId: number): Draft => ({ actorId: debtorId, type: 'bankruptcy', debtorId, creditorId: null, cashTransferred: 0, propertyIndices: [], jailFreeCardsReturned: [] })
 
+  it('tells every colour completed in one turn, as in the auctions after a bankruptcy', () => {
+    const won = (bidderId: number, propertyIndex: number): Draft => ({ actorId: bidderId, type: 'auction', action: 'won', bidderId, propertyIndex, amount: 100 })
+    const four = createGame(['Ann', 'Bob', 'Cid', 'Dan'])
+    const game = played([started, ended(0, 1), roll(1), bankrupt(1), won(2, 3), won(3, 9), roll(2), ended(2, 3), roll(3), ended(3, 0)],
+      { players: four.players, owners: { 1: 2, 3: 2, 6: 3, 8: 3, 9: 3 } })
+    expect(getTurnRecap(game).filter(({ colours }) => colours?.length).map(({ playerId, colours }) => [playerId, colours?.map(({ group }) => group)])).toEqual([[2, ['brown']], [3, ['lightBlue']]])
+  })
+
   it('starts the next turn after a bankruptcy, which has no turnEnded event', () => {
     const beforeMine = [started, bought(0, 3), ended(0, 1), bought(1, 6), ended(1, 2), bankrupt(2)]
     expect(summary(played(beforeMine))).toEqual([[1, 'propertyPurchased'], [2, 'bankruptcy']])

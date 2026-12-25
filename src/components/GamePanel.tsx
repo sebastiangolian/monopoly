@@ -785,7 +785,8 @@ export default function GamePanel({
           )}
           <section className="panel__auction-participants" aria-labelledby="auction-participants-heading">
             <h3 id="auction-participants-heading">{ui.panel.participantsStatus}</h3>
-            <ol>
+            {/* CSS sizes the cash so that the longest amount fits its card. */}
+            <ol style={{ '--cash-longest': Math.max(...game.players.map((player) => money(player.cash, language).length)) } as CSSProperties}>
               {auction.participants.map((participant) => {
                 const participantPlayer = game.players.find((player) => player.id === participant.playerId)
                 if (!participantPlayer) return null

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { GameState } from '../game/state'
 import type { MoneyMove } from './moneyMove'
 import TokenFigure from './TokenFigure'
@@ -7,7 +8,7 @@ export default function MoneyTransfer({ game, move, amount }: { game: GameState;
   return (
     <span className="money-transfer" aria-hidden="true">
       <Party game={game} id={move.from} />
-      <span className="money-transfer__amount">{amount}</span>
+      <span className="money-transfer__amount" style={{ '--length': amount.length } as CSSProperties}>{amount}</span>
       <Party game={game} id={move.to} />
     </span>
   )
