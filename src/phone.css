@@ -341,7 +341,7 @@
   white-space: nowrap;
 }
 
-.phone-space-card__owner[data-owner-number='4'] {
+.phone-space-card__owner:is([data-owner-number='4'], [data-owner-number='6']) {
   background: var(--owner-color);
   color: #1f1f1f;
 }
@@ -501,7 +501,7 @@
   padding: 0.7rem 0.9rem;
 }
 
-.turn-banner[data-player-number='4'] {
+.turn-banner:is([data-player-number='4'], [data-player-number='6']) {
   background: var(--player-color);
   color: #1f1f1f;
 }
@@ -942,6 +942,20 @@
 .space--corner .space__tokens:has(> :nth-child(3)) .token.is-active {
   box-shadow: 0 0 0 1px #171717, 0 0 0 3px #ffd23f;
   animation: none;
+}
+/* Five or six stand in two rows of three, closer together. */
+.space--corner .space__tokens:has(> :nth-child(5)) {
+  grid-template-columns: repeat(3, max-content);
+}
+.space--corner .space__tokens:has(> :nth-child(5)) .token:nth-child(n) {
+  --piece: max(18px, min(3.6cqw, 4.2cqh));
+  width: var(--piece);
+  height: var(--piece);
+  /* They overlap only as far as the corner is too narrow for three. */
+  margin: 0 min(0px, ((14.5cqw - 8px) / 3 - var(--piece)) / 2);
+}
+.space--corner .space__tokens:has(> :nth-child(5)) .token:nth-child(n + 4) {
+  margin-top: -3px;
 }
 .space--corner:has(> .space__tokens) {
   justify-content: flex-end;
@@ -1512,11 +1526,15 @@
     grid-template-columns: repeat(4, max-content);
   }
 
+  .space--corner .space__tokens:has(> :nth-child(5)) {
+    inset-block-start: 0;
+  }
+
   .space--corner .space__tokens .token:nth-child(n + 2) {
     margin: 0 0 0 -11px;
   }
 
-  .space--corner .space__tokens:has(> :nth-child(3)) .token:nth-child(n + 2) {
+  .space--corner .space__tokens:has(> :nth-child(3)):not(:has(> :nth-child(5))) .token:nth-child(n + 2) {
     margin: 0 0 0 -8px;
   }
 
@@ -1674,6 +1692,25 @@
     height: 100%;
   }
 
+  /* Five or six share the height that there is, also with enlarged text. */
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud:has(> :nth-child(5)) {
+    grid-auto-rows: minmax(0, 4.25rem);
+    gap: 0.2rem;
+  }
+
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud:has(> :nth-child(5)) > .player-hud__card {
+    padding-block: 0;
+  }
+
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud:has(> :nth-child(5)) > .player-hud__card :is(.player-hud__name, .player-hud__cash) {
+    font-size: min(1rem, 4.6vh);
+  }
+
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud:has(> :nth-child(5)) > .player-hud__card .player-hud__token {
+    width: min(1.7rem, 6.2vh);
+    height: min(1.7rem, 6.2vh);
+  }
+
   .app:has(.panel[data-mobile-tab-active='game']) .player-hud__card {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -1728,6 +1765,27 @@
 
   .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) .player-hud__cash {
     font-size: clamp(0.58rem, (max(13.5rem, 34vw) - 9rem) / (var(--cash-longest) * 1.32), 0.95rem);
+  }
+
+  /* Five or six cards still stand in two rows. */
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.2rem 0.15rem;
+  }
+
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(5)) > .player-hud__card {
+    column-gap: 1px;
+    padding-inline: 1px;
+    border-width: 1.5px;
+  }
+
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(5)) > .player-hud__card .player-hud__token {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(5)) > .player-hud__card .player-hud__cash {
+    font-size: clamp(0.45rem, (max(13.5rem, 34vw) - 7rem) / (var(--cash-longest) * 2), 0.95rem);
   }
 
   .app:has(.panel[data-mobile-tab-active='game']) .player-hud__token {
@@ -1942,6 +2000,21 @@
   flex: 1;
   text-overflow: clip;
   mask-image: linear-gradient(to left, transparent, #000 0.5rem);
+}
+/* Five or six players: two rows of three cards, so that the names can be read. */
+@media (orientation: portrait) {
+  .player-hud:has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 0.25rem min(0.3rem, 1.4vw);
+  }
+  .player-hud:has(> :nth-child(5)) .player-hud__card {
+    min-height: 2.2rem;
+    padding-block: 0.1rem;
+  }
+  .player-hud:has(> :nth-child(5)) .player-hud__cash {
+    font-size: min(clamp(0.85rem, 4vw, 1.05rem), max(min(0.6rem, 10px, 3.3vw), (100vw - min(6.5rem, 38vw)) / (3 * var(--cash-longest) * 0.66)));
+  }
 }
 .player-hud__token {
   display: grid;
@@ -3222,6 +3295,13 @@
 .panel__auction-participants ol:has(> :nth-child(4)) .panel__auction-cash {
   grid-column: 1;
   font-size: min(0.72rem, 100cqi / (var(--cash-longest) * 0.56));
+}
+/* Five or six bidders: two rows of three, or no more than two letters of a name are left. */
+@media (orientation: portrait) {
+  .panel__auction-participants ol:has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
 }
 /* Enlarged text: the pieces say who it is, as in the cards above, and the cash gets the whole width. */
 @media (max-width: 16rem) {

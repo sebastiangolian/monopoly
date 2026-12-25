@@ -11,13 +11,13 @@ import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type 
 export const STARTING_CASH = DEFAULT_EDITION.economy.startingCash
 export const GO_SALARY = DEFAULT_EDITION.economy.goSalary
 export const MIN_PLAYERS = 2
-export const MAX_PLAYERS = 4
+export const MAX_PLAYERS = 6
 export const MAX_HOUSES = 32
 export const MAX_HOTELS = 12
 /** Game lengths offered on the new game screen, in rounds; null plays until one player is left. */
 export const ROUND_LIMITS = [null, 10, 20, 30] as const
 export type RoundLimit = (typeof ROUND_LIMITS)[number]
-export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835'] as const
+export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00'] as const
 /** Board index of the Jail / Just Visiting corner. */
 export const JAIL_POSITION = DEFAULT_EDITION.spaces.findIndex((s) => s.space.type === 'corner' && s.space.kind === 'jail')
 const JAIL_AFTER_DOUBLES = 3

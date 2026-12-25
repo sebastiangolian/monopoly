@@ -1510,7 +1510,7 @@ describe('new game', () => {
     expect(new Set(g.players.map((p) => p.color)).size).toBe(n)
     expect(g.players.every((p) => p.position === 0 && !p.inJail)).toBe(true)
   })
-  it.each([1, 5])('rejects %s players', (n) => {
+  it.each([1, 7])('rejects %s players', (n) => {
     expect(() => createGame(Array.from({ length: n }, (_, i) => `P${i}`))).toThrow(RangeError)
   })
   it('falls back to a default name for blank names', () => {

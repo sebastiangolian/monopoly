@@ -29,6 +29,14 @@ function memoryStorage(initial?: string) {
 describe('game persistence', () => {
   afterEach(() => vi.unstubAllGlobals())
 
+  it.each([5, 6])('keeps a game with %s players', (count) => {
+    const storage = memoryStorage()
+    const game = createGame(Array.from({ length: count }, (_, seat) => `Player ${seat + 1}`), { seed: 1 })
+    expect(new Set(game.players.map(({ color }) => color)).size).toBe(count)
+    expect(saveGame(game, storage)).toBe(true)
+    expect(readGameSave(storage)).toMatchObject({ status: 'loaded', game: { players: game.players } })
+  })
+
 
   it.each(['usa', 'europe', 'poland'] as const)('migrates version 1 %s saves by defaulting every player to human', (editionId) => {
     const game = createGame(['Ann', 'Bob', 'Cara'], { editionId })
