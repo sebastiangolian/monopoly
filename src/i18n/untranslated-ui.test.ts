@@ -7,6 +7,15 @@ const componentFiles = [
   '../components/GameNotifications.tsx',
   '../components/GameLog.tsx',
   '../components/GamePanel.tsx',
+  '../components/AuctionSheet.tsx',
+  '../components/BankruptcyNotice.tsx',
+  '../components/DebtSheet.tsx',
+  '../components/GameOverSheet.tsx',
+  '../components/JailSheet.tsx',
+  '../components/PlayersTab.tsx',
+  '../components/PropertiesTab.tsx',
+  '../components/PurchaseSheet.tsx',
+  '../components/TradeSheet.tsx',
   '../components/Header.tsx',
   '../components/Setup.tsx',
 ] as const
@@ -21,7 +30,8 @@ describe('visible UI localization guard', () => {
       const source = sourceOf(path)
       const literalText = [...source.matchAll(/>\s*([A-Za-z][^<>{}\n]*?)\s*</g)]
         .map((match) => match[1].trim())
-        .filter((text) => text.length > 0 && !text.startsWith('Array.from'))
+        // The next line of a type, as in `sheetRef: Ref<HTMLElement>`, is not text.
+        .filter((text) => text.length > 0 && !text.startsWith('Array.from') && !/^\w+\??: \w+$/.test(text))
 
       expect(literalText, path + ' contains untranslated JSX text').toEqual([])
     }

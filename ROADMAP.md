@@ -295,6 +295,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Follow-ups of a review of player changes, prices and hints | #337 |
 | Safari: larger lists, the focus after a form, and its engine in the checks of every pull request | #338 |
 | Taking back the last purchase, building, sale or mortgage | #339 |
+| The game panel in one file per sheet and tab | #340 |
 
 ## Definition of done (version 1.0)
 
@@ -310,10 +311,9 @@ Phones showed a small board without names above a form. The board now fills the 
 ## Out of scope
 
 - Online multiplayer and matchmaking.
-- Accounts, cloud saves and multiple save slots.
-- House rules other than the round limit, such as a Free Parking jackpot.
+- Accounts and cloud saves; a game moves to another device as a file.
 - Sound.
-- Further languages and board editions (the edition registry and dictionaries make them possible later).
+- Further languages and ready-made board editions; players can name the spaces of their own board.
 
 ## Delivery principles
 
