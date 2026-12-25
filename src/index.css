@@ -681,6 +681,44 @@ body {
   min-height: 2.75rem;
   padding: 0.4rem 1rem;
 }
+.other-games > h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+.other-games > ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.other-games li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.8rem;
+}
+.other-games p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.other-games__players {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.other-games__when {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+.other-games button {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.9rem;
+}
+.finished-games .other-games {
+  padding: 0.85rem 1rem 0;
+}
 .finished-games__none,
 .finished-games__heading {
   margin: 0;

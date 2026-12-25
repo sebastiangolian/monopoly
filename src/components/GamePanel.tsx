@@ -79,6 +79,8 @@ type GamePanelProps = {
   onRejectTrade?: () => void
   onNewGame: () => void
   onRestart: () => void
+  /** Leaves this game among the unfinished ones and opens the form for a new one. */
+  onKeepForLater?: () => void
   /** A piece is on its way: the next roll has to wait for it. */
   moving?: boolean
   /** Increments when Restart is chosen in the header's Settings menu (Stage 56). */
@@ -129,6 +131,7 @@ export default function GamePanel({
   onRejectTrade,
   onNewGame,
   onRestart,
+  onKeepForLater,
   restartRequest = 0,
   tradeRequest = null,
   cardStop = null,
@@ -537,6 +540,7 @@ export default function GamePanel({
             <section ref={restartDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="restart-heading" aria-describedby="restart-description" tabIndex={-1}>
               <h2 id="restart-heading">{dictionary.game.restartTitle}</h2>
               <p id="restart-description">{dictionary.game.restartDescription}</p>
+              {onKeepForLater && <button type="button" className="panel__keep-game" onClick={onKeepForLater}>{dictionary.game.keepGame}</button>}
               <button type="button" onClick={onRestart}>{dictionary.game.confirmRestart}</button>
               <button type="button" onClick={() => setConfirmRestart(false)} data-dialog-initial-focus>{dictionary.common.cancel}</button>
             </section>

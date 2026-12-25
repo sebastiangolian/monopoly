@@ -55,7 +55,7 @@ test('a computer that gave its name to a person gets it back in the next game', 
 
   await page.locator('.header__settings-button').click()
   await page.locator('.header__restart').click()
-  await page.getByRole('alertdialog').getByRole('button').first().click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete this game' }).click()
   await names.first().fill('Ada')
   await page.locator('.setup__start').click()
   await expect(page.locator('.player-hud__card')).toContainText(['Ada', 'Leo'])

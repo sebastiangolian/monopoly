@@ -78,7 +78,7 @@ test('going back to the saved game after another window has played on', async ({
   // The first window drops the game and stops at the form of a new one.
   await page.locator('.header__settings-button').click()
   await page.locator('.header__restart').click()
-  await page.getByRole('alertdialog').getByRole('button').first().click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete this game' }).click()
   await expect(page.locator('form.setup')).toBeVisible()
   await app.locator(roll).click()
   await app.getByRole('button', { name: 'End turn' }).click({ timeout: 10_000 })
@@ -97,7 +97,7 @@ test('a game that was given up in another window stays gone', async ({ game, pag
   await app.getByRole('button', { name: 'Resume game' }).click()
   await app.locator('.header__settings-button').click()
   await app.locator('.header__restart').click()
-  await app.getByRole('alertdialog').getByRole('button').first().click()
+  await app.getByRole('alertdialog').getByRole('button', { name: 'Delete this game' }).click()
   await expect(app.locator('form.setup')).toBeVisible()
   await page.waitForTimeout(200)
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))

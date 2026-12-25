@@ -255,7 +255,7 @@ describe('accessibility audit', () => {
     await act(async () => {
       document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
     })
-    expect(document.activeElement?.textContent).toBe('Confirm restart')
+    expect(document.activeElement?.textContent).toBe('Delete this game')
     await act(async () => {
       document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }))
     })

@@ -11,6 +11,7 @@ import type { GameSetup } from '../game/setup-preferences'
 import { DEFAULT_EDITION_ID, EDITIONS, getEdition } from '../editions'
 import { emptyOwnBoard, ownEditionIdOf, persistOwnBoardDraft, readOwnBoardDraft } from '../game/own-board'
 import { readOwnBoard, type OwnBoard } from '../editions/own'
+import { otherGamesTexts } from '../i18n/otherGames'
 import { ownBoardTexts } from '../i18n/ownBoard'
 import OwnBoardEditor from './OwnBoardEditor'
 import type { Edition } from '../editions/types'
@@ -40,9 +41,11 @@ type SetupProps = {
   initialHouseRules?: readonly HouseRule[]
   /** Called with everything chosen so far, so that leaving the form does not lose it. */
   onDraft?: (draft: GameSetup) => void
-  /** Called with the game from a file; `replacesSavedGame` warns that a saved one is lost. */
+  /** Called with a game from a file or one of those that wait on this device. */
   onOpenGame?: (game: GameState) => void
-  replacesSavedGame?: boolean
+  savedGame?: GameState | null
+  /** The saved game cannot be kept: another one takes its place after a second tap. */
+  noRoom?: boolean
   onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string, roundLimit: RoundLimit, pieces: number[], houseRules: HouseRule[]) => void
 }
 
@@ -57,7 +60,8 @@ export default function Setup({
   initialHouseRules = [],
   onDraft,
   onOpenGame,
-  replacesSavedGame = false,
+  savedGame = null,
+  noRoom = false,
   onStart,
   language = 'en',
 }: SetupProps) {
@@ -125,7 +129,7 @@ export default function Setup({
     >
       <div className="setup__heading">
         <h2 id="setup-heading">{t.setupTitle}</h2>
-        <FinishedGames language={language} replacesSavedGame={replacesSavedGame} onOpenGame={onOpenGame} />
+        <FinishedGames language={language} savedGame={savedGame} noRoom={noRoom} onOpenGame={onOpenGame} />
         <HowToPlay language={language} />
       </div>
       <fieldset className="setup__editions">
@@ -237,6 +241,7 @@ export default function Setup({
         ))}
       </details>
       {validationError && <p role="alert">{t.requireHumanPlayer}</p>}
+      {noRoom && <p role="alert">{otherGamesTexts[language].noRoom}</p>}
       <button type="submit" className="setup__start">{t.startGame}</button>
     </form>
     </PiecesContext>

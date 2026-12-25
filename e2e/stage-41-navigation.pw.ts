@@ -52,7 +52,7 @@ test.describe('Stage 41 desktop game navigation', () => {
     // Stage 56: Restart moved from the panel navigation into the header's Settings menu.
     const settings = page.getByRole('button', { name: 'Settings' })
     await settings.click()
-    await page.getByRole('button', { name: 'Restart' }).click()
+    await page.getByRole('button', { name: 'New game' }).click()
 
     const confirmation = page.getByRole('alertdialog')
     await expect(confirmation).toBeVisible()

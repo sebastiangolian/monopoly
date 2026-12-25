@@ -78,12 +78,12 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
         await expect(page.locator('dialog[open]')).toHaveCount(0)
         expect(JSON.parse((await page.evaluate((key) => localStorage.getItem(key), SAVE))!).game).toEqual(JSON.parse(text).game)
 
-        // With a game on the device, the found says what is lost.
+        // With a game on the device, that one waits among the unfinished games.
         await page.reload()
         await page.locator('.setup--saved button').last().click()
         await games.click()
         await pick('monopoly.txt', text)
-        await expect(found).toContainText(t.replaces)
+        await expect(found).not.toContainText(t.replaces)
       })
     })
   }
