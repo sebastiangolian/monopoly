@@ -3,10 +3,10 @@ import { getUi, interpolate } from '../i18n/ui'
 import type { PlayerController } from '../game/state'
 
 /**
- * Names of the computer players by seat. "Computer 2", "Computer 3" and "Computer 4" were cut to
+ * Names of the computer players by seat. "Computer 2", "Computer 3" and so on were cut to
  * the same letters on a phone; these are whole on every screen and differ from the first letter.
  */
-const COMPUTER_NAMES = ['Ada', 'Leo', 'Mia', 'Tom'] as const
+const COMPUTER_NAMES = ['Ada', 'Leo', 'Mia', 'Tom', 'Zoe', 'Ben'] as const
 
 export function getComputerName(seat: number): string {
   return COMPUTER_NAMES[seat % COMPUTER_NAMES.length]

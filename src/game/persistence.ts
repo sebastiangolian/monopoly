@@ -1,3 +1,4 @@
+import { MAX_PLAYERS } from './rules'
 import { readHouseRules } from './houseRules'
 import { isPiece } from './pieces'
 import { DEFAULT_EDITION_ID, isEditionId } from '../editions'
@@ -307,7 +308,7 @@ function isGameState(value: unknown): value is GameState {
   if (
     !Array.isArray(players) ||
     players.length < 2 ||
-    players.length > 4 ||
+    players.length > MAX_PLAYERS ||
     !players.every(isPlayer) ||
     !isInteger(value.current, 0, players.length - 1) ||
     !phases.includes(value.phase as Phase) ||

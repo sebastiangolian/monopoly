@@ -44,7 +44,7 @@ describe('Setup board edition selection', () => {
     const markup = renderToStaticMarkup(
       <Setup initialNames={['Alice', 'Bob', 'Cara']} initialCount={3} onStart={vi.fn()} />,
     )
-    expect(markup).toContain('3 of 4 players')
+    expect(markup).toContain('3 of 6 players')
     expect(markup).toContain('Remove Cara')
     expect(markup).toContain('value="Alice"')
     expect(markup).toContain('value="Bob"')
@@ -70,9 +70,9 @@ describe('Setup board edition selection', () => {
     expect(markup).toContain('class="setup__edition-strip"')
     expect(markup).toContain('role="radiogroup" aria-label="Player type"')
 
-    const full = renderToStaticMarkup(<Setup initialNames={['A', 'B', 'C', 'D']} initialCount={4} onStart={vi.fn()} />)
+    const full = renderToStaticMarkup(<Setup initialNames={['A', 'B', 'C', 'D', 'E', 'F']} initialCount={6} onStart={vi.fn()} />)
     expect(full).not.toContain('Add player</button>')
-    expect(full).toContain('Remove D</button>')
+    expect(full).toContain('Remove F</button>')
   })
 })
 

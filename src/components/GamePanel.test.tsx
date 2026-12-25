@@ -941,7 +941,7 @@ describe('GamePanel payment queue', () => {
 
       expect(setupMarkup).toContain('value="Player 1"')
       expect(setupMarkup).toContain('value="Player 2"')
-      expect(setupMarkup).toContain('2 of 4 players')
+      expect(setupMarkup).toContain('2 of 6 players')
       expect(setupMarkup).not.toContain('value="Ann"')
       expect(setupMarkup).not.toContain('value="Bob"')
     } finally {

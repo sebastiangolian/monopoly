@@ -1,6 +1,6 @@
 # Monopoly
 
-A classic-rules Monopoly game for 2–4 players on one device: people taking turns, computer players, or both. Available in English, Polish and Spanish. Built with React, TypeScript and Vite.
+A classic-rules Monopoly game for 2–6 players on one device: people taking turns, computer players, or both. Available in English, Polish and Spanish. Built with React, TypeScript and Vite.
 
 **Live game:** [https://sebastiangolian.github.io/monopoly/](https://sebastiangolian.github.io/monopoly/)
 
@@ -12,7 +12,7 @@ A classic-rules Monopoly game for 2–4 players on one device: people taking tur
 
 1. Open the [live game](https://sebastiangolian.github.io/monopoly/).
 2. Choose the board edition: USA, Europe or Poland, or **Your own** to name the streets, railroads and utilities yourself. The money and the cards then come from one of the three editions.
-3. Add 2–4 players. Set each one to **Human** or **Computer** (easy, normal or hard); at least one must be human. Tap the piece next to a name to choose another one.
+3. Add 2–6 players. Set each one to **Human** or **Computer** (easy, normal or hard); at least one must be human. Tap the piece next to a name to choose another one.
 4. Choose the game length: no limit, 10, 20 or 30 rounds, or 30 to 120 minutes.
 5. Select **Start game**. Each player starts on GO with $1,500 (or the same amount in the edition's currency). The game rolls the dice for everyone, and the highest roll starts.
 6. Share the device and pass it to the player whose turn is shown. Computer players act on their own; you can change their speed, pause them or skip to your turn. When every person is bankrupt, **Show the result** plays the rest of the game at once. **Finish the game** in Settings ends a game at any time: debts are paid, and the highest net worth wins. They trade with each other and make you offers when both sides gain.
@@ -89,7 +89,7 @@ When somebody has to go, open **Players** and choose **Change player**: a comput
 
 The game implements the classic 40-space board and these rules. Amounts are for the USA edition:
 
-- **Players and turns:** 2–4 human or computer players on one device, two six-sided dice, clockwise movement, $200 GO salary, extra turns for doubles and Jail after three consecutive doubles.
+- **Players and turns:** 2–6 human or computer players on one device, two six-sided dice, clockwise movement, $200 GO salary, extra turns for doubles and Jail after three consecutive doubles.
 - **Board spaces:** GO, Jail / Just Visiting, Go To Jail, Free Parking, Income Tax ($200), Luxury Tax ($100), all 22 streets, four railroads, two utilities, Chance and Community Chest.
 - **Buying and rent:** purchase streets, railroads and utilities; complete colour groups; classic rent schedules for undeveloped streets, one to four houses and hotels; railroad and utility rent based on ownership; no rent on mortgaged properties.
 - **Buildings:** even building within a complete, unmortgaged colour group; four houses per street before a hotel; finite bank supplies of 32 houses and 12 hotels; selling buildings back to the bank under the even-building rules, or all buildings of a colour at once, for which the bank needs no spare houses.

@@ -1712,9 +1712,9 @@ body {
   color: #fff;
   filter: drop-shadow(0 0 1px rgb(0 0 0 / 70%));
 }
-/* White does not read on the fourth player's yellow. */
-[data-player-number='4'] .token-figure,
-.space__ownership[data-owner-number='4'] {
+/* White does not read on the yellow and the orange. */
+:is([data-player-number='4'], [data-player-number='6']) .token-figure,
+.space__ownership:is([data-owner-number='4'], [data-owner-number='6']) {
   color: #1f1f1f;
   filter: none;
   text-shadow: none;
