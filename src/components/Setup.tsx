@@ -281,7 +281,7 @@ export default function Setup({
               onChange={(event) => setHouseRules((current) => HOUSE_RULES.filter((other) => other === rule ? event.target.checked : current.includes(other)))} />
             <span>
               <strong>{describeHouseRule(rule, editionId, language).title}</strong>
-              <small id={`house-rule-${rule}`}>{describeHouseRule(rule, editionId, language).text}</small>
+              <small id={`house-rule-${rule}`}>{describeHouseRule(rule, editionId, language, houseRules).text}</small>
             </span>
           </label>
         ))}

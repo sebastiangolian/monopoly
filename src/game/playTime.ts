@@ -10,6 +10,15 @@ export const LONGEST_TURN_MS = 5 * 60_000
 
 export const isTimeLimit = (value: unknown): value is TimeLimit => value === null || TIME_LIMITS.some((limit) => limit === value)
 
+/** True when a round has begun and nobody has played in it yet. */
+function isUnplayedRound(state: GameState): boolean {
+  const seats = state.players.map((_, place) => ((state.firstPlayer ?? 0) + place) % state.players.length)
+  if (seats.find((seat) => !state.players[seat].bankrupt) !== state.current) return false
+  const events = state.events ?? []
+  const begun = events.findLastIndex(({ type }) => type === 'turnEnded' || type === 'bankruptcy')
+  return !events.slice(begun + 1).some(({ type }) => type === 'diceRolled')
+}
+
 /**
  * Adds the time that a turn took. The round in which the time runs out is the last one: when it was the last
  * turn of that round, the game is over.
@@ -18,8 +27,9 @@ export function addPlayedTime(state: GameState, milliseconds: number, playedRoun
   if (!state.timeLimit || state.roundLimit || state.phase === 'gameOver') return state
   const playedMs = (state.playedMs ?? 0) + Math.round(Math.min(Math.max(milliseconds, 0), LONGEST_TURN_MS))
   if (playedMs < state.timeLimit * 60_000) return { ...state, playedMs }
-  // The auctions after a bankruptcy come first; the game ends with them. A round already begun is played.
-  const isOver = playedRound < (state.round ?? 1) && (state.phase === 'roll' || state.phase === 'jail' || state.bankAuctionQueue !== null)
+  // A round somebody has played in goes on to its end, so that everybody has the same number of turns.
+  // The debts and auctions after a bankruptcy come first; the game ends with them.
+  const isOver = playedRound + 1 === (state.round ?? 1) && isUnplayedRound(state)
   const last = { ...state, playedMs, roundLimit: isOver ? playedRound : state.round ?? 1 }
   return isOver ? finishIfRoundLimitPassed(last) : recordEvent(last, { type: 'lastRound', reason: 'time' }, null)
 }

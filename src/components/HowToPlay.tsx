@@ -48,7 +48,7 @@ export default function HowToPlay({ language, editionId = DEFAULT_EDITION_ID, ho
               <h3 id="how-to-play-house-rules">{houseRuleTexts[language].inThisGame}</h3>
               <ul>
                 {houseRules.map((rule) => {
-                  const { title, text } = describeHouseRule(rule, editionId, language)
+                  const { title, text } = describeHouseRule(rule, editionId, language, houseRules)
                   return <li key={rule}><strong>{title}.</strong> {text}</li>
                 })}
               </ul>
