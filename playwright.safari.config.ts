@@ -5,6 +5,6 @@ import base from './playwright.config'
 export default {
   ...base,
   fullyParallel: true,
-  testMatch: ['computer-trades', 'computer-trading', 'stage-31-mobile-flows', 'stage-50-trade-dialog', 'trade-from-board', 'phone-auction', 'phone-decision-sheets', 'phone-jail', 'saved-game-kept', 'two-windows', 'safari-controls', 'undo', 'raise-money', 'sell-colour'].map((name) => `**/${name}.pw.ts`),
+  testMatch: ['computer-trades', 'computer-trading', 'stage-31-mobile-flows', 'stage-50-trade-dialog', 'trade-from-board', 'phone-auction', 'phone-decision-sheets', 'phone-jail', 'saved-game-kept', 'two-windows', 'safari-controls', 'undo', 'raise-money', 'sell-colour', 'counter-offer'].map((name) => `**/${name}.pw.ts`),
   projects: [{ name: 'webkit', use: { browserName: 'webkit' as const } }],
 }

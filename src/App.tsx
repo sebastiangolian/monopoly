@@ -49,6 +49,7 @@ import {
   useJailCard,
   proposeTrade,
   acceptTrade,
+  counterTrade,
   rejectTrade,
 } from './game/rules'
 import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, isEarlierMoment, keepGameSave, noteOpenedGame, readGameSave, removeGameSave, saveGame } from './game/persistence'
@@ -502,6 +503,7 @@ export default function App() {
               onSellBuilding={(index) => updateReversibly((g) => sellBuilding(g, index))}
               onProposeTrade={(recipientId, offer, request) => update((g) => proposeTrade(g, g.phase === 'debt' ? g.debt!.debtorId : g.players[g.current].id, recipientId, offer, request))}
               onAcceptTrade={() => update((g) => acceptTrade(g, g.trade?.recipientId ?? -1))}
+              onCounterTrade={(offer, request) => update((g) => counterTrade(g, offer, request))}
               onRejectTrade={() => update((g) => rejectTrade(g, g.trade?.recipientId ?? -1))}
             />
           </div>

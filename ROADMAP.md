@@ -302,6 +302,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The properties of the person, not of the computer that plays | #344 |
 | Hard computers mortgage to complete a colour, and a hint to do the same | #345 |
 | Follow-ups of a review of raising money, and the new moves in the help | #346 |
+| A counter-offer as the third answer to a trade | #347 |
 
 ## Definition of done (version 1.0)
 

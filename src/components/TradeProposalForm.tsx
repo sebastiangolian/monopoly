@@ -6,6 +6,7 @@ import { cashToAgree, tradeRefusal } from '../game/ai/trade-strategy'
 import type { DeckName, GameState, TradeAssets } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
+import { counterOfferTexts } from '../i18n/counterOffer'
 import { getUi, interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
 import { hyphenateSpaceName } from './phoneSpaceLabel'
@@ -20,6 +21,8 @@ type Props = {
   proposerId: number
   /** A property of another player that the form asks for from the start. */
   wantedProperty?: number | null
+  /** The offer this one answers, seen by the player who answers; its proposer is the only partner. */
+  counter?: { partnerId: number; offer: TradeAssets; request: TradeAssets }
   sectionRef?: Ref<HTMLElement>
   onSubmit: (recipientId: number, offer: TradeAssets, request: TradeAssets) => void
   onClose: () => void
@@ -31,21 +34,21 @@ const CASH_STEP = 50
 const TYPE_ORDER = { property: 0, railroad: 1, utility: 2 } as const
 
 /** Stage 50: the trade offer form, opened on demand as a dialog (desktop) or full-height sheet (phone). */
-export default function TradeProposalForm({ game, language, proposerId, wantedProperty = null, sectionRef, onSubmit, onClose }: Props) {
+export default function TradeProposalForm({ game, language, proposerId, wantedProperty = null, counter, sectionRef, onSubmit, onClose }: Props) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
   const edition = getEdition(game.editionId)
   const board = edition.spaces.map(({ space }) => space)
   const money = (amount: number) => formatCurrency(amount, edition, language)
-  const partners = game.players.filter((candidate) => !candidate.bankrupt && candidate.id !== proposerId)
+  const partners = game.players.filter((candidate) => !candidate.bankrupt && candidate.id !== proposerId && (!counter || candidate.id === counter.partnerId))
   // With a single possible partner there is nothing to choose.
   const [recipient, setRecipient] = useState(wantedProperty !== null ? String(game.owners[wantedProperty]) : partners.length === 1 ? String(partners[0].id) : '')
-  const [offerCash, setOfferCash] = useState('0')
-  const [requestCash, setRequestCash] = useState('0')
-  const [offerProperties, setOfferProperties] = useState<number[]>([])
-  const [requestProperties, setRequestProperties] = useState<number[]>(wantedProperty === null ? [] : [wantedProperty])
-  const [offerCards, setOfferCards] = useState<DeckName[]>([])
-  const [requestCards, setRequestCards] = useState<DeckName[]>([])
+  const [offerCash, setOfferCash] = useState(String(counter?.offer.cash ?? 0))
+  const [requestCash, setRequestCash] = useState(String(counter?.request.cash ?? 0))
+  const [offerProperties, setOfferProperties] = useState<number[]>([...counter?.offer.properties ?? []])
+  const [requestProperties, setRequestProperties] = useState<number[]>(wantedProperty === null ? [...counter?.request.properties ?? []] : [wantedProperty])
+  const [offerCards, setOfferCards] = useState<DeckName[]>([...counter?.offer.jailFreeCards ?? []])
+  const [requestCards, setRequestCards] = useState<DeckName[]>([...counter?.request.jailFreeCards ?? []])
   const sendRef = useRef<HTMLButtonElement>(null)
   const proposer = game.players.find((player) => player.id === proposerId)
   const recipientPlayer = recipient === '' ? undefined : game.players.find((player) => player.id === Number(recipient))
@@ -134,10 +137,10 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
   return (
     <section ref={sectionRef} className="panel__trade mobile-game-sheet trade-form" role="dialog" aria-modal="true" aria-labelledby="trade-create-heading" tabIndex={-1} data-game-sheet="trade-create" data-sheet-open="true">
       <div className="trade-form__header">
-        <h2 id="trade-create-heading">{dictionary.dialogs.proposeTrade}</h2>
+        <h2 id="trade-create-heading">{counter ? counterOfferTexts[language].title : dictionary.dialogs.proposeTrade}</h2>
         <button type="button" className="mobile-game-sheet__close" onClick={onClose}>{dictionary.common.close}</button>
       </div>
-      <p className="trade-form__description">{ui.panel.tradeDescription}</p>
+      <p className="trade-form__description">{counter ? interpolate(counterOfferTexts[language].description, { player: partners[0]?.name ?? '' }) : ui.panel.tradeDescription}</p>
       <form onSubmit={(event) => {
         event.preventDefault()
         const cashOffer = Number(offerCash)

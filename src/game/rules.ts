@@ -1670,7 +1670,7 @@ export function acceptTrade(state: GameState, recipientId: number, reason?: 'fav
     state.phase !== 'trade' ||
     !trade ||
     trade.recipientId !== recipientId ||
-    (trade.resumePhase === 'debt' ? state.debt?.debtorId !== trade.proposerId : Boolean(state.debt)) ||
+    (trade.resumePhase === 'debt' ? state.debt?.debtorId !== trade.proposerId && state.debt?.debtorId !== trade.recipientId : Boolean(state.debt)) ||
     !hasTradeAssets(state, trade.proposerId, trade.offer) ||
     !hasTradeAssets(state, trade.recipientId, trade.request)
   ) return state
@@ -1782,6 +1782,35 @@ export function rejectTrade(state: GameState, recipientId: number, reason?: 'unf
       : state.computerTradeTracking,
     message: `${recipient.name} rejected ${proposer.name}'s trade.`,
   }, { type: 'trade', action: 'rejected', proposerId: trade.proposerId, recipientId: trade.recipientId, reason }, recipientId)
+}
+
+/**
+ * The game as if the player who answers an offer were on turn, to check a counter-offer by the rules of any other offer;
+ * null when nobody can make one.
+ */
+export function getCounterTable(state: GameState): GameState | null {
+  const { trade } = state
+  const current = state.players.findIndex((player) => player.id === trade?.recipientId)
+  if (state.phase !== 'trade' || !trade || trade.answer || state.players[current]?.controller === 'computer') return null
+  return { ...state, phase: 'endTurn', trade: null, debt: null, current }
+}
+
+/** Answers an offer with another one: the first is rejected, and its proposer decides on the new one. The same terms accept it. */
+export function counterTrade(state: GameState, offer: TradeAssets, request: TradeAssets): GameState {
+  const { trade } = state
+  const table = getCounterTable(state)
+  if (!trade || !table) return state
+  const { proposerId: partnerId, recipientId: playerId, resumePhase } = trade
+  if (!validateTrade(table, playerId, partnerId, offer, request)) return state
+  if (getTradeOfferKey(playerId, partnerId, offer, request) === getTradeOfferKey(playerId, partnerId, trade.request, trade.offer)) return acceptTrade(state, playerId)
+  const name = (id: number) => state.players.find((player) => player.id === id)!.name
+  const copy = (assets: TradeAssets): TradeAssets => ({ cash: assets.cash, properties: [...assets.properties], jailFreeCards: [...assets.jailFreeCards] })
+  return recordEvent({
+    ...rejectTrade(state, playerId),
+    phase: 'trade',
+    trade: { proposerId: playerId, recipientId: partnerId, offer: copy(offer), request: copy(request), resumePhase },
+    message: `${name(playerId)} made a counter-offer to ${name(partnerId)}.`,
+  }, { type: 'trade', action: 'proposed', proposerId: playerId, recipientId: partnerId, offer, request }, playerId)
 }
 
 /** Charges rent through the shared payment flow. */
