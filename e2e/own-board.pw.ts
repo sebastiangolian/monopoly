@@ -124,8 +124,9 @@ test.describe('odd names on the board', () => {
       const out = await page.locator('.board > .space .space__name-phone').evaluateAll((labels) => labels.flatMap((label) => {
         const range = document.createRange()
         range.selectNodeContents(label)
-        const [text, space] = [range.getBoundingClientRect(), label.closest('.space')!.getBoundingClientRect()]
-        const over = Math.max(space.left - text.left, text.right - space.right, space.top - text.top, text.bottom - space.bottom)
+        // The height of the lines, not of the letters: some fonts have much empty room above and below them.
+        const [text, lines, space] = [range, label.closest('.space__name')!, label.closest('.space')!].map((part) => part.getBoundingClientRect())
+        const over = Math.max(space.left - text.left, text.right - space.right, space.top - lines.top, lines.bottom - space.bottom)
         const size = parseFloat(getComputedStyle(label).fontSize)
         return over > 1 ? [`${label.textContent} ${Math.round(over)}px at ${size}`] : []
       }))
