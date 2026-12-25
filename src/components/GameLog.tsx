@@ -6,13 +6,17 @@ import type { GameState, TradeAssets } from '../game/state'
 import { getDictionary, type Language } from '../i18n'
 import { getCardText } from '../i18n/cardText'
 import { getUi } from '../i18n/ui'
+import { logFilterTexts } from '../i18n/logFilter'
 import { buildingRun } from './buildingRun'
+import { eventPlayers } from './eventPlayers'
 import TokenFigure from './TokenFigure'
 
 type GameLogProps = { game: GameState; language?: Language }
 
 /** The log is drawn again with every move, also on a closed tab, and a long game has thousands of entries. */
 export const LOG_PAGE_SIZE = 100
+/** A shorter log fits on a screen or two and needs no filter. */
+const FILTER_FROM = 15
 
 function interpolate(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g, (_, key: string) => String(values[key] ?? ''))
@@ -130,9 +134,12 @@ function LogToken({ game, actorId }: { game: GameState; actorId: number | null }
 }
 
 export default function GameLog({ game, language = 'en' }: GameLogProps) {
-  const events = game.events ?? []
   const t = getDictionary(language).log
   const [shown, setShown] = useState(LOG_PAGE_SIZE)
+  const [playerId, setPlayerId] = useState<number | null>(null)
+  const all = game.events ?? []
+  const filters = all.length >= FILTER_FROM
+  const events = filters && playerId !== null ? all.filter((event) => eventPlayers(event).includes(playerId)) : all
   const earlier = Math.max(0, events.length - shown)
   // Reading goes on at the first of the entries that were added; the button may be gone.
   const lastEntryRef = useRef<Element | null>(null)
@@ -149,6 +156,16 @@ export default function GameLog({ game, language = 'en' }: GameLogProps) {
         <h2 id="game-log-heading">{t.title}</h2>
         <span>{events.length} {events.length === 1 ? t.event : t.events}</span>
       </div>
+      {filters && (
+        <div className="game-log__filter" role="group" aria-label={logFilterTexts[language].label}>
+          <button type="button" aria-pressed={playerId === null} onClick={() => { setPlayerId(null); setShown(LOG_PAGE_SIZE) }}>{logFilterTexts[language].everyone}</button>
+          {game.players.map((player, index) => (
+            <button key={player.id} type="button" className="game-log__filter-player" aria-pressed={playerId === player.id} aria-label={player.name} title={player.name} onClick={() => { setPlayerId(player.id); setShown(LOG_PAGE_SIZE) }}>
+              <span style={{ background: player.color }} data-player-number={index + 1} aria-hidden="true"><TokenFigure index={index} /></span>
+            </button>
+          ))}
+        </div>
+      )}
       {events.length === 0 ? (
         <p className="game-log__empty">{t.empty}</p>
       ) : (
