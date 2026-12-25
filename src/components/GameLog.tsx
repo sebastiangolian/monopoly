@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import type { GameEvent } from '../game/events'
@@ -8,6 +9,9 @@ import { getUi } from '../i18n/ui'
 import TokenFigure from './TokenFigure'
 
 type GameLogProps = { game: GameState; language?: Language }
+
+/** The log is drawn again with every move, also on a closed tab, and a long game has thousands of entries. */
+export const LOG_PAGE_SIZE = 100
 
 function interpolate(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g, (_, key: string) => String(values[key] ?? ''))
@@ -111,6 +115,8 @@ function LogToken({ game, actorId }: { game: GameState; actorId: number | null }
 export default function GameLog({ game, language = 'en' }: GameLogProps) {
   const events = game.events ?? []
   const t = getDictionary(language).log
+  const [shown, setShown] = useState(LOG_PAGE_SIZE)
+  const earlier = Math.max(0, events.length - shown)
   return (
     <section className="game-log" aria-labelledby="game-log-heading">
       <div className="game-log__header">
@@ -121,14 +127,19 @@ export default function GameLog({ game, language = 'en' }: GameLogProps) {
         <p className="game-log__empty">{t.empty}</p>
       ) : (
         // Newest first: the latest action is at the top without scrolling.
-        <ol className="game-log__entries" aria-label={t.newestFirst} reversed>
-          {[...events].reverse().map((event) => (
+        <ol className="game-log__entries" aria-label={t.newestFirst} reversed start={events.length}>
+          {events.slice(earlier).reverse().map((event) => (
             <li className={`game-log__entry${event.actorId !== null && game.players.find((player) => player.id === event.actorId)?.controller === 'computer' ? ' game-log__entry--computer' : ''}`} key={event.id} data-actor={event.actorId ?? undefined}>
               <LogToken game={game} actorId={event.actorId} />
               <span className="game-log__meta">{getDictionary(language).common.turn} {event.turn} · #{event.id}</span>
               <p>{describeGameEvent(event, game, language)}</p>
             </li>
           ))}
+          {earlier > 0 && (
+            <li className="game-log__earlier">
+              <button type="button" onClick={() => setShown((count) => count + LOG_PAGE_SIZE)}>{interpolate(t.showEarlier, { count: earlier })}</button>
+            </li>
+          )}
         </ol>
       )}
     </section>

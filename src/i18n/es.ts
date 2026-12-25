@@ -37,7 +37,7 @@ const es = {
     buildingBuiltHotel: "construye un hotel en", buildingSold: "vende un edificio en",
     bankruptcyToBank: "los bienes vuelven al banco", bankruptcyToPlayer: "bienes transferidos a {player}",
     title: "Registro de la partida", empty: "Todavía no hay acciones registradas.", event: "evento", events: "eventos",
-    newestFirst: "Eventos de la partida, del más reciente al más antiguo", gameStarted: "Partida iniciada con {players}.",
+    showEarlier: "Mostrar eventos anteriores ({count})", newestFirst: "Eventos de la partida, del más reciente al más antiguo", gameStarted: "Partida iniciada con {players}.",
     diceRolled: "{player} ha sacado {dice} = {total}{suffix}.",
     playerMoved: "{player} avanza de {from} a {to}{detail}{salary}.",
     propertyPurchased: "{player} compra {property} por {amount}.",
