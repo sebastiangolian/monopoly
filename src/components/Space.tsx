@@ -31,6 +31,8 @@ type SpaceProps = {
   side: BoardSide
   style: CSSProperties
   game: GameState
+  /** The money to show on Free Parking. */
+  pot?: number
   tokens?: readonly Player[]
   activePlayerId?: number
   movingPlayerId?: number | null
@@ -41,7 +43,7 @@ type SpaceProps = {
   onAskForProperty?: (index: number) => void
 }
 
-function details(space: BoardSpace, index: number, language: Language, game: GameState): { art?: SpaceArtName; note?: string; notePrefix?: string } {
+function details(space: BoardSpace, index: number, language: Language, game: GameState, pot = 0): { art?: SpaceArtName; note?: string; notePrefix?: string } {
   const edition = getEdition(game.editionId)
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const id = edition.spaces[index]?.id
@@ -52,6 +54,8 @@ function details(space: BoardSpace, index: number, language: Language, game: Gam
     case 'property':
     case 'railroad':
     case 'utility': return { art, note: money(price) }
+    // The house rule: money waits here for whoever lands on it.
+    case 'corner': return space.kind === 'freeParking' && pot > 0 ? { art, note: money(pot) } : { art }
     case 'tax': return { art, notePrefix: t.pay, note: money(index === 4 ? edition.economy.incomeTax : edition.economy.luxuryTax) }
     default: return { art }
   }
@@ -278,7 +282,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
   )
 }
 
-export default function Space({ space, index, side, style, game, tokens = [], activePlayerId, movingPlayerId, language = 'en', onChangeGame, onAskForProperty }: SpaceProps) {
+export default function Space({ space, index, side, style, game, pot = game.parkingPot, tokens = [], activePlayerId, movingPlayerId, language = 'en', onChangeGame, onAskForProperty }: SpaceProps) {
   const t = getUi(language)
   const [dialogOpen, setDialogOpen] = useState(false)
   // A neighbour chosen inside the dialog; null shows this space.
@@ -303,7 +307,7 @@ export default function Space({ space, index, side, style, game, tokens = [], ac
       restoreDialogTriggerFocus(triggerRef.current)
     }
   }, [dialogOpen])
-  const { art, note, notePrefix } = details(space, index, language, game)
+  const { art, note, notePrefix } = details(space, index, language, game, pot)
   const abbreviation = getEdition(game.editionId).spaces[index]?.abbreviation ?? space.name
   const phoneLabel = getPhoneSpaceLabel(space.name)
   const group = space.type === 'property' ? space.group : undefined

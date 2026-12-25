@@ -13,6 +13,7 @@ const setup: GameSetup = {
   count: 3,
   editionId: 'poland',
   roundLimit: 20,
+  houseRules: ['parkingPot', 'noAuctions'],
 }
 
 describe('last game setup', () => {
@@ -56,5 +57,11 @@ describe('last game setup', () => {
     }
     expect(readLastSetup(blocked)).toEqual(defaultSetup())
     expect(() => persistLastSetup(setup, blocked)).not.toThrow()
+  })
+
+  it('reads a setup stored before house rules, or with unknown ones', () => {
+    const { houseRules: _, ...older } = setup
+    expect(readLastSetup(storageWith(JSON.stringify(older))).houseRules).toEqual([])
+    expect(readLastSetup(storageWith(JSON.stringify({ ...setup, houseRules: ['fastDie', 'doubleSalary'] }))).houseRules).toEqual(['doubleSalary'])
   })
 })

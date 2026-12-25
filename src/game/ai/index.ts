@@ -49,6 +49,24 @@ function isLateGame(state: GameState): boolean {
     (purchasableIndexes.length > 0 && ownedCount / purchasableIndexes.length >= 0.6)
 }
 
+/**
+ * With auctions a computer that passes can still bid for the space. Without them the last space of a
+ * colour is gone until the next visit, so only a part of the reserve is kept. Simulated games showed that
+ * keeping less cash for every other space makes computers lose.
+ */
+const LAST_SPACE_RESERVE = 0.25
+
+/** Whether the space under the current player is the last one missing from a colour, the railroads or the utilities. */
+function completesGroup(state: GameState, playerId: number): boolean {
+  const spaces = getEdition(state.editionId).spaces.map(({ space }) => space)
+  const position = state.players[state.current].position
+  const groupOf = (index: number) => {
+    const space = spaces[index]
+    return space.type === 'property' ? space.group : space.type
+  }
+  return spaces.every((_, index) => index === position || groupOf(index) !== groupOf(position) || state.owners[index] === playerId)
+}
+
 function purchasePrice(state: GameState): number {
   const edition = getEdition(state.editionId)
   const entry = edition.spaces[state.players[state.current].position]
@@ -112,6 +130,7 @@ export function chooseComputerAction(
     }
     case 'decision': {
       const reserve = getCashReserve(state, playerId) * getDifficultyPreset(state, playerId).purchaseReserveMultiplier
+        * (state.houseRules?.includes('noAuctions') && completesGroup(state, playerId) ? LAST_SPACE_RESERVE : 1)
       const canPurchase = canBuy(state) && player.cash - purchasePrice(state) >= reserve
       return canPurchase && !(difficultyRollAlreadyMade
         ? forceSuboptimalPurchase

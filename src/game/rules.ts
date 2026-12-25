@@ -1,3 +1,4 @@
+import type { HouseRule } from './houseRules'
 import type { BoardSpace } from '../board/types'
 import { shuffledWithSeed } from './cards'
 import { CLASSIC_RAILROAD_RENTS, CLASSIC_UTILITY_MULTIPLIERS, HOUSE_COST_BY_GROUP, PROPERTY_RENT } from './rents'
@@ -49,7 +50,7 @@ export function rollForStart(players: number, rollDie: () => number): OpeningRol
 
 export function createGame(
   names: readonly string[],
-  options: { seed?: number; shuffle?: Shuffle; editionId?: string; roundLimit?: number | null; opening?: OpeningRoll; pieces?: readonly number[] } = {},
+  options: { seed?: number; shuffle?: Shuffle; editionId?: string; roundLimit?: number | null; opening?: OpeningRoll; pieces?: readonly number[]; houseRules?: readonly HouseRule[] } = {},
 ): GameState {
   const edition = getEdition(options.editionId ?? DEFAULT_EDITION_ID)
   const seed = options.seed ?? 0x6d2b79f5
@@ -87,6 +88,7 @@ export function createGame(
     bankruptcySummary: null,
     round: 1,
     roundLimit: options.roundLimit ?? null,
+    ...(options.houseRules?.length ? { houseRules: [...options.houseRules] } : {}),
     worthHistory: [players.map(({ cash }) => cash)],
     winnerId: null,
     auction: null,
@@ -645,6 +647,15 @@ function recordEvent(state: GameState, event: GameEventPayload, actorId: number 
   return { ...state, events: [...history, next] }
 }
 
+function hasRule(state: GameState, rule: HouseRule): boolean {
+  return Boolean(state.houseRules?.includes(rule))
+}
+
+/** With the Free Parking house rule, money paid to the bank waits there for whoever lands on it. */
+function intoPot(state: GameState, amount: number): GameState {
+  return hasRule(state, 'parkingPot') && amount > 0 ? { ...state, parkingPot: (state.parkingPot ?? 0) + amount } : state
+}
+
 function updatePlayer(state: GameState, id: number, patch: Partial<Player>): Player[] {
   return state.players.map((p) => (p.id === id ? { ...p, ...patch } : p))
 }
@@ -709,7 +720,7 @@ function moveActivePlayer(
   const total = dice[0] + dice[1]
   const raw = player.position + total
   const position = raw % getSpaces(state).length
-  const salary = raw >= getSpaces(state).length ? getEditionForState(state).economy.goSalary : 0
+  const salary = raw >= getSpaces(state).length ? getEditionForState(state).economy.goSalary * (position === 0 && hasRule(state, 'doubleSalary') ? 2 : 1) : 0
   const next: GameState = {
     ...state,
     dice,
@@ -753,8 +764,16 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
           return settle({ ...state, message: landed })
         case 'jail':
           return settle({ ...state, message: landed })
-        case 'freeParking':
-          return settle({ ...state, message: landed })
+        case 'freeParking': {
+          const pot = state.parkingPot ?? 0
+          if (pot === 0) return settle({ ...state, message: landed })
+          return settle(recordEvent({
+            ...state,
+            parkingPot: 0,
+            players: updatePlayer(state, player.id, { cash: player.cash + pot }),
+            message: `${landed} ${player.name} collects $${pot}.`,
+          }, { type: 'cashCollected', reason: 'parking', amount: pot }, player.id))
+        }
         case 'goToJail':
           return { ...recordEvent(sendToJail(state, player.id), { type: 'jail', action: 'sent', reason: 'goToJail' }, player.id), message: `${landed} ${player.name} goes to Jail.` }
         default:
@@ -772,6 +791,7 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
     case 'utility':
       if (ownerId === undefined) {
         if (player.cash < space.price) {
+          if (hasRule(state, 'noAuctions')) return leaveWithBank({ ...state, message: `${landed} ${player.name} cannot afford ${space.name}.` }, position, true)
           return startAuction({
             ...state,
             phase: 'decision',
@@ -967,7 +987,7 @@ export function payBail(state: GameState): GameState {
   if (!canPayBail(state)) return state
   const player = state.players[state.current]
   return recordEvent({
-    ...state,
+    ...intoPot(state, getEditionForState(state).economy.jailBail),
     players: updatePlayer(state, player.id, {
       cash: player.cash - getEditionForState(state).economy.jailBail,
       inJail: false,
@@ -1070,7 +1090,7 @@ export function chargePayment(
       ? `${debtor.name} pays ${creditor.name} $${amount}${subject}.`
       : `${debtor.name} pays $${amount}${subject}.`
 
-  const updated: GameState = { ...state, players, debt, phase: debt ? 'debt' : state.phase, message }
+  const updated: GameState = { ...(creditorId === null ? intoPot(state, paid) : state), players, debt, phase: debt ? 'debt' : state.phase, message }
   const paymentEvent = label === 'rent'
     ? recordEvent(updated, { type: 'rentPaid', propertyIndex: debtor.position, debtorId, creditorId: creditorId!, amount, paid, unpaid }, debtorId)
     : label === 'tax'
@@ -1156,6 +1176,15 @@ function startNextBankAuction(state: GameState): GameState {
   const queue = state.bankAuctionQueue
   if (state.debt || state.phase === 'gameOver' || state.phase === 'auction') return state
   if (!queue) return finishIfRoundLimitPassed(state)
+  if (hasRule(state, 'noAuctions')) {
+    // The bank keeps what a bankrupt player owned, free of any mortgage, until somebody lands there.
+    return finishIfRoundLimitPassed({
+      ...state,
+      mortgaged: state.mortgaged.filter((index) => state.owners[index] !== undefined),
+      bankAuctionQueue: null,
+      phase: queue.resumePhase,
+    })
+  }
   if (queue.propertyIndices.length === 0) {
     return finishIfRoundLimitPassed({ ...state, bankAuctionQueue: null, phase: queue.resumePhase })
   }
@@ -1247,7 +1276,7 @@ export function payDebt(state: GameState): GameState {
     ? undefined
     : state.players.find((player) => player.id === creditorId)
   const paid: GameState = {
-    ...state,
+    ...(creditorId === null ? intoPot(state, amount) : state),
     players: state.players.map((player) => {
       if (player.id === debtorId) return { ...player, cash: player.cash - amount }
       if (player.id === creditorId) return { ...player, cash: player.cash + amount }
@@ -1905,7 +1934,7 @@ export function buy(state: GameState): GameState {
   const player = state.players[state.current]
   const candidate = getSpaces(state)[player.position]
   if (!isPurchasable(candidate) || state.owners[player.position] !== undefined) return state
-  if (player.cash < getPrice(state, player.position)) return startAuction(state, player.position)
+  if (player.cash < getPrice(state, player.position)) return hasRule(state, 'noAuctions') ? leaveWithBank(state, player.position, true) : startAuction(state, player.position)
   const space = candidate
   return settle(recordEvent({
     ...state,
@@ -1915,9 +1944,15 @@ export function buy(state: GameState): GameState {
   }, { type: 'propertyPurchased', propertyIndex: player.position, price: getPrice(state, player.position) }, player.id))
 }
 
+/** Without auctions a space nobody bought stays with the bank and the turn goes on. */
+function leaveWithBank(state: GameState, propertyIndex: number, cannotAfford = false): GameState {
+  return settle(recordEvent(state, { type: 'purchaseDeclined', propertyIndex, ...(cannotAfford ? { cannotAfford } : {}) }))
+}
+
 export function pass(state: GameState): GameState {
   if (state.phase === 'gameOver' || state.phase !== 'decision') return state
   const player = state.players[state.current]
+  if (hasRule(state, 'noAuctions')) return leaveWithBank({ ...state, message: `${player.name} passed on ${getSpaces(state)[player.position].name}.` }, player.position)
   const declined = recordEvent(state, { type: 'purchaseDeclined', propertyIndex: player.position }, player.id)
   return startAuction({
     ...declined,

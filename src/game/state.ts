@@ -1,3 +1,4 @@
+import type { HouseRule } from './houseRules'
 import type { GameEventHistory } from './events'
 
 export type DeckName = 'chance' | 'communityChest'
@@ -208,6 +209,10 @@ export type GameState = {
   firstPlayer?: number
   /** Last round of the game, after which the highest net worth wins; null or absent means no limit. */
   roundLimit?: number | null
+  /** House rules of this game; absent means the classic rules. */
+  houseRules?: readonly HouseRule[]
+  /** What the players have paid to the bank since somebody last landed on Free Parking; only with that house rule. */
+  parkingPot?: number
   /** Net worth of every player in seat order: at the start, then after each round. Absent in games started before it was kept. */
   worthHistory?: readonly (readonly number[])[]
   /** Stable player id of the winner; null until the game ends. */

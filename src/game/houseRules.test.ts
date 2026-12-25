@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest'
+import { describeGameEvent } from '../components/GameLog'
+import { SPACES } from '../board/spaces'
+import { chooseComputerAction } from './ai'
+import type { HouseRule } from './houseRules'
+import { describeHouseRule } from '../i18n/houseRules'
+import { readGameSave, saveGame } from './persistence'
+import { buy, chargePayment, createGame, declareBankruptcy, endTurn, pass, payBail, payDebt, rollAndMove, rollForDoubles } from './rules'
+import type { GameState, Player } from './state'
+
+const PARKING = 20
+const game = (houseRules: HouseRule[], me: Partial<Player> = {}, change: Partial<GameState> = {}): GameState => {
+  const base = createGame(['Ann', 'Bob'], { houseRules })
+  return { ...base, players: base.players.map((player) => player.id === 0 ? { ...player, ...me } : player), ...change }
+}
+
+describe('the pot on Free Parking', () => {
+  it('collects taxes, card payments and bail, and pays them to whoever lands there', () => {
+    const taxed = rollAndMove(game(['parkingPot']), [1, 3])
+    expect(taxed.parkingPot).toBe(200)
+    const paidCard = chargePayment(taxed, 0, null, 50, 'card')
+    expect(paidCard.parkingPot).toBe(250)
+    const bailed = payBail({ ...paidCard, phase: 'jail', players: paidCard.players.map((player) => ({ ...player, inJail: player.id === 0 })) })
+    expect(bailed.parkingPot).toBe(300)
+
+    const near = { ...bailed, players: bailed.players.map((player) => player.id === 0 ? { ...player, position: PARKING - 3 } : player) }
+    const landed = rollAndMove(near, [1, 2])
+    expect(landed.players[0].cash).toBe(near.players[0].cash + 300)
+    expect(landed.parkingPot).toBe(0)
+    expect(landed.events!.at(-1)).toMatchObject({ type: 'cashCollected', reason: 'parking', amount: 300, actorId: 0 })
+    expect(landed.phase).toBe('endTurn')
+  })
+
+  it('gets a debt to the bank in full once it is settled, but never counts it twice', () => {
+    const short = rollAndMove(game(['parkingPot'], { cash: 120 }), [1, 3])
+    expect(short).toMatchObject({ phase: 'debt', parkingPot: 120 })
+    const settled = payDebt({ ...short, players: short.players.map((player) => player.id === 0 ? { ...player, cash: 100 } : player) })
+    expect(settled.parkingPot).toBe(200)
+
+    const third = rollForDoubles(game(['parkingPot'], { inJail: true, jailAttempts: 2, position: 10 }, { phase: 'jail' }), [1, 3])
+    expect(third.parkingPot).toBe(50)
+  })
+
+  it('takes nothing that players pay each other', () => {
+    const rent = rollAndMove(game(['parkingPot'], {}, { owners: { 5: 1 } }), [2, 3])
+    expect(rent.players[0].cash).toBe(1475)
+    expect(rent.parkingPot).toBeUndefined()
+  })
+
+  it('does not exist in a game with the classic rules', () => {
+    const taxed = rollAndMove(game([]), [1, 3])
+    expect(taxed.parkingPot).toBeUndefined()
+    const landed = rollAndMove({ ...taxed, phase: 'roll', players: taxed.players.map((player) => ({ ...player, position: PARKING - 3 })) }, [1, 2])
+    expect(landed.players[0].cash).toBe(1300)
+  })
+})
+
+describe('double pay on GO', () => {
+  it.each([[[2, 3], 400], [[2, 4], 200]] as const)('a roll of %j pays %i', (dice, salary) => {
+    const moved = rollAndMove(game(['doubleSalary'], { position: 35 }), dice)
+    expect(moved.events!.find((event) => event.type === 'playerMoved')).toMatchObject({ salary })
+  })
+
+  it('pays once without the rule', () => {
+    expect(rollAndMove(game([], { position: 35 }), [2, 3]).players[0].cash).toBe(1700)
+  })
+})
+
+describe('no auctions', () => {
+  it('leaves a space with the bank when a player passes', () => {
+    const passed = pass(rollAndMove(game(['noAuctions']), [1, 2]))
+    expect(passed).toMatchObject({ phase: 'endTurn', auction: null, owners: {} })
+    expect(passed.events!.at(-1)).toMatchObject({ type: 'purchaseDeclined', propertyIndex: 3 })
+    expect(endTurn(passed).current).toBe(1)
+  })
+
+  it('keeps the extra roll of a double', () => {
+    expect(pass(rollAndMove(game(['noAuctions']), [3, 3])).phase).toBe('roll')
+  })
+
+  it('goes on when the player cannot afford the space', () => {
+    const poor = rollAndMove(game(['noAuctions'], { cash: 30 }), [1, 2])
+    expect(poor).toMatchObject({ phase: 'endTurn', auction: null, owners: {} })
+    expect(buy(poor)).toBe(poor)
+  })
+
+  it('says that the cash was too low, not that the player declined', () => {
+    const last = (state: GameState) => describeGameEvent(state.events!.at(-1)!, state, 'en')
+    expect(last(rollAndMove(game(['noAuctions'], { cash: 30 }), [1, 2]))).toBe('Ann cannot afford Baltic Avenue.')
+    expect(last(pass(rollAndMove(game(['noAuctions']), [1, 2])))).toBe('Ann declined to buy Baltic Avenue.')
+  })
+
+  it.each([[[], 'pass'], [['noAuctions'], 'buy']] as [HouseRule[], string][])('with %j a computer that lacks one street of a colour and has little cash decides to %s', (rules, type) => {
+    const state = rollAndMove(game(rules, { cash: 300, controller: 'computer', difficulty: 'normal' }, { owners: { 1: 0 } }), [1, 2])
+    expect(chooseComputerAction(state, 0, () => 0.5)).toEqual({ type })
+  })
+
+  it('returns the spaces of a bankrupt player to the bank without a mortgage', () => {
+    const three = createGame(['Ann', 'Bob', 'Cid'], { houseRules: ['noAuctions'] })
+    const broke = rollAndMove({ ...three, players: three.players.map((player) => player.id === 0 ? { ...player, cash: 10 } : player), owners: { 1: 0, 5: 0, 6: 1 }, mortgaged: [5, 6] }, [1, 3])
+    const after = declareBankruptcy(broke)
+    expect(after).toMatchObject({ phase: 'roll', current: 1, auction: null, bankAuctionQueue: null, owners: { 6: 1 }, mortgaged: [6] })
+  })
+})
+
+it('keeps the rules and the pot in the saved game', () => {
+  let stored: string | null = null
+  const storage = { getItem: () => stored, setItem: (_: string, value: string) => { stored = value }, removeItem: () => { stored = null } }
+  const taxed = rollAndMove(game(['parkingPot', 'noAuctions']), [1, 3])
+  saveGame(taxed, storage)
+  expect(readGameSave(storage)).toMatchObject({ status: 'loaded', game: { houseRules: ['parkingPot', 'noAuctions'], parkingPot: 200 } })
+  stored = stored!.replace('"noAuctions"', '"fastDie"')
+  expect(readGameSave(storage).status).toBe('invalid')
+  expect(SPACES[PARKING].name).toBe('Free Parking')
+})
+
+it('calls the first corner what the board of the edition does', () => {
+  expect(describeHouseRule('doubleSalary', 'usa', 'pl').title).toBe('Podwójna wypłata na GO')
+  expect(describeHouseRule('doubleSalary', 'poland', 'pl')).toEqual({ title: 'Podwójna wypłata na START', text: 'Rzut, który kończy się dokładnie na polu START, daje dwie wypłaty.' })
+})

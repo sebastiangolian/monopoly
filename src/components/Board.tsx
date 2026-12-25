@@ -15,6 +15,8 @@ type BoardProps = {
   /** Rendered over the board stage, outside the zoom transform (e.g. game notifications). */
   overlay?: ReactNode
   game: GameState
+  /** What waits on Free Parking for the players to see: it changes when a piece has arrived. */
+  pot?: number
   language?: Language
   onMovementChange?: (moving: boolean) => void
   /**
@@ -116,7 +118,7 @@ export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' 
   return Array.from({ length: Math.abs(event.steps) }, (_, index) => (event.from + direction * (index + 1) + SPACES.length) % SPACES.length)
 }
 
-export default function Board({ children, overlay, game, language = 'en', onMovementChange, onCardStop, computerCards = 'show', onChangeGame, onAskForProperty }: BoardProps) {
+export default function Board({ children, overlay, game, pot = game.parkingPot, language = 'en', onMovementChange, onCardStop, computerCards = 'show', onChangeGame, onAskForProperty }: BoardProps) {
   const t = getUi(language)
   const activePlayer = game.players[game.current]
   // Space names come from the selected edition; the shared SPACES list only defines the layout.
@@ -379,6 +381,7 @@ export default function Board({ children, overlay, game, language = 'en', onMove
             side={side}
             style={{ gridRow: row, gridColumn: col }}
             game={game}
+            pot={pot}
             language={language}
             tokens={game.players.filter((p) => !p.bankrupt && (tokenPositions[p.id] ?? p.position) === index)}
             activePlayerId={activePlayer?.id}

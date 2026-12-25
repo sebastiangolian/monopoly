@@ -1,3 +1,4 @@
+import { readHouseRules, type HouseRule } from './houseRules'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import { piecesOfSeats } from './pieces'
 import { MAX_PLAYERS, MIN_PLAYERS, ROUND_LIMITS, type RoundLimit } from './rules'
@@ -19,12 +20,13 @@ export type GameSetup = {
   editionId: string
   /** Number of rounds to play; null plays until one player is left. */
   roundLimit: RoundLimit
+  houseRules: HouseRule[]
 }
 
 type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 export function defaultSetup(): GameSetup {
-  return { names: [], controllers: [], difficulties: [], pieces: piecesOfSeats(), count: MIN_PLAYERS, editionId: DEFAULT_EDITION_ID, roundLimit: null }
+  return { names: [], controllers: [], difficulties: [], pieces: piecesOfSeats(), count: MIN_PLAYERS, editionId: DEFAULT_EDITION_ID, roundLimit: null, houseRules: [] }
 }
 
 function isSeatArray(value: unknown): value is unknown[] {
@@ -34,7 +36,7 @@ function isSeatArray(value: unknown): value is unknown[] {
 /** Accept only a complete setup that the new game screen could have produced. */
 function parseSetup(value: unknown): GameSetup | null {
   if (typeof value !== 'object' || value === null) return null
-  const { names, controllers, difficulties, pieces, editionId, roundLimit = null } = value as Record<string, unknown>
+  const { names, controllers, difficulties, pieces, editionId, roundLimit = null, houseRules } = value as Record<string, unknown>
   if (!isSeatArray(names) || !isSeatArray(controllers) || !isSeatArray(difficulties)) return null
   if (controllers.length !== names.length || difficulties.length !== names.length) return null
   if (!names.every((name) => typeof name === 'string' && name.length <= MAX_NAME_LENGTH)) return null
@@ -51,6 +53,7 @@ function parseSetup(value: unknown): GameSetup | null {
     count: names.length,
     editionId,
     roundLimit: roundLimit as RoundLimit,
+    houseRules: readHouseRules(houseRules),
   }
 }
 

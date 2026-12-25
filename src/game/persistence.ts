@@ -1,3 +1,4 @@
+import { readHouseRules } from './houseRules'
 import { isPiece } from './pieces'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import { SPACES } from '../board/spaces'
@@ -203,14 +204,14 @@ function isGameEvent(value: unknown, players: readonly Player[]): value is GameE
     case 'propertyPurchased':
       return propertyIndex(value.propertyIndex) && amount(value.price)
     case 'purchaseDeclined':
-      return propertyIndex(value.propertyIndex)
+      return propertyIndex(value.propertyIndex) && (value.cannotAfford === undefined || value.cannotAfford === true)
     case 'rentPaid':
       return propertyIndex(value.propertyIndex) && isId(value.debtorId, players) &&
         isId(value.creditorId, players) && value.debtorId !== value.creditorId &&
         amount(value.amount) && amount(value.paid) && amount(value.unpaid) &&
         value.paid + value.unpaid === value.amount
     case 'cashCollected':
-      return (value.reason === 'card' || value.reason === 'other') && amount(value.amount)
+      return (value.reason === 'card' || value.reason === 'parking' || value.reason === 'other') && amount(value.amount)
     case 'payment':
       return ['tax', 'card', 'bail', 'repair', 'other'].includes(value.reason as string) &&
         isId(value.debtorId, players) &&
@@ -331,6 +332,8 @@ function isGameState(value: unknown): value is GameState {
     (value.round !== undefined && !isInteger(value.round, 1)) ||
     (value.firstPlayer !== undefined && !isInteger(value.firstPlayer, 0, players.length - 1)) ||
     (value.roundLimit !== undefined && value.roundLimit !== null && !isInteger(value.roundLimit, 1)) ||
+    (value.houseRules !== undefined && !(Array.isArray(value.houseRules) && readHouseRules(value.houseRules).length === value.houseRules.length)) ||
+    (value.parkingPot !== undefined && !isInteger(value.parkingPot)) ||
     !(value.lastCard === null || (
       isRecord(value.lastCard) &&
       isDeckName(value.lastCard.deck) &&
