@@ -270,7 +270,7 @@ function isGameEvent(value: unknown, players: readonly Player[]): value is GameE
     case 'undone':
       return true
     case 'lastRound':
-      return value.reason === 'time'
+      return value.reason === 'time' || value.reason === 'agreed'
     case 'playerChanged':
       return [value.name, value.previousName].every((name) => typeof name === 'string' && name.length > 0) &&
         [value.controller, value.previousController].every((controller) => controller === 'human' || controller === 'computer')

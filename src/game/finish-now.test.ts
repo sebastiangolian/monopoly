@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { advanceComputerState } from './ai/driver'
-import { finishNow } from './finish-now'
+import { finishAfterRound, finishNow } from './finish-now'
 import { summarizeFinishedGame } from './finished-games'
 import { validateGameState } from './persistence'
-import { calculateFinalStandings, calculateNetWorth, createGame, getLeader, proposeTrade, startAuction } from './rules'
+import { calculateFinalStandings, calculateNetWorth, createGame, endTurn, getLeader, proposeTrade, startAuction } from './rules'
 import type { GameState } from './state'
 
 const table = (over: Partial<GameState> = {}, cash = [900, 1200, 300]): GameState => {
@@ -63,5 +63,29 @@ describe('a game finished early', () => {
       if (over.finishedEarly) expect(calculateNetWorth(over, over.winnerId!)).toBe(calculateNetWorth(over, getLeader(over).id))
     }
     expect([...phases]).toEqual(expect.arrayContaining(['auction', 'debt', 'trade', 'decision', 'jail']))
+  })
+})
+
+describe('a game finished after the round', () => {
+  it('gives everybody their turn in the round, and is over then', () => {
+    let game = finishAfterRound(table({ round: 6, roundLimit: 20 }))
+    expect(game).toMatchObject({ phase: 'endTurn', round: 6, roundLimit: 6, finishedEarly: true })
+    expect(game.events?.at(-1)).toMatchObject({ type: 'lastRound', reason: 'agreed' })
+    expect(validateGameState(game)).toBe(true)
+    expect(finishAfterRound(game)).toBe(game)
+    for (const seat of [1, 2]) {
+      game = { ...endTurn(game), phase: 'endTurn' }
+      expect(game.current).toBe(seat)
+    }
+    game = endTurn(game)
+    expect(game).toMatchObject({ phase: 'gameOver', winnerId: 0, finishedEarly: true })
+    expect(validateGameState(game)).toBe(true)
+  })
+
+  it('is not offered in the last round or after the end', () => {
+    const last = table({ round: 20, roundLimit: 20 })
+    expect(finishAfterRound(last)).toBe(last)
+    const over = finishNow(table())
+    expect(finishAfterRound(over)).toBe(over)
   })
 })

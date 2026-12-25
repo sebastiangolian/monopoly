@@ -9,6 +9,6 @@ export function describeGameLength(game: GameState, language: Language): string 
   const minutes = minutesLeft(game)
   if (minutes !== null) return interpolate(playTimeTexts[language].left, { count: minutes })
   if (!game.roundLimit) return null
-  if (game.timeLimit) return playTimeTexts[language].lastRound
+  if (game.timeLimit || game.finishedEarly) return playTimeTexts[language].lastRound
   return interpolate(getUi(language).roundOf, { round: Math.min(game.round ?? 1, game.roundLimit), limit: game.roundLimit })
 }

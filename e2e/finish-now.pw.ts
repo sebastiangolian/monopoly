@@ -120,3 +120,43 @@ test.describe('while computers play', () => {
     await expect(page.locator('.panel__game-over :focus, .panel__game-over:focus')).toHaveCount(1)
   })
 })
+
+test('the round can be played to its end first', async ({ page }) => {
+  const t = finishNowTexts.pl
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => localStorage.setItem('monopoly-language', 'pl'))
+  await page.goto('/')
+  await page.locator('.setup__start').click()
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('monopoly.game.save')!)
+    Object.assign(save.game, { current: 1, firstPlayer: 0, round: 8, phase: 'endTurn', dice: [1, 2], owners: { 39: 1 } })
+    localStorage.setItem('prepared', JSON.stringify(save))
+  })
+  await page.goto('icon.svg')
+  await page.evaluate(() => localStorage.setItem('monopoly.game.save', localStorage.getItem('prepared')!))
+  await page.goto('/')
+  await page.locator('.setup--saved .setup__start').click()
+  const ask = async () => {
+    await page.locator('.header__settings-button').click()
+    await page.locator('.header__finish').click()
+  }
+  await ask()
+  await expect(page.locator('.panel__finish-round')).toBeVisible()
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: 'test-results/finish-round.png' })
+  await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
+  expect((await page.evaluate(() => (window as unknown as AxeWindow).axe.run('[role="alertdialog"]'))).violations.map(({ id }) => id)).toEqual([])
+  await page.locator('.panel__finish-round').click()
+  await expect(page.locator('.game-notification')).toHaveText(t.agreed)
+  await expect(page.locator('.phone-status__round')).toHaveText('Ostatnia runda')
+  // It is agreed already.
+  await ask()
+  await expect(page.locator('.panel__finish-now')).toBeVisible()
+  await expect(page.locator('.panel__finish-round')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(600)
+  await page.locator('.mobile-action-bar__actions > button').first().click()
+  await expect(page.locator('.panel__game-over')).toContainText(t.ended)
+  await expect(page.locator('.save-failure')).toHaveCount(0)
+})
