@@ -13,7 +13,7 @@ import type { PlayerChange } from '../game/change-player'
 import { getDecisionCost, missingMoney } from '../game/rules'
 import { raiseMoneyTexts } from '../i18n/raiseMoney'
 import { undoTexts } from '../i18n/undo'
-import type { Debt, DeckName, GameState, TradeAssets } from '../game/state'
+import { playersAfterActiveInTurnOrder, type Debt, type DeckName, type GameState, type TradeAssets } from '../game/state'
 import type { ComputerTurnSpeed } from '../game/ai/turn-preferences'
 import { getComputerActorId } from '../game/ai/driver'
 import type { Language } from '../i18n/types'
@@ -401,9 +401,11 @@ export default function GamePanel({
     ? game.players.find((player) => player.id === game.debt?.debtorId)
     : game.players[game.current]
   const canHumanProposeTrade = tradeProposer?.controller === 'human'
-  const propertyManager = game.phase === 'debt'
-    ? game.players.find((player) => player.id === game.debt?.debtorId)
-    : game.players[game.current]
+  // While a computer plays, the tab shows the properties of the person whose turn comes next, not those of the
+  // computer; nobody can build or mortgage for it.
+  const propertyManager = tradeProposer?.controller !== 'computer' ? tradeProposer
+    : playersAfterActiveInTurnOrder(game.players, game.players.indexOf(tradeProposer))
+      .find((player) => player.controller !== 'computer') ?? tradeProposer
   // The player whose decision the game waits for.
   const actionPlayer = game.phase === 'debt' && game.debt
     ? game.players.find((player) => player.id === game.debt?.debtorId)
@@ -553,7 +555,7 @@ export default function GamePanel({
         </div>
       </div>
       {propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
-        <PropertiesTab game={game} language={language} propertyManager={propertyManager} moving={moving} onMortgage={onMortgage} onUnmortgage={onUnmortgage}
+        <PropertiesTab game={game} language={language} propertyManager={propertyManager} moving={moving || tradeProposer?.controller === 'computer'} onMortgage={onMortgage} onUnmortgage={onUnmortgage}
           onBuildHouse={onBuildHouse} onBuildHotel={onBuildHotel} onChangeGroup={onChangeGroup} onSellBuilding={onSellBuilding} />
       )}
       <PlayersTab game={game} language={language} paymentQueue={paymentQueue} tradeRevealed={tradeRevealed} openedGames={openedGames} onChangePlayer={onChangePlayer} onChangingPlayer={onChangingPlayer} />
