@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getPhoneSpaceLabel } from '../components/phoneSpaceLabel'
+import { getPhoneSpaceLabel, hyphenateSpaceName } from '../components/phoneSpaceLabel'
 import { advanceComputerState } from '../game/ai/driver'
 import { readGameSave, saveGame } from '../game/persistence'
 import { createGame } from '../game/rules'
@@ -9,6 +9,7 @@ import { findRepeatedNames, NAMED_SPACES, OWN_NAME_LENGTH, readOwnBoard, toOwnEd
 
 const board = (base: string, names: Record<number, string>, name = 'Our town'): OwnBoard => ({ base, name, names: NAMED_SPACES.map((index) => names[index] ?? '') })
 const idOf = (own: OwnBoard) => toOwnEditionId(own, EDITIONS[own.base])
+const repeatedOnUsa = (names: Record<number, string>) => findRepeatedNames(board('usa', names), EDITIONS.usa).map((place) => NAMED_SPACES[place])
 
 describe('a board with the player\'s own names', () => {
   it('names streets, railroads and utilities and keeps the rest of its base', () => {
@@ -30,8 +31,26 @@ describe('a board with the player\'s own names', () => {
     for (const [card, space] of targets) for (const language of ['en', 'pl', 'es'] as const) expect(getCardText(own, 'chance', card, language)).toContain(space.name)
   })
 
+  it.each([['usa', 'Ulica 100 zł'], ['poland', '$5 Store'], ['poland', '100 zł'], ['europe', '{start}'], ['usa', '$& {space}']])('leaves a name like an amount or a placeholder alone (%s, %s)', (base, name) => {
+    const own = getEdition(idOf(board(base, { 39: name })))
+    const card = own.decks.chance.findIndex(({ effect }) => effect.type === 'moveTo' && effect.spaceId === own.spaces[39].id)
+    for (const language of ['en', 'pl', 'es'] as const) expect(getCardText(own, 'chance', card, language)).toContain(name)
+  })
+
+  it('keeps every card of a deck distinct, because a drawn card is found by its text', () => {
+    for (const base of ['usa', 'europe', 'poland']) {
+      const texts = (edition: string) => new Set(getEdition(edition).decks.chance.map(({ text }) => text)).size
+      expect(texts(idOf(board(base, Object.fromEntries(NAMED_SPACES.map((index) => [index, `Street ${index}`])))))).toBe(texts(base))
+    }
+  })
+
+  it('drops signs that nobody sees', () => {
+    expect(repeatedOnUsa({ 1: 'Main', 3: 'Ma\u200bin' })).toEqual([1, 3])
+    expect(getEdition(idOf(board('usa', { 1: '\u202eMain\u2066', 3: '\u200b' }))).spaces.slice(1, 4).map(({ space }) => space.name)).toEqual(['Main', 'Community Chest', 'Baltic Avenue'])
+  })
+
   it('finds names that two spaces would share, whatever their case', () => {
-    const repeated = (names: Record<number, string>) => findRepeatedNames(board('usa', names), EDITIONS.usa).map((place) => NAMED_SPACES[place])
+    const repeated = repeatedOnUsa
     expect(repeated({ 1: 'Main', 3: 'main ' })).toEqual([1, 3])
     expect(repeated({ 1: 'Boardwalk' })).toEqual([1, 39])
     expect(repeated({ 1: 'Boardwalk', 39: 'Mediterranean Avenue' })).toEqual([])
@@ -74,8 +93,25 @@ describe('long names on the board of a phone', () => {
     ['Niepodległości', 'Niepod|ległości'],
     ['Promenade', 'Promenade'],
     ['Pennsylvania Avenue', 'Pennsyl|vania'],
+    ['El constructor', 'El con|structor'],
+    ['toString __proto__', 'toString __proto__'],
+    ['Park Avenue', 'Park Avenue'],
+    ['Rose Avenue', 'Rose Avenue'],
+    ['Block 4 / 12', 'Block 4 / 12'],
+    ['Skarżysko-Kamienna', 'Skar|żysko-Kamienna'],
+    ['Przyczółkowa(szkoła)', 'Przy|czółkowa|(szkoła)'],
   ])('%s breaks as %s', (name, text) => {
     expect(getPhoneSpaceLabel(name).text.replaceAll('\u00ad', '|')).toBe(text)
+  })
+
+  it('shows a sign that marks a break inside the program as it was typed', () => {
+    expect(getPhoneSpaceLabel('Dom|Ogród').text).toBe('Dom|Ogród')
+    expect(hyphenateSpaceName('Dom | Ogród')).toBe('Dom | Ogród')
+  })
+
+  it('counts a typed hyphen as the end of a line', () => {
+    expect(getPhoneSpaceLabel('Bielsko-Biała')).toMatchObject({ lines: 2 })
+    expect(getPhoneSpaceLabel('Bielsko-Biała').width).toBeLessThan(getPhoneSpaceLabel('BielskoBiała1').width + 0.5)
   })
 
   it('needs no more room than the longest printed names', () => {

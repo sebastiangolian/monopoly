@@ -64,3 +64,73 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
     })
   })
 }
+
+test.describe('changing a chosen board', () => {
+  test.use({ viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true })
+  const t = ownBoardTexts.en
+
+  for (const storage of ['works', 'is full'] as const) {
+    test(`keeps the names and the focus when the storage ${storage}`, async ({ page }) => {
+      if (storage === 'is full') await page.addInitScript(() => {
+        const store = Storage.prototype.setItem
+        Storage.prototype.setItem = function (key, value) {
+          if (key === 'monopoly-own-board') throw new DOMException('full', 'QuotaExceededError')
+          store.call(this, key, value)
+        }
+      })
+      await page.goto('/')
+      await page.locator('input[name="board-edition"][value="own"]').click()
+      const form = page.locator('.own-board')
+      const fields = form.locator('.own-board__group input')
+      await fields.nth(0).fill('El constructor')
+      await fields.nth(1).fill('Skarżysko-Kamienna')
+      await form.getByRole('button', { name: t.save }).click()
+      const edit = page.getByRole('button', { name: t.edit })
+
+      // A changed board, saved: the form is gone for good and the focus is where it was.
+      await edit.click()
+      await expect(fields.nth(0)).toHaveValue('El constructor')
+      await fields.nth(2).fill('Third')
+      await form.getByRole('button', { name: t.save }).click()
+      await expect(form).toHaveCount(0)
+      await expect(edit).toBeFocused()
+
+      // Closed without "Save": the new names are on the board all the same.
+      await edit.click()
+      await fields.nth(3).fill('Fourth')
+      await form.getByRole('button', { name: 'Close' }).click()
+      await expect(edit).toBeFocused()
+      await page.locator('.setup__start').click()
+      const label = (index: number) => page.locator('.board > .space').nth(index)
+      await expect(label(1)).toHaveAttribute('aria-label', /El constructor/)
+      await expect(label(3)).toHaveAttribute('aria-label', /Skarżysko-Kamienna/)
+      await expect(label(6)).toHaveAttribute('aria-label', /Third/)
+      await expect(label(8)).toHaveAttribute('aria-label', /Fourth/)
+    })
+  }
+})
+
+test.describe('odd names on the board', () => {
+  for (const [width, height] of [[320, 568], [390, 740], [844, 390], [1280, 800]] as const) {
+    test(`stay inside their spaces at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      const names = ['Bielsko-Biała', 'Skarżysko-Kamienna', 'Przyczółkowa(szkoła)', 'ul.Marszałkowska.123', 'Golędzinów-Północ', '北京市朝阳区建国路八十八号', 'Wawrzyszewska MAMMA', 'Kino / Teatr', 'Dom | Ogród', 'Konstantynopolitańcz']
+      // The names stand once at the bottom and once at the sides.
+      const texts = ['Odd', ...Array.from({ length: 28 }, (_, place) => names[place % 10] && `${names[place % 10]}`.slice(0, 19) + ['', '1', '2'][Math.floor(place / 10)])]
+      await page.addInitScript((id) => localStorage.setItem('monopoly-last-setup', JSON.stringify({ names: ['Ann', 'Bob'], controllers: ['human', 'human'], difficulties: [null, null], pieces: [0, 1], count: 2, editionId: id, roundLimit: null, houseRules: [] })), `own:usa:${JSON.stringify(texts)}`)
+      await page.goto('/')
+      await expect(page.locator('.setup__own-board')).toContainText('Odd')
+      await page.locator('.setup__start').click()
+      const out = await page.locator('.board > .space .space__name-phone').evaluateAll((labels) => labels.flatMap((label) => {
+        const range = document.createRange()
+        range.selectNodeContents(label)
+        const [text, space] = [range.getBoundingClientRect(), label.closest('.space')!.getBoundingClientRect()]
+        const over = Math.max(space.left - text.left, text.right - space.right, space.top - text.top, text.bottom - space.bottom)
+        const size = parseFloat(getComputedStyle(label).fontSize)
+        return over > 1 ? [`${label.textContent} ${Math.round(over)}px at ${size}`] : []
+      }))
+      await page.screenshot({ path: `test-results/own-board-odd-${width}.png` })
+      expect(out).toEqual([])
+    })
+  }
+})

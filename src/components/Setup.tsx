@@ -9,7 +9,8 @@ import type { ComputerDifficulty, GameState, PlayerController } from '../game/st
 import { choosePiece, piecesOfSeats } from '../game/pieces'
 import type { GameSetup } from '../game/setup-preferences'
 import { DEFAULT_EDITION_ID, EDITIONS, getEdition } from '../editions'
-import { readOwnEditionId } from '../game/own-board'
+import { emptyOwnBoard, ownEditionIdOf, persistOwnBoardDraft, readOwnBoardDraft } from '../game/own-board'
+import { readOwnBoard, type OwnBoard } from '../editions/own'
 import { ownBoardTexts } from '../i18n/ownBoard'
 import OwnBoardEditor from './OwnBoardEditor'
 import type { Edition } from '../editions/types'
@@ -67,9 +68,12 @@ export default function Setup({
   const own = ownBoardTexts[language]
   const ownEdition = editionId.startsWith('own:') ? getEdition(editionId) : null
   const [editingBoard, setEditingBoard] = useState(false)
-  // The board typed before is one tap away; without one the card opens the form.
+  // What the player typed last. The chosen board is in the edition id, also when the browser could not store the rest.
+  const [ownBoard, setOwnBoard] = useState<OwnBoard | null>(() => readOwnBoardDraft() ?? readOwnBoard(initialEditionId, EDITIONS))
+  const typeOwnBoard = (board: OwnBoard) => { setOwnBoard(board); persistOwnBoardDraft(board) }
+  // Typed names are one tap away; without any the card opens the form.
   const chooseOwnBoard = () => {
-    const typed = readOwnEditionId(own.defaultName)
+    const typed = ownEditionIdOf(ownBoard, own.defaultName)
     if (typed) setEditionId(typed)
     else setEditingBoard(true)
   }
@@ -152,7 +156,11 @@ export default function Setup({
           <p className="setup__own-board"><strong>{ownEdition.name}</strong> <button type="button" onClick={() => setEditingBoard(true)}>{own.edit}</button></p>
         )}
       </fieldset>
-      {editingBoard && <OwnBoardEditor language={language} base={ownEdition?.base ?? editionId} onSave={setEditionId} onClose={() => setEditingBoard(false)} />}
+      {editingBoard && <OwnBoardEditor language={language} board={ownBoard ?? emptyOwnBoard(editionId)} onChange={typeOwnBoard} onSave={setEditionId} onClose={() => {
+        setEditingBoard(false)
+        // A chosen board gets the new names also without "Save", unless two spaces share one.
+        if (ownEdition) setEditionId((current) => ownEditionIdOf(ownBoard, own.defaultName) ?? current)
+      }} />}
       <fieldset className="setup__players">
         <legend>{t.playersTitle}</legend>
         <p className="setup__player-count" aria-live="polite">{interpolate(t.playerCount, { count, max: MAX_PLAYERS })}</p>

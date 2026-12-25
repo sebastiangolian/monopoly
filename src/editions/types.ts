@@ -98,6 +98,8 @@ export type EditionCard = {
   id: string
   /** Edition-native card wording; intentionally independent of UI language. */
   text: string
+  /** The wording with `{space}` for a name that a player chose. */
+  template?: string
   effect: EditionCardEffect
 }
 

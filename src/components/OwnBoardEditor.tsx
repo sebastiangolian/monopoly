@@ -1,8 +1,7 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { EDITIONS } from '../editions'
 import { findRepeatedNames, NAMED_SPACES, OWN_NAME_LENGTH, toOwnEditionId, type OwnBoard } from '../editions/own'
-import { emptyOwnBoard, persistOwnBoardDraft, readOwnBoardDraft } from '../game/own-board'
 import { getDictionary } from '../i18n'
 import { ownBoardTexts } from '../i18n/ownBoard'
 import type { Language } from '../i18n/types'
@@ -14,12 +13,13 @@ const GROUPS = [...Object.keys(EDITIONS.usa.colourGroups), 'railroad', 'utility'
   return (space.type === 'property' ? space.group : space.type) === key ? [place] : []
 })] as const)
 
-/** The form for a board with the player's own names. What is typed is kept at once, so closing it loses nothing. */
-export default function OwnBoardEditor({ language, base, onSave, onClose }: { language: Language; base: string; onSave: (editionId: string) => void; onClose: () => void }) {
+/** The form for a board with the player's own names. Everything typed goes to `onChange` at once, so closing it loses nothing. */
+export default function OwnBoardEditor({ language, board, onChange: change, onSave, onClose }: { language: Language; board: OwnBoard; onChange: (board: OwnBoard) => void; onSave: (editionId: string) => void; onClose: () => void }) {
   const t = ownBoardTexts[language]
   const ui = getUi(language)
-  const [board, setBoard] = useState<OwnBoard>(() => readOwnBoardDraft() ?? emptyOwnBoard(base))
-  const change = (next: OwnBoard) => { setBoard(next); persistOwnBoardDraft(next) }
+  const dialog = useRef<HTMLDialogElement>(null)
+  // Once: opening it again while it closes would lose the focus.
+  useEffect(() => { if (!dialog.current?.open) dialog.current?.showModal() }, [])
   const printed = EDITIONS[board.base]
   const repeated = findRepeatedNames(board, printed)
   const title = (key: string) => key === 'railroad' ? t.railroads : key === 'utility' ? t.utilities : ui.colourGroups[key as keyof typeof ui.colourGroups]
@@ -33,7 +33,7 @@ export default function OwnBoardEditor({ language, base, onSave, onClose }: { la
     else event.currentTarget.form!.querySelector<HTMLElement>('[type="submit"]')?.focus()
   }
   return createPortal(
-    <dialog ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal() }} className="how-to-play own-board" aria-labelledby="own-board-title" onClose={onClose}>
+    <dialog ref={dialog} className="how-to-play own-board" aria-labelledby="own-board-title" onClose={onClose}>
       <form onSubmit={(event) => {
         event.preventDefault()
         // For React this form is inside the one of the new game, which would start.

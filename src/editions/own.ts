@@ -17,7 +17,8 @@ export type OwnBoard = {
   names: readonly string[]
 }
 
-const clean = (name: string) => name.replace(/\s+/g, ' ').trim()
+/** Without signs that nobody sees: they would make two equal names different or turn a line around. */
+const clean = (name: string) => name.replace(/\s+/g, ' ').replace(/\p{C}/gu, '').trim()
 
 /** The names as the board will show them, by board index. */
 function shownNames(board: OwnBoard, base: Edition): string[] {
@@ -68,7 +69,7 @@ export function createOwnEdition(editionId: string, board: OwnBoard, base: Editi
   const rename = (deck: 'chance' | 'communityChest') => base.decks[deck].map((card) => {
     const { effect } = card
     const target = effect.type === 'moveTo' ? base.spaces.findIndex(({ id }) => id === effect.spaceId) : -1
-    return target < 0 ? card : { ...card, text: card.text.replace(base.spaces[target].space.name, () => shown[target]) }
+    return target < 0 ? card : { ...card, text: card.text.replace(base.spaces[target].space.name, () => shown[target]), template: card.text.replace(base.spaces[target].space.name, '{space}') }
   })
   return { ...base, id: editionId, base: base.id, name: board.name, spaces, decks: { chance: rename('chance'), communityChest: rename('communityChest') } }
 }

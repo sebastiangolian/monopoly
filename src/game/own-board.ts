@@ -22,9 +22,8 @@ export function readOwnBoardDraft(storage?: OwnBoardStorage): OwnBoard | null {
   }
 }
 
-/** The edition of the board typed on this device, or null while it has no names or two spaces share one. */
-export function readOwnEditionId(defaultName: string, storage?: OwnBoardStorage): string | null {
-  const board = readOwnBoardDraft(storage)
+/** The edition of a board that is ready to play, or null while it has no names or two spaces share one. */
+export function ownEditionIdOf(board: OwnBoard | null, defaultName: string): string | null {
   if (!board || board.names.every((name) => name.trim() === '')) return null
   const base = EDITIONS[board.base]
   return findRepeatedNames(board, base).length > 0 ? null : toOwnEditionId({ ...board, name: board.name.trim() || defaultName }, base)
