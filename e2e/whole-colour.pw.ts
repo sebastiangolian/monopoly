@@ -35,3 +35,19 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
     })
   }
 }
+
+test.describe('on a computer', () => {
+  // Leo has Mediterranean Avenue, lands on Baltic Avenue and builds at once.
+  test.use({ viewport: { width: 1280, height: 800 }, e2eConfig: { dice: [1, 3, 1, 2], playerCash: [1500, 1500], propertyOwners: { 1: 1 } } })
+
+  test('the news of a whole colour stays while the computer goes on', async ({ game, page }) => {
+    void game
+    await page.goto('/')
+    await page.locator('input[name="player-controller-1"][value="computer"]').check()
+    await page.locator('.setup__player-name').nth(1).fill('Leo')
+    await page.locator('.setup__start').click()
+    await page.getByRole('button', { name: 'Roll dice' }).click()
+    await page.getByRole('button', { name: 'End turn' }).click()
+    await expect(page.locator('.game-notification')).toContainText(/built a house.*Leo owns the whole colour: Brown\./, { timeout: 15_000 })
+  })
+})

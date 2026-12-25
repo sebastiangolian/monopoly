@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
+import { buildingRun } from './buildingRun'
 import { groupsCompletedBy } from './completedGroups'
 import { describeGameEvent } from './GameLog'
 import MoneyTransfer from './MoneyTransfer'
@@ -45,6 +46,11 @@ export function collapseNotifications(pending: GameNotification | null, incoming
   return { ...latest, skipped }
 }
 
+/** The payment for everything built at once. */
+function withTotal(move: MoneyMove | null, built: readonly { amount: number }[]): MoneyMove | null {
+  return move && built.length > 1 ? { ...move, amount: built.reduce((sum, { amount }) => sum + amount, 0) } : move
+}
+
 export function canPresentNotification(movementPending: boolean, pending: GameNotification | null): boolean {
   return !movementPending && pending !== null
 }
@@ -54,6 +60,8 @@ export default function GameNotifications({ game, language, movementPending = fa
   const lastSeenId = useRef<number>(latest?.id ?? 0)
   const [pending, setPending] = useState<GameNotification | null>(null)
   const [current, setCurrent] = useState<GameNotification | null>(null)
+  /** The last news of a whole colour; computers go on at once and must not push it off the screen. */
+  const colourNews = useRef<{ text: string; time: number } | null>(null)
   const dictionary = getDictionary(language)
 
   // Collect unseen events. Descriptions are captured with the corresponding snapshot so later
@@ -74,22 +82,32 @@ export default function GameNotifications({ game, language, movementPending = fa
 
     const ui = getUi(language)
     // A trade is news only when it gives somebody a whole colour.
-    const notifications = unseen.filter((event) => isNotifiableGameEvent(event) || groupsCompletedBy(event, game).length > 0).map((event) => {
+    const news = unseen.filter((event) => isNotifiableGameEvent(event) || groupsCompletedBy(event, game).length > 0)
+    // Houses built with one tap are one piece of news with one price.
+    const partOfLater = new Set(news.flatMap((event) => buildingRun(news, event).slice(0, -1)))
+    const colours: string[] = []
+    const notifications = news.filter((event) => !partOfLater.has(event as never)).map((event) => {
       const actor = event.actorId === null
         ? undefined
         : game.players.find((player) => player.id === event.actorId)
-      const description = [describeGameEvent(event, game, language), ...groupsCompletedBy(event, game).map(({ playerId, group }) =>
-        interpolate(ui.panel.ownsColour, { player: game.players.find((player) => player.id === playerId)?.name ?? '', group: ui.colourGroups[group] }))].join(' ')
+      const description = describeGameEvent(event, game, language, news)
+      colours.push(...groupsCompletedBy(event, game).map(({ playerId, group }) =>
+        interpolate(ui.panel.ownsColour, { player: game.players.find((player) => player.id === playerId)?.name ?? '', group: ui.colourGroups[group] })))
       // On a phone the lit card and the pieces show who acts; the words stay short.
       const message = phone
         ? description.replaceAll(` 🤖 (${ui.computerPlayer})`, '')
         : actor?.controller === 'computer'
         ? `${dictionary.game.computerActionAnnouncement.replace('{player}', actor.name)} ${description}`
         : description
-      return { eventId: event.id, message, move: getMoneyMove(event), nextPlayerId: event.type === 'turnEnded' ? event.nextPlayerId : undefined }
+      return { eventId: event.id, message, move: withTotal(getMoneyMove(event), buildingRun(news, event)), nextPlayerId: event.type === 'turnEnded' ? event.nextPlayerId : undefined }
     })
     lastSeenId.current = latestId
     if (notifications.length > 0) {
+      // On phones the table keeps the news in the recap; elsewhere the next message carries it on.
+      if (colours.length > 0) colourNews.current = { text: [...new Set(colours)].join(' '), time: performance.now() }
+      else if (phone || (colourNews.current && performance.now() - colourNews.current.time > GAME_NOTIFICATION_DURATION_MS)) colourNews.current = null
+      const newest = notifications[notifications.length - 1]
+      if (colourNews.current) newest.message = `${newest.message} ${colourNews.current.text}`
       setPending((queued) => collapseNotifications(queued, notifications))
       setCurrent(null)
     }

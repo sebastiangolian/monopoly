@@ -20,6 +20,15 @@ export const TRADE_VALUE_WEIGHTS = {
   jailCardFractionOfStartingCash: 0.2,
 } as const
 
+/** With fewer rounds left than this, rents and whole colours are worth less and less. */
+const ROUNDS_TO_EARN = 5
+
+/** How much of its rents a street still earns: all without a limit, nothing in the last round, when only the net worth counts. */
+export function timeToEarn(state: GameState): number {
+  if (!state.roundLimit) return 1
+  return Math.min(1, Math.max(0, state.roundLimit - (state.round ?? 1)) / ROUNDS_TO_EARN)
+}
+
 function roundMortgage(value: number, rounding: 'floor' | 'ceil' | 'round'): number {
   if (rounding === 'floor') return Math.floor(value)
   if (rounding === 'ceil') return Math.ceil(value)
@@ -111,7 +120,7 @@ export function valueTradeProperty(state: GameState, playerId: number, index: nu
   const entry = edition.spaces[index]
   if (!entry || !('price' in entry.space)) return 0
   return purchasePrice(state, index) +
-    propertyRentValue(state, playerId, index) -
+    propertyRentValue(state, playerId, index) * timeToEarn(state) -
     mortgageBurden(state, index)
 }
 
@@ -165,7 +174,7 @@ function monopolyDelta(
   playerId: number,
   ownersAfter: Readonly<Record<number, number>>,
 ): number {
-  return monopolyValue(state, playerId, ownersAfter) - monopolyValue(state, playerId, state.owners)
+  return Math.round((monopolyValue(state, playerId, ownersAfter) - monopolyValue(state, playerId, state.owners)) * timeToEarn(state))
 }
 
 /**
@@ -210,6 +219,23 @@ export function evaluateTradeForRecipient(
   }
 }
 
+/** What a street that brings a colour closer is worth on top, once the whole colour is sold. */
+export const PROGRESS_PREMIUM = 0.15
+
+/** What the recipient would lose with streets of colours it is collecting: the premium it pays for them itself. */
+function progressLost(state: GameState, recipientId: number, request: TradeAssets): number {
+  const spaces = getEdition(state.editionId).spaces
+  return request.properties.reduce((total, index) => {
+    const space = spaces[index]?.space
+    if (space?.type !== 'property') return total
+    const group = groupIndexes(state, space.group)
+    const collecting = group.every((street) => state.owners[street] !== undefined) &&
+      group.some((street) => state.owners[street] === recipientId && !request.properties.includes(street)) &&
+      group.some((street) => state.owners[street] !== recipientId)
+    return collecting ? total + valueTradeProperty(state, recipientId, index) * PROGRESS_PREMIUM * timeToEarn(state) : total
+  }, 0)
+}
+
 /** What a computer answers to an offer: null when it accepts, otherwise the reason it gives. */
 export function tradeRefusal(
   state: GameState,
@@ -222,8 +248,9 @@ export function tradeRefusal(
   const evaluation = evaluateTradeForRecipient(state, proposerId, recipientId, offer, request)
   // Breaking up its own colour costs a computer what it would pay to complete one, so nobody can
   // sell it a street and buy it back for less.
-  const score = evaluation.score + Math.min(0, evaluation.ownMonopolyGain) * (preset.tradeMonopolyAppetite - 1)
-  const createsOpponentMonopoly = evaluation.opponentMonopolyGain > evaluation.ownMonopolyGain
+  const score = evaluation.score + Math.min(0, evaluation.ownMonopolyGain) * (preset.tradeMonopolyAppetite - 1) -
+    progressLost(state, recipientId, request)
+  const createsOpponentMonopoly = evaluation.opponentMonopolyGain > Math.max(0, evaluation.ownMonopolyGain)
   if (createsOpponentMonopoly &&
     score < Math.max(50, evaluation.opponentMonopolyGain * 0.35 * preset.tradeMonopolyPenalty)) return 'monopolyRisk'
   const acceptanceThreshold = Math.max(25, Math.round(evaluation.givenValue * 0.08 * preset.tradeAcceptanceThreshold))

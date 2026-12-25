@@ -187,9 +187,12 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
           </fieldset>
         </div>
         {recipientPlayer && <TradeOutcome game={game} language={language} proposerId={proposerId} recipientId={recipientPlayer.id} offer={{ properties: offerProperties }} request={{ properties: requestProperties }} />}
-        <p className="trade-form__answer" role="status">{computerAnswer}</p>
         <p className="panel__trade-hint">{ui.panel.tradeRestriction}</p>
-        <button type="submit" disabled={!recipient || nothingSelected}>{ui.panel.reviewSendOffer}</button>
+        {/* Always in view, so that the answer to every change of the offer is seen at once. */}
+        <div className="trade-form__footer">
+          <p className="trade-form__answer" role="status">{computerAnswer}</p>
+          <button type="submit" disabled={!recipient || nothingSelected}>{ui.panel.reviewSendOffer}</button>
+        </div>
       </form>
     </section>
   )
