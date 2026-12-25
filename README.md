@@ -60,7 +60,7 @@ A whole turn fits on one screen that never scrolls. The cards at the top show ev
 
 The game ends when only one player remains solvent. With a round limit it also ends after the last round, and the highest net worth wins. Net worth is cash, plus the price of owned spaces (the mortgage value while mortgaged), plus the building cost of houses and hotels. Ties go to the player with more cash. The Players tab shows everyone's net worth during the game, and the game over screen shows the final standings and game statistics.
 
-A chart shows how everyone's net worth changed from round to round; move the slider to see the amounts of one round. **Games** on the new game screen lists the last 30 games finished on this device and who won how often.
+A chart shows how everyone's net worth changed from round to round; move the slider to see the amounts of one round. **Share the result** hands it to another app as a short message. **Games** on the new game screen lists the last 30 games finished on this device and who won how often.
 
 ### Jail
 

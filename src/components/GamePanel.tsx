@@ -16,6 +16,7 @@ import TokenFigure from './TokenFigure'
 import TradeOutcome from './TradeOutcome'
 import TradeProposalForm from './TradeProposalForm'
 import { getGroupMove } from './propertyMoves'
+import ShareResult from './ShareResult'
 import { useSteadyTap } from './useSteadyTap'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import BuildingIcon from './BuildingIcon'
@@ -629,6 +630,7 @@ export default function GamePanel({
               </tbody>
             </table>
           </div>
+          <ShareResult game={game} language={language} phone={phone} />
           <NetWorthChart game={game} language={language} />
           <GameStatistics game={game} language={language} playerHeading={phone ? standingToken : undefined} />
           <button type="button" className="panel__new-game" onClick={onNewGame} data-dialog-initial-focus>{dictionary.game.newGame}</button>

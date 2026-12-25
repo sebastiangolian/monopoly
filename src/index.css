@@ -2420,6 +2420,16 @@ body {
 }
 
 /* The players keep their colours; the dark edge makes the yellow line visible on a light surface. */
+.share-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-block: 0.75rem;
+}
+.share-result p {
+  margin: 0;
+}
 .net-worth-chart__plot {
   display: grid;
   grid-template-rows: 10rem auto;
@@ -4151,6 +4161,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 
 /* Primary: decisive actions and form submissions. */
 :is(.setup, .game-file) .setup__start,
+.panel__game-over > .panel__new-game,
 .board-center-actions button:not(.board-center-actions__secondary),
 .panel__auction-form button[type='submit'],
 .panel__trade-actions button:first-child,
@@ -4179,6 +4190,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 
 @media (hover: hover) {
   :is(.setup, .game-file) .setup__start:not(:disabled):hover,
+  .panel__game-over > .panel__new-game:not(:disabled):hover,
   .board-center-actions button:not(:disabled):not(.board-center-actions__secondary):hover,
   .panel__auction-form button[type='submit']:not(:disabled):hover,
   .panel__trade-actions button:first-child:not(:disabled):hover,
@@ -4187,7 +4199,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
   .pwa-update button:not(.pwa-update__anyway):not(:disabled):hover,
   .pwa-install button:not(:disabled):hover,
   .app-error__actions button:first-child:not(:disabled):hover,
-  .contextual-decision button:first-child:not(:disabled):hover,
+  .contextual-decision button:first-child:not(.share-result__button):not(:disabled):hover,
   .mobile-action-bar__actions > button:not(.mobile-action-bar__secondary):not(:disabled):hover {
     border-color: var(--color-primary-active);
     background: var(--color-primary-hover);
@@ -4197,6 +4209,7 @@ button:not(.space__details-trigger)[aria-disabled='true'] {
 
 /* Secondary: neutral actions. */
 .board-center-actions .board-center-actions__secondary,
+.contextual-decision .share-result > .share-result__button,
 .setup button:not(.setup__start),
 .mobile-action-bar__actions > .mobile-action-bar__secondary,
 .panel__trade-actions .panel__trade-reject,
