@@ -60,6 +60,7 @@ const es = {
     tradeSettled: "Intercambio: {proposer} entrega {offer}; {recipient} entrega {request}.",
     tradeResponded: "{recipient} {action} el intercambio de {proposer}. {reason}",
     tradeReasonFavourable: "La oferta es claramente beneficiosa.", tradeReasonUnfavourable: "El valor recibido no compensa los activos entregados.", tradeReasonMonopolyRisk: "El intercambio daría al rival un monopolio por una compensación insuficiente.",
+    unpaid: "; aún faltan {amount}",
     debtIncurred: "{debtor} debe {amount} {toCreditor}.",
     debtSettled: "{debtor} paga {toCreditor} una deuda de {amount}.",
     debtBankrupt: "{debtor} se declara en bancarrota con una deuda de {amount} {toCreditor}.",

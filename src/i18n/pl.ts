@@ -60,6 +60,7 @@ const pl = {
     tradeSettled: "Wymiana: {proposer} oddaje {offer}, {recipient} oddaje {request}.",
     tradeResponded: "{recipient} {action} wymianę od gracza {proposer}. {reason}",
     tradeReasonFavourable: "Oferta jest wyraźnie korzystna.", tradeReasonUnfavourable: "Otrzymywana wartość nie rekompensuje oddawanych aktywów.", tradeReasonMonopolyRisk: "Wymiana dałaby przeciwnikowi monopol za zbyt małą rekompensatę.",
+    unpaid: "; brakuje jeszcze {amount}",
     debtIncurred: "{debtor} musi zapłacić {toCreditor} {amount}.",
     debtSettled: "{debtor} spłaca {toCreditor} dług {amount}.",
     debtBankrupt: "{debtor} ogłasza bankructwo, bo nie może zapłacić {toCreditor} {amount}.",

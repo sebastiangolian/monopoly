@@ -24,6 +24,8 @@ function tellsMuch(event: GameEvent): boolean {
     case 'propertyFinancing':
     case 'buildingChanged': return true
     case 'auction': return event.action === 'won'
+    // The payment before it says how much was missing.
+    case 'debt': return event.action === 'settled'
     // A proposed trade stays private until its recipient opens it.
     case 'trade': return event.action === 'accepted'
     default: return false

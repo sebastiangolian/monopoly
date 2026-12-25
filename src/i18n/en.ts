@@ -58,6 +58,7 @@ const en = {
     tradeSettled: "Trade: {proposer} gives {offer}; {recipient} gives {request}.",
     tradeResponded: "{recipient} {action} the trade from {proposer}. {reason}",
     tradeReasonFavourable: "The offer is clearly beneficial.", tradeReasonUnfavourable: "The value offered does not justify the assets given.", tradeReasonMonopolyRisk: "The trade would give the opponent a monopoly for too little compensation.",
+    unpaid: "; {amount} is still owed",
     debtIncurred: "{debtor} owes {amount} {toCreditor}.",
     debtSettled: "{debtor} settled a debt of {amount} {toCreditor}.",
     debtBankrupt: "{debtor} was declared bankrupt while owing {amount} {toCreditor}.",
