@@ -252,6 +252,10 @@ describe('no rent for a player in Jail', () => {
     expect(chooseComputerAction({ ...jailed, houseRules: undefined }, 0, () => 0.5).type).toBe('rollForDoubles')
     expect(chooseComputerAction({ ...jailed, buildings: {} }, 0, () => 0.5).type).toBe('rollForDoubles')
     expect(getAdvice({ ...jailed, players: jailed.players.map((player) => ({ ...player, controller: 'human', difficulty: null })) })).toEqual({ type: 'jail', action: 'payBail', reason: 'rents' })
+    // Nobody moves after the last player of the last round.
+    const last: GameState = { ...jailed, firstPlayer: 1, round: 20, roundLimit: 20 }
+    expect(chooseComputerAction(last, 0, () => 0.5).type).toBe('rollForDoubles')
+    expect(chooseComputerAction({ ...last, round: 15 }, 0, () => 0.5).type).toBe('payBail')
   })
 })
 
@@ -262,4 +266,18 @@ it('games of computers with the new rules come to an end and can be saved', () =
     expect(validateGameState(state)).toBe(true)
     expect(state.events?.some(({ type }) => type === 'rentWaived')).toBe(true)
   }
+}, 30_000)
+
+it('says nothing about auctions in a game without them', () => {
+  const text = (together: HouseRule[]) => describeHouseRule('firstLap', 'usa', 'pl', together).text
+  expect(text(['firstLap'])).toContain('Licytować może każdy.')
+  expect(text(['noAuctions', 'firstLap'])).not.toContain('Licytować')
+})
+
+it('tells a person in Jail before the first lap why to leave', () => {
+  const base = createGame(['Ann', 'Bob'], { houseRules: ['firstLap'] })
+  const jailed = (me: Partial<Player>): GameState => ({ ...base, phase: 'jail', players: base.players.map((player) => player.id === 0 ? { ...player, inJail: true, position: 10, ...me } : player) })
+  const three = (state: GameState): GameState => ({ ...state, players: [...state.players, { ...state.players[1], id: 2, name: 'Cid' }] })
+  expect(getAdvice(three(jailed({})))).toEqual({ type: 'jail', action: 'payBail', reason: 'lap' })
+  expect(getAdvice(three(jailed({ lapped: true })))).toEqual({ type: 'jail', action: 'payBail' })
 })

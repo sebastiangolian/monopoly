@@ -3,7 +3,7 @@ import { timeToEarn } from './ai/trade-strategy'
 import { skipComputerActionsUntilHuman } from './ai/skip-to-human'
 import { validateGameState } from './persistence'
 import { addPlayedTime, expectedLastRound, LONGEST_TURN_MS, minutesLeft } from './playTime'
-import { createGame, endTurn } from './rules'
+import { createGame, endTurn, payDebt, rollAndMove } from './rules'
 import type { GameState } from './state'
 
 const MINUTE = 60_000
@@ -45,6 +45,23 @@ describe('a game with a time limit', () => {
     expect(validateGameState(over)).toBe(true)
     // In the turn before it everybody after that player still has one.
     expect(addPlayedTime(endTurn({ ...before, current: 1 }), 5, 7)).toMatchObject({ phase: 'roll', round: 7, roundLimit: 7 })
+  })
+
+  it('plays a round to its end when somebody has already played in it', () => {
+    // Bob ended the last turn he saw in round 7; the computers after and before him have played since.
+    const start = endTurn(timed({ current: 2, round: 7, phase: 'endTurn', playedMs: 30 * MINUTE - 5 }))
+    const played = endTurn({ ...rollAndMove(start, [1, 3]), phase: 'endTurn', debt: null, debtResumePhase: null })
+    expect(played).toMatchObject({ round: 8, current: 1, phase: 'roll' })
+    expect(addPlayedTime(played, 5, 7)).toMatchObject({ phase: 'roll', round: 8, roundLimit: 8 })
+    // Also after an extra roll of the first player.
+    expect(addPlayedTime({ ...rollAndMove(start, [2, 2]), phase: 'roll' }, 5, 7)).toMatchObject({ phase: 'roll', roundLimit: 8 })
+  })
+
+  it('waits for a debt that the last turn of the round left', () => {
+    const next = endTurn(timed({ current: 2, round: 7, phase: 'endTurn', playedMs: 30 * MINUTE - 5 }))
+    const owing = addPlayedTime({ ...next, phase: 'debt', debtResumePhase: 'roll', debt: { debtorId: 1, creditorId: null, amount: 10 } }, 5, 7)
+    expect(owing).toMatchObject({ phase: 'debt', roundLimit: 7 })
+    expect(payDebt(owing)).toMatchObject({ phase: 'gameOver', round: 7 })
   })
 
   it('leaves computers alone with the end that the clock would bring', () => {

@@ -19,8 +19,8 @@ export type Advice =
   | { type: 'pass'; reason?: 'auction' }
   | { type: 'bid'; limit: number }
   | { type: 'dropOut'; reason: 'value' | 'cash' }
-  /** `rents`: by a house rule the player would collect none in Jail. */
-  | { type: 'jail'; action: 'payBail' | 'useJailCard'; reason?: 'rents' }
+  /** `rents`: by a house rule the player would collect none in Jail; `lap`: they cannot buy before passing GO. */
+  | { type: 'jail'; action: 'payBail' | 'useJailCard'; reason?: 'rents' | 'lap' }
   | { type: 'jail'; action: 'rollForDoubles'; reason: 'safe' | 'cash' | 'last' }
   | { type: 'build'; propertyIndex: number; building: 'house' | 'hotel' }
   /** A trade that both sides gain by. */
@@ -81,7 +81,7 @@ export function getAdvice(game: GameState): Advice | null {
     }
     case 'jail': {
       const action = choose()
-      if (action === 'payBail' || action === 'useJailCard') return { type: 'jail', action, ...(losesRentInJail(game, actor.id) ? { reason: 'rents' as const } : {}) }
+      if (action === 'payBail' || action === 'useJailCard') return { type: 'jail', action, ...(losesRentInJail(game, actor.id) ? { reason: 'rents' as const } : game.houseRules?.includes('firstLap') && !actor.lapped ? { reason: 'lap' as const } : {}) }
       const affordable = canPayBail(game) && actor.cash - getEdition(game.editionId).economy.jailBail >= getCashReserve(asComputer, actor.id)
       // The third try ends the stay in any case; a held card would cost nothing.
       const reason = jailAttemptsLeft(actor) <= 1 ? 'last' : affordable || actor.jailFreeCards.length > 0 ? 'safe' : 'cash'

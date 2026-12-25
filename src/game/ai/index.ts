@@ -8,6 +8,7 @@ import {
 import type { GameState } from '../state'
 import { getCashReserve } from './cash-reserve'
 import { getDifficultyPreset, shouldMakeSuboptimalMove } from './difficulty'
+import { timeToEarn } from './trade-strategy'
 
 /** One domain action selected for the computer-controlled player who must act now. */
 export type ComputerAction =
@@ -50,9 +51,13 @@ function isLateGame(state: GameState): boolean {
     (purchasableIndexes.length > 0 && ownedCount / purchasableIndexes.length >= 0.6)
 }
 
+/** What `timeToEarn` says when everybody else moves once more. */
+const ONE_ROUND = 0.2
+
 /** By a house rule Jail costs the rents: true when the player's own spaces earn more than those of the richest rival. */
 export function losesRentInJail(state: GameState, playerId: number): boolean {
-  if (!state.houseRules?.includes('noRentInJail')) return false
+  // In the last round nothing can be earned any more.
+  if (!state.houseRules?.includes('noRentInJail') || timeToEarn(state) <= ONE_ROUND) return false
   const edition = getEdition(state.editionId)
   const income = new Map<number, number>()
   for (const [index, owner] of Object.entries(state.owners)) {
