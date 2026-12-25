@@ -34,9 +34,9 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       },
     })
 
-    test('jail badge and property chips are axe-clean in every language and edition', async ({ game, page }) => {
-      void game // installs the fixture before the app loads
-      for (const locale of locales) {
+    for (const locale of locales) {
+      test(`jail badge and property chips are axe-clean in every edition, ${locale.code}`, async ({ game, page }) => {
+        void game // installs the fixture before the app loads
         for (const edition of editions) {
           const label = `${viewport.width} ${locale.code}/${edition}`
           await page.goto('/')
@@ -69,7 +69,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
           }))
           expect(violations, `${label}: ${JSON.stringify(violations, null, 2)}`).toEqual([])
         }
-      }
-    })
+      })
+    }
   })
 }
