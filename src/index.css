@@ -4347,3 +4347,45 @@ fieldset:disabled > legend {
 .board .space__name-abbreviation {
   letter-spacing: -0.03em;
 }
+
+/* Forced colours (high contrast): the board, the dice, the pieces and the colour groups are pictures that
+   mean something, so they keep their colours; a choice that was only a background gets the system's own. */
+@media (forced-colors: active) {
+  .board,
+  .dice,
+  .token,
+  .player-hud__token,
+  .setup__player-token,
+  .start-hero__piece,
+  .setup__edition-strip,
+  .panel__auction-token,
+  .panel__auction-band,
+  .panel__property-houses,
+  .panel__property-swatch,
+  .panel__owned-buildings,
+  .group-progress,
+  .rent-strip svg,
+  .money-transfer {
+    forced-color-adjust: none;
+  }
+
+  .space-dialog {
+    forced-color-adjust: auto;
+  }
+
+  .setup__segmented label:has(input:checked),
+  .setup__edition:has(input:checked) .setup__edition-text,
+  .panel .mobile-panel-tabs button[aria-selected='true'],
+  .trade-form__chip:has(input:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .setup__edition:has(input:checked),
+  .player-hud__card.is-current,
+  .panel__auction-participants li[aria-current] {
+    outline: 4px solid Highlight;
+    outline-offset: -4px;
+  }
+}
