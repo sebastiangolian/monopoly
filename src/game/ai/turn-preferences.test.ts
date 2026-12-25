@@ -14,7 +14,7 @@ describe('computer turn speed preference', () => {
   it.each([['slow', true], ['normal', true], ['fast', true], ['instant', false]] as const)('movement synchronization for %s speed is %s', (speed, expected) => {
     expect(shouldWaitForBoardMovement(speed)).toBe(expected)
   })
-  it.each([['slow', 1200], ['normal', 600], ['fast', 150], ['instant', 0]] as const)('maps %s to %i ms', (speed, delay) => {
+  it.each([['slow', 1200], ['normal', 600], ['fast', 150], ['instant', 8]] as const)('maps %s to %i ms', (speed, delay) => {
     expect(getComputerTurnDelay(speed)).toBe(delay)
   })
   it.each(['slow', 'normal', 'fast', 'instant'] as const)('persists %s independently in device storage', (speed) => {

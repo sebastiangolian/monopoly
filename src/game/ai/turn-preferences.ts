@@ -8,7 +8,8 @@ export const COMPUTER_TURN_DELAYS: Record<ComputerTurnSpeed, number> = {
   slow: 1200,
   normal: 600,
   fast: 150,
-  instant: 0,
+  // Not 0: React must finish one move before the next, or it takes the chain for an endless loop and throws.
+  instant: 8,
 }
 
 type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem'>
