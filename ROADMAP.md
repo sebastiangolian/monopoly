@@ -283,6 +283,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | A shorter game: spaces from the start and an end at the first bankruptcy | #325 |
 | What is still owed after a partial payment, in words | #326 |
 | A board with the player's own names | #327 |
+| Hard computers build boldly and win more | #328 |
 
 ## Definition of done (version 1.0)
 

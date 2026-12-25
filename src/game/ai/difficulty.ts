@@ -44,7 +44,8 @@ export const COMPUTER_DIFFICULTY_PRESETS: Readonly<Record<'easy' | 'normal' | 'h
     cashReserveMultiplier: 0.8,
     purchaseReserveMultiplier: 0.45,
     auctionValuationMultiplier: 1.1,
-    buildingAppetite: 1.7,
+    // Simulated games: with 1.7 hard computers lost about 7 of 10 games against the same computers with 6 or more.
+    buildingAppetite: 10,
     tradeAcceptanceThreshold: 1.5,
     tradeMonopolyPenalty: 2,
     tradeProposalFairness: 0.5,
