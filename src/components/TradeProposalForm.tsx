@@ -122,7 +122,8 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
     const refusal = tradeRefusal(game, proposerId, recipientPlayer.id, offer, request)
     if (!refusal) return { text: say(ui.panel.computerLikesTrade) }
     const price = cashToAgree(game, proposerId, recipientPlayer.id, offer, request)
-    if (!price) return { text: say(ui.panel.computerNeverAgrees) }
+    // Asked for cash and nothing else, it simply wants something for it.
+    if (!price) return { text: say(request.properties.length + request.jailFreeCards.length > 0 ? ui.panel.computerNeverAgrees : ui.panel.computerWantsMore) }
     return {
       text: say(refusal === 'monopolyRisk' ? ui.panel.computerFearsMonopoly : ui.panel.computerWantsMore),
       price,

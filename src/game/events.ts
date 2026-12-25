@@ -1,4 +1,4 @@
-import type { DeckName, Phase, TradeAssets } from './state'
+import type { DeckName, Phase, PlayerController, TradeAssets } from './state'
 
 /** Stable, serializable description of one domain transition in a game. */
 export type GameEventBase = {
@@ -29,6 +29,8 @@ export type GameEvent =
   | (GameEventBase & { type: 'bankruptcy'; debtorId: number; creditorId: number | null; cashTransferred: number; propertyIndices: readonly number[]; jailFreeCardsReturned: readonly DeckName[] })
   | (GameEventBase & { type: 'propertyFinancing'; action: 'mortgaged' | 'unmortgaged'; propertyIndex: number; amount: number })
   | (GameEventBase & { type: 'buildingChanged'; action: 'builtHouse' | 'builtHotel' | 'soldBuilding'; propertyIndex: number; previousLevel: number | 'hotel' | null; nextLevel: number | 'hotel' | null; amount: number })
+  /** Names as they were: later the players may be called differently again. */
+  | (GameEventBase & { type: 'playerChanged'; name: string; previousName: string; controller: PlayerController; previousController: PlayerController })
   | (GameEventBase & { type: 'turnEnded'; nextPlayerId: number; phase: Phase })
   | (GameEventBase & { type: 'gameWon'; winnerId: number })
 

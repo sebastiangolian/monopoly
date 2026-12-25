@@ -325,7 +325,10 @@ export default function GamePanel({
       initialFocus.focus({ preventScroll: game.phase === 'trade' || game.phase === 'gameOver' })
       lastFocused = initialFocus
     }
+    // A window on top, such as the form for a player, has the keyboard to itself.
+    const isCovered = () => document.querySelector('dialog[open]') !== null
     function handleFocusIn(event: FocusEvent) {
+      if (isCovered()) return
       const target = event.target
       if (target instanceof HTMLElement && activeDialog.contains(target)) {
         lastFocused = target
@@ -337,6 +340,7 @@ export default function GamePanel({
       fallback.focus()
     }
     function handleKeyDown(event: KeyboardEvent) {
+      if (isCovered()) return
       if (event.key === 'Escape') {
         if (canDismiss) {
           event.preventDefault()
@@ -646,7 +650,7 @@ export default function GamePanel({
         : game.lastCard && !closedNotices.includes(game.lastCard) && !sheetsWait && lastDrawnCardId !== readCardId &&
           drawnCard(game.lastCard.deck, game.lastCard.text, noticeClose(game.lastCard))}
       {game.phase === 'jail' && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
-        <section ref={jailDialogRef} className="contextual-decision mobile-game-sheet panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" tabIndex={-1} data-game-sheet="jail">
+        <section ref={jailDialogRef} className="contextual-decision mobile-game-sheet panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" aria-describedby={hints ? 'jail-advice' : undefined} tabIndex={-1} data-game-sheet="jail">
           <h2 id="jail-decision-heading">{dictionary.game.jail}</h2>
           <span className="panel__jail-figure" aria-hidden="true"><SpaceIcon name="jail" /></span>
           <div className="panel__jail-tries">
@@ -660,7 +664,7 @@ export default function GamePanel({
             <strong>{interpolate(ui.panel.jailTries, { remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</strong>
             <p>{interpolate(ui.panel.jailRule, { bail: money(edition.economy.jailBail) })}</p>
           </div>
-          {hints && <AdviceNote game={game} language={language} />}
+          {hints && <AdviceNote id="jail-advice" game={game} language={language} />}
           <div className="panel__debt-actions">
             <button type="button" onClick={onPayBail} disabled={!canPayBail} data-dialog-initial-focus>{ui.panel.payBail} {money(edition.economy.jailBail)}</button>
             {canUseJailCard && <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>}
@@ -669,7 +673,7 @@ export default function GamePanel({
         </section>
       )}
       {game.phase === 'decision' && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
-        <section ref={purchaseDialogRef} className="contextual-decision mobile-game-sheet panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" aria-describedby="purchase-decision-description purchase-pass-hint" tabIndex={-1} data-game-sheet="purchase">
+        <section ref={purchaseDialogRef} className="contextual-decision mobile-game-sheet panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" aria-describedby={`purchase-decision-description${hints ? ' purchase-advice' : ''} purchase-pass-hint`} tabIndex={-1} data-game-sheet="purchase">
           <h2 id="purchase-decision-heading">{ui.panel.buyProperty}</h2>
           <p id="purchase-decision-description" className={`panel__auction-property${purchaseSpace.type === 'property' ? ` space--group-${purchaseSpace.group}` : ''}`}>
             <span
@@ -682,7 +686,7 @@ export default function GamePanel({
           <RentStrip game={game} index={game.players[game.current].position} language={language} />
           <GroupProgress game={game} index={game.players[game.current].position} language={language} />
           {game.players[game.current].cash >= price && <p className="panel__purchase-cash">{ui.panel.cashAfterPurchase} <strong>{money(game.players[game.current].cash - price, language)}</strong></p>}
-          {hints && <AdviceNote game={game} language={language} />}
+          {hints && <AdviceNote id="purchase-advice" game={game} language={language} />}
           <p id="purchase-pass-hint" className="panel__purchase-hint">{game.houseRules?.includes('noAuctions') ? houseRuleTexts[language].passHint : ui.panel.passHint}</p>
           <div className="panel__debt-actions">
             <button type="button" onClick={onBuy} disabled={!canBuy} data-dialog-initial-focus>{ui.panel.buyProperty}<small> {money(price)}</small></button>
@@ -691,7 +695,7 @@ export default function GamePanel({
         </section>
       )}
       {game.phase === 'auction' && !sheetsWait && auction && auctionProperty && (
-        <section ref={auctionDialogRef} className="panel__auction mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="auction-heading" tabIndex={-1} data-game-sheet="auction" data-auction-kind={isBankAuction ? 'bankruptcy' : 'declined-property'}>
+        <section ref={auctionDialogRef} className="panel__auction mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="auction-heading" aria-describedby={hints ? 'auction-advice' : undefined} tabIndex={-1} data-game-sheet="auction" data-auction-kind={isBankAuction ? 'bankruptcy' : 'declined-property'}>
           <h2 id="auction-heading">{isBankAuction ? ui.panel.auctionTitleBankruptcy : ui.panel.auctionTitleProperty}</h2>
           {isBankAuction && (
             <p className="panel__auction-queue">
@@ -722,7 +726,7 @@ export default function GamePanel({
           </dl>
           {auctionBidder ? (
             <>
-              {hints && <AdviceNote game={game} language={language} />}
+              {hints && <AdviceNote id="auction-advice" game={game} language={language} />}
               <form className="panel__auction-form" onSubmit={(event) => {
                 event.preventDefault()
                 const amount = Number(auctionBid)
@@ -1222,7 +1226,7 @@ export default function GamePanel({
               {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__badge panel__badge--debt"> {ui.panel.mustActNow}</span>}
               {!p.bankrupt && (
                 <div className="panel__net-worth">
-                  {onChangePlayer && game.phase !== 'gameOver' && <ChangePlayer game={game} player={p} language={language} onChange={(change) => onChangePlayer(p.id, change)} onOpenChange={onChangingPlayer} />}
+                  {onChangePlayer && game.phase !== 'gameOver' && <ChangePlayer key={openedGames} game={game} player={p} language={language} onChange={(change) => onChangePlayer(p.id, change)} onOpenChange={onChangingPlayer} />}
                   <span>{dictionary.game.netWorth}: <strong>{money(calculateNetWorth(game, p.id), language)}</strong></span>
                 </div>
               )}

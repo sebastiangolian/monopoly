@@ -59,13 +59,19 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       await page.keyboard.press('Escape')
       await expect(dialog).toHaveCount(0)
 
-      // Somebody else sits down in place of the computer.
+      // Somebody else sits down in place of the computer, but not with a name in use.
       await change.first().click()
+      await dialog.locator('input[type="text"]').fill('jan')
+      await page.keyboard.press('Enter')
+      await expect(dialog.getByRole('alert')).toHaveText(t.nameTaken)
+      expect(await dialog.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
       await dialog.getByText(ui.humanPlayer, { exact: true }).click()
       await dialog.locator('input[type="text"]').fill('Ola')
       await page.keyboard.press('Enter')
       await expect(page.locator('.player-hud')).toContainText('Ola')
       expect(await players(page)).toEqual([['Ola', 'human', null], ['Jan', 'human', null]])
+      await page.locator('#mobile-tab-log').click()
+      await expect(page.locator('.game-log')).toContainText(t.logPerson.replace('{name}', 'Ola'))
       await page.reload()
       await page.getByRole('button', { name: ui.resumeGame }).click()
       await expect(page.locator('.player-hud')).toContainText('Ola')
@@ -86,5 +92,61 @@ test.describe('a computer that is thinking', () => {
     expect(await events()).toBe(before)
     await page.keyboard.press('Escape')
     await expect.poll(events).toBeGreaterThan(before)
+  })
+})
+
+test.describe('while something else happens', () => {
+  test.use({ viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true })
+
+  test('the form closes when another window opens a different game', async ({ page, context }) => {
+    await page.goto('/')
+    await page.locator('.setup__start').click()
+    await page.locator('#mobile-tab-players').click()
+    await page.locator('.change-player__open').first().click()
+    await page.locator('dialog.change-player input[type="text"]').fill('Zoe')
+    const other = await context.newPage()
+    await other.goto('/')
+    await other.locator('.setup--saved > button').nth(1).click()
+    await other.locator('.setup__player-name').first().fill('Kim')
+    await other.locator('form.setup .setup__start').click()
+    await expect(page.locator('.player-hud')).toContainText('Kim')
+    await expect(page.locator('dialog.change-player')).toHaveCount(0)
+  })
+
+  test.describe('a piece on the move', () => {
+    test.use({ e2eConfig: { dice: [1, 2] } })
+    test('the keyboard stays in the form', async ({ game, page }) => {
+      void game
+      await page.goto('/')
+      await page.locator('.setup__start').click()
+      await page.locator('#mobile-tab-players').click()
+      await page.locator(act).first().click()
+      await page.locator('.change-player__open').first().click()
+      // The piece arrives, and the decision to buy opens behind the form.
+      await expect(page.locator('[data-game-sheet="purchase"]')).toHaveCount(1, { timeout: 10_000 })
+      const dialog = page.locator('dialog.change-player')
+      await dialog.locator('input[type="text"]').focus()
+      await page.keyboard.press('Tab')
+      await expect(dialog.locator('input[value="human"]')).toBeFocused()
+      await page.keyboard.press('Tab')
+      await expect(dialog.locator('button[type="submit"]')).toBeFocused()
+    })
+  })
+
+  test.describe('a card on the table', () => {
+    // 3 + 4: Chance, with "Advance to Boardwalk" on top.
+    test.use({ e2eConfig: { dice: [3, 4], cardOrder: { chance: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] } } })
+    test('a computer that takes over reads it and goes on', async ({ game, page }) => {
+      void game
+      await page.goto('/')
+      await page.locator('.setup__start').click()
+      await page.locator('#mobile-tab-players').click()
+      await page.locator(act).first().click()
+      await page.locator('.change-player__open').first().click()
+      await expect(page.locator('.card-draw')).toHaveCount(1, { timeout: 10_000 })
+      await page.locator('dialog.change-player').getByText('Computer', { exact: true }).click()
+      await page.locator('dialog.change-player button[type="submit"]').click()
+      await expect(page.locator('.player-hud .is-current, .player-hud [aria-current="true"]').first()).toContainText('Player 2', { timeout: 20_000 })
+    })
   })
 })

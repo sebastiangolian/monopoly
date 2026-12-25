@@ -170,4 +170,23 @@ describe('the sum a computer would take', () => {
     expect(whole.offer).toBeGreaterThan(plain.offer)
     expect(cashToAgree(table({ [third]: 1 }, 50), 0, 1, empty, last)).toBeNull()
   })
+
+  it('leaves the interest for a mortgaged street, which is due at once', () => {
+    const boardwalk = 39
+    const request = { ...empty, properties: [boardwalk] }
+    const free = cashToAgree({ ...table({ [boardwalk]: 1 }, 5000), mortgaged: [boardwalk] }, 0, 1, empty, request)!.offer
+    // $400 is the price: $200 the mortgage, $20 the interest.
+    const exact = { ...table({ [boardwalk]: 1 }, free), mortgaged: [boardwalk] }
+    expect(cashToAgree(exact, 0, 1, empty, request)).toBeNull()
+    const enough = { ...table({ [boardwalk]: 1 }, free + 20), mortgaged: [boardwalk] }
+    const price = cashToAgree(enough, 0, 1, empty, request)!
+    const done = advanceComputerState(proposeTrade(enough, 0, 1, { ...empty, cash: price.offer }, request))
+    expect(done.owners[boardwalk]).toBe(0)
+    expect(done.debt).toBeNull()
+  })
+
+  it('never advises paying for nothing', () => {
+    expect(cashToAgree(table({}), 0, 1, empty, { ...empty, cash: 100 })).toBeNull()
+    expect(cashToAgree(table({ [first]: 0 }), 0, 1, { ...empty, properties: [first] }, { ...empty, cash: 2000 })?.offer ?? 0).toBe(0)
+  })
 })

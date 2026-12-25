@@ -41,7 +41,7 @@ const DOUBLE_TAP_DELAY = 320
 const JAIL_PAUSE_MS = 500
 const JAIL_LEAP_MS = 700
 /** How long the card of a computer player lies on the table before the piece goes on. */
-const COMPUTER_CARD_MS = 1500
+export const COMPUTER_CARD_MS = 1500
 /** Time a token takes to hop to the next space. A card can send it round the board, so long ways go faster. */
 const STEP_MS = 170
 const LONGEST_MOVE_MS = 2400

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { advanceComputerState, getComputerActorId } from './ai/driver'
-import { changePlayer, isLastPerson } from './change-player'
-import { readGameSave, saveGame } from './persistence'
+import { changePlayer, isLastPerson, isNameTaken } from './change-player'
+import { isEarlierMoment, readGameSave, saveGame } from './persistence'
 import { createGame, rollAndMove } from './rules'
 
 const game = createGame(['Ann', 'Bob'])
@@ -12,10 +12,11 @@ describe('changing a player during the game', () => {
     const deciding = rollAndMove(game, [1, 2])
     expect(deciding.phase).toBe('decision')
     const left = changePlayer(deciding, 0, computer)
-    expect(left).toEqual({ ...deciding, players: [{ ...deciding.players[0], controller: 'computer', difficulty: 'hard' }, deciding.players[1]] })
+    const changed = { type: 'playerChanged', actorId: 0, name: 'Ann', previousName: 'Ann', controller: 'computer', previousController: 'human' }
+    expect(left).toMatchObject({ ...deciding, events: [...deciding.events!, changed], players: [{ ...deciding.players[0], controller: 'computer', difficulty: 'hard' }, deciding.players[1]] })
     expect(getComputerActorId(left)).toBe(0)
     expect(advanceComputerState(left, () => 0.5).owners).toEqual({ 3: 0 })
-    expect(changePlayer(left, 0, { ...computer, controller: 'human' })).toEqual(deciding)
+    expect(changePlayer(left, 0, { ...computer, controller: 'human' }).players).toEqual(deciding.players)
   })
 
   it('takes a new name, but never an empty or a longer one', () => {
@@ -23,6 +24,20 @@ describe('changing a player during the game', () => {
     expect(rename('  Zoe ')).toBe('Zoe')
     expect(rename('   ')).toBe('Bob')
     expect(rename('x'.repeat(30))).toBe('x'.repeat(20))
+  })
+
+  it('never gives two players the same name', () => {
+    expect(isNameTaken(game, 1, ' ann ')).toBe(true)
+    expect(isNameTaken(game, 1, 'Bob')).toBe(false)
+    expect(changePlayer(game, 1, { name: 'ANN', controller: 'human', difficulty: 'normal' })).toBe(game)
+  })
+
+  it('is a later moment of the same game, also with a new name', () => {
+    const played = rollAndMove(game, [1, 2])
+    const renamed = changePlayer(played, 1, { name: 'Eve', controller: 'computer', difficulty: 'easy' })
+    expect(isEarlierMoment(played, renamed)).toBe(true)
+    expect(isEarlierMoment(renamed, played)).toBe(false)
+    expect(isEarlierMoment(played, changePlayer(played, 0, computer))).toBe(true)
   })
 
   it('keeps one person at the table', () => {

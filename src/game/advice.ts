@@ -3,7 +3,7 @@ import { chooseAuctionBid } from './ai/auction-strategy'
 import { chooseHotelToBuild, chooseHouseToBuild } from './ai/building-strategy'
 import { getCashReserve } from './ai/cash-reserve'
 import { chooseComputerAction } from './ai/index'
-import { canBuy, canPayBail } from './rules'
+import { canBuy, canPayBail, jailAttemptsLeft } from './rules'
 import type { GameState } from './state'
 
 export type Advice =
@@ -14,7 +14,7 @@ export type Advice =
   | { type: 'bid'; limit: number }
   | { type: 'dropOut'; reason: 'value' | 'cash' }
   | { type: 'jail'; action: 'payBail' | 'useJailCard' }
-  | { type: 'jail'; action: 'rollForDoubles'; reason: 'safe' | 'cash' }
+  | { type: 'jail'; action: 'rollForDoubles'; reason: 'safe' | 'cash' | 'last' }
   | { type: 'build'; propertyIndex: number; building: 'house' | 'hotel' }
 
 function whyBuy(game: GameState, playerId: number, index: number): Advice {
@@ -53,12 +53,15 @@ export function getAdvice(game: GameState): Advice | null {
       const action = choose()
       if (action === 'payBail' || action === 'useJailCard') return { type: 'jail', action }
       const affordable = canPayBail(game) && actor.cash - getEdition(game.editionId).economy.jailBail >= getCashReserve(asComputer, actor.id)
-      return { type: 'jail', action: 'rollForDoubles', reason: affordable ? 'safe' : 'cash' }
+      // The third try ends the stay in any case; a held card would cost nothing.
+      const reason = jailAttemptsLeft(actor) <= 1 ? 'last' : affordable || actor.jailFreeCards.length > 0 ? 'safe' : 'cash'
+      return { type: 'jail', action: 'rollForDoubles', reason }
     }
     case 'endTurn': {
-      const house = chooseHouseToBuild(asComputer, actor.id)
-      const best = house ?? chooseHotelToBuild(asComputer, actor.id)
-      return best && { type: 'build', propertyIndex: best.propertyIndex, building: house ? 'house' : 'hotel' }
+      // In the order of the computer player.
+      const hotel = chooseHotelToBuild(asComputer, actor.id)
+      const best = hotel ?? chooseHouseToBuild(asComputer, actor.id)
+      return best && { type: 'build', propertyIndex: best.propertyIndex, building: hotel ? 'hotel' : 'house' }
     }
     default: return null
   }
