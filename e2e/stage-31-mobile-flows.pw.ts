@@ -103,7 +103,7 @@ test.describe('Stage 31 deterministic debt flows', () => {
     await expect(debt).toHaveAttribute('aria-modal', 'true')
     await expect(debt).toContainText('$15')
 
-    await (await settled(debt)).getByRole('button', { name: 'Properties' }).click()
+    await (await settled(debt)).locator('.panel__debt-manage').click()
     await expect(debt).toBeHidden()
     const properties = page.locator('.panel__properties')
     await expect(properties).toBeVisible()

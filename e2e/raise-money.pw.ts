@@ -90,7 +90,8 @@ test.describe('a trade instead of a mortgage', () => {
     await page.locator('.panel__raise-money').click()
     await page.locator('.space').nth(15).locator('.space__details-trigger').click()
     await page.locator('.space-dialog__trade').click()
-    await expect(page.locator('[data-game-sheet="trade-create"]')).toBeVisible()
+    // With the focus inside, the form also listens to the keyboard.
+    await expect(page.locator('[data-game-sheet="trade-create"] .mobile-game-sheet__close')).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(page.locator('[data-game-sheet="purchase"]')).toBeVisible()
   })
