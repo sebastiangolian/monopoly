@@ -321,7 +321,7 @@ describe('Board property indicators and details', () => {
       <Space space={edition.spaces[1].space} index={1} side="bottom" style={{}} game={game} language="en" />,
     )
     expect(markup).toContain('Gdańsk')
-    expect(markup).toContain('60 zł')
+    expect(markup).toContain('60\u00a0zł')
   })
 
   it('shows railroad rent tiers and mortgage value', () => {

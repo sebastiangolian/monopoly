@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getEdition } from '../editions'
-import { getPhoneSpaceLabel } from './phoneSpaceLabel'
+import { getNarrowSpaceName, getPhoneSpaceLabel } from './phoneSpaceLabel'
 
 describe('getPhoneSpaceLabel', () => {
   it('keeps the part of the name that identifies the space', () => {
@@ -21,5 +21,11 @@ describe('getPhoneSpaceLabel', () => {
     for (const { space } of getEdition(edition).spaces) {
       expect(getPhoneSpaceLabel(space.name).width, space.name).toBeLessThanOrEqual(space.type === 'property' ? 5 : 6.4)
     }
+  })
+
+  it('keeps the whole name for a list and measures its longest part', () => {
+    const pennsylvania = getNarrowSpaceName('Pennsylvania Avenue')
+    expect(pennsylvania.text).toBe('Pennsyl\u00advania Avenue')
+    expect(pennsylvania.width).toBeGreaterThan(getNarrowSpaceName('Short Line').width)
   })
 })

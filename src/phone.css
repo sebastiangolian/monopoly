@@ -2283,8 +2283,13 @@
   }
 
   /* Six rents in a row, also with large text. */
+  .rent-strip-box {
+    container-type: inline-size;
+    min-width: 0;
+  }
+
   .rent-strip dd {
-    font-size: min(0.85rem, 3.5vw);
+    font-size: min(0.85rem, 3.5vw, 100cqi / (var(--cells) * (var(--longest) * 0.66 + 0.5)));
   }
 
   /* A title deed: the street's name on its colour, the price below. */
@@ -2363,8 +2368,40 @@
   }
 
   .group-progress__name {
-    max-width: 100%;
+    container-type: inline-size;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Small enough for the longest part of the name, so that no word breaks in the middle. */
+  .group-progress__name > span:first-child {
+    display: block;
+    font-size: min(1em, 94cqi / var(--name-width));
+    hyphens: manual;
+    -webkit-hyphens: manual;
     overflow-wrap: anywhere;
+  }
+
+  /* Too narrow for the piece beside the name: it sits on the corner, and a street without an owner has none. */
+  @media (max-width: 22rem) and (orientation: portrait) {
+    ul.group-progress > li {
+      position: relative;
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0.2rem 2px;
+      text-align: center;
+    }
+
+    ul.group-progress .group-progress__mark {
+      position: absolute;
+      top: max(-0.95rem, -16px);
+      right: -0.15rem;
+      width: min(1.05rem, 18px);
+      height: min(1.05rem, 18px);
+    }
+
+    ul.group-progress .group-progress__mark:not([data-player-number]) {
+      display: none;
+    }
   }
 
   .panel__debt-actions > button:has(> small) {

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import { PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from '../game/rents'
@@ -40,8 +40,9 @@ export default function RentStrip({ game, index, language }: { game: GameState; 
   if (cells.length === 0) return null
 
   return (
-    <div role="group" aria-label={ui.rentTable}>
-      <dl className="rent-strip">
+    <div role="group" className="rent-strip-box" aria-label={ui.rentTable}>
+      {/* CSS sizes the amounts so that the longest one fits its cell. */}
+      <dl className="rent-strip" style={{ '--cells': cells.length, '--longest': Math.max(...cells.map(({ value }) => value.length)) } as CSSProperties}>
         {cells.map((cell) => (
           <div key={cell.label}>
             <dt><span className="sr-only">{cell.label}</span><span aria-hidden="true">{cell.symbol}</span></dt>
