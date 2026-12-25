@@ -2359,11 +2359,15 @@
 
   .panel__jail-dice {
     display: flex;
-    gap: 0.5rem;
+    gap: min(0.5rem, 2vw);
+    min-width: 0;
   }
 
+  /* Three pairs share the width, also when the browser's text is enlarged. */
   .panel__jail-dice svg {
+    flex: 0 1 3rem;
     width: 3rem;
+    min-width: 0;
     fill: #fffdf6;
     stroke: #26332c;
     stroke-linejoin: round;
@@ -3107,7 +3111,7 @@
     border-radius: 0.6rem;
     background: var(--group-color, #d8dcd9);
     color: var(--group-ink, #17231d);
-    font-size: 1.2rem;
+    font-size: min(1.2rem, 5.6vmin);
     line-height: 1.15;
   }
 
@@ -3194,7 +3198,7 @@
   .trade-form__header h2 {
     padding: 0;
     border: 0;
-    font-size: 1.1rem;
+    font-size: min(1.1rem, 5vw);
   }
 
   .trade-form__description {
@@ -3230,8 +3234,16 @@
     font-size: 0.78rem;
   }
 
-  .trade-form__group-title {
-    font-size: 0.85rem;
+  /* Half of the screen for the longest word, "nieruchomości": it follows enlarged text only as far as it fits. */
+  .trade-form__sides .trade-form__group-title {
+    font-size: min(0.85rem, 4vw);
+  }
+
+  .trade-form__sides legend {
+    max-width: 100%;
+    padding-inline: 0.2rem;
+    font-size: min(1rem, 4.4vw);
+    white-space: nowrap;
   }
 
   /* Five digits need the whole field, also in a wide system font. */
@@ -3239,8 +3251,8 @@
     padding-inline: 0.15rem;
   }
 
-  /* Below that width five digits do not fit between the buttons. */
-  @media (max-width: 389px) {
+  /* Below 390px, or the same width in enlarged text, five digits do not fit between the buttons. */
+  @media (max-width: 24.34rem), (orientation: landscape) and (max-width: 38rem) {
     .trade-form__cash {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -3259,7 +3271,7 @@
     min-height: 2.75rem;
     padding: 0.2rem 0.45rem;
     border-radius: 0.6rem;
-    font-size: 0.82rem;
+    font-size: min(0.82rem, 3.8vw);
     line-height: 1.15;
   }
 
@@ -3282,6 +3294,14 @@
 
   .trade-form__chips .trade-form__chip {
     padding-inline-start: 0.95rem;
+  }
+
+  @media (max-width: 18rem) {
+    .trade-form__chips .trade-form__chip {
+      gap: 0.2rem;
+      padding-inline: 0.8rem 0.25rem;
+      font-size: max(11px, 3.4vw);
+    }
   }
 
   @media (max-width: 349px) {
