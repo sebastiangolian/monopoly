@@ -5,7 +5,7 @@ import { CLASSIC_RAILROAD_RENTS, CLASSIC_UTILITY_MULTIPLIERS, HOUSE_COST_BY_GROU
 import { DEFAULT_EDITION, DEFAULT_EDITION_ID, getEdition } from '../editions'
 import type { Edition, EditionCard } from '../editions/types'
 import type { GameEvent, GameEventPayload } from './events'
-import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Player, type TradeAssets, type TradeResumePhase, getTradeOfferKey } from './state'
+import { playersAfterActiveInTurnOrder, type DeckName, type FinalStanding, type GameState, type Phase, type Player, type TradeAssets, type TradeResumePhase, getTradeOfferKey } from './state'
 
 export const STARTING_CASH = DEFAULT_EDITION.economy.startingCash
 export const GO_SALARY = DEFAULT_EDITION.economy.goSalary
@@ -237,9 +237,12 @@ export function calculateRepairCost(
 }
 
 /** Mortgage an owned purchasable space and credit its owner with half its price. */
+/** A person may also raise money for the purchase or the bail they are deciding on. */
+const MONEY_RAISING_PHASES: readonly Phase[] = ['jail', 'roll', 'decision', 'endTurn', 'debt']
+
 export function mortgageProperty(state: GameState, index: number): GameState {
   if (
-    !['roll', 'endTurn', 'debt'].includes(state.phase) ||
+    !MONEY_RAISING_PHASES.includes(state.phase) ||
     !Number.isInteger(index) ||
     index < 0 ||
     index >= getSpaces(state).length
@@ -315,7 +318,7 @@ export function availableHotelSupply(state: GameState): number {
  */
 export function sellBuilding(state: GameState, index: number): GameState {
   if (
-    !['roll', 'endTurn', 'debt'].includes(state.phase) ||
+    !MONEY_RAISING_PHASES.includes(state.phase) ||
     !Number.isInteger(index) ||
     index < 0 ||
     index >= getSpaces(state).length
@@ -818,7 +821,9 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
     case 'railroad':
     case 'utility':
       if (ownerId === undefined) {
-        if (player.cash < space.price) {
+        const decision: GameState = { ...state, phase: 'decision', message: `${landed} Buy it for ${space.price}?` }
+        // A person who can raise what is missing decides; for everyone else the auction starts at once.
+        if (player.cash < space.price && !canRaiseMissing(decision)) {
           if (hasRule(state, 'noAuctions')) return leaveWithBank({ ...state, message: `${landed} ${player.name} cannot afford ${space.name}.` }, position, true)
           return startAuction({
             ...state,
@@ -826,7 +831,7 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
             message: `${landed} ${player.name} cannot afford ${space.name}; auction starts.`,
           }, position)
         }
-        return { ...state, phase: 'decision', message: `${landed} Buy it for ${space.price}?` }
+        return decision
       }
       if (ownerId !== player.id) {
         if (state.mortgaged.includes(position)) {
@@ -1957,6 +1962,33 @@ export function dropOutOfAuction(state: GameState, playerId: number): GameState 
   }
   const withPass = recordEvent(updated, { type: 'auction', action: 'passed', propertyIndex: auction.propertyIndex, bidderId: playerId }, playerId)
   return nextAuction.currentBidderId === null ? finishAuction(withPass) : withPass
+}
+
+/** The price or the bail that the player on turn decides on; null when there is nothing to pay for. */
+export function getDecisionCost(state: GameState): number | null {
+  if (state.phase === 'jail') return getEditionForState(state).economy.jailBail
+  return state.phase === 'decision' ? getPrice(state, state.players[state.current].position) : null
+}
+
+/** What the person lacks for the purchase or the bail in front of them; null when they can pay or have to decide nothing. */
+export function missingMoney(game: GameState): number | null {
+  const cost = getDecisionCost(game)
+  const player = game.players[game.current]
+  return cost !== null && player.controller !== 'computer' && player.cash < cost ? cost - player.cash : null
+}
+
+/** True when mortgages and sold buildings would bring in what is missing. The rules themselves are asked, step by step. */
+export function canRaiseMissing(game: GameState): boolean {
+  if (missingMoney(game) === null) return false
+  let state = game
+  for (let before: GameState | null = null; before !== state;) {
+    before = state
+    for (const index of ownedBy(state.owners, state.players[state.current].id)) {
+      if (missingMoney(state) === null) return true
+      state = mortgageProperty(sellBuilding(state, index), index)
+    }
+  }
+  return missingMoney(state) === null
 }
 
 export function canBuy(state: GameState): boolean {

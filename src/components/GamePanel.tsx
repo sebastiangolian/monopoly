@@ -10,6 +10,8 @@ import TokenFigure from './TokenFigure'
 import TradeProposalForm from './TradeProposalForm'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import type { PlayerChange } from '../game/change-player'
+import { getDecisionCost, missingMoney } from '../game/rules'
+import { raiseMoneyTexts } from '../i18n/raiseMoney'
 import { undoTexts } from '../i18n/undo'
 import type { Debt, DeckName, GameState, TradeAssets } from '../game/state'
 import type { ComputerTurnSpeed } from '../game/ai/turn-preferences'
@@ -174,16 +176,24 @@ export default function GamePanel({
   )
   // The debt dialog shows on every tab. Its Properties button sets this key to hide that one debt
   // while the player mortgages or sells; the Game tab or a different debt shows the dialog again.
-  const [hiddenDebtKey, setHiddenDebtKey] = useState<string | null>(null)
+  const [hiddenSheetKey, setHiddenSheetKey] = useState<string | null>(null)
   const debtKey = game.phase === 'debt' && game.debt
     ? `${game.debt.debtorId}:${game.debt.creditorId}:${game.debt.amount}`
     : null
   // Once the debt is settled, forget the hidden one so a later identical debt opens again.
-  if (debtKey === null && hiddenDebtKey !== null) setHiddenDebtKey(null)
-  const debtSheetOpen = debtKey !== null && debtKey !== hiddenDebtKey && !tradeSheetOpen && !sheetsWait
+  if (debtKey === null && getDecisionCost(game) === null && hiddenSheetKey !== null) setHiddenSheetKey(null)
+  // The same for a purchase or bail that a person raises money for.
+  const missing = missingMoney(game)
+  const decisionKey = getDecisionCost(game) === null ? null : `${game.phase}:${game.current}`
+  const decisionOpen = decisionKey !== hiddenSheetKey
+  const debtSheetOpen = debtKey !== null && debtKey !== hiddenSheetKey && !tradeSheetOpen && !sheetsWait
   const selectTab = (tab: 'game' | 'players' | 'properties' | 'log') => {
-    if (tab === 'game') setHiddenDebtKey(null)
+    if (tab === 'game') setHiddenSheetKey(null)
     setMobileTab(tab)
+  }
+  const raiseMoney = () => {
+    setHiddenSheetKey(decisionKey)
+    setMobileTab('properties')
   }
   const [revealedTrade, setRevealedTrade] = useState<GameState['trade']>(null)
   const tradeRecipientPlayer = game.trade ? game.players.find((player) => player.id === game.trade?.recipientId) : undefined
@@ -316,7 +326,7 @@ export default function GamePanel({
         else if (panelRef.current?.isConnected) panelRef.current.focus()
       }
     }
-  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, computerTradeRecipient, mobileTab, debtSheetOpen, sheetsWait, cardWaits, onRejectTrade])
+  }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, computerTradeRecipient, mobileTab, debtSheetOpen, decisionOpen, sheetsWait, cardWaits, onRejectTrade])
   useEffect(() => {
     if (game.phase !== 'trade' || !tradeRevealed || computerTradeRecipient) return
     tradeAcceptRef.current?.focus({ preventScroll: true })
@@ -438,11 +448,11 @@ export default function GamePanel({
         ? drawnCard(cardStop.card.deck, edition.decks[cardStop.card.deck][cardStop.card.cardId].text, cardStop.resume && <button type="button" className="panel__notice-close" onClick={cardStop.resume} data-dialog-initial-focus>{dictionary.common.continue}</button>, cardWaits)
         : game.lastCard && !closedNotices.includes(game.lastCard) && !sheetsWait && lastDrawnCardId !== readCardId &&
           drawnCard(game.lastCard.deck, game.lastCard.text, noticeClose(game.lastCard))}
-      {game.phase === 'jail' && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
-        <JailSheet game={game} language={language} sheetRef={jailDialogRef} hints={hints} canPayBail={canPayBail} canUseJailCard={canUseJailCard} onPayBail={onPayBail} onUseJailCard={onUseJailCard} onRollForDoubles={onRollForDoubles} />
+      {game.phase === 'jail' && decisionOpen && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
+        <JailSheet game={game} language={language} sheetRef={jailDialogRef} hints={hints} canPayBail={canPayBail} canUseJailCard={canUseJailCard} onPayBail={onPayBail} onUseJailCard={onUseJailCard} onRollForDoubles={onRollForDoubles} onRaiseMoney={raiseMoney} />
       )}
-      {game.phase === 'decision' && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
-        <PurchaseSheet game={game} language={language} sheetRef={purchaseDialogRef} spaceName={spaceName} hints={hints} canBuy={canBuy} onBuy={onBuy} onPass={onPass} />
+      {game.phase === 'decision' && decisionOpen && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
+        <PurchaseSheet game={game} language={language} sheetRef={purchaseDialogRef} spaceName={spaceName} hints={hints} canBuy={canBuy} onBuy={onBuy} onPass={onPass} onRaiseMoney={raiseMoney} />
       )}
       {game.phase === 'auction' && !sheetsWait && game.auction && (
         <AuctionSheet game={game} language={language} auction={game.auction} sheetRef={auctionDialogRef} isBankAuction={isBankAuction} hints={hints} onAuctionBid={onAuctionBid} onAuctionDropOut={onAuctionDropOut} />
@@ -450,7 +460,7 @@ export default function GamePanel({
       {game.phase === 'debt' && !sheetsWait && game.debt && (
         <DebtSheet game={game} language={language} debt={game.debt} paymentQueue={paymentQueue} open={debtSheetOpen} sheetRef={debtDialogRef} bankruptcyDialogRef={bankruptcyDialogRef}
           canPayDebt={canPayDebt} confirmBankruptcy={confirmBankruptcy} onConfirmBankruptcy={askAboutBankruptcy} onPayDebt={onPayDebt} onDeclareBankruptcy={onDeclareBankruptcy}
-          onManage={() => { setHiddenDebtKey(debtKey); selectTab('properties') }} />
+          onManage={() => { setHiddenSheetKey(debtKey); selectTab('properties') }} />
       )}
       {game.phase === 'trade' && game.trade && (
         <TradeSheet game={game} language={language} trade={game.trade} sheetRef={tradeDialogRef} acceptRef={tradeAcceptRef} revealed={tradeRevealed} sharedDevice={sharedDevice}
@@ -498,9 +508,16 @@ export default function GamePanel({
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
             {!canPayDebt && <button type="button" className="mobile-action-bar__secondary" onClick={(event) => {
               // The question is in the debt sheet, which is hidden while the player looks at the properties.
-              setHiddenDebtKey(null)
+              setHiddenSheetKey(null)
               askAboutBankruptcy(event.currentTarget)
             }}>{ui.panel.declareBankruptcy}</button>}
+          </>}
+          {/* The decision waits in its sheet while the person raises money for it. */}
+          {!computerActs && decisionKey !== null && !decisionOpen && <>
+            <button type="button" disabled={missing !== null} onClick={game.phase === 'jail' ? onPayBail : onBuy}>{missing !== null
+              ? interpolate(raiseMoneyTexts[language].missing, { amount: money(missing) })
+              : interpolate(raiseMoneyTexts[language][game.phase === 'jail' ? 'bail' : 'buy'], { amount: money(getDecisionCost(game)!) })}</button>
+            <button type="button" className="mobile-action-bar__secondary" onClick={() => selectTab('game')}>{raiseMoneyTexts[language].back}</button>
           </>}
           {onUndo && !computerActs && (
             <button type="button" className="mobile-action-bar__secondary mobile-action-bar__trade mobile-action-bar__undo" aria-label={undoTexts[language].undo} title={undoTexts[language].undo} onClick={onUndo}><TabIcon name="undo" /></button>

@@ -2,8 +2,9 @@ import type { Ref } from 'react'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getGameView } from './gameView'
-import { jailAttemptsLeft, MAX_JAIL_ATTEMPTS } from '../game/rules'
+import { canRaiseMissing, jailAttemptsLeft, MAX_JAIL_ATTEMPTS, missingMoney } from '../game/rules'
 import { interpolate } from '../i18n/ui'
+import { raiseMoneyTexts } from '../i18n/raiseMoney'
 import AdviceNote from './AdviceNote'
 import { SpaceIcon } from './SpaceIcon'
 
@@ -17,11 +18,15 @@ type Props = {
   onPayBail: () => void
   onUseJailCard: () => void
   onRollForDoubles: () => void
+  onRaiseMoney: () => void
 }
 
 /** The three ways out of Jail. */
-export default function JailSheet({ game, language, sheetRef, hints, canPayBail, canUseJailCard, onPayBail, onUseJailCard, onRollForDoubles }: Props) {
+export default function JailSheet({ game, language, sheetRef, hints, canPayBail, canUseJailCard, onPayBail, onUseJailCard, onRollForDoubles, onRaiseMoney }: Props) {
   const { edition, money, ui, dictionary } = getGameView(game, language)
+  // A little money is missing, and the player's own properties can bring it in.
+  const missing = missingMoney(game)
+  const raisable = canRaiseMissing(game)
   return (
     <section ref={sheetRef} className="contextual-decision mobile-game-sheet panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" aria-describedby={hints ? 'jail-advice' : undefined} tabIndex={-1} data-game-sheet="jail">
       <h2 id="jail-decision-heading">{dictionary.game.jail}</h2>
@@ -37,9 +42,12 @@ export default function JailSheet({ game, language, sheetRef, hints, canPayBail,
         <strong>{interpolate(ui.panel.jailTries, { remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</strong>
         <p>{interpolate(ui.panel.jailRule, { bail: money(edition.economy.jailBail) })}</p>
       </div>
+      {raisable && <p className="panel__money-short">{interpolate(raiseMoneyTexts[language].short, { amount: money(missing ?? 0) })}</p>}
       {hints && <AdviceNote id="jail-advice" game={game} language={language} />}
       <div className="panel__debt-actions">
-        <button type="button" onClick={onPayBail} disabled={!canPayBail} data-dialog-initial-focus>{ui.panel.payBail} {money(edition.economy.jailBail)}</button>
+        {raisable
+          ? <button type="button" className="panel__raise-money" onClick={onRaiseMoney} data-dialog-initial-focus>{raiseMoneyTexts[language].raise}</button>
+          : <button type="button" onClick={onPayBail} disabled={!canPayBail} data-dialog-initial-focus>{ui.panel.payBail} {money(edition.economy.jailBail)}</button>}
         {canUseJailCard && <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>}
         <button type="button" onClick={onRollForDoubles}>{ui.panel.rollDoubles}</button>
       </div>
