@@ -15,6 +15,7 @@ import Header from './components/Header'
 import { GAME_TITLE } from './brand'
 import PhoneStatus from './components/PhoneStatus'
 import PlayerHud from './components/PlayerHud'
+import SaveFailureNotice from './components/SaveFailureNotice'
 import PwaUpdatePrompt from './components/PwaUpdatePrompt'
 import PwaWakeLockControl from './components/PwaWakeLockControl'
 import SavedGame from './components/SavedGame'
@@ -101,6 +102,8 @@ export default function App() {
   // Events are numbered from the start in every game, so an earlier game's card must not count as read.
   // The board starts afresh with it: it shows where the pieces are, not the way they came.
   const [openedGames, setOpenedGames] = useState(0)
+  // A full or blocked storage: the player has to know before closing the game, not after.
+  const [saveFailure, setSaveFailure] = useState<'none' | 'shown' | 'dismissed'>('none')
   const gameRef = useRef(game)
   gameRef.current = game
   const openGame = (next: GameState | null) => {
@@ -133,7 +136,9 @@ export default function App() {
   // passive computer-turn scheduler can enqueue its next action. This makes the
   // previous action durable before another one can run, including on reload.
   useLayoutEffect(() => {
-    if (game) saveGame(game)
+    if (!game) return
+    const saved = saveGame(game)
+    setSaveFailure((failure) => saved ? 'none' : failure === 'none' ? 'shown' : failure)
   }, [game])
 
   // Save again when the tab is hidden or the app is closed, so leaving never loses the latest snapshot.
@@ -317,6 +322,7 @@ export default function App() {
         )}
       </>} />
       <PwaUpdatePrompt game={game} language={language} />
+      {saveFailure === 'shown' && <SaveFailureNotice language={language} onDismiss={() => setSaveFailure('dismissed')} />}
       <main className="app__main">
         <div className="game-layout">
           <Board key={openedGames} game={game} language={language} onCardStop={handleCardStop} stopsAtCards={phone} computerCards={computerActionsPaused ? 'hold' : computerTurnSpeed === 'instant' ? 'skip' : 'show'} onChangeGame={still ? update : undefined} onAskForProperty={still ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} phone={phone} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
