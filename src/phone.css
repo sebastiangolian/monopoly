@@ -4222,6 +4222,37 @@
   }
 }
 
+/* Enlarged browser text on an upright phone: the action needs the width of the bar. The piece and the marked
+   card tell whose turn it is; the name stays for screen readers. The tabs share the width of the screen. */
+@media (max-width: 899px) and (orientation: portrait) and (max-width: 19rem) {
+  .mobile-action-bar:not(.mobile-action-bar--computer) .mobile-action-bar__status strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .mobile-action-bar .mobile-action-bar__actions > button {
+    font-size: min(1.05rem, 5.4vw);
+    overflow-wrap: normal;
+  }
+
+  .panel .mobile-panel-tabs button {
+    padding-inline: 0;
+    font-size: min(0.8rem, 3.3vw);
+  }
+}
+
+/* The same on its side, where the four tabs share a narrow column. */
+@media (orientation: landscape) and (max-width: 1099px) and (max-height: 19.75rem) {
+  .panel .mobile-panel-tabs button {
+    padding-inline: 1px;
+    font-size: 11px;
+    letter-spacing: -0.03em;
+  }
+}
+
 /* Enlarged browser text on the shortest screens: the buttons of a purchase and an auction come first.
    The headings and the hint stay for screen readers; the buttons already say what is decided. */
 @media (max-width: 899px) and (orientation: portrait) and (max-height: 28rem),
