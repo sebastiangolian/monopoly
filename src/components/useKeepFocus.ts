@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
+import { isShown } from './isShown'
 
 /**
  * Phones: the button that was pressed goes away with every step of a turn. Without this the focus falls
@@ -21,10 +22,10 @@ export function useKeepFocus(phone: boolean, panelRef: RefObject<HTMLElement | n
     if (!phone || !bar) return
     const active = document.activeElement
     // A tap on an empty place also leaves the focus nowhere, but then the last button is still there.
-    const lost = active === document.body && !(lastRef.current?.isConnected && lastRef.current.checkVisibility({ visibilityProperty: true }))
+    const lost = active === document.body && !(lastRef.current?.isConnected && isShown(lastRef.current))
     if (!lost && active !== panelRef.current && active !== bar) return
     // An open sheet or card keeps the focus inside itself.
-    if (Array.from(document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')).some((dialog) => dialog.checkVisibility())) return
+    if (Array.from(document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')).some(isShown)) return
     const next = bar.querySelector<HTMLElement>('.mobile-action-bar__actions > button:not(:disabled):not(.mobile-action-bar__secondary)')
     const target = next ?? bar
     if (target !== active) target.focus({ preventScroll: true })
