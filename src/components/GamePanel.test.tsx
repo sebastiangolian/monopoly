@@ -1639,8 +1639,8 @@ describe('player trade interface', () => {
 describe('edition-aware currency in GamePanel controls and panels', () => {
   it.each([
     { editionId: 'usa', cash: '$1,234', price: '$60', mortgage: '$30', house: '$50' },
-    { editionId: 'europe', cash: '1.234 €', price: '60 €', mortgage: '30 €', house: '50 €' },
-    { editionId: 'poland', cash: '1 234 zł', price: '60 zł', mortgage: '30 zł', house: '50 zł' },
+    { editionId: 'europe', cash: '1.234\u00a0€', price: '60\u00a0€', mortgage: '30\u00a0€', house: '50\u00a0€' },
+    { editionId: 'poland', cash: '1\u00a0234\u00a0zł', price: '60\u00a0zł', mortgage: '30\u00a0zł', house: '50\u00a0zł' },
   ])('formats player balances and property action amounts for the $editionId edition without duplicate symbols', ({
     editionId, cash, price, mortgage, house,
   }) => {
@@ -2408,8 +2408,8 @@ describe('player trade interface', () => {
 describe('edition-aware currency in GamePanel controls and panels', () => {
   it.each([
     { editionId: 'usa', cash: '$1,234', price: '$60', mortgage: '$30', house: '$50' },
-    { editionId: 'europe', cash: '1.234 €', price: '60 €', mortgage: '30 €', house: '50 €' },
-    { editionId: 'poland', cash: '1 234 zł', price: '60 zł', mortgage: '30 zł', house: '50 zł' },
+    { editionId: 'europe', cash: '1.234\u00a0€', price: '60\u00a0€', mortgage: '30\u00a0€', house: '50\u00a0€' },
+    { editionId: 'poland', cash: '1\u00a0234\u00a0zł', price: '60\u00a0zł', mortgage: '30\u00a0zł', house: '50\u00a0zł' },
   ])('formats player balances and property action amounts for the $editionId edition without duplicate symbols', ({
     editionId, cash, price, mortgage, house,
   }) => {

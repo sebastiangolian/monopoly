@@ -13,7 +13,8 @@ export function formatCurrency(amount: number, edition: Edition, language: Langu
     if (part.type === 'decimal') return decimalSeparator
     return part.value
   }).join('')
-  return position === 'before' ? `${symbol}${number}` : `${number} ${symbol}`
+  // An amount never breaks over two lines.
+  return (position === 'before' ? `${symbol}${number}` : `${number} ${symbol}`).replaceAll(' ', '\u00a0')
 }
 
 export function formatCardCurrency(text: string, edition: Edition, language: Language = 'en'): string {

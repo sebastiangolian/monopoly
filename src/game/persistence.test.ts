@@ -184,7 +184,7 @@ describe('game persistence', () => {
       const edition = getEdition(loaded.game.editionId)
       expect(edition.spaces[0]).toEqual(getEdition(editionId).spaces[0])
       expect(formatCurrency(1500, edition, 'en')).toBe(
-        editionId === 'usa' ? '$1,500' : editionId === 'europe' ? '1.500 €' : '1 500 zł',
+        editionId === 'usa' ? '$1,500' : editionId === 'europe' ? '1.500\u00a0€' : '1\u00a0500\u00a0zł',
       )
     }
   })

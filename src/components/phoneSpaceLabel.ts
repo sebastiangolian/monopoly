@@ -41,6 +41,22 @@ function letterWidth(letter: string): number {
   return letter === letter.toLowerCase() ? 0.62 : 0.74
 }
 
+/** The parts of these words that a line cannot break; all but the last one of a word end with a visible hyphen. */
+function wordParts(words: readonly string[]): string[] {
+  return words.flatMap((word) => word.split(SOFT_HYPHEN).map((part, index, all) => part + (index < all.length - 1 ? '-' : '')))
+}
+
+/** The width in em of the longest part. */
+function longestPart(parts: readonly string[]): number {
+  return Math.round(Math.max(...parts.map((part) => Array.from(part).reduce((total, letter) => total + letterWidth(letter), 0))) * 100) / 100
+}
+
+/** The whole name with soft hyphens and the width in em it needs, for lists with narrow cells. */
+export function getNarrowSpaceName(name: string): { text: string; width: number } {
+  const text = hyphenateSpaceName(name)
+  return { text, width: longestPart(wordParts(text.split(' '))) }
+}
+
 /**
  * The space name on a phone board, the width of its longest part that cannot break (in em) and
  * the number of lines it may take.
@@ -50,8 +66,6 @@ function letterWidth(letter: string): number {
 export function getPhoneSpaceLabel(name: string): { text: string; width: number; lines: number } {
   const words = name.replace(/ Avenue$/, '').split(' / ')[0].split(' ')
     .map((word) => (LONG_WORDS[word] ?? word).replace('|', SOFT_HYPHEN))
-  // Every part of a word but the last one is followed by a visible hyphen.
-  const parts = words.flatMap((word) => word.split(SOFT_HYPHEN).map((part, index, all) => part + (index < all.length - 1 ? '-' : '')))
-  const widths = parts.map((part) => Array.from(part).reduce((total, letter) => total + letterWidth(letter), 0))
-  return { text: words.join(' '), width: Math.round(Math.max(...widths) * 100) / 100, lines: parts.length }
+  const parts = wordParts(words)
+  return { text: words.join(' '), width: longestPart(parts), lines: parts.length }
 }

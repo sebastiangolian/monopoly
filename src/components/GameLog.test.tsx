@@ -95,11 +95,11 @@ describe('structured game event localization', () => {
     const europeanCard = describeGameEvent(event, europeEdition, 'pl')
 
     expect(polishCard).toContain('Przejdź na START.')
-    expect(polishCard).toContain('200 zł')
+    expect(polishCard).toContain('200\u00a0zł')
     expect(polishCard).not.toContain('€')
     expect(polishCard).not.toContain('Advance to GO')
     expect(europeanCard).toContain('Przejdź na pole START.')
-    expect(europeanCard).toContain('200 €')
+    expect(europeanCard).toContain('200\u00a0€')
     expect(europeanCard).not.toContain('$200')
   })
 
