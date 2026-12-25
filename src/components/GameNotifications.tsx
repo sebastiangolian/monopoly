@@ -21,13 +21,13 @@ export const GAME_NOTIFICATION_DURATION_MS = 4200
 export const TURN_BANNER_DURATION_MS = 1900
 
 const NOTIFIABLE_EVENTS = new Set<GameEvent['type']>([
-  'propertyPurchased', 'rentPaid', 'cashCollected', 'payment',
+  'propertyPurchased', 'rentPaid', 'rentWaived', 'cashCollected', 'payment',
   'taxPaid', 'cardDrawn', 'jail', 'auction', 'debt', 'bankruptcy',
   'propertyFinancing', 'buildingChanged', 'turnEnded', 'lastRound', 'gameWon',
 ])
 
 export function isNotifiableGameEvent(event: GameEvent): boolean {
-  return NOTIFIABLE_EVENTS.has(event.type)
+  return NOTIFIABLE_EVENTS.has(event.type) || (event.type === 'purchaseDeclined' && Boolean(event.firstLap))
 }
 
 export function getUnseenNotifiableEvents(events: readonly GameEvent[], lastSeenId: number): GameEvent[] {

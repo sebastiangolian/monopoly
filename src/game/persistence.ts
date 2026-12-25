@@ -81,6 +81,7 @@ function isPlayer(value: unknown, index: number): value is Player {
     (value.bankrupt ? value.position === -1 : isInteger(value.position, 0, SPACES.length - 1)) &&
     typeof value.color === 'string' &&
     (value.piece === undefined || isPiece(value.piece)) &&
+    (value.lapped === undefined || value.lapped === true) &&
     typeof value.inJail === 'boolean' &&
     (value.inJail ? value.position === jailPosition : value.jailAttempts === 0) &&
     isInteger(value.jailAttempts, 0, 3) &&
@@ -208,7 +209,9 @@ function isGameEvent(value: unknown, players: readonly Player[]): value is GameE
     case 'propertyPurchased':
       return propertyIndex(value.propertyIndex) && amount(value.price)
     case 'purchaseDeclined':
-      return propertyIndex(value.propertyIndex) && (value.cannotAfford === undefined || value.cannotAfford === true)
+      return propertyIndex(value.propertyIndex) && [value.cannotAfford, value.firstLap].every((reason) => reason === undefined || reason === true)
+    case 'rentWaived':
+      return propertyIndex(value.propertyIndex) && isId(value.ownerId, players)
     case 'rentPaid':
       return propertyIndex(value.propertyIndex) && isId(value.debtorId, players) &&
         isId(value.creditorId, players) && value.debtorId !== value.creditorId &&

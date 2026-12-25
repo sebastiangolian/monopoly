@@ -34,6 +34,8 @@ export type Player = {
   color: string
   /** The chosen playing piece; a game from before the choice has the piece of the seat. */
   piece?: number
+  /** Has passed GO; kept only with the house rule that nobody buys before that. */
+  lapped?: true
   /** Sent to Jail (by three doubles or Go To Jail). */
   inJail: boolean
   /** Failed doubles attempts made in the current Jail stay; reset on release. */

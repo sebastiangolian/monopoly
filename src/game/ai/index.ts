@@ -1,5 +1,6 @@
 import { getEdition } from '../../editions'
 import {
+  calculateRent,
   canBuy,
   canPayBail,
   canUseJailCard,
@@ -47,6 +48,18 @@ function isLateGame(state: GameState): boolean {
   const ownedCount = purchasableIndexes.filter((index) => state.owners[index] !== undefined).length
   return activePlayers <= 2 ||
     (purchasableIndexes.length > 0 && ownedCount / purchasableIndexes.length >= 0.6)
+}
+
+/** By a house rule Jail costs the rents: true when the player's own spaces earn more than those of the richest rival. */
+export function losesRentInJail(state: GameState, playerId: number): boolean {
+  if (!state.houseRules?.includes('noRentInJail')) return false
+  const edition = getEdition(state.editionId)
+  const income = new Map<number, number>()
+  for (const [index, owner] of Object.entries(state.owners)) {
+    income.set(owner, (income.get(owner) ?? 0) + calculateRent(Number(index), state.owners, 7, state.mortgaged, state.buildings, edition))
+  }
+  const own = income.get(playerId) ?? 0
+  return own > 0 && [...income].every(([owner, rent]) => owner === playerId || rent <= own)
 }
 
 /**
@@ -110,7 +123,7 @@ export function chooseComputerAction(
 
       // In the late game, staying in Jail can be safer than moving through
       // heavily owned spaces, so preserve both cash and any held release card.
-      if (isLateGame(state)) {
+      if (isLateGame(state) && !losesRentInJail(state, playerId)) {
         return { type: 'rollForDoubles', dice: rollDice(random) }
       }
 

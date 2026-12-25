@@ -3,7 +3,7 @@ import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import { getAdvice } from '../game/advice'
 import type { ComputerTradeProposal } from '../game/ai/trade-proposal'
-import { calculateRent } from '../game/rules'
+import { calculateRent, isRentWaived } from '../game/rules'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
@@ -164,6 +164,7 @@ function SpaceCard({ game, index, name, language, money }: { game: GameState; in
     if (!purchasable) return null
     if (!owner) return `${ui.purchasePrice}: ${money(price)}`
     if (game.mortgaged.includes(index)) return ui.mortgaged
+    if (isRentWaived(game, index)) return houseRuleTexts[language].ownerInJail
     if (space.type === 'utility' && !game.dice) return ui.rentDependsDice
     return `${ui.rent}: ${money(calculateRent(index, game.owners, game.dice ? game.dice[0] + game.dice[1] : 0, game.mortgaged, game.buildings, edition))}`
   })()

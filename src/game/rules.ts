@@ -794,11 +794,20 @@ function moveActivePlayer(
       cash: player.cash + salary,
       inJail: false,
       jailAttempts: 0,
+      ...(raw >= getSpaces(state).length ? afterLap(state) : {}),
     }),
     phase: 'endTurn',
   }
   const moved = recordEvent(next, { type: 'playerMoved', from: player.position, to: position, steps: total, viaCard: false, passedGo: salary > 0, salary }, player.id)
   return landOn(moved, `${player.name} rolled ${total} and landed on ${getSpaces(state)[position].name}.`)
+}
+
+/** With the house rule about the first lap, passing GO allows the player to buy. */
+const afterLap = (state: GameState): Partial<Player> => hasRule(state, 'firstLap') ? { lapped: true } : {}
+
+/** By a house rule the owner of a space gets no rent while they are in Jail. */
+export function isRentWaived(state: GameState, propertyIndex: number): boolean {
+  return hasRule(state, 'noRentInJail') && Boolean(state.players.find(({ id }) => id === state.owners[propertyIndex])?.inJail)
 }
 
 /** How rent is worked out when a card sends the player to a railroad or utility. */
@@ -853,6 +862,9 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
     case 'railroad':
     case 'utility':
       if (ownerId === undefined) {
+        if (hasRule(state, 'firstLap') && !player.lapped) {
+          return settle(recordEvent({ ...state, message: `${landed} ${player.name} cannot buy before passing GO.` }, { type: 'purchaseDeclined', propertyIndex: position, firstLap: true }, player.id))
+        }
         const decision: GameState = { ...state, phase: 'decision', message: `${landed} Buy it for ${space.price}?` }
         // Whoever can raise what is missing decides; for everyone else the auction starts at once. Of the computers
         // only the hard ones raise money for a purchase.
@@ -869,6 +881,9 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
       if (ownerId !== player.id) {
         if (state.mortgaged.includes(position)) {
           return settle({ ...state, message: `${landed} ${space.name} is mortgaged; no rent is due.` })
+        }
+        if (isRentWaived(state, position)) {
+          return settle(recordEvent({ ...state, message: `${landed} The owner is in Jail; no rent is due.` }, { type: 'rentWaived', propertyIndex: position, ownerId }, player.id))
         }
         let rent = calculateRent(position, state.owners, diceTotal, state.mortgaged, state.buildings, getEditionForState(state))
         if (rule === 'doubleRailroad') rent *= 2
@@ -925,7 +940,7 @@ function applyCard(state: GameState, deck: DeckName, card: EditionCard, intro: s
     const outcome = `${player.name} moves to ${getSpaces(state)[target].name}${salary ? ` and collects $${salary} for passing GO` : ''}.`
     const moved: GameState = {
       ...state,
-      players: updatePlayer(state, player.id, { position: target, cash: player.cash + salary }),
+      players: updatePlayer(state, player.id, { position: target, cash: player.cash + salary, ...(forward && target < player.position ? afterLap(state) : {}) }),
       phase: 'endTurn',
       lastCard: { deck, text: card.text, outcome },
     }

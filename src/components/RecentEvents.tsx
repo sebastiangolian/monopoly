@@ -15,6 +15,7 @@ function tellsMuch(event: GameEvent): boolean {
     case 'propertiesDealt':
     case 'propertyPurchased':
     case 'rentPaid':
+    case 'rentWaived':
     case 'cashCollected':
     case 'payment':
     case 'taxPaid':

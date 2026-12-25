@@ -317,6 +317,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | A game for an agreed time | #359 |
 | Finishing after the round that is being played | #360 |
 | Highlights of a finished game | #361 |
+| House rules: a first lap without buying, no rent for a player in Jail | #362 |
 
 ## Definition of done (version 1.0)
 

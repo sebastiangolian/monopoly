@@ -4,7 +4,9 @@ import { SPACES } from '../board/spaces'
 import { chooseComputerAction } from './ai'
 import type { HouseRule } from './houseRules'
 import { describeHouseRule } from '../i18n/houseRules'
-import { readGameSave, saveGame } from './persistence'
+import { getAdvice } from './advice'
+import { createComputerGame, simulateComputerGame } from './ai/simulation'
+import { readGameSave, saveGame, validateGameState } from './persistence'
 import { buy, chargePayment, createGame, declareBankruptcy, endTurn, pass, payBail, payDebt, rollAndMove, rollForDoubles } from './rules'
 import type { GameState, Player } from './state'
 
@@ -194,4 +196,70 @@ describe('the first bankruptcy', () => {
   it('does not end a game with the classic rules', () => {
     expect(declareBankruptcy(broke([])).phase).toBe('auction')
   })
+})
+
+describe('the first lap without buying', () => {
+  const start = (changes: Partial<GameState['players'][number]> = {}) => {
+    const game = createGame(['Ann', 'Bob'], { seed: 1, houseRules: ['firstLap'] })
+    return { ...game, players: game.players.map((player) => player.id === 0 ? { ...player, ...changes } : player) }
+  }
+
+  it('lets nobody buy or auction a space before passing GO', () => {
+    const landed = rollAndMove(start(), [1, 2])
+    expect(landed).toMatchObject({ phase: 'endTurn', auction: null, owners: {} })
+    expect(landed.events?.at(-1)).toMatchObject({ type: 'purchaseDeclined', propertyIndex: 3, firstLap: true })
+    expect(validateGameState(landed)).toBe(true)
+  })
+
+  it('lets the player buy the space reached in the move that passes GO', () => {
+    const landed = rollAndMove(start({ position: 38 }), [1, 4])
+    expect(landed).toMatchObject({ phase: 'decision', players: [{ position: 3, lapped: true }, {}] })
+    expect(validateGameState(landed)).toBe(true)
+    // It counts for the rest of the game.
+    expect(rollAndMove({ ...endTurn(pass({ ...landed, houseRules: ['firstLap', 'noAuctions'] })), current: 0, phase: 'roll' }, [1, 2]).phase).toBe('decision')
+  })
+
+  it('leaves other games alone', () => {
+    const game = createGame(['Ann', 'Bob'], { seed: 1 })
+    const landed = rollAndMove({ ...game, players: game.players.map((player) => ({ ...player, position: 38 })) }, [1, 4])
+    expect('lapped' in landed.players[0]).toBe(false)
+  })
+})
+
+describe('no rent for a player in Jail', () => {
+  const visit = (inJail: boolean, houseRules: GameState['houseRules'] = ['noRentInJail'], extra: Partial<GameState> = {}) => {
+    const game = createGame(['Ann', 'Bob'], { seed: 1, houseRules })
+    return rollAndMove({ ...game, owners: { 3: 1 }, ...extra, players: game.players.map((player) => player.id === 1 ? { ...player, inJail, position: inJail ? 10 : 0 } : player) }, [1, 2])
+  }
+
+  it('is told in the log and moves no money', () => {
+    const free = visit(true)
+    expect(free).toMatchObject({ phase: 'endTurn', players: [{ cash: 1500 }, { cash: 1500 }] })
+    expect(free.events?.at(-1)).toMatchObject({ type: 'rentWaived', propertyIndex: 3, ownerId: 1, actorId: 0 })
+    expect(validateGameState(free)).toBe(true)
+  })
+
+  it('applies only with the rule, in Jail and to a space that earns something', () => {
+    expect(visit(false).players[0].cash).toBe(1496)
+    expect(visit(true, []).players[0].cash).toBe(1496)
+    expect(visit(true, ['noRentInJail'], { mortgaged: [3] }).events?.at(-1)?.type).toBe('playerMoved')
+  })
+
+  it('makes a computer with the best streets leave Jail late in the game', () => {
+    const game = createGame(['Ann', 'Bob'], { seed: 1, houseRules: ['noRentInJail'] })
+    const jailed: GameState = { ...game, phase: 'jail', owners: { 1: 0, 3: 0, 5: 1 }, buildings: { 1: 3, 3: 3 }, players: game.players.map((player) => player.id === 0 ? { ...player, controller: 'computer', difficulty: 'hard', inJail: true, position: 10, cash: 3000 } : player) }
+    expect(chooseComputerAction(jailed, 0, () => 0.5).type).toBe('payBail')
+    expect(chooseComputerAction({ ...jailed, houseRules: undefined }, 0, () => 0.5).type).toBe('rollForDoubles')
+    expect(chooseComputerAction({ ...jailed, buildings: {} }, 0, () => 0.5).type).toBe('rollForDoubles')
+    expect(getAdvice({ ...jailed, players: jailed.players.map((player) => ({ ...player, controller: 'human', difficulty: null })) })).toEqual({ type: 'jail', action: 'payBail', reason: 'rents' })
+  })
+})
+
+it('games of computers with the new rules come to an end and can be saved', () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const { state } = simulateComputerGame(['Ann', 'Bob', 'Cid'], { seed, maxTurns: 1500, initialState: { ...createComputerGame(['Ann', 'Bob', 'Cid'], { seed }), houseRules: ['firstLap', 'noRentInJail'] } })
+    expect(state.phase).toBe('gameOver')
+    expect(validateGameState(state)).toBe(true)
+    expect(state.events?.some(({ type }) => type === 'rentWaived')).toBe(true)
+  }
 })
