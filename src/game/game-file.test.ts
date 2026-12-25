@@ -39,6 +39,12 @@ describe('game file', () => {
     expect(read.game.players[1].color).toBe(PLAYER_COLORS[1])
   })
 
+  it('keeps the chosen pieces and refuses one that does not exist', () => {
+    const text = writeGameFile(createGame(['Ann', 'Bob'], { seed: 7, pieces: [7, 0] }))!
+    expect(readGameFile(text)).toMatchObject({ status: 'loaded', game: { players: [{ piece: 7 }, { piece: 0 }] } })
+    expect(readGameFile(text.replace('"piece":7', '"piece":8'))).toEqual({ status: 'invalid' })
+  })
+
   it('does not touch the save in the browser', () => {
     const before = globalThis.localStorage?.getItem('monopoly.game.save') ?? null
     readGameFile(writeGameFile(game())!)

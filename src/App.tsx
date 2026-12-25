@@ -20,6 +20,7 @@ import SaveFailureNotice from './components/SaveFailureNotice'
 import PwaUpdatePrompt from './components/PwaUpdatePrompt'
 import PwaWakeLockControl from './components/PwaWakeLockControl'
 import SavedGame from './components/SavedGame'
+import { PiecesContext } from './components/TokenFigure'
 import Setup from './components/Setup'
 import StartHero from './components/StartHero'
 import VibrationControl from './components/VibrationControl'
@@ -274,18 +275,18 @@ export default function App() {
                   <button type="button" onClick={backToSavedGame}>{ui.backToSavedGame}</button>
                 </p>
               )}
-              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialRoundLimit={setup.roundLimit} onDraft={(draft) => { setupDraft.current = draft }} replacesSavedGame={hasSavedGame} onOpenGame={(opened) => {
+              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialPieces={setup.pieces} initialRoundLimit={setup.roundLimit} onDraft={(draft) => { setupDraft.current = draft }} replacesSavedGame={hasSavedGame} onOpenGame={(opened) => {
                 setSavedGame(null)
                 setSettingUpNewGame(false)
                 noteOpenedGame()
                 openGame(opened)
-              }} onStart={(names, controllers, difficulties, editionId, roundLimit) => {
-                const nextSetup = { names, controllers, difficulties, count: names.length, editionId, roundLimit }
+              }} onStart={(names, controllers, difficulties, editionId, roundLimit, pieces) => {
+                const nextSetup = { names, controllers, difficulties, pieces, count: names.length, editionId, roundLimit }
                 setSetup(nextSetup)
                 persistLastSetup(nextSetup)
                 setSavedGame(null)
                 setSettingUpNewGame(false)
-                openGame(createAppGame(withDistinctComputerNames(names, controllers), editionId, controllers, difficulties, roundLimit))
+                openGame(createAppGame(withDistinctComputerNames(names, controllers), editionId, controllers, difficulties, roundLimit, pieces))
               }} />
             </>
           )}
@@ -308,6 +309,7 @@ export default function App() {
   const diceRoll = getDiceRoll(game)
 
   return (
+    <PiecesContext value={game.players.map(({ piece }) => piece)}>
     <div className="app">
       <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} hud={phone ? <PlayerHud game={displayGame} language={language} /> : undefined} settings={<>
         {phone && game.phase !== 'gameOver' && game.players.some((candidate) => candidate.controller === 'computer' && !candidate.bankrupt) && (
@@ -429,5 +431,6 @@ export default function App() {
         </div>
       </main>
     </div>
+    </PiecesContext>
   )
 }

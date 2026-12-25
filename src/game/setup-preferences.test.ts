@@ -9,6 +9,7 @@ const setup: GameSetup = {
   names: ['Ann', 'Computer 2', 'Bob'],
   controllers: ['human', 'computer', 'human'],
   difficulties: [null, 'hard', null],
+  pieces: [5, 1, 0, 3],
   count: 3,
   editionId: 'poland',
   roundLimit: 20,
@@ -40,6 +41,12 @@ describe('last game setup', () => {
   it('reads a setup stored before game length existed as having no limit', () => {
     const { roundLimit: _, ...older } = setup
     expect(readLastSetup(storageWith(JSON.stringify(older)))).toEqual({ ...setup, roundLimit: null })
+  })
+
+  it('gives every seat its own piece when the setup has none or repeats one', () => {
+    const { pieces: _, ...older } = setup
+    expect(readLastSetup(storageWith(JSON.stringify(older))).pieces).toEqual([0, 1, 2, 3])
+    expect(readLastSetup(storageWith(JSON.stringify({ ...setup, pieces: [6, 6, 99] }))).pieces).toEqual([6, 1, 2, 3])
   })
 
   it('stays usable when storage throws', () => {

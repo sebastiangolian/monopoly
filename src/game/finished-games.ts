@@ -1,4 +1,5 @@
 import { EDITIONS } from '../editions'
+import { isPiece } from './pieces'
 import { calculateFinalStandings, MAX_PLAYERS, MIN_PLAYERS } from './rules'
 import type { GameState } from './state'
 
@@ -8,8 +9,9 @@ export const MAX_FINISHED_GAMES = 30
 
 export type FinishedGamePlayer = {
   name: string
-  /** Position at the table, which gives the piece and the colour. */
+  /** Position at the table, which gives the colour, and the piece unless one was chosen. */
   seat: number
+  piece?: number
   computer: boolean
   netWorth: number
   bankrupt: boolean
@@ -38,7 +40,7 @@ export function summarizeFinishedGame(game: GameState, finishedAt: number): Fini
     editionId: game.editionId,
     rounds: game.round ?? 1,
     players: calculateFinalStandings(game).map(({ playerId, playerName, netWorth, bankrupt }) => ({
-      name: playerName, seat: seat(playerId), computer: game.players[seat(playerId)]?.controller === 'computer', netWorth, bankrupt,
+      name: playerName, seat: seat(playerId), computer: game.players[seat(playerId)]?.controller === 'computer', netWorth, bankrupt, piece: game.players[seat(playerId)]?.piece,
     })),
   }
 }
@@ -53,8 +55,8 @@ function isFinishedGame(value: unknown): value is FinishedGame {
     Array.isArray(players) && players.length >= MIN_PLAYERS && players.length <= MAX_PLAYERS &&
     players.every((player: unknown) => {
       if (typeof player !== 'object' || player === null) return false
-      const { name, seat, computer, netWorth, bankrupt } = player as Record<string, unknown>
-      return typeof name === 'string' && isCount(seat) && seat < MAX_PLAYERS && typeof computer === 'boolean' && isCount(netWorth) && typeof bankrupt === 'boolean'
+      const { name, seat, piece, computer, netWorth, bankrupt } = player as Record<string, unknown>
+      return typeof name === 'string' && isCount(seat) && seat < MAX_PLAYERS && (piece === undefined || isPiece(piece)) && typeof computer === 'boolean' && isCount(netWorth) && typeof bankrupt === 'boolean'
     })
 }
 

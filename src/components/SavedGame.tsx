@@ -24,7 +24,7 @@ export default function SavedGame({ game, language }: { game: GameState; languag
             style={{ '--player-color': player.color } as CSSProperties}
             aria-current={index === game.current ? 'true' : undefined}
           >
-            <span className="setup__player-token" data-player-number={index + 1} aria-hidden="true"><TokenFigure index={index} /></span>
+            <span className="setup__player-token" data-player-number={index + 1} aria-hidden="true"><TokenFigure figure={player.piece ?? index} /></span>
             <span className="saved-game__name">{player.name}</span>
             <span className="saved-game__cash">{player.bankrupt ? ui.panel.bankrupt.replace(/[()]/g, '') : formatCurrency(player.cash, edition, language)}</span>
           </li>

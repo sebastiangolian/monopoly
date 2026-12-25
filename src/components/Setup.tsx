@@ -4,13 +4,15 @@ import { getUi, interpolate } from '../i18n/ui'
 import { LANGUAGES } from '../i18n/types'
 import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS, ROUND_LIMITS, type RoundLimit } from '../game/rules'
 import type { ComputerDifficulty, GameState, PlayerController } from '../game/state'
+import { choosePiece, piecesOfSeats } from '../game/pieces'
 import type { GameSetup } from '../game/setup-preferences'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import type { Edition } from '../editions/types'
 import { getComputerName, isGeneratedComputerName } from './computerNames'
 import FinishedGames from './FinishedGames'
 import HowToPlay from './HowToPlay'
-import TokenFigure from './TokenFigure'
+import PieceChoice from './PieceChoice'
+import { PiecesContext } from './TokenFigure'
 import { useInputInView } from './useInputInView'
 
 /** Colour groups in board order, shown as the edition card's colour strip. */
@@ -27,13 +29,14 @@ type SetupProps = {
   initialEditionId?: string
   initialControllers?: PlayerController[]
   initialDifficulties?: (ComputerDifficulty | null)[]
+  initialPieces?: number[]
   initialRoundLimit?: RoundLimit
   /** Called with everything chosen so far, so that leaving the form does not lose it. */
   onDraft?: (draft: GameSetup) => void
   /** Called with the game from a file; `replacesSavedGame` warns that a saved one is lost. */
   onOpenGame?: (game: GameState) => void
   replacesSavedGame?: boolean
-  onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string, roundLimit: RoundLimit) => void
+  onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string, roundLimit: RoundLimit, pieces: number[]) => void
 }
 
 export default function Setup({
@@ -42,6 +45,7 @@ export default function Setup({
   initialEditionId = DEFAULT_EDITION_ID,
   initialControllers,
   initialDifficulties,
+  initialPieces,
   initialRoundLimit = null,
   onDraft,
   onOpenGame,
@@ -65,6 +69,8 @@ export default function Setup({
     Array.from({ length: MAX_PLAYERS }, (_, i) => initialNames?.[i] ?? (initialControllers?.[i] === 'computer' ? getComputerName(i) : interpolate(t.defaultPlayerName, { number: i + 1 }))),
   )
 
+  const [pieces, setPieces] = useState(() => piecesOfSeats(initialPieces))
+
   useEffect(() => {
     setNames((current) => current.map((name, index) => {
       const number = index + 1
@@ -75,13 +81,14 @@ export default function Setup({
   }, [language, t.defaultPlayerName])
 
   useEffect(() => {
-    onDraft?.({ names, controllers, difficulties, count, editionId, roundLimit })
+    onDraft?.({ names, controllers, difficulties, pieces, count, editionId, roundLimit })
     // Only a choice of the player makes a new draft.
-  }, [names, controllers, difficulties, count, editionId, roundLimit])
+  }, [names, controllers, difficulties, pieces, count, editionId, roundLimit])
 
   useInputInView()
 
   return (
+    <PiecesContext value={pieces}>
     <form
       className="setup"
       aria-labelledby="setup-heading"
@@ -91,7 +98,7 @@ export default function Setup({
           setValidationError(true)
           return
         }
-        onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit)
+        onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit, pieces.slice(0, count))
       }}
     >
       <div className="setup__heading">
@@ -119,7 +126,7 @@ export default function Setup({
         <p className="setup__player-count" aria-live="polite">{interpolate(t.playerCount, { count, max: MAX_PLAYERS })}</p>
         {names.slice(0, count).map((name, i) => (
           <div key={i} role="group" aria-label={interpolate(t.defaultPlayerName, { number: i + 1 })} className="setup__player" style={{ '--player-color': PLAYER_COLORS[i] } as CSSProperties}>
-            <div className="setup__player-legend"><span className="setup__player-token" data-player-number={i + 1} aria-hidden="true"><TokenFigure index={i} /></span> <span className="setup__player-legend-text">{interpolate(t.playerName, { number: i + 1 })}</span></div>
+            <div className="setup__player-legend"><PieceChoice seat={i} names={names.slice(0, count)} pieces={pieces} language={language} onChoose={(piece) => setPieces((current) => choosePiece(current, i, piece))} /> <span className="setup__player-legend-text">{interpolate(t.playerName, { number: i + 1 })}</span></div>
             <input type="text" className="setup__player-name" value={name} aria-label={interpolate(t.playerName, { number: i + 1 })} maxLength={20}
               onChange={(e) => setNames((current) => current.map((currentName, index) => index === i ? e.target.value : currentName))} />
             <div className="setup__segmented" role="radiogroup" aria-label={t.playerType}>
@@ -176,5 +183,6 @@ export default function Setup({
       {validationError && <p role="alert">{t.requireHumanPlayer}</p>}
       <button type="submit" className="setup__start">{t.startGame}</button>
     </form>
+    </PiecesContext>
   )
 }

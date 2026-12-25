@@ -49,7 +49,7 @@ export function rollForStart(players: number, rollDie: () => number): OpeningRol
 
 export function createGame(
   names: readonly string[],
-  options: { seed?: number; shuffle?: Shuffle; editionId?: string; roundLimit?: number | null; opening?: OpeningRoll } = {},
+  options: { seed?: number; shuffle?: Shuffle; editionId?: string; roundLimit?: number | null; opening?: OpeningRoll; pieces?: readonly number[] } = {},
 ): GameState {
   const edition = getEdition(options.editionId ?? DEFAULT_EDITION_ID)
   const seed = options.seed ?? 0x6d2b79f5
@@ -64,6 +64,7 @@ export function createGame(
     cash: edition.economy.startingCash,
     position: 0,
     color: PLAYER_COLORS[id],
+    ...(options.pieces ? { piece: options.pieces[id] } : {}),
     inJail: false,
     jailAttempts: 0,
     bankrupt: false,

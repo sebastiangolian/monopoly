@@ -20,6 +20,14 @@ describe('finished games', () => {
     expect(readFinishedGames(storage)).toMatchObject([{ finishedAt: 1000, rounds: 12, players: [{ name: 'Bob', seat: 1, netWorth: 2100, bankrupt: false }, { name: 'Ann', seat: 0, bankrupt: true }] }])
   })
 
+  it('keeps a chosen piece and refuses one that does not exist', () => {
+    const storage = memoryStorage()
+    const game = finished(1)
+    recordFinishedGame({ ...game, players: game.players.map((player, seat) => ({ ...player, piece: 6 - seat })) }, 1, storage)
+    expect(readFinishedGames(storage)[0].players.map(({ piece }) => piece)).toEqual([5, 6])
+    expect(readFinishedGames(memoryStorage(storage.getItem()!.replace('"piece":5', '"piece":50')))).toEqual([])
+  })
+
   it('records a game once, and only when it is over', () => {
     const storage = memoryStorage()
     recordFinishedGame(createGame(['Ann', 'Bob'], { seed: 1 }), 1, storage)
