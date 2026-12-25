@@ -7,9 +7,9 @@ type AxeWindow = {
 }
 
 const locales = [
-  { code: 'en', heading: 'Game statistics', best: 'Most rent earned:' },
-  { code: 'pl', heading: 'Statystyki gry', best: 'Najwięcej czynszu:' },
-  { code: 'es', heading: 'Estadísticas de la partida', best: 'Más alquiler:' },
+  { code: 'en', heading: 'Game statistics', best: 'Most rent earned' },
+  { code: 'pl', heading: 'Statystyki gry', best: 'Najwięcej czynszu' },
+  { code: 'es', heading: 'Estadísticas de la partida', best: 'Más alquiler' },
 ] as const
 const editions = ['usa', 'europe', 'poland'] as const
 const viewports = [{ width: 1440, height: 900 }, { width: 390, height: 844 }] as const
@@ -50,7 +50,7 @@ for (const viewport of viewports) {
         // Rent for space 3 without buildings is 4 in every edition.
         await expect(table.locator('tbody tr').nth(0).locator('td'), `${label}: rent collected`).toHaveText([/^\D*0\D*$/, /^\D*4\D*$/])
         await expect(table.locator('tbody tr').nth(1).locator('td'), `${label}: rent paid`).toHaveText([/^\D*4\D*$/, /^\D*0\D*$/])
-        await expect(dialog.locator('.panel__best-space'), `${label}: best space`).toContainText(locale.best)
+        await expect(dialog.locator('[data-highlight="bestSpace"]'), `${label}: best space`).toContainText(locale.best)
 
         const width = await table.evaluate((element) => ({ table: element.scrollWidth, visible: element.parentElement!.clientWidth }))
         expect(width.table, `${label}: two players must fit without scrolling (${JSON.stringify(width)})`).toBeLessThanOrEqual(width.visible)

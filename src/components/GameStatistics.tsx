@@ -4,7 +4,7 @@ import { formatCurrency } from '../editions/format'
 import type { GameState } from '../game/state'
 import { calculateGameStatistics, type PlayerStatistics } from '../game/statistics'
 import type { Language } from '../i18n/types'
-import { getUi, interpolate } from '../i18n/ui'
+import { getUi } from '../i18n/ui'
 
 type GameStatisticsProps = { game: GameState; language?: Language; /** Phones: the piece of a player heads the narrow column, the name is for screen readers. */ playerHeading?: (playerId: number) => ReactNode }
 
@@ -15,7 +15,7 @@ export default function GameStatistics({ game, language = 'en', playerHeading }:
   const t = getUi(language)
   const edition = getEdition(game.editionId)
   const money = (amount: number) => formatCurrency(amount, edition, language)
-  const { players, bestSpace } = calculateGameStatistics(game)
+  const { players } = calculateGameStatistics(game)
   const rows: { label: string; value: (statistics: PlayerStatistics) => string | number }[] = [
     { label: t.statRentCollected, value: ({ rentCollected }) => money(rentCollected) },
     { label: t.statRentPaid, value: ({ rentPaid }) => money(rentPaid) },
@@ -44,9 +44,6 @@ export default function GameStatistics({ game, language = 'en', playerHeading }:
           </tbody>
         </table>
       </div>
-      {bestSpace && (
-        <p className="panel__best-space">{interpolate(t.statBestSpace, { space: edition.spaces[bestSpace.index].space.name, amount: money(bestSpace.rent) })}</p>
-      )}
     </>
   )
 }

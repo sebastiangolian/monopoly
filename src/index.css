@@ -1347,8 +1347,19 @@ body {
   /* The second shadow hides what scrolls through the padding under the button. */
   box-shadow: 0 0 0 0.75rem var(--color-surface), 0 0.75rem 0 0.75rem var(--color-surface);
 }
-.panel__game-over .panel__best-space {
+.panel__highlights {
+  display: grid;
+  gap: 0.6rem;
   margin: 0.5rem 0;
+}
+.panel__highlights dt {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+.panel__highlights dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 650;
 }
 
 .panel__debt-amount {

@@ -316,6 +316,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The next turn after a bankruptcy during bank auctions, the result behind an open question | #358 |
 | A game for an agreed time | #359 |
 | Finishing after the round that is being played | #360 |
+| Highlights of a finished game | #361 |
 
 ## Definition of done (version 1.0)
 
