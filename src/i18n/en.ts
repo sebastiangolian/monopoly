@@ -56,6 +56,7 @@ const en = {
     auctionWon: "{player} won {property} for {amount}.",
     auctionNoSale: "Auction for {property} ended without a sale.",
     tradeProposed: "{proposer} offered a trade to {recipient}: {offer} for {request}.",
+    tradeOneSided: "Trade: {giver} gives {assets}; {taker} gives nothing.",
     tradeSettled: "Trade: {proposer} gives {offer}; {recipient} gives {request}.",
     tradeResponded: "{recipient} {action} the trade from {proposer}. {reason}",
     tradeReasonFavourable: "The offer is clearly beneficial.", tradeReasonUnfavourable: "The value offered does not justify the assets given.", tradeReasonMonopolyRisk: "The trade would give the opponent a monopoly for too little compensation.",

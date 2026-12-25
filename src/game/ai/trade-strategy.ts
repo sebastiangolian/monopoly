@@ -35,7 +35,8 @@ function purchasePrice(state: GameState, index: number): number {
     : entry.space.price
 }
 
-function mortgageTransferInterest(state: GameState, index: number): number {
+/** What a mortgage costs the new owner: the interest on the transfer and paying it off. */
+function mortgageBurden(state: GameState, index: number): number {
   if (!state.mortgaged.includes(index)) return 0
   const edition = getEdition(state.editionId)
   const entry = edition.spaces[index]
@@ -44,7 +45,7 @@ function mortgageTransferInterest(state: GameState, index: number): number {
     ? edition.pricing.mortgageValues?.[entry.id] ??
       roundMortgage(entry.space.price * edition.mortgage.valueRatio, edition.mortgage.rounding)
     : roundMortgage(entry.space.price * edition.mortgage.valueRatio, edition.mortgage.rounding)
-  return roundMortgage(mortgageValue * edition.mortgage.interestRate, edition.mortgage.rounding)
+  return mortgageValue + roundMortgage(mortgageValue * edition.mortgage.interestRate, edition.mortgage.rounding)
 }
 
 function groupIndexes(state: GameState, group: string): number[] {
@@ -111,7 +112,7 @@ export function valueTradeProperty(state: GameState, playerId: number, index: nu
   if (!entry || !('price' in entry.space)) return 0
   return purchasePrice(state, index) +
     propertyRentValue(state, playerId, index) -
-    mortgageTransferInterest(state, index)
+    mortgageBurden(state, index)
 }
 
 function cardValue(state: GameState, cards: readonly DeckName[]): number {
@@ -219,9 +220,12 @@ export function tradeRefusal(
 ): 'unfavourable' | 'monopolyRisk' | null {
   const preset = getDifficultyPreset(state, recipientId)
   const evaluation = evaluateTradeForRecipient(state, proposerId, recipientId, offer, request)
+  // Breaking up its own colour costs a computer what it would pay to complete one, so nobody can
+  // sell it a street and buy it back for less.
+  const score = evaluation.score + Math.min(0, evaluation.ownMonopolyGain) * (preset.tradeMonopolyAppetite - 1)
   const createsOpponentMonopoly = evaluation.opponentMonopolyGain > evaluation.ownMonopolyGain
   if (createsOpponentMonopoly &&
-    evaluation.score < Math.max(50, evaluation.opponentMonopolyGain * 0.35 * preset.tradeMonopolyPenalty)) return 'monopolyRisk'
+    score < Math.max(50, evaluation.opponentMonopolyGain * 0.35 * preset.tradeMonopolyPenalty)) return 'monopolyRisk'
   const acceptanceThreshold = Math.max(25, Math.round(evaluation.givenValue * 0.08 * preset.tradeAcceptanceThreshold))
-  return evaluation.score >= acceptanceThreshold ? null : 'unfavourable'
+  return score >= acceptanceThreshold ? null : 'unfavourable'
 }

@@ -58,6 +58,7 @@ const pl = {
     auctionWon: "{player} wygrywa aukcję pola {property}, płacąc {amount}.",
     auctionNoSale: "Aukcja nieruchomości {property} zakończyła się bez sprzedaży.",
     tradeProposed: "{proposer} proponuje graczowi {recipient} wymianę: {offer} za {request}.",
+    tradeOneSided: "Wymiana: {giver} oddaje {assets}, {taker} nic nie oddaje.",
     tradeSettled: "Wymiana: {proposer} oddaje {offer}, {recipient} oddaje {request}.",
     tradeResponded: "{recipient} {action} wymianę od gracza {proposer}. {reason}",
     tradeReasonFavourable: "Oferta jest wyraźnie korzystna.", tradeReasonUnfavourable: "Otrzymywana wartość nie rekompensuje oddawanych aktywów.", tradeReasonMonopolyRisk: "Wymiana dałaby przeciwnikowi monopol za zbyt małą rekompensatę.",

@@ -261,6 +261,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The highest roll decides who starts | #303 |
 | A trade says who gets a whole colour | #304 |
 | The trade form says what a computer thinks of the offer | #305 |
+| Follow-ups about computer trades | #306 |
 
 ## Definition of done (version 1.0)
 

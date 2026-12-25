@@ -194,3 +194,16 @@ describe('a long game', () => {
     expect(renderToStaticMarkup(<GameLog game={longGame(LOG_PAGE_SIZE)} />)).not.toContain('game-log__earlier')
   })
 })
+
+describe('a trade in the log', () => {
+  const nothing = { cash: 0, properties: [] as number[], jailFreeCards: [] }
+  const street = { cash: 0, properties: [39], jailFreeCards: [] }
+  const line = (language: 'en' | 'pl' | 'es', offer: typeof nothing, request: typeof nothing) =>
+    describeGameEvent({ id: 2, turn: 1, actorId: 1, type: 'trade', action: 'accepted', proposerId: 0, recipientId: 1, offer, request }, createGame(['Ann', 'Bob']), language)
+
+  it('reads naturally when one side gives nothing', () => {
+    expect(line('en', street, nothing)).toBe('Trade: Ann gives Boardwalk; Bob gives nothing.')
+    expect(line('pl', street, nothing)).toBe('Wymiana: Ann oddaje Boardwalk, Bob nic nie oddaje.')
+    expect(line('es', nothing, street)).toBe('Intercambio: Bob entrega Boardwalk; Ann no entrega nada.')
+  })
+})
