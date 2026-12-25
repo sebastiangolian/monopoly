@@ -12,7 +12,7 @@ A classic-rules Monopoly game for 2–6 players on one device: people taking tur
 
 1. Open the [live game](https://sebastiangolian.github.io/monopoly/).
 2. Choose the board edition: USA, Europe, Poland or Spain, or **Your own** to name the streets, railroads and utilities yourself. The money and the cards then come from one of the four editions. **Send the board** hands it to another device as a link; the names are in the link itself and go to no server.
-3. Add 2–6 players. Set each one to **Human** or **Computer** (easy, normal or hard); at least one must be human. Tap the piece next to a name to choose another one.
+3. Add 2–6 players. Set each one to **Human** or **Computer** (easy, normal or hard); at least one must be human. Tap the piece next to a name to choose another one. From three players on, **Order and removal** moves them into the order in which you sit, or takes anybody out.
 4. Choose the game length: no limit, 10, 20 or 30 rounds, or 30 to 120 minutes.
 5. Select **Start game**. Each player starts on GO with $1,500 (or the same amount in the edition's currency). The game rolls the dice for everyone, and the highest roll starts.
 6. Share the device and pass it to the player whose turn is shown. Computer players act on their own; you can change their speed, pause them or skip to your turn. When every person is bankrupt, **Show the result** plays the rest of the game at once. **Finish the game** in Settings ends a game at any time: debts are paid, and the highest net worth wins. They trade with each other and make you offers when both sides gain.

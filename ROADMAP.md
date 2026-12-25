@@ -331,6 +331,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | A player's own board sent as a link | #373 |
 | Fast computers whose pieces hurry too, and five trade partners at a glance | #374 |
 | The owner and the rent on the card of the space, also with enlarged text | #375 |
+| The order of the players, and anybody can leave the new game form | #376 |
 
 ## Definition of done (version 1.0)
 
