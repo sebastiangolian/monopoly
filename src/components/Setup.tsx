@@ -1,6 +1,6 @@
 import { HOUSE_RULES, type HouseRule } from '../game/houseRules'
 import { describeHouseRule, houseRuleTexts } from '../i18n/houseRules'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import { LANGUAGES } from '../i18n/types'
@@ -73,6 +73,13 @@ export default function Setup({
   const own = ownBoardTexts[language]
   const ownEdition = editionId.startsWith('own:') ? getEdition(editionId) : null
   const [editingBoard, setEditingBoard] = useState(false)
+  const editBoardRef = useRef<HTMLButtonElement>(null)
+  const wasEditingBoard = useRef(false)
+  // Safari does not focus a button that is tapped, so the closed form would leave the focus at the start of the page.
+  useEffect(() => {
+    if (wasEditingBoard.current && !editingBoard && document.activeElement === document.body) editBoardRef.current?.focus()
+    wasEditingBoard.current = editingBoard
+  }, [editingBoard])
   // What the player typed last. The chosen board is in the edition id, also when the browser could not store the rest.
   const [ownBoard, setOwnBoard] = useState<OwnBoard | null>(() => readOwnBoardDraft() ?? readOwnBoard(initialEditionId, EDITIONS))
   const typeOwnBoard = (board: OwnBoard) => { setOwnBoard(board); persistOwnBoardDraft(board) }
@@ -158,7 +165,7 @@ export default function Setup({
           </span>
         </label>
         {ownEdition && (
-          <p className="setup__own-board"><strong>{ownEdition.name}</strong> <button type="button" onClick={() => setEditingBoard(true)}>{own.edit}</button></p>
+          <p className="setup__own-board"><strong>{ownEdition.name}</strong> <button ref={editBoardRef} type="button" onClick={() => setEditingBoard(true)}>{own.edit}</button></p>
         )}
       </fieldset>
       {editingBoard && <OwnBoardEditor language={language} board={ownBoard ?? emptyOwnBoard(editionId)} onChange={typeOwnBoard} onSave={setEditionId} onClose={() => {

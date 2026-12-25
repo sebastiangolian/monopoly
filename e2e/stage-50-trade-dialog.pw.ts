@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
+import { settled } from './helpers'
 
 // Stage 50: the trade form opens on demand in a dialog / sheet and has no glued labels.
 
@@ -68,7 +69,7 @@ for (const viewport of viewports) {
           expect(await gluedBlocks(page), `${label}: partner chosen`).toEqual([])
           await expect(form.locator('.trade-form__empty'), `${label}: Bartek has no properties`).toHaveCount(1)
 
-          await form.locator('.mobile-game-sheet__close').click()
+          await (await settled(form)).locator('.mobile-game-sheet__close').click()
           await expect(form, `${label}: closed`).toHaveCount(0)
           await expect(opener, `${label}: focus returns to the opener`).toBeFocused()
         }

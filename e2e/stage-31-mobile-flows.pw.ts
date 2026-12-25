@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures'
+import { settled } from './helpers'
 import { selectors } from './selectors'
 
 const phone = { width: 390, height: 844 }
@@ -102,7 +103,7 @@ test.describe('Stage 31 deterministic debt flows', () => {
     await expect(debt).toHaveAttribute('aria-modal', 'true')
     await expect(debt).toContainText('$15')
 
-    await debt.getByRole('button', { name: 'Properties' }).click()
+    await (await settled(debt)).getByRole('button', { name: 'Properties' }).click()
     await expect(debt).toBeHidden()
     const properties = page.locator('.panel__properties')
     await expect(properties).toBeVisible()
@@ -133,7 +134,7 @@ test.describe('Stage 31 deterministic bankruptcy flow', () => {
     const debt = page.locator('[data-game-sheet="debt"]')
     await expect(debt).toBeVisible()
     await expect(debt).toContainText('$25')
-    await debt.getByRole('button', { name: /declare bankruptcy/i }).click()
+    await (await settled(debt)).getByRole('button', { name: /declare bankruptcy/i }).click()
 
     const confirmation = page.getByRole('alertdialog')
     await expect(confirmation).toBeVisible()
