@@ -40,6 +40,12 @@ describe('the way out of a debt', () => {
     expect(canPayDebt(carryOut(full, getRaisePlan(full)!))).toBe(true)
   })
 
+  it('sells no more buildings than the debt needs', () => {
+    // One house of Park Place brings in $100.
+    const game = owing(100, { owners: { 1: 0, 3: 0, 37: 0, 39: 0 }, buildings: { 1: 3, 3: 3, 37: 3, 39: 3 } })
+    expect(getRaisePlan(game)).toMatchObject({ raised: 100, steps: [{ type: 'sellBuilding', amount: 100 }] })
+  })
+
   it('tells when nothing helps, and is silent when nobody has to raise money', () => {
     expect(getRaisePlan(owing(500, { owners: { 5: 0 } }))).toMatchObject({ raised: 100, enough: false })
     expect(getRaisePlan(owing(500))).toEqual({ steps: [], raised: 0, enough: false })
@@ -58,6 +64,9 @@ describe('the way out of a debt', () => {
     const blues = standing(9, 40, { owners: { 5: 0, 6: 0, 8: 0 } })
     expect(stepsOf(blues)).toEqual([['mortgageProperty', 5]])
     expect(missingMoney(carryOut(blues, getRaisePlan(blues)!))).toBeNull()
+    // A colour that somebody else has a street of cannot be completed; no building is sold to spare it.
+    const lost = standing(8, 70, { owners: { 6: 0, 9: 1, 31: 0, 32: 0, 34: 0 }, buildings: { 31: 1, 32: 1, 34: 1 } })
+    expect(stepsOf(lost)).toEqual([['mortgageProperty', 6]])
     // Without another way they are mortgaged as well.
     expect(stepsOf({ ...blues, owners: { 6: 0, 8: 0 } })).toEqual([['mortgageProperty', 6], ['mortgageProperty', 8]])
     const jail = standing(10, 20, { phase: 'jail', owners: { 5: 0 } })
@@ -111,8 +120,15 @@ describe('the way out of a debt', () => {
       expect(canPayDebt(after)).toBe(plan.enough)
       if (!plan.enough) { expect(after.players[0].cash).toBe(all.players[0].cash); continue }
       paid++
-      // Without any of the mortgages the money would not be enough.
-      for (const { type, amount } of plan.steps) if (type === 'mortgageProperty') expect(after.players[0].cash - amount).toBeLessThan(game.debt!.amount)
+      // Without any of the steps the rest would not be allowed or not be enough.
+      for (const step of plan.steps) {
+        const rest = plan.steps.filter((other) => other !== step)
+        const [without, legal] = rest.reduce<[GameState, boolean]>(([state, ok], one) => {
+          const next = carryOut(state, { ...plan, steps: [one] })
+          return [next, ok && next !== state]
+        }, [game, true])
+        expect(legal && canPayDebt(without)).toBe(false)
+      }
     }
     expect(paid).toBeGreaterThan(80)
   })

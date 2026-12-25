@@ -54,11 +54,16 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       expect(await pay.evaluate((button) => button.clientWidth / button.parentElement!.clientWidth)).toBeGreaterThan(0.9)
 
       // All of it is one move to take back.
+      await page.waitForTimeout(600)
       await sheet.locator('.panel__sheet-undo').click()
       await expect.poll(() => read(page)).toEqual({ phase: 'debt', mortgaged: [], cash: [40, 1500] })
       // The first tap after taking a move back is not taken for another one.
       await page.waitForTimeout(600)
-      await raise.click()
+      // A double tap raises the money, but does not pay as well.
+      await raise.dblclick()
+      await expect(pay).toBeEnabled()
+      expect(await read(page)).toEqual({ phase: 'debt', mortgaged: [5, 11], cash: [210, 1500] })
+      await page.waitForTimeout(600)
       await pay.click()
       await expect.poll(() => read(page)).toEqual({ phase: 'endTurn', mortgaged: [5, 11], cash: [10, 1700] })
     })

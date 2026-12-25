@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { advanceComputerState } from './ai/driver'
 import { bidUpTo, getLoneBidder } from './autoBid'
 import { validateGameState } from './persistence'
-import { createGame, declareBankruptcy, dropOutOfAuction, placeAuctionBid, startAuction } from './rules'
+import { createGame, declareBankruptcy, dropOutOfAuction, mortgageProperty, payDebt, placeAuctionBid, startAuction } from './rules'
 import type { GameState } from './state'
 
 /** Ann, a person, stands on this space and has passed; the others are computers. */
@@ -72,4 +72,30 @@ describe('bidding for a person', () => {
     expect(next.phase).toBe('auction')
     expect(next.auction!.propertyIndex).not.toBe(first)
   })
+
+  it('can be saved when the interest for a mortgaged space cannot be paid at once', () => {
+    const base = createGame(['Ann', 'Bob', 'Cid'])
+    // Cid leaves Boardwalk with a mortgage of $200, and Reading Railroad.
+    let game = declareBankruptcy({
+      ...base, phase: 'debt', debtResumePhase: 'endTurn', current: 2, owners: { 39: 2, 5: 2, 25: 0 }, mortgaged: [39], debt: { debtorId: 2, creditorId: null, amount: 5000 },
+      players: base.players.map((player) => ({ ...player, cash: [155, 150, 0][player.id], ...(player.id && { controller: 'computer' as const, difficulty: 'easy' as const }) })),
+    })
+    while (game.auction!.currentBidderId !== 0 || game.auction!.propertyIndex !== 39) {
+      game = game.auction!.currentBidderId === 0 ? dropOutOfAuction(game, 0) : advanceComputerState(game)
+    }
+    const won = placeAuctionBid(dropRest(placeAuctionBid(game, 0, 155)), 0, 155)
+    expect(won).toMatchObject({ phase: 'debt', debt: { debtorId: 0, creditorId: null, amount: 20 }, owners: { 39: 0 } })
+    expect(validateGameState(won)).toBe(true)
+    const paid = payDebt(mortgageProperty(won, 25))
+    expect(paid.debt).toBeNull()
+    expect(validateGameState(paid)).toBe(true)
+    expect(paid.phase).toBe(won.bankAuctionQueue!.propertyIndices.length > 0 ? 'auction' : won.bankAuctionQueue!.resumePhase)
+  })
 })
+
+/** Every computer leaves the auction. */
+function dropRest(game: GameState): GameState {
+  let state = game
+  while (state.phase === 'auction' && state.auction!.currentBidderId !== 0) state = dropOutOfAuction(state, state.auction!.currentBidderId!)
+  return state
+}

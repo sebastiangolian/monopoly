@@ -35,8 +35,13 @@ export default function AuctionSheet({ game, language, auction, sheetRef, isBank
   const suggestBid = () => {
     if (!lone) return String(auction.currentBid + 1)
     const advice = hints ? getAdvice(game) : null
-    const limit = advice?.type === 'bid' ? advice.limit : Math.max(priceFor(auction.propertyIndex), auction.currentBid + 50)
-    return String(Math.min(lone.cash, limit))
+    const limit = advice?.type === 'bid' ? advice.limit
+      // Nothing to propose when the hint says to leave.
+      : advice?.type === 'dropOut' ? auction.currentBid
+        : Math.max(priceFor(auction.propertyIndex), auction.currentBid + 50)
+    // The interest for a mortgaged space is due at once.
+    const interest = game.mortgaged.includes(auction.propertyIndex) ? mortgageInterestFor(auction.propertyIndex) : 0
+    return String(Math.max(0, Math.min(lone.cash - interest, limit)))
   }
   const [auctionBid, setAuctionBid] = useState(suggestBid())
   /** The limit that was given last, to say that it was not enough. */
@@ -126,6 +131,8 @@ export default function AuctionSheet({ game, language, auction, sheetRef, isBank
             <label htmlFor="auction-bid">{lone ? interpolate(autoBidTexts[language].limit, { maximum: money(lone.cash) }) : interpolate(ui.panel.offerRange, { minimum: money(auction.currentBid + 1), maximum: money(auctionBidder.cash) })}</label>
             <input id="auction-bid" name="bid" type="number" disabled={computerBids} inputMode="numeric" min={auction.currentBid + 1}
               max={auctionBidder.cash} step="1" required value={auctionBid}
+              // A key that is held down gives one bid, not one after another.
+              onKeyDown={(event) => { if (event.key === 'Enter' && event.repeat) event.preventDefault() }}
               onChange={(event) => setAuctionBid(event.target.value)} />
             <button type="submit" disabled={computerBids || !Number.isSafeInteger(Number(auctionBid)) || Number(auctionBid) <= auction.currentBid || Number(auctionBid) > auctionBidder.cash}>
               {lone ? autoBidTexts[language].bid : ui.panel.raiseOffer}

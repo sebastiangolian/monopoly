@@ -48,6 +48,8 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       expect((await page.evaluate((name) => (window as unknown as AxeWindow).axe.run(name), auction))).toMatchObject({ violations: [] })
       await page.screenshot({ path: `test-results/limit-${width}.png` })
 
+      // A tap right after the last one would be taken for a double tap.
+      await page.waitForTimeout(600)
       await limit.fill('900')
       await bid.click()
       await expect(sheet).toHaveCount(0)
@@ -57,6 +59,50 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
     })
   })
 }
+
+test.describe('a double tap', () => {
+  test.use({ e2eConfig: { dice: [2, 4] } })
+  test('gives one limit, not a second and higher one', async ({ game, page }) => {
+    void game
+    const sheet = await start(page, true)
+    await sheet.locator('#auction-bid').fill('50')
+    await sheet.locator('button[type="submit"]').dblclick()
+    await expect(sheet.locator('.panel__auction-outbid')).toBeVisible()
+    expect((await read(page)).bid).toBeLessThan(80)
+    // Nor does a key that is held down.
+    await page.waitForTimeout(600)
+    await sheet.locator('#auction-bid').fill('90')
+    await sheet.locator('#auction-bid').focus()
+    await page.keyboard.down('Enter')
+    for (let repeat = 0; repeat < 12; repeat++) { await page.waitForTimeout(60); await page.keyboard.down('Enter') }
+    await page.keyboard.up('Enter')
+    const { phase, bid } = await read(page)
+    expect(phase === 'endTurn' || bid! < 120).toBe(true)
+  })
+})
+
+test.describe('with hints', () => {
+  test.use({ e2eConfig: { dice: [2, 4] } })
+  test('nothing is proposed once the hint says to leave', async ({ game, page }) => {
+    void game
+    await page.addInitScript(() => localStorage.setItem('monopoly-hints', 'true'))
+    const sheet = await start(page, true)
+    const limit = Number(await sheet.locator('#auction-bid').inputValue())
+    await expect(sheet.locator('.advice')).toContainText(`$${limit}`)
+    await page.evaluate(() => {
+      const save = JSON.parse(localStorage.getItem('monopoly.game.save')!)
+      Object.assign(save.game.auction, { currentBid: 400, highestBidderId: 1 })
+      localStorage.setItem('prepared', JSON.stringify(save))
+    })
+    await page.goto('icon.svg')
+    await page.evaluate(() => localStorage.setItem('monopoly.game.save', localStorage.getItem('prepared')!))
+    await page.goto('/')
+    await page.locator('.setup--saved .setup__start').click()
+    await expect(sheet.locator('#auction-bid')).toHaveValue('400')
+    await expect(sheet.locator('button[type="submit"]')).toBeDisabled()
+    await expect(sheet.locator('.panel__auction-drop')).toBeEnabled()
+  })
+})
 
 test.describe('two people', () => {
   test.use({ e2eConfig: { dice: [2, 4] } })
