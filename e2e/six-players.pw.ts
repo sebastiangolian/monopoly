@@ -72,8 +72,20 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       await expect(auction.locator('.panel__auction-participants li')).toHaveCount(6)
       await page.waitForTimeout(400)
       await shot('auction')
-      if (height > width) expect(await auction.locator('.panel__auction-name').evaluateAll((names) => names.filter((name) => name.scrollWidth > name.clientWidth + 1).length), 'cut names').toBeLessThanOrEqual(width < 300 || textSize > 16 ? 6 : 0)
+      // Whoever bids is known by the whole name or by the piece.
+      expect(await auction.locator('.panel__auction-participants li').evaluateAll((bidders) => bidders.filter((bidder) => {
+        const [name, piece, cash] = ['name', 'token', 'cash'].map((part) => bidder.querySelector(`.panel__auction-${part}`)!)
+        return (name.scrollWidth > name.clientWidth + 1 && piece.getBoundingClientRect().width < 10) || cash.getBoundingClientRect().right > bidder.getBoundingClientRect().right
+      }).length), 'unknown bidders').toBeLessThanOrEqual(height > width && (width < 300 || textSize > 16) ? 6 : 0)
       await expect(auction.locator('button').last(), 'the way out of the auction').toBeInViewport({ ratio: 1 })
+      // Somebody leads and somebody is out: their notes take a line more.
+      await page.waitForTimeout(300)
+      await auction.locator('.panel__auction-raises button').first().click()
+      await page.waitForTimeout(600)
+      await auction.locator('button').last().click()
+      await expect(auction.locator('li[data-status="dropped"]')).toHaveCount(1)
+      await shot('auction-later')
+      await expect(auction.locator('button').last(), 'the way out later on').toBeInViewport({ ratio: 1 })
     })
   })
 }
@@ -96,4 +108,30 @@ test('the result of a game with six players', async ({ page }) => {
   await page.locator('.panel__game-over').evaluate((sheet) => sheet.scrollBy(0, 500))
   await page.waitForTimeout(300)
   await page.screenshot({ path: 'test-results/six-chart.png' })
+})
+
+for (const [width, height] of [[844, 390], [568, 320], [390, 740]] as const) test(`a bankrupt player leaves the cash of the others readable at ${width}x${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height })
+  await page.addInitScript(() => localStorage.setItem('monopoly-language', 'es'))
+  await page.goto('/')
+  for (let seat = 2; seat < 6; seat++) await page.locator('.setup__add-player').click()
+  await page.locator('.setup__start').click()
+  await page.locator('#mobile-tab-players').click()
+  const size = () => page.locator('.player-hud__cash').first().evaluate((cash) => getComputedStyle(cash).fontSize)
+  const before = await size()
+  // Only the number of letters matters here.
+  await open(page, { current: 5, phase: 'endTurn', dice: [1, 2], owners: {} }, 0)
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('monopoly.game.save')!) as Save
+    save.game.players.forEach((player) => Object.assign(player, player.id === 1 ? { cash: 0, bankrupt: true, position: -1 } : { cash: 1500 }))
+    save.game.bankruptcyOrder = [1]
+    localStorage.setItem('prepared', JSON.stringify(save))
+  })
+  await page.goto('icon.svg')
+  await page.evaluate(() => localStorage.setItem('monopoly.game.save', localStorage.getItem('prepared')!))
+  await page.goto('/')
+  await page.locator('.setup--saved .setup__start').click()
+  await page.locator('#mobile-tab-players').click()
+  await expect(page.locator('.player-hud__card').nth(1)).toContainText('En bancarrota')
+  expect(await size()).toBe(before)
 })

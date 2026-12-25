@@ -52,13 +52,25 @@ describe('getTurnRecap', () => {
     expect(getTurnRecap(game).map(({ colours }) => colours?.length)).toEqual([0, 1])
   })
 
-  it('keeps to three lines and drops what matters least', () => {
+  it('marks the lines beyond three that matter least', () => {
     const assets = (properties: number[]) => ({ cash: 0, properties, jailFreeCards: [] })
     const swap: Draft = { actorId: 1, type: 'trade', action: 'accepted', proposerId: 1, recipientId: 2, offer: assets([29]), request: assets([24]) }
     const four = createGame(['Ann', 'Bob', 'Cid', 'Dan'])
     const game = played([{ ...started, playerIds: [0, 1, 2, 3] } as Draft, ended(0, 1), swap, ended(1, 2), moved(2, 10), ended(2, 3), bought(3, 12), ended(3, 0)],
       { players: four.players, owners: { 21: 1, 23: 1, 24: 1, 26: 2, 27: 2, 29: 2, 12: 3 } })
-    expect(summary(game)).toEqual([[1, 'trade'], [2, 'trade'], [3, 'propertyPurchased']])
+    expect(summary(game)).toEqual([[1, 'trade'], [2, 'trade'], [2, 'playerMoved'], [3, 'propertyPurchased']])
+    expect(getTurnRecap(game).map(({ extra }) => extra)).toEqual([undefined, undefined, true, undefined])
+  })
+
+  it('has a line for each of five others and never more', () => {
+    const six = createGame(['Ann', 'Bob', 'Cid', 'Dan', 'Eve', 'Fay'])
+    const assets = (properties: number[]) => ({ cash: 0, properties, jailFreeCards: [] })
+    const swap: Draft = { actorId: 5, type: 'trade', action: 'accepted', proposerId: 5, recipientId: 1, offer: assets([29]), request: assets([24]) }
+    const turns = (last: Draft) => played([{ ...started, playerIds: [0, 1, 2, 3, 4, 5] } as Draft, ended(0, 1), moved(1, 10), ended(1, 2), moved(2, 10), ended(2, 3), bought(3, 12), ended(3, 4), moved(4, 20), ended(4, 5), last, ended(5, 0)],
+      { players: six.players, owners: { 21: 5, 23: 5, 24: 5, 26: 1, 27: 1, 29: 1, 12: 3 } })
+    expect(getTurnRecap(turns(moved(5, 7))).map(({ playerId, extra }) => [playerId, extra])).toEqual([[1, true], [2, true], [3, undefined], [4, undefined], [5, undefined]])
+    // The swap gives two players a whole colour: the oldest move makes room.
+    expect(summary(turns(swap))).toEqual([[2, 'playerMoved'], [3, 'propertyPurchased'], [4, 'playerMoved'], [5, 'trade'], [1, 'trade']])
   })
 
   it('gives both sides a line when a swap completes a colour for each', () => {

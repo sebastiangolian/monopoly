@@ -447,6 +447,16 @@
   white-space: nowrap;
 }
 
+/* With five or six players the fourth and the fifth line need a tall table; elsewhere only screen readers have them. */
+
+.phone-status__recap > li[data-extra] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* A trade names streets and a player: it may take more lines, so that both can be read. */
 
 .phone-status__recap > li[data-event='trade'] > span:last-child {
@@ -949,6 +959,7 @@
 }
 .space--corner .space__tokens:has(> :nth-child(5)) .token:nth-child(n) {
   --piece: max(18px, min(3.6cqw, 4.2cqh));
+  min-width: 0;
   width: var(--piece);
   height: var(--piece);
   /* They overlap only as far as the corner is too narrow for three. */
@@ -1029,6 +1040,35 @@
     white-space: normal;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+  }
+}
+
+@container ((min-height: 37.5rem) and (orientation: portrait)) or ((min-height: 34rem) and (orientation: landscape)) {
+  .phone-status__recap > li[data-extra] {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  /* They take the room of the piles, the hint and the wider gaps, not of the space card. */
+  .phone-status:has(> .phone-status__recap > [data-extra]) {
+    row-gap: min(1.6cqw, 0.4rem);
+
+    > .phone-status__decks,
+    .phone-status__roll-hint {
+      display: none;
+    }
+
+    > .phone-status__roll {
+      margin-top: 0;
+    }
+  }
+
+  /* So many lines are one line each, but for a trade. */
+  .phone-status__recap:has(> [data-extra]) > li:not([data-event='trade']) > span:last-child {
+    -webkit-line-clamp: 1;
   }
 }
 
@@ -1458,6 +1498,11 @@
     font-size: clamp(13px, 3cqw, 1.15rem);
   }
 
+  /* Three lines of news: a name in two lines, the owner and the rent need the room of the drawing. */
+  .phone-status:has(> .phone-status__recap > :nth-child(3)) .phone-space-card__icon {
+    display: none;
+  }
+
   .phone-space-card {
     padding: 0.3rem 0.35rem;
   }
@@ -1793,6 +1838,12 @@
     height: 1.7rem;
   }
 
+  /* The longest word of the next action stays whole in the narrow column, also in a wide font. */
+  .mobile-action-bar__actions > button:not(.mobile-action-bar__trade) {
+    padding-inline: 0.35rem;
+    font-size: min(1.05rem, 2.7vw);
+  }
+
   /* The lit card already says whose turn it is; the button needs the width. */
   .mobile-action-bar:not(.mobile-action-bar--computer) > .mobile-action-bar__status strong {
     display: none;
@@ -2014,6 +2065,26 @@
   }
   .player-hud:has(> :nth-child(5)) .player-hud__cash {
     font-size: min(clamp(0.85rem, 4vw, 1.05rem), max(min(0.6rem, 10px, 3.3vw), (100vw - min(6.5rem, 38vw)) / (3 * var(--cash-longest) * 0.66)));
+  }
+}
+/* On a low screen the two rows leave the board the height that the news and the space card need. */
+@media (orientation: portrait) and (max-height: 37.5rem) {
+  .player-hud:has(> :nth-child(5)) {
+    row-gap: 0.15rem;
+  }
+  .player-hud:has(> :nth-child(5)) .player-hud__card {
+    min-height: 0;
+    padding-block: 0;
+    line-height: 1.05;
+  }
+}
+@container (max-height: 24rem) and (orientation: portrait) {
+  .phone-status:has(> .phone-status__recap > [data-extra]) {
+    row-gap: 1cqw;
+
+    > .phone-status__roll {
+      padding-block: 0.5cqh;
+    }
   }
 }
 .player-hud__token {
@@ -3297,10 +3368,39 @@
   font-size: min(0.72rem, 100cqi / (var(--cash-longest) * 0.56));
 }
 /* Five or six bidders: two rows of three, or no more than two letters of a name are left. */
-@media (orientation: portrait) {
+.panel__auction-participants ol:has(> :nth-child(5)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: row;
+}
+/* On a phone on its side each is one low line: the piece, as much of the name as fits, and the cash. */
+@media (orientation: landscape) and (max-height: 500px) {
   .panel__auction-participants ol:has(> :nth-child(5)) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-flow: row;
+    gap: 0.2rem 0.3rem;
+  }
+  .panel__auction-participants ol:has(> :nth-child(5)) > li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.2rem;
+    padding: 0 0.2rem;
+    text-align: start;
+  }
+  /* The leader has a box of their own above, and whoever is out is grey: no line more for these words. */
+  .panel__auction-participants ol:has(> :nth-child(5)) > li > strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .panel__auction-participants ol:has(> :nth-child(5)) > li > .panel__auction-token {
+    display: grid;
+    grid-row: 1;
+    width: min(1.2rem, 5.6vh);
+    height: min(1.2rem, 5.6vh);
+    border-width: 1px;
+  }
+  .panel__auction-participants ol:has(> :nth-child(5)) > li > .panel__auction-cash {
+    grid-column: 3;
+    font-size: min(0.72rem, 48cqi / (var(--cash-longest) * 0.56));
   }
 }
 /* Enlarged text: the pieces say who it is, as in the cards above, and the cash gets the whole width. */

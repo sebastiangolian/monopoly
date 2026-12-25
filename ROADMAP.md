@@ -326,6 +326,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The chart and the highlights of every finished game | #368 |
 | The end by time after a bankruptcy, and computers that leave Jail for one more round of rents | #369 |
 | Games with five and six players | #370 |
+| What each of five others did since your turn, and whole words on the main button | #371 |
 
 ## Definition of done (version 1.0)
 
