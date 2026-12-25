@@ -20,6 +20,11 @@ export function computerCashReserve(state: GameState, playerId?: number): number
   return Math.ceil(base * (playerId === undefined ? 1 : getDifficultyPreset(state, playerId).cashReserveMultiplier))
 }
 
+/** The least a computer offers, and raises by. */
+export function getMinimumBid(state: GameState): number {
+  return Math.max(1, Math.ceil(getEdition(state.editionId).economy.startingCash * 0.01 / 10) * 10)
+}
+
 /**
  * Decide whether to make the next auction offer.
  *
@@ -59,7 +64,7 @@ export function chooseAuctionBid(state: GameState, playerId: number): AuctionBid
     valuationLimit,
     Math.floor(player.cash - reserve),
   ))
-  const minimumIncrement = Math.max(1, Math.ceil(getEdition(state.editionId).economy.startingCash * 0.01 / 10) * 10)
+  const minimumIncrement = getMinimumBid(state)
   const nextBid = Math.max(minimumIncrement, auction.currentBid + minimumIncrement)
 
   if (maximumBid < nextBid) {

@@ -198,6 +198,8 @@ export default function GamePanel({
   const raiseMoney = () => {
     setHiddenSheetKey(decisionKey)
     setMobileTab('properties')
+    // The sheet goes away with its button; the properties are where the player goes on.
+    requestAnimationFrame(() => document.getElementById('mobile-properties-panel')?.focus({ preventScroll: true }))
   }
   // With the last move taken back its button goes away, and End turn or Pass may take its place under the finger.
   const undoneAt = useRef(-Infinity)
@@ -365,6 +367,8 @@ export default function GamePanel({
   useEffect(() => {
     if (!tradeRequest || tradeRequest === handledTradeRequest.current) return
     handledTradeRequest.current = tradeRequest
+    // A decision that waits while the player raises money for it is there again when the form closes.
+    setHiddenSheetKey(null)
     setMobileTab('game')
     tradeCreateOpenerRef.current = document.querySelectorAll<HTMLElement>('.board .space')[tradeRequest.index]?.querySelector<HTMLElement>('.space__details-trigger') ?? null
     setWantedProperty(tradeRequest.index)

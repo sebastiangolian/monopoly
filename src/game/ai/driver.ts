@@ -8,6 +8,7 @@ import {
   declareBankruptcy,
   dropOutOfAuction,
   endTurn,
+  missingMoney,
   pass,
   payBail,
   payDebt,
@@ -93,15 +94,14 @@ export function advanceComputerState(
       : placeAuctionBid(state, actorId, decision.bid)
   }
 
-  if (state.phase === 'decision' && actor.difficulty === 'hard') {
+  if (state.phase === 'decision' && missingMoney(state) !== null) {
     // The money is for the auction, where the space is often cheaper. In thousands of simulated games this won about
     // 5 games more of every 100 in which it happened; buying the space at once won 4 fewer. Without auctions it is
     // now or never.
-    const mortgage = chooseMortgageForPurchase(state, actorId)
-    if (mortgage !== null) {
-      const raised = mortgageProperty(state, mortgage)
-      return raised.houseRules?.includes('noAuctions') && canBuy(raised) ? buy(raised) : raised
-    }
+    const mortgage = actor.difficulty === 'hard' ? chooseMortgageForPurchase(state, actorId) : null
+    if (mortgage === null) return pass(state)
+    const raised = mortgageProperty(state, mortgage)
+    return raised.houseRules?.includes('noAuctions') && canBuy(raised) ? buy(raised) : raised
   }
 
   const deliberatelySuboptimal = state.phase === 'decision' &&

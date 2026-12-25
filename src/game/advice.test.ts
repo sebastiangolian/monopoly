@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getAdvice } from './advice'
 import { advanceComputerState } from './ai/driver'
-import { createGame, pass, rollAndMove } from './rules'
+import { createGame, mortgageProperty, pass, rollAndMove } from './rules'
 import type { GameState } from './state'
 
 /** Ann stands on Oriental Avenue (6) and may buy it; Vermont (8) and Connecticut (9) belong with it. */
@@ -25,13 +25,24 @@ describe('advice for beginners', () => {
     expect(getAdvice(createGame(['Ann', 'Bob']))).toBeNull()
   })
 
+  it('stays with its advice once the money is there', () => {
+    // Boardwalk completes the dark blues; two railroads bring in $200.
+    const start = createGame(['Ann', 'Bob', 'Cid'])
+    const game: GameState = { ...start, phase: 'decision', owners: { 37: 0, 5: 0, 15: 0 }, players: start.players.map((player) => player.id === 0 ? { ...player, cash: 350, position: 39 } : player) }
+    expect(getAdvice(game)).toEqual({ type: 'raise', auction: true })
+    expect(getAdvice(mortgageProperty(game, 5))).toEqual({ type: 'pass', reason: 'auction' })
+    const noAuctions: GameState = { ...game, houseRules: ['noAuctions'] }
+    expect(getAdvice(noAuctions)).toEqual({ type: 'raise', auction: false })
+    expect(getAdvice(mortgageProperty(noAuctions, 5))).toEqual({ type: 'buy', reason: 'completes' })
+  })
+
   it('tells to raise the money and buy when there are no auctions', () => {
     expect(getAdvice({ ...deciding({ 8: 0, 9: 0, 5: 0 }, 40), houseRules: ['noAuctions'] })).toEqual({ type: 'raise', auction: false })
   })
 
-  it('tells to raise the money for the last space of a set, but not for any other', () => {
-    // A railroad brings in the $100 that the street costs.
-    expect(getAdvice(deciding({ 8: 0, 9: 0, 5: 0 }, 40))).toEqual({ type: 'raise', auction: true })
+  it('does not send anybody to an auction with too little to bid', () => {
+    // A hard computer keeps $180 in an auction, and the railroad brings the cash to $140 only.
+    expect(getAdvice(deciding({ 8: 0, 9: 0, 5: 0 }, 40))).toEqual({ type: 'pass' })
     expect(getAdvice(deciding({ 8: 0, 5: 0 }, 40))).toEqual({ type: 'pass' })
   })
 

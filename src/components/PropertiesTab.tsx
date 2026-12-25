@@ -176,7 +176,7 @@ export default function PropertiesTab({ game, language, propertyManager, moving,
               hasDevelopment && !propertyManager.bankrupt && debtActionAllowed &&
               sellBuilding(game, index) !== game
             const releaseCost = unmortgageCostFor(index)
-            const canUnmortgage = !moving && !propertyManager.bankrupt && mortgaged &&
+            const canUnmortgage = !moving && ['roll', 'endTurn', 'debt'].includes(game.phase) && !propertyManager.bankrupt && mortgaged &&
               propertyManager.cash >= releaseCost && debtActionAllowed
             const developmentStatus = space.type === 'property'
               ? development === 'hotel'

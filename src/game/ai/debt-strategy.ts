@@ -1,6 +1,7 @@
 import { getEdition } from '../../editions'
 import { missingMoney, mortgageProperty, sellBuilding, sellColour } from '../rules'
 import type { GameState } from '../state'
+import { getMinimumBid, computerCashReserve } from './auction-strategy'
 import { getDifficultyPreset } from './difficulty'
 import { completesGroup } from './index'
 
@@ -54,9 +55,15 @@ function getMortgageCandidates(state: GameState, playerId: number) {
     .sort((a, b) => a.score - b.score || a.index - b.index)
 }
 
+/** True when the computer would not drop out of an auction at once for want of cash. */
+function canBid(state: GameState, playerId: number): boolean {
+  return state.players[state.current].cash >= computerCashReserve(state, playerId) + getMinimumBid(state)
+}
+
 /**
  * The next mortgage that brings a computer the price of the space which completes its colour, railroads or utilities;
- * null when it has the money, cannot raise enough, or the space completes nothing. Its complete colours are not touched for it.
+ * null when it has the money, cannot raise enough, or the space completes nothing. Its complete colours are not touched
+ * for it. In an auction a computer keeps a reserve, so the sum has to be enough for a first bid on top of that.
  */
 export function chooseMortgageForPurchase(state: GameState, playerId: number): number | null {
   if (missingMoney(state) === null || !completesGroup(state, playerId)) return null
@@ -64,13 +71,14 @@ export function chooseMortgageForPurchase(state: GameState, playerId: number): n
   const group = (index: number) => { const { space } = getEdition(state.editionId).spaces[index]; return space.type === 'property' ? space.group : space.type }
   let after = state
   let first: number | null = null
+  const auctions = !state.houseRules?.includes('noAuctions')
   for (const { index, complete } of getMortgageCandidates(state, playerId)) {
     if (complete || group(index) === group(position)) continue
     const next = mortgageProperty(after, index)
     if (next === after) continue
     first ??= index
     after = next
-    if (missingMoney(after) === null) return first
+    if (missingMoney(after) === null && (auctions ? canBid(after, playerId) : true)) return first
   }
   return null
 }
