@@ -5,8 +5,10 @@ import { getGameView } from './gameView'
 import { canRaiseMissing, jailAttemptsLeft, MAX_JAIL_ATTEMPTS, missingMoney } from '../game/rules'
 import { interpolate } from '../i18n/ui'
 import { raiseMoneyTexts } from '../i18n/raiseMoney'
+import { undoTexts } from '../i18n/undo'
 import AdviceNote from './AdviceNote'
 import { SpaceIcon } from './SpaceIcon'
+import TabIcon from './TabIcon'
 
 type Props = {
   game: GameState
@@ -19,10 +21,11 @@ type Props = {
   onUseJailCard: () => void
   onRollForDoubles: () => void
   onRaiseMoney: () => void
+  onUndo?: () => void
 }
 
 /** The three ways out of Jail. */
-export default function JailSheet({ game, language, sheetRef, hints, canPayBail, canUseJailCard, onPayBail, onUseJailCard, onRollForDoubles, onRaiseMoney }: Props) {
+export default function JailSheet({ game, language, sheetRef, hints, canPayBail, canUseJailCard, onPayBail, onUseJailCard, onRollForDoubles, onRaiseMoney, onUndo }: Props) {
   const { edition, money, ui, dictionary } = getGameView(game, language)
   // A little money is missing, and the player's own properties can bring it in.
   const missing = missingMoney(game)
@@ -50,6 +53,7 @@ export default function JailSheet({ game, language, sheetRef, hints, canPayBail,
           : <button type="button" onClick={onPayBail} disabled={!canPayBail} data-dialog-initial-focus>{ui.panel.payBail} {money(edition.economy.jailBail)}</button>}
         {canUseJailCard && <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>}
         <button type="button" onClick={onRollForDoubles}>{ui.panel.rollDoubles}</button>
+        {onUndo && <button type="button" className="panel__sheet-undo" onClick={onUndo}><TabIcon name="undo" />{undoTexts[language].undo}</button>}
       </div>
     </section>
   )

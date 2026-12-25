@@ -71,6 +71,8 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       await expect(page.locator('.player-hud')).toContainText('Ola')
       expect(await players(page)).toEqual([['Ola', 'human', null], ['Jan', 'human', null]])
       await page.locator('#mobile-tab-log').click()
+      // The older lines tell about Ola as well, so the log says who that was.
+      await expect(page.locator('.game-log')).toContainText(t.logRenamed.replace('{previous} ', '').replace('{name}', 'Ola'))
       await expect(page.locator('.game-log')).toContainText(t.logPerson.replace('{name}', 'Ola'))
       await page.reload()
       await page.getByRole('button', { name: ui.resumeGame }).click()
@@ -111,6 +113,27 @@ test.describe('while something else happens', () => {
     await other.locator('form.setup .setup__start').click()
     await expect(page.locator('.player-hud')).toContainText('Kim')
     await expect(page.locator('dialog.change-player')).toHaveCount(0)
+  })
+
+  test('the form stays while another window plays the same game on', async ({ page, context }) => {
+    await page.goto('/')
+    await page.locator('.setup__start').click()
+    const other = await context.newPage()
+    await other.goto('/')
+    await other.locator('.setup--saved .setup__start').click()
+    await page.locator('#mobile-tab-players').click()
+    await page.locator('.change-player__open').first().click()
+    const name = page.locator('dialog.change-player input[type="text"]')
+    await name.fill('Zoe')
+    const events = () => page.evaluate(() => JSON.parse(localStorage.getItem('monopoly.game.save')!).game.events.length)
+    const before = await events()
+    await other.locator('.mobile-action-bar__actions > button').first().click()
+    await expect.poll(events).toBeGreaterThan(before)
+    await page.waitForTimeout(500)
+    await expect(name).toHaveValue('Zoe')
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.player-hud')).toContainText('Zoe')
+    expect(await events()).toBeGreaterThan(before + 1)
   })
 
   test.describe('a piece on the move', () => {

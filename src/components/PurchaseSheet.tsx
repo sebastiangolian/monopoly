@@ -6,9 +6,11 @@ import { canRaiseMissing, missingMoney } from '../game/rules'
 import { houseRuleTexts } from '../i18n/houseRules'
 import { interpolate } from '../i18n/ui'
 import { raiseMoneyTexts } from '../i18n/raiseMoney'
+import { undoTexts } from '../i18n/undo'
 import AdviceNote from './AdviceNote'
 import GroupProgress from './GroupProgress'
 import RentStrip from './RentStrip'
+import TabIcon from './TabIcon'
 
 type Props = {
   game: GameState
@@ -20,10 +22,11 @@ type Props = {
   onBuy: () => void
   onPass: () => void
   onRaiseMoney: () => void
+  onUndo?: () => void
 }
 
 /** Buying the space a player stands on, or leaving it to an auction. */
-export default function PurchaseSheet({ game, language, sheetRef, spaceName, hints, canBuy, onBuy, onPass, onRaiseMoney }: Props) {
+export default function PurchaseSheet({ game, language, sheetRef, spaceName, hints, canBuy, onBuy, onPass, onRaiseMoney, onUndo }: Props) {
   const { board, money, priceFor, ui } = getGameView(game, language)
   // A little money is missing, and the player's own properties can bring it in.
   const missing = missingMoney(game)
@@ -52,6 +55,7 @@ export default function PurchaseSheet({ game, language, sheetRef, spaceName, hin
           ? <button type="button" className="panel__raise-money" onClick={onRaiseMoney} data-dialog-initial-focus>{raiseMoneyTexts[language].raise}</button>
           : <button type="button" onClick={onBuy} disabled={!canBuy} data-dialog-initial-focus>{ui.panel.buyProperty}<small> {money(price)}</small></button>}
         <button type="button" className="board-center-actions__secondary" onClick={onPass}>{game.houseRules?.includes('noAuctions') ? houseRuleTexts[language].pass : ui.panel.pass}</button>
+        {onUndo && <button type="button" className="panel__sheet-undo" onClick={onUndo}><TabIcon name="undo" />{undoTexts[language].undo}</button>}
       </div>
     </section>
   )

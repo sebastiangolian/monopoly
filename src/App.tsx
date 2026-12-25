@@ -52,7 +52,7 @@ import {
   acceptTrade,
   rejectTrade,
 } from './game/rules'
-import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, keepGameSave, noteOpenedGame, readGameSave, removeGameSave, saveGame } from './game/persistence'
+import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, isEarlierMoment, keepGameSave, noteOpenedGame, readGameSave, removeGameSave, saveGame } from './game/persistence'
 import { changePlayer } from './game/change-player'
 import { askMore } from './game/haggle'
 import { isReversible, takeBack, type Move } from './game/undo'
@@ -121,6 +121,8 @@ export default function App() {
   const gameRef = useRef(game)
   gameRef.current = game
   const openGame = (next: GameState | null) => {
+    // The same game played on in another window closes no form and answers no question.
+    if (!next || !gameRef.current || !isEarlierMoment(gameRef.current, next)) setChangedGames((count) => count + 1)
     setReadCardId(0)
     setOpenedGames((count) => count + 1)
     // Dismissing the notice was about the game before.
@@ -133,6 +135,7 @@ export default function App() {
   const [changingPlayer, setChangingPlayer] = useState(false)
   const [hints, setHints] = useState(readHints)
   const [moves, setMoves] = useState<readonly Move[]>([])
+  const [changedGames, setChangedGames] = useState(0)
   const askedAt = useRef(0)
   const keepSavedGame = (instead?: GameState): boolean => {
     if (!savedGame) return true
@@ -467,7 +470,7 @@ export default function App() {
                 removeGameSave()
                 leaveGame(readOtherGames()[0]?.game ?? null)
               }}
-              openedGames={openedGames}
+              openedGames={changedGames}
               // Also while a piece moves: who plays does not depend on where it stops.
               onChangePlayer={(playerId, change) => setGame((current) => current && changePlayer(current, playerId, change))}
               onChangingPlayer={setChangingPlayer}

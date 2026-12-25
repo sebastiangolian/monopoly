@@ -31,6 +31,9 @@ import PurchaseSheet from './PurchaseSheet'
 import TradeSheet from './TradeSheet'
 import { getGameView } from './gameView'
 
+/** A tap this soon after the last undo was meant for the undo button. */
+const UNDO_SETTLE_MS = 500
+
 type GamePanelProps = {
   game: GameState
   language?: Language
@@ -195,6 +198,12 @@ export default function GamePanel({
     setHiddenSheetKey(decisionKey)
     setMobileTab('properties')
   }
+  // With the last move taken back its button goes away, and End turn or Pass may take its place under the finger.
+  const undoneAt = useRef(-Infinity)
+  const undo = onUndo && (() => {
+    undoneAt.current = performance.now()
+    onUndo()
+  })
   const [revealedTrade, setRevealedTrade] = useState<GameState['trade']>(null)
   const tradeRecipientPlayer = game.trade ? game.players.find((player) => player.id === game.trade?.recipientId) : undefined
   const computerTradeRecipient = tradeRecipientPlayer?.controller === 'computer'
@@ -400,7 +409,17 @@ export default function GamePanel({
     : (game.phase === 'auction' && game.players.find((player) => player.id === game.auction?.currentBidderId)) || game.players[game.current]
 
   return (
-    <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1}>
+    <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1} onClickCapture={(event) => {
+      const target = event.target as HTMLElement
+      if (target.closest('.mobile-action-bar__undo, .panel__sheet-undo')) return
+      if (performance.now() - undoneAt.current > UNDO_SETTLE_MS || !target.closest('.mobile-action-bar, .mobile-game-sheet')) {
+        // The player has moved on; what they tap next is meant.
+        undoneAt.current = -Infinity
+        return
+      }
+      event.preventDefault()
+      event.stopPropagation()
+    }}>
       {/* An offer or a decision is never answered by a back gesture; only what the player opened closes. */}
       {mobileTab !== 'game' && <BackToClose below onClose={() => selectTab('game')} />}
       {tradeSheetOpen && <BackToClose onClose={() => setTradeSheetOpen(false)} />}
@@ -449,10 +468,10 @@ export default function GamePanel({
         : game.lastCard && !closedNotices.includes(game.lastCard) && !sheetsWait && lastDrawnCardId !== readCardId &&
           drawnCard(game.lastCard.deck, game.lastCard.text, noticeClose(game.lastCard))}
       {game.phase === 'jail' && decisionOpen && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
-        <JailSheet game={game} language={language} sheetRef={jailDialogRef} hints={hints} canPayBail={canPayBail} canUseJailCard={canUseJailCard} onPayBail={onPayBail} onUseJailCard={onUseJailCard} onRollForDoubles={onRollForDoubles} onRaiseMoney={raiseMoney} />
+        <JailSheet game={game} language={language} sheetRef={jailDialogRef} hints={hints} canPayBail={canPayBail} canUseJailCard={canUseJailCard} onPayBail={onPayBail} onUseJailCard={onUseJailCard} onRollForDoubles={onRollForDoubles} onRaiseMoney={raiseMoney} onUndo={undo} />
       )}
       {game.phase === 'decision' && decisionOpen && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
-        <PurchaseSheet game={game} language={language} sheetRef={purchaseDialogRef} spaceName={spaceName} hints={hints} canBuy={canBuy} onBuy={onBuy} onPass={onPass} onRaiseMoney={raiseMoney} />
+        <PurchaseSheet game={game} language={language} sheetRef={purchaseDialogRef} spaceName={spaceName} hints={hints} canBuy={canBuy} onBuy={onBuy} onPass={onPass} onRaiseMoney={raiseMoney} onUndo={undo} />
       )}
       {game.phase === 'auction' && !sheetsWait && game.auction && (
         <AuctionSheet game={game} language={language} auction={game.auction} sheetRef={auctionDialogRef} isBankAuction={isBankAuction} hints={hints} onAuctionBid={onAuctionBid} onAuctionDropOut={onAuctionDropOut} />
@@ -520,7 +539,7 @@ export default function GamePanel({
             <button type="button" className="mobile-action-bar__secondary" onClick={() => selectTab('game')}>{raiseMoneyTexts[language].back}</button>
           </>}
           {onUndo && !computerActs && (
-            <button type="button" className="mobile-action-bar__secondary mobile-action-bar__trade mobile-action-bar__undo" aria-label={undoTexts[language].undo} title={undoTexts[language].undo} onClick={onUndo}><TabIcon name="undo" /></button>
+            <button type="button" className="mobile-action-bar__secondary mobile-action-bar__trade mobile-action-bar__undo" aria-label={undoTexts[language].undo} title={undoTexts[language].undo} onClick={undo}><TabIcon name="undo" /></button>
           )}
           {!computerActs && ['roll', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
             <button type="button" className="mobile-action-bar__secondary mobile-action-bar__trade" disabled={moving} aria-label={dictionary.dialogs.proposeTrade} title={dictionary.dialogs.proposeTrade}
