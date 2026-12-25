@@ -248,6 +248,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The game in forced colours (high contrast) | #290 |
 | A sign of life while the game is loading | #291 |
 | Follow-ups about the focus, the long log and forced colours | #292 |
+| The name being typed stays above the keyboard | #293 |
 
 ## Definition of done (version 1.0)
 
