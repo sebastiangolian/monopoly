@@ -907,7 +907,7 @@ export default function GamePanel({
         )
       })()}
       {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && !phone && (
-        <button type="button" className="panel__trade-launch" onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event.currentTarget; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
+        <button type="button" className="panel__trade-launch" disabled={moving} onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event.currentTarget; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
       )}
       {tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && tradeProposer && (
         <TradeProposalForm

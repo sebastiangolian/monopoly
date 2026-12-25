@@ -66,10 +66,43 @@ for (const viewport of [{ width: 390, height: 740 }, { width: 844, height: 390 }
   })
 }
 
+test.describe('in Jail', () => {
+  test.use({ viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true, colorScheme: 'dark', reducedMotion: 'reduce', e2eConfig: { playerPositions: [25, 0], dice: [2, 3, 1, 3] } })
+  test('the bars are drawn dark on their light plate', async ({ game, page }) => {
+    void game // installs the dice before the app loads
+    await page.goto('/')
+    await page.locator('.setup__start').tap()
+    for (let turn = 0; turn < 2; turn++) {
+      await page.locator('.mobile-action-bar__actions > button').first().tap()
+      await page.getByRole('button', { name: 'End turn' }).tap({ timeout: 8_000 })
+    }
+    const figure = page.locator('.panel__jail-figure')
+    await expect(figure).toBeVisible()
+    expect(await brightness(page, '.panel__jail-figure')).toBeGreaterThan(0.7)
+    await expect(figure).toHaveCSS('color', 'rgb(38, 51, 44)')
+    await expectReadable(page, 'the Jail sheet')
+  })
+})
+
+test.describe('the field of an auction', () => {
+  test.use({ viewport: { width: 390, height: 740 }, colorScheme: 'dark', reducedMotion: 'reduce', e2eConfig: { dice: [1, 2] } })
+  test('has a light focus line', async ({ game, page }) => {
+    await game.startGame()
+    await page.locator('.mobile-action-bar__actions > button').first().click()
+    await page.locator('[data-game-sheet="purchase"]').getByRole('button', { name: /^Pass/ }).click({ timeout: 8_000 })
+    await page.locator('#auction-bid').focus()
+    await expect(page.locator('#auction-bid')).toHaveCSS('outline-color', 'rgb(138, 180, 255)')
+  })
+})
+
 test.describe('a computer', () => {
   test.use({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' })
-  test('keeps its light panel', async ({ game, page }) => {
+  test('keeps its light panel, and no trade can be started while a piece moves', async ({ game, page }) => {
     await game.startGame()
     expect(await brightness(page, '.game-layout__panel')).toBeGreaterThan(0.9)
+    await game.roll()
+    await expect(page.locator('.token--moving')).toHaveCount(1)
+    await expect(page.locator('.panel__trade-launch')).toBeDisabled()
+    await expect(page.locator('.panel__trade-launch')).toBeEnabled({ timeout: 10_000 })
   })
 })
