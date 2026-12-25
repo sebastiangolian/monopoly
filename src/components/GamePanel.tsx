@@ -22,6 +22,8 @@ import { isTouchDevice } from './touchDevice'
 import { useSteadyTap } from './useSteadyTap'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import BuildingIcon from './BuildingIcon'
+import ChangePlayer from './ChangePlayer'
+import type { PlayerChange } from '../game/change-player'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
@@ -83,6 +85,9 @@ type GamePanelProps = {
   onKeepForLater?: () => void
   /** Changes when another game takes the place of this one: a question about the old one is over. */
   openedGames?: number
+  onChangePlayer?: (playerId: number, change: PlayerChange) => void
+  /** The computers wait while the form for a player is open. */
+  onChangingPlayer?: (open: boolean) => void
   /** A piece is on its way: the next roll has to wait for it. */
   moving?: boolean
   /** Increments when Restart is chosen in the header's Settings menu (Stage 56). */
@@ -135,6 +140,8 @@ export default function GamePanel({
   onRestart,
   onKeepForLater,
   openedGames,
+  onChangePlayer,
+  onChangingPlayer,
   restartRequest = 0,
   tradeRequest = null,
   cardStop = null,
@@ -1188,7 +1195,10 @@ export default function GamePanel({
               {owed > 0 && <span className="panel__badge panel__badge--debt"> {interpolate(ui.panel.owesQueued, { amount: money(owed, language) })}</span>}
               {game.phase === 'debt' && game.debt?.debtorId === p.id && <span className="panel__badge panel__badge--debt"> {ui.panel.mustActNow}</span>}
               {!p.bankrupt && (
-                <div className="panel__net-worth">{dictionary.game.netWorth}: <strong>{money(calculateNetWorth(game, p.id), language)}</strong></div>
+                <div className="panel__net-worth">
+                  {onChangePlayer && game.phase !== 'gameOver' && <ChangePlayer game={game} player={p} language={language} onChange={(change) => onChangePlayer(p.id, change)} onOpenChange={onChangingPlayer} />}
+                  <span>{dictionary.game.netWorth}: <strong>{money(calculateNetWorth(game, p.id), language)}</strong></span>
+                </div>
               )}
               {game.phase === 'trade' && game.trade && !tradeRevealed ? (
                 <div className="panel__owned">{ui.panel.reviewTrade}</div>

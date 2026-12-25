@@ -53,6 +53,7 @@ import {
   rejectTrade,
 } from './game/rules'
 import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, keepGameSave, noteOpenedGame, readGameSave, removeGameSave, saveGame } from './game/persistence'
+import { changePlayer } from './game/change-player'
 import { recordFinishedGame } from './game/finished-games'
 import { keepForLater, readOtherGames, removeCopiesOf } from './game/other-games'
 import KeepAlert from './components/KeepAlert'
@@ -125,6 +126,7 @@ export default function App() {
   }
   // The saved game cannot simply wait among the others: the question is answered by a second tap, but not by a double tap.
   const [keepProblem, setKeepProblem] = useState<KeepProblem | null>(null)
+  const [changingPlayer, setChangingPlayer] = useState(false)
   const askedAt = useRef(0)
   const keepSavedGame = (instead?: GameState): boolean => {
     if (!savedGame) return true
@@ -264,7 +266,7 @@ export default function App() {
   useEffect(() => {
     // Computers play only where they can be watched, and never in two windows at once.
     if (!leadsComputers) return
-    if (!game || game.phase === 'gameOver' || computerActionsPaused || (shouldWaitForBoardMovement(computerTurnSpeed) && (isTokenMoving || hasUnpresentedMovement))) return
+    if (!game || game.phase === 'gameOver' || computerActionsPaused || changingPlayer || (shouldWaitForBoardMovement(computerTurnSpeed) && (isTokenMoving || hasUnpresentedMovement))) return
 
     const actorId = getComputerActorId(game)
     if (actorId === undefined) return
@@ -286,7 +288,7 @@ export default function App() {
         : current)
     }, getComputerTurnDelay(computerTurnSpeed))
     return () => window.clearTimeout(timeout)
-  }, [game, computerTurnSpeed, computerActionsPaused, isTokenMoving, hasUnpresentedMovement, leadsComputers])
+  }, [game, computerTurnSpeed, computerActionsPaused, changingPlayer, isTokenMoving, hasUnpresentedMovement, leadsComputers])
 
   // Starting or resuming a game removes the setup form, and New game opens it; discard any scroll
   // position the browser introduced while focusing its submit button.
@@ -424,6 +426,9 @@ export default function App() {
                 leaveGame(readOtherGames()[0]?.game ?? null)
               }}
               openedGames={openedGames}
+              // Also while a piece moves: who plays does not depend on where it stops.
+              onChangePlayer={(playerId, change) => setGame((current) => current && changePlayer(current, playerId, change))}
+              onChangingPlayer={setChangingPlayer}
               onKeepForLater={() => {
                 if (saveGame(game)) leaveGame(game)
                 else setSaveFailure('shown')
