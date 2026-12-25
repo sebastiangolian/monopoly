@@ -479,6 +479,27 @@ export function buildHotel(state: GameState, index: number): GameState {
 }
 
 /**
+ * One building on every street of the group that has the fewest: a house each, or a hotel each once
+ * all have four houses. All of them or none, so the cash and the bank have to be enough for the lot.
+ */
+export function buildOnGroup(state: GameState, index: number): GameState {
+  const spaces = getSpaces(state)
+  const space = spaces[index]
+  if (space?.type !== 'property') return state
+  const level = (street: number) => { const built = state.buildings[street] ?? 0; return built === 'hotel' ? 5 : built }
+  const streets = spaces.flatMap((candidate, street) => candidate.type === 'property' && candidate.group === space.group ? [street] : [])
+  const lowest = Math.min(...streets.map(level))
+  let next = state
+  for (const street of streets) {
+    if (level(street) !== lowest) continue
+    const built = lowest === 4 ? buildHotel(next, street) : buildHouse(next, street)
+    if (built === next) return state
+    next = built
+  }
+  return next
+}
+
+/**
  * Release an owned mortgage by paying its principal plus 10% interest.
  * During debt resolution, only the debtor may unmortgage their own property.
  */

@@ -2564,8 +2564,13 @@
     gap: 0.6rem;
   }
 
-  .panel__property-group-title {
+  .panel__property-group-header {
     margin-bottom: 0.2rem;
+  }
+
+  .panel__build-group {
+    padding: 0.3rem min(0.6rem, 2vw);
+    font-size: min(0.85rem, 3.9vw);
   }
 
   .panel__property-list {
