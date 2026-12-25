@@ -3,7 +3,7 @@ import { getEdition } from '../../editions'
 import { acceptTrade, createGame, proposeTrade } from '../rules'
 import type { GameState, TradeAssets } from '../state'
 import { advanceComputerState, getComputerActorId } from './driver'
-import { tradeRefusal } from './trade-strategy'
+import { cashToAgree, tradeRefusal } from './trade-strategy'
 
 const empty: TradeAssets = { cash: 0, properties: [], jailFreeCards: [] }
 
@@ -132,5 +132,42 @@ describe('selling to a computer', () => {
     }
     // St. James Place costs $180: $90 pays the mortgage off, $9 is the interest.
     expect(least([]) - least([orange[0]])).toBeGreaterThanOrEqual(90)
+  })
+})
+
+describe('the sum a computer would take', () => {
+  const [first, second, third] = getEdition('usa').colourGroups.orange.map((id) => getEdition('usa').spaces.findIndex((entry) => entry.id === id))
+  const table = (owners: Record<number, number>, cash = 1500): GameState => {
+    const base = mixedState()
+    return { ...base, current: 0, phase: 'roll', owners, players: base.players.map((player) => ({ ...player, cash })) }
+  }
+
+  it('is the least round sum that is accepted', () => {
+    const state = table({ [first]: 1 })
+    const request = { ...empty, properties: [first] }
+    const price = cashToAgree(state, 0, 1, empty, request)!
+    expect(price.request).toBe(0)
+    expect(price.offer % 10).toBe(0)
+    expect(tradeRefusal(state, 0, 1, { ...empty, cash: price.offer }, request)).toBeNull()
+    expect(tradeRefusal(state, 0, 1, { ...empty, cash: price.offer - 10 }, request)).not.toBeNull()
+    expect(cashToAgree(state, 0, 1, { ...empty, cash: price.offer }, request)).toBeNull()
+  })
+
+  it('first lowers what is asked for', () => {
+    const state = table({ [first]: 0 })
+    const price = cashToAgree(state, 0, 1, { ...empty, properties: [first] }, { ...empty, cash: 1000 })!
+    expect(price.offer).toBe(0)
+    expect(price.request).toBeGreaterThan(100)
+    expect(price.request).toBeLessThan(1000)
+    expect(tradeRefusal(state, 0, 1, { ...empty, properties: [first] }, { ...empty, cash: price.request })).toBeNull()
+    expect(tradeRefusal(state, 0, 1, { ...empty, properties: [first] }, { ...empty, cash: price.request + 10 })).not.toBeNull()
+  })
+
+  it('is higher for the last street of a colour, and nothing when the cash is not enough', () => {
+    const last = { ...empty, properties: [third] }
+    const plain = cashToAgree(table({ [third]: 1 }, 5000), 0, 1, empty, last)!
+    const whole = cashToAgree(table({ [first]: 0, [second]: 0, [third]: 1 }, 5000), 0, 1, empty, last)!
+    expect(whole.offer).toBeGreaterThan(plain.offer)
+    expect(cashToAgree(table({ [third]: 1 }, 50), 0, 1, empty, last)).toBeNull()
   })
 })

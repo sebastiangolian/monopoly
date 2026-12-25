@@ -2242,6 +2242,25 @@ body {
 .trade-form__answer:empty {
   position: absolute;
 }
+/* The computer's answer and, beside it, the sum it would take. */
+.trade-form__reply {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.6rem;
+}
+.trade-form__reply:has(> .trade-form__answer:empty) {
+  position: absolute;
+}
+.trade-form__reply > .trade-form__answer {
+  flex: 1 1 9rem;
+}
+.trade-form .trade-form__agree {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.8rem;
+  font-weight: 700;
+}
 .trade-form__footer {
   position: sticky;
   bottom: 0;

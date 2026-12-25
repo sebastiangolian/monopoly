@@ -289,6 +289,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Several unfinished games on one device | #331 |
 | Computers at Instant speed without React errors | #332 |
 | A player changed during the game: a computer takes over, or a person | #333 |
+| The sum a computer would take in a trade, set with one tap | #334 |
 
 ## Definition of done (version 1.0)
 

@@ -1,8 +1,8 @@
-import { useState, type ReactNode, type Ref } from 'react'
+import { useRef, useState, type ReactNode, type Ref } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import { ownedBy, validateTrade } from '../game/rules'
-import { tradeRefusal } from '../game/ai/trade-strategy'
+import { cashToAgree, tradeRefusal } from '../game/ai/trade-strategy'
 import type { DeckName, GameState, TradeAssets } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
@@ -46,6 +46,7 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
   const [requestProperties, setRequestProperties] = useState<number[]>(wantedProperty === null ? [] : [wantedProperty])
   const [offerCards, setOfferCards] = useState<DeckName[]>([])
   const [requestCards, setRequestCards] = useState<DeckName[]>([])
+  const sendRef = useRef<HTMLButtonElement>(null)
   const proposer = game.players.find((player) => player.id === proposerId)
   const recipientPlayer = recipient === '' ? undefined : game.players.find((player) => player.id === Number(recipient))
 
@@ -112,14 +113,21 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
     !offerProperties.length && !requestProperties.length && !offerCards.length && !requestCards.length
 
   // What a computer says to the offer as it stands, so that nobody has to send it again and again to find out.
-  const computerAnswer = (() => {
-    if (recipientPlayer?.controller !== 'computer' || nothingSelected) return ''
+  const answer = (() => {
+    if (recipientPlayer?.controller !== 'computer' || nothingSelected) return null
     const offer = { cash: Number(offerCash), properties: offerProperties, jailFreeCards: offerCards }
     const request = { cash: Number(requestCash), properties: requestProperties, jailFreeCards: requestCards }
-    if (!validateTrade(game, proposerId, recipientPlayer.id, offer, request)) return ''
+    if (!validateTrade(game, proposerId, recipientPlayer.id, offer, request)) return null
+    const say = (text: string) => interpolate(text, { player: recipientPlayer.name })
     const refusal = tradeRefusal(game, proposerId, recipientPlayer.id, offer, request)
-    const text = refusal === 'monopolyRisk' ? ui.panel.computerFearsMonopoly : refusal ? ui.panel.computerWantsMore : ui.panel.computerLikesTrade
-    return interpolate(text, { player: recipientPlayer.name })
+    if (!refusal) return { text: say(ui.panel.computerLikesTrade) }
+    const price = cashToAgree(game, proposerId, recipientPlayer.id, offer, request)
+    if (!price) return { text: say(ui.panel.computerNeverAgrees) }
+    return {
+      text: say(refusal === 'monopolyRisk' ? ui.panel.computerFearsMonopoly : ui.panel.computerWantsMore),
+      price,
+      action: interpolate(price.offer > 0 ? ui.panel.giveMore : ui.panel.askLess, { amount: money(price.offer - price.request - offer.cash + request.cash) }),
+    }
   })()
 
   return (
@@ -190,8 +198,18 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
         <p className="panel__trade-hint">{ui.panel.tradeRestriction}</p>
         {/* Always in view, so that the answer to every change of the offer is seen at once. */}
         <div className="trade-form__footer">
-          <p className="trade-form__answer" role="status">{computerAnswer}</p>
-          <button type="submit" disabled={!recipient || nothingSelected}>{ui.panel.reviewSendOffer}</button>
+          <div className="trade-form__reply">
+            <p className="trade-form__answer" role="status">{answer?.text}</p>
+            {answer?.price && (
+              <button type="button" className="trade-form__agree" onClick={() => {
+                setOfferCash(String(answer.price.offer))
+                setRequestCash(String(answer.price.request))
+                // This button has done its work and goes; the next step is to send the offer.
+                sendRef.current?.focus()
+              }}>{answer.action}</button>
+            )}
+          </div>
+          <button ref={sendRef} type="submit" disabled={!recipient || nothingSelected}>{ui.panel.reviewSendOffer}</button>
         </div>
       </form>
     </section>
