@@ -2169,6 +2169,17 @@
   font-size: 3.6rem;
   line-height: 1;
 }
+@media (max-height: 600px) {
+  .card-draw .card-draw__figure {
+    font-size: 2.4rem;
+  }
+
+  .panel > .card-draw {
+    max-height: 70dvh;
+    gap: 0.25rem;
+    padding: 0.6rem 0.75rem;
+  }
+}
 .card-draw .card-draw__deck {
   font-size: 0.95rem;
   letter-spacing: 0.08em;
@@ -2179,6 +2190,15 @@
   font-style: normal;
   font-weight: 600;
   line-height: 1.35;
+}
+.card-draw .card-draw__total {
+  margin: 0;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-colour) 14%, #fff);
+  color: #1d2521;
+  font-size: 1.1rem;
+  font-weight: 750;
 }
 .card-draw .panel__notice-close:not(.space__details-trigger) {
   border-color: var(--color-primary-hover);

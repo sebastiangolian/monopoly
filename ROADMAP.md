@@ -280,10 +280,12 @@ Phones showed a small board without names above a form. The board now fills the 
 | The latest events beside the board on a wide screen | #322 |
 | The end of a game, the deeds and the help on a wide screen | #323 |
 | Optional house rules: Free Parking pot, double pay on GO, no auctions | #324 |
-| A shorter game: spaces from the start and an end at the first bankruptcy | #325 |
-| What is still owed after a partial payment, in words | #326 |
-| A board with the player's own names | #327 |
-| Hard computers build boldly and win more | #328 |
+| The browser tests run once in six parts for every pull request | #325 |
+| A shorter game: spaces from the start and an end at the first bankruptcy | #326 |
+| What is still owed after a partial payment, in words | #327 |
+| A board with the player's own names | #328 |
+| Hard computers build boldly and win more | #329 |
+| What a repair or birthday card costs or brings in all | #330 |
 
 ## Definition of done (version 1.0)
 

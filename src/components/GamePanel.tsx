@@ -32,6 +32,7 @@ import type { ComputerTurnSpeed } from '../game/ai/turn-preferences'
 import { getComputerActorId } from '../game/ai/driver'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
+import { getCardTotal } from './cardTotal'
 import { getCardText } from '../i18n/cardText'
 import { getUi, interpolate } from '../i18n/ui'
 
@@ -176,11 +177,14 @@ export default function GamePanel({
   // The game goes on only when this person has read the card.
   const cardWaits = Boolean(cardStop?.resume)
   const lastDrawnCardId = game.events?.findLast((event) => event.type === 'cardDrawn')?.id
+  const cardTotal = getCardTotal(game)
   const drawnCard = (deck: DeckName, text: string, close: ReactNode, waits = false) => (
     <div className={`card-draw card-draw--${deck} panel__notice`} {...(waits && { ref: cardDialogRef, role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'waiting-card-deck', 'aria-describedby': 'waiting-card-text', tabIndex: -1 })}>
       <span className="card-draw__figure" aria-hidden="true"><SpaceIcon name={deck === 'chance' ? 'chance' : 'community'} /></span>
       <strong className="card-draw__deck" id={waits ? 'waiting-card-deck' : undefined}>{deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest}</strong>
       <p className="card-draw__text" id={waits ? 'waiting-card-text' : undefined}>{getCardText(edition, deck, edition.decks[deck].findIndex((card) => card.text === text), language) || text}</p>
+      {/* A card that waits sends the piece on; the sum belongs to the one drawn last. */}
+      {!waits && cardTotal !== null && <p className="card-draw__total">{interpolate(cardTotal === 0 ? ui.panel.cardNothingToPay : ui.panel.cardTotal, { amount: money(cardTotal, language) })}</p>}
       {close}
     </div>
   )
