@@ -13,6 +13,7 @@ import { SpaceIcon } from './SpaceIcon'
 import TabIcon from './TabIcon'
 import { hyphenateSpaceName } from './phoneSpaceLabel'
 import TokenFigure from './TokenFigure'
+import TradeOutcome from './TradeOutcome'
 import TradeProposalForm from './TradeProposalForm'
 import { useSteadyTap } from './useSteadyTap'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
@@ -900,6 +901,7 @@ export default function GamePanel({
               <section><h3>{proposer?.name ?? ui.panel.proposer} {ui.panel.gives}</h3>{describeAssets(trade.offer)}</section>
               <section><h3>{recipient?.name ?? ui.panel.recipientLabel} {ui.panel.gives}</h3>{describeAssets(trade.request)}</section>
             </div>
+            <TradeOutcome game={game} language={language} proposerId={trade.proposerId} recipientId={trade.recipientId} offer={trade.offer} request={trade.request} />
             {computerTradeRecipient ? (
               <p className="panel__trade-hint" role="status">
                 {language === 'pl' ? 'Komputer analizuje ofertę…' : language === 'es' ? 'El ordenador está evaluando la oferta…' : 'The computer is evaluating the offer…'}

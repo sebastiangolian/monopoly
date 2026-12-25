@@ -10,6 +10,7 @@ import BuildingIcon from './BuildingIcon'
 import { hyphenateSpaceName } from './phoneSpaceLabel'
 import { isGroupBuiltUp } from './propertyMoves'
 import TokenFigure from './TokenFigure'
+import TradeOutcome from './TradeOutcome'
 
 type Props = {
   game: GameState
@@ -173,6 +174,7 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
             </>}
           </fieldset>
         </div>
+        {recipientPlayer && <TradeOutcome game={game} language={language} proposerId={proposerId} recipientId={recipientPlayer.id} offer={{ properties: offerProperties }} request={{ properties: requestProperties }} />}
         <p className="panel__trade-hint">{ui.panel.tradeRestriction}</p>
         <button type="submit" disabled={!recipient || nothingSelected}>{ui.panel.reviewSendOffer}</button>
       </form>

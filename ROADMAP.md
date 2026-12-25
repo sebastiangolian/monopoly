@@ -259,6 +259,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Follow-ups about the end of the game and game files | #301 |
 | Computers trade with each other, so their games end | #302 |
 | The highest roll decides who starts | #303 |
+| A trade says who gets a whole colour | #304 |
 
 ## Definition of done (version 1.0)
 

@@ -3713,6 +3713,10 @@
     padding: 0.5rem;
   }
 
+  .mobile-game-sheet[data-revealed='true'] .panel__trade-sides > section > h3 {
+    font-size: min(1.05rem, 4.8vw);
+  }
+
   .mobile-game-sheet[data-revealed='true'] .panel__trade-sides ul {
     margin: 0.3rem 0 0;
     padding: 0;
@@ -3729,10 +3733,16 @@
     border: 0;
   }
 
+  .mobile-game-sheet[data-revealed='true'] ul.trade-outcome {
+    margin: 0;
+  }
+
+  /* No word breaks in the middle, also in Spanish on the narrowest phones. */
   .mobile-game-sheet[data-revealed='true'] .panel__trade-actions button {
     position: static;
     margin: 0;
-    font-size: 0.95rem;
+    padding-inline: 0.35rem;
+    font-size: min(0.95rem, 4.2vw);
     box-shadow: none;
   }
 
