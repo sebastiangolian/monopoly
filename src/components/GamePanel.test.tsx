@@ -14,6 +14,7 @@ import { createGame, MAX_HOTELS } from '../game/rules'
 import type { GameState } from '../game/state'
 
 vi.mock('./usePhoneLayout', () => ({ usePhoneLayout: () => false }))
+vi.mock('./useWindowVisible', () => ({ useWindowVisible: () => true, useLeadingWindow: () => true }))
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()
   return { ...actual, useState: vi.fn((initial: unknown) => [initial, vi.fn()]), useEffect: vi.fn(), useLayoutEffect: vi.fn(), useRef: vi.fn(() => ({ current: null })) }

@@ -465,9 +465,85 @@ export function validateGameState(value: unknown): value is GameState {
   return isGameState(value)
 }
 
+/** The stored save as this window last wrote or read it, and the game it took over from another window. */
+let knownSave: string | null = null
+let adoptedGame: GameState | null = null
+let removedElsewhere = false
+
+/**
+ * True when another window of the game has saved since this one did. The app and a forgotten browser
+ * tab share one save, so a window that was left behind must not write its old game over a newer one.
+ */
+export function isSavedElsewhere(): boolean {
+  try {
+    const raw = window.localStorage.getItem(GAME_SAVE_KEY)
+    return typeof raw === 'string' && raw !== knownSave
+  } catch {
+    return false
+  }
+}
+
+/** The stored save, without counting it as known to this window. */
+function peekGameSave(): GameState | null {
+  const known = knownSave
+  const result = readGameSave()
+  knownSave = known
+  return result.status === 'loaded' ? result.game : null
+}
+
+/**
+ * True when `saved` is an earlier moment of the same game: a tab that still runs an older version of the
+ * app writes its old state whenever it is left. Games are told apart by the seed of their shuffle, which
+ * changes only when a deck runs out; a long common history tells the same.
+ */
+export function isEarlierMoment(saved: GameState, game: GameState): boolean {
+  const last = saved.events?.at(-1)
+  const since = game.events?.at(-1)
+  if (!last || !since || last.id >= since.id || saved.editionId !== game.editionId) return false
+  if (saved.players.map(({ name }) => name).join('\n') !== game.players.map(({ name }) => name).join('\n')) return false
+  if (saved.randomState !== game.randomState && last.id < 20) return false
+  return JSON.stringify(game.events?.find(({ id }) => id === last.id)) === JSON.stringify(last)
+}
+
+/**
+ * The game another window has saved since, to go on with here; null when there is none. An older moment
+ * of `game` is no news: it is replaced by the game as it is here.
+ */
+export function adoptSaveFromElsewhere(game: GameState | null = null): GameState | null {
+  if (!isSavedElsewhere()) return null
+  removedElsewhere = false
+  const saved = peekGameSave()
+  // A save this version cannot read stays as it is.
+  if (!saved) return null
+  if (game && isEarlierMoment(saved, game)) {
+    saveGame(game)
+    return null
+  }
+  knownSave = window.localStorage.getItem(GAME_SAVE_KEY)
+  adoptedGame = saved
+  return saved
+}
+
+/** The save was removed in another window: the player has given that game up. */
+export function forgetGameSave(): void {
+  removedElsewhere = true
+}
+
+/** Saves again when the window is left or reloaded, unless another window is ahead or has given the game up. */
+export function keepGameSave(game: GameState): boolean {
+  if (removedElsewhere) return true
+  if (isSavedElsewhere()) {
+    const saved = peekGameSave()
+    if (!saved || !isEarlierMoment(saved, game)) return true
+  }
+  return saveGame(game)
+}
+
 /** Persist the complete game snapshot. Returns false if validation or storage fails. */
 export function saveGame(game: GameState, storage?: StorageLike): boolean {
   try {
+    // A game taken over from another window is stored already; writing it back would only echo.
+    if (!storage && game === adoptedGame && !isSavedElsewhere()) return true
     if (!validateGameState(game)) return false
     const target = storage ?? window.localStorage
     const envelope: SaveEnvelope = {
@@ -477,6 +553,10 @@ export function saveGame(game: GameState, storage?: StorageLike): boolean {
     }
     const serialized = JSON.stringify(envelope)
     target.setItem(GAME_SAVE_KEY, serialized)
+    if (!storage) {
+      knownSave = serialized
+      removedElsewhere = false
+    }
     return true
   } catch {
     // Includes unavailable localStorage getters, quota errors and serialization failures.
@@ -489,6 +569,7 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
   try {
     const target = storage ?? window.localStorage
     const raw = target.getItem(GAME_SAVE_KEY)
+    if (!storage) knownSave = raw
     if (raw === null) return { status: 'missing' }
 
     let parsed: unknown

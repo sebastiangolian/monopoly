@@ -1,4 +1,4 @@
-import { saveGame } from '../game/persistence'
+import { keepGameSave } from '../game/persistence'
 import type { GameState } from '../game/state'
 
 export type PwaUpdateResult = 'updated' | 'save-failed' | 'update-failed'
@@ -47,7 +47,7 @@ export function scheduleSafeReload(
     if (finished || !isSafeToReload()) return
 
     const game = getGame()
-    if (game && !saveGame(game)) {
+    if (game && !keepGameSave(game)) {
       finished = true
       cleanup()
       onSaveFailed()
@@ -80,7 +80,7 @@ export async function applyPwaUpdate(
   game: GameState | null,
   updateSW: (reloadPage?: boolean) => Promise<void>,
 ): Promise<PwaUpdateResult> {
-  if (game && !saveGame(game)) return 'save-failed'
+  if (game && !keepGameSave(game)) return 'save-failed'
 
   try {
     await updateSW(true)

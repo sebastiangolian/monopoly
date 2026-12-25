@@ -21,6 +21,7 @@ import Setup from './components/Setup'
 import StartHero from './components/StartHero'
 import VibrationControl from './components/VibrationControl'
 import { usePhoneLayout } from './components/usePhoneLayout'
+import { useLeadingWindow, useWindowVisible } from './components/useWindowVisible'
 import {
   buy,
   canBuy,
@@ -46,7 +47,7 @@ import {
   acceptTrade,
   rejectTrade,
 } from './game/rules'
-import { readGameSave, removeGameSave, saveGame } from './game/persistence'
+import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, keepGameSave, readGameSave, removeGameSave, saveGame } from './game/persistence'
 import { persistLastSetup, readLastSetup } from './game/setup-preferences'
 import type { GameState } from './game/state'
 import { createAppGame, rollAppDice, rollAppRandom } from './game/e2eControls'
@@ -97,8 +98,14 @@ export default function App() {
   const [cardStop, setCardStop] = useState<CardStop | null>(null)
   const [readCardId, setReadCardId] = useState(0)
   // Events are numbered from the start in every game, so an earlier game's card must not count as read.
+  // The board starts afresh with it: it shows where the pieces are, not the way they came.
+  const [openedGames, setOpenedGames] = useState(0)
+  const gameRef = useRef(game)
+  gameRef.current = game
   const openGame = (next: GameState | null) => {
     setReadCardId(0)
+    setOpenedGames((count) => count + 1)
+    presentedGameRef.current = next
     setGame(next)
   }
   const handleCardStop = (stop: CardStop | null) => {
@@ -131,7 +138,7 @@ export default function App() {
   // Save again when the tab is hidden or the app is closed, so leaving never loses the latest snapshot.
   useEffect(() => {
     if (!game) return
-    const persist = () => { saveGame(game) }
+    const persist = () => { keepGameSave(game) }
     const persistWhenHidden = () => { if (document.visibilityState === 'hidden') persist() }
     document.addEventListener('visibilitychange', persistWhenHidden)
     window.addEventListener('pagehide', persist)
@@ -140,6 +147,36 @@ export default function App() {
       window.removeEventListener('pagehide', persist)
     }
   }, [game])
+
+  // The app and a browser tab can both be open. Whoever comes back goes on with the latest game.
+  const windowVisible = useWindowVisible()
+  const leadsComputers = useLeadingWindow()
+  const hasGame = Boolean(game)
+  const hasSavedGame = Boolean(savedGame)
+  useEffect(() => {
+    const catchUp = () => {
+      const latest = adoptSaveFromElsewhere(gameRef.current)
+      if (!latest) return
+      if (hasGame) {
+        openGame(latest)
+        return
+      }
+      // A form that is being filled in stays; the game can be reached from it.
+      if (!hasSavedGame) setSettingUpNewGame(true)
+      setSavedGame(latest)
+    }
+    if (windowVisible) catchUp()
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === GAME_SAVE_KEY && event.newValue === null) forgetGameSave()
+      else catchUp()
+    }
+    window.addEventListener('storage', onStorage)
+    window.addEventListener('pageshow', catchUp)
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener('pageshow', catchUp)
+    }
+  }, [windowVisible, hasGame, hasSavedGame])
 
   // Keep landing-related UI on the last settled snapshot while the board animates.
   // Detect unseen movement events during render as well, so the new decision phase
@@ -163,6 +200,8 @@ export default function App() {
   // a cancelled snapshot is not marked processed, so Resume can safely schedule it again.
   // The domain snapshot is never modified by pausing, preserving pending decisions.
   useEffect(() => {
+    // Computers play only where they can be watched, and never in two windows at once.
+    if (!leadsComputers) return
     if (!game || game.phase === 'gameOver' || computerActionsPaused || (shouldWaitForBoardMovement(computerTurnSpeed) && (isTokenMoving || hasUnpresentedMovement))) return
 
     const actorId = getComputerActorId(game)
@@ -185,7 +224,7 @@ export default function App() {
         : current)
     }, getComputerTurnDelay(computerTurnSpeed))
     return () => window.clearTimeout(timeout)
-  }, [game, computerTurnSpeed, computerActionsPaused, isTokenMoving, hasUnpresentedMovement])
+  }, [game, computerTurnSpeed, computerActionsPaused, isTokenMoving, hasUnpresentedMovement, leadsComputers])
 
   // Starting or resuming a game removes the setup form, and New game opens it; discard any scroll
   // position the browser introduced while focusing its submit button.
@@ -278,10 +317,11 @@ export default function App() {
       <PwaUpdatePrompt game={game} language={language} />
       <main className="app__main">
         <div className="game-layout">
-          <Board game={game} language={language} onCardStop={handleCardStop} stopsAtCards={phone} computerCards={computerActionsPaused ? 'hold' : computerTurnSpeed === 'instant' ? 'skip' : 'show'} onChangeGame={still ? update : undefined} onAskForProperty={still ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} phone={phone} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
+          <Board key={openedGames} game={game} language={language} onCardStop={handleCardStop} stopsAtCards={phone} computerCards={computerActionsPaused ? 'hold' : computerTurnSpeed === 'instant' ? 'skip' : 'show'} onChangeGame={still ? update : undefined} onAskForProperty={still ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} phone={phone} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
             setIsTokenMoving(moving)
             if (!moving) {
-              presentedGameRef.current = game
+              // The latest game: a board that makes room for another game reports this as well.
+              presentedGameRef.current = gameRef.current
               setMovementRevision((revision) => revision + 1)
             }
           }}>
