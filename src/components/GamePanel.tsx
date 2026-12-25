@@ -296,7 +296,8 @@ export default function GamePanel({
       : activeDialog
     if (!activeDialog.contains(document.activeElement)) {
       const initialFocus = activeDialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ?? focusable()[0] ?? activeDialog
-      initialFocus.focus()
+      // An offer is read from the top, also when its buttons are further down.
+      initialFocus.focus({ preventScroll: game.phase === 'trade' })
       lastFocused = initialFocus
     }
     function handleFocusIn(event: FocusEvent) {
@@ -354,7 +355,10 @@ export default function GamePanel({
     }
   }, [confirmRestart, confirmBankruptcy, tradeSheetOpen, game.phase, game.trade, tradeRevealed, computerTradeRecipient, mobileTab, debtSheetOpen, sheetsWait, cardWaits, onRejectTrade])
   useEffect(() => {
-    if (game.phase === 'trade' && tradeRevealed && !computerTradeRecipient) tradeAcceptRef.current?.focus()
+    if (game.phase !== 'trade' || !tradeRevealed || computerTradeRecipient) return
+    tradeAcceptRef.current?.focus({ preventScroll: true })
+    // The screen that hands the device over may have been scrolled to its button.
+    if (tradeDialogRef.current) tradeDialogRef.current.scrollTop = 0
   }, [game.phase, game.trade, tradeRevealed, computerTradeRecipient])
   useKeepFocus(phone, panelRef, actionBarRef)
   useInputInView()
@@ -874,7 +878,7 @@ export default function GamePanel({
         const listAssets = (assets: TradeAssets) => (
           <ul>
             <li>{ui.panel.tradeCash} {money(assets.cash, language)}</li>
-            <li>{ui.panel.tradeProperties} {assets.properties.length ? assets.properties.map((index) => board[index]?.name ?? dictionary.common.unknownProperty).join(', ') : dictionary.common.none}</li>
+            <li>{ui.panel.tradeProperties} {assets.properties.length ? assets.properties.map((index) => (board[index]?.name ?? dictionary.common.unknownProperty) + (game.mortgaged.includes(index) ? ` (${ui.panel.mortgaged})` : '')).join(', ') : dictionary.common.none}</li>
             <li>{ui.panel.tradeJailCards} {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest).join(', ') : dictionary.common.none}</li>
           </ul>
         )

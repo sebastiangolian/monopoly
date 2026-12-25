@@ -65,3 +65,45 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
     })
   }
 }
+
+test.describe('an offer with the text at 150%', () => {
+  for (const viewport of [{ width: 280, height: 653 }, { width: 320, height: 640 }, { width: 844, height: 390 }]) {
+    test.describe(`${viewport.width}x${viewport.height}`, () => {
+      test.use({ viewport, hasTouch: true, isMobile: true, e2eConfig: { dice: [1, 3], propertyOwners: { 21: 0, 23: 0, 24: 1, 26: 1, 27: 1, 29: 0 } } })
+
+      test('opens at its top', async ({ game, page }) => {
+        void game
+        await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 24 } })
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.addInitScript(() => localStorage.setItem('monopoly-language', 'es'))
+        await page.goto('/')
+        await page.locator('.setup__start').click()
+        await page.locator('.mobile-action-bar__trade').click()
+        const form = page.locator('.trade-form')
+        await form.locator('label').filter({ hasText: /^Illinois/ }).click()
+        await form.locator('label').filter({ hasText: /^Marvin/ }).click()
+        await form.locator('button[type="submit"]').click()
+        await page.locator('.panel__trade-reveal').click()
+        const heading = page.locator('#trade-handover-heading')
+        await expect(page.locator('.panel__trade-handover .trade-outcome > li')).toHaveCount(2)
+        await page.waitForTimeout(300)
+        await expect(heading).toBeInViewport({ ratio: 1 })
+        await page.screenshot({ path: `test-results/trade-offer-large-${viewport.width}.png` })
+      })
+    })
+  }
+})
+
+test.describe('a mortgaged street in an offer', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, e2eConfig: { dice: [1, 3], propertyOwners: { 24: 0 }, mortgagedProperties: [24] } })
+
+  test('is marked on a computer screen too', async ({ game, page }) => {
+    await game.startGame()
+    await page.locator('.panel__navigation-trade').click()
+    const form = page.locator('.trade-form')
+    await form.locator('label').filter({ hasText: /^Illinois/ }).click()
+    await form.locator('button[type="submit"]').click()
+    await page.locator('.panel__trade-reveal').click()
+    await expect(page.locator('.panel__trade-handover')).toContainText(/Illinois Avenue \(mortgaged\)/i)
+  })
+})

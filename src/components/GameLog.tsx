@@ -85,7 +85,12 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
     case 'trade':
       if (event.action === 'proposed') return render('tradeProposed', { proposer: name(event.proposerId), recipient: name(event.recipientId), offer: assets(event.offer ?? { cash: 0, properties: [], jailFreeCards: [] }), request: assets(event.request ?? { cash: 0, properties: [], jailFreeCards: [] }) })
       // What changed hands matters more than why; saves from before it was kept have only the answer.
-      if (event.action === 'accepted' && event.offer && event.request) return render('tradeSettled', { proposer: name(event.proposerId), recipient: name(event.recipientId), offer: assets(event.offer), request: assets(event.request) })
+      if (event.action === 'accepted' && event.offer && event.request) {
+        const empty = (value: TradeAssets) => value.cash === 0 && value.properties.length === 0 && value.jailFreeCards.length === 0
+        const [given, giver, taker] = empty(event.request) ? [event.offer, event.proposerId, event.recipientId] : [event.request, event.recipientId, event.proposerId]
+        if (empty(event.offer) || empty(event.request)) return render('tradeOneSided', { giver: name(giver), taker: name(taker), assets: assets(given) })
+        return render('tradeSettled', { proposer: name(event.proposerId), recipient: name(event.recipientId), offer: assets(event.offer), request: assets(event.request) })
+      }
       return render('tradeResponded', {
         proposer: name(event.proposerId), recipient: name(event.recipientId), action: labels[event.action],
         reason: event.reason === 'monopolyRisk' ? t.tradeReasonMonopolyRisk : event.reason === 'favourable' ? t.tradeReasonFavourable : event.reason === 'unfavourable' ? t.tradeReasonUnfavourable : '',

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { getEdition } from '../../editions'
-import { createGame, proposeTrade } from '../rules'
+import { acceptTrade, createGame, proposeTrade } from '../rules'
 import type { GameState, TradeAssets } from '../state'
 import { advanceComputerState, getComputerActorId } from './driver'
+import { tradeRefusal } from './trade-strategy'
 
 const empty: TradeAssets = { cash: 0, properties: [], jailFreeCards: [] }
 
@@ -97,5 +98,39 @@ describe('computer trade decision driver', () => {
       players: pending.players.map((player) => player.id === 0 ? { ...player, cash: 0 } : player),
     }
     expect(advanceComputerState(invalidated)).toBe(invalidated)
+  })
+})
+
+describe('selling to a computer', () => {
+  const orange = getEdition('usa').colourGroups.orange.map((id) => getEdition('usa').spaces.findIndex((entry) => entry.id === id))
+
+  it.each(['easy', 'normal', 'hard'] as const)('never lets a person buy a street back for less than an %s computer paid', (difficulty) => {
+    const base = mixedState()
+    const last = orange[2]
+    const state: GameState = {
+      ...base,
+      current: 1,
+      phase: 'endTurn',
+      owners: { [orange[0]]: 1, [orange[1]]: 1, [last]: 0 },
+      players: base.players.map((player) => ({ ...player, cash: 2000, ...(player.id === 1 ? { difficulty } : {}) })),
+      computerTradeTracking: { turnPlayerId: 1, proposalsThisTurn: 0, rejectedOffers: [] },
+    }
+    const offered = advanceComputerState(state, () => 0.9)
+    expect(offered.trade?.request.properties).toEqual([last])
+    const paid = offered.trade!.offer.cash
+    const sold: GameState = { ...acceptTrade(offered, 0), current: 0, phase: 'roll' }
+    expect(tradeRefusal(sold, 0, 1, { ...empty, cash: paid }, { ...empty, properties: [last] })).not.toBeNull()
+  })
+
+  it('takes the mortgage off the price', () => {
+    const base = mixedState()
+    const least = (mortgaged: number[]) => {
+      const state: GameState = { ...base, owners: { [orange[0]]: 0 }, mortgaged }
+      let cash = 0
+      while (tradeRefusal(state, 0, 1, { ...empty, properties: [orange[0]] }, { ...empty, cash: cash + 1 }) === null) cash++
+      return cash
+    }
+    // St. James Place costs $180: $90 pays the mortgage off, $9 is the interest.
+    expect(least([]) - least([orange[0]])).toBeGreaterThanOrEqual(90)
   })
 })

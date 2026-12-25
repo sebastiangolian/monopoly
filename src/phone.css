@@ -335,6 +335,14 @@
     white-space: nowrap;
   }
 
+  /* A trade names streets and a player: it may take more lines, so that both can be read. */
+  .phone-status__recap > li[data-event='trade'] > span:last-child {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
   /* The notification takes the place of the latest event. */
   .app:has(.game-notification:not(.game-notification--turn)) :is(.phone-status__event, .phone-status__recap) {
     visibility: hidden;
@@ -3690,12 +3698,12 @@
   }
 
   .trade-assets__deed {
-    padding: 0.4rem 0.5rem;
+    padding: min(0.4rem, 2vw) min(0.5rem, 2.2vw);
     border: 1px solid var(--color-border-strong);
-    border-left: 0.5rem solid var(--group-color, #6b7280);
+    border-left: min(0.5rem, 2.4vw) solid var(--group-color, #6b7280);
     border-radius: 0.5rem;
     background: var(--color-paper);
-    font-size: 0.85rem;
+    font-size: min(0.85rem, 4vw);
     line-height: 1.2;
   }
 
@@ -3735,6 +3743,11 @@
 
   .mobile-game-sheet[data-revealed='true'] ul.trade-outcome {
     margin: 0;
+  }
+
+  .mobile-game-sheet .trade-outcome > li {
+    padding-block: min(0.35rem, 1.2vh);
+    font-size: min(1rem, 4.6vw, 4.4vh);
   }
 
   /* No word breaks in the middle, also in Spanish on the narrowest phones. */

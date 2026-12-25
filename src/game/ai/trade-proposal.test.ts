@@ -3,6 +3,8 @@ import { getEdition } from '../../editions'
 import { createGame, proposeTrade, rejectTrade, validateTrade } from '../rules'
 import { getTradeOfferKey, type GameState } from '../state'
 import { advanceComputerState } from './driver'
+import { createComputerGame } from './simulation'
+import { tradeRefusal } from './trade-strategy'
 import { MAX_COMPUTER_TRADE_PROPOSALS_PER_TURN, TRADE_REFUSAL_ROUNDS, chooseComputerTradeProposal } from './trade-proposal'
 
 function proposalState(editionId = 'usa'): GameState {
@@ -135,6 +137,35 @@ describe('computer trade proposal strategy', () => {
     expect(proposal?.offer).toEqual({ cash: 0, properties: [yellow[2]], jailFreeCards: [] })
     expect(proposal?.request).toEqual({ cash: 0, properties: [red[2]], jailFreeCards: [] })
   })
+
+  it('buys no colour in the last round, when only the net worth counts', () => {
+    const inRound = (round: number) => chooseComputerTradeProposal({ ...proposalState(), roundLimit: 10, round }, 0)
+    expect(inRound(5)).not.toBeNull()
+    expect(inRound(10)).toBeNull()
+    expect(inRound(8)?.cashOffer ?? 0, 'worth less near the end').toBeLessThan(inRound(5)!.cashOffer)
+  })
+
+  it('gives nobody a whole colour on terms it would refuse itself', () => {
+    const whole = (owners: GameState['owners'], playerId: number) => Object.values(getEdition('usa').colourGroups)
+      .map((ids) => ids.map((id) => getEdition('usa').spaces.findIndex((entry) => entry.id === id)))
+      .filter((indexes) => indexes.every((index) => owners[index] === playerId)).length
+    for (let seed = 1; seed <= 25; seed++) {
+      let state = createComputerGame(['A', 'B', 'C', 'D'], { seed })
+      let value = seed
+      const random = () => { value = (value * 48271) % 2147483647; return (value % 6000) / 6000 }
+      for (let step = 0; step < 3000 && state.phase !== 'gameOver'; step++) {
+        const { trade } = state
+        const next = advanceComputerState(state, random)
+        if (trade) {
+          const { proposerId, recipientId, offer, request } = trade
+          const owners = { ...state.owners, ...Object.fromEntries(offer.properties.map((index) => [index, recipientId])), ...Object.fromEntries(request.properties.map((index) => [index, proposerId])) }
+          const given = whole(owners, recipientId) > whole(state.owners, recipientId) && whole(owners, proposerId) <= whole(state.owners, proposerId)
+          if (given) expect(tradeRefusal(state, recipientId, proposerId, request, offer), `seed ${seed}`).toBeNull()
+        }
+        state = next
+      }
+    }
+  }, 30_000)
 
   it('leaves the last street alone while it can still be landed on', () => {
     const state = proposalState()

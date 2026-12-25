@@ -61,3 +61,41 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
     })
   }
 }
+
+test.describe('long names in the summary of a trade', () => {
+  for (const width of [280, 360]) {
+    test.describe(`${width} px`, () => {
+      test.use({ viewport: { width, height: 653 }, hasTouch: true, isMobile: true, e2eConfig: { dice: [4, 6, 4, 6] } })
+
+      test('the streets and the player are both readable', async ({ game, page }) => {
+        void game
+        await page.addInitScript(() => localStorage.setItem('monopoly-language', 'pl'))
+        await page.goto('/')
+        await page.locator('.setup__player-name').nth(1).fill('Maksymilian')
+        await page.locator('.setup__start').tap()
+        const save = await page.evaluate((key) => {
+          const envelope = JSON.parse(localStorage.getItem(key)!)
+          const last = envelope.game.events.at(-1)
+          const assets = (cash: number, properties: number[]) => ({ cash, properties, jailFreeCards: [] })
+          envelope.game.owners = { 29: 1 }
+          envelope.game.events.push(
+            { id: last.id + 1, turn: 1, actorId: 0, type: 'turnEnded', nextPlayerId: 1, phase: 'roll' },
+            { id: last.id + 2, turn: 2, actorId: 0, type: 'trade', action: 'accepted', proposerId: 1, recipientId: 0, offer: assets(300, []), request: assets(0, [29]) },
+            { id: last.id + 3, turn: 2, actorId: 1, type: 'turnEnded', nextPlayerId: 0, phase: 'roll' },
+          )
+          return JSON.stringify(envelope)
+        }, SAVE)
+        await page.addInitScript(([key, value]) => {
+          if (sessionStorage.getItem('prepared')) return
+          sessionStorage.setItem('prepared', '1')
+          localStorage.setItem(key, value)
+        }, [SAVE, save])
+        await page.reload()
+        await page.locator('.setup--saved .setup__start').tap()
+        const row = page.locator('.phone-status__recap > li').first()
+        await expect(row).toContainText('dostaje Marvin Gardens od: Gracz 1')
+        expect(await row.locator('> span').last().evaluate((text) => text.scrollHeight <= text.clientHeight + 1 && text.scrollWidth <= text.clientWidth + 1), 'nothing is cut').toBe(true)
+      })
+    })
+  }
+})

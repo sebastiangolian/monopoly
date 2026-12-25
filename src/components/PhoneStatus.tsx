@@ -121,7 +121,7 @@ function RecapRow({ game, entry: { playerId, event, paid = 0 }, language }: { ga
     return sentence.startsWith(`${player.name} `) ? sentence.slice(player.name.length + 1).replace(/\.$/, '') : sentence
   })()
   return (
-    <li>
+    <li data-event={event.type}>
       <span className="phone-status__token" style={{ background: player.color }} data-player-number={index + 1} aria-hidden="true"><TokenFigure index={index} /></span>
       <span><span className="sr-only">{player.name} </span>{text}</span>
     </li>
