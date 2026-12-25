@@ -414,8 +414,10 @@
 }
 
 .phone-status__event > .advice {
-  padding: 0.3rem 0.5rem;
+  display: block;
+  padding: 0.25rem 0.5rem;
   font-size: inherit;
+  line-height: 1.2;
 }
 
 /* What the others did since the player's last turn, a line for each. */
