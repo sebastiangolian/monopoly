@@ -1,8 +1,8 @@
+# The only run of the browser tests: all of e2e/, once, in six parallel parts.
 name: Full-game end-to-end tests
 
 on:
   pull_request:
-    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -36,7 +36,7 @@ jobs:
         run: npm run build
 
   e2e:
-    name: e2e (${{ matrix.part }}/3)
+    name: e2e (${{ matrix.part }}/6)
     runs-on: ubuntu-24.04
     permissions:
       contents: write # failure screenshots go to the ci-screenshots branch
@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false # every part reports its own failures
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -58,7 +58,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run full-game browser tests
-        run: npx playwright test --fully-parallel --shard=${{ matrix.part }}/3
+        run: npx playwright test --fully-parallel --shard=${{ matrix.part }}/6
       - name: Publish failure screenshots for ChatGPT
         # Public links to the failed tests' screenshots (see scripts/publish-failure-screenshots.sh).
         if: failure()
