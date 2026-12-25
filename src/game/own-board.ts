@@ -1,5 +1,5 @@
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
-import { findRepeatedNames, NAMED_SPACES, OWN_NAME_LENGTH, toOwnEditionId, type OwnBoard } from '../editions/own'
+import { findRepeatedNames, NAMED_SPACES, OWN_NAME_LENGTH, readOwnBoard, toOwnEditionId, type OwnBoard } from '../editions/own'
 
 export const OWN_BOARD_STORAGE_KEY = 'monopoly-own-board'
 
@@ -27,6 +27,18 @@ export function ownEditionIdOf(board: OwnBoard | null, defaultName: string): str
   if (!board || board.names.every((name) => name.trim() === '')) return null
   const base = EDITIONS[board.base]
   return findRepeatedNames(board, base).length > 0 ? null : toOwnEditionId({ ...board, name: board.name.trim() || defaultName }, base)
+}
+
+/** A board from somebody else takes the place of the typed one, also when the storage is too full for it: no old one may come back. */
+export function replaceOwnBoardDraft(board: OwnBoard, storage?: OwnBoardStorage & Pick<Storage, 'removeItem'>): void {
+  try { (storage ?? window.localStorage).removeItem(OWN_BOARD_STORAGE_KEY) } catch { /* Without a storage there is no old one. */ }
+  persistOwnBoardDraft(board, storage)
+}
+
+/** The board that would be lost with it: what the player typed, also when it is not finished, or the one that is chosen. */
+export function boardAtStake(chosenEditionId: string, storage?: OwnBoardStorage): OwnBoard | null {
+  const draft = readOwnBoardDraft(storage)
+  return draft && [draft.name, ...draft.names].some((name) => name.trim() !== '') ? draft : readOwnBoard(chosenEditionId, EDITIONS)
 }
 
 export function persistOwnBoardDraft(board: OwnBoard, storage?: OwnBoardStorage): void {

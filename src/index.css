@@ -1006,8 +1006,37 @@ body {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.setup__own-board > button {
-  flex: none;
+.setup__own-board-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.setup__own-board > [role='status']:empty {
+  display: none;
+}
+.shared-board {
+  width: min(100% - 1.5rem, 26rem);
+  padding: 1rem;
+}
+.shared-board p {
+  margin: 0.6rem 0 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.shared-board__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+.shared-board .shared-board__actions > button {
+  flex: 1 1 9rem;
+  min-height: 3rem;
+}
+.shared-board .shared-board__take {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-text-on-primary, #fff);
 }
 .own-board {
   scroll-padding-block: 4.5rem;
