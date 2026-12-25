@@ -190,7 +190,8 @@ function isGameEvent(value: unknown, players: readonly Player[]): value is GameE
       return Array.isArray(value.playerIds) && value.playerIds.length === players.length &&
         value.playerIds.every((id) => isId(id, players)) &&
         new Set(value.playerIds).size === value.playerIds.length &&
-        (value.opening === undefined || (isRecord(value.opening) && isId(value.opening.playerId, players) && isInteger(value.opening.total, 2, 12)))
+        (value.opening === undefined || (isRecord(value.opening) && isId(value.opening.playerId, players) && isInteger(value.opening.total, 2, 12))) &&
+        (value.headStart === undefined || (Array.isArray(value.headStart) && value.headStart.every((id) => isId(id, players))))
     case 'propertiesDealt':
       return isUniqueIntegerArray(value.propertyIndices, 0, SPACES.length - 1) && value.propertyIndices.every(propertyIndex)
     case 'diceRolled':

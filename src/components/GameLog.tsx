@@ -7,6 +7,8 @@ import { getDictionary, type Language } from '../i18n'
 import { getCardText } from '../i18n/cardText'
 import { getUi } from '../i18n/ui'
 import { changePlayerTexts } from '../i18n/changePlayer'
+import { getHeadStart } from '../game/headStart'
+import { headStartTexts } from '../i18n/headStart'
 import { undoTexts } from '../i18n/undo'
 import { houseRuleTexts } from '../i18n/houseRules'
 import { logFilterTexts } from '../i18n/logFilter'
@@ -61,7 +63,8 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
     interpolate(t[key], values)
   switch (event.type) {
     case 'gameStarted': return render('gameStarted', { players: event.playerIds.map(name).join(', ') }) +
-      (event.opening ? ' ' + render('startsFirst', { player: name(event.opening.playerId), total: event.opening.total }) : '')
+      (event.opening ? ' ' + render('startsFirst', { player: name(event.opening.playerId), total: event.opening.total }) : '') +
+      (event.headStart?.length ? ' ' + interpolate(headStartTexts[language].log, { amount: amount(getHeadStart(getEdition(game.editionId))), players: event.headStart.map(name).join(', ') }) : '')
     case 'propertiesDealt': return interpolate(houseRuleTexts[language].dealt, { player: actor, properties: event.propertyIndices.map(property).join(', ') })
     case 'diceRolled': return render('diceRolled', {
       player: actor, dice: event.dice.join(' + '), total: event.total,

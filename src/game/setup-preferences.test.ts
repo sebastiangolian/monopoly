@@ -14,6 +14,7 @@ const setup: GameSetup = {
   editionId: 'poland',
   roundLimit: 20,
   houseRules: ['parkingPot', 'noAuctions'],
+  headStart: [1],
 }
 
 describe('last game setup', () => {

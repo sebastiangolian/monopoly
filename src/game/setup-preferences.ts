@@ -1,3 +1,4 @@
+import { readHeadStart } from './headStart'
 import { readHouseRules, type HouseRule } from './houseRules'
 import { DEFAULT_EDITION_ID, isEditionId } from '../editions'
 import { piecesOfSeats } from './pieces'
@@ -21,12 +22,14 @@ export type GameSetup = {
   /** Number of rounds to play; null plays until one player is left. */
   roundLimit: RoundLimit
   houseRules: HouseRule[]
+  /** The seats that start with more cash. */
+  headStart: number[]
 }
 
 type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 export function defaultSetup(): GameSetup {
-  return { names: [], controllers: [], difficulties: [], pieces: piecesOfSeats(), count: MIN_PLAYERS, editionId: DEFAULT_EDITION_ID, roundLimit: null, houseRules: [] }
+  return { names: [], controllers: [], difficulties: [], pieces: piecesOfSeats(), count: MIN_PLAYERS, editionId: DEFAULT_EDITION_ID, roundLimit: null, houseRules: [], headStart: [] }
 }
 
 function isSeatArray(value: unknown): value is unknown[] {
@@ -36,7 +39,7 @@ function isSeatArray(value: unknown): value is unknown[] {
 /** Accept only a complete setup that the new game screen could have produced. */
 function parseSetup(value: unknown): GameSetup | null {
   if (typeof value !== 'object' || value === null) return null
-  const { names, controllers, difficulties, pieces, editionId, roundLimit = null, houseRules } = value as Record<string, unknown>
+  const { names, controllers, difficulties, pieces, editionId, roundLimit = null, houseRules, headStart } = value as Record<string, unknown>
   if (!isSeatArray(names) || !isSeatArray(controllers) || !isSeatArray(difficulties)) return null
   if (controllers.length !== names.length || difficulties.length !== names.length) return null
   if (!names.every((name) => typeof name === 'string' && name.length <= MAX_NAME_LENGTH)) return null
@@ -54,6 +57,7 @@ function parseSetup(value: unknown): GameSetup | null {
     editionId,
     roundLimit: roundLimit as RoundLimit,
     houseRules: readHouseRules(houseRules),
+    headStart: readHeadStart(headStart, names.length),
   }
 }
 
