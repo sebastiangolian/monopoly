@@ -351,7 +351,7 @@ body {
 
 .space__band {
   position: absolute;
-  background: var(--group-color);
+  background: var(--group-pattern, none), var(--group-color);
 }
 
 .space--bottom .space__band,
@@ -425,6 +425,54 @@ body {
 .space--group-darkBlue {
   --group-color: #1d4ed8;
   --group-ink: #fff;
+}
+
+/* Settings: a pattern besides the colour, for whoever cannot tell the colours apart. Brown stays plain.
+   Forced colours replace the colours of the streets, and with them the patterns. */
+@media (forced-colors: none) {
+  :root[data-colour-patterns] .space--group-lightBlue {
+    --group-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='4' cy='4' r='1.7' fill='%2317231d'/%3E%3C/svg%3E");
+  }
+  :root[data-colour-patterns] .space--group-pink {
+    --group-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='4' cy='4' r='2.3' fill='none' stroke='%2317231d' stroke-width='1.2'/%3E%3C/svg%3E");
+  }
+  :root[data-colour-patterns] .space--group-orange {
+    --group-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-1 9 9-1M-1 1 1-1M7 9 9 7' stroke='%2317231d' stroke-width='1.4'/%3E%3C/svg%3E");
+  }
+  :root[data-colour-patterns] .space--group-red {
+    --group-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M1.8 1.8 6.2 6.2M6.2 1.8 1.8 6.2' stroke='%23fff' stroke-width='1.4'/%3E%3C/svg%3E");
+  }
+  :root[data-colour-patterns] .space--group-yellow {
+    --group-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M4 0V8M0 4H8' stroke='%2317231d' stroke-width='1.1'/%3E%3C/svg%3E");
+  }
+  :root[data-colour-patterns] .space--group-green {
+    --group-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 0H4V4H0ZM4 4H8V8H4Z' fill='%2317231d' fill-opacity='.75'/%3E%3C/svg%3E");
+  }
+  :root[data-colour-patterns] .space--group-darkBlue {
+    --group-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-1-1 9 9M-1 7 1 9M7-1 9 1' stroke='%23fff' stroke-width='1.4'/%3E%3C/svg%3E");
+  }
+  /* Each house stands on the plain colour, or it would be lost in the pattern. */
+  :root[data-colour-patterns] .space__buildings > * {
+    border-radius: 0.15rem;
+    background: var(--group-color);
+  }
+  /* A border cannot have a pattern: it is left open, and the colour with its pattern lies behind the card. */
+  :root[data-colour-patterns] :is(.own-board .own-board__group, .trade-outcome > li, .group-progress li, .trade-assets__deed[class*='space--group-']) {
+    --card-fill: var(--color-surface);
+    background: linear-gradient(var(--card-fill) 0 0) padding-box, var(--group-pattern, none) border-box, var(--group-color, #6b7280) border-box;
+  }
+  :root[data-colour-patterns] :is(.own-board .own-board__group, .trade-outcome > li, .trade-assets__deed[class*='space--group-']) {
+    border-inline-start-color: transparent;
+  }
+  :root[data-colour-patterns] .group-progress li {
+    border-top-color: transparent;
+  }
+  :root[data-colour-patterns] :is(.trade-outcome > li, .group-progress li.is-this) {
+    --card-fill: var(--color-highlight);
+  }
+  :root[data-colour-patterns] .trade-assets__deed[class*='space--group-'] {
+    --card-fill: var(--color-paper);
+  }
 }
 
 /* Compact edition labels preserve legibility on phone-sized boards. */
@@ -507,7 +555,7 @@ body {
   width: 0.65rem;
   height: 0.65rem;
   border-radius: 2px;
-  background: var(--group-color, #6b7280);
+  background: var(--group-pattern, none), var(--group-color, #6b7280);
 }
 .panel__owned-swatch--plain {
   border: 1px solid var(--color-border-strong);
@@ -1461,7 +1509,7 @@ body {
   width: 0.8rem;
   height: 0.8rem;
   border-radius: 2px;
-  background: var(--group-color, currentColor);
+  background: var(--group-pattern, none), var(--group-color, currentColor);
 }
 .panel__property-swatch--plain {
   border: 1px solid currentColor;
@@ -1870,7 +1918,7 @@ body {
   height: 0.6rem;
   margin-bottom: 0.4rem;
   border-radius: 999px;
-  background: var(--group-color);
+  background: var(--group-pattern, none), var(--group-color);
 }
 /* Asks the owner for the property: opens the trade form with it chosen. */
 .space-dialog__trade {
@@ -2091,7 +2139,7 @@ body {
 .panel__auction-band {
   grid-column: 1 / -1;
   height: 0.9rem;
-  background: var(--group-color, #6b7280);
+  background: var(--group-pattern, none), var(--group-color, #6b7280);
 }
 .panel__auction-band--plain {
   height: 0.35rem;
@@ -2429,7 +2477,7 @@ button.advice--action {
 .trade-form__partner small { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .trade-form__swatch {
   flex: 0 0 .75rem; width: .75rem; height: .75rem; border-radius: 2px;
-  background: var(--group-color, #6b7280);
+  background: var(--group-pattern, none), var(--group-color, #6b7280);
 }
 .trade-form__swatch--plain { border: 1px solid #6b7280; background: transparent; }
 
@@ -3230,7 +3278,7 @@ label:has(> input[type='radio']),
   border-radius: 999px;
 }
 .setup__edition-strip > span {
-  background: var(--group-color);
+  background: var(--group-pattern, none), var(--group-color);
 }
 .setup__edition-text {
   display: grid;
