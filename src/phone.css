@@ -925,8 +925,15 @@
 @container (min-height: 31.875rem) {
   .phone-status > .phone-status__decks {
     display: flex;
-    align-self: center;
+    /* The piles shrink when three lines of news need their room. */
+    align-items: center;
+    align-self: stretch;
     gap: 12cqw;
+    min-height: 0;
+  }
+
+  .phone-status__decks > .card-pile {
+    max-height: calc(100% - 1rem);
   }
 }
 
@@ -942,6 +949,20 @@
 
   .phone-space-card > .phone-space-card__icon {
     font-size: 2rem;
+  }
+}
+
+/* Where the table is tall, the news may take one more line, so that long names do not cut the amount. */
+@container (min-height: 26rem) and (orientation: portrait) {
+  .phone-status__event {
+    -webkit-line-clamp: 3;
+  }
+
+  .phone-status__recap > li:not([data-event='trade']) > span:last-child {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 }
 
@@ -1692,8 +1713,8 @@
 
   /* During a game the players' cards take the place of the title. */
   .header--hud {
-    gap: 0.35rem;
-    padding: 0.3rem 0.35rem;
+    gap: min(0.35rem, 2vw);
+    padding: 0.3rem min(0.35rem, 2vw);
   }
 
   .header--hud .header__title,
@@ -1704,6 +1725,13 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  /* Enlarged text does not widen the button: the cards of the players need the room. */
+  .header--hud .header__settings-button {
+    width: min(2.75rem, max(44px, 13vw));
+    min-width: 0;
+    padding-inline: 0;
   }
 
   .header__settings-menu {
@@ -1750,7 +1778,7 @@
     /* A card is never narrower than its cash; the names share what is left. */
     grid-auto-columns: minmax(max-content, 1fr);
     grid-auto-flow: column;
-    gap: 0.3rem;
+    gap: min(0.3rem, 1.4vw);
     min-width: 0;
     margin: 0;
     padding: 0;
@@ -1764,7 +1792,7 @@
     gap: 0.05rem;
     min-width: 0;
     min-height: 2.75rem;
-    padding: 0.2rem 0.3rem;
+    padding: 0.2rem min(0.3rem, 1.4vw);
     border: 2px solid transparent;
     border-bottom-color: var(--player-color);
     border-radius: 0.6rem;
@@ -1841,6 +1869,10 @@
     letter-spacing: -0.02em;
   }
 
+  .player-hud:has(> :nth-child(4)) .player-hud__card {
+    padding-inline: min(0.3rem, 1vw);
+  }
+
   .player-hud:has(> :nth-child(4)) .player-hud__name-text {
     flex: 1;
     text-overflow: clip;
@@ -1861,8 +1893,8 @@
 
   .player-hud__cash {
     overflow: hidden;
-    /* The room for the digits of all cards, shared by their number. */
-    font-size: min(clamp(0.85rem, 4vw, 1.05rem), max(0.6rem, (100vw - 8.5rem) / (var(--cash-total) * 0.66)));
+    /* The room for the digits of all cards, shared by their number. Enlarged text gets no more than there is. */
+    font-size: min(clamp(0.85rem, 4vw, 1.05rem), max(min(0.6rem, 10px, 3.3vw), (100vw - min(8.5rem, 49vw)) / (var(--cash-total) * 0.66)));
     font-variant-numeric: tabular-nums;
     font-weight: 800;
     letter-spacing: -0.03em;

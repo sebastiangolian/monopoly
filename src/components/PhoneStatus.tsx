@@ -109,6 +109,7 @@ function RecapRow({ game, entry: { playerId, event, paid = 0, colours = [] }, la
     // Nothing a player can do matters more to the others.
     if (colours.length > 0) return interpolate(ui.panel.recapOwnsColour, { group: colours.map(({ group }) => ui.colourGroups[group]).join(', ') })
     if (event.type === 'playerMoved') return interpolate(ui.panel.recapMoved, { space: edition.spaces[event.to].space.name })
+    if (event.type === 'auction' && event.action === 'won') return interpolate(ui.panel.recapAuction, { space: edition.spaces[event.propertyIndex].space.name, amount: money(event.amount ?? 0) })
     if (event.type === 'rentPaid') return interpolate(ui.panel.recapRent, { amount: money(paid), player: game.players.find(({ id }) => id === event.creditorId)?.name ?? '' })
     if (event.type === 'taxPaid' || (event.type === 'payment' && event.creditorId === null)) return interpolate(ui.panel.recapPaidBank, { amount: money(paid) })
     if (event.type === 'cardDrawn') return interpolate(ui.panel.recapCard, { deck: event.deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest })
