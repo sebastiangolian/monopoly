@@ -56,6 +56,8 @@ import {
 import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, isEarlierMoment, keepGameSave, noteOpenedGame, readGameSave, removeGameSave, saveGame } from './game/persistence'
 import { changePlayer } from './game/change-player'
 import { bidUpTo } from './game/autoBid'
+import { finishNow } from './game/finish-now'
+import { finishNowTexts } from './i18n/finishNow'
 import { askMore } from './game/haggle'
 import { isReversible, takeBack, type Move } from './game/undo'
 import { recordFinishedGame } from './game/finished-games'
@@ -138,6 +140,7 @@ export default function App() {
   const [hints, setHints] = useState(readHints)
   const [moves, setMoves] = useState<readonly Move[]>([])
   const [changedGames, setChangedGames] = useState(0)
+  const [finishRequest, setFinishRequest] = useState(0)
   const askedAt = useRef(0)
   const keepSavedGame = (instead?: GameState): boolean => {
     if (!savedGame) return true
@@ -428,6 +431,11 @@ export default function App() {
         {game.phase !== 'gameOver' && <SaveGameFile game={game} language={language} share={touch} />}
         <HowToPlay language={language} editionId={game.editionId} houseRules={game.houseRules} />
         {game.phase !== 'gameOver' && (
+          <button type="button" className="header__finish" data-closes-menu onClick={() => setFinishRequest((count) => count + 1)}>
+            {finishNowTexts[language].open}
+          </button>
+        )}
+        {game.phase !== 'gameOver' && (
           <button type="button" className="header__restart" data-closes-menu onClick={() => setRestartRequest((count) => count + 1)}>
             {getDictionary(language).game.restart}
           </button>
@@ -467,6 +475,9 @@ export default function App() {
               spaceName={space.name}
               isBankAuction={displayGame.bankAuctionQueue !== null}
               restartRequest={restartRequest}
+              finishRequest={finishRequest}
+              // Also while a piece moves or computers play on behind the question.
+              onFinishNow={() => setGame((current) => current && finishNow(current))}
               tradeRequest={tradeRequest}
               cardStop={cardStop}
               readCardId={readCardId}
