@@ -15,7 +15,7 @@ const rent = (propertyIndex: number, paid: number, unpaid = 0) =>
 describe('game statistics', () => {
   it('is empty for a new game and for a save without history', () => {
     const empty = { rentCollected: 0, rentPaid: 0, propertiesBought: 0, buildingsBuilt: 0, jailVisits: 0 }
-    const expected = { players: [{ playerId: 0, ...empty }, { playerId: 1, ...empty }], bestSpace: null }
+    const expected = { players: [{ playerId: 0, ...empty }, { playerId: 1, ...empty }], bestSpace: null, highestRent: null }
     expect(calculateGameStatistics(createGame(['Ann', 'Bob']))).toEqual(expected)
     expect(calculateGameStatistics({ ...createGame(['Ann', 'Bob']), events: undefined })).toEqual(expected)
   })

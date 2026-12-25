@@ -1,6 +1,7 @@
 import type { GameState } from '../state'
 import type { RandomSource } from './index'
 import { advanceComputerState, getComputerActorId } from './driver'
+import { withExpectedEnd } from '../playTime'
 
 /** False once every person is bankrupt: the rest of the game is played by computers alone. */
 export function hasPeopleLeft(state: GameState): boolean {
@@ -15,9 +16,10 @@ export function skipComputerActionsUntilHuman(
   initial: GameState,
   random: RandomSource = Math.random,
 ): GameState {
-  let state = initial
+  const people = hasPeopleLeft(initial)
+  let state = people ? initial : withExpectedEnd(initial)
   let transitions = 0
-  const most = hasPeopleLeft(initial) ? 1000 : 20_000
+  const most = people ? 1000 : 20_000
 
   while (state.phase !== 'gameOver' && transitions < most) {
     const actorId = getComputerActorId(state)

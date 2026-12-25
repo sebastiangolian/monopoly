@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { timeToEarn } from './ai/trade-strategy'
+import { skipComputerActionsUntilHuman } from './ai/skip-to-human'
 import { validateGameState } from './persistence'
 import { addPlayedTime, expectedLastRound, LONGEST_TURN_MS, minutesLeft } from './playTime'
 import { createGame, endTurn } from './rules'
@@ -33,6 +34,23 @@ describe('a game with a time limit', () => {
     game = endTurn({ ...game, phase: 'endTurn' })
     expect(game.phase).toBe('gameOver')
     expect(validateGameState(game)).toBe(true)
+  })
+
+  it('ends the game when the time runs out in the last turn of a round', () => {
+    const before = timed({ current: 2, round: 7, phase: 'endTurn', playedMs: 30 * MINUTE - 5 })
+    const next = endTurn(before)
+    expect(next).toMatchObject({ round: 8, current: 0, phase: 'roll' })
+    const over = addPlayedTime(next, 5, 7)
+    expect(over).toMatchObject({ phase: 'gameOver', round: 7, roundLimit: 7 })
+    expect(validateGameState(over)).toBe(true)
+    // In the turn before it everybody after that player still has one.
+    expect(addPlayedTime(endTurn({ ...before, current: 1 }), 5, 7)).toMatchObject({ phase: 'roll', round: 7, roundLimit: 7 })
+  })
+
+  it('leaves computers alone with the end that the clock would bring', () => {
+    const game = timed({ round: 15, playedMs: 28 * MINUTE })
+    const computers = { ...game, players: game.players.map((player) => ({ ...player, controller: 'computer' as const, difficulty: 'normal' as const })) }
+    expect(skipComputerActionsUntilHuman(computers, () => 0.4)).toMatchObject({ phase: 'gameOver', round: 15, roundLimit: 15 })
   })
 
   it('counts a game left lying open as one long turn at most', () => {

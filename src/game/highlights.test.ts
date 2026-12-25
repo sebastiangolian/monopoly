@@ -32,11 +32,15 @@ describe('highlights of a game', () => {
     expect(won([[1500, 1500], [1400, 1600]], [2000, 2000])).toEqual([])
   })
 
-  it('names the highest rent as it was owed, and the space that earned the most', () => {
-    expect(getHighlights(game([rent(39, 1100, 400), rent(1, 700), rent(1, 700)]))).toEqual([
-      { kind: 'highestRent', spaceIndex: 39, debtorId: 0, creditorId: 1, amount: 1100 },
+  it('names the highest rent that was really paid, and the space that earned the most', () => {
+    // Bankrupt over the rest.
+    expect(getHighlights(game([rent(1, 700), rent(1, 700), rent(39, 1100, 400)]))).toEqual([
+      { kind: 'highestRent', spaceIndex: 1, debtorId: 0, creditorId: 1, amount: 700 },
       { kind: 'bestSpace', spaceIndex: 1, rent: 1400 },
     ])
+    // The rest was raised.
+    const settled = { type: 'debt', action: 'settled', debtorId: 0, creditorId: 1, amount: 700, paid: 700 } as const
+    expect(getHighlights(game([rent(1, 700), rent(39, 1100, 400), settled, rent(1, 700)]))[0]).toEqual({ kind: 'highestRent', spaceIndex: 39, debtorId: 0, creditorId: 1, amount: 1100 })
   })
 
   it('counts visits and doubles, but not what is shared or happens in every game', () => {

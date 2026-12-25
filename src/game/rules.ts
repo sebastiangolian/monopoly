@@ -1229,7 +1229,7 @@ function finishGame(state: GameState, winner: Player, message: string): GameStat
 }
 
 /** End the game when a turn would start after the last round; the highest net worth wins. */
-function finishIfRoundLimitPassed(state: GameState): GameState {
+export function finishIfRoundLimitPassed(state: GameState): GameState {
   if (!state.roundLimit || (state.round ?? 1) <= state.roundLimit) return state
   if (state.phase !== 'roll' && state.phase !== 'jail') return state
   const winner = rankByNetWorth(state)[0]

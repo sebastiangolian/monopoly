@@ -53,7 +53,7 @@ import {
   counterTrade,
   rejectTrade,
 } from './game/rules'
-import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, isEarlierMoment, keepGameSave, noteOpenedGame, readGameSave, removeGameSave, saveGame } from './game/persistence'
+import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, isEarlierMoment, isSameMoment, keepGameSave, noteOpenedGame, readGameSave, removeGameSave, saveGame } from './game/persistence'
 import { changePlayer } from './game/change-player'
 import { bidUpTo } from './game/autoBid'
 import { finishAfterRound, finishNow } from './game/finish-now'
@@ -128,7 +128,11 @@ export default function App() {
   gameRef.current = game
   const openGame = (next: GameState | null) => {
     // The same game played on in another window closes no form and answers no question.
-    if (!next || !gameRef.current || !isEarlierMoment(gameRef.current, next)) setChangedGames((count) => count + 1)
+    if (!next || !gameRef.current || !(isEarlierMoment(gameRef.current, next) || isSameMoment(gameRef.current, next))) {
+      setChangedGames((count) => count + 1)
+      // Without a computer in the next game there would be no button to go on.
+      setComputerActionsPaused(false)
+    }
     setReadCardId(0)
     setOpenedGames((count) => count + 1)
     // Dismissing the notice was about the game before.
@@ -316,9 +320,10 @@ export default function App() {
     return () => window.clearTimeout(timeout)
   }, [cardStop, cardReader, computerActionsPaused, changingPlayer])
 
-  // The clock of a game with a time limit runs in one window, while somebody can play.
-  usePlayTime(leadsComputers && !computerActionsPaused && Boolean(game?.timeLimit) && game?.phase !== 'gameOver', changedGames, `${game?.round}:${game?.current}`,
-    (milliseconds) => setGame((current) => current && addPlayedTime(current, milliseconds)))
+  // The clock of a game with a time limit runs in one window, while somebody can play. A pause holds only computers.
+  const waitsForComputer = computerActionsPaused && game?.players.find((candidate) => candidate.id === getComputerActorId(game))?.controller === 'computer'
+  usePlayTime(leadsComputers && !waitsForComputer && Boolean(game?.timeLimit) && game?.phase !== 'gameOver', changedGames, `${game?.round}:${game?.current}`, game?.round ?? 1,
+    (milliseconds, round) => setGame((current) => current && addPlayedTime(current, milliseconds, round)))
 
   // Starting or resuming a game removes the setup form, and New game opens it; discard any scroll
   // position the browser introduced while focusing its submit button.

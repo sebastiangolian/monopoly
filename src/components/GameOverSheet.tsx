@@ -51,7 +51,7 @@ export default function GameOverSheet({ game, language, sheetRef, onNewGame }: P
       )}
       <h2 id="winner-heading">{dictionary.game.gameOver}</h2>
       <p className="panel__winner"><strong>{interpolate(dictionary.game.winner, { player: playerName(game.winnerId) })}</strong></p>
-      {endedByNetWorth && <p className="panel__round-limit-reached">{game.finishedEarly ? finishNowTexts[language].ended : endedByBankruptcy ? houseRuleTexts[language].endedByBankruptcy : game.timeLimit ? playTimeTexts[language].ended : ui.roundLimitReached}</p>}
+      {endedByNetWorth && <p className="panel__round-limit-reached">{endedByBankruptcy ? houseRuleTexts[language].endedByBankruptcy : game.finishedEarly ? finishNowTexts[language].ended : game.timeLimit ? playTimeTexts[language].ended : ui.roundLimitReached}</p>}
       <h3>{dictionary.game.finalStandings}</h3>
       <div className="panel__standings-scroll" role="region" aria-label={dictionary.accessibility.standings} tabIndex={0}>
         {/* The rows look like cards; the roles keep them a table for screen readers. */}
