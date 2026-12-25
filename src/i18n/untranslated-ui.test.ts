@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 const componentFiles = [
   '../components/Board.tsx',
-  '../components/BoardCenterActions.tsx',
+  '../components/PhoneStatus.tsx',
   '../components/GameNotifications.tsx',
   '../components/GameLog.tsx',
   '../components/GamePanel.tsx',

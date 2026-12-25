@@ -48,11 +48,10 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
           await page.locator('form.setup').evaluate((form: HTMLFormElement) => form.requestSubmit())
 
           // Anna: roll and end the turn; Bartek: roll onto Go To Jail.
-          await page.locator('.panel__actions button').first().evaluate((button: HTMLButtonElement) => button.click())
-          await expect(page.locator('.panel__actions button')).toHaveCount(1, { timeout: 8_000 })
+          await page.locator('.mobile-action-bar__actions > button').first().evaluate((button: HTMLButtonElement) => button.click())
           await expect(page.locator('.token--moving')).toHaveCount(0, { timeout: 8_000 })
-          await page.locator('.panel__actions button').first().evaluate((button: HTMLButtonElement) => button.click()) // End turn
-          await page.locator('.panel__actions button').first().evaluate((button: HTMLButtonElement) => button.click()) // Roll
+          await page.locator('.mobile-action-bar__actions > button').first().evaluate((button: HTMLButtonElement) => button.click()) // End turn
+          await page.locator('.mobile-action-bar__actions > button').first().evaluate((button: HTMLButtonElement) => button.click()) // Roll
           await expect(page.locator('.token--moving')).toHaveCount(0, { timeout: 8_000 })
 
           await page.locator('#mobile-tab-players').click()

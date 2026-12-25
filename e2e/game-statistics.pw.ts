@@ -39,7 +39,7 @@ for (const viewport of viewports) {
         await page.locator('.setup__player-name').nth(1).fill('Bob')
         await page.locator('.setup__start').click()
         for (let action = 0; action < 4; action++) {
-          await page.locator('.panel__actions button').first().evaluate((button: HTMLButtonElement) => button.click())
+          await page.locator('.mobile-action-bar__actions > button').first().evaluate((button: HTMLButtonElement) => button.click())
         }
 
         const dialog = page.locator('.panel__game-over')

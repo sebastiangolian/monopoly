@@ -11,7 +11,6 @@ vi.mock('react', async (importOriginal) => {
 })
 
 // App is called as a plain function here, so hooks that are not mocked above cannot run.
-vi.mock('./components/usePhoneLayout', () => ({ usePhoneLayout: () => false }))
 vi.mock('./components/useWindowVisible', () => ({ useWindowVisible: () => true, useLeadingWindow: () => true }))
 
 vi.mock('./components/Setup', async () => {

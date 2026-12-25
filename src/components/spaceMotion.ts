@@ -1,6 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import type { PropertyDevelopment } from '../game/state'
-import { PHONE_QUERY } from './usePhoneLayout'
 
 const level = (development: PropertyDevelopment | undefined) => development === 'hotel' ? 5 : development ?? 0
 
@@ -20,7 +19,7 @@ export function useSpaceMotion(space: RefObject<HTMLElement | null>, owner: numb
   useEffect(() => {
     const change = getSpaceChange(last.current, { owner, development })
     last.current = { owner, development }
-    if (!change || !window.matchMedia?.(PHONE_QUERY).matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!change || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const target = space.current?.querySelector(change === 'built' ? '.space__buildings > :last-child' : '.space__ownership')
     target?.animate?.(change === 'built'
       ? [{ transform: 'translateY(-1.6rem) scale(1.8)', opacity: 0 }, { transform: 'translateY(0) scale(1.25)', opacity: 1, offset: 0.6 }, { transform: 'none' }]

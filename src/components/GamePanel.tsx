@@ -21,7 +21,6 @@ import { isTouchDevice } from './touchDevice'
 import { useSteadyTap } from './useSteadyTap'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import BuildingIcon from './BuildingIcon'
-import CashList from './CashList'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import { HOUSE_COST_BY_GROUP } from '../game/rents'
@@ -43,8 +42,6 @@ const CONFETTI_COUNT = 18
 type GamePanelProps = {
   game: GameState
   language?: Language
-  /** The phone layout: tabs open as sheets over the board, and the action bar holds Propose trade. */
-  phone?: boolean
   computerTurnSpeed?: ComputerTurnSpeed
   onComputerTurnSpeedChange?: (speed: ComputerTurnSpeed) => void
   computerActionsPaused?: boolean
@@ -97,10 +94,7 @@ type GamePanelProps = {
 export default function GamePanel({
   game,
   language = 'en',
-  phone = false,
   moving = false,
-  computerTurnSpeed = 'normal',
-  onComputerTurnSpeedChange,
   computerActionsPaused = false,
   onToggleComputerActionsPaused,
   onSkipToHumanTurn,
@@ -167,18 +161,14 @@ export default function GamePanel({
   const computerActorId = getComputerActorId(game)
   const computerActor = game.players.find((player) => player.id === computerActorId)
   const computerActs = Boolean(computerActor && !computerActor.bankrupt && computerActor.controller === 'computer')
-  const computerIsThinking = computerActs && !computerActionsPaused
-  // Computer speed and pause matter only while a computer player is still in the game.
-  const hasComputerPlayer = game.players.some((player) => player.controller === 'computer' && !player.bankrupt)
-  // On a phone the decision sheets lie over the table; they leave it free while a piece moves or its card is read.
-  const sheetsWait = phone && moving
+  // The decision sheets lie over the table; they leave it free while a piece moves or its card is read.
+  const sheetsWait = moving
   const [confirmBankruptcy, setConfirmBankruptcy] = useState(false)
   const [mobileTab, setMobileTab] = useState<'game' | 'players' | 'properties' | 'log'>('game')
   const [tradeSheetOpen, setTradeSheetOpen] = useState(false)
-  // Phones show a drawn card and a bankruptcy summary over the board; each stays closed, also when both are there.
+  // A drawn card and a bankruptcy summary lie over the board; each stays closed, also when both are there.
   const [closedNotices, setClosedNotices] = useState<readonly object[]>([])
   function noticeClose(notice: object) {
-    if (!phone) return null
     return <button type="button" className="panel__notice-close" onClick={() => setClosedNotices((closed) => [...closed, notice])}>{getDictionary(language).common.continue}</button>
   }
   const cardDialogRef = useRef<HTMLDivElement>(null)
@@ -366,7 +356,7 @@ export default function GamePanel({
     // The screen that hands the device over may have been scrolled to its button.
     if (tradeDialogRef.current) tradeDialogRef.current.scrollTop = 0
   }, [game.phase, game.trade, tradeRevealed, computerTradeRecipient])
-  useKeepFocus(phone, panelRef, actionBarRef)
+  useKeepFocus(panelRef, actionBarRef)
   useInputInView()
   // Only a new request opens the confirmation; a panel mounted for a new game ignores old ones.
   const handledRestartRequest = useRef(restartRequest)
@@ -510,7 +500,7 @@ export default function GamePanel({
   return (
     <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1}>
       {/* An offer or a decision is never answered by a back gesture; only what the player opened closes. */}
-      {phone && mobileTab !== 'game' && <BackToClose below onClose={() => selectTab('game')} />}
+      {mobileTab !== 'game' && <BackToClose below onClose={() => selectTab('game')} />}
       {tradeSheetOpen && <BackToClose onClose={() => setTradeSheetOpen(false)} />}
       {confirmRestart && <BackToClose onClose={() => setConfirmRestart(false)} />}
       {confirmBankruptcy && <BackToClose onClose={() => setConfirmBankruptcy(false)} />}
@@ -527,54 +517,11 @@ export default function GamePanel({
         selectTab(tab.id.replace('mobile-tab-', '') as 'game' | 'players' | 'properties' | 'log')
         tab.focus()
       }}>
-        <button id="mobile-tab-game" type="button" role="tab" aria-selected={mobileTab === 'game'} aria-controls="mobile-game-panel" tabIndex={mobileTab === 'game' ? 0 : -1} onClick={() => selectTab('game')}><TabIcon name="game" /><span>{ui.panel.tabGame}</span></button>
-        <button id="mobile-tab-players" type="button" role="tab" aria-selected={mobileTab === 'players'} aria-controls="mobile-players-panel" tabIndex={mobileTab === 'players' ? 0 : -1} onClick={() => selectTab(phone && mobileTab === 'players' ? 'game' : 'players')}><TabIcon name="players" /><span>{ui.panel.tabPlayers}</span></button>
-        <button id="mobile-tab-properties" type="button" role="tab" aria-selected={mobileTab === 'properties'} aria-controls="mobile-properties-panel" tabIndex={mobileTab === 'properties' ? 0 : -1} onClick={() => selectTab(phone && mobileTab === 'properties' ? 'game' : 'properties')}><TabIcon name="properties" /><span>{ui.panel.tabProperties}</span></button>
-        <button id="mobile-tab-log" type="button" role="tab" aria-selected={mobileTab === 'log'} aria-controls="mobile-log-panel" tabIndex={mobileTab === 'log' ? 0 : -1} onClick={() => selectTab(phone && mobileTab === 'log' ? 'game' : 'log')}><TabIcon name="log" /><span>{ui.panel.tabLog}</span></button>
+        <button id="mobile-tab-game" type="button" role="tab" aria-selected={mobileTab === 'game'} tabIndex={mobileTab === 'game' ? 0 : -1} onClick={() => selectTab('game')}><TabIcon name="game" /><span>{ui.panel.tabGame}</span></button>
+        <button id="mobile-tab-players" type="button" role="tab" aria-selected={mobileTab === 'players'} aria-controls="mobile-players-panel" tabIndex={mobileTab === 'players' ? 0 : -1} onClick={() => selectTab(mobileTab === 'players' ? 'game' : 'players')}><TabIcon name="players" /><span>{ui.panel.tabPlayers}</span></button>
+        <button id="mobile-tab-properties" type="button" role="tab" aria-selected={mobileTab === 'properties'} aria-controls="mobile-properties-panel" tabIndex={mobileTab === 'properties' ? 0 : -1} onClick={() => selectTab(mobileTab === 'properties' ? 'game' : 'properties')}><TabIcon name="properties" /><span>{ui.panel.tabProperties}</span></button>
+        <button id="mobile-tab-log" type="button" role="tab" aria-selected={mobileTab === 'log'} aria-controls="mobile-log-panel" tabIndex={mobileTab === 'log' ? 0 : -1} onClick={() => selectTab(mobileTab === 'log' ? 'game' : 'log')}><TabIcon name="log" /><span>{ui.panel.tabLog}</span></button>
       </nav>
-      {computerActor?.controller === 'computer' && !computerActor.bankrupt && (
-        <p className="panel__computer-thinking" role="status" aria-live="polite" aria-atomic="true" data-paused={computerActionsPaused}>
-          <span className="panel__computer-thinking-indicator" aria-hidden="true">{computerIsThinking ? '●' : 'Ⅱ'}</span>
-          {computerActionsPaused ? dictionary.game.computerPaused : dictionary.game.computerThinking.replace('{player}', computerActor.name)}
-        </p>
-      )}
-      {/* On phones the speed is in the Settings menu; pause and skip are in the action bar. */}
-      {hasComputerPlayer && !phone && (
-        <div className="panel__computer-speed" role="group" aria-label={dictionary.game.computerSpeed}>
-          <label htmlFor="computer-turn-speed">{dictionary.game.computerSpeed}</label>
-          <select id="computer-turn-speed" value={computerTurnSpeed} onChange={(event) => onComputerTurnSpeedChange?.(event.target.value as ComputerTurnSpeed)}>
-            <option value="slow">{dictionary.game.speedSlow}</option>
-            <option value="normal">{dictionary.game.speedNormal}</option>
-            <option value="fast">{dictionary.game.speedFast}</option>
-            <option value="instant">{dictionary.game.speedInstant}</option>
-          </select>
-          <button type="button" className="panel__computer-pause" aria-pressed={computerActionsPaused} onClick={onToggleComputerActionsPaused}>
-            {computerActionsPaused ? dictionary.game.resumeComputer : dictionary.game.pauseComputer}
-          </button>
-          {computerActionsPaused && <p className="panel__computer-paused" role="status">{dictionary.game.computerPaused}</p>}
-          {canSkipToHumanTurn && <button type="button" className="panel__skip-to-human" onClick={onSkipToHumanTurn}>{dictionary.game.skipToHuman}</button>}
-        </div>
-      )}
-      <div className="panel__navigation-actions" role="group" aria-label={language === 'pl' ? 'Dodatkowe akcje gry' : language === 'es' ? 'Acciones adicionales del juego' : 'Additional game actions'}>
-        {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
-          <button type="button" className="panel__navigation-trade" disabled={moving} onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event?.currentTarget ?? null; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
-        )}
-        {/* Stage 56: Restart lives in the header's Settings menu. */}
-        {game.phase === 'gameOver' && (
-          <button type="button" onClick={() => { setMobileTab('game'); onNewGame() }}>{dictionary.game.newGame}</button>
-        )}
-      </div>
-      <div className="panel__game-summary" data-mobile-tab="game" id="mobile-game-panel" role="tabpanel" aria-labelledby="mobile-tab-game" tabIndex={0}>
-      <p className="panel__turn" aria-label={interpolate(dictionary.accessibility.currentTurn, { player: game.players[game.current].name })}>
-        <span className="token" style={{ background: game.players[game.current].color }} aria-hidden="true" />{' '}
-        <strong>{interpolate(dictionary.game.currentTurn, { player: game.players[game.current].name })}</strong>
-        {/* Stage 56: the dice are shown once, in the board centre (desktop) or the action bar (phones). */}
-      </p>
-      {game.roundLimit && game.phase !== 'gameOver' && (
-        <p className="panel__round">{interpolate(ui.roundOf, { round: Math.min(game.round ?? 1, game.roundLimit), limit: game.roundLimit })}</p>
-      )}
-      <CashList game={game} language={language} />
-      </div>
       <section className="mobile-panel-tab-content" data-mobile-tab="log" id="mobile-log-panel" role="tabpanel" aria-labelledby="mobile-tab-log" tabIndex={0}>
         <GameLog game={visibleEvents === game.events ? game : { ...game, events: visibleEvents }} language={language} />
       </section>
@@ -592,7 +539,7 @@ export default function GamePanel({
       )}
       {game.phase === 'gameOver' && (
         <section ref={gameOverDialogRef} className="panel__game-over contextual-decision mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="winner-heading" tabIndex={-1}>
-          {phone && winnerIndex >= 0 && (
+          {winnerIndex >= 0 && (
             <div className="game-over-hero" aria-hidden="true" style={{ '--player-color': game.players[winnerIndex].color } as CSSProperties}>
               {Array.from({ length: CONFETTI_COUNT }, (_, index) => <i key={index} style={{ '--i': index } as CSSProperties} />)}
               <svg className="game-over-hero__crown" viewBox="0 0 48 30" focusable="false"><path d="M4 27 1 6l12 9L24 1l11 14 12-9-3 21z" /></svg>
@@ -604,7 +551,7 @@ export default function GamePanel({
           {endedByRoundLimit && <p className="panel__round-limit-reached">{ui.roundLimitReached}</p>}
           <h3>{dictionary.game.finalStandings}</h3>
           <div className="panel__standings-scroll" role="region" aria-label={dictionary.accessibility.standings} tabIndex={0}>
-            {/* Phones lay the rows out as cards; the roles keep them a table for screen readers. */}
+            {/* The rows look like cards; the roles keep them a table for screen readers. */}
             <table className="panel__standings" role="table">
               <caption>{dictionary.accessibility.standings}</caption>
               <thead role="rowgroup">
@@ -620,7 +567,7 @@ export default function GamePanel({
               <tbody role="rowgroup">
                 {finalStandings.map((standing, index) => (
                   <tr key={standing.playerId} role="row" className={standing.playerId === game.winnerId ? 'is-winner' : undefined}>
-                    <td role="cell">{index + 1}{phone && standingToken(standing.playerId)}</td>
+                    <td role="cell">{index + 1}{standingToken(standing.playerId)}</td>
                     <th scope="row" role="rowheader">{standing.playerName}</th>
                     <td role="cell"><strong>{money(standing.netWorth, language)}</strong></td>
                     <td role="cell" data-label={dictionary.common.cash}>{money(standing.cash, language)}</td>
@@ -633,7 +580,7 @@ export default function GamePanel({
           </div>
           <ShareResult game={game} language={language} phone={isTouchDevice()} />
           <NetWorthChart game={game} language={language} />
-          <GameStatistics game={game} language={language} playerHeading={phone ? standingToken : undefined} />
+          <GameStatistics game={game} language={language} playerHeading={standingToken} />
           <button type="button" className="panel__new-game" onClick={onNewGame} data-dialog-initial-focus>{dictionary.game.newGame}</button>
         </section>
       )}
@@ -662,27 +609,23 @@ export default function GamePanel({
       )}
       {cardStop
         ? drawnCard(cardStop.card.deck, edition.decks[cardStop.card.deck][cardStop.card.cardId].text, cardStop.resume && <button type="button" className="panel__notice-close" onClick={cardStop.resume} data-dialog-initial-focus>{dictionary.common.continue}</button>, cardWaits)
-        : game.lastCard && !closedNotices.includes(game.lastCard) && !sheetsWait && !(phone && lastDrawnCardId === readCardId) &&
+        : game.lastCard && !closedNotices.includes(game.lastCard) && !sheetsWait && lastDrawnCardId !== readCardId &&
           drawnCard(game.lastCard.deck, game.lastCard.text, noticeClose(game.lastCard))}
       {game.phase === 'jail' && !sheetsWait && !tradeSheetOpen && game.players[game.current]?.controller !== 'computer' && (
         <section ref={jailDialogRef} className="contextual-decision mobile-game-sheet panel__jail-dialog" role="dialog" aria-modal="true" aria-labelledby="jail-decision-heading" tabIndex={-1} data-game-sheet="jail">
           <h2 id="jail-decision-heading">{dictionary.game.jail}</h2>
-          {phone && <span className="panel__jail-figure" aria-hidden="true"><SpaceIcon name="jail" /></span>}
-          {phone ? (
-            <div className="panel__jail-tries">
-              <span className="panel__jail-dice" aria-hidden="true">
-                {Array.from({ length: MAX_JAIL_ATTEMPTS }, (_, index) => (
-                  <svg key={index} className={index < jailAttemptsLeft(game.players[game.current]) ? undefined : 'is-used'} viewBox="0 0 34 20" focusable="false">
-                    <path d="M4 3h11v11H4zM19 6h11v11H19z" /><path className="panel__jail-pips" d="M6.500 5.500h2v2h-2zM10.500 9.500h2v2h-2zM21.500 8.500h2v2h-2zM25.500 12.500h2v2h-2z" />
-                  </svg>
-                ))}
-              </span>
-              <strong>{interpolate(ui.panel.jailTries, { remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</strong>
-              <p>{interpolate(ui.panel.jailRule, { bail: money(edition.economy.jailBail) })}</p>
-            </div>
-          ) : (
-            <p>🔒 {interpolate(ui.panel.jailStatus, { bail: money(edition.economy.jailBail), remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</p>
-          )}
+          <span className="panel__jail-figure" aria-hidden="true"><SpaceIcon name="jail" /></span>
+          <div className="panel__jail-tries">
+            <span className="panel__jail-dice" aria-hidden="true">
+              {Array.from({ length: MAX_JAIL_ATTEMPTS }, (_, index) => (
+                <svg key={index} className={index < jailAttemptsLeft(game.players[game.current]) ? undefined : 'is-used'} viewBox="0 0 34 20" focusable="false">
+                  <path d="M4 3h11v11H4zM19 6h11v11H19z" /><path className="panel__jail-pips" d="M6.500 5.500h2v2h-2zM10.500 9.500h2v2h-2zM21.500 8.500h2v2h-2zM25.500 12.500h2v2h-2z" />
+                </svg>
+              ))}
+            </span>
+            <strong>{interpolate(ui.panel.jailTries, { remaining: jailAttemptsLeft(game.players[game.current]), total: MAX_JAIL_ATTEMPTS })}</strong>
+            <p>{interpolate(ui.panel.jailRule, { bail: money(edition.economy.jailBail) })}</p>
+          </div>
           <div className="panel__debt-actions">
             <button type="button" onClick={onPayBail} disabled={!canPayBail} data-dialog-initial-focus>{ui.panel.payBail} {money(edition.economy.jailBail)}</button>
             {canUseJailCard && <button type="button" onClick={onUseJailCard}>{ui.panel.useJailCard}</button>}
@@ -702,11 +645,11 @@ export default function GamePanel({
             <span className="panel__auction-price">{ui.panel.purchasePrice} {money(price, language)}</span>
           </p>
           <RentStrip game={game} index={game.players[game.current].position} language={language} />
-          {phone && <GroupProgress game={game} index={game.players[game.current].position} language={language} />}
+          <GroupProgress game={game} index={game.players[game.current].position} language={language} />
           {game.players[game.current].cash >= price && <p className="panel__purchase-cash">{ui.panel.cashAfterPurchase} <strong>{money(game.players[game.current].cash - price, language)}</strong></p>}
           <p id="purchase-pass-hint" className="panel__purchase-hint">{ui.panel.passHint}</p>
           <div className="panel__debt-actions">
-            <button type="button" onClick={onBuy} disabled={!canBuy} data-dialog-initial-focus>{ui.panel.buyProperty}{phone && <small> {money(price)}</small>}</button>
+            <button type="button" onClick={onBuy} disabled={!canBuy} data-dialog-initial-focus>{ui.panel.buyProperty}<small> {money(price)}</small></button>
             <button type="button" className="board-center-actions__secondary" onClick={onPass}>{ui.panel.pass}</button>
           </div>
         </section>
@@ -733,7 +676,7 @@ export default function GamePanel({
             <p className="panel__auction-mortgage">{interpolate(ui.panel.mortgageRetained, { amount: money(auctionMortgageInterest) })}</p>
           )}
           <RentStrip game={game} index={auction.propertyIndex} language={language} />
-          {phone && <GroupProgress game={game} index={auction.propertyIndex} language={language} />}
+          <GroupProgress game={game} index={auction.propertyIndex} language={language} />
           <dl className="panel__auction-summary">
             <div><dt>{ui.panel.currentOffer}</dt><dd>{money(auction.currentBid, language)}</dd></div>
             <div><dt>{ui.panel.leadingBidder}</dt><dd>{auctionLeader ? auctionLeader.name : ui.panel.noBids}</dd></div>
@@ -758,14 +701,14 @@ export default function GamePanel({
                       onClick={() => onAuctionBid(auctionBidder.id, auction.currentBid + raise)}
                       disabled={computerBids || auction.currentBid + raise > auctionBidder.cash}
                       // Focusing the amount would open the on-screen keyboard over the auction.
-                      data-dialog-initial-focus={index === 0 && phone ? true : undefined}
+                      data-dialog-initial-focus={index === 0 ? true : undefined}
                     >
                       <strong>+{money(raise)}</strong> <small>{money(auction.currentBid + raise)}</small>
                     </button>
                   ))}
                 </div>
                 <label htmlFor="auction-bid">{interpolate(ui.panel.offerRange, { minimum: money(auction.currentBid + 1), maximum: money(auctionBidder.cash) })}</label>
-                <input id="auction-bid" name="bid" type="number" data-dialog-initial-focus={phone ? undefined : true} disabled={computerBids} inputMode="numeric" min={auction.currentBid + 1}
+                <input id="auction-bid" name="bid" type="number" disabled={computerBids} inputMode="numeric" min={auction.currentBid + 1}
                   max={auctionBidder.cash} step="1" required value={auctionBid}
                   onChange={(event) => setAuctionBid(event.target.value)} />
                 <button type="submit" disabled={computerBids || !Number.isSafeInteger(Number(auctionBid)) || Number(auctionBid) <= auction.currentBid || Number(auctionBid) > auctionBidder.cash}>
@@ -777,8 +720,7 @@ export default function GamePanel({
               </form>
               <p className="panel__auction-hint">{computerBids
                 ? interpolate(dictionary.game.computerThinking, { player: auctionBidder.name })
-                : phone ? interpolate(ui.panel.biddingNow, { player: auctionBidder.name })
-                : interpolate(sharedDevice ? ui.panel.passDeviceTo : ui.panel.yourBid, { player: auctionBidder.name })}</p>
+                : interpolate(ui.panel.biddingNow, { player: auctionBidder.name })}</p>
             </>
           ) : (
             <p>{ui.panel.auctionNoActions}</p>
@@ -792,15 +734,9 @@ export default function GamePanel({
                 if (!participantPlayer) return null
                 const number = game.players.indexOf(participantPlayer) + 1
                 return <li key={participant.playerId} style={{ '--player-color': participantPlayer.color } as CSSProperties} aria-current={participant.playerId === auction.currentBidderId ? 'step' : undefined} data-status={participant.status === 'dropped' ? 'dropped' : participant.playerId === auction.highestBidderId ? 'leading' : 'active'}>
-                  {phone ? (
-                    <>
-                      <span className="panel__auction-token" data-player-number={number} aria-hidden="true"><TokenFigure index={number - 1} /></span>
-                      <span className="panel__auction-name">{participantPlayer.name}</span>
-                      <span className="panel__auction-cash">{money(participantPlayer.cash, language)}</span>
-                    </>
-                  ) : (
-                    <span><span className="panel__auction-dot" style={{ background: participantPlayer.color }} aria-hidden="true" />{participantPlayer.name} — {money(participantPlayer.cash, language)}</span>
-                  )}
+                  <span className="panel__auction-token" data-player-number={number} aria-hidden="true"><TokenFigure index={number - 1} /></span>
+                  <span className="panel__auction-name">{participantPlayer.name}</span>
+                  <span className="panel__auction-cash">{money(participantPlayer.cash, language)}</span>
                   <strong>{participant.status === 'dropped' ? ui.panel.withdrawn : participant.playerId === auction.highestBidderId ? ui.panel.leading : ui.panel.inAuction}</strong>
                 </li>
               })}
@@ -811,7 +747,7 @@ export default function GamePanel({
       {game.phase === 'debt' && !sheetsWait && game.debt && (
         <section ref={debtDialogRef} className="panel__debt mobile-game-sheet" role={debtSheetOpen ? "dialog" : "region"} aria-modal={debtSheetOpen ? true : undefined} aria-labelledby="debt-heading" tabIndex={-1} data-game-sheet="debt" data-sheet-open={debtSheetOpen} data-single-payment={paymentQueue.length === 1}>
           <h2 id="debt-heading">{ui.panel.paymentRequired}</h2>
-          {phone && <MoneyTransfer game={game} move={{ from: game.debt.debtorId, to: game.debt.creditorId, amount: game.debt.amount }} amount={money(game.debt.amount)} />}
+          <MoneyTransfer game={game} move={{ from: game.debt.debtorId, to: game.debt.creditorId, amount: game.debt.amount }} amount={money(game.debt.amount)} />
           <div className="panel__next-action">
             <p><strong>{ui.panel.nextPlayerAction}</strong></p>
             <p>
@@ -871,8 +807,8 @@ export default function GamePanel({
         const proposer = game.players.find((candidate) => candidate.id === trade.proposerId)
         const recipient = game.players.find((candidate) => candidate.id === trade.recipientId)
         const recipientIndex = game.players.findIndex((candidate) => candidate.id === trade.recipientId)
-        // Phones: the cash and the deeds that change hands, as they look elsewhere in the game.
-        const drawAssets = (assets: TradeAssets) => (
+        // The cash and the deeds that change hands, as they look elsewhere in the game.
+        const describeAssets = (assets: TradeAssets) => (
           <ul className="trade-assets">
             {assets.cash > 0 && <li className="trade-assets__cash"><span className="sr-only">{ui.panel.tradeCash} </span>{money(assets.cash, language)}</li>}
             {assets.properties.map((index) => {
@@ -883,20 +819,12 @@ export default function GamePanel({
             {assets.cash === 0 && assets.properties.length === 0 && assets.jailFreeCards.length === 0 && <li>{dictionary.common.none}</li>}
           </ul>
         )
-        const listAssets = (assets: TradeAssets) => (
-          <ul>
-            <li>{ui.panel.tradeCash} {money(assets.cash, language)}</li>
-            <li>{ui.panel.tradeProperties} {assets.properties.length ? assets.properties.map((index) => (board[index]?.name ?? dictionary.common.unknownProperty) + (game.mortgaged.includes(index) ? ` (${ui.panel.mortgaged})` : '')).join(', ') : dictionary.common.none}</li>
-            <li>{ui.panel.tradeJailCards} {assets.jailFreeCards.length ? assets.jailFreeCards.map((deck) => deck === 'chance' ? dictionary.cards.chance : dictionary.cards.communityChest).join(', ') : dictionary.common.none}</li>
-          </ul>
-        )
-        const describeAssets = phone ? drawAssets : listAssets
         return (
           <section ref={tradeDialogRef} className="panel__trade panel__trade-handover mobile-game-sheet" role="dialog" aria-modal="true" aria-labelledby="trade-handover-heading" aria-describedby={computerTradeRecipient ? undefined : 'trade-handover-instructions'} tabIndex={-1} data-game-sheet="trade-confirmation" data-revealed={tradeRevealed}>
-            <h2 id="trade-handover-heading">{computerTradeRecipient || !sharedDevice || (phone && tradeRevealed) ? ui.panel.tradeOffer : ui.panel.tradeOfferPass}</h2>
+            <h2 id="trade-handover-heading">{computerTradeRecipient || !sharedDevice || tradeRevealed ? ui.panel.tradeOffer : ui.panel.tradeOfferPass}</h2>
             {!tradeRevealed ? (
               <div className="panel__trade-handover-gate" data-trade-private="true">
-                {phone && recipient && (
+                {recipient && (
                   <span className="panel__trade-handover-piece" style={{ background: recipient.color }} data-player-number={recipientIndex + 1} aria-hidden="true"><TokenFigure index={recipientIndex} /></span>
                 )}
                 <p id="trade-handover-instructions" className="panel__trade-hint">{ui.panel.giveDeviceTo} <strong>{recipient?.name ?? ui.panel.recipient}</strong>.</p>
@@ -929,9 +857,6 @@ export default function GamePanel({
           </section>
         )
       })()}
-      {['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && !phone && (
-        <button type="button" className="panel__trade-launch" disabled={moving} onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event.currentTarget; setTradeSheetOpen(true) }}>{dictionary.dialogs.proposeTrade}</button>
-      )}
       {tradeSheetOpen && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && tradeProposer && (
         <TradeProposalForm
           game={game}
@@ -979,7 +904,7 @@ export default function GamePanel({
               setConfirmBankruptcy(true)
             }}>{ui.panel.declareBankruptcy}</button>}
           </>}
-          {phone && !computerActs && ['roll', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
+          {!computerActs && ['roll', 'endTurn', 'debt'].includes(game.phase) && !game.trade && canHumanProposeTrade && (
             <button type="button" className="mobile-action-bar__secondary mobile-action-bar__trade" disabled={moving} aria-label={dictionary.dialogs.proposeTrade} title={dictionary.dialogs.proposeTrade}
               onClick={(event) => { setMobileTab('game'); tradeCreateOpenerRef.current = event.currentTarget; setTradeSheetOpen(true) }}><TabIcon name="trade" /></button>
           )}
@@ -989,31 +914,21 @@ export default function GamePanel({
           </>}
         </div>
       </div>
-      <div className="panel__actions" role="group" aria-label={ui.panel.availableActions}>
-        {!computerActs && game.phase === 'roll' && (
-          <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>
-        )}
-        {!computerActs && game.phase === 'endTurn' && <button type="button" onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
-      </div>
       {propertyManager && ['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) && (
         <section className="panel__properties" data-mobile-tab="properties" id="mobile-properties-panel" role="tabpanel" aria-labelledby="mobile-tab-properties" tabIndex={0}>
           <h2 id="manage-properties-heading">
-            {phone ? (
-              <>
-                <span className="sr-only">{interpolate(ui.panel.manageProperties, { player: propertyManager.name })}</span>
-                <span className="panel__properties-owner" aria-hidden="true">
-                  <span className="token" style={{ background: propertyManager.color }}><TokenFigure index={game.players.indexOf(propertyManager)} /></span>
-                  <span>{propertyManager.name}</span>
-                </span>
-              </>
-            ) : interpolate(ui.panel.manageProperties, { player: propertyManager.name })}
+            <span className="sr-only">{interpolate(ui.panel.manageProperties, { player: propertyManager.name })}</span>
+            <span className="panel__properties-owner" aria-hidden="true">
+              <span className="token" style={{ background: propertyManager.color }}><TokenFigure index={game.players.indexOf(propertyManager)} /></span>
+              <span>{propertyManager.name}</span>
+            </span>
           </h2>
           <div className="panel__bank-supply">
-            {phone && <span aria-hidden="true">{ui.panel.bank}</span>}
+            <span aria-hidden="true">{ui.panel.bank}</span>
             {([['house', ui.panel.bankHouseSupply, availableHouseSupply(game), MAX_HOUSES], ['hotel', ui.panel.bankHotelSupply, availableHotelSupply(game), MAX_HOTELS]] as const).map(([kind, text, available, total]) => (
               <p key={kind}>
-                {phone && <span aria-hidden="true"><BuildingIcon kind={kind} /> {available}</span>}
-                <span className={phone ? 'sr-only' : undefined}>{interpolate(text, { available, total })}</span>
+                <span aria-hidden="true"><BuildingIcon kind={kind} /> {available}</span>
+                <span className="sr-only">{interpolate(text, { available, total })}</span>
               </p>
             ))}
           </div>
@@ -1155,7 +1070,7 @@ export default function GamePanel({
                         <span className="panel__property-status">
                           <span className="panel__property-status-plain">{ui.panel.status} {!mortgaged && notMortgagedStatus}{!mortgaged && developmentStatus && ' · '}</span>
                           {mortgaged ? ui.panel.mortgaged : developmentStatus}
-                          {phone && !mortgaged && space.type === 'property' && (
+                          {!mortgaged && space.type === 'property' && (
                             <span className="panel__property-houses" aria-hidden="true">
                               {development === 'hotel'
                                 ? <BuildingIcon kind="hotel" />
@@ -1246,7 +1161,7 @@ export default function GamePanel({
           return (
             <li key={p.id} className={[playerIndex === game.current ? 'is-current' : '', p.bankrupt ? 'is-bankrupt' : ''].filter(Boolean).join(' ') || undefined} aria-current={playerIndex === game.current ? 'true' : undefined}>
               <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 }) + (p.controller === 'computer' ? `, ${ui.computerPlayer}, ${p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal}` : '')} data-player-number={playerIndex + 1}><TokenFigure index={playerIndex} /></span>{' '}
-              <strong>{p.name}</strong>{p.controller === 'computer' && <span className="panel__computer-label"> <span aria-hidden="true">🤖</span> ({ui.computerPlayer} · {p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal})</span>}{phone ? <span className="panel__player-cash"><span className="sr-only"> — </span>{money(p.cash, language)}</span> : <> — {money(p.cash, language)}</>}{p.bankrupt && <span className="panel__badge panel__badge--bankrupt"> {ui.panel.bankrupt}</span>}
+              <strong>{p.name}</strong>{p.controller === 'computer' && <span className="panel__computer-label"> <span aria-hidden="true">🤖</span> ({ui.computerPlayer} · {p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal})</span>}<span className="panel__player-cash"><span className="sr-only"> — </span>{money(p.cash, language)}</span>{p.bankrupt && <span className="panel__badge panel__badge--bankrupt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__badge panel__badge--jail">
                   <span aria-hidden="true">🔒 </span>{jailStatusText(jailAttemptsLeft(p))}
@@ -1275,9 +1190,9 @@ export default function GamePanel({
                         return (
                           <li key={index} className={`panel__owned-chip${mortgaged ? ' is-mortgaged' : ''}`}>
                             <span className={space?.type === 'property' ? `panel__owned-swatch space--group-${space.group}` : 'panel__owned-swatch panel__owned-swatch--plain'} aria-hidden="true" />
-                            <span className="panel__owned-name">{phone && space ? hyphenateSpaceName(space.name) : space?.name}</span>
+                            <span className="panel__owned-name">{space && hyphenateSpaceName(space.name)}</span>
                             {mortgaged && <span className="panel__owned-marker panel__owned-marker--mortgage">{ui.panel.mortgagedShort}</span>}
-                            {phone && building ? (
+                            {building ? (
                               <span className="panel__owned-buildings" aria-hidden="true">
                                 {building === 'hotel' ? <BuildingIcon kind="hotel" /> : Array.from({ length: building }, (_, house) => <BuildingIcon key={house} kind="house" />)}
                               </span>

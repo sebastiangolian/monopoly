@@ -5,18 +5,17 @@ import { isShown } from './isShown'
 const SETTLE_MS = 500
 
 /**
- * Phones: the button that was pressed goes away with every step of a turn. Without this the focus falls
+ * The button that was pressed goes away with every step of a turn. Without this the focus falls
  * back to the start of the page, and a player with a keyboard or a screen reader has to look for the
  * next step again. It goes to the next action, and waits on the action bar while computers play. A
  * player who is busy in another tab, building houses for example, stays in that tab.
  */
-export function useKeepFocus(phone: boolean, panelRef: RefObject<HTMLElement | null>, barRef: RefObject<HTMLElement | null>) {
+export function useKeepFocus(panelRef: RefObject<HTMLElement | null>, barRef: RefObject<HTMLElement | null>) {
   const lastRef = useRef<Element | null>(null)
   const lastTabRef = useRef<HTMLElement | null>(null)
   const movedRef = useRef<{ to: HTMLElement; time: number } | null>(null)
 
   useEffect(() => {
-    if (!phone) return
     const remember = (event: FocusEvent) => {
       if (!(event.target instanceof Element)) return
       lastRef.current = event.target
@@ -37,13 +36,13 @@ export function useKeepFocus(phone: boolean, panelRef: RefObject<HTMLElement | n
       document.removeEventListener('focusin', remember)
       document.removeEventListener('keydown', holdBack, true)
     }
-  }, [phone, panelRef])
+  }, [panelRef])
 
   // After every render: any of them may have removed the focused button or brought the next one.
   useEffect(() => {
     const bar = barRef.current
     const panel = panelRef.current
-    if (!phone || !bar) return
+    if (!bar) return
     const active = document.activeElement
     // The browser takes the focus from a hidden sheet only later.
     const hidden = active !== document.body && active instanceof HTMLElement && !isShown(active)

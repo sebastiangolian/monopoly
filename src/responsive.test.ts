@@ -7,11 +7,10 @@ const phoneCss = readFileSync(new URL('./phone.css', import.meta.url), 'utf8')
 
 describe('responsive layout regression contract', () => {
   it('has one layout for every screen: upright the actions are under the board, on its side beside it', () => {
-    expect(phoneCss).toContain('@media (orientation: portrait), (orientation: landscape) {')
     expect(phoneCss).toMatch(/@media \(orientation: portrait\) \{/)
     expect(phoneCss).toMatch(/@media \(orientation: landscape\) \{/)
     // No screen is too wide for it.
-    expect(css + phoneCss).not.toMatch(/899px|1099px|1100px/)
+    expect(css + phoneCss).not.toMatch(/899px|1099px|1100px|board-center-actions\s*\{/)
   })
 
   it('prevents application-wide horizontal overflow while allowing local table scrolling', () => {
@@ -68,10 +67,6 @@ describe('Stage 29 mobile viewport contract', () => {
 })
 
 describe('Stage 41 board-first layout contract', () => {
-  it('leaves the middle of the board to the table, with the actions in the bar', () => {
-    expect(phoneCss).toMatch(/\.board-center-actions\s*\{[^}]*display:\s*none/)
-  })
-
   it('puts the action bar and the navigation beside the board on a screen on its side', () => {
     expect(phoneCss).toMatch(/@media \(orientation: landscape\)[\s\S]*?\.game-layout\s*\{[^}]*grid-template-columns:\s*var\(--phone-board-width\)/)
     expect(phoneCss).toMatch(/@media \(orientation: landscape\)[\s\S]*?\.mobile-panel-tabs\s*\{[^}]*order:\s*2/)

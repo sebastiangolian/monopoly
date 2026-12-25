@@ -42,14 +42,14 @@ for (const viewport of viewports) {
         await page.locator('.setup__player-name').nth(0).fill('Ann')
         await page.locator('.setup__player-name').nth(1).fill('Bob')
         await page.locator('.setup__start').click()
-        await expect(page.locator('.panel__round, .phone-status__round').filter({ visible: true }), `${label}: round counter`).toHaveText(locale.counter)
+        await expect(page.locator('.phone-status__round'), `${label}: round counter`).toHaveText(locale.counter)
         await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
-        const counterAudit = await page.evaluate(() => (window as unknown as AxeWindow).axe.run(document.querySelector('.player-hud') ? '.phone-status__round' : '.panel__round'))
+        const counterAudit = await page.evaluate(() => (window as unknown as AxeWindow).axe.run('.phone-status__round'))
         expect(counterAudit.violations.map((violation) => violation.id), `${label}: round counter`).toEqual([])
 
         // Roll and end the turn for both players.
         for (let action = 0; action < 4; action++) {
-          await page.locator('.panel__actions button').first().evaluate((button: HTMLButtonElement) => button.click())
+          await page.locator('.mobile-action-bar__actions > button').first().evaluate((button: HTMLButtonElement) => button.click())
         }
 
         const result = page.locator('.panel__game-over')

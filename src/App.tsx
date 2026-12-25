@@ -3,7 +3,6 @@ import { getEdition } from './editions'
 import { advanceComputerState, getComputerActorId } from './game/ai/driver'
 import Board from './components/Board'
 import { movesPiece, type CardStop } from './components/movements'
-import BoardCenterActions from './components/BoardCenterActions'
 import { withDistinctComputerNames } from './components/computerNames'
 import { getDiceRoll } from './components/diceRoll'
 import GamePanel from './components/GamePanel'
@@ -25,7 +24,6 @@ import Setup from './components/Setup'
 import StartHero from './components/StartHero'
 import VibrationControl from './components/VibrationControl'
 import { isTouchDevice } from './components/touchDevice'
-import { usePhoneLayout } from './components/usePhoneLayout'
 import { useLeadingWindow, useWindowVisible } from './components/useWindowVisible'
 import {
   buy,
@@ -71,7 +69,6 @@ export default function App() {
   const [computerTurnSpeed, setComputerTurnSpeed] = useState(getInitialComputerTurnSpeed)
   const [computerActionsPaused, setComputerActionsPaused] = useState(false)
   const ui = getUi(language)
-  const phone = usePhoneLayout()
   const touch = isTouchDevice()
   const [startupSave] = useState(() => readGameSave())
   const [game, setGame] = useState<GameState | null>(null)
@@ -102,7 +99,7 @@ export default function App() {
   const [autoEndTurn, setAutoEndTurn] = useState(readAutoEndTurn)
   // Set by the details of a space on the board; the panel opens the trade form.
   const [tradeRequest, setTradeRequest] = useState<{ index: number } | null>(null)
-  // On a phone a card that sends the piece on is read before the piece goes; it is not shown again afterwards.
+  // A card that sends the piece on is read before the piece goes; it is not shown again afterwards.
   const [cardStop, setCardStop] = useState<CardStop | null>(null)
   const [readCardId, setReadCardId] = useState(0)
   // Events are numbered from the start in every game, so an earlier game's card must not count as read.
@@ -253,7 +250,7 @@ export default function App() {
         <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} />
         <PwaUpdatePrompt game={game} language={language} />
         <main className="app__main app__main--start">
-          {phone && <StartHero />}
+          <StartHero />
           {savedGame && !settingUpNewGame ? (
             <section className="setup setup--saved" aria-labelledby="saved-game-title">
               <h2 id="saved-game-title">{ui.savedGameFound}</h2>
@@ -313,8 +310,8 @@ export default function App() {
   return (
     <PiecesContext value={game.players.map(({ piece }) => piece)}>
     <div className="app">
-      <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} hud={phone ? <PlayerHud game={displayGame} language={language} /> : undefined} settings={<>
-        {phone && game.phase !== 'gameOver' && game.players.some((candidate) => candidate.controller === 'computer' && !candidate.bankrupt) && (
+      <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} hud={<PlayerHud game={displayGame} language={language} />} settings={<>
+        {game.phase !== 'gameOver' && game.players.some((candidate) => candidate.controller === 'computer' && !candidate.bankrupt) && (
           <ComputerSpeedSelect speed={computerTurnSpeed} language={language} onChange={setComputerTurnSpeed} />
         )}
         <div className="header__preference">
@@ -341,7 +338,7 @@ export default function App() {
       {saveFailure === 'shown' && <SaveFailureNotice language={language} onDismiss={() => setSaveFailure('dismissed')} />}
       <main className="app__main">
         <div className="game-layout">
-          <Board key={openedGames} game={game} language={language} onCardStop={handleCardStop} stopsAtCards={phone} computerCards={computerActionsPaused ? 'hold' : computerTurnSpeed === 'instant' ? 'skip' : 'show'} onChangeGame={still ? update : undefined} onAskForProperty={still ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} phone={phone} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
+          <Board key={openedGames} game={game} language={language} onCardStop={handleCardStop} computerCards={computerActionsPaused ? 'hold' : computerTurnSpeed === 'instant' ? 'skip' : 'show'} onChangeGame={still ? update : undefined} onAskForProperty={still ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
             setIsTokenMoving(moving)
             if (!moving) {
               // The latest game: a board that makes room for another game reports this as well.
@@ -351,33 +348,12 @@ export default function App() {
           }}>
             <PhoneStatus game={displayGame} language={language} spaceName={space.name} diceRoll={diceRoll}
               onRoll={still ? () => update((g) => rollAndMove(g, rollAppDice())) : undefined} />
-            <BoardCenterActions
-              game={displayGame}
-              diceRoll={diceRoll}
-              language={language}
-              spaceName={space.name}
-              canBuy={canBuy(displayGame)}
-              canPayBail={canPayBail(displayGame)}
-              canPayDebt={canPayDebt(displayGame)}
-              canUseJailCard={canUseJailCard(displayGame)}
-              onRoll={() => update((g) => rollAndMove(g, rollAppDice()))}
-              onEndTurn={() => update(endTurn)}
-              onBuy={() => update(buy)}
-              onPass={() => update(pass)}
-              onPayBail={() => update(payBail)}
-              onUseJailCard={() => update(useJailCard)}
-              onRollForDoubles={() => update((g) => rollForDoubles(g, rollAppDice()))}
-              onPayDebt={() => update(payDebt)}
-            />
           </Board>
           <div className="game-layout__panel">
             <GamePanel
               game={displayGame}
               language={language}
-              phone={phone}
               moving={!still}
-              computerTurnSpeed={computerTurnSpeed}
-              onComputerTurnSpeedChange={setComputerTurnSpeed}
               computerActionsPaused={computerActionsPaused}
               onToggleComputerActionsPaused={() => setComputerActionsPaused((paused) => !paused)}
               onSkipToHumanTurn={() => {

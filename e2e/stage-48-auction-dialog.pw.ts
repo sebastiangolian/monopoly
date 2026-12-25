@@ -27,8 +27,8 @@ async function openAuction(page: Page, locale: string, edition: string) {
   await names.nth(1).fill('Bartek')
   await page.locator('form.setup').evaluate((form: HTMLFormElement) => form.requestSubmit())
   await expect(page.locator('.board')).toBeVisible()
-  // Language-neutral controls: the panel roll button and the purchase dialog's Pass button.
-  await page.locator('.panel__actions button').first().evaluate((button: HTMLButtonElement) => button.click())
+  // Language-neutral controls: the roll button and the purchase dialog's Pass button.
+  await page.locator('.mobile-action-bar__actions > button').first().evaluate((button: HTMLButtonElement) => button.click())
   const pass = page.locator('[data-game-sheet="purchase"] .board-center-actions__secondary')
   await expect(pass).toBeVisible({ timeout: 8_000 })
   await pass.click()

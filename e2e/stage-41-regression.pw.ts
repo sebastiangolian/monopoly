@@ -38,12 +38,10 @@ for (const language of ['en', 'pl', 'es'] as const) {
       for (const [index, name] of tabNames.entries()) {
         const tab = navigation.getByRole('tab', { name, exact: true })
         await expect(tab, `${viewport.name}: ${name}`).toBeVisible()
-        await expect(tab).toHaveAttribute('aria-controls', [
-          'mobile-game-panel',
-          'mobile-players-panel',
-          'mobile-properties-panel',
-          'mobile-log-panel',
-        ][index])
+        // Game closes the other panels and leaves the board; it has no panel of its own.
+        const panel = [null, 'mobile-players-panel', 'mobile-properties-panel', 'mobile-log-panel'][index]
+        if (panel) await expect(tab).toHaveAttribute('aria-controls', panel)
+        else await expect(tab).not.toHaveAttribute('aria-controls')
         await tab.click()
         await expect(tab).toHaveAttribute('aria-selected', 'true')
       }

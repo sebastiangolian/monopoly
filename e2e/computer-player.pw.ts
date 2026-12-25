@@ -15,7 +15,7 @@ test.describe('computer player turn automation', () => {
     await selectors.textbox(page, 'Player 2 name').fill('Bob')
     await selectors.button(page, 'Start game').click()
 
-    await expect(selectors.turn(page)).toContainText("Alice's turn")
+    await expect(selectors.turn(page)).toContainText('Alice')
     await page.waitForTimeout(400)
     await expect(selectors.actions(page)).toContainText(/Roll dice|Roll again/)
     await page.getByRole('button', { name: /^Roll dice|^Roll again/ }).click()
@@ -25,7 +25,7 @@ test.describe('computer player turn automation', () => {
     await selectors.button(page, 'End turn').click()
 
     // Bob's roll, purchase/pass decision, and end turn are all automatic.
-    await expect(selectors.turn(page)).toContainText("Alice's turn", { timeout: 15_000 })
+    await expect(selectors.turn(page)).toContainText('Alice', { timeout: 15_000 })
     await expect(selectors.events(page)).toContainText('Bob', { timeout: 5_000 })
     await expect(selectors.actions(page)).toContainText(/Roll dice|Roll again/)
     await expect(selectors.actions(page)).toBeVisible()
@@ -55,7 +55,7 @@ test.describe('Stage 41 human-versus-computer board-first regression', () => {
 
     // Bob's turn is fully automated; the game must return to Alice without
     // exposing computer-only decisions as human actions.
-    await expect(selectors.turn(page)).toContainText("Alice's turn", { timeout: 15_000 })
+    await expect(selectors.turn(page)).toContainText('Alice', { timeout: 15_000 })
     await navigation.getByRole('tab', { name: 'Players' }).click()
     await expect(page.locator('#mobile-players-panel')).toContainText('Bob')
     await expect(page.locator('#mobile-players-panel')).toContainText('Computer')
