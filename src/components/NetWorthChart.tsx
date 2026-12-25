@@ -20,7 +20,7 @@ export default function NetWorthChart({ game, language }: { game: GameState; lan
   const t = netWorthChartTexts[language]
   const edition = getEdition(game.editionId)
   const money = (amount: number) => formatCurrency(amount, edition, language)
-  const maximum = niceMaximum(Math.max(...points.flat()))
+  const maximum = niceMaximum(points.reduce((highest, round) => Math.max(highest, ...round), 0))
   const x = (index: number) => (index / last) * WIDTH
   const y = (worth: number) => HEIGHT - (worth / maximum) * HEIGHT
   const selected = Math.min(chosen ?? last, last)
@@ -30,7 +30,9 @@ export default function NetWorthChart({ game, language }: { game: GameState; lan
     const broke = points.findIndex((round) => round[seat] === 0)
     return broke < 0 ? last : broke
   })
-  const pieces = spread(points[last].map((worth) => (y(worth) / HEIGHT) * 100), 15, 100)
+  // Those who were still in the game stand beside the end of the chart, the others where their line ends.
+  const standing = game.players.map((_, seat) => seat).filter((seat) => ends[seat] === last)
+  const heights = spread(standing.map((seat) => (y(points[last][seat]) / HEIGHT) * 100), 15, 100)
   return (
     <section className="net-worth-chart" aria-labelledby="net-worth-chart-heading">
       <h3 id="net-worth-chart-heading">{t.title}</h3>
@@ -45,8 +47,13 @@ export default function NetWorthChart({ game, language }: { game: GameState; lan
           })}
         </svg>
         <span className="net-worth-chart__pieces" aria-hidden="true">
-          {game.players.map((player, seat) => (
-            <span key={player.id} className="panel__standings-token" data-player-number={seat + 1} style={{ '--player-color': player.color, top: `${pieces[seat]}%` } as CSSProperties}><TokenFigure index={seat} /></span>
+          {standing.map((seat, place) => (
+            <span key={seat} className="panel__standings-token" data-player-number={seat + 1} style={{ '--player-color': game.players[seat].color, top: `${heights[place]}%` } as CSSProperties}><TokenFigure index={seat} /></span>
+          ))}
+        </span>
+        <span className="net-worth-chart__pieces net-worth-chart__pieces--broke" aria-hidden="true">
+          {game.players.map((player, seat) => ends[seat] < last && (
+            <span key={player.id} className="panel__standings-token" data-player-number={seat + 1} style={{ '--player-color': player.color, left: `${(ends[seat] / last) * 100}%` } as CSSProperties}><TokenFigure index={seat} /></span>
           ))}
         </span>
         <input type="range" min={0} max={last} step={1} value={selected} aria-label={t.title} aria-valuetext={`${label(selected)}: ${game.players.map((player, seat) => `${player.name} ${money(points[selected][seat])}`).join(', ')}`} onChange={(event) => setChosen(Number(event.target.value))} />

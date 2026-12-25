@@ -3492,6 +3492,49 @@
     overflow-wrap: normal;
   }
 
+  /* With enlarged text the title stands above its buttons, and names keep room beside the amounts. */
+  @media (max-width: 16rem) {
+    .setup__heading {
+      flex-wrap: wrap;
+    }
+
+    .setup__heading > h2 {
+      flex: 1 1 100%;
+    }
+
+    .finished-games__open {
+      margin-inline-start: 0;
+    }
+
+    .finished-games__list .finished-games__worth {
+      grid-column: 2;
+    }
+
+    .finished-games__list .setup__player-token {
+      grid-row: 1 / 3;
+    }
+  }
+
+  .finished-games {
+    font-size: min(1rem, 4.6vw);
+  }
+
+  .finished-games .how-to-play__header h2 {
+    font-size: min(1.25rem, 5.8vw);
+  }
+
+  .finished-games h3 {
+    font-size: min(1.05rem, 5vw);
+  }
+
+  .finished-games button {
+    font-size: min(1rem, 4.6vw);
+  }
+
+  .finished-games__when {
+    font-size: min(0.85rem, 3.9vw);
+  }
+
   .setup__editions {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.35rem;

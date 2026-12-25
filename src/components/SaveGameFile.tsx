@@ -31,8 +31,8 @@ export default function SaveGameFile({ game, language, share }: { game: GameStat
         await navigator.share({ files: [file] })
         return
       } catch (error) {
-        // Closing the share sheet is a decision, not a failure.
-        if (error instanceof DOMException && error.name === 'AbortError') return
+        // Closing the share sheet is a decision, not a failure; a second tap finds the sheet already open.
+        if (error instanceof DOMException && (error.name === 'AbortError' || error.name === 'InvalidStateError')) return
       }
     }
     download(file)

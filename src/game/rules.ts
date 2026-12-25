@@ -1075,6 +1075,8 @@ function finishGame(state: GameState, winner: Player, message: string): GameStat
     debtContinuation: null,
     bankAuctionQueue: null,
     auction: null,
+    // Properties that went back to the bank with their mortgage are not auctioned any more.
+    mortgaged: state.mortgaged.filter((index) => state.owners[index] !== undefined),
     dice: null,
     lastCard: null,
     doublesCount: 0,
@@ -1309,7 +1311,8 @@ export function declareBankruptcy(state: GameState): GameState {
   const bankruptState = withWorthOfRound(state, {
     ...state,
     current: nextCurrent,
-    round: bankruptingActivePlayer ? roundAfterTurn(state, nextCurrent) : state.round ?? 1,
+    // The last bankruptcy ends the game in this round; no turn follows it.
+    round: bankruptingActivePlayer && players.filter((player) => !player.bankrupt).length > 1 ? roundAfterTurn(state, nextCurrent) : state.round ?? 1,
     dice: bankruptingActivePlayer ? null : state.dice,
     doublesCount: bankruptingActivePlayer ? 0 : state.doublesCount,
     debtResumePhase: resumePhase, 

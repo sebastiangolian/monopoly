@@ -234,7 +234,7 @@ describe('mortgaged properties transferred through bankruptcy', () => {
   })
 
   it('does not charge mortgage interest when the debtor goes bankrupt to the bank', () => {
-    const base = createGame(['Ann', 'Bob'])
+    const base = createGame(['Ann', 'Bob', 'Cara'])
     const baltic = index('Baltic Avenue')
     const state: GameState = {
       ...base,
@@ -328,7 +328,9 @@ describe('mortgage transfer debt recovery', () => {
     const eliminated = declareBankruptcy(transferred)
     expect(eliminated.players[0].bankrupt).toBe(true)
     expect(eliminated.owners[baltic]).toBeUndefined()
-    expect(eliminated.mortgaged).toEqual([baltic])
+    // The game is over, so the street is not auctioned with its mortgage any more.
+    expect(eliminated.phase).toBe('gameOver')
+    expect(eliminated.mortgaged).toEqual([])
     expect(eliminated.debt).toBeNull()
   })
 
@@ -576,5 +578,35 @@ describe('next player after the active player goes bankrupt', () => {
     while (state.phase === 'auction') state = dropOutOfAuction(state, state.auction!.currentBidderId!)
     expect(state).toMatchObject({ current: 1, phase: 'jail', bankAuctionQueue: null })
     expect(validateGameState(state)).toBe(true)
+  })
+})
+
+describe('the bankruptcy that ends the game', () => {
+  /** Bob, the last seat, lands on Income Tax with nothing but a mortgaged street. */
+  const broke = (): GameState => {
+    const game = createGame(['Ann', 'Bob'])
+    const state: GameState = {
+      ...game,
+      current: 1,
+      round: 7,
+      worthHistory: Array.from({ length: 7 }, () => [1500, 1500]),
+      players: game.players.map((player) => player.id === 1 ? { ...player, position: 0, cash: 5 } : player),
+      owners: { [index('Baltic Avenue')]: 1 },
+      mortgaged: [index('Baltic Avenue')],
+    }
+    return declareBankruptcy(rollAndMove(state, [1, 3]))
+  }
+
+  it('leaves a state that can be saved, without mortgages nobody owns', () => {
+    const over = broke()
+    expect(over.phase).toBe('gameOver')
+    expect(over.mortgaged).toEqual([])
+    expect(validateGameState(over)).toBe(true)
+  })
+
+  it('does not start a round that nobody plays', () => {
+    const over = broke()
+    expect(over.round).toBe(7)
+    expect(over.worthHistory).toHaveLength(7)
   })
 })

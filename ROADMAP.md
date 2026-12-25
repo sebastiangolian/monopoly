@@ -256,6 +256,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The net worth of every round after a game | #298 |
 | A game moved to another device in a file | #299 |
 | Documentation of the chart, the finished games and game files | #300 |
+| Follow-ups about the end of the game and game files | #301 |
 
 ## Definition of done (version 1.0)
 

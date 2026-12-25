@@ -11,6 +11,7 @@ import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import OpenGameFile from './OpenGameFile'
 import TokenFigure from './TokenFigure'
+import { useSteadyTap } from './useSteadyTap'
 
 /** A button on the new game screen for the games other than the new one: from a file, and those finished on this device. */
 export default function FinishedGames({ language, replacesSavedGame = false, onOpenGame }: { language: Language; replacesSavedGame?: boolean; onOpenGame?: (game: GameState) => void }) {
@@ -18,6 +19,7 @@ export default function FinishedGames({ language, replacesSavedGame = false, onO
   const [open, setOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
+  const steadyTap = useSteadyTap()
   if (games.length === 0 && !onOpenGame) return null
   const t = finishedGamesTexts[language]
   const ui = getUi(language)
@@ -49,10 +51,11 @@ export default function FinishedGames({ language, replacesSavedGame = false, onO
         })}
       </ol>
       <button type="button" className="finished-games__clear" onClick={(event) => {
+        // The question takes the place of the button, so a double tap must not answer it.
+        if (!steadyTap(confirming ? 'clear' : 'ask')) return
         if (!confirming) { setConfirming(true); return }
         clearFinishedGames()
         event.currentTarget.closest('dialog')?.close()
-        setGames([])
       }}>{confirming ? t.confirmClear : t.clear}</button>
     </>
   )
@@ -61,7 +64,7 @@ export default function FinishedGames({ language, replacesSavedGame = false, onO
       <button ref={button} type="button" className="finished-games__open" aria-haspopup="dialog" onClick={() => setOpen(true)}>{games.length > 0 ? interpolate(t.open, { count: games.length }) : t.title}</button>
       {open && createPortal(
         <dialog ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal() }} className="how-to-play finished-games" aria-labelledby="finished-games-title"
-          onClose={() => { setOpen(false); setConfirming(false); button.current?.focus() }}
+          onClose={() => { setOpen(false); setConfirming(false); setGames(readFinishedGames()); button.current?.focus() }}
           onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
           <header className="how-to-play__header">
             <h2 id="finished-games-title">{t.title}</h2>

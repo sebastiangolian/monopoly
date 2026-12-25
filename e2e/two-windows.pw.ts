@@ -168,3 +168,24 @@ test.describe('computers', () => {
     await expect.poll(() => savedEvents(page), { timeout: 10_000 }).toBeGreaterThan(events)
   })
 })
+
+test('a game opened from a file takes the other window back to its moment', async ({ game, page, context }) => {
+  await game.startGame()
+  const envelope = await page.evaluate((key) => localStorage.getItem(key)!, SAVE_KEY)
+  const before = await savedEvents(page)
+  await page.locator(roll).click()
+  await expect(page.locator('.player-hud__cash').first()).toContainText('$1,300', { timeout: 10_000 })
+  expect(await savedEvents(page)).toBeGreaterThan(before)
+
+  const second = await openWindow(context)
+  await second.getByRole('button', { name: 'New game' }).click()
+  await second.locator('.finished-games__open').click()
+  await second.locator('.open-game-file input').setInputFiles({ name: 'monopoly.txt', mimeType: 'text/plain', buffer: Buffer.from(envelope) })
+  await second.locator('.game-file .setup__start').click()
+  await expect(page.locator('.player-hud__cash').first(), 'the first window follows').toContainText('$1,500', { timeout: 10_000 })
+  // Leaving either window keeps the opened moment too.
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
+  expect(await savedEvents(second)).toBe(before)
+  await second.locator(roll).click()
+  await expect(page.locator('.player-hud__cash').first()).toContainText('$1,300', { timeout: 10_000 })
+})

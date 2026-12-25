@@ -21,6 +21,8 @@ export const GAME_SAVE_VERSION = 2
 type SaveEnvelope = {
   version: number
   appVersion: string
+  /** When the game was opened from a file, which may take it back to an earlier moment on purpose. */
+  opened?: number
   game: GameState
 }
 
@@ -277,8 +279,8 @@ function isGameEventHistory(value: unknown, players: readonly Player[]): value i
 }
 
 /** One non-negative amount per seat and round. The chart it feeds is an extra, so a damaged one is only dropped. */
-function isWorthHistory(value: unknown, seats: number): boolean {
-  return Array.isArray(value) && value.every((round) => Array.isArray(round) && round.length === seats && round.every((worth) => isInteger(worth)))
+function isWorthHistory(value: unknown, seats: number, rounds: number): boolean {
+  return Array.isArray(value) && value.length <= rounds + 1 && value.every((round) => Array.isArray(round) && round.length === seats && round.every((worth) => isInteger(worth)))
 }
 
 function isGameState(value: unknown): value is GameState {
@@ -474,6 +476,27 @@ export function validateGameState(value: unknown): value is GameState {
 let knownSave: string | null = null
 let adoptedGame: GameState | null = null
 let removedElsewhere = false
+/** The last opening of a file this window knows of; 0 before the first one. */
+let openedAt = 0
+
+function openingOf(raw: string | null): number {
+  try {
+    const opened = (JSON.parse(raw ?? 'null') as Partial<SaveEnvelope> | null)?.opened
+    return isInteger(opened) ? opened : 0
+  } catch {
+    return 0
+  }
+}
+
+/** Call before a game from a file starts, so that other windows go back to its moment as well. */
+export function noteOpenedGame(now = Date.now()): void {
+  openedAt = Math.max(now, openedAt + 1)
+}
+
+/** True when a file was opened in another window after this one last looked. */
+function isOpenedElsewhere(): boolean {
+  return openingOf(window.localStorage.getItem(GAME_SAVE_KEY)) > openedAt
+}
 
 /**
  * True when another window of the game has saved since this one did. The app and a forgotten browser
@@ -491,8 +514,10 @@ export function isSavedElsewhere(): boolean {
 /** The stored save, without counting it as known to this window. */
 function peekGameSave(): GameState | null {
   const known = knownSave
+  const opened = openedAt
   const result = readGameSave()
   knownSave = known
+  openedAt = opened
   return result.status === 'loaded' ? result.game : null
 }
 
@@ -521,11 +546,12 @@ export function adoptSaveFromElsewhere(game: GameState | null = null): GameState
   const saved = peekGameSave()
   // A save this version cannot read stays as it is.
   if (!saved) return null
-  if (game && isEarlierMoment(saved, game)) {
+  if (game && !isOpenedElsewhere() && isEarlierMoment(saved, game)) {
     saveGame(game)
     return null
   }
   knownSave = window.localStorage.getItem(GAME_SAVE_KEY)
+  openedAt = Math.max(openedAt, openingOf(knownSave))
   adoptedGame = saved
   return saved
 }
@@ -540,7 +566,7 @@ export function keepGameSave(game: GameState): boolean {
   if (removedElsewhere) return true
   if (isSavedElsewhere()) {
     const saved = peekGameSave()
-    if (!saved || !isEarlierMoment(saved, game)) return true
+    if (!saved || isOpenedElsewhere() || !isEarlierMoment(saved, game)) return true
   }
   return saveGame(game)
 }
@@ -555,6 +581,7 @@ export function saveGame(game: GameState, storage?: StorageLike): boolean {
     const envelope: SaveEnvelope = {
       version: GAME_SAVE_VERSION,
       appVersion: __APP_VERSION__,
+      ...(!storage && openedAt > 0 ? { opened: openedAt } : {}),
       game: { ...game, events: game.events ?? [] },
     }
     const serialized = JSON.stringify(envelope)
@@ -575,7 +602,10 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
   try {
     const target = storage ?? window.localStorage
     const raw = target.getItem(GAME_SAVE_KEY)
-    if (!storage) knownSave = raw
+    if (!storage) {
+      knownSave = raw
+      openedAt = Math.max(openedAt, openingOf(raw))
+    }
     if (raw === null) return { status: 'missing' }
 
     let parsed: unknown
@@ -623,7 +653,7 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
       editionId: savedGame.editionId ?? DEFAULT_EDITION_ID,
       players: migratedPlayers,
       events: migratedEvents,
-      worthHistory: isWorthHistory(savedGame.worthHistory, savedGame.players.length) ? savedGame.worthHistory : undefined,
+      worthHistory: isWorthHistory(savedGame.worthHistory, savedGame.players.length, savedGame.round ?? 1) ? savedGame.worthHistory : undefined,
     }
     const withLog = { ...migratedGame, events: migratedEvents as GameEventHistory }
     if (validateGameState(withLog)) return { status: 'loaded', game: withLog }
