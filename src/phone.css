@@ -3486,9 +3486,9 @@
 
   .setup__heading > button {
     flex: none;
-    max-width: 6.5rem;
-    padding-inline: min(0.8rem, 2.4vw);
-    font-size: min(0.95rem, 4vw);
+    max-width: 7.5rem;
+    padding-inline: min(0.8rem, 1.8vw);
+    font-size: min(0.95rem, 3.8vw);
     overflow-wrap: normal;
   }
 
