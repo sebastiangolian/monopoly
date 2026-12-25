@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import BackToClose from './BackToClose'
+import NetWorthChart from './NetWorthChart'
 import { useKeepFocus } from './useKeepFocus'
 import { useInputInView } from './useInputInView'
 import type { CardStop } from './movements'
@@ -619,6 +620,7 @@ export default function GamePanel({
               </tbody>
             </table>
           </div>
+          <NetWorthChart game={game} language={language} />
           <GameStatistics game={game} language={language} playerHeading={phone ? standingToken : undefined} />
           <button type="button" className="panel__new-game" onClick={onNewGame} data-dialog-initial-focus>{dictionary.game.newGame}</button>
         </section>

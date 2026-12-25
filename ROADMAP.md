@@ -253,6 +253,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The action bar and the tabs with enlarged text | #295 |
 | Final standings and statistics laid out for phones | #296 |
 | The games finished on this device | #297 |
+| The net worth of every round after a game | #298 |
 
 ## Definition of done (version 1.0)
 

@@ -204,6 +204,8 @@ export type GameState = {
   round?: number
   /** Last round of the game, after which the highest net worth wins; null or absent means no limit. */
   roundLimit?: number | null
+  /** Net worth of every player in seat order: at the start, then after each round. Absent in games started before it was kept. */
+  worthHistory?: readonly (readonly number[])[]
   /** Stable player id of the winner; null until the game ends. */
   winnerId: number | null
   /** Current auction snapshot; null outside the auction phase. */

@@ -70,6 +70,7 @@ export function createGame(
     bankruptcySummary: null,
     round: 1,
     roundLimit: options.roundLimit ?? null,
+    worthHistory: [players.map(({ cash }) => cash)],
     winnerId: null,
     auction: null,
     bankAuctionQueue: null,
@@ -1098,6 +1099,12 @@ function roundAfterTurn(state: GameState, next: number): number {
   return (state.round ?? 1) + (next <= state.current ? 1 : 0)
 }
 
+/** Adds everyone's net worth when `after` stands in a later round than `before`. */
+function withWorthOfRound(before: GameState, after: GameState): GameState {
+  if (!after.worthHistory || (after.round ?? 1) <= (before.round ?? 1)) return after
+  return { ...after, worthHistory: [...after.worthHistory, after.players.map(({ id }) => calculateNetWorth(after, id))] }
+}
+
 /** Start the first queued bank auction only after all blocking payments clear. */
 function startNextBankAuction(state: GameState): GameState {
   const queue = state.bankAuctionQueue
@@ -1299,7 +1306,7 @@ export function declareBankruptcy(state: GameState): GameState {
     : state.debtResumePhase ?? 'endTurn'
   const bankAuctionResumePhase: NonNullable<GameState['bankAuctionQueue']>['resumePhase'] =
     state.bankAuctionQueue?.resumePhase ?? (resumePhase === 'gameOver' ? 'endTurn' : resumePhase)
-  const bankruptState: GameState = {
+  const bankruptState = withWorthOfRound(state, {
     ...state,
     current: nextCurrent,
     round: bankruptingActivePlayer ? roundAfterTurn(state, nextCurrent) : state.round ?? 1,
@@ -1342,7 +1349,7 @@ export function declareBankruptcy(state: GameState): GameState {
     message: creditor
       ? `${debtor.name} is bankrupt to ${creditor.name}. ${assetSummary}`
       : `${debtor.name} is bankrupt to the bank. ${assetSummary}`,
-  }
+  })
   // A player receiving mortgaged property owes the bank 10% interest immediately.
   // The mortgage remains in place; only the interest is charged.
   const withBankruptcyEvent = recordEvent(bankruptState, { type: 'bankruptcy', debtorId, creditorId, cashTransferred: creditor ? debtor.cash + buildingProceeds : 0, propertyIndices: transferredProperties, jailFreeCardsReturned: creditor ? [] : [...debtor.jailFreeCards] }, debtorId)
@@ -1883,11 +1890,13 @@ export function endTurn(state: GameState): GameState {
   } while (state.players[current].bankrupt)
   const next = state.players[current]
   const round = roundAfterTurn(state, current)
-  const ended = finishIfRoundLimitPassed({ ...state, round, phase: 'roll' })
+  const { worthHistory } = withWorthOfRound(state, { ...state, round })
+  const ended = finishIfRoundLimitPassed({ ...state, round, worthHistory, phase: 'roll' })
   if (ended.phase === 'gameOver') return ended
   return recordEvent({
     ...state,
     round,
+    worthHistory,
     current,
     computerTradeTracking: { turnPlayerId: next.id, proposalsThisTurn: 0, rejectedOffers: [] },
     phase: next.inJail ? 'jail' : 'roll',
