@@ -57,10 +57,28 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       await expect(tokens).toHaveCount(6)
       expect(new Set(await tokens.evaluateAll((all) => all.map((token) => getComputedStyle(token).backgroundColor))).size).toBe(6)
       await shot('start')
+      // "Player 5" and "Player 6" are told apart by the end of the name.
+      await page.locator('.mobile-action-bar__trade').click()
+      await expect(page.locator('.trade-form__partner')).toHaveCount(5)
+      expect(await page.locator('.trade-form__partner-name').evaluateAll((names) => names.filter((name) => name.scrollHeight > name.clientHeight + 1 || name.scrollWidth > name.clientWidth + 1).length), 'cut default names').toBe(0)
+      await shot('partners')
+      await page.keyboard.press('Escape')
 
       await open(page, { current: 5, phase: 'endTurn', dice: [1, 2], owners: OWNERS }, 0)
       expect(await cardProblems(page), 'the board').toEqual([])
       await shot('board')
+      // Five partners take no more than two or three rows: the streets below them are in view.
+      await page.locator('.mobile-action-bar__trade').click()
+      const partners = page.locator('.trade-form__partner')
+      await expect(partners).toHaveCount(5)
+      await shot('trade')
+      expect(await partners.evaluateAll((all) => ({
+        rows: new Set(all.map((partner) => Math.round(partner.getBoundingClientRect().top))).size,
+        cut: all.filter((partner) => partner.querySelector('small')!.getBoundingClientRect().right > partner.getBoundingClientRect().right).length,
+        low: all.filter((partner) => partner.getBoundingClientRect().height < 44).length,
+      }))).toEqual({ rows: width < 300 || (textSize > 16 && width < 800) ? 3 : width === 568 || width === 768 ? 1 : 2, cut: 0, low: 0 })
+      await page.keyboard.press('Escape')
+      await expect(partners).toHaveCount(0)
       await page.locator('#mobile-tab-players').click()
       await page.waitForTimeout(200)
       expect(await cardProblems(page), 'an open tab').toEqual([])

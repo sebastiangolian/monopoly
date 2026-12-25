@@ -46,6 +46,9 @@ describe('board token movement path', () => {
   it('walks at the usual pace and hurries only on long ways', () => {
     expect(getStepDuration(12)).toBe(170)
     expect(getStepDuration(33) * 33).toBeLessThanOrEqual(2450)
+    // Computers at the speed "Fast".
+    expect(getStepDuration(12, true)).toBe(68)
+    expect(getStepDuration(33, true) * 33).toBeLessThanOrEqual(1000)
   })
 
   it('animates a card teleport to Jail along the board path without passing GO', () => {

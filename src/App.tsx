@@ -487,7 +487,7 @@ export default function App() {
       {saveFailure === 'shown' && <SaveFailureNotice language={language} onDismiss={() => setSaveFailure('dismissed')} />}
       <main className="app__main">
         <div className="game-layout">
-          <Board key={openedGames} game={game} pot={displayGame.parkingPot ?? 0} language={language} onCardStop={handleCardStop} computerCards={computerActionsPaused ? 'hold' : computerTurnSpeed === 'instant' ? 'skip' : 'show'} onChangeGame={still ? updateReversibly : undefined} onAskForProperty={still ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
+          <Board key={openedGames} game={game} pot={displayGame.parkingPot ?? 0} language={language} onCardStop={handleCardStop} computerCards={computerActionsPaused ? 'hold' : computerTurnSpeed === 'instant' ? 'skip' : 'show'} quickComputers={computerTurnSpeed === 'fast'} onChangeGame={still ? updateReversibly : undefined} onAskForProperty={still ? (index) => setTradeRequest({ index }) : undefined} overlay={<GameNotifications game={game} language={language} movementPending={isTokenMoving || hasUnpresentedMovement} />} onMovementChange={(moving) => {
             setIsTokenMoving(moving)
             if (!moving) {
               // The latest game: a board that makes room for another game reports this as well.
