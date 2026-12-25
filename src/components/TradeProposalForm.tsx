@@ -2,6 +2,7 @@ import { useState, type ReactNode, type Ref } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import { ownedBy, validateTrade } from '../game/rules'
+import { tradeRefusal } from '../game/ai/trade-strategy'
 import type { DeckName, GameState, TradeAssets } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
@@ -110,6 +111,17 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
   const nothingSelected = !Number(offerCash) && !Number(requestCash) &&
     !offerProperties.length && !requestProperties.length && !offerCards.length && !requestCards.length
 
+  // What a computer says to the offer as it stands, so that nobody has to send it again and again to find out.
+  const computerAnswer = (() => {
+    if (recipientPlayer?.controller !== 'computer' || nothingSelected) return ''
+    const offer = { cash: Number(offerCash), properties: offerProperties, jailFreeCards: offerCards }
+    const request = { cash: Number(requestCash), properties: requestProperties, jailFreeCards: requestCards }
+    if (!validateTrade(game, proposerId, recipientPlayer.id, offer, request)) return ''
+    const refusal = tradeRefusal(game, proposerId, recipientPlayer.id, offer, request)
+    const text = refusal === 'monopolyRisk' ? ui.panel.computerFearsMonopoly : refusal ? ui.panel.computerWantsMore : ui.panel.computerLikesTrade
+    return interpolate(text, { player: recipientPlayer.name })
+  })()
+
   return (
     <section ref={sectionRef} className="panel__trade mobile-game-sheet trade-form" role="dialog" aria-modal="true" aria-labelledby="trade-create-heading" tabIndex={-1} data-game-sheet="trade-create" data-sheet-open="true">
       <div className="trade-form__header">
@@ -175,6 +187,7 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
           </fieldset>
         </div>
         {recipientPlayer && <TradeOutcome game={game} language={language} proposerId={proposerId} recipientId={recipientPlayer.id} offer={{ properties: offerProperties }} request={{ properties: requestProperties }} />}
+        <p className="trade-form__answer" role="status">{computerAnswer}</p>
         <p className="panel__trade-hint">{ui.panel.tradeRestriction}</p>
         <button type="submit" disabled={!recipient || nothingSelected}>{ui.panel.reviewSendOffer}</button>
       </form>

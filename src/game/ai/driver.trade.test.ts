@@ -34,6 +34,15 @@ describe('computer trade decision driver', () => {
     expect(resolved.players.map((player) => player.cash)).toEqual([1000, 2000])
   })
 
+  it('keeps an easy computer to what the form promised', () => {
+    const state = mixedState()
+    const easy = { ...state, players: state.players.map((player) => player.id === 1 ? { ...player, difficulty: 'easy' as const } : player) }
+    const pending = proposeTrade(easy, 0, 1, { ...empty, cash: 300 }, empty)
+    // The lowest draw is the one that makes an easy computer blunder.
+    const next = advanceComputerState(pending, () => 0)
+    expect(next.players.map(({ cash }) => cash)).toEqual([1200, 1800])
+  })
+
   it('rejects a low-compensation offer that gives the human a monopoly', () => {
     const state = mixedState()
     const edition = getEdition(state.editionId)
