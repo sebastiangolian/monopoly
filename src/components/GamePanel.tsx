@@ -10,7 +10,8 @@ import TokenFigure from './TokenFigure'
 import TradeProposalForm from './TradeProposalForm'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import type { PlayerChange } from '../game/change-player'
-import { getCounterTable, getDecisionCost, missingMoney } from '../game/rules'
+import { calculateNetWorth, getCounterTable, getDecisionCost, getLeader, missingMoney } from '../game/rules'
+import { finishNowTexts } from '../i18n/finishNow'
 import { peopleOutTexts } from '../i18n/peopleOut'
 import { raiseMoneyTexts } from '../i18n/raiseMoney'
 import { undoTexts } from '../i18n/undo'
@@ -97,6 +98,9 @@ type GamePanelProps = {
   moving?: boolean
   /** Increments when Restart is chosen in the header's Settings menu (Stage 56). */
   restartRequest?: number
+  /** The same for the end of the game before it is over by itself. */
+  finishRequest?: number
+  onFinishNow?: () => void
   /** A new object opens the trade form with that property of another player, or a whole proposal, already chosen. */
   tradeRequest?: TradeRequest | null
   /** A piece waits on a card space until the card has been read. */
@@ -153,6 +157,8 @@ export default function GamePanel({
   onChangePlayer,
   onChangingPlayer,
   restartRequest = 0,
+  finishRequest = 0,
+  onFinishNow,
   tradeRequest = null,
   cardStop = null,
   readCardId = 0,
@@ -234,7 +240,7 @@ export default function GamePanel({
     ? game.events?.filter((event) => !(event.type === 'trade' && event.action === 'proposed' &&
       event.proposerId === game.trade?.proposerId && event.recipientId === game.trade?.recipientId))
     : game.events
-  const [confirmRestart, setConfirmRestart] = useState(false)
+  const [confirmRestart, setConfirmRestart] = useState<boolean | 'finish'>(false)
   const restartOpenerRef = useRef<HTMLElement | null>(null)
   const restartDialogRef = useRef<HTMLElement>(null)
   const bankruptcyOpenerRef = useRef<HTMLElement | null>(null)
@@ -387,6 +393,15 @@ export default function GamePanel({
     restartOpenerRef.current = document.querySelector<HTMLElement>('.header__settings-button')
     setConfirmRestart(true)
   }, [restartRequest])
+  const handledFinishRequest = useRef(finishRequest)
+  useEffect(() => {
+    if (handledFinishRequest.current == null) handledFinishRequest.current = finishRequest
+    if (finishRequest === handledFinishRequest.current) return
+    handledFinishRequest.current = finishRequest
+    setMobileTab('game')
+    restartOpenerRef.current = document.querySelector<HTMLElement>('.header__settings-button')
+    setConfirmRestart('finish')
+  }, [finishRequest])
   // Another window opened a different game: the question was about the one that is gone.
   useEffect(() => { setConfirmRestart(false) }, [openedGames])
   // A trade asked for on the board opens the form with the wanted property chosen.
@@ -487,7 +502,17 @@ export default function GamePanel({
       </section>
       {game.phase !== 'gameOver' && (
         <div className="panel__restart">
-          {confirmRestart && (
+          {confirmRestart === 'finish' ? (
+            <section ref={restartDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="finish-heading" aria-describedby="finish-description" tabIndex={-1}>
+              <h2 id="finish-heading">{finishNowTexts[language].title}</h2>
+              <p id="finish-description">
+                {interpolate(finishNowTexts[language].description, { player: getLeader(game).name, amount: money(calculateNetWorth(game, getLeader(game).id)) })}
+                {game.debt && ` ${interpolate(finishNowTexts[language].debt, { player: game.players.find(({ id }) => id === game.debt?.debtorId)?.name ?? '' })}`}
+              </p>
+              <button type="button" className="panel__finish-now" onClick={() => { setConfirmRestart(false); onFinishNow?.() }}>{finishNowTexts[language].confirm}</button>
+              <button type="button" onClick={() => setConfirmRestart(false)} data-dialog-initial-focus>{dictionary.common.cancel}</button>
+            </section>
+          ) : confirmRestart && (
             <section ref={restartDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="restart-heading" aria-describedby="restart-description" tabIndex={-1}>
               <h2 id="restart-heading">{dictionary.game.restartTitle}</h2>
               <p id="restart-description">{dictionary.game.restartDescription}</p>

@@ -1224,6 +1224,18 @@ function finishIfRoundLimitPassed(state: GameState): GameState {
   )
 }
 
+/** Ends a game without debts at once, by net worth. Trades and auctions that are not decided yet are off. */
+export function finishEarly(state: GameState): GameState {
+  if (state.phase === 'gameOver' || state.debt) return state
+  const winner = rankByNetWorth(state)[0]
+  return finishGame({ ...state, trade: null, finishedEarly: true }, winner, `${winner.name} wins with the highest net worth; the game was finished early.`)
+}
+
+/** The richest player who is still in the game. */
+export function getLeader(state: GameState): Player {
+  return rankByNetWorth(state)[0]
+}
+
 /** The round of the next turn: the turn passing the seat that began the game completes a round. */
 function roundAfterTurn(state: GameState, next: number): number {
   const place = (seat: number) => (seat - (state.firstPlayer ?? 0) + state.players.length) % state.players.length

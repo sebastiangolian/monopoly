@@ -340,6 +340,7 @@ function isGameState(value: unknown): value is GameState {
     !isInteger(value.randomState, 0, 0xffffffff) ||
     (value.round !== undefined && !isInteger(value.round, 1)) ||
     (value.firstPlayer !== undefined && !isInteger(value.firstPlayer, 0, players.length - 1)) ||
+    (value.finishedEarly !== undefined && value.finishedEarly !== true) ||
     (value.roundLimit !== undefined && value.roundLimit !== null && !isInteger(value.roundLimit, 1)) ||
     (value.houseRules !== undefined && !(Array.isArray(value.houseRules) && readHouseRules(value.houseRules).length === value.houseRules.length)) ||
     (value.parkingPot !== undefined && !isInteger(value.parkingPot)) ||
@@ -463,8 +464,8 @@ function isGameState(value: unknown): value is GameState {
       state.auction !== null && state.auction.propertyIndex === index)) return false
   }
   if (state.phase === 'gameOver') {
-    // Several players may remain only when the round limit or a house rule ended the game.
-    const endedEarly = (Boolean(state.roundLimit) && state.round === state.roundLimit) ||
+    // Several players may remain only when the round limit, a house rule or the players themselves ended the game.
+    const endedEarly = state.finishedEarly === true || (Boolean(state.roundLimit) && state.round === state.roundLimit) ||
       (Array.isArray(state.houseRules) && state.houseRules.includes('firstBankruptcy') && players.some((player) => player.bankrupt))
     if ((players.filter((player) => !player.bankrupt).length !== 1 && !endedEarly) ||
       players[state.winnerId as number].bankrupt) return false

@@ -211,6 +211,8 @@ export type GameState = {
   firstPlayer?: number
   /** Last round of the game, after which the highest net worth wins; null or absent means no limit. */
   roundLimit?: number | null
+  /** The players ended the game before it was over by itself. */
+  finishedEarly?: true
   /** House rules of this game; absent means the classic rules. */
   houseRules?: readonly HouseRule[]
   /** What the players have paid to the bank since somebody last landed on Free Parking; only with that house rule. */

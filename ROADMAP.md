@@ -312,6 +312,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Double taps in the new sheets, leaner proposals and the interest after a bank auction | #354 |
 | A double tap never takes the move of the next player | #355 |
 | The result at once when only computers are left | #356 |
+| A game finished at any time, by net worth | #357 |
 
 ## Definition of done (version 1.0)
 
