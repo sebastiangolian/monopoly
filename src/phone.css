@@ -3581,6 +3581,18 @@
     box-shadow: 0 0 0 0.6rem var(--color-surface);
   }
 
+  /* With the keyboard open the button would lie on the name being typed. These heights are left only
+     then: a phone on its side without the keyboard is taller than 15rem or wider than 35rem. */
+  @media (max-height: 15rem), (max-height: 28rem) and (max-width: 35rem) {
+    form.setup:has(.setup__player-name:focus) > .setup__start {
+      position: static;
+    }
+  }
+
+  .setup__player-name {
+    scroll-margin-block: 0.75rem;
+  }
+
   /* The phone changes hands: the piece of the player it goes to. */
   .panel__trade-handover-gate {
     justify-items: center;
