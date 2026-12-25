@@ -3,6 +3,9 @@ import { chooseAuctionBid } from './ai/auction-strategy'
 import { chooseHotelToBuild, chooseHouseToBuild } from './ai/building-strategy'
 import { getCashReserve } from './ai/cash-reserve'
 import { chooseComputerAction, completesGroup } from './ai/index'
+import { chooseComputerTradeProposal, type ComputerTradeProposal } from './ai/trade-proposal'
+import { tradeRefusal } from './ai/trade-strategy'
+import { askMore, HAGGLE_STEPS } from './haggle'
 import { canBid, chooseMortgagesForPurchase } from './ai/debt-strategy'
 import { canBuy, canPayBail, canRaiseMissing, jailAttemptsLeft } from './rules'
 import type { GameState } from './state'
@@ -19,6 +22,10 @@ export type Advice =
   | { type: 'jail'; action: 'payBail' | 'useJailCard' }
   | { type: 'jail'; action: 'rollForDoubles'; reason: 'safe' | 'cash' | 'last' }
   | { type: 'build'; propertyIndex: number; building: 'house' | 'hotel' }
+  /** A trade that both sides gain by. */
+  | { type: 'trade'; proposal: ComputerTradeProposal }
+  /** An answer to an offer; a computer that made it can be asked for more first, which loses nothing. */
+  | { type: 'answer'; reason: 'worth' | 'askMore' | 'monopolyRisk' | 'unfavourable' }
 
 function whyBuy(game: GameState, playerId: number, index: number): Advice {
   const spaces = getEdition(game.editionId).spaces.map(({ space }) => space)
@@ -33,6 +40,13 @@ function whyBuy(game: GameState, playerId: number, index: number): Advice {
   return { type: 'buy', reason: others.includes(playerId) ? 'collects' : 'rent' }
 }
 
+/** True when the trade brings the last streets of a colour. */
+function ownsGroupAfter(game: GameState, playerId: number, { propertyIndex, request }: ComputerTradeProposal): boolean {
+  const { spaces } = getEdition(game.editionId)
+  const groupOf = (index: number) => { const { space } = spaces[index]; return space.type === 'property' ? space.group : null }
+  return spaces.every((_, index) => groupOf(index) !== groupOf(propertyIndex) || game.owners[index] === playerId || request.properties.includes(index))
+}
+
 /** True when the last thing that happened is a mortgage or a sold building. */
 function hasRaisedMoney(game: GameState): boolean {
   const last = game.events?.at(-1)
@@ -41,7 +55,7 @@ function hasRaisedMoney(game: GameState): boolean {
 
 /** What a hard computer would do in the place of the person who decides now, and why; null when there is nothing to choose. */
 export function getAdvice(game: GameState): Advice | null {
-  const actorId = game.phase === 'auction' ? game.auction?.currentBidderId : game.players[game.current]?.id
+  const actorId = game.phase === 'auction' ? game.auction?.currentBidderId : game.phase === 'trade' ? game.trade?.recipientId : game.players[game.current]?.id
   const actor = game.players.find(({ id }) => id === actorId)
   if (!actor || actor.bankrupt || actor.controller !== 'human') return null
   const asComputer: GameState = {
@@ -72,11 +86,22 @@ export function getAdvice(game: GameState): Advice | null {
       const reason = jailAttemptsLeft(actor) <= 1 ? 'last' : affordable || actor.jailFreeCards.length > 0 ? 'safe' : 'cash'
       return { type: 'jail', action: 'rollForDoubles', reason }
     }
+    case 'trade': {
+      const { proposerId, offer, request } = game.trade!
+      const refusal = tradeRefusal(asComputer, proposerId, actor.id, offer, request)
+      return { type: 'answer', reason: refusal ?? (askMore(game, HAGGLE_STEPS[0]) === game ? 'worth' : 'askMore') }
+    }
     case 'endTurn': {
-      // In the order of the computer player.
+      // Another person would get the advice of the same hard computer, so nothing is proposed that it would reject.
+      const proposal = chooseComputerTradeProposal({
+        ...game, players: game.players.map((player) => player.controller === 'human' ? { ...player, controller: 'computer', difficulty: 'hard' } : player),
+      }, actor.id)
+      const trade: Advice | null = proposal && { type: 'trade', proposal }
+      // A whole colour before anything else; otherwise what the player can build at once.
+      if (proposal && ownsGroupAfter(game, actor.id, proposal)) return trade
       const hotel = chooseHotelToBuild(asComputer, actor.id)
       const best = hotel ?? chooseHouseToBuild(asComputer, actor.id)
-      return best && { type: 'build', propertyIndex: best.propertyIndex, building: hotel ? 'hotel' : 'house' }
+      return best ? { type: 'build', propertyIndex: best.propertyIndex, building: hotel ? 'hotel' : 'house' } : trade
     }
     default: return null
   }

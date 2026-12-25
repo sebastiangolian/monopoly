@@ -7,6 +7,7 @@ import { getCounterTable } from '../game/rules'
 import { counterOfferTexts } from '../i18n/counterOffer'
 import { haggleTexts } from '../i18n/haggle'
 import { interpolate } from '../i18n/ui'
+import AdviceNote from './AdviceNote'
 import TokenFigure from './TokenFigure'
 import TradeOutcome from './TradeOutcome'
 
@@ -15,6 +16,8 @@ const scrollToAnswer = (answer: HTMLElement | null) => answer?.scrollIntoView({ 
 type Props = {
   game: GameState
   language: Language
+  /** Beginners see whether a hard computer would accept. */
+  hints?: boolean
   trade: TradeState
   sheetRef: Ref<HTMLElement>
   acceptRef: Ref<HTMLButtonElement>
@@ -29,7 +32,7 @@ type Props = {
 }
 
 /** An offer on the table: what each side gives, and the answer. */
-export default function TradeSheet({ game, language, trade, sheetRef, acceptRef, revealed, sharedDevice, onReveal, onHaggle, onAcceptTrade, onRejectTrade, onCounter }: Props) {
+export default function TradeSheet({ game, language, hints = false, trade, sheetRef, acceptRef, revealed, sharedDevice, onReveal, onHaggle, onAcceptTrade, onRejectTrade, onCounter }: Props) {
   const { board, money, ui, dictionary } = getGameView(game, language)
   const proposer = game.players.find((candidate) => candidate.id === trade.proposerId)
   const recipient = game.players.find((candidate) => candidate.id === trade.recipientId)
@@ -76,6 +79,7 @@ export default function TradeSheet({ game, language, trade, sheetRef, acceptRef,
         </p>
       ) : (
         <>
+        {hints && <AdviceNote game={game} language={language} />}
         {onHaggle && canHaggle(game) && (
           <div className="haggle" role="group" aria-labelledby="haggle-label">
             <p id="haggle-label">{haggleTexts[language].ask}</p>

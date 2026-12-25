@@ -5,7 +5,7 @@ import Board, { COMPUTER_CARD_MS } from './components/Board'
 import { movesPiece, type CardStop } from './components/movements'
 import { withDistinctComputerNames } from './components/computerNames'
 import { getDiceRoll } from './components/diceRoll'
-import GamePanel from './components/GamePanel'
+import GamePanel, { type TradeRequest } from './components/GamePanel'
 import HowToPlay from './components/HowToPlay'
 import GameNotifications from './components/GameNotifications'
 import ComputerSpeedSelect from './components/ComputerSpeedSelect'
@@ -110,7 +110,7 @@ export default function App() {
   const [restartRequest, setRestartRequest] = useState(0)
   const [autoEndTurn, setAutoEndTurn] = useState(readAutoEndTurn)
   // Set by the details of a space on the board; the panel opens the trade form.
-  const [tradeRequest, setTradeRequest] = useState<{ index: number } | null>(null)
+  const [tradeRequest, setTradeRequest] = useState<TradeRequest | null>(null)
   // A card that sends the piece on is read before the piece goes; it is not shown again afterwards.
   const [cardStop, setCardStop] = useState<CardStop | null>(null)
   const [readCardId, setReadCardId] = useState(0)
@@ -436,7 +436,7 @@ export default function App() {
               setMovementRevision((revision) => revision + 1)
             }
           }}>
-            <PhoneStatus hints={hints} game={displayGame} language={language} spaceName={space.name} diceRoll={diceRoll}
+            <PhoneStatus hints={hints} onTrade={still ? (proposal) => setTradeRequest({ index: proposal.propertyIndex, proposal }) : undefined} game={displayGame} language={language} spaceName={space.name} diceRoll={diceRoll}
               onRoll={still ? () => update((g) => rollAndMove(g, rollAppDice())) : undefined} />
           </Board>
           <div className="game-layout__panel">

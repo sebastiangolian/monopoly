@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import { getAdvice } from '../game/advice'
+import type { ComputerTradeProposal } from '../game/ai/trade-proposal'
 import { calculateRent } from '../game/rules'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
@@ -29,6 +30,8 @@ type PhoneStatusProps = {
   onRoll?: () => void
   /** Beginners see what a hard computer would do. */
   hints?: boolean
+  /** Opens the trade form with the proposal of a hint. */
+  onTrade?: (proposal: ComputerTradeProposal) => void
 }
 
 /**
@@ -36,7 +39,7 @@ type PhoneStatusProps = {
  * the dice and the latest event. Everyone's cash is in the cards above the board and the actions
  * are in the bar below it.
  */
-export default function PhoneStatus({ game, language, spaceName, diceRoll = getDiceRoll(game), onRoll, hints = false }: PhoneStatusProps) {
+export default function PhoneStatus({ game, language, spaceName, diceRoll = getDiceRoll(game), onRoll, hints = false, onTrade }: PhoneStatusProps) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
   const edition = getEdition(game.editionId)
@@ -98,7 +101,7 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
         </ul>
       ) : hints && game.phase === 'endTurn' && getAdvice(game) ? (
         // Everybody has just seen the latest event; that there is something to build is easily missed.
-        <div className="phone-status__event"><AdviceNote game={game} language={language} /></div>
+        <div className="phone-status__event"><AdviceNote game={game} language={language} onTrade={onTrade} /></div>
       ) : latestEvent && (
         // The cards above the board already name the players, and the pieces show who is a computer.
         <p className="phone-status__event">{latestEvent.type === 'gameStarted' ? startText(latestEvent.opening) : describeGameEvent(latestEvent, game, language, game.events).replaceAll(` 🤖 (${ui.computerPlayer})`, '')}</p>

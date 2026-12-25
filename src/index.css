@@ -2225,6 +2225,15 @@ body {
   line-height: 1.3;
   text-align: start;
 }
+button.advice--action {
+  min-height: 2.75rem;
+  border: 1px solid #c9a227;
+  cursor: pointer;
+}
+.advice--action > span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 /* The advice takes the place of the explanation, which stays for screen readers. */
 .panel__purchase-decision:has(> .advice) > .panel__purchase-hint {
   display: none;
