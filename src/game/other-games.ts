@@ -49,24 +49,32 @@ export function readOtherGames(storage?: OtherGamesStorage): OtherGame[] {
   }
 }
 
-/** Puts a game aside; false when there is no room for it. A finished game has nothing to go back to. */
-export function keepForLater(game: GameState, now = Date.now(), storage?: OtherGamesStorage): boolean {
-  if (game.phase === 'gameOver') return true
+export type KeepResult = 'kept' | 'too-many' | 'no-room'
+
+/**
+ * Puts a game aside. With MAX_OTHER_GAMES waiting already it changes nothing, unless `dropOldest`. `instead` is the
+ * waiting game about to be played: it does not count, and it stays in the list until it is saved as the current one.
+ * A finished game has nothing to go back to.
+ */
+export function keepForLater(game: GameState, { now = Date.now(), storage, instead, dropOldest = false }: { now?: number; storage?: OtherGamesStorage; instead?: GameState; dropOldest?: boolean } = {}): KeepResult {
+  if (game.phase === 'gameOver') return 'kept'
   try {
     const target = storage ?? window.localStorage
     const copy = single()
-    if (!saveGame(game, copy)) return false
+    if (!saveGame(game, copy)) return 'no-room'
     const save: unknown = JSON.parse(copy.value!)
     const saved = gameOf({ id: 0, save })!
-    const others = readEntries(target).filter((entry) => {
-      const other = gameOf(entry)
-      return !other || !isCopy(other, saved)
-    })
-    const id = Math.max(now, ...others.map((entry) => entry.id + 1))
-    target.setItem(OTHER_GAMES_STORAGE_KEY, JSON.stringify([{ id, save }, ...others].slice(0, MAX_OTHER_GAMES)))
-    return true
+    // An entry that this version cannot read takes no place and is never dropped.
+    const others = readEntries(target).map((entry) => ({ entry, other: gameOf(entry) })).filter(({ other }) => !other || !isCopy(other, saved))
+    const counted = others.filter(({ other }) => other && !(instead && isCopy(other, instead)))
+    if (counted.length >= MAX_OTHER_GAMES && !dropOldest) return 'too-many'
+    const dropped = new Set(counted.slice(MAX_OTHER_GAMES - 1).map(({ entry }) => entry))
+    const left = others.map(({ entry }) => entry).filter((entry) => !dropped.has(entry))
+    const id = Math.max(now, ...left.map((entry) => entry.id + 1))
+    target.setItem(OTHER_GAMES_STORAGE_KEY, JSON.stringify([{ id, save }, ...left]))
+    return 'kept'
   } catch {
-    return false
+    return 'no-room'
   }
 }
 

@@ -81,6 +81,8 @@ type GamePanelProps = {
   onRestart: () => void
   /** Leaves this game among the unfinished ones and opens the form for a new one. */
   onKeepForLater?: () => void
+  /** Changes when another game takes the place of this one: a question about the old one is over. */
+  openedGames?: number
   /** A piece is on its way: the next roll has to wait for it. */
   moving?: boolean
   /** Increments when Restart is chosen in the header's Settings menu (Stage 56). */
@@ -132,6 +134,7 @@ export default function GamePanel({
   onNewGame,
   onRestart,
   onKeepForLater,
+  openedGames,
   restartRequest = 0,
   tradeRequest = null,
   cardStop = null,
@@ -377,6 +380,8 @@ export default function GamePanel({
     restartOpenerRef.current = document.querySelector<HTMLElement>('.header__settings-button')
     setConfirmRestart(true)
   }, [restartRequest])
+  // Another window opened a different game: the question was about the one that is gone.
+  useEffect(() => { setConfirmRestart(false) }, [openedGames])
   // A trade asked for on the board opens the form with the wanted property chosen.
   const handledTradeRequest = useRef(tradeRequest)
   const [wantedProperty, setWantedProperty] = useState<number | null>(null)
@@ -540,7 +545,7 @@ export default function GamePanel({
             <section ref={restartDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="restart-heading" aria-describedby="restart-description" tabIndex={-1}>
               <h2 id="restart-heading">{dictionary.game.restartTitle}</h2>
               <p id="restart-description">{dictionary.game.restartDescription}</p>
-              {onKeepForLater && <button type="button" className="panel__keep-game" onClick={onKeepForLater}>{dictionary.game.keepGame}</button>}
+              {onKeepForLater && <button type="button" className="panel__keep-game" onClick={() => { setConfirmRestart(false); onKeepForLater() }}>{dictionary.game.keepGame}</button>}
               <button type="button" onClick={onRestart}>{dictionary.game.confirmRestart}</button>
               <button type="button" onClick={() => setConfirmRestart(false)} data-dialog-initial-focus>{dictionary.common.cancel}</button>
             </section>

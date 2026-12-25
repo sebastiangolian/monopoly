@@ -55,8 +55,9 @@ import {
 import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, keepGameSave, noteOpenedGame, readGameSave, removeGameSave, saveGame } from './game/persistence'
 import { recordFinishedGame } from './game/finished-games'
 import { keepForLater, readOtherGames, removeCopiesOf } from './game/other-games'
+import KeepAlert from './components/KeepAlert'
 import OtherGames from './components/OtherGames'
-import { otherGamesTexts } from './i18n/otherGames'
+import type { KeepProblem } from './i18n/otherGames'
 import { persistLastSetup, readLastSetup } from './game/setup-preferences'
 import type { GameState } from './game/state'
 import { createAppGame, rollAppDice, rollAppRandom } from './game/e2eControls'
@@ -122,23 +123,30 @@ export default function App() {
     presentedGameRef.current = next
     setGame(next)
   }
-  // The storage had no room for the saved game: the next tap goes on without keeping it.
-  const [noRoom, setNoRoom] = useState(false)
-  const keepSavedGame = (): boolean => {
-    if (!savedGame || keepForLater(savedGame) || noRoom) return true
-    setNoRoom(true)
+  // The saved game cannot simply wait among the others: the question is answered by a second tap, but not by a double tap.
+  const [keepProblem, setKeepProblem] = useState<KeepProblem | null>(null)
+  const askedAt = useRef(0)
+  const keepSavedGame = (instead?: GameState): boolean => {
+    if (!savedGame) return true
+    const answered = keepProblem !== null && performance.now() - askedAt.current > 700
+    const result = keepForLater(savedGame, { instead, dropOldest: answered && keepProblem.result === 'too-many' })
+    if (result === 'kept' || (answered && keepProblem.result === result)) return true
+    if (keepProblem?.result === result) return false
+    const waiting = readOtherGames()
+    askedAt.current = performance.now()
+    setKeepProblem({ result, count: waiting.length, players: waiting.at(-1)?.game.players.map(({ name }) => name).join(', ') ?? '' })
     return false
   }
   /** Goes on with a game from the device or a file, or starts a new one. */
   const play = (next: GameState) => {
     setSavedGame(null)
     setSettingUpNewGame(false)
-    setNoRoom(false)
+    setKeepProblem(null)
     if (saveGame(next)) removeCopiesOf(next)
     openGame(next)
   }
   const playInstead = (next: GameState) => {
-    if (!keepSavedGame()) return
+    if (!keepSavedGame(next)) return
     noteOpenedGame()
     play(next)
   }
@@ -173,6 +181,12 @@ export default function App() {
   // previous action durable before another one can run, including on reload.
   useLayoutEffect(() => {
     if (!game) return
+    // Another window may have opened a different game a moment ago; a computer's move here must not write over it.
+    const latest = adoptSaveFromElsewhere(game)
+    if (latest) {
+      openGame(latest)
+      return
+    }
     const saved = saveGame(game)
     setSaveFailure((failure) => saved ? 'none' : failure === 'none' ? 'shown' : failure)
     recordFinishedGame(game)
@@ -210,8 +224,13 @@ export default function App() {
     }
     if (windowVisible) catchUp()
     const onStorage = (event: StorageEvent) => {
-      if (event.key === GAME_SAVE_KEY && event.newValue === null) forgetGameSave()
-      else catchUp()
+      if (event.key !== GAME_SAVE_KEY || event.newValue !== null) {
+        catchUp()
+        return
+      }
+      forgetGameSave()
+      // A game that was deleted or finished in another window is not offered here any more.
+      if (!hasGame) setSavedGame(readOtherGames()[0]?.game ?? null)
     }
     window.addEventListener('storage', onStorage)
     window.addEventListener('pageshow', catchUp)
@@ -291,7 +310,7 @@ export default function App() {
               <button type="button" onClick={() => {
                 setSettingUpNewGame(true)
               }}>{getDictionary(language).game.newGame}</button>
-              {noRoom && <p role="alert">{otherGamesTexts[language].noRoom}</p>}
+              <KeepAlert language={language} problem={keepProblem} />
               <OtherGames language={language} shown={savedGame} onPlay={playInstead} />
             </section>
           ) : (
@@ -304,7 +323,7 @@ export default function App() {
                   <button type="button" onClick={backToSavedGame}>{ui.backToSavedGame}</button>
                 </p>
               )}
-              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialPieces={setup.pieces} initialRoundLimit={setup.roundLimit} initialHouseRules={setup.houseRules} onDraft={(draft) => { setupDraft.current = draft }} savedGame={savedGame} noRoom={noRoom} onOpenGame={playInstead} onStart={(names, controllers, difficulties, editionId, roundLimit, pieces, houseRules) => {
+              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialPieces={setup.pieces} initialRoundLimit={setup.roundLimit} initialHouseRules={setup.houseRules} onDraft={(draft) => { setupDraft.current = draft }} savedGame={savedGame} keepProblem={keepProblem} onOpenGame={playInstead} onStart={(names, controllers, difficulties, editionId, roundLimit, pieces, houseRules) => {
                 const nextSetup = { names, controllers, difficulties, pieces, count: names.length, editionId, roundLimit, houseRules }
                 setSetup(nextSetup)
                 persistLastSetup(nextSetup)
@@ -404,7 +423,11 @@ export default function App() {
                 removeGameSave()
                 leaveGame(readOtherGames()[0]?.game ?? null)
               }}
-              onKeepForLater={() => leaveGame(game)}
+              openedGames={openedGames}
+              onKeepForLater={() => {
+                if (saveGame(game)) leaveGame(game)
+                else setSaveFailure('shown')
+              }}
               canBuy={canBuy(displayGame)}
               canPayBail={canPayBail(displayGame)}
               canPayDebt={canPayDebt(displayGame)}

@@ -9,6 +9,8 @@ type OpenGameFileProps = {
   language: Language
   replaces: boolean
   onOpen: (game: GameState) => void
+  /** Why the saved game cannot simply wait among the others. */
+  problem?: ReactNode
   /** Shown below the button, and hidden while the game from a file waits for an answer. */
   children: ReactNode
 }
@@ -17,7 +19,7 @@ type OpenGameFileProps = {
  * Picks a file with a game, shows what is in it and asks before it takes the place of the saved one.
  * Not a dialog of its own: one opened after the file is read closes together with the dialog below it on Escape and back.
  */
-export default function OpenGameFile({ language, replaces, onOpen, children }: OpenGameFileProps) {
+export default function OpenGameFile({ language, replaces, onOpen, problem: keepProblem, children }: OpenGameFileProps) {
   const [found, setFound] = useState<GameState | null>(null)
   const [problem, setProblem] = useState<'invalid' | 'incompatible' | null>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -35,6 +37,7 @@ export default function OpenGameFile({ language, replaces, onOpen, children }: O
         <h3 id="game-file-title" tabIndex={-1} ref={(heading) => heading?.focus()}>{t.title}</h3>
         <SavedGame game={found} language={language} />
         <p>{t.question}{replaces && <> <strong>{t.replaces}</strong></>}</p>
+        {keepProblem}
         <button type="button" className="setup__start" onClick={() => onOpen(found)}>{t.start}</button>
         <button type="button" onClick={() => { returning.current = true; setFound(null) }}>{t.cancel}</button>
       </section>
