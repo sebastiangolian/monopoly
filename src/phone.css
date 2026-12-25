@@ -2665,7 +2665,7 @@
   .panel__property-actions {
     display: flex;
     flex: 0 1 auto;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: flex-end;
     gap: 0.3rem;
     min-width: 0;
@@ -2680,6 +2680,13 @@
     /* Enlarged text stops growing where a word would break. */
     font-size: min(0.8rem, 4.6vw);
     overflow-wrap: normal;
+  }
+
+  /* Two buttons share a line, each with its text in two if it has to; enlarged text needs a line for each. */
+  @media (max-width: 18rem) {
+    .panel__property-actions {
+      flex-wrap: wrap;
+    }
   }
 
   /* Building is what the list is for; mortgaging is the way out. */
