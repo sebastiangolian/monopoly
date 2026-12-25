@@ -234,6 +234,10 @@ Phones showed a small board without names above a form. The board now fills the 
 | Dark panels on phones with a dark system setting | #274 |
 | The Jail sheet, focus lines and the error screen in the dark | #276 |
 | “How to play” inside the game | #277 |
+| A notice when the game is not being saved | #278 |
+| A game survives an unreadable log entry | #279 |
+| The error screen in the language of the game | #280 |
+| The bar of a computer's turn on a phone on its side | #281 |
 
 ## Definition of done (version 1.0)
 
