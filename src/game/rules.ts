@@ -791,7 +791,7 @@ function landOn(state: GameState, landed: string, rule: RentRule = 'normal'): Ga
     case 'utility':
       if (ownerId === undefined) {
         if (player.cash < space.price) {
-          if (hasRule(state, 'noAuctions')) return leaveWithBank({ ...state, message: `${landed} ${player.name} cannot afford ${space.name}.` }, position)
+          if (hasRule(state, 'noAuctions')) return leaveWithBank({ ...state, message: `${landed} ${player.name} cannot afford ${space.name}.` }, position, true)
           return startAuction({
             ...state,
             phase: 'decision',
@@ -1934,7 +1934,7 @@ export function buy(state: GameState): GameState {
   const player = state.players[state.current]
   const candidate = getSpaces(state)[player.position]
   if (!isPurchasable(candidate) || state.owners[player.position] !== undefined) return state
-  if (player.cash < getPrice(state, player.position)) return hasRule(state, 'noAuctions') ? leaveWithBank(state, player.position) : startAuction(state, player.position)
+  if (player.cash < getPrice(state, player.position)) return hasRule(state, 'noAuctions') ? leaveWithBank(state, player.position, true) : startAuction(state, player.position)
   const space = candidate
   return settle(recordEvent({
     ...state,
@@ -1945,8 +1945,8 @@ export function buy(state: GameState): GameState {
 }
 
 /** Without auctions a space nobody bought stays with the bank and the turn goes on. */
-function leaveWithBank(state: GameState, propertyIndex: number): GameState {
-  return settle(recordEvent(state, { type: 'purchaseDeclined', propertyIndex }))
+function leaveWithBank(state: GameState, propertyIndex: number, cannotAfford = false): GameState {
+  return settle(recordEvent(state, { type: 'purchaseDeclined', propertyIndex, ...(cannotAfford ? { cannotAfford } : {}) }))
 }
 
 export function pass(state: GameState): GameState {

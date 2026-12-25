@@ -57,6 +57,7 @@ for (const [width, height, textSize, locale] of [[390, 740, 16, 'pl'], [280, 653
       await page.locator('.header__settings-button').click()
       await page.locator('.how-to-play__open').click()
       await expect(page.locator('.how-to-play__house-rules')).toContainText(t.rules.noAuctions.text)
+      await expect(page.locator('.how-to-play__topics')).toContainText(t.buying)
       await page.reload()
       await expect(page.locator('.saved-game__house-rules')).toContainText(t.rules.parkingPot.title)
       await page.locator('.setup--saved button').last().click()
@@ -64,3 +65,20 @@ for (const [width, height, textSize, locale] of [[390, 740, 16, 'pl'], [280, 653
     })
   })
 }
+
+test.describe('the pot while a piece moves', () => {
+  test.use({ viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true, e2eConfig: { dice: [1, 3] } })
+  test('grows when the piece has arrived, not before', async ({ game, page }) => {
+    void game
+    await page.goto('/')
+    await page.locator('.setup__house-rules summary').click()
+    await page.locator('input[value="parkingPot"]').check()
+    await page.locator('.setup__start').click()
+    await page.locator(act).first().click()
+    await expect(page.locator('.token--moving')).toHaveCount(1)
+    const parking = page.locator('.board > .space').nth(20)
+    expect(await parking.textContent()).not.toContain('$')
+    await expect(page.locator('.token--moving')).toHaveCount(0)
+    await expect(parking).toContainText('$200')
+  })
+})

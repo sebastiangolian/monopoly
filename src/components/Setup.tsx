@@ -1,5 +1,5 @@
 import { HOUSE_RULES, type HouseRule } from '../game/houseRules'
-import { houseRuleTexts } from '../i18n/houseRules'
+import { describeHouseRule, houseRuleTexts } from '../i18n/houseRules'
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
@@ -189,15 +189,15 @@ export default function Setup({
       <details className="setup__house-rules">
         <summary>
           <span>{rules.title}</span>
-          <span className="setup__house-rules-chosen">{houseRules.length === 0 ? rules.none : houseRules.map((rule) => rules.rules[rule].title).join(', ')}</span>
+          <span className="setup__house-rules-chosen">{houseRules.length === 0 ? rules.none : houseRules.map((rule) => describeHouseRule(rule, editionId, language).title).join(', ')}</span>
         </summary>
         {HOUSE_RULES.map((rule) => (
           <label key={rule}>
             <input type="checkbox" name="house-rule" value={rule} checked={houseRules.includes(rule)} aria-describedby={`house-rule-${rule}`}
               onChange={(event) => setHouseRules((current) => HOUSE_RULES.filter((other) => other === rule ? event.target.checked : current.includes(other)))} />
             <span>
-              <strong>{rules.rules[rule].title}</strong>
-              <small id={`house-rule-${rule}`}>{rules.rules[rule].text}</small>
+              <strong>{describeHouseRule(rule, editionId, language).title}</strong>
+              <small id={`house-rule-${rule}`}>{describeHouseRule(rule, editionId, language).text}</small>
             </span>
           </label>
         ))}

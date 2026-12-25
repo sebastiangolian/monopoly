@@ -1,4 +1,5 @@
 import type { HouseRule } from '../game/houseRules'
+import { getEdition } from '../editions'
 import type { Language } from './types'
 
 type HouseRuleTexts = {
@@ -14,6 +15,10 @@ type HouseRuleTexts = {
   /** On the purchase sheet instead of the words about an auction. */
   pass: string
   passHint: string
+  /** In the log, when there was not enough cash to buy a space. */
+  cannotAfford: string
+  /** In the help instead of the words about an auction. */
+  buying: string
   rules: Record<HouseRule, { title: string; text: string }>
 }
 
@@ -21,28 +26,41 @@ export const houseRuleTexts: Record<Language, HouseRuleTexts> = {
   en: {
     title: 'House rules', none: 'none', inThisGame: 'House rules in this game', pot: 'In the pot', fromPot: ' from the Free Parking pot',
     pass: 'Do not buy', passHint: 'If you do not buy it, the space stays with the bank.',
+    cannotAfford: '{player} cannot afford {property}.',
+    buying: 'You can buy a free space you land on. If you do not, it stays with the bank. On a space of another player you pay rent, unless it is mortgaged.',
     rules: {
       parkingPot: { title: 'Free Parking pot', text: 'Taxes, bail and other payments to the bank wait on Free Parking for whoever lands there.' },
-      doubleSalary: { title: 'Double pay on GO', text: 'A roll that ends exactly on GO pays twice.' },
+      doubleSalary: { title: 'Double pay on {start}', text: 'A roll that ends exactly on {start} pays twice.' },
       noAuctions: { title: 'No auctions', text: 'A space nobody buys stays with the bank.' },
     },
   },
   pl: {
     title: 'Zasady domowe', none: 'brak', inThisGame: 'Zasady domowe w tej grze', pot: 'W puli', fromPot: ' z puli na parkingu',
     pass: 'Nie kupuj', passHint: 'Jeśli nie kupisz pola, zostaje w banku.',
+    cannotAfford: 'Graczowi {player} brakuje gotówki na {property}.',
+    buying: 'Wolne pole, na którym staniesz, możesz kupić. Jeśli tego nie zrobisz, zostaje w banku. Na polu innego gracza płacisz czynsz, chyba że jest w hipotece.',
     rules: {
       parkingPot: { title: 'Pula na parkingu', text: 'Podatki, kaucje i inne wpłaty do banku czekają na tego, kto stanie na bezpłatnym parkingu.' },
-      doubleSalary: { title: 'Podwójna wypłata na GO', text: 'Rzut, który kończy się dokładnie na GO, daje dwie wypłaty.' },
+      doubleSalary: { title: 'Podwójna wypłata na {start}', text: 'Rzut, który kończy się dokładnie na polu {start}, daje dwie wypłaty.' },
       noAuctions: { title: 'Bez licytacji', text: 'Pole, którego nikt nie kupi, zostaje w banku.' },
     },
   },
   es: {
     title: 'Reglas de la casa', none: 'ninguna', inThisGame: 'Reglas de la casa en esta partida', pot: 'En el bote', fromPot: ' del bote del aparcamiento',
     pass: 'No comprar', passHint: 'Si no la compras, la casilla se queda en el banco.',
+    cannotAfford: '{player} no tiene efectivo para {property}.',
+    buying: 'Puedes comprar la casilla libre en la que caes. Si no lo haces, se queda en el banco. En la casilla de otro jugador pagas alquiler, salvo que esté hipotecada.',
     rules: {
       parkingPot: { title: 'Bote en el aparcamiento', text: 'Los impuestos, las fianzas y otros pagos al banco esperan a quien caiga en el aparcamiento gratuito.' },
-      doubleSalary: { title: 'Doble paga en GO', text: 'Una tirada que termina justo en GO paga el doble.' },
+      doubleSalary: { title: 'Doble paga en {start}', text: 'Una tirada que termina justo en {start} paga el doble.' },
       noAuctions: { title: 'Sin subastas', text: 'La casilla que nadie compra se queda en el banco.' },
     },
   },
+}
+
+/** The name and the words of a rule; the corner is called what the board of the edition says. */
+export function describeHouseRule(rule: HouseRule, editionId: string, language: Language): { title: string; text: string } {
+  const start = getEdition(editionId).spaces[0].space.name
+  const { title, text } = houseRuleTexts[language].rules[rule]
+  return { title: title.replace('{start}', start), text: text.replace('{start}', start) }
 }

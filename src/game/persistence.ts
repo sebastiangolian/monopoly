@@ -204,7 +204,7 @@ function isGameEvent(value: unknown, players: readonly Player[]): value is GameE
     case 'propertyPurchased':
       return propertyIndex(value.propertyIndex) && amount(value.price)
     case 'purchaseDeclined':
-      return propertyIndex(value.propertyIndex)
+      return propertyIndex(value.propertyIndex) && (value.cannotAfford === undefined || value.cannotAfford === true)
     case 'rentPaid':
       return propertyIndex(value.propertyIndex) && isId(value.debtorId, players) &&
         isId(value.creditorId, players) && value.debtorId !== value.creditorId &&

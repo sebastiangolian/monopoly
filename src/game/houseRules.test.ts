@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { describeGameEvent } from '../components/GameLog'
 import { SPACES } from '../board/spaces'
+import { chooseComputerAction } from './ai'
 import type { HouseRule } from './houseRules'
+import { describeHouseRule } from '../i18n/houseRules'
 import { readGameSave, saveGame } from './persistence'
 import { buy, chargePayment, createGame, declareBankruptcy, endTurn, pass, payBail, payDebt, rollAndMove, rollForDoubles } from './rules'
 import type { GameState, Player } from './state'
@@ -81,6 +84,17 @@ describe('no auctions', () => {
     expect(buy(poor)).toBe(poor)
   })
 
+  it('says that the cash was too low, not that the player declined', () => {
+    const last = (state: GameState) => describeGameEvent(state.events!.at(-1)!, state, 'en')
+    expect(last(rollAndMove(game(['noAuctions'], { cash: 30 }), [1, 2]))).toBe('Ann cannot afford Baltic Avenue.')
+    expect(last(pass(rollAndMove(game(['noAuctions']), [1, 2])))).toBe('Ann declined to buy Baltic Avenue.')
+  })
+
+  it.each([[[], 'pass'], [['noAuctions'], 'buy']] as [HouseRule[], string][])('with %j a computer that lacks one street of a colour and has little cash decides to %s', (rules, type) => {
+    const state = rollAndMove(game(rules, { cash: 300, controller: 'computer', difficulty: 'normal' }, { owners: { 1: 0 } }), [1, 2])
+    expect(chooseComputerAction(state, 0, () => 0.5)).toEqual({ type })
+  })
+
   it('returns the spaces of a bankrupt player to the bank without a mortgage', () => {
     const three = createGame(['Ann', 'Bob', 'Cid'], { houseRules: ['noAuctions'] })
     const broke = rollAndMove({ ...three, players: three.players.map((player) => player.id === 0 ? { ...player, cash: 10 } : player), owners: { 1: 0, 5: 0, 6: 1 }, mortgaged: [5, 6] }, [1, 3])
@@ -98,4 +112,9 @@ it('keeps the rules and the pot in the saved game', () => {
   stored = stored!.replace('"noAuctions"', '"fastDie"')
   expect(readGameSave(storage).status).toBe('invalid')
   expect(SPACES[PARKING].name).toBe('Free Parking')
+})
+
+it('calls the first corner what the board of the edition does', () => {
+  expect(describeHouseRule('doubleSalary', 'usa', 'pl').title).toBe('Podwójna wypłata na GO')
+  expect(describeHouseRule('doubleSalary', 'poland', 'pl')).toEqual({ title: 'Podwójna wypłata na START', text: 'Rzut, który kończy się dokładnie na polu START, daje dwie wypłaty.' })
 })
