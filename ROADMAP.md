@@ -251,6 +251,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The name being typed stays above the keyboard | #293 |
 | Amounts being typed stay above the keyboard sideways | #294 |
 | The action bar and the tabs with enlarged text | #295 |
+| Final standings and statistics laid out for phones | #296 |
 
 ## Definition of done (version 1.0)
 

@@ -3792,10 +3792,15 @@
     white-space: nowrap;
   }
 
-  .panel__game-over .panel__standings:not(.panel__statistics) tbody th,
-  .panel__game-over .panel__statistics thead th {
+  .panel__game-over .panel__standings:not(.panel__statistics) tbody th {
     min-width: 3.4rem;
     overflow-wrap: anywhere;
+  }
+
+  .panel__game-over .panel__statistics .panel__standings-token {
+    width: 1.6rem;
+    height: 1.6rem;
+    margin: 0;
   }
 
   /* The status repeats what the order and the net worth already say. */
@@ -4219,6 +4224,73 @@
   .mobile-action-bar--computer .mobile-action-bar__status strong {
     font-size: 0.72rem;
     overflow-wrap: normal;
+  }
+}
+
+/* Upright there is no room for six columns: a player takes two lines, the name with the net worth and
+   below them the cash and the properties. */
+@media (max-width: 899px) and (orientation: portrait) {
+  .panel__game-over .panel__standings:not(.panel__statistics),
+  .panel__game-over .panel__standings:not(.panel__statistics) tbody {
+    display: block;
+  }
+
+  .panel__game-over .panel__standings:not(.panel__statistics) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .panel__game-over .panel__standings:not(.panel__statistics) tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.1rem 0.5rem;
+    padding: 0.45rem 0.5rem;
+  }
+
+  .panel__game-over .panel__standings:not(.panel__statistics) tbody :is(th, td) {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: start;
+  }
+
+  .panel__game-over .panel__standings:not(.panel__statistics) tbody :is(th, td:nth-child(3)) {
+    overflow: hidden;
+    font-size: min(0.95rem, 4.6vw);
+    overflow-wrap: normal;
+    text-overflow: ellipsis;
+  }
+
+  .panel__game-over .panel__standings:not(.panel__statistics) tbody td[data-label] {
+    grid-row: 2;
+    grid-column: 2;
+    color: var(--color-text-muted);
+    font-size: min(0.78rem, 3.3vw);
+  }
+
+  .panel__game-over .panel__standings:not(.panel__statistics) tbody td[data-label] + td[data-label] {
+    grid-column: 2 / -1;
+    justify-self: end;
+  }
+
+  .panel__game-over .panel__standings:not(.panel__statistics) tbody td[data-label]::before {
+    content: attr(data-label) ' ';
+    content: attr(data-label) ' ' / '';
+  }
+
+  .panel__game-over .panel__statistics {
+    font-size: min(0.78rem, 3.6vw);
+  }
+
+  @media (max-width: 19rem) {
+    .panel__game-over .panel__standings:not(.panel__statistics) tbody td[data-label] + td[data-label] {
+      grid-row: 3;
+      justify-self: start;
+    }
   }
 }
 

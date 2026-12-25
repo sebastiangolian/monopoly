@@ -592,33 +592,34 @@ export default function GamePanel({
           {endedByRoundLimit && <p className="panel__round-limit-reached">{ui.roundLimitReached}</p>}
           <h3>{dictionary.game.finalStandings}</h3>
           <div className="panel__standings-scroll" role="region" aria-label={dictionary.accessibility.standings} tabIndex={0}>
-            <table className="panel__standings">
+            {/* Phones lay the rows out as cards; the roles keep them a table for screen readers. */}
+            <table className="panel__standings" role="table">
               <caption>{dictionary.accessibility.standings}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">#</th>
-                  <th scope="col">{dictionary.common.player}</th>
-                  <th scope="col">{dictionary.game.netWorth}</th>
-                  <th scope="col">{dictionary.common.cash}</th>
-                  <th scope="col">{dictionary.game.propertyValue}</th>
-                  <th scope="col">{dictionary.game.status}</th>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">#</th>
+                  <th scope="col" role="columnheader">{dictionary.common.player}</th>
+                  <th scope="col" role="columnheader">{dictionary.game.netWorth}</th>
+                  <th scope="col" role="columnheader">{dictionary.common.cash}</th>
+                  <th scope="col" role="columnheader">{dictionary.game.propertyValue}</th>
+                  <th scope="col" role="columnheader">{dictionary.game.status}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {finalStandings.map((standing, index) => (
-                  <tr key={standing.playerId} className={standing.playerId === game.winnerId ? 'is-winner' : undefined}>
-                    <td>{index + 1}{phone && standingToken(standing.playerId)}</td>
-                    <th scope="row">{standing.playerName}</th>
-                    <td><strong>{money(standing.netWorth, language)}</strong></td>
-                    <td>{money(standing.cash, language)}</td>
-                    <td>{money(standing.propertyValue, language)}</td>
-                    <td>{standing.bankrupt ? dictionary.game.bankrupt : standing.playerId === game.winnerId ? dictionary.game.winnerStatus : ui.stillInGame}</td>
+                  <tr key={standing.playerId} role="row" className={standing.playerId === game.winnerId ? 'is-winner' : undefined}>
+                    <td role="cell">{index + 1}{phone && standingToken(standing.playerId)}</td>
+                    <th scope="row" role="rowheader">{standing.playerName}</th>
+                    <td role="cell"><strong>{money(standing.netWorth, language)}</strong></td>
+                    <td role="cell" data-label={dictionary.common.cash}>{money(standing.cash, language)}</td>
+                    <td role="cell" data-label={dictionary.game.propertyValue}>{money(standing.propertyValue, language)}</td>
+                    <td role="cell">{standing.bankrupt ? dictionary.game.bankrupt : standing.playerId === game.winnerId ? dictionary.game.winnerStatus : ui.stillInGame}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <GameStatistics game={game} language={language} />
+          <GameStatistics game={game} language={language} playerHeading={phone ? standingToken : undefined} />
           <button type="button" className="panel__new-game" onClick={onNewGame} data-dialog-initial-focus>{dictionary.game.newGame}</button>
         </section>
       )}
