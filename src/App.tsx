@@ -15,6 +15,7 @@ import Header from './components/Header'
 import { GAME_TITLE } from './brand'
 import PhoneStatus from './components/PhoneStatus'
 import PlayerHud from './components/PlayerHud'
+import SaveGameFile from './components/SaveGameFile'
 import SaveFailureNotice from './components/SaveFailureNotice'
 import PwaUpdatePrompt from './components/PwaUpdatePrompt'
 import PwaWakeLockControl from './components/PwaWakeLockControl'
@@ -272,7 +273,11 @@ export default function App() {
                   <button type="button" onClick={backToSavedGame}>{ui.backToSavedGame}</button>
                 </p>
               )}
-              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialRoundLimit={setup.roundLimit} onDraft={(draft) => { setupDraft.current = draft }} onStart={(names, controllers, difficulties, editionId, roundLimit) => {
+              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialRoundLimit={setup.roundLimit} onDraft={(draft) => { setupDraft.current = draft }} replacesSavedGame={hasSavedGame} onOpenGame={(opened) => {
+                setSavedGame(null)
+                setSettingUpNewGame(false)
+                openGame(opened)
+              }} onStart={(names, controllers, difficulties, editionId, roundLimit) => {
                 const nextSetup = { names, controllers, difficulties, count: names.length, editionId, roundLimit }
                 setSetup(nextSetup)
                 persistLastSetup(nextSetup)
@@ -318,6 +323,7 @@ export default function App() {
         </div>
         {phone && <VibrationControl events={displayGame.events} rollId={diceRoll.rollId} language={language} />}
         <PwaWakeLockControl language={language} />
+        {game.phase !== 'gameOver' && <SaveGameFile game={game} language={language} share={phone} />}
         <HowToPlay language={language} />
         {game.phase !== 'gameOver' && (
           <button type="button" className="header__restart" data-closes-menu onClick={() => setRestartRequest((count) => count + 1)}>

@@ -18,7 +18,7 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
         await page.emulateMedia({ reducedMotion: 'reduce' })
         await page.addInitScript((value) => localStorage.setItem('monopoly-language', value), locale)
         await page.goto('/')
-        await expect(page.locator('.finished-games__open'), 'nothing to show before the first game').toHaveCount(0)
+        await expect(page.locator('.finished-games__open'), 'no count before the first game').toHaveText(t.title)
         await page.locator('.setup__player-name').nth(0).fill('Aleksandra')
         await page.locator('.setup__player-name').nth(1).fill('Maksymilian')
         // The sticky Start button can lie on the choice on the smallest screen.
@@ -61,9 +61,11 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
         await clear.click()
         await expect(clear).toHaveText(t.confirmClear)
         await clear.click()
-        await expect(open).toHaveCount(0)
+        await expect(open).toHaveText(t.title)
         await page.reload()
-        await expect(open).toHaveCount(0)
+        await expect(open).toHaveText(t.title)
+        await open.click()
+        await expect(dialog).toContainText(t.none)
       })
     })
   }
