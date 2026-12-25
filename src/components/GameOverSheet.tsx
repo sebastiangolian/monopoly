@@ -7,6 +7,7 @@ import { houseRuleTexts } from '../i18n/houseRules'
 import { finishNowTexts } from '../i18n/finishNow'
 import { playTimeTexts } from '../i18n/playTime'
 import { interpolate } from '../i18n/ui'
+import GameHighlights from './GameHighlights'
 import GameStatistics from './GameStatistics'
 import NetWorthChart from './NetWorthChart'
 import ShareResult from './ShareResult'
@@ -82,6 +83,7 @@ export default function GameOverSheet({ game, language, sheetRef, onNewGame }: P
       </div>
       <ShareResult game={game} language={language} phone={isTouchDevice()} />
       <NetWorthChart game={game} language={language} />
+      <GameHighlights game={game} language={language} />
       <GameStatistics game={game} language={language} playerHeading={standingToken} />
       <button type="button" className="panel__new-game" onClick={onNewGame} data-dialog-initial-focus>{dictionary.game.newGame}</button>
     </section>
