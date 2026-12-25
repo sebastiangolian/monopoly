@@ -37,16 +37,12 @@ export function getHighlights(state: GameState): Highlight[] {
 
   const visits = new Map<number, number>()
   const doubles = new Map<number, number>()
-  let highest: Extract<Highlight, { kind: 'highestRent' }> | null = null
   for (const event of events) {
     if (event.type === 'playerMoved' && !CORNERS_OF_PASSAGE.includes(event.to)) visits.set(event.to, (visits.get(event.to) ?? 0) + 1)
     if (event.type === 'diceRolled' && event.doubles && event.actorId !== null) doubles.set(event.actorId, (doubles.get(event.actorId) ?? 0) + 1)
-    if (event.type === 'rentPaid' && event.amount > (highest?.amount ?? 0)) {
-      highest = { kind: 'highestRent', spaceIndex: event.propertyIndex, debtorId: event.debtorId, creditorId: event.creditorId, amount: event.amount }
-    }
   }
-  if (highest) highlights.push(highest)
-  const { bestSpace } = calculateGameStatistics(state)
+  const { bestSpace, highestRent } = calculateGameStatistics(state)
+  if (highestRent) highlights.push({ kind: 'highestRent', ...highestRent })
   if (bestSpace) highlights.push({ kind: 'bestSpace', spaceIndex: bestSpace.index, rent: bestSpace.rent })
   const visited = onlyHighest(visits)
   if (visited) highlights.push({ kind: 'mostVisited', spaceIndex: visited[0], visits: visited[1] })

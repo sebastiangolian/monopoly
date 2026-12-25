@@ -8,6 +8,7 @@ import {
   GAME_SAVE_KEY,
   GAME_SAVE_VERSION,
   isEarlierMoment,
+  isSameMoment,
   keepGameSave,
   readGameSave,
   removeGameSave,
@@ -736,6 +737,9 @@ describe('a save written by another window', () => {
 
   it('tells an earlier moment of the same game from another game', () => {
     expect(isEarlierMoment(start, later)).toBe(true)
+    // The clock of a game with a time limit goes on without an event.
+    expect(isSameMoment(later, { ...later, playedMs: 5000 })).toBe(true)
+    expect(isSameMoment(start, later)).toBe(false)
     expect(isEarlierMoment(later, start)).toBe(false)
     expect(isEarlierMoment(createGame(['Ann', 'Bob'], { seed: 8 }), later)).toBe(false)
     expect(isEarlierMoment(createGame(['Ann', 'Cid'], { seed: 7 }), later)).toBe(false)

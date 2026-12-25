@@ -96,3 +96,33 @@ test('the time of a pause does not count', async ({ page }) => {
   expect((await game()).playedMs).toBeGreaterThan(1000)
   expect((await game()).playedMs).toBeLessThan(30_000)
 })
+
+test.describe('a pause that nobody ended', () => {
+  // Income Tax: a turn without a decision.
+  test.use({ e2eConfig: { dice: [1, 3] } })
+  test('does not stop the clock of the next game', async ({ game, page }) => {
+    void game
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const seat = page.locator('.setup__player').nth(1).locator('.setup__segmented').first().locator('label')
+    await seat.last().click()
+    await page.locator('input[name="game-length"][value="time"]').check()
+    await page.locator('.setup__start').click()
+    await page.locator('.mobile-action-bar__actions > button').first().click()
+    await page.waitForTimeout(500)
+    await page.locator('.mobile-action-bar__actions > button').first().click()
+    await page.locator('.mobile-action-bar__pause').click()
+    await page.locator('.header__settings-button').click()
+    await page.locator('.header__restart').click()
+    await page.getByRole('alertdialog').locator('button:not(.panel__keep-game)').first().click()
+    await seat.first().click()
+    await page.locator('.setup__start').click()
+    await page.waitForTimeout(500)
+    await page.locator('.mobile-action-bar__actions > button').first().click()
+    await page.waitForTimeout(500)
+    const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('monopoly.game.save')!).game)
+    await page.locator('.mobile-action-bar__actions > button').first().click()
+    await expect.poll(async () => (await read()).current).toBe(1)
+    await expect.poll(async () => (await read()).playedMs ?? 0).toBeGreaterThan(500)
+  })
+})

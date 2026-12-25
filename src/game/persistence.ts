@@ -546,6 +546,11 @@ function peekGameSave(): GameState | null {
   return result.status === 'loaded' ? result.game : null
 }
 
+/** The same moment of the same game; only the clock may have gone on. */
+export function isSameMoment(saved: GameState, game: GameState): boolean {
+  return JSON.stringify({ ...saved, playedMs: 0 }) === JSON.stringify({ ...game, playedMs: 0 })
+}
+
 /**
  * True when `saved` is an earlier moment of the same game: a tab that still runs an older version of the
  * app writes its old state whenever it is left. Games are told apart by the seed of their shuffle, which

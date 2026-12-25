@@ -15,6 +15,8 @@ export type GameStatistics = {
   players: PlayerStatistics[]
   /** The space that earned the most rent; the first in board order on a tie, null when no rent was paid. */
   bestSpace: { index: number; rent: number } | null
+  /** The most that was paid for one visit, also when a part of it had to be raised first. */
+  highestRent: { spaceIndex: number; debtorId: number; creditorId: number; amount: number } | null
 }
 
 /** Summarise the game's event history. Pure: the numbers are never stored separately. */
@@ -23,12 +25,16 @@ export function calculateGameStatistics(state: GameState): GameStatistics {
     playerId: id, rentCollected: 0, rentPaid: 0, propertiesBought: 0, buildingsBuilt: 0, jailVisits: 0,
   }]))
   const rentBySpace = new Map<number, number>()
+  let visit: GameStatistics['highestRent'] = null
+  let highestRent: GameStatistics['highestRent'] = null
   const addRent = (spaceIndex: number, debtorId: number, creditorId: number, amount: number) => {
     const creditor = byPlayer.get(creditorId)
     const debtor = byPlayer.get(debtorId)
     if (creditor) creditor.rentCollected += amount
     if (debtor) debtor.rentPaid += amount
     rentBySpace.set(spaceIndex, (rentBySpace.get(spaceIndex) ?? 0) + amount)
+    visit = { spaceIndex, debtorId, creditorId, amount: (visit?.amount ?? 0) + amount }
+    if (visit.amount > (highestRent?.amount ?? 0)) highestRent = visit
   }
 
   // Rent that was only partly paid; the rest follows as a settled debt, or never after a bankruptcy.
@@ -38,6 +44,7 @@ export function calculateGameStatistics(state: GameState): GameStatistics {
     const actor = event.actorId === null ? undefined : byPlayer.get(event.actorId)
     switch (event.type) {
       case 'rentPaid':
+        visit = null
         addRent(event.propertyIndex, event.debtorId, event.creditorId, event.paid)
         unpaidRent = event.unpaid > 0
           ? { spaceIndex: event.propertyIndex, debtorId: event.debtorId, creditorId: event.creditorId }
@@ -76,5 +83,5 @@ export function calculateGameStatistics(state: GameState): GameStatistics {
     .sort(([indexA, rentA], [indexB, rentB]) => rentB - rentA || indexA - indexB)
     .map(([index, rent]) => ({ index, rent }))[0] ?? null
 
-  return { players: state.players.map(({ id }) => byPlayer.get(id)!), bestSpace }
+  return { players: state.players.map(({ id }) => byPlayer.get(id)!), bestSpace, highestRent }
 }
