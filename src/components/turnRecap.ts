@@ -29,6 +29,7 @@ function weight(event: GameEvent): number {
     case 'taxPaid': return 5
     // A card that makes the players pay each other is one line: the card.
     case 'payment': return event.creditorId === null ? 5 : 0
+    case 'rentWaived':
     case 'propertyFinancing':
     case 'cardDrawn':
     case 'cashCollected': return 4

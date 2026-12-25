@@ -2,7 +2,7 @@ import { getEdition } from '../editions'
 import { chooseAuctionBid } from './ai/auction-strategy'
 import { chooseHotelToBuild, chooseHouseToBuild } from './ai/building-strategy'
 import { getCashReserve } from './ai/cash-reserve'
-import { chooseComputerAction, completesGroup } from './ai/index'
+import { chooseComputerAction, completesGroup, losesRentInJail } from './ai/index'
 import { chooseComputerTradeProposal, type ComputerTradeProposal } from './ai/trade-proposal'
 import { tradeRefusal } from './ai/trade-strategy'
 import { askMore, HAGGLE_STEPS } from './haggle'
@@ -19,7 +19,8 @@ export type Advice =
   | { type: 'pass'; reason?: 'auction' }
   | { type: 'bid'; limit: number }
   | { type: 'dropOut'; reason: 'value' | 'cash' }
-  | { type: 'jail'; action: 'payBail' | 'useJailCard' }
+  /** `rents`: by a house rule the player would collect none in Jail. */
+  | { type: 'jail'; action: 'payBail' | 'useJailCard'; reason?: 'rents' }
   | { type: 'jail'; action: 'rollForDoubles'; reason: 'safe' | 'cash' | 'last' }
   | { type: 'build'; propertyIndex: number; building: 'house' | 'hotel' }
   /** A trade that both sides gain by. */
@@ -80,7 +81,7 @@ export function getAdvice(game: GameState): Advice | null {
     }
     case 'jail': {
       const action = choose()
-      if (action === 'payBail' || action === 'useJailCard') return { type: 'jail', action }
+      if (action === 'payBail' || action === 'useJailCard') return { type: 'jail', action, ...(losesRentInJail(game, actor.id) ? { reason: 'rents' as const } : {}) }
       const affordable = canPayBail(game) && actor.cash - getEdition(game.editionId).economy.jailBail >= getCashReserve(asComputer, actor.id)
       // The third try ends the stay in any case; a held card would cost nothing.
       const reason = jailAttemptsLeft(actor) <= 1 ? 'last' : affordable || actor.jailFreeCards.length > 0 ? 'safe' : 'cash'

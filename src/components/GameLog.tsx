@@ -79,7 +79,10 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
       salary: event.passedGo ? ' + ' + amount(event.salary) : '',
     })
     case 'propertyPurchased': return render('propertyPurchased', { player: actor, property: property(event.propertyIndex), amount: amount(event.price) })
-    case 'purchaseDeclined': return event.cannotAfford
+    case 'rentWaived': return interpolate(houseRuleTexts[language].rentWaived, { player: actor, owner: name(event.ownerId), property: property(event.propertyIndex) })
+    case 'purchaseDeclined': return event.firstLap
+      ? interpolate(houseRuleTexts[language].notYet, { player: actor, property: property(event.propertyIndex), start: property(0) })
+      : event.cannotAfford
       ? interpolate(houseRuleTexts[language].cannotAfford, { player: actor, property: property(event.propertyIndex) })
       : render('purchaseDeclined', { player: actor, property: property(event.propertyIndex) })
     case 'rentPaid': return render('rentPaid', { debtor: name(event.debtorId), creditor: name(event.creditorId), property: property(event.propertyIndex), amount: amount(event.paid), unpaid: event.unpaid ? interpolate(t.unpaid, { amount: amount(event.unpaid) }) : '' })

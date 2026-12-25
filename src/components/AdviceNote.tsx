@@ -36,7 +36,7 @@ export function describeAdvice(advice: Advice, game: GameState, language: Langua
     case 'pass': return advice.reason === 'auction' ? t.passToBid : t.pass
     case 'bid': return interpolate(t.bid, { amount: formatCurrency(advice.limit, edition, language) })
     case 'dropOut': return advice.reason === 'cash' ? t.dropCash : t.dropValue
-    case 'jail': return advice.action === 'rollForDoubles' ? { safe: t.staySafe, cash: t.stayCash, last: t.stayLast }[advice.reason] : t[advice.action]
+    case 'jail': return advice.action === 'rollForDoubles' ? { safe: t.staySafe, cash: t.stayCash, last: t.stayLast }[advice.reason] : advice.reason === 'rents' ? t.leaveForRents : t[advice.action]
     case 'trade': return interpolate(t.trade, {
       spaces: advice.proposal.request.properties.map((index) => edition.spaces[index].space.name).join(', '),
       player: game.players.find(({ id }) => id === advice.proposal.recipientId)?.name ?? '',

@@ -83,3 +83,46 @@ test.describe('the pot while a piece moves', () => {
     await expect(parking).toContainText('$200')
   })
 })
+
+for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'light'], [280, 653, 24, 'es', 'dark'], [320, 568, 16, 'es', 'light'], [844, 390, 16, 'pl', 'dark'], [1280, 800, 16, 'en', 'light']] as const) {
+  test.describe(`the first lap and Jail ${width}x${height} ${textSize} ${locale}`, () => {
+    const t = houseRuleTexts[locale]
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: width < 1100, colorScheme: scheme, e2eConfig: { dice: [1, 2, 1, 2] } })
+    test('no purchase before GO and no rent for a player in Jail', async ({ game, page }) => {
+      void game
+      if (textSize !== 16) await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: textSize } })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.addInitScript((value) => localStorage.setItem('monopoly-language', value), locale)
+      await page.goto('/')
+      await page.locator('.setup__house-rules summary').click()
+      for (const rule of ['firstLap', 'noRentInJail']) await page.locator(`input[value=${rule}]`).check()
+      await page.locator('.setup__start').click()
+      await page.locator(act).first().click()
+      const words = (text: string) => new RegExp(text.replace(/\{\w+\}/g, '.+').replace(/[?()]/g, '\\$&') + '$')
+      await expect(page.locator('.game-notification')).toHaveText(words(t.notYet))
+      await expect(page.locator('[data-game-sheet="purchase"]')).toHaveCount(0)
+      await page.screenshot({ path: `test-results/first-lap-${width}.png` })
+
+      // The same roll takes the other player to a space of the first one, who is in Jail.
+      await page.evaluate(() => {
+        const save = JSON.parse(localStorage.getItem('monopoly.game.save')!)
+        Object.assign(save.game, { current: 1, phase: 'roll', dice: null, owners: { 3: 0 } })
+        Object.assign(save.game.players[0], { inJail: true, position: 10 })
+        localStorage.setItem('prepared', JSON.stringify(save))
+      })
+      await page.goto('icon.svg')
+      await page.evaluate(() => localStorage.setItem('monopoly.game.save', localStorage.getItem('prepared')!))
+      await page.goto('/')
+      await page.locator('.setup--saved .setup__start').click()
+      await page.waitForTimeout(600)
+      await page.locator(act).first().click()
+      await expect(page.locator('.game-notification')).toHaveText(words(t.rentWaived))
+      await expect(page.locator('.player-hud__cash').nth(1)).toHaveText('$1,500')
+      await expect(page.locator('.phone-space-card__detail')).toContainText(t.ownerInJail)
+      expect(await page.locator('.phone-space-card').evaluate((card) => [card.scrollWidth <= card.clientWidth, card.scrollHeight <= card.clientHeight + 1])).toEqual([true, true])
+      await page.locator('.game-notification').click()
+      await page.screenshot({ path: `test-results/rent-in-jail-${width}.png` })
+      await expect(page.locator('.save-failure')).toHaveCount(0)
+    })
+  })
+}

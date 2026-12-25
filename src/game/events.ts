@@ -16,7 +16,9 @@ export type GameEvent =
   | (GameEventBase & { type: 'diceRolled'; dice: readonly [number, number]; total: number; doubles: boolean; context: 'turn' | 'jail' })
   | (GameEventBase & { type: 'playerMoved'; from: number; to: number; steps: number; viaCard: boolean; passedGo: boolean; salary: number })
   | (GameEventBase & { type: 'propertyPurchased'; propertyIndex: number; price: number })
-  | (GameEventBase & { type: 'purchaseDeclined'; propertyIndex: number; /** Without auctions: there was no choice, the cash was too low. */ cannotAfford?: true })
+  | (GameEventBase & { type: 'purchaseDeclined'; propertyIndex: number; /** Without auctions: there was no choice, the cash was too low. */ cannotAfford?: true; /** By a house rule: the player has not passed GO yet. */ firstLap?: true })
+  /** By a house rule: the owner is in Jail and gets nothing. */
+  | (GameEventBase & { type: 'rentWaived'; propertyIndex: number; ownerId: number })
   | (GameEventBase & { type: 'rentPaid'; propertyIndex: number; debtorId: number; creditorId: number; amount: number; paid: number; unpaid: number })
   | (GameEventBase & { type: 'cashCollected'; reason: 'card' | 'parking' | 'other'; amount: number })
   | (GameEventBase & { type: 'payment'; reason: 'tax' | 'card' | 'bail' | 'repair' | 'other'; debtorId: number; creditorId: number | null; amount: number; paid: number; unpaid: number })

@@ -8,9 +8,10 @@ import { formatCurrency } from '../editions/format'
 import type { BoardSpace } from '../board/types'
 import type { GameState, Player, PropertyDevelopment } from '../game/state'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from '../game/rents'
-import { calculateRent } from '../game/rules'
+import { calculateRent, isRentWaived } from '../game/rules'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
+import { houseRuleTexts } from '../i18n/houseRules'
 import { getUi, interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
 import BackToClose from './BackToClose'
@@ -203,6 +204,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
     ? money(0)
     : mortgaged
       ? money(0) + ' (' + t.mortgaged + ')'
+      : isRentWaived(game, index) ? houseRuleTexts[language].ownerInJail
       : space.type === 'utility' && diceTotal === null
         ? t.rentDependsDice
         : money(currentRent)

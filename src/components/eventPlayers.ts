@@ -10,6 +10,7 @@ export function eventPlayers(event: GameEvent): (number | null | undefined)[] {
     case 'debt':
     case 'bankruptcy': return [event.debtorId, event.creditorId]
     case 'auction': return [event.bidderId ?? event.actorId]
+    case 'rentWaived': return [event.actorId, event.ownerId]
     case 'trade': return [event.proposerId, event.recipientId]
     case 'gameWon': return [event.winnerId]
     default: return [event.actorId]
