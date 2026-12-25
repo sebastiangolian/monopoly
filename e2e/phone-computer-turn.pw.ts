@@ -89,3 +89,19 @@ test.describe('a drawn card', () => {
     await expect(page.locator('.card-draw')).toHaveCount(0)
   })
 })
+
+test.describe('what a computer did', () => {
+  test.use({ viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true, e2eConfig: { dice: [1, 2, 1, 2, 1, 2] } })
+
+  test('is told with its name once', async ({ page, game }) => {
+    void game // installs the dice before the app loads
+    await page.goto('/')
+    await page.locator('input[name="player-controller-1"][value="computer"]').check()
+    await page.locator('.setup__start').click()
+    await page.locator('.mobile-action-bar__actions > button').first().click()
+    await page.locator('[data-game-sheet="purchase"] button').first().click()
+    await page.getByRole('button', { name: 'End turn' }).click()
+    // The computer lands on the same street and pays the first player.
+    await expect(page.locator('.game-notification').filter({ hasText: 'rent' })).toContainText(/^Leo paid \$4 rent/, { timeout: 10_000 })
+  })
+})
