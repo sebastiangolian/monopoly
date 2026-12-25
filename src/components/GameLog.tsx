@@ -51,7 +51,8 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
   const render = (key: keyof typeof t, values: Record<string, string | number> = {}) =>
     interpolate(t[key], values)
   switch (event.type) {
-    case 'gameStarted': return render('gameStarted', { players: event.playerIds.map(name).join(', ') })
+    case 'gameStarted': return render('gameStarted', { players: event.playerIds.map(name).join(', ') }) +
+      (event.opening ? ' ' + render('startsFirst', { player: name(event.opening.playerId), total: event.opening.total }) : '')
     case 'diceRolled': return render('diceRolled', {
       player: actor, dice: event.dice.join(' + '), total: event.total,
       suffix: (event.doubles ? ' (' + getDictionary(language).game.doubles + ')' : '') +

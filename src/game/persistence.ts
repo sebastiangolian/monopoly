@@ -185,7 +185,8 @@ function isGameEvent(value: unknown, players: readonly Player[]): value is GameE
     case 'gameStarted':
       return Array.isArray(value.playerIds) && value.playerIds.length === players.length &&
         value.playerIds.every((id) => isId(id, players)) &&
-        new Set(value.playerIds).size === value.playerIds.length
+        new Set(value.playerIds).size === value.playerIds.length &&
+        (value.opening === undefined || (isRecord(value.opening) && isId(value.opening.playerId, players) && isInteger(value.opening.total, 2, 12)))
     case 'diceRolled':
       return dice(value.dice) && value.total === (value.dice as [number, number])[0] + (value.dice as [number, number])[1] &&
         value.doubles === ((value.dice as [number, number])[0] === (value.dice as [number, number])[1]) &&
@@ -326,6 +327,7 @@ function isGameState(value: unknown): value is GameState {
     !isDeck(value.decks.communityChest, 'communityChest', players) ||
     !isInteger(value.randomState, 0, 0xffffffff) ||
     (value.round !== undefined && !isInteger(value.round, 1)) ||
+    (value.firstPlayer !== undefined && !isInteger(value.firstPlayer, 0, players.length - 1)) ||
     (value.roundLimit !== undefined && value.roundLimit !== null && !isInteger(value.roundLimit, 1)) ||
     !(value.lastCard === null || (
       isRecord(value.lastCard) &&

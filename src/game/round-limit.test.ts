@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createComputerGame, simulateComputerGame } from './ai/simulation'
 import { validateGameState } from './persistence'
-import { calculateFinalStandings, createGame, declareBankruptcy, dropOutOfAuction, endTurn } from './rules'
+import { calculateFinalStandings, createGame, declareBankruptcy, dropOutOfAuction, endTurn, rollForStart } from './rules'
 import type { GameState } from './state'
 
 /** End the active player's turn without playing it out. */
@@ -38,6 +38,43 @@ describe('rounds', () => {
     const { round: _round, roundLimit: _limit, ...older } = createGame(['Ann', 'Bob'])
     expect(validateGameState(older)).toBe(true)
     expect(finishTurn(finishTurn(older as GameState)).round).toBe(2)
+  })
+})
+
+describe('the player who starts', () => {
+  const dice = (...values: number[]) => () => values.shift()!
+
+  it('is the one with the highest roll', () => {
+    expect(rollForStart(3, dice(1, 2, 6, 5, 3, 3))).toEqual({ seat: 1, total: 11 })
+  })
+
+  it('is settled by another roll of those who tie', () => {
+    expect(rollForStart(3, dice(5, 5, 1, 1, 6, 4, 2, 2, 3, 4))).toEqual({ seat: 2, total: 7 })
+  })
+
+  it('gives every seat the same chance', () => {
+    const wins = [0, 0, 0, 0]
+    let seed = 1
+    const die = () => { seed = (seed * 48271) % 2147483647; return 1 + seed % 6 }
+    for (let game = 0; game < 4000; game++) wins[rollForStart(4, die).seat]++
+    for (const count of wins) expect(count / 1000).toBeCloseTo(1, 0)
+  })
+
+  it('begins every round, also after going bankrupt', () => {
+    let game = createGame(['A', 'B', 'C'], { opening: { seat: 1, total: 9 } })
+    expect(game.current).toBe(1)
+    expect(validateGameState(game)).toBe(true)
+    const next = () => { game = endTurn({ ...game, phase: 'endTurn' }); return [game.current, game.round] }
+    expect([next(), next(), next()]).toEqual([[2, 1], [0, 1], [1, 2]])
+    game = { ...game, current: 2, players: game.players.map((player) => player.id === 1 ? { ...player, bankrupt: true, position: -1, cash: 0 } : player) }
+    expect([next(), next()]).toEqual([[0, 2], [2, 3]])
+  })
+
+  it('lets everyone finish the last round', () => {
+    let game: GameState = { ...createGame(['A', 'B'], { opening: { seat: 1, total: 9 }, roundLimit: 1 }), phase: 'endTurn' }
+    game = endTurn(game)
+    expect(game.phase).toBe('roll')
+    expect(endTurn({ ...game, phase: 'endTurn' }).phase).toBe('gameOver')
   })
 })
 

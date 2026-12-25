@@ -35,6 +35,11 @@ describe('getTurnRecap', () => {
     expect(summary(played([started, ended(0, 1), trade(assets(0, [6]), assets(300, [])), ended(1, 0)]))).toEqual([[2, 'trade']])
   })
 
+  it('gives the first turn to the player who won the roll for it', () => {
+    const opened: Draft = { actorId: null, type: 'gameStarted', playerIds: [0, 1, 2], opening: { playerId: 2, total: 11 } }
+    expect(summary(played([opened, bought(2, 3), ended(2, 0)]))).toEqual([[2, 'propertyPurchased']])
+  })
+
   it('credits an auction to its winner', () => {
     const game = played([started, ended(0, 1), moved(1, 6), { actorId: 1, type: 'auction', action: 'won', propertyIndex: 6, bidderId: 2, amount: 30 }, ended(1, 0)])
     expect(summary(game)).toEqual([[2, 'auction']])

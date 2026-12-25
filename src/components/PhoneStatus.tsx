@@ -42,6 +42,9 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
     .filter((event) => event.type !== 'turnEnded' && !(event.type === 'trade' && event.action === 'proposed'))
     .at(-1)
   const recap = getTurnRecap(game)
+  const startText = (opening?: { playerId: number; total: number }) => opening
+    ? interpolate(dictionary.log.startsFirst, { player: game.players.find(({ id }) => id === opening.playerId)?.name ?? '', total: opening.total })
+    : ui.panel.gameHasStarted
   // Between turns the dice lie as the last player left them.
   const lastRoll = (game.events ?? []).findLast((event) => event.type === 'diceRolled')?.dice
 
@@ -88,7 +91,7 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
         </ul>
       ) : latestEvent && (
         // The cards above the board already name the players, and the pieces show who is a computer.
-        <p className="phone-status__event">{latestEvent.type === 'gameStarted' ? ui.panel.gameHasStarted : describeGameEvent(latestEvent, game, language).replaceAll(` 🤖 (${ui.computerPlayer})`, '')}</p>
+        <p className="phone-status__event">{latestEvent.type === 'gameStarted' ? startText(latestEvent.opening) : describeGameEvent(latestEvent, game, language).replaceAll(` 🤖 (${ui.computerPlayer})`, '')}</p>
       )}
     </div>
   )

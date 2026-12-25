@@ -202,6 +202,8 @@ export type GameState = {
   bankruptcySummary: BankruptcySummary | null
   /** Current round, from 1: it advances when the turn passes back to the first remaining player. Optional for older saves. */
   round?: number
+  /** Seat that began the game, where every round starts; absent means the first seat. */
+  firstPlayer?: number
   /** Last round of the game, after which the highest net worth wins; null or absent means no limit. */
   roundLimit?: number | null
   /** Net worth of every player in seat order: at the start, then after each round. Absent in games started before it was kept. */
