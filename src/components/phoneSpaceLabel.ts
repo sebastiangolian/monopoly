@@ -9,6 +9,23 @@ const LONG_WORDS: Readonly<Record<string, string>> = {
   Częstochowa: 'Często|chowa',
   Wielkopolski: 'Wielko|polski',
   Południowy: 'Połud|niowy',
+  Tennessee: 'Tennes|see',
+  Boardwalk: 'Board|walk',
+  Kentucky: 'Ken|tucky',
+  Amsterdam: 'Amster|dam',
+  Rotterdam: 'Rotter|dam',
+  Edinburgh: 'Edin|burgh',
+  Barcelona: 'Barce|lona',
+  Marseille: 'Mar|seille',
+  Budapest: 'Buda|pest',
+  Warszawa: 'War|szawa',
+  Wodociągi: 'Wodo|ciągi',
+  Bydgoszcz: 'Byd|goszcz',
+  Białystok: 'Biały|stok',
+  Zakopane: 'Zako|pane',
+  Katowice: 'Kato|wice',
+  Szczecin: 'Szcze|cin',
+  Brussels: 'Brus|sels',
 }
 
 /** The name with soft hyphens in its long words, so that every browser breaks them in the same places. */

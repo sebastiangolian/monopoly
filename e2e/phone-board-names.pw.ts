@@ -14,7 +14,7 @@ const owned = {
 const editions = ['usa', 'europe', 'poland'] as const
 // The smallest letters allowed: 360 px wide phones get smaller spaces than current large ones.
 const viewports = [
-  { width: 412, height: 780, smallest: 7 },
+  { width: 412, height: 780, smallest: 8 },
   { width: 390, height: 664, smallest: 7 },
   { width: 360, height: 640, smallest: 6.5 },
   // An unfolded phone and a small tablet.
@@ -23,8 +23,8 @@ const viewports = [
   { width: 841, height: 673, smallest: 7 },
   { width: 1024, height: 768, smallest: 8 },
   { width: 1080, height: 810, smallest: 8 },
-  { width: 932, height: 430, smallest: 7 },
-  { width: 844, height: 390, smallest: 6.5 },
+  { width: 932, height: 430, smallest: 8 },
+  { width: 844, height: 390, smallest: 7 },
   // Small phones on their side show short names in the narrow top and bottom rows.
   { width: 667, height: 375, smallest: 5.8 },
 ] as const
