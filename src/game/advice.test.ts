@@ -36,6 +36,14 @@ describe('advice for beginners', () => {
     expect(getAdvice(mortgageProperty(noAuctions, 5))).toEqual({ type: 'buy', reason: 'completes' })
   })
 
+  it('tells to buy when the money is enough for the space, but not for a bid', () => {
+    const start = createGame(['Ann', 'Bob', 'Cid'])
+    const game: GameState = { ...start, phase: 'decision', owners: { 1: 0, 5: 0, 13: 0 }, players: start.players.map((player) => player.id === 0 ? { ...player, cash: 40, position: 3 } : player) }
+    expect(getAdvice(game)).toEqual({ type: 'raise', auction: true })
+    expect(getAdvice(mortgageProperty(game, 13))).toEqual({ type: 'buy', reason: 'completes' })
+    expect(getAdvice(mortgageProperty(mortgageProperty(game, 13), 5))).toEqual({ type: 'pass', reason: 'auction' })
+  })
+
   it('tells to raise the money and buy when there are no auctions', () => {
     expect(getAdvice({ ...deciding({ 8: 0, 9: 0, 5: 0 }, 40), houseRules: ['noAuctions'] })).toEqual({ type: 'raise', auction: false })
   })

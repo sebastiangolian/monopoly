@@ -55,32 +55,32 @@ function getMortgageCandidates(state: GameState, playerId: number) {
     .sort((a, b) => a.score - b.score || a.index - b.index)
 }
 
-/** True when the computer would not drop out of an auction at once for want of cash. */
-function canBid(state: GameState, playerId: number): boolean {
+/** True when a computer would not drop out of an auction at once for want of cash. */
+export function canBid(state: GameState, playerId: number): boolean {
   return state.players[state.current].cash >= computerCashReserve(state, playerId) + getMinimumBid(state)
 }
 
 /**
- * The next mortgage that brings a computer the price of the space which completes its colour, railroads or utilities;
- * null when it has the money, cannot raise enough, or the space completes nothing. Its complete colours are not touched
+ * The mortgages that bring a computer the price of the space which completes its colour, railroads or utilities;
+ * none when it has the money, cannot raise enough, or the space completes nothing. Its complete colours are not touched
  * for it. In an auction a computer keeps a reserve, so the sum has to be enough for a first bid on top of that.
  */
-export function chooseMortgageForPurchase(state: GameState, playerId: number): number | null {
-  if (missingMoney(state) === null || !completesGroup(state, playerId)) return null
+export function chooseMortgagesForPurchase(state: GameState, playerId: number): number[] {
+  if (missingMoney(state) === null || !completesGroup(state, playerId)) return []
   const position = state.players[state.current].position
   const group = (index: number) => { const { space } = getEdition(state.editionId).spaces[index]; return space.type === 'property' ? space.group : space.type }
   let after = state
-  let first: number | null = null
+  const chosen: number[] = []
   const auctions = !state.houseRules?.includes('noAuctions')
   for (const { index, complete } of getMortgageCandidates(state, playerId)) {
     if (complete || group(index) === group(position)) continue
     const next = mortgageProperty(after, index)
     if (next === after) continue
-    first ??= index
+    chosen.push(index)
     after = next
-    if (missingMoney(after) === null && (auctions ? canBid(after, playerId) : true)) return first
+    if (missingMoney(after) === null && (!auctions || canBid(after, playerId))) return chosen
   }
-  return null
+  return []
 }
 
 /** Choose one legal liquidation step; domain rules remain responsible for legality. */

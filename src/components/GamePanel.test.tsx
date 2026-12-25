@@ -640,6 +640,16 @@ describe('Manage properties house-building actions', () => {
     expect(offTurn).toContain('Hotels can only be built during your own turn')
   })
 
+  it('names missing cash as the reason only when cash is missing', () => {
+    const reason = getUi('en').panel.notEnoughCashUnmortgage
+    const jailed = (cash: number): GameState => {
+      const base = ownedBrownGroup()
+      return { ...base, phase: 'jail', mortgaged: [baltic], players: base.players.map((player, index) => index === base.current ? { ...player, cash, inJail: true, position: 10 } : player) }
+    }
+    expect(renderPanel(jailed(10), false)).toContain(reason)
+    expect(renderPanel(jailed(1500), false)).not.toContain(reason)
+  })
+
   it('calls the hotel upgrade action with the selected property index', () => {
     const game: GameState = {
       ...ownedBrownGroup(),

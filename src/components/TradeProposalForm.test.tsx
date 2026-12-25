@@ -2,8 +2,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import TradeProposalForm from './TradeProposalForm'
 import { SPACES } from '../board/spaces'
-import { createGame } from '../game/rules'
-import type { GameState } from '../game/state'
+import { advanceComputerState } from '../game/ai/driver'
+import { counterTrade, createGame, getCounterTable, proposeTrade } from '../game/rules'
+import type { GameState, TradeAssets } from '../game/state'
 import type { Language } from '../i18n/types'
 
 const index = (name: string) => SPACES.findIndex((space) => space.name === name)
@@ -94,5 +95,51 @@ describe('trade proposal form', () => {
     const markup = render(game)
     expect(markup.match(/<input type="checkbox" disabled=""/g)).toHaveLength(2)
     expect(markup).toContain('aria-label="Its colour group has buildings"')
+  })
+})
+
+describe('the form for a counter-offer', () => {
+  /** Ann, a computer, has made an offer to Bob, who answers with these terms. */
+  const renderCounter = (game: GameState, offer: TradeAssets, request: TradeAssets) => renderToStaticMarkup(
+    <TradeProposalForm game={getCounterTable(game)!} language="en" proposerId={1} counter={{ game, partnerId: 0, offer, request }} onSubmit={vi.fn()} onClose={vi.fn()} />,
+  )
+
+  it('promises just what the computer answers, also near the end of a game with a round limit', () => {
+    let seed = 11
+    const random = (limit: number) => { seed = (seed * 48271) % 2147483647; return seed % limit }
+    const spaces = [1, 3, 5, 6, 8, 9, 12, 15, 16, 18, 19, 25]
+    const answers = { yes: 0, no: 0 }
+    for (let round = 0; round < 400; round++) {
+      const base = createGame(['Ann', 'Bob', 'Cid'])
+      const owners = Object.fromEntries(spaces.map((space) => [space, random(3)]))
+      const pick = (owner: number): TradeAssets => ({ cash: random(2) ? random(500) : 0, properties: spaces.filter((space) => owners[space] === owner && !random(3)), jailFreeCards: [] })
+      const game = proposeTrade({
+        ...base, owners, phase: 'endTurn', firstPlayer: random(3), ...(random(2) && { roundLimit: 20, round: 16 + random(5) }),
+        players: base.players.map((player) => player.id === 0 ? { ...player, controller: 'computer', difficulty: (['easy', 'normal', 'hard'] as const)[random(3)] } : player),
+      } as GameState, 0, 1, pick(0), pick(1))
+      if (game.phase !== 'trade') continue
+      const own = game.trade!
+      const [offer, request] = random(3) ? [pick(1), pick(0)] : [{ ...own.request }, { ...own.offer, cash: Math.max(0, own.offer.cash + random(60) - 30) }]
+      const countered = counterTrade(game, offer, request)
+      if (countered === game) continue
+      const after = countered.phase === 'trade' ? advanceComputerState(countered, () => 0.5) : countered
+      const accepted = after.events!.at(-1)!.type !== 'trade' || (after.events!.at(-1) as { action?: string }).action !== 'rejected'
+      expect(renderCounter(game, offer, request).includes('likes this offer'), JSON.stringify({ own, offer, request })).toBe(accepted)
+      answers[accepted ? 'yes' : 'no']++
+    }
+    expect(answers.yes).toBeGreaterThan(40)
+    expect(answers.no).toBeGreaterThan(40)
+  })
+
+  it('never advises to take less than the computer has offered itself', () => {
+    const base = createGame(['Ann', 'Bob'])
+    const game = advanceComputerState({
+      ...base, phase: 'endTurn', owners: { 6: 0, 8: 0, 9: 1 },
+      players: base.players.map((player) => player.id === 0 ? { ...player, controller: 'computer', difficulty: 'hard' } : player),
+    }, () => 0.5)
+    const { offer, request } = game.trade!
+    expect(renderCounter(game, request, offer)).toContain('likes this offer')
+    const greedy = renderCounter(game, request, { ...offer, cash: offer.cash + 300 })
+    expect(greedy).toMatch(/Ask[^<]*\$300/)
   })
 })

@@ -264,6 +264,8 @@ const PRICE_STEP = 10
  * The least cash that turns a refusal into a yes: first less is asked for, then more is given.
  * Null when the computer agrees already, or would not even for all the cash of the proposer. The proposer keeps
  * the interest for mortgaged properties, which is due at once, and never pays only to have the offer accepted.
+ * With a counter-offer, `judged` is the game as the computer sees it when it decides, and `ownTerms` the sum it has
+ * offered itself for the same goods.
  */
 export function cashToAgree(
   state: GameState,
@@ -271,9 +273,10 @@ export function cashToAgree(
   recipientId: number,
   offer: TradeAssets,
   request: TradeAssets,
+  { judged = state, ownTerms = null }: { judged?: GameState; ownTerms?: number | null } = {},
 ): { offer: number; request: number } | null {
-  const refuses = (cash: { offer: number; request: number }) =>
-    tradeRefusal(state, proposerId, recipientId, { ...offer, cash: cash.offer }, { ...request, cash: cash.request }) !== null
+  const refuses = (cash: { offer: number; request: number }) => !(ownTerms !== null && cash.request - cash.offer <= ownTerms) &&
+    tradeRefusal(judged, proposerId, recipientId, { ...offer, cash: cash.offer }, { ...request, cash: cash.request }) !== null
   const paid = offer.cash - request.cash
   const nothingToGet = request.properties.length === 0 && request.jailFreeCards.length === 0
   const cash = state.players.find((player) => player.id === proposerId)?.cash ?? 0
@@ -288,6 +291,7 @@ export function cashToAgree(
     if (refuses(split(middle))) refused = middle
     else accepted = middle
   }
-  const price = split(Math.min(most, Math.ceil(accepted / PRICE_STEP) * PRICE_STEP))
+  // Nobody has to give more than for the sum the computer has offered itself.
+  const price = split(Math.min(most, Math.ceil(accepted / PRICE_STEP) * PRICE_STEP, ownTerms === null ? most : -ownTerms))
   return validateTrade(state, proposerId, recipientId, { ...offer, cash: price.offer }, { ...request, cash: price.request }) ? price : null
 }

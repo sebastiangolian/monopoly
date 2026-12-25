@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode, type Ref } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
-import { ownedBy, validateTrade } from '../game/rules'
+import { getOwnTerms, ownedBy, validateTrade } from '../game/rules'
 import { cashToAgree, tradeRefusal } from '../game/ai/trade-strategy'
 import type { DeckName, GameState, TradeAssets } from '../game/state'
 import type { Language } from '../i18n/types'
@@ -21,8 +21,8 @@ type Props = {
   proposerId: number
   /** A property of another player that the form asks for from the start. */
   wantedProperty?: number | null
-  /** The offer this one answers, seen by the player who answers; its proposer is the only partner. */
-  counter?: { partnerId: number; offer: TradeAssets; request: TradeAssets }
+  /** The offer this one answers, seen by the player who answers; its proposer is the only partner. `game` is the real one, with that offer. */
+  counter?: { game: GameState; partnerId: number; offer: TradeAssets; request: TradeAssets }
   sectionRef?: Ref<HTMLElement>
   onSubmit: (recipientId: number, offer: TradeAssets, request: TradeAssets) => void
   onClose: () => void
@@ -122,9 +122,11 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
     const request = { cash: Number(requestCash), properties: requestProperties, jailFreeCards: requestCards }
     if (!validateTrade(game, proposerId, recipientPlayer.id, offer, request)) return null
     const say = (text: string) => interpolate(text, { player: recipientPlayer.name })
-    const refusal = tradeRefusal(game, proposerId, recipientPlayer.id, offer, request)
+    const judged = counter?.game ?? game
+    const ownTerms = counter ? getOwnTerms(judged, offer, request) : null
+    const refusal = ownTerms !== null && request.cash - offer.cash <= ownTerms ? null : tradeRefusal(judged, proposerId, recipientPlayer.id, offer, request)
     if (!refusal) return { text: say(ui.panel.computerLikesTrade) }
-    const price = cashToAgree(game, proposerId, recipientPlayer.id, offer, request)
+    const price = cashToAgree(game, proposerId, recipientPlayer.id, offer, request, { judged, ownTerms })
     // Asked for cash and nothing else, it simply wants something for it.
     if (!price) return { text: say(request.properties.length + request.jailFreeCards.length > 0 ? ui.panel.computerNeverAgrees : ui.panel.computerWantsMore) }
     return {

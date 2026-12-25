@@ -60,6 +60,8 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       await page.keyboard.press('Escape')
       await expect(sheet).toBeVisible()
       expect(await read(page)).toMatchObject({ phase: 'trade', proposer: 0 })
+      // The keyboard is back on the button that opened the form, not on Reject.
+      await expect(counter).toBeFocused()
       await counter.click()
       // Pennsylvania Railroad on top of the cash.
       await form.locator('fieldset').nth(1).locator('.trade-form__chip').last().click()
