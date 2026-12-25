@@ -244,6 +244,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Follow-ups about failed saves, unreadable logs and narrow screens | #286 |
 | The focus follows the next step of a turn on phones | #287 |
 | Long games stay quick: the log opens in steps | #288 |
+| The focus and the help work in Safari before 17.4 | #289 |
 
 ## Definition of done (version 1.0)
 

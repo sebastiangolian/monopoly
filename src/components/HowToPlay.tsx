@@ -6,6 +6,7 @@ import type { Language } from '../i18n/types'
 import BuildingIcon from './BuildingIcon'
 import { SpaceArt } from './SpaceArt'
 import TabIcon from './TabIcon'
+import { isShown } from './isShown'
 
 const FIGURES: Readonly<Record<HowToPlayTopic, ReactNode>> = {
   turn: <SpaceArt name="go" />,
@@ -25,7 +26,7 @@ export default function HowToPlay({ language }: { language: Language }) {
   const close = () => {
     setOpen(false)
     // Inside the closed Settings menu the button is hidden; the menu's own button is the way back.
-    const back = button.current?.checkVisibility() ? button.current : button.current?.closest('.header__settings')?.querySelector<HTMLElement>('.header__settings-button')
+    const back = button.current && isShown(button.current) ? button.current : button.current?.closest('.header__settings')?.querySelector<HTMLElement>('.header__settings-button')
     back?.focus()
   }
   return (
