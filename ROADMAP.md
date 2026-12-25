@@ -217,6 +217,10 @@ Phones showed a small board without names above a form. The board now fills the 
 | A long name no longer squeezes the space card | #252 |
 | Computers have short names: Ada, Leo, Mia and Tom | #253 |
 | A more compact new game form with computers | #254 |
+| The board beside its controls on every tablet on its side | #256 |
+| Propose a trade from the details of a space | #257 |
+| Restart and bankruptcy questions answered in every phone layout | #258 |
+| Double taps, the automatic end of a turn and a half-filled form | #259 |
 
 ## Definition of done (version 1.0)
 
