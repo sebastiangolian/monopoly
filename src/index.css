@@ -826,13 +826,14 @@ body {
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
 }
-.how-to-play__header > button {
+.how-to-play .how-to-play__header > button {
   flex: none;
+  font-size: min(1rem, 5vw);
   white-space: nowrap;
 }
 .how-to-play h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: min(1.25rem, 6.4vw);
 }
 .how-to-play__goal {
   margin: 0;
@@ -1036,6 +1037,70 @@ body {
   border-radius: 50%;
   background: var(--player-color);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 35%);
+}
+/* The piece on the new game screen opens the choice of pieces. */
+.setup .setup__piece {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  /* The tap area is larger than the piece and takes no room from the name. */
+  margin: -0.4rem -0.25rem -0.4rem -0.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+}
+.setup__piece::after {
+  content: '';
+  position: absolute;
+  right: 0.1rem;
+  bottom: 0.1rem;
+  box-sizing: border-box;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 1px solid #6b7280;
+  border-radius: 50%;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%231f2937' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.500l3 3 3-3'/%3E%3C/svg%3E") center / 0.75rem no-repeat;
+}
+.piece-choice__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0.9rem min(1rem, 4vw) 0;
+}
+@media (min-width: 30rem) {
+  .piece-choice__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.piece-choice > p {
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+}
+.piece-choice .piece-choice__list button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.6rem 0.25rem;
+  border: 1px solid var(--color-border, #d1d5db);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font-size: min(0.85rem, 4.6vw);
+  overflow-wrap: normal;
+}
+.piece-choice .piece-choice__list button[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+.piece-choice__list .setup__player-token {
+  width: min(3rem, 14vw);
+  height: min(3rem, 14vw);
 }
 /* A saved game: the edition and every player's piece and cash. */
 .saved-game {

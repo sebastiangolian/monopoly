@@ -1,3 +1,4 @@
+import { isPiece } from './pieces'
 import { DEFAULT_EDITION_ID, EDITIONS } from '../editions'
 import { SPACES } from '../board/spaces'
 import { CARDS } from './cards'
@@ -78,6 +79,7 @@ function isPlayer(value: unknown, index: number): value is Player {
     isInteger(value.cash) &&
     (value.bankrupt ? value.position === -1 : isInteger(value.position, 0, SPACES.length - 1)) &&
     typeof value.color === 'string' &&
+    (value.piece === undefined || isPiece(value.piece)) &&
     typeof value.inJail === 'boolean' &&
     (value.inJail ? value.position === jailPosition : value.jailAttempts === 0) &&
     isInteger(value.jailAttempts, 0, 3) &&

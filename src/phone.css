@@ -3605,10 +3605,16 @@
     gap: 0.35rem;
   }
 
+  /* Enlarged text stops growing where the three names would leave their cards. */
   .setup__edition {
+    min-width: 0;
     min-height: 2.75rem;
-    padding: 0.45rem;
+    padding: min(0.45rem, 2vw);
     text-align: center;
+  }
+
+  .setup__edition strong {
+    font-size: min(1rem, 5vw);
   }
 
   .setup__edition-description {
@@ -3656,8 +3662,8 @@
 
   .setup__player .setup__segmented label {
     min-height: 2.75rem;
-    padding-inline: 0.35rem;
-    font-size: 0.8rem;
+    padding-inline: min(0.35rem, 2vw);
+    font-size: min(0.8rem, 4.6vw);
   }
 
   /* One row for the difficulty too, so that four players fit with fewer swipes. */
@@ -3690,7 +3696,7 @@
 
   .setup__length .setup__segmented label {
     min-height: 2.75rem;
-    font-size: 0.8rem;
+    font-size: min(0.8rem, 4vw);
   }
 
   form.setup > .setup__start {

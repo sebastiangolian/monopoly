@@ -31,6 +31,8 @@ export type Player = {
   position: number
   /** Token colour (CSS colour), distinct per player. */
   color: string
+  /** The chosen playing piece; a game from before the choice has the piece of the seat. */
+  piece?: number
   /** Sent to Jail (by three doubles or Go To Jail). */
   inJail: boolean
   /** Failed doubles attempts made in the current Jail stay; reset on release. */

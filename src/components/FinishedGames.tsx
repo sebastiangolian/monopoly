@@ -40,7 +40,7 @@ export default function FinishedGames({ language, replacesSavedGame = false, onO
               <ol>
                 {game.players.map((player, place) => (
                   <li key={player.seat} className={place === 0 ? 'is-winner' : undefined} style={{ '--player-color': PLAYER_COLORS[player.seat] } as CSSProperties}>
-                    <span className="setup__player-token" data-player-number={player.seat + 1} aria-hidden="true"><TokenFigure index={player.seat} /></span>
+                    <span className="setup__player-token" data-player-number={player.seat + 1} aria-hidden="true"><TokenFigure figure={player.piece ?? player.seat} /></span>
                     <span className="finished-games__name">{player.name}</span>
                     <span className="finished-games__worth">{player.bankrupt ? ui.panel.bankrupt.replace(/[()]/g, '') : formatCurrency(player.netWorth, edition, language)}</span>
                   </li>

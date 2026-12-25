@@ -12,7 +12,7 @@ A classic-rules Monopoly game for 2–4 players on one device: people taking tur
 
 1. Open the [live game](https://sebastiangolian.github.io/monopoly/).
 2. Choose the board edition: USA, Europe or Poland.
-3. Add 2–4 players. Set each one to **Human** or **Computer** (easy, normal or hard); at least one must be human.
+3. Add 2–4 players. Set each one to **Human** or **Computer** (easy, normal or hard); at least one must be human. Tap the piece next to a name to choose another one.
 4. Choose the game length: no limit, or 10, 20 or 30 rounds.
 5. Select **Start game**. Each player starts on GO with $1,500 (or the same amount in the edition's currency). The game rolls the dice for everyone, and the highest roll starts.
 6. Share the device and pass it to the player whose turn is shown. Computer players act on their own; you can change their speed, pause them or skip to your turn. They trade with each other and make you offers when both sides gain.
