@@ -1982,6 +1982,13 @@
     line-height: 1.15;
   }
 
+  /* The piece is on its way; the next roll waits for it. */
+  .mobile-action-bar__actions > button[aria-disabled='true'] {
+    border-color: #a7b8af;
+    background: #a7b8af;
+    color: #17231d;
+  }
+
   .mobile-action-bar__actions:has(> .mobile-action-bar__secondary:not(.mobile-action-bar__trade)) > button {
     padding-inline: 0.35rem;
     font-size: clamp(0.75rem, 3.6vmin, 0.95rem);

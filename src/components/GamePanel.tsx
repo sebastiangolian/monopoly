@@ -70,6 +70,8 @@ type GamePanelProps = {
   onRejectTrade?: () => void
   onNewGame: () => void
   onRestart: () => void
+  /** A piece is on its way: the next roll has to wait for it. */
+  moving?: boolean
   /** Increments when Restart is chosen in the header's Settings menu (Stage 56). */
   restartRequest?: number
   /** A new object opens the trade form with that property of another player already chosen. */
@@ -82,6 +84,7 @@ export default function GamePanel({
   game,
   language = 'en',
   phone = false,
+  moving = false,
   computerTurnSpeed = 'normal',
   onComputerTurnSpeedChange,
   computerActionsPaused = false,
@@ -926,7 +929,7 @@ export default function GamePanel({
               {canSkipToHumanTurn && <button type="button" className="mobile-action-bar__secondary" onClick={onSkipToHumanTurn}>{dictionary.game.skipToHuman}</button>}
             </>
           )}
-          {!computerActs && game.phase === 'roll' && <button type="button" onClick={onRoll}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>}
+          {!computerActs && game.phase === 'roll' && <button type="button" onClick={onRoll} aria-disabled={moving || undefined}>{game.doublesCount > 0 ? ui.panel.rollAgain : ui.panel.rollDice}</button>}
           {!computerActs && game.phase === 'endTurn' && <button type="button" className={turnEndsItself ? 'is-ending' : undefined} onClick={onEndTurn}>{dictionary.game.endTurn}</button>}
           {!computerActs && game.phase === 'debt' && game.debt && <>
             <button type="button" onClick={onPayDebt} disabled={!canPayDebt}>{interpolate(ui.panel.settleDebt, { amount: money(game.debt.amount) })}</button>
