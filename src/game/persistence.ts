@@ -276,6 +276,11 @@ function isGameEventHistory(value: unknown, players: readonly Player[]): value i
   })
 }
 
+/** One non-negative amount per seat and round. The chart it feeds is an extra, so a damaged one is only dropped. */
+function isWorthHistory(value: unknown, seats: number): boolean {
+  return Array.isArray(value) && value.every((round) => Array.isArray(round) && round.length === seats && round.every((worth) => isInteger(worth)))
+}
+
 function isGameState(value: unknown): value is GameState {
   if (!isRecord(value) || typeof value.editionId !== 'string' || !Object.hasOwn(EDITIONS, value.editionId)) return false
   const players = value.players
@@ -618,6 +623,7 @@ export function readGameSave(storage?: StorageLike): GameSaveReadResult {
       editionId: savedGame.editionId ?? DEFAULT_EDITION_ID,
       players: migratedPlayers,
       events: migratedEvents,
+      worthHistory: isWorthHistory(savedGame.worthHistory, savedGame.players.length) ? savedGame.worthHistory : undefined,
     }
     const withLog = { ...migratedGame, events: migratedEvents as GameEventHistory }
     if (validateGameState(withLog)) return { status: 'loaded', game: withLog }

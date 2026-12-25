@@ -2338,6 +2338,84 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* The players keep their colours; the dark edge makes the yellow line visible on a light surface. */
+.net-worth-chart__plot {
+  display: grid;
+  grid-template-rows: 10rem auto;
+  grid-template-columns: auto minmax(0, 1fr) 1.6rem;
+  margin-top: 0.75rem;
+}
+.net-worth-chart__axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-block: -0.5em;
+  padding-inline-end: 0.4rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.net-worth-chart__plot > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.net-worth-chart__plot > svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.net-worth-chart__plot > svg .net-worth-chart__grid { stroke: var(--color-border); stroke-width: 1; }
+.net-worth-chart__plot > svg .net-worth-chart__cursor { stroke: var(--color-text-muted); stroke-width: 1; }
+.net-worth-chart__plot > svg .net-worth-chart__edge { stroke: #17231d; stroke-width: 4; }
+.net-worth-chart__plot > svg .net-worth-chart__line { stroke-width: 2; }
+.net-worth-chart__pieces { position: relative; }
+.net-worth-chart .panel__standings-token {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--player-color);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
+}
+.net-worth-chart__pieces .panel__standings-token {
+  position: absolute;
+  inset-inline-end: 0;
+  translate: 0 -50%;
+}
+/* Half a thumb wider than the lines on each side, so the thumb stands under the chosen round. */
+.net-worth-chart .net-worth-chart__plot > input[type='range'] {
+  grid-column: 2;
+  width: calc(100% + 16px);
+  max-width: none;
+  margin: 0 -8px;
+  padding: 0;
+  accent-color: var(--color-primary);
+}
+.net-worth-chart__round ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(6rem, 40%), 1fr));
+  gap: 0.35rem 0.6rem;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.net-worth-chart__round li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (forced-colors: active) {
+  .net-worth-chart__plot > svg,
+  .net-worth-chart .panel__standings-token { forced-color-adjust: none; }
+}
 .panel__standings-scroll {
   width: 100%;
   max-width: 100%;
