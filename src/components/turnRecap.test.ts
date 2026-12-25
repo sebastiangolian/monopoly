@@ -40,6 +40,13 @@ describe('getTurnRecap', () => {
     expect(summary(played([opened, bought(2, 3), ended(2, 0)]))).toEqual([[2, 'propertyPurchased']])
   })
 
+  it('gives both sides a line when a swap completes a colour for each', () => {
+    const assets = (properties: number[]) => ({ cash: 0, properties, jailFreeCards: [] })
+    const swap: Draft = { actorId: 2, type: 'trade', action: 'accepted', proposerId: 1, recipientId: 2, offer: assets([29]), request: assets([24]) }
+    const game = played([started, ended(0, 1), swap, ended(1, 0)], { owners: { 21: 1, 23: 1, 24: 1, 26: 2, 27: 2, 29: 2 } })
+    expect(summary(game)).toEqual([[1, 'trade'], [2, 'trade']])
+  })
+
   it('credits an auction to its winner', () => {
     const game = played([started, ended(0, 1), moved(1, 6), { actorId: 1, type: 'auction', action: 'won', propertyIndex: 6, bidderId: 2, amount: 30 }, ended(1, 0)])
     expect(summary(game)).toEqual([[2, 'auction']])

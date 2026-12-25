@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
+import { groupsCompletedBy } from './completedGroups'
 import { describeGameEvent } from './GameLog'
 import MoneyTransfer from './MoneyTransfer'
 import { getMoneyMove, type MoneyMove } from './moneyMove'
@@ -9,7 +10,7 @@ import type { GameEvent } from '../game/events'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n'
-import { getUi } from '../i18n/ui'
+import { getUi, interpolate } from '../i18n/ui'
 
 type Props = { game: GameState; language: Language; movementPending?: boolean; /** Phones: shows who pays whom as pictures above the text. */ phone?: boolean }
 export type GameNotification = { eventId: number; message: string; skipped: number; move?: MoneyMove | null; /** The player whose turn begins. */ nextPlayerId?: number }
@@ -71,14 +72,17 @@ export default function GameNotifications({ game, language, movementPending = fa
     const unseen = events.filter((event) => event.id > lastSeenId.current)
     if (unseen.length === 0) return
 
-    const notifications = getUnseenNotifiableEvents(events, lastSeenId.current).map((event) => {
+    const ui = getUi(language)
+    // A trade is news only when it gives somebody a whole colour.
+    const notifications = unseen.filter((event) => isNotifiableGameEvent(event) || groupsCompletedBy(event, game).length > 0).map((event) => {
       const actor = event.actorId === null
         ? undefined
         : game.players.find((player) => player.id === event.actorId)
-      const description = describeGameEvent(event, game, language)
+      const description = [describeGameEvent(event, game, language), ...groupsCompletedBy(event, game).map(({ playerId, group }) =>
+        interpolate(ui.panel.ownsColour, { player: game.players.find((player) => player.id === playerId)?.name ?? '', group: ui.colourGroups[group] }))].join(' ')
       // On a phone the lit card and the pieces show who acts; the words stay short.
       const message = phone
-        ? description.replaceAll(` 🤖 (${getUi(language).computerPlayer})`, '')
+        ? description.replaceAll(` 🤖 (${ui.computerPlayer})`, '')
         : actor?.controller === 'computer'
         ? `${dictionary.game.computerActionAnnouncement.replace('{player}', actor.name)} ${description}`
         : description

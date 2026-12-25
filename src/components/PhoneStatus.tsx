@@ -13,6 +13,7 @@ import { SpaceArt } from './SpaceArt'
 import { SpaceIcon } from './SpaceIcon'
 import { getSpaceArt } from './spaceIcons'
 import TokenFigure from './TokenFigure'
+import { groupsCompletedBy } from './completedGroups'
 import { getTurnRecap, type TurnRecapEntry } from './turnRecap'
 
 type PhoneStatusProps = {
@@ -87,7 +88,7 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
       </div>
       {recap.length > 0 ? (
         <ul className="phone-status__recap" aria-label={ui.panel.recapTitle}>
-          {recap.map((entry) => <RecapRow key={entry.event.id} game={game} entry={entry} language={language} />)}
+          {recap.map((entry) => <RecapRow key={`${entry.event.id}-${entry.playerId}`} game={game} entry={entry} language={language} />)}
         </ul>
       ) : latestEvent && (
         // The cards above the board already name the players, and the pieces show who is a computer.
@@ -106,6 +107,9 @@ function RecapRow({ game, entry: { playerId, event, paid = 0 }, language }: { ga
   const player = game.players[index]
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const text = (() => {
+    // Nothing a player can do matters more to the others.
+    const colours = groupsCompletedBy(event, game).filter((completed) => completed.playerId === playerId)
+    if (colours.length > 0) return interpolate(ui.panel.recapOwnsColour, { group: colours.map(({ group }) => ui.colourGroups[group]).join(', ') })
     if (event.type === 'playerMoved') return interpolate(ui.panel.recapMoved, { space: edition.spaces[event.to].space.name })
     if (event.type === 'rentPaid') return interpolate(ui.panel.recapRent, { amount: money(paid), player: game.players.find(({ id }) => id === event.creditorId)?.name ?? '' })
     if (event.type === 'taxPaid' || (event.type === 'payment' && event.creditorId === null)) return interpolate(ui.panel.recapPaidBank, { amount: money(paid) })
