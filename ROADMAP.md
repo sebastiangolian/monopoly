@@ -273,6 +273,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Whole amounts on the player cards and in the news | #315 |
 | The log of one player | #316 |
 | Whole names in the group list and amounts that never break | #317 |
+| Text, dice and pieces that grow with a tablet | #318 |
 
 ## Definition of done (version 1.0)
 
