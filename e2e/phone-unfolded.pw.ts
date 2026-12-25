@@ -33,7 +33,7 @@ for (const viewport of [{ width: 673, height: 841 }, { width: 673, height: 730 }
   })
 }
 
-for (const viewport of [{ width: 841, height: 673 }, { width: 841, height: 600 }, { width: 1024, height: 768 }]) {
+for (const viewport of [{ width: 841, height: 673 }, { width: 841, height: 600 }, { width: 1024, height: 768 }, { width: 1080, height: 810 }, { width: 1099, height: 1000 }]) {
   test.describe(`on its side ${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true, e2eConfig: { dice: [1, 2] } })
 

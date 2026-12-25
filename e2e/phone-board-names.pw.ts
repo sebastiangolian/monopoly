@@ -22,6 +22,7 @@ const viewports = [
   { width: 820, height: 1180, smallest: 8 },
   { width: 841, height: 673, smallest: 7 },
   { width: 1024, height: 768, smallest: 8 },
+  { width: 1080, height: 810, smallest: 8 },
   { width: 932, height: 430, smallest: 7 },
   { width: 844, height: 390, smallest: 6.5 },
   // Small phones on their side show short names in the narrow top and bottom rows.

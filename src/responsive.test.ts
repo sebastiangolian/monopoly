@@ -102,8 +102,8 @@ describe('Stage 41 board-first layout contract', () => {
   })
 
   it('puts the action bar and the navigation beside the board on phones and small tablets on their side', () => {
-    expect(phoneCss).toMatch(/@media \(orientation: landscape\) and \(max-width: 1024px\) and \(max-height: 900px\)[\s\S]*?\.game-layout\s*\{[^}]*grid-template-columns:\s*var\(--phone-board-width\)/)
-    expect(phoneCss).toMatch(/@media \(orientation: landscape\) and \(max-width: 1024px\) and \(max-height: 900px\)[\s\S]*?\.mobile-panel-tabs\s*\{[^}]*order:\s*2/)
+    expect(phoneCss).toMatch(/@media \(orientation: landscape\) and \(max-width: 1099px\)[\s\S]*?\.game-layout\s*\{[^}]*grid-template-columns:\s*var\(--phone-board-width\)/)
+    expect(phoneCss).toMatch(/@media \(orientation: landscape\) and \(max-width: 1099px\)[\s\S]*?\.mobile-panel-tabs\s*\{[^}]*order:\s*2/)
   })
 })
 
