@@ -500,7 +500,7 @@ export default function GamePanel({
       {game.phase === 'debt' && !sheetsWait && game.debt && (
         <DebtSheet game={game} language={language} debt={game.debt} paymentQueue={paymentQueue} open={debtSheetOpen} sheetRef={debtDialogRef} bankruptcyDialogRef={bankruptcyDialogRef}
           canPayDebt={canPayDebt} confirmBankruptcy={confirmBankruptcy} onConfirmBankruptcy={askAboutBankruptcy} onPayDebt={onPayDebt} onDeclareBankruptcy={onDeclareBankruptcy}
-          onManage={() => { setHiddenSheetKey(debtKey); selectTab('properties') }} />
+          onManage={() => { setHiddenSheetKey(debtKey); selectTab('properties') }} onChange={onChangeGroup} onUndo={undo} />
       )}
       {counterTable && game.trade && (
         <TradeProposalForm
