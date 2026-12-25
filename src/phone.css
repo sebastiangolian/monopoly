@@ -3620,18 +3620,29 @@ form.setup {
   }
 }
 
-form.setup > .setup__start {
+/* What stops the game from starting stands with the button, never hidden behind it. */
+.setup__footer {
   position: sticky;
   bottom: 0;
   z-index: 2;
+  display: grid;
   flex: none;
+  gap: 0.6rem;
   margin: auto 0 calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  background: var(--color-surface);
   box-shadow: 0 0 0 0.6rem var(--color-surface);
+}
+.setup__footer > p {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 /* With the keyboard open the button would lie on the name being typed. These heights are left only
    then: a phone on its side without the keyboard is taller than 15rem or wider than 35rem. */
 @media (max-height: 15rem), (max-height: 28rem) and (max-width: 35rem) {
-  form.setup:has(.setup__player-name:focus) > .setup__start {
+  form.setup:has(.setup__player-name:focus) > .setup__footer {
     position: static;
   }
 }

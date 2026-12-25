@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures'
 
-// A tap on New game must not throw the saved game away; only starting a new one does.
+// A tap on New game must not throw the saved game away, and starting a new one puts it aside.
 
 for (const viewport of [{ width: 360, height: 640 }, { width: 640, height: 360 }, { width: 1280, height: 800 }]) {
   test(`the saved game waits until a new one starts at ${viewport.width}x${viewport.height}`, async ({ game, page }) => {
@@ -26,5 +26,7 @@ for (const viewport of [{ width: 360, height: 640 }, { width: 640, height: 360 }
     await page.reload()
     await expect(page.locator('.saved-game')).toContainText('Cara')
     await expect(page.locator('.saved-game')).not.toContainText('Alice')
+    await expect(page.locator('.other-games li')).toHaveCount(1)
+    await expect(page.locator('.other-games')).toContainText('Alice, Bob')
   })
 }

@@ -216,7 +216,7 @@ describe('Stage 41 shared game navigation', () => {
   it('shows Trade only for an active human proposer; Restart moved to Settings', () => {
     const humanMarkup = renderPanel(createGame(['Ann', 'Bob']), false)
     expect(humanMarkup).toContain('aria-label="Propose trade"')
-    expect(humanMarkup).not.toContain('>Restart</button>')
+    expect(humanMarkup).not.toContain('header__restart')
 
     const base = createGame(['Ann', 'Bot'])
     const computerGame: GameState = {
@@ -231,7 +231,7 @@ describe('Stage 41 shared game navigation', () => {
     const game: GameState = { ...createGame(['Ann', 'Bob']), phase: 'gameOver', winnerId: 0 }
     const markup = renderPanel(game, false)
     expect(markup).toContain('>New game</button>')
-    expect(markup).not.toContain('>Restart</button>')
+    expect(markup).not.toContain('header__restart')
   })
 })
 
@@ -855,7 +855,7 @@ describe('GamePanel payment queue', () => {
 
   it('has no Restart trigger in the panel (Stage 56: Restart lives in the Settings menu)', () => {
     const markup = renderPanel(createGame(['Ann', 'Bob']), false)
-    expect(markup).not.toContain('>Restart</button>')
+    expect(markup).not.toContain('header__restart')
     // The confirmation dialog itself stays in the panel and is covered by the Stage 56 e2e test.
     expect(markup).not.toContain('role="alertdialog"')
   })

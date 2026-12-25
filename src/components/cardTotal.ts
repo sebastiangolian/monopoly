@@ -17,8 +17,12 @@ export function getCardTotal(game: GameState): number | null {
       const paid = events.slice(at).find((event) => event.type === 'payment' && event.reason === 'repair')
       return paid?.type === 'payment' ? paid.amount : 0
     }
+    // Whoever went bankrupt over this very card was still asked to pay.
     case 'payEach':
-    case 'collectFromEach': return effect.amount * game.players.filter((player) => !player.bankrupt && player.id !== drawn.actorId).length
+    case 'collectFromEach': {
+      const since = new Set(events.slice(at).flatMap((event) => event.type === 'bankruptcy' ? [event.debtorId] : []))
+      return effect.amount * game.players.filter((player) => (!player.bankrupt || since.has(player.id)) && player.id !== drawn.actorId).length
+    }
     default: return null
   }
 }

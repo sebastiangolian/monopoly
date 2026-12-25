@@ -286,6 +286,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | A board with the player's own names | #328 |
 | Hard computers build boldly and win more | #329 |
 | What a repair or birthday card costs or brings in all | #330 |
+| Several unfinished games on one device | #331 |
 
 ## Definition of done (version 1.0)
 

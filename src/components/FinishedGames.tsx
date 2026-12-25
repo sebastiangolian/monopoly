@@ -7,14 +7,17 @@ import { PLAYER_COLORS } from '../game/rules'
 import type { GameState } from '../game/state'
 import { getDictionary } from '../i18n'
 import { finishedGamesTexts } from '../i18n/finishedGames'
+import type { KeepProblem } from '../i18n/otherGames'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
+import KeepAlert from './KeepAlert'
 import OpenGameFile from './OpenGameFile'
+import OtherGames from './OtherGames'
 import TokenFigure from './TokenFigure'
 import { useSteadyTap } from './useSteadyTap'
 
-/** A button on the new game screen for the games other than the new one: from a file, and those finished on this device. */
-export default function FinishedGames({ language, replacesSavedGame = false, onOpenGame }: { language: Language; replacesSavedGame?: boolean; onOpenGame?: (game: GameState) => void }) {
+/** A button on the new game screen for the games other than the new one: from a file, those not finished yet and those finished on this device. */
+export default function FinishedGames({ language, savedGame = null, keepProblem = null, onOpenGame }: { language: Language; savedGame?: GameState | null; keepProblem?: KeepProblem | null; onOpenGame?: (game: GameState) => void }) {
   const [games, setGames] = useState(readFinishedGames)
   const [open, setOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
@@ -24,6 +27,7 @@ export default function FinishedGames({ language, replacesSavedGame = false, onO
   const t = finishedGamesTexts[language]
   const ui = getUi(language)
   const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' })
+  const problem = <KeepAlert language={language} problem={keepProblem} className="finished-games__none" />
   const list = games.length === 0 ? <p className="finished-games__none">{t.none}</p> : (
     <>
       <section className="finished-games__wins" aria-labelledby="finished-games-wins">
@@ -70,7 +74,11 @@ export default function FinishedGames({ language, replacesSavedGame = false, onO
             <h2 id="finished-games-title">{t.title}</h2>
             <button type="button" onClick={(event) => event.currentTarget.closest('dialog')?.close()}>{getDictionary(language).common.close}</button>
           </header>
-          {onOpenGame ? <OpenGameFile language={language} replaces={replacesSavedGame} onOpen={onOpenGame}>{list}</OpenGameFile> : list}
+          {onOpenGame ? <OpenGameFile language={language} replaces={keepProblem?.result === 'no-room'} onOpen={onOpenGame} problem={problem}>
+            <OtherGames language={language} shown={savedGame} onPlay={onOpenGame} />
+            {problem}
+            {list}
+          </OpenGameFile> : list}
         </dialog>,
         document.body,
       )}

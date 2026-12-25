@@ -70,7 +70,9 @@ When sent to Jail, you can pay the $50 bail, use a Get Out of Jail Free card, or
 
 ### Save and resume
 
-The game saves automatically in this browser after every action and when you leave the app. Reloading the page resumes the saved game, including an in-progress turn, debt, auction or trade. The save is local to the browser and device; it is not synced between devices. Use **Restart** only when you want to discard the current game and return to setup. When the app and a browser tab are both open, they show the same game: a window you return to goes on with the latest state. Computer players wait while the app is in the background.
+The game saves automatically in this browser after every action and when you leave the app. Reloading the page resumes the saved game, including an in-progress turn, debt, auction or trade. The save is local to the browser and device; it is not synced between devices. **New game** in Settings asks whether to keep the current game for later or to delete it. When the app and a browser tab are both open, they show the same game: a window you return to goes on with the latest state. Computer players wait while the app is in the background.
+
+Several games can wait at the same time, for example one against computers and one with the family. Starting or opening another game puts the saved one among the **Unfinished games**, up to five of them; before a sixth takes the place of the oldest, the game asks. They are listed below the saved game and under **Games** on the new game screen.
 
 To go on with a game on another device, choose **Save the game to a file** in Settings. A phone offers to send the file straight to another one. There, open it with **New game → Games → Open a game from a file**. The file is a copy: both devices can go on from the same moment.
 

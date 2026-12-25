@@ -4,9 +4,9 @@ import { test, expect } from './fixtures'
 // once (in the board centre), and Restart is in the Settings menu instead of the Game tab.
 
 const locales = [
-  { code: 'en', settings: 'Settings', restart: 'Restart' },
-  { code: 'pl', settings: 'Ustawienia', restart: 'Rozpocznij od nowa' },
-  { code: 'es', settings: 'Ajustes', restart: 'Reiniciar' },
+  { code: 'en', settings: 'Settings', restart: 'New game' },
+  { code: 'pl', settings: 'Ustawienia', restart: 'Nowa gra' },
+  { code: 'es', settings: 'Ajustes', restart: 'Nueva partida' },
 ] as const
 const editions = ['usa', 'europe', 'poland'] as const
 
@@ -75,8 +75,8 @@ test.describe('390x844 phone action bar', () => {
 test('Restart from Settings asks for confirmation and Cancel keeps the game', async ({ game, page }) => {
   await game.startGame()
   await page.getByRole('button', { name: 'Settings' }).click()
-  await page.getByRole('button', { name: 'Restart' }).click()
-  const confirmation = page.getByRole('alertdialog', { name: 'Restart game?' })
+  await page.getByRole('button', { name: 'New game' }).click()
+  const confirmation = page.getByRole('alertdialog', { name: 'Start a new game?' })
   await expect(confirmation).toBeVisible()
   await confirmation.getByRole('button', { name: 'Cancel' }).click()
   await expect(confirmation).toHaveCount(0)
@@ -84,7 +84,7 @@ test('Restart from Settings asks for confirmation and Cancel keeps the game', as
   await expect(page.getByRole('button', { name: 'Settings' })).toBeFocused()
 
   await page.getByRole('button', { name: 'Settings' }).click()
-  await page.getByRole('button', { name: 'Restart' }).click()
-  await page.getByRole('button', { name: 'Confirm restart' }).click()
+  await page.getByRole('button', { name: 'New game' }).click()
+  await page.getByRole('button', { name: 'Delete this game' }).click()
   await expect(page.locator('form.setup')).toBeVisible()
 })

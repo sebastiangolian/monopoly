@@ -49,7 +49,7 @@ test.describe('while the card waits', () => {
     await expect(card).toBeVisible({ timeout: 8_000 })
     await page.locator('.header__settings-button').tap()
     await page.locator('.header__restart').tap()
-    await page.getByRole('alertdialog').getByRole('button').first().tap()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete this game' }).tap()
     await page.locator('.setup__start').tap()
     await expect(page.locator('.board')).toBeVisible()
     await expect(card).toHaveCount(0)

@@ -92,7 +92,7 @@ test.describe('a new game after a restart', () => {
     })
     await page.locator('.header__settings-button').tap()
     await page.locator('.header__restart').tap()
-    await page.getByRole('alertdialog').getByRole('button').first().tap()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete this game' }).tap()
     await page.locator('.setup__start').tap()
     await page.locator(roll).tap()
     await expect(card).toContainText('Get Out of Jail Free', { timeout: 8_000 })

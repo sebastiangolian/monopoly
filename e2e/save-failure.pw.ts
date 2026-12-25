@@ -68,7 +68,7 @@ test.describe('later in the game', () => {
     await expect(page.locator('.save-failure')).toHaveCount(0)
     await page.locator('.header__settings-button').tap()
     await page.locator('.header__restart').tap()
-    await page.getByRole('alertdialog').getByRole('button').first().tap()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete this game' }).tap()
     await page.locator('.setup__start').tap()
     await expect(page.locator('.save-failure')).toBeVisible()
   })

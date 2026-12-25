@@ -36,6 +36,13 @@ describe('the sum of a card', () => {
     expect(getCardTotal({ ...twoLeft, players: twoLeft.players.map((player) => player.id === 2 ? { ...player, bankrupt: true } : player) })).toBe(50)
   })
 
+  it('stays the same when somebody goes bankrupt over it', () => {
+    const drawn = draw('payEach')
+    const players = drawn.players.map((player) => player.id === 2 ? { ...player, bankrupt: true } : player)
+    const event = { ...drawn.events!.at(-1)!, type: 'bankruptcy', debtorId: 2, creditorId: 0, cashTransferred: 0, propertyIndices: [], jailFreeCardsReturned: [] } as NonNullable<GameState['events']>[number]
+    expect(getCardTotal({ ...drawn, players, events: [...drawn.events!, event] })).toBe(100)
+  })
+
   it('says nothing about a card that names its sum, and before any card', () => {
     expect(getCardTotal(draw('collect'))).toBeNull()
     expect(getCardTotal(draw('goToJail'))).toBeNull()
