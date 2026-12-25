@@ -9,6 +9,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1100, height: 600
       void game
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto('/')
+      await page.locator('input[name="game-length"][value="rounds"]').check()
       await page.locator('input[name="round-limit"][value="10"]').check()
       await page.locator('.setup__start').click()
       for (let turn = 0; turn < 4; turn++) {

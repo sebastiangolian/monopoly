@@ -33,6 +33,8 @@ export type GameEvent =
   | (GameEventBase & { type: 'playerChanged'; name: string; previousName: string; controller: PlayerController; previousController: PlayerController })
   /** A person took back the last purchase, building or mortgage, whose own events are gone. */
   | (GameEventBase & { type: 'undone' })
+  /** The current round has become the last one: the agreed time of play is over. */
+  | (GameEventBase & { type: 'lastRound'; reason: 'time' })
   | (GameEventBase & { type: 'turnEnded'; nextPlayerId: number; phase: Phase })
   | (GameEventBase & { type: 'gameWon'; winnerId: number })
 

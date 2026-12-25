@@ -7,6 +7,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import { LANGUAGES } from '../i18n/types'
+import { playTimeTexts } from '../i18n/playTime'
+import { TIME_LIMITS, type TimeLimit } from '../game/playTime'
 import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS, ROUND_LIMITS, type RoundLimit } from '../game/rules'
 import type { ComputerDifficulty, GameState, PlayerController } from '../game/state'
 import { choosePiece, piecesOfSeats } from '../game/pieces'
@@ -42,6 +44,7 @@ type SetupProps = {
   initialDifficulties?: (ComputerDifficulty | null)[]
   initialPieces?: number[]
   initialRoundLimit?: RoundLimit
+  initialTimeLimit?: TimeLimit
   initialHouseRules?: readonly HouseRule[]
   initialHeadStart?: readonly number[]
   /** Called with everything chosen so far, so that leaving the form does not lose it. */
@@ -51,7 +54,7 @@ type SetupProps = {
   savedGame?: GameState | null
   /** Why the saved game cannot simply wait; a second tap goes on all the same. */
   keepProblem?: KeepProblem | null
-  onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string, roundLimit: RoundLimit, pieces: number[], houseRules: HouseRule[], headStart: number[]) => void
+  onStart: (names: string[], controllers: PlayerController[], difficulties: (ComputerDifficulty | null)[], editionId: string, roundLimit: RoundLimit, pieces: number[], houseRules: HouseRule[], headStart: number[], timeLimit: TimeLimit) => void
 }
 
 export default function Setup({
@@ -62,6 +65,7 @@ export default function Setup({
   initialDifficulties,
   initialPieces,
   initialRoundLimit = null,
+  initialTimeLimit = null,
   initialHouseRules = [],
   initialHeadStart = [],
   onDraft,
@@ -106,6 +110,9 @@ export default function Setup({
   const extra = headStart.filter((seat) => count > seat)
   const extraTitle = interpolate(headStartTexts[language].title, { amount: formatCurrency(getHeadStart(getEdition(editionId)), getEdition(editionId), language) })
   const [validationError, setValidationError] = useState(false)
+  const [timeLimit, setTimeLimit] = useState<TimeLimit>(initialTimeLimit)
+  const time = playTimeTexts[language]
+  const length = timeLimit !== null ? 'time' : roundLimit !== null ? 'rounds' : 'none'
   const canRemovePlayer = count > MIN_PLAYERS
   const [names, setNames] = useState<string[]>(() =>
     Array.from({ length: MAX_PLAYERS }, (_, i) => initialNames?.[i] ?? (initialControllers?.[i] === 'computer' ? getComputerName(i) : interpolate(t.defaultPlayerName, { number: i + 1 }))),
@@ -123,9 +130,9 @@ export default function Setup({
   }, [language, t.defaultPlayerName])
 
   useEffect(() => {
-    onDraft?.({ names, controllers, difficulties, pieces, count, editionId, roundLimit, houseRules, headStart })
+    onDraft?.({ names, controllers, difficulties, pieces, count, editionId, roundLimit, timeLimit, houseRules, headStart })
     // Only a choice of the player makes a new draft.
-  }, [names, controllers, difficulties, pieces, count, editionId, roundLimit, houseRules, headStart])
+  }, [names, controllers, difficulties, pieces, count, editionId, roundLimit, timeLimit, houseRules, headStart])
 
   useInputInView()
 
@@ -140,7 +147,7 @@ export default function Setup({
           setValidationError(true)
           return
         }
-        onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit, pieces.slice(0, count), houseRules, extra)
+        onStart(names.slice(0, count), controllers.slice(0, count), controllers.slice(0, count).map((controller, index) => controller === 'computer' ? difficulties[index] ?? 'normal' : null), editionId, roundLimit, pieces.slice(0, count), houseRules, extra, timeLimit)
       }}
     >
       <div className="setup__heading">
@@ -231,14 +238,37 @@ export default function Setup({
       <fieldset className="setup__length">
         <legend>{t.gameLength}</legend>
         <div className="setup__segmented">
-          {ROUND_LIMITS.map((limit) => (
-            <label key={limit ?? 'none'}>
-              <input type="radio" name="round-limit" value={limit ?? ''} checked={roundLimit === limit} aria-describedby="round-limit-hint" onChange={() => setRoundLimit(limit)} />
-              {' '}<span>{limit === null ? t.noRoundLimit : interpolate(t.roundCount, { count: limit })}</span>
+          {([['none', t.noRoundLimit], ['rounds', time.byRounds], ['time', time.byTime]] as const).map(([value, label]) => (
+            <label key={value}>
+              <input type="radio" name="game-length" value={value} checked={length === value} aria-describedby="round-limit-hint" onChange={() => {
+                setRoundLimit(value === 'rounds' ? 20 : null)
+                setTimeLimit(value === 'time' ? 60 : null)
+              }} />
+              {' '}<span>{label}</span>
             </label>
           ))}
         </div>
-        <p id="round-limit-hint" className="setup__length-hint">{roundLimit !== null ? t.roundLimitHint : houseRules.includes('firstBankruptcy') ? rules.untilBankruptcy : t.noRoundLimitHint}</p>
+        {length === 'rounds' && (
+          <div className="setup__segmented" role="radiogroup" aria-label={time.byRounds}>
+            {ROUND_LIMITS.filter((limit) => limit !== null).map((limit) => (
+              <label key={limit}>
+                <input type="radio" name="round-limit" value={limit} checked={roundLimit === limit} onChange={() => setRoundLimit(limit)} />
+                {' '}<span>{interpolate(t.roundCount, { count: limit })}</span>
+              </label>
+            ))}
+          </div>
+        )}
+        {length === 'time' && (
+          <div className="setup__segmented" role="radiogroup" aria-label={time.byTime}>
+            {TIME_LIMITS.map((limit) => (
+              <label key={limit}>
+                <input type="radio" name="time-limit" value={limit} checked={timeLimit === limit} onChange={() => setTimeLimit(limit)} />
+                {' '}<span>{interpolate(time.minutes, { count: limit })}</span>
+              </label>
+            ))}
+          </div>
+        )}
+        <p id="round-limit-hint" className="setup__length-hint">{length === 'time' ? time.hint : length === 'rounds' ? t.roundLimitHint : houseRules.includes('firstBankruptcy') ? rules.untilBankruptcy : t.noRoundLimitHint}</p>
       </fieldset>
       <details className="setup__house-rules">
         <summary>

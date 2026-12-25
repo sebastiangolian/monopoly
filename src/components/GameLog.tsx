@@ -9,6 +9,7 @@ import { getUi } from '../i18n/ui'
 import { changePlayerTexts } from '../i18n/changePlayer'
 import { getHeadStart } from '../game/headStart'
 import { headStartTexts } from '../i18n/headStart'
+import { playTimeTexts } from '../i18n/playTime'
 import { undoTexts } from '../i18n/undo'
 import { houseRuleTexts } from '../i18n/houseRules'
 import { logFilterTexts } from '../i18n/logFilter'
@@ -131,6 +132,7 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
         property: new Intl.ListFormat(language).format(run.map((built) => property(built.propertyIndex))),
       })
     }
+    case 'lastRound': return playTimeTexts[language].log
     case 'undone': return interpolate(undoTexts[language].log, { player: actor })
     case 'playerChanged': {
       const texts = changePlayerTexts[language]

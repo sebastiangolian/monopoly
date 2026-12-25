@@ -211,6 +211,10 @@ export type GameState = {
   firstPlayer?: number
   /** Last round of the game, after which the highest net worth wins; null or absent means no limit. */
   roundLimit?: number | null
+  /** Agreed minutes of play; when they are over the current round becomes the `roundLimit`. */
+  timeLimit?: number
+  /** Milliseconds played so far, up to the last turn that is over; only with a time limit. */
+  playedMs?: number
   /** The players ended the game before it was over by itself. */
   finishedEarly?: true
   /** House rules of this game; absent means the classic rules. */

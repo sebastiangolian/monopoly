@@ -57,6 +57,8 @@ import { adoptSaveFromElsewhere, forgetGameSave, GAME_SAVE_KEY, isEarlierMoment,
 import { changePlayer } from './game/change-player'
 import { bidUpTo } from './game/autoBid'
 import { finishNow } from './game/finish-now'
+import { addPlayedTime } from './game/playTime'
+import { usePlayTime } from './components/usePlayTime'
 import { finishNowTexts } from './i18n/finishNow'
 import { askMore } from './game/haggle'
 import { isReversible, takeBack, type Move } from './game/undo'
@@ -314,6 +316,10 @@ export default function App() {
     return () => window.clearTimeout(timeout)
   }, [cardStop, cardReader, computerActionsPaused, changingPlayer])
 
+  // The clock of a game with a time limit runs in one window, while somebody can play.
+  usePlayTime(leadsComputers && !computerActionsPaused && Boolean(game?.timeLimit) && game?.phase !== 'gameOver', changedGames, `${game?.round}:${game?.current}`,
+    (milliseconds) => setGame((current) => current && addPlayedTime(current, milliseconds)))
+
   // Starting or resuming a game removes the setup form, and New game opens it; discard any scroll
   // position the browser introduced while focusing its submit button.
   useEffect(() => {
@@ -349,12 +355,12 @@ export default function App() {
                   <button type="button" onClick={backToSavedGame}>{ui.backToSavedGame}</button>
                 </p>
               )}
-              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialPieces={setup.pieces} initialRoundLimit={setup.roundLimit} initialHouseRules={setup.houseRules} initialHeadStart={setup.headStart} onDraft={(draft) => { setupDraft.current = draft }} savedGame={savedGame} keepProblem={keepProblem} onOpenGame={playInstead} onStart={(names, controllers, difficulties, editionId, roundLimit, pieces, houseRules, headStart) => {
-                const nextSetup = { names, controllers, difficulties, pieces, count: names.length, editionId, roundLimit, houseRules, headStart }
+              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialPieces={setup.pieces} initialRoundLimit={setup.roundLimit} initialTimeLimit={setup.timeLimit} initialHouseRules={setup.houseRules} initialHeadStart={setup.headStart} onDraft={(draft) => { setupDraft.current = draft }} savedGame={savedGame} keepProblem={keepProblem} onOpenGame={playInstead} onStart={(names, controllers, difficulties, editionId, roundLimit, pieces, houseRules, headStart, timeLimit) => {
+                const nextSetup = { names, controllers, difficulties, pieces, count: names.length, editionId, roundLimit, timeLimit, houseRules, headStart }
                 setSetup(nextSetup)
                 persistLastSetup(nextSetup)
                 if (!keepSavedGame()) return
-                play(createAppGame(withDistinctComputerNames(names, controllers), editionId, controllers, difficulties, roundLimit, pieces, houseRules, headStart))
+                play(createAppGame(withDistinctComputerNames(names, controllers), editionId, controllers, difficulties, roundLimit, pieces, houseRules, headStart, timeLimit))
               }} />
             </>
           )}

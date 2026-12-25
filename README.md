@@ -13,7 +13,7 @@ A classic-rules Monopoly game for 2–4 players on one device: people taking tur
 1. Open the [live game](https://sebastiangolian.github.io/monopoly/).
 2. Choose the board edition: USA, Europe or Poland, or **Your own** to name the streets, railroads and utilities yourself. The money and the cards then come from one of the three editions.
 3. Add 2–4 players. Set each one to **Human** or **Computer** (easy, normal or hard); at least one must be human. Tap the piece next to a name to choose another one.
-4. Choose the game length: no limit, or 10, 20 or 30 rounds.
+4. Choose the game length: no limit, 10, 20 or 30 rounds, or 30 to 120 minutes.
 5. Select **Start game**. Each player starts on GO with $1,500 (or the same amount in the edition's currency). The game rolls the dice for everyone, and the highest roll starts.
 6. Share the device and pass it to the player whose turn is shown. Computer players act on their own; you can change their speed, pause them or skip to your turn. When every person is bankrupt, **Show the result** plays the rest of the game at once. **Finish the game** in Settings ends a game at any time: debts are paid, and the highest net worth wins. They trade with each other and make you offers when both sides gain.
 
@@ -63,7 +63,7 @@ A whole turn fits on one screen that never scrolls. The cards at the top show ev
 
 ### Win
 
-The game ends when only one player remains solvent. With a round limit it also ends after the last round, and the highest net worth wins. Net worth is cash, plus the price of owned spaces (the mortgage value while mortgaged), plus the building cost of houses and hotels. Ties go to the player with more cash. The Players tab shows everyone's net worth during the game, and the game over screen shows the final standings and game statistics.
+The game ends when only one player remains solvent. With a round limit it also ends after the last round, and the highest net worth wins. With a time limit the round in which the time runs out is the last one; pauses, time in the background and more than five minutes for a single turn do not count. Net worth is cash, plus the price of owned spaces (the mortgage value while mortgaged), plus the building cost of houses and hotels. Ties go to the player with more cash. The Players tab shows everyone's net worth during the game, and the game over screen shows the final standings and game statistics.
 
 A chart shows how everyone's net worth changed from round to round; move the slider to see the amounts of one round. **Share the result** hands it to another app as a short message. **Games** on the new game screen lists the last 30 games finished on this device and who won how often.
 
@@ -96,14 +96,14 @@ The game implements the classic 40-space board and these rules. Amounts are for 
 - **Cards and Jail:** Chance and Community Chest cards, including movement, payments, repairs, collecting from or paying other players, Jail and Get Out of Jail Free; Jail bail and doubles attempts.
 - **Payments and bankruptcy:** rent and other mandatory payments, partial payments and debt resolution; raise funds by selling buildings and mortgaging properties; bankruptcy to the bank or another player, transfer of assets and elimination.
 - **House rules (optional):** a Free Parking pot that collects taxes, bail and other payments to the bank; double pay for a roll that ends exactly on GO; no auctions, so a space nobody buys stays with the bank; four random spaces for everyone from the start; an end at the first bankruptcy, when the highest net worth wins. Chosen players can get a head start of $500, for example a child who plays with adults.
-- **Trading and finish:** player-to-player trades of cash, properties and Get Out of Jail Free cards; winner and final standings when all but one player are bankrupt, or by net worth after an optional round limit.
+- **Trading and finish:** player-to-player trades of cash, properties and Get Out of Jail Free cards; winner and final standings when all but one player are bankrupt, or by net worth after an optional limit of rounds or time.
 - **Persistence:** automatic local save and resume after reload, with validation and recovery for invalid or unsupported saves; a game can be moved to another device in a file.
 
 ## Scope and limitations
 
 - **One device only.** Players take turns on the same screen. There is no online multiplayer, matchmaking or accounts.
 - **Three printed editions and one board of your own.** USA, Europe and Poland boards; on your own board only the names change. One such board is kept on the device; a saved game or a game file carries its names with it. Three languages: English, Polish and Spanish interface. Space names belong to the edition and are not translated.
-- **Five optional house rules**, all off by default, and the round limit. There is no Speed Die or other variant.
+- **Five optional house rules**, all off by default, and the limit of rounds or time. There is no Speed Die or other variant.
 - **Income Tax is a fixed $200 payment.** The alternative percentage-based tax rule found in some editions is not offered.
 - **Saves stay in the current browser.** They are not cloud-backed up or synced between devices; clearing browser storage can remove a save and the list of finished games. A file made with **Save the game to a file** is the only copy outside the browser. When the browser cannot store the game, for example because the device is full, a notice says so during the game.
 - **PWA support depends on the browser and device.** Where supported, install the app using the browser's native installation option (for example, Chrome's install control or menu). The app does not display its own install banner or button. Offline availability is provided after the app's assets have been cached by a successful visit; installation and offline support vary by browser and device.

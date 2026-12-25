@@ -1248,13 +1248,14 @@ body {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
-/* Four equal choices across the form, so the labels fit on a phone too. */
+/* Equal choices across the form, so the labels fit on a phone too. */
 .setup__length .setup__segmented {
   display: grid;
   grid-column: 1;
   grid-row: auto;
   justify-self: stretch;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
 }
 .setup__length .setup__segmented label {
   justify-content: center;

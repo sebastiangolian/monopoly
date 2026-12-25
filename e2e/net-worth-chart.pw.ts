@@ -19,6 +19,7 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
         await page.addInitScript((value) => localStorage.setItem('monopoly-language', value), locale)
         await page.goto('/')
         // The sticky Start button can lie on the choice on the smallest screen.
+        await page.locator('input[name="game-length"][value="rounds"]').evaluate((input: HTMLInputElement) => input.click())
         await page.locator('input[name="round-limit"][value="10"]').evaluate((input: HTMLInputElement) => input.click())
         await page.locator('.setup__start').tap()
         for (let step = 0; step < 8; step++) await primary(page).tap()

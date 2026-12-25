@@ -3769,7 +3769,7 @@ form.setup {
     text-align: end;
   }
 
-  .setup__length:has(input[value='']:checked) > .setup__length-hint {
+  .setup__length:has(input[value='none']:checked) > .setup__length-hint {
     display: none;
   }
 }

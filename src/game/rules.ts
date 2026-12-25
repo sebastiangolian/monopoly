@@ -51,7 +51,7 @@ export function rollForStart(players: number, rollDie: () => number): OpeningRol
 
 export function createGame(
   names: readonly string[],
-  options: { seed?: number; shuffle?: Shuffle; editionId?: string; roundLimit?: number | null; opening?: OpeningRoll; pieces?: readonly number[]; houseRules?: readonly HouseRule[]; /** Seats that get more cash than the others. */ headStart?: readonly number[] } = {},
+  options: { seed?: number; shuffle?: Shuffle; editionId?: string; roundLimit?: number | null; /** Minutes. */ timeLimit?: number | null; opening?: OpeningRoll; pieces?: readonly number[]; houseRules?: readonly HouseRule[]; /** Seats that get more cash than the others. */ headStart?: readonly number[] } = {},
 ): GameState {
   const edition = getEdition(options.editionId ?? DEFAULT_EDITION_ID)
   const seed = options.seed ?? 0x6d2b79f5
@@ -89,6 +89,7 @@ export function createGame(
     bankruptcySummary: null,
     round: 1,
     roundLimit: options.roundLimit ?? null,
+    ...(options.timeLimit ? { timeLimit: options.timeLimit } : {}),
     ...(options.houseRules?.length ? { houseRules: [...options.houseRules] } : {}),
     worthHistory: [players.map(({ cash }) => cash)],
     winnerId: null,
