@@ -284,6 +284,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | What is still owed after a partial payment, in words | #326 |
 | A board with the player's own names | #327 |
 | Hard computers build boldly and win more | #328 |
+| What a repair or birthday card costs or brings in all | #329 |
 
 ## Definition of done (version 1.0)
 
