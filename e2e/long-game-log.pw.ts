@@ -28,9 +28,11 @@ for (const viewport of [{ width: 360, height: 640 }, { width: 844, height: 390 }
     await expect(earlier).toBeInViewport({ ratio: 1 })
     await earlier.click()
     await expect(entries).toHaveCount(200)
+    await expect(entries.nth(100), 'reading goes on at the first added entry').toBeFocused()
     await earlier.click()
     await expect(entries).toHaveCount(250)
     await expect(earlier).toHaveCount(0)
+    await expect(entries.nth(200)).toBeFocused()
     await expect(entries.last()).toContainText('#1')
   })
 }

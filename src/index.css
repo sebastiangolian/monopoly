@@ -4376,10 +4376,17 @@ fieldset:disabled > legend {
   .setup__segmented label:has(input:checked),
   .setup__edition:has(input:checked) .setup__edition-text,
   .panel .mobile-panel-tabs button[aria-selected='true'],
-  .trade-form__chip:has(input:checked) {
+  .panel .trade-form__chip:has(input:checked) {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
+  }
+
+  /* Smaller texts inside a choice have colours of their own; the pieces of the players keep theirs. */
+  .setup__edition:has(input:checked) .setup__edition-text *,
+  .panel .trade-form__chip:has(input:checked)::after,
+  .panel .trade-form__chip:has(input:checked) :not([data-player-number], [data-player-number] *, svg, svg *) {
+    color: inherit;
   }
 
   .setup__edition:has(input:checked),

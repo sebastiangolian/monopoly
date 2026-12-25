@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import type { GameEvent } from '../game/events'
@@ -117,6 +117,15 @@ export default function GameLog({ game, language = 'en' }: GameLogProps) {
   const t = getDictionary(language).log
   const [shown, setShown] = useState(LOG_PAGE_SIZE)
   const earlier = Math.max(0, events.length - shown)
+  // Reading goes on at the first of the entries that were added; the button may be gone.
+  const lastEntryRef = useRef<Element | null>(null)
+  useEffect(() => {
+    const added = lastEntryRef.current?.nextElementSibling
+    lastEntryRef.current = null
+    if (!(added instanceof HTMLElement)) return
+    added.tabIndex = -1
+    added.focus({ preventScroll: true })
+  }, [shown])
   return (
     <section className="game-log" aria-labelledby="game-log-heading">
       <div className="game-log__header">
@@ -137,7 +146,10 @@ export default function GameLog({ game, language = 'en' }: GameLogProps) {
           ))}
           {earlier > 0 && (
             <li className="game-log__earlier">
-              <button type="button" onClick={() => setShown((count) => count + LOG_PAGE_SIZE)}>{interpolate(t.showEarlier, { count: earlier })}</button>
+              <button type="button" onClick={(event) => {
+                lastEntryRef.current = event.currentTarget.closest('li')?.previousElementSibling ?? null
+                setShown((count) => count + LOG_PAGE_SIZE)
+              }}>{interpolate(t.showEarlier, { count: earlier })}</button>
             </li>
           )}
         </ol>

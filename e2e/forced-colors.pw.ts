@@ -38,6 +38,13 @@ for (const viewport of [{ width: 390, height: 740 }, { width: 844, height: 390 }
       expect(await outline(page.locator('.player-hud__card:not(.is-current)').first())).not.toBe('solid')
       const pip = page.locator('.phone-status .die__pip').first()
       expect(await background(pip)).not.toBe(await background(page.locator('.phone-status .die__face').first()))
+      await page.locator('.mobile-action-bar__trade').tap()
+      const partner = page.locator('.trade-form__partner:has(input:checked)').first()
+      await expect(partner).toBeVisible()
+      expect(await partner.evaluate((node) => {
+        const { backgroundColor, color } = getComputedStyle(node)
+        return { backgroundColor, color }
+      }), 'the chosen partner is readable').toEqual(systemColours)
     })
   })
 }
