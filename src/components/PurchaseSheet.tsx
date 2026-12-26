@@ -2,9 +2,11 @@ import type { Ref } from 'react'
 import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getGameView } from './gameView'
+import { getNextRollRisk } from '../game/reach'
 import { missingMoney } from '../game/rules'
 import { houseRuleTexts } from '../i18n/houseRules'
 import { interpolate } from '../i18n/ui'
+import { reachTexts } from '../i18n/reach'
 import { raiseMoneyTexts } from '../i18n/raiseMoney'
 import { debtPlanTexts } from '../i18n/debtPlan'
 import { carryOut, getRaisePlan } from '../game/raisePlan'
@@ -40,9 +42,11 @@ export default function PurchaseSheet({ game, language, sheetRef, spaceName, hin
   const plan = getRaisePlan(game)
   const raisable = plan?.enough ? plan : null
   const price = priceFor(game.players[game.current].position)
+  const player = game.players[game.current]
+  const risk = player.cash >= price ? getNextRollRisk(game, player.id, player.cash - price) : null
   const purchaseSpace = board[game.players[game.current].position]
   return (
-    <section ref={sheetRef} className="contextual-decision mobile-game-sheet panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" aria-describedby={`purchase-decision-description${hints ? ' purchase-advice' : ''} purchase-pass-hint`} tabIndex={-1} data-game-sheet="purchase">
+    <section ref={sheetRef} className="contextual-decision mobile-game-sheet panel__purchase-decision" role="dialog" aria-modal="true" aria-labelledby="purchase-decision-heading" aria-describedby={`purchase-decision-description${risk ? ' purchase-risk' : ''}${hints ? ' purchase-advice' : ''} purchase-pass-hint`} tabIndex={-1} data-game-sheet="purchase">
       <h2 id="purchase-decision-heading">{ui.panel.buyProperty}</h2>
       <p id="purchase-decision-description" className={`panel__auction-property${purchaseSpace.type === 'property' ? ` space--group-${purchaseSpace.group}` : ''}`}>
         <span
@@ -55,6 +59,7 @@ export default function PurchaseSheet({ game, language, sheetRef, spaceName, hin
       <RentStrip game={game} index={game.players[game.current].position} language={language} />
       <GroupProgress game={game} index={game.players[game.current].position} language={language} />
       {game.players[game.current].cash >= price && <p className="panel__purchase-cash">{ui.panel.cashAfterPurchase} <strong>{money(game.players[game.current].cash - price)}</strong></p>}
+      {risk && <p id="purchase-risk" className="panel__purchase-risk">{interpolate(reachTexts[language].risk, { percent: risk.percent, amount: money(risk.highest) })}</p>}
       {raisable && <p className="panel__money-short"><strong>{interpolate(debtPlanTexts[language].short, { amount: money(missing ?? 0) })}</strong> {describePlan(raisable, game, language)}</p>}
       {hints && <AdviceNote id="purchase-advice" game={game} language={language} />}
       <p id="purchase-pass-hint" className="panel__purchase-hint">{game.houseRules?.includes('noAuctions') ? houseRuleTexts[language].passHint : ui.panel.passHint}</p>

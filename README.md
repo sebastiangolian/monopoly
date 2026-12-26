@@ -27,7 +27,7 @@ The new game screen remembers the players, edition, length and house rules of th
 
 1. Select **Roll** and move clockwise by the total of the two dice. Passing or landing on GO pays $200.
 2. Follow the instruction for the space:
-   - Buy an unowned property, railroad or utility, or pass. A passed or unaffordable purchase goes to auction, where every player can bid, including the one who passed.
+   - Buy an unowned property, railroad or utility, or pass. A passed or unaffordable purchase goes to auction, where every player can bid, including the one who passed. The sheet warns when the cash left after buying may not cover your next roll.
    - Pay rent to the owner, or pay the listed tax.
    - Draw and resolve a Chance or Community Chest card.
    - Follow the Jail instructions when sent there.
