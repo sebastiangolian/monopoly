@@ -2,7 +2,7 @@ import { useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
-import { clearFinishedGames, countWins, readFinishedGames, type FinishedGame } from '../game/finished-games'
+import { clearFinishedGames, countRecords, readFinishedGames, type FinishedGame } from '../game/finished-games'
 import { PLAYER_COLORS } from '../game/rules'
 import type { GameState } from '../game/state'
 import { getDictionary } from '../i18n'
@@ -38,7 +38,7 @@ export default function FinishedGames({ language, savedGame = null, keepProblem 
     <>
       <section className="finished-games__wins" aria-labelledby="finished-games-wins">
         <h3 id="finished-games-wins">{t.wins}</h3>
-        <ul>{countWins(games).map(({ name, wins }) => <li key={name}><span>{name}</span> <strong>{wins}</strong></li>)}</ul>
+        <ul>{countRecords(games).map(({ name, wins, games: played }) => <li key={name}><span>{name}</span> <strong>{interpolate(t.record, { wins, games: played })}</strong></li>)}</ul>
       </section>
       <h3 className="finished-games__heading">{t.finished}</h3>
       <ol className="finished-games__list">
