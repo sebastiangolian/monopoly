@@ -79,7 +79,9 @@ export function readLastSetup(storage?: PreferenceStorage): GameSetup {
 export function persistLastSetup(setup: GameSetup, storage?: PreferenceStorage): void {
   try {
     const target = storage ?? (typeof window === 'undefined' ? undefined : window.localStorage)
-    target?.setItem(LAST_SETUP_STORAGE_KEY, JSON.stringify(setup))
+    // The form keeps an entry for every seat, also for those without a player.
+    const seats = <T>(all: readonly T[]) => all.slice(0, setup.count)
+    target?.setItem(LAST_SETUP_STORAGE_KEY, JSON.stringify({ ...setup, names: seats(setup.names), controllers: seats(setup.controllers), difficulties: seats(setup.difficulties) }))
   } catch {
     // The new game screen stays usable when browser storage is disabled.
   }

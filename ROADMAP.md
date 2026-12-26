@@ -328,6 +328,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Games with five and six players | #370 |
 | What each of five others did since your turn, and whole words on the main button | #371 |
 | A Spanish board | #372 |
+| A player's own board sent as a link | #373 |
 
 ## Definition of done (version 1.0)
 

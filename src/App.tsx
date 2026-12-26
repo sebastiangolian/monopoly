@@ -69,6 +69,9 @@ import { adviceTexts } from './i18n/advice'
 import { colourPatternTexts } from './i18n/colourPatterns'
 import { applyColourPatterns, persistColourPatterns, readColourPatterns } from './components/colourPatterns'
 import KeepAlert from './components/KeepAlert'
+import SharedBoard from './components/SharedBoard'
+import { replaceOwnBoardDraft } from './game/own-board'
+import type { OwnBoard } from './editions/own'
 import OtherGames from './components/OtherGames'
 import type { KeepProblem } from './i18n/otherGames'
 import { persistLastSetup, readLastSetup } from './game/setup-preferences'
@@ -150,6 +153,7 @@ export default function App() {
   const [changedGames, setChangedGames] = useState(0)
   const [finishRequest, setFinishRequest] = useState(0)
   const [colourPatterns, setColourPatterns] = useState(readColourPatterns)
+  const [takenBoards, setTakenBoards] = useState(0)
   const askedAt = useRef(0)
   const keepSavedGame = (instead?: GameState): boolean => {
     if (!savedGame) return true
@@ -190,6 +194,16 @@ export default function App() {
   const backToSavedGame = () => {
     setSetup(setupDraft.current)
     setSettingUpNewGame(false)
+  }
+
+  /** A board from a link is chosen in the new game form, also in the one that comes after this game. */
+  const takeBoard = (editionId: string, board: OwnBoard) => {
+    replaceOwnBoardDraft(board)
+    setupDraft.current = { ...setupDraft.current, editionId }
+    setSetup(setupDraft.current)
+    persistLastSetup(setupDraft.current)
+    setTakenBoards((count) => count + 1)
+    if (!game) setSettingUpNewGame(true)
   }
 
   useEffect(() => applyColourPatterns(colourPatterns), [colourPatterns])
@@ -341,6 +355,7 @@ export default function App() {
       <div className="app">
         <Header title={GAME_TITLE} language={language} onLanguageChange={setLanguage} />
         <PwaUpdatePrompt game={game} language={language} />
+        <SharedBoard language={language} chosenEdition={() => setupDraft.current.editionId} onTake={takeBoard} />
         <main className="app__main app__main--start">
           <StartHero />
           {savedGame && !settingUpNewGame ? (
@@ -365,7 +380,7 @@ export default function App() {
                   <button type="button" onClick={backToSavedGame}>{ui.backToSavedGame}</button>
                 </p>
               )}
-              <Setup language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialPieces={setup.pieces} initialRoundLimit={setup.roundLimit} initialTimeLimit={setup.timeLimit} initialHouseRules={setup.houseRules} initialHeadStart={setup.headStart} onDraft={(draft) => { setupDraft.current = draft }} savedGame={savedGame} keepProblem={keepProblem} onOpenGame={playInstead} onStart={(names, controllers, difficulties, editionId, roundLimit, pieces, houseRules, headStart, timeLimit) => {
+              <Setup key={takenBoards} language={language} initialNames={setup.names} initialCount={setup.count} initialEditionId={setup.editionId} initialControllers={setup.controllers} initialDifficulties={setup.difficulties} initialPieces={setup.pieces} initialRoundLimit={setup.roundLimit} initialTimeLimit={setup.timeLimit} initialHouseRules={setup.houseRules} initialHeadStart={setup.headStart} onDraft={(draft) => { setupDraft.current = draft }} savedGame={savedGame} keepProblem={keepProblem} onOpenGame={playInstead} onStart={(names, controllers, difficulties, editionId, roundLimit, pieces, houseRules, headStart, timeLimit) => {
                 const nextSetup = { names, controllers, difficulties, pieces, count: names.length, editionId, roundLimit, timeLimit, houseRules, headStart }
                 setSetup(nextSetup)
                 persistLastSetup(nextSetup)
@@ -468,6 +483,7 @@ export default function App() {
         )}
       </>} />
       <PwaUpdatePrompt game={game} language={language} />
+        <SharedBoard language={language} chosenEdition={() => setupDraft.current.editionId} onTake={takeBoard} />
       {saveFailure === 'shown' && <SaveFailureNotice language={language} onDismiss={() => setSaveFailure('dismissed')} />}
       <main className="app__main">
         <div className="game-layout">

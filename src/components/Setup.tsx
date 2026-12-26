@@ -1,3 +1,8 @@
+import { GAME_TITLE } from '../brand'
+import { boardLink } from '../game/shared-board'
+import { sharedBoardTexts } from '../i18n/sharedBoard'
+import { useShare } from './useShare'
+import { isTouchDevice } from './touchDevice'
 import { HOUSE_RULES, type HouseRule } from '../game/houseRules'
 import { formatCurrency } from '../editions/format'
 import { getHeadStart } from '../game/headStart'
@@ -119,6 +124,7 @@ export default function Setup({
   )
 
   const [pieces, setPieces] = useState(() => piecesOfSeats(initialPieces))
+  const [shared, share] = useShare(isTouchDevice())
 
   useEffect(() => {
     setNames((current) => current.map((name, index) => {
@@ -180,7 +186,14 @@ export default function Setup({
           </span>
         </label>
         {ownEdition && (
-          <p className="setup__own-board"><strong>{ownEdition.name}</strong> <button ref={editBoardRef} type="button" onClick={() => setEditingBoard(true)}>{own.edit}</button></p>
+          <div className="setup__own-board">
+            <strong>{ownEdition.name}</strong>
+            <span className="setup__own-board-actions">
+              <button ref={editBoardRef} type="button" onClick={() => setEditingBoard(true)}>{own.edit}</button>
+              <button type="button" onClick={() => { void share(interpolate(sharedBoardTexts[language].message, { game: GAME_TITLE, board: ownEdition.name }), boardLink(editionId, window.location.origin + import.meta.env.BASE_URL)) }}>{sharedBoardTexts[language].share}</button>
+            </span>
+            <span role="status">{shared && sharedBoardTexts[language][shared]}</span>
+          </div>
         )}
       </fieldset>
       {editingBoard && <OwnBoardEditor language={language} board={ownBoard ?? emptyOwnBoard(editionId)} onChange={typeOwnBoard} onSave={setEditionId} onClose={() => {
