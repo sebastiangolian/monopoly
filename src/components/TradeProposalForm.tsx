@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode, type Ref } from 'react'
+import { useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import { getOwnTerms, ownedBy, validateTrade } from '../game/rules'
@@ -43,6 +43,7 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
   const board = edition.spaces.map(({ space }) => space)
   const money = (amount: number) => formatCurrency(amount, edition, language)
   const partners = game.players.filter((candidate) => !candidate.bankrupt && candidate.id !== proposerId && (!counter || candidate.id === counter.partnerId))
+  const longestWord = Math.max(...partners.flatMap((partner) => partner.name.split(/\s+/)).map((word) => word.length))
   const start = counter ?? proposal
   // With a single possible partner there is nothing to choose.
   const [recipient, setRecipient] = useState(wantedProperty !== null ? String(game.owners[wantedProperty]) : partners.length === 1 ? String(partners[0].id) : '')
@@ -157,7 +158,8 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
         if (!validateTrade(game, proposerId, Number(recipient), offer, request)) return
         onSubmit(Number(recipient), offer, request)
       }}>
-        <div role="radiogroup" aria-labelledby="trade-recipient-label" className="trade-form__partners">
+        {/* CSS sizes the names so that the longest word fits its card. */}
+        <div role="radiogroup" aria-labelledby="trade-recipient-label" className="trade-form__partners" style={{ '--longest': longestWord } as CSSProperties}>
           <span id="trade-recipient-label" className="trade-form__partners-label">{ui.panel.tradeWith}</span>
           {partners.map((partner) => (
             <label key={partner.id} className="trade-form__chip trade-form__partner">
