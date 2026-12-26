@@ -56,7 +56,7 @@ A whole turn fits on one screen that never scrolls. The cards at the top show ev
 - In a trade, tap the deeds to choose them and set the cash with − and +. Streets of a colour group with buildings are locked, because the rules do not let them change hands. The hand-over screen shows whose turn it is to look at the offer. A line under the deeds says who would own a whole colour after the trade. With a computer, the form also says whether it likes the offer or wants more, and one tap sets the sum it would take. When a computer makes the offer, you can ask for more once: it agrees, or names its last word.
 - An offer can be accepted, rejected or answered with a counter-offer: the same form opens with the two sides turned around. The other player, or the computer, decides then, and the turn goes on where it was.
 - Tap one of your own spaces to build, mortgage or pay a mortgage back right there; tap another player's space to propose a trade for it.
-- Tap any space to see its price, owner and rents; swipe sideways or use the buttons to move to the next property.
+- Tap any space to see its price, owner and rents, and whose next roll can end there with what chance; swipe sideways or use the buttons to move to the next property.
 - Pinch or double-tap the board to zoom in.
 - On Android, the back gesture closes what you opened: a tab, a space, a trade or the settings. It never answers a decision.
 - Tablets and computers use the same layout with a larger board and larger text. Where there is room under the players, the latest purchases, payments, cards and trades are listed.
