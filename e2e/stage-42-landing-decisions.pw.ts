@@ -76,7 +76,7 @@ test.describe('Stage 42 landing decisions and notifications', () => {
       await selectors.textbox(page, 'Player 1 name').fill('Alice')
       await selectors.textbox(page, 'Player 2 name').fill('Bot')
       await selectors.button(page, 'Start game').click()
-      await selectComputerSpeed(page, 'fast')
+      await selectComputerSpeed(page, 'normal')
 
       // Alice rolls 1+3 to Income Tax; Bot rolls 1+2 from GO to Baltic Avenue.
       await selectors.button(page, /^(Roll dice|Roll again)$/).click()

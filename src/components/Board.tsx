@@ -27,6 +27,8 @@ type BoardProps = {
   /** Phones only: elsewhere the card stands beside the board during the move. */
   /** The card of a computer player goes by itself after a moment (`show`), stays while the computers are paused (`hold`) or does not stop the piece (`skip`). */
   computerCards?: 'show' | 'hold' | 'skip'
+  /** The pieces of computers move faster than those of people. */
+  quickComputers?: boolean
   /** Lets a person build and mortgage from the details of a space. */
   onChangeGame?: ChangeGame
   /** Opens the trade form for a property of another player. */
@@ -46,8 +48,11 @@ export const COMPUTER_CARD_MS = 1500
 const STEP_MS = 170
 const LONGEST_MOVE_MS = 2400
 
-export function getStepDuration(steps: number): number {
-  return Math.min(STEP_MS, Math.round(LONGEST_MOVE_MS / Math.max(1, steps)))
+/** Fast computers: their pieces hurry as well, or the way of the piece is most of the time that people wait. */
+const QUICK = 0.4
+
+export function getStepDuration(steps: number, quick = false): number {
+  return Math.round(Math.min(STEP_MS, LONGEST_MOVE_MS / Math.max(1, steps)) * (quick ? QUICK : 1))
 }
 
 type Point = { x: number; y: number }
@@ -118,7 +123,7 @@ export function getMovementPath(event: Extract<GameEvent, { type: 'playerMoved' 
   return Array.from({ length: Math.abs(event.steps) }, (_, index) => (event.from + direction * (index + 1) + SPACES.length) % SPACES.length)
 }
 
-export default function Board({ children, overlay, game, pot = game.parkingPot, language = 'en', onMovementChange, onCardStop, computerCards = 'show', onChangeGame, onAskForProperty }: BoardProps) {
+export default function Board({ children, overlay, game, pot = game.parkingPot, language = 'en', onMovementChange, onCardStop, computerCards = 'show', quickComputers = false, onChangeGame, onAskForProperty }: BoardProps) {
   const t = getUi(language)
   const activePlayer = game.players[game.current]
   // Space names come from the selected edition; the shared SPACES list only defines the layout.
@@ -137,6 +142,8 @@ export default function Board({ children, overlay, game, pot = game.parkingPot, 
   onCardStopRef.current = onCardStop
   const computerCardsRef = useRef(computerCards)
   computerCardsRef.current = computerCards
+  const quickComputersRef = useRef(quickComputers)
+  quickComputersRef.current = quickComputers
   // The way on from a computer's card whose time ran out while the computers are paused.
   const heldCard = useRef<(() => void) | null>(null)
   useEffect(() => {
@@ -288,15 +295,18 @@ export default function Board({ children, overlay, game, pot = game.parkingPot, 
         onMovementChangeRef.current?.(true)
       }
       setMovingPlayerId(player.id)
-      const duration = next.direct ? JAIL_LEAP_MS : getStepDuration(path.length)
+      const byComputer = player.controller === 'computer'
+      const quick = byComputer && quickComputersRef.current
+      const pace = quick ? QUICK : 1
+      const duration = next.direct ? JAIL_LEAP_MS * pace : getStepDuration(path.length, quick)
       setStepMs(duration)
       if (!next.direct) setTokenPositions((current) => ({ ...current, [player.id]: movement.from }))
 
       const animateStep = (index: number) => {
         if (next.direct) {
           // First the space that sends the piece away, then the leap, and only then the rest of the game.
-          timers.current.push(setTimeout(() => setTokenPositions((current) => ({ ...current, [player.id]: movement.to })), JAIL_PAUSE_MS))
-          timers.current.push(setTimeout(playNextMovement, JAIL_PAUSE_MS + JAIL_LEAP_MS))
+          timers.current.push(setTimeout(() => setTokenPositions((current) => ({ ...current, [player.id]: movement.to })), JAIL_PAUSE_MS * pace))
+          timers.current.push(setTimeout(playNextMovement, (JAIL_PAUSE_MS + JAIL_LEAP_MS) * pace))
           return
         }
         timers.current.push(setTimeout(() => {
@@ -309,7 +319,6 @@ export default function Board({ children, overlay, game, pot = game.parkingPot, 
         }, duration))
       }
       const card = next.card
-      const byComputer = player.controller === 'computer'
       // Somebody else has moved since, for example after "Skip to my turn": the card is old news.
       const passed = movementQueue.current.some(({ event }) => event.actorId !== player.id)
       if (!card || (byComputer && (passed || computerCardsRef.current === 'skip'))) {

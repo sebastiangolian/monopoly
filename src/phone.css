@@ -3727,6 +3727,47 @@
   font-size: min(0.83em, 4.2vw);
   white-space: nowrap;
 }
+/* Four or five partners: a grid like the cards of the players, so that the streets stay in view. */
+.trade-form__partners:has(> .trade-form__partner ~ .trade-form__partner ~ .trade-form__partner ~ .trade-form__partner) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(5.6rem, 40vw), 1fr));
+
+  > .trade-form__partners-label {
+    grid-column: 1 / -1;
+  }
+
+  > .trade-form__partner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 0.25rem;
+    padding: 0.2rem 0.3rem;
+    border-radius: 0.8rem;
+    line-height: 1.15;
+  }
+
+  .trade-form__partner-token {
+    grid-row: 1 / 3;
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  /* "Player 5" and "Player 6" differ at the end: a second line, not dots. */
+  .trade-form__partner-name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: min(0.85rem, 4.4vw);
+    letter-spacing: -0.01em;
+    overflow-wrap: normal;
+    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  small {
+    grid-column: 2;
+    font-size: min(0.8rem, 3.8vw);
+  }
+}
 .mobile-game-sheet.trade-form .trade-form__footer {
   padding-block: 0.5rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
 }
