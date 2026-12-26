@@ -11,7 +11,7 @@ A classic-rules Monopoly game for 2–6 players on one device: people taking tur
 ### Start a game
 
 1. Open the [live game](https://sebastiangolian.github.io/monopoly/).
-2. Choose the board edition: USA, Europe or Poland, or **Your own** to name the streets, railroads and utilities yourself. The money and the cards then come from one of the three editions.
+2. Choose the board edition: USA, Europe, Poland or Spain, or **Your own** to name the streets, railroads and utilities yourself. The money and the cards then come from one of the four editions.
 3. Add 2–6 players. Set each one to **Human** or **Computer** (easy, normal or hard); at least one must be human. Tap the piece next to a name to choose another one.
 4. Choose the game length: no limit, 10, 20 or 30 rounds, or 30 to 120 minutes.
 5. Select **Start game**. Each player starts on GO with $1,500 (or the same amount in the edition's currency). The game rolls the dice for everyone, and the highest roll starts.

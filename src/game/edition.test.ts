@@ -13,7 +13,7 @@ describe('edition-aware game rules', () => {
     ])
     expect(edition.spaces).toHaveLength(40)
     expect(edition.spaces[1].space.name).toBe(
-      editionId === 'usa' ? 'Mediterranean Avenue' : editionId === 'europe' ? 'Dublin' : 'Gdańsk',
+      editionId === 'usa' ? 'Mediterranean Avenue' : editionId === 'europe' ? 'Dublin' : editionId === 'spain' ? 'Badajoz' : 'Gdańsk',
     )
   })
 

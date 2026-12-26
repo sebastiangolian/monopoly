@@ -1054,7 +1054,7 @@ body {
   grid-column: 1;
   grid-row: auto;
   justify-self: stretch;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .own-board .setup__segmented label {
   display: flex;
@@ -1062,6 +1062,7 @@ body {
   justify-content: center;
   min-height: 2.75rem;
   padding-inline: 0.25rem;
+  font-size: min(1rem, 3.8vw);
 }
 /* The colour of the street beside its names, as on the board. */
 .own-board fieldset.own-board__group {

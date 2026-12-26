@@ -69,7 +69,7 @@ const es = {
     buildingChanged: "{player} {action} {property} ({amount}).",
     turnEnded: "Turno terminado. Le toca a {player}.", gameWon: "¡{player} ha ganado la partida!",
   },
-  cards: { chance: "Suerte", communityChest: "Caja de Comunidad", },
+  cards: { chance: "Suerte", communityChest: "Caja Común", },
   property: {
     details: "Detalles de la propiedad", closeDetails: "Cerrar los detalles de la propiedad", purchasePrice: "Precio de compra",
     owner: "Propietario", noOwner: "Ninguno (disponible)", mortgageValue: "Valor de la hipoteca", status: "Estado",
