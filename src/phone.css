@@ -1072,6 +1072,83 @@
   }
 }
 
+/* Where the news leaves too little room for the whole card, its drawing goes, never the name, the owner or the rent:
+   behind the first line of a wrapping column there is place for the drawing only when it fits. */
+@container (min-height: 450.1px) {
+  .phone-status:has(> .phone-status__recap) .phone-space-card__icon {
+    display: flex;
+    flex-flow: column wrap;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      flex: none;
+      width: 100%;
+      height: 1px;
+    }
+
+    > svg {
+      flex: none;
+      align-self: center;
+    }
+  }
+}
+
+@container (max-height: 450px) {
+  .phone-status:has(> .phone-status__recap) .phone-space-card__icon {
+    display: none;
+  }
+}
+
+@container (max-height: 36rem) {
+  .phone-status:has(> .phone-status__recap) {
+    row-gap: min(1.6cqw, 0.3rem);
+  }
+
+  /* The owner and the rent share a line as long as a few letters of the name have room; the rent is never cut. */
+  .phone-status:has(> .phone-status__recap) .phone-space-card__detail {
+    max-width: 100%;
+  }
+
+  .phone-status:has(> .phone-status__recap) .phone-space-card__owner {
+    flex: 1 1 min(56px, 16cqw);
+    max-width: max-content;
+  }
+}
+
+/* On the smallest tables with enlarged text only the two latest moves have room. */
+@container ((max-height: 19.5rem) and (max-width: 18rem)) or (max-height: 17rem) {
+  .phone-status__recap > li:nth-last-child(n + 3 of :not([data-extra])) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .phone-status:has(> .phone-status__recap) {
+    row-gap: 0.15rem;
+
+    > .phone-status__roll {
+      padding-block: 0.5cqh;
+    }
+  }
+}
+
+/* With two rows of players above it only the latest; whose turn it is says the lit card. */
+@container (max-height: 14.5rem) and (max-width: 18rem) {
+  .phone-status__recap > li:nth-last-child(n + 2 of :not([data-extra])),
+  .phone-status:has(> .phone-status__recap) > .phone-status__head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* Two or three lines about the others need the room of the piles, on a low table also of the hint. */
 @container (max-height: 45.625rem) {
   .phone-status:has(> .phone-status__recap > :nth-child(2)) .phone-status__decks {
@@ -1501,6 +1578,12 @@
   /* Three lines of news: a name in two lines, the owner and the rent need the room of the drawing. */
   .phone-status:has(> .phone-status__recap > :nth-child(3)) .phone-space-card__icon {
     display: none;
+  }
+
+  /* The narrow card has the owner and the rent on one line, also with enlarged text. */
+  .phone-status:has(> .phone-status__recap > :nth-child(3)) .phone-space-card__detail {
+    column-gap: 0.25rem;
+    font-size: min(0.78rem, 3.5cqh);
   }
 
   .phone-space-card {
