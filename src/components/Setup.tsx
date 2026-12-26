@@ -2,6 +2,8 @@ import { GAME_TITLE } from '../brand'
 import { boardLink } from '../game/shared-board'
 import { sharedBoardTexts } from '../i18n/sharedBoard'
 import { useShare } from './useShare'
+import PlayerOrder from './PlayerOrder'
+import { leaveSeat, reseat, swapSeats, type SeatOrder } from '../game/seating'
 import { isTouchDevice } from './touchDevice'
 import { HOUSE_RULES, type HouseRule } from '../game/houseRules'
 import { formatCurrency } from '../editions/format'
@@ -125,6 +127,19 @@ export default function Setup({
 
   const [pieces, setPieces] = useState(() => piecesOfSeats(initialPieces))
   const [shared, share] = useShare(isTouchDevice())
+  // Everything goes along with the player but the colour, which belongs to the seat, and a name that only counts the seats.
+  const seat = (order: SeatOrder) => {
+    setNames((current) => order.map((from, to) => {
+      const name = current[from]
+      if (controllers[from] === 'computer') return isGeneratedComputerName(name, from) ? getComputerName(to) : name
+      return name === interpolate(t.defaultPlayerName, { number: from + 1 }) ? interpolate(t.defaultPlayerName, { number: to + 1 }) : name
+    }))
+    setControllers((current) => reseat(current, order))
+    setDifficulties((current) => reseat(current, order))
+    setPieces((current) => reseat(current, order))
+    setHeadStart((current) => current.map((from) => order.indexOf(from)).sort((a, b) => a - b))
+    setValidationError(false)
+  }
 
   useEffect(() => {
     setNames((current) => current.map((name, index) => {
@@ -246,6 +261,11 @@ export default function Setup({
           <button type="button" className="setup__add-player" onClick={() => setCount(count + 1)}>
             <span aria-hidden="true">+ </span>{t.addPlayer}
           </button>
+        )}
+        {canRemovePlayer && (
+          <PlayerOrder language={language} pieces={pieces} names={names.slice(0, count).map((name, i) => name.trim() || interpolate(t.defaultPlayerName, { number: i + 1 }))}
+            onSwap={(from, to) => seat(swapSeats(MAX_PLAYERS, from, to))}
+            onRemove={(from) => { seat(leaveSeat(MAX_PLAYERS, count, from)); setCount(count - 1) }} />
         )}
       </fieldset>
       <fieldset className="setup__length">
