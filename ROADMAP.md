@@ -337,6 +337,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Who can land on a space with the next roll, and how likely it is | #379 |
 | A warning before a purchase when the next roll may cost more than the cash left | #380 |
 | Wins out of the games played, for every player | #381 |
+| Pieces that leave the names of the spaces in view, and whole names of the players | #382 |
 
 ## Definition of done (version 1.0)
 

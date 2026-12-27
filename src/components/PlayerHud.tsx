@@ -5,7 +5,7 @@ import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getUi } from '../i18n/ui'
 import { getCashChanges } from './moneyMove'
-import { SpaceIcon } from './SpaceIcon'
+import { widthOf } from './phoneSpaceLabel'
 import TokenFigure from './TokenFigure'
 
 /** How long a gain or loss stays on a player's card. */
@@ -47,11 +47,12 @@ export default function PlayerHud({ game, language }: { game: GameState; languag
           style={{ '--player-color': player.color } as CSSProperties}
           aria-current={index === game.current ? 'true' : undefined}
         >
-          <span className="player-hud__name">
-            <span className="player-hud__token" data-player-number={index + 1} aria-hidden="true"><TokenFigure index={index} /></span>
+          {/* CSS sizes the letters by the width of the name, so that it stays whole. */}
+          <span className="player-hud__name" style={{ '--name-width': widthOf(player.name).toFixed(2) } as CSSProperties}>
             <span className="player-hud__name-text">{player.name}</span>
-            {player.inJail && <span className="player-hud__jail" role="img" aria-label={ui.inJail}><SpaceIcon name="jail" /></span>}
           </span>
+          {/* In Jail the piece is behind bars, as on the board. */}
+          <span className={player.inJail ? 'player-hud__token is-jailed' : 'player-hud__token'} data-player-number={index + 1} {...(player.inJail ? { role: 'img', 'aria-label': ui.inJail } : { 'aria-hidden': true })}><TokenFigure index={index} /></span>
           <span className="player-hud__cash" style={player.bankrupt ? { '--cash-longest': amounts[index].length } as CSSProperties : undefined}>{amounts[index]}</span>
           {/* The notification says the same in words. */}
           {change !== undefined && (
