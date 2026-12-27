@@ -89,16 +89,22 @@ for (const [width, height] of [[280, 653], [390, 740], [740, 390], [844, 390], [
 
 /**
  * Taps a button and, as soon as the screen has changed, twice more: at a point or on another button.
- * It happens inside the page, because on a slow computer taps sent one by one come after the pause that is tested.
+ * It happens inside the page and with its clock stopped, because on a slow computer even two frames can take longer
+ * than the pause that is tested.
  */
 const tapAgain = (page: Page, first: string, ...then: [string] | [number, number]) => page.evaluate(async ([selector, target]) => {
+  const now = performance.now()
+  performance.now = () => now
   document.querySelector<HTMLElement>(selector)!.click()
   await new Promise<void>((resolve) => { requestAnimationFrame(() => requestAnimationFrame(() => resolve())) })
   for (let tap = 0; tap < 2; tap++) {
     const button = typeof target[0] === 'string' ? document.querySelector<HTMLElement>(target[0]) : document.elementFromPoint(target[0], target[1]!) as HTMLElement
     if (!button) throw new Error(`nothing to tap at ${target.join()}`)
     button.click()
+    // Two taps are two events; what the first one changed is there for the second.
+    await new Promise((resolve) => { setTimeout(resolve) })
   }
+  delete (performance as { now?: unknown }).now
 }, [first, then] as const)
 
 test.describe('a finger that taps once too often', () => {

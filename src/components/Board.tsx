@@ -8,6 +8,7 @@ import { getUi } from '../i18n/ui'
 import { getMovements, type CardStop, type Movement } from './movements'
 import type { ChangeGame } from './propertyMoves'
 import Space, { type BoardSide } from './Space'
+import TableScene from './TableScene'
 import { useTokenMotion } from './tokenMotion'
 
 type BoardProps = {
@@ -401,6 +402,7 @@ export default function Board({ children, overlay, game, pot = game.parkingPot, 
         )
       })}
       <div className="board__center" role="group" aria-label={t.boardStatus}>
+        <TableScene />
         {children}
       </div>
         </div>
