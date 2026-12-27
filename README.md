@@ -120,6 +120,8 @@ npm run build    # type-check and build for production (output in dist/)
 npm run preview  # preview the production build locally
 ```
 
+The `Screens on an emulated Google Pixel` workflow runs the game in the real Chrome of an Android emulator with the screen of a Pixel 7, for every pull request that changes `src/`, or by hand from the Actions tab. Its artifact `pixel-screens` holds pictures of the whole screen (light, dark and with larger system text) and `report.json` with the size of the window, the fonts used and every text that is cut or covered. Nothing Android is needed on your computer; the script is `scripts/pixel-shots.mjs`.
+
 ## Versioning
 
 The `version` field in `package.json` is the single source of truth for the application version. Do not edit the version in `package.json` or `package-lock.json` by hand. The Vite build injects this version into the app; the shared header displays it, and each saved game records the application version that wrote the save.

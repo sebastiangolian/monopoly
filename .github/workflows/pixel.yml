@@ -1,0 +1,88 @@
+name: Screens on an emulated Google Pixel
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'scripts/pixel-shots.mjs'
+      - '.github/workflows/pixel.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pixel-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  API_LEVEL: 36
+  DEVICE: pixel_7
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Its Android support drives the Chrome that is already on the device, so no browser is downloaded.
+      - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
+      - name: Let the runner's user open KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # The system image is not cached: it is several GB, and Google's servers deliver it about as fast as the cache would.
+      - name: Create the Pixel
+        run: |
+          # avdmanager and the emulator look for devices in different folders unless they are told.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image="system-images;android-$API_LEVEL;google_apis;x86_64"
+          yes 2>/dev/null | "$tools/sdkmanager" --licenses > /dev/null || true
+          "$tools/sdkmanager" --install emulator platform-tools "$image" > /tmp/sdkmanager.log || { cat /tmp/sdkmanager.log; exit 1; }
+          echo no | "$tools/avdmanager" create avd --name pixel --package "$image" --device "$DEVICE"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot the Pixel
+        run: |
+          mkdir -p artifacts/pixel
+          nohup "$ANDROID_HOME/emulator/emulator" -avd pixel -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4 > artifacts/pixel/emulator.log 2>&1 &
+          export EMULATOR=$!
+          timeout 420 bash -c '
+            alive() { kill -0 "$EMULATOR" 2>/dev/null || { echo "The emulator stopped."; exit 1; }; sleep 2; }
+            until [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do alive; done
+            until timeout 10 adb shell pm path com.android.chrome > /dev/null 2>&1; do alive; done
+          ' || { tail -50 artifacts/pixel/emulator.log; exit 1; }
+      - name: Build the game
+        run: npm run build -- --mode e2e
+      - name: Serve the game
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/monopoly-preview.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --silent --fail http://127.0.0.1:4173/monopoly/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/monopoly-preview.log
+          exit 1
+      - name: Take the screens
+        run: node scripts/pixel-shots.mjs
+      - name: Keep the system log of a failed run
+        if: failure()
+        timeout-minutes: 2
+        run: timeout 60 adb logcat -d -t 5000 > artifacts/pixel/logcat.txt || true
+      - name: Upload the screens and the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixel-screens
+          path: artifacts/pixel/
+          if-no-files-found: warn
+          retention-days: 14
