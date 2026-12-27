@@ -22,7 +22,7 @@ import PropertyActions from './PropertyActions'
 import TabIcon from './TabIcon'
 import { canAskForProperty, ownsWholeColour, type ChangeGame } from './propertyMoves'
 import { getSpaceArt } from './spaceIcons'
-import TokenFigure from './TokenFigure'
+import TokenFigure, { ComputerMark, Piece } from './TokenFigure'
 import { SpaceArt, type SpaceArtName } from './SpaceArt'
 
 export type BoardSide = 'bottom' | 'left' | 'top' | 'right' | 'corner'
@@ -265,7 +265,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
                   const text = interpolate(reachTexts[language].chance, { player: game.players[seat].name, percent })
                   return (
                     <span key={playerId} className="space-dialog__visitor" title={text}>
-                      <span className="space-dialog__visitor-token" style={{ background: game.players[seat].color }} data-player-number={seat + 1} aria-hidden="true"><TokenFigure index={seat} /></span>
+                      <Piece className="space-dialog__visitor-token" seat={seat} color={game.players[seat].color} aria-hidden="true" />
                       <span aria-hidden="true">{percent}%</span>
                       <span className="space-dialog__sr-only">{text}</span>
                     </span>
@@ -404,15 +404,15 @@ export default function Space({ space, index, side, style, game, pot = game.park
             return (
               <span
                 key={p.id}
-                className={['token', `token--shape-${(playerNumber - 1) % 6}`, p.id === activePlayerId && 'is-active', p.id === movingPlayerId && 'token--moving', p.inJail && classes.includes('space--corner-jail') && 'is-jailed'].filter(Boolean).join(' ')}
-                style={{ background: p.color }}
+                className={['token', `token--shape-${(playerNumber - 1) % 6}`, p.id === activePlayerId && 'is-active', p.id === movingPlayerId && 'token--moving', p.inJail && classes.includes('space--corner-jail') && 'is-jailed', 'piece'].filter(Boolean).join(' ')}
+                style={{ '--player-color': p.color } as CSSProperties}
                 title={p.inJail ? `${p.name} (${t.inJail})` : p.name}
                 role="img"
                 aria-label={accessibleName}
                 data-player-number={playerNumber}
               >
                 <span className="token__shape" aria-hidden="true"><TokenFigure index={playerNumber - 1} /></span>
-                {p.controller === 'computer' && <span className="space__token-controller" aria-hidden="true">🤖</span>}
+                {p.controller === 'computer' && <ComputerMark />}
               </span>
             )
           })}

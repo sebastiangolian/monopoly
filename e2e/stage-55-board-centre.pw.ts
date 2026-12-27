@@ -70,26 +70,38 @@ for (const viewport of viewports) {
   })
 }
 
+/** Rolls and counts the pictures of the dice until they lie still. */
+const drawnDice = (page: Page) => page.evaluate(async () => {
+  const seen: string[] = []
+  const start = performance.now()
+  document.querySelector<HTMLElement>('.mobile-action-bar__actions > button')!.click()
+  let last = 0
+  while (performance.now() - start < 1200) {
+    await new Promise(requestAnimationFrame)
+    if (document.querySelector('.phone-status__dice')!.getAttribute('data-rolled') !== 'true') continue
+    const now = Array.from(document.querySelectorAll('.phone-status__dice .die__solid, .phone-status__dice .die__face')).map((part) => part.getAttribute('transform')).join()
+    if (now === seen.at(-1)) continue
+    seen.push(now)
+    last = performance.now() - start
+  }
+  return { pictures: seen.length, last }
+})
+
 test.describe('reduced motion', () => {
   test.use({ e2eConfig: { dice: [1, 2] } })
 
   test('the dice do not animate for reduced-motion users', async ({ game, page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await game.startGame()
-    await game.roll()
-    const dice = page.locator('.phone-status__dice')
-    await expect(dice).toHaveAttribute('data-rolled', 'true')
-    const animations = await dice.locator('.die__cube').evaluateAll((dies) => dies.map((die) => getComputedStyle(die).animationName))
-    expect(animations).toEqual(['none', 'none'])
+    expect((await drawnDice(page)).pictures).toBe(1)
   })
 
   test('the dice animate a roll otherwise', async ({ game, page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await game.startGame()
-    await game.roll()
-    const dice = page.locator('.phone-status__dice')
-    await expect(dice).toHaveAttribute('data-rolled', 'true')
-    const animations = await dice.locator('.die__cube').evaluateAll((dies) => dies.map((die) => getComputedStyle(die).animationName))
-    expect(animations).toEqual(['die-tumble', 'die-tumble-back'])
+    const roll = await drawnDice(page)
+    expect(roll.pictures, JSON.stringify(roll)).toBeGreaterThan(5)
+    // No longer than the piece needs for its first steps.
+    expect(roll.last, JSON.stringify(roll)).toBeLessThan(1100)
   })
 })

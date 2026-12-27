@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from 'react'
 
 /** The figures a player can choose; the first four belong to the seats until somebody chooses. */
 const FIGURES: readonly ReactNode[] = [
@@ -21,6 +21,32 @@ export default function TokenFigure({ index = 0, figure }: { index?: number; fig
   return (
     <svg className="token-figure" viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true" focusable="false">
       {FIGURES[(figure ?? chosen ?? Math.max(0, index)) % FIGURES.length]}
+    </svg>
+  )
+}
+
+type PieceProps = ComponentPropsWithoutRef<'span'> & {
+  seat: number
+  figure?: number
+  /** Without it the piece has the player colour of the element around it. */
+  color?: string
+}
+
+/** A playing piece: a token with a rim in the colour of its player. The class of its place says only how large it is. */
+export function Piece({ seat, figure, color, className = '', style, ...rest }: PieceProps) {
+  return (
+    <span className={`piece ${className}`.trim()} data-player-number={seat + 1} style={color ? { ...style, '--player-color': color } as CSSProperties : style} {...rest}>
+      <TokenFigure index={seat} figure={figure} />
+    </span>
+  )
+}
+
+/** On the piece of a computer: the head of a robot, drawn for a dozen pixels, which no emoji is. */
+export function ComputerMark() {
+  return (
+    <svg className="space__token-controller" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+      <path className="computer-mark__head" d="M7 1v3M3.500 4h7a2 2 0 0 1 2 2v4.500a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+      <path className="computer-mark__eyes" d="M4.900 6.500v2.700M9.100 6.500v2.700" />
     </svg>
   )
 }

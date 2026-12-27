@@ -11,7 +11,7 @@ import GameHighlights from './GameHighlights'
 import GameStatistics from './GameStatistics'
 import NetWorthChart from './NetWorthChart'
 import ShareResult from './ShareResult'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 import { isTouchDevice } from './touchDevice'
 
 /** Pieces of confetti over the winner; each takes its place, colour and delay from its index. */
@@ -33,9 +33,7 @@ export default function GameOverSheet({ game, language, sheetRef, onNewGame }: P
   const standingToken = (playerId: number) => {
     const index = game.players.findIndex((player) => player.id === playerId)
     return (
-      <span className="panel__standings-token" data-player-number={index + 1} style={{ '--player-color': game.players[index]?.color } as CSSProperties} aria-hidden="true">
-        <TokenFigure index={index} />
-      </span>
+      <Piece className="panel__standings-token" seat={index} color={game.players[index]?.color} aria-hidden="true" />
     )
   }
   const winnerIndex = game.players.findIndex((player) => player.id === game.winnerId)
@@ -46,7 +44,7 @@ export default function GameOverSheet({ game, language, sheetRef, onNewGame }: P
         <div className="game-over-hero" aria-hidden="true" style={{ '--player-color': game.players[winnerIndex].color } as CSSProperties}>
           {Array.from({ length: CONFETTI_COUNT }, (_, index) => <i key={index} style={{ '--i': index } as CSSProperties} />)}
           <svg className="game-over-hero__crown" viewBox="0 0 48 30" focusable="false"><path d="M4 27 1 6l12 9L24 1l11 14 12-9-3 21z" /></svg>
-          <span className="game-over-hero__piece" data-player-number={winnerIndex + 1}><TokenFigure index={winnerIndex} /></span>
+          <Piece className="game-over-hero__piece" seat={winnerIndex} />
         </div>
       )}
       <h2 id="winner-heading">{dictionary.game.gameOver}</h2>

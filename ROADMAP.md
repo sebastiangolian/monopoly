@@ -339,6 +339,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Wins out of the games played, for every player | #381 |
 | Pieces that leave the names of the spaces in view, and whole names of the players | #382 |
 | Houses that can be counted on all four sides, and owners that no longer look like a colour group | #383 |
+| Dice that look like the real ones, and pieces with a rim, light and shadow | #384 |
 
 ## Definition of done (version 1.0)
 

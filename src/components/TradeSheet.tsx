@@ -8,7 +8,7 @@ import { counterOfferTexts } from '../i18n/counterOffer'
 import { haggleTexts } from '../i18n/haggle'
 import { interpolate } from '../i18n/ui'
 import AdviceNote from './AdviceNote'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 import TradeOutcome from './TradeOutcome'
 
 const scrollToAnswer = (answer: HTMLElement | null) => answer?.scrollIntoView({ block: 'nearest' })
@@ -56,7 +56,7 @@ export default function TradeSheet({ game, language, hints = false, trade, sheet
       {!revealed ? (
         <div className="panel__trade-handover-gate" data-trade-private="true">
           {recipient && (
-            <span className="panel__trade-handover-piece" style={{ background: recipient.color }} data-player-number={recipientIndex + 1} aria-hidden="true"><TokenFigure index={recipientIndex} /></span>
+            <Piece className="panel__trade-handover-piece" seat={recipientIndex} color={recipient.color} aria-hidden="true" />
           )}
           <p id="trade-handover-instructions" className="panel__trade-hint">{ui.panel.giveDeviceTo} <strong>{recipient?.name ?? ui.panel.recipient}</strong>.</p>
           <p>{ui.panel.reviewTrade}</p>

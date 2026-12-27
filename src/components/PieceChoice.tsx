@@ -6,7 +6,7 @@ import { getDictionary } from '../i18n'
 import { pieceTexts } from '../i18n/pieces'
 import type { Language } from '../i18n/types'
 import { interpolate } from '../i18n/ui'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 
 type PieceChoiceProps = {
   seat: number
@@ -29,7 +29,7 @@ export default function PieceChoice({ seat, names, pieces, language, onChoose }:
   return (
     <>
       <button ref={button} type="button" className="setup__piece" aria-haspopup="dialog" aria-label={interpolate(t.button, { number: seat + 1, piece: t.names[pieces[seat]] })} onClick={() => setOpen(true)}>
-        <span className="setup__player-token" data-player-number={seat + 1} aria-hidden="true"><TokenFigure index={seat} /></span>
+        <Piece className="setup__player-token" seat={seat} aria-hidden="true" />
       </button>
       {open && createPortal(
         <dialog ref={openOnMount} className="how-to-play piece-choice" aria-labelledby="piece-choice-title"
@@ -47,7 +47,7 @@ export default function PieceChoice({ seat, names, pieces, language, onChoose }:
                 <button key={piece} type="button" aria-pressed={pieces[seat] === piece} style={{ '--player-color': PLAYER_COLORS[color] } as CSSProperties}
                   aria-label={owner === undefined ? t.names[piece] : interpolate(t.taken, { piece: t.names[piece], player: names[owner] })}
                   onClick={(event) => { onChoose(piece); event.currentTarget.closest('dialog')?.close() }}>
-                  <span className="setup__player-token" data-player-number={color + 1} aria-hidden="true"><TokenFigure figure={piece} /></span>
+                  <Piece className="setup__player-token" seat={color} figure={piece} aria-hidden="true" />
                   <span>{t.names[piece]}</span>
                 </button>
               )

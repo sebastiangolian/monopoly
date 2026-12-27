@@ -11,7 +11,7 @@ import { getUi, interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
 import { hyphenateSpaceName } from './phoneSpaceLabel'
 import { isGroupBuiltUp } from './propertyMoves'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 import TradeOutcome from './TradeOutcome'
 
 type Props = {
@@ -170,7 +170,7 @@ export default function TradeProposalForm({ game, language, proposerId, wantedPr
                   setRequestCards([])
                   setRequestCash((cash) => String(Math.min(Number(cash) || 0, partner.cash)))
                 }} />
-              <span className="trade-form__partner-token" style={{ background: partner.color }} data-player-number={game.players.indexOf(partner) + 1} aria-hidden="true"><TokenFigure index={game.players.indexOf(partner)} /></span>
+              <Piece className="trade-form__partner-token" seat={game.players.indexOf(partner)} color={partner.color} aria-hidden="true" />
               <span className="trade-form__partner-name">{partner.name}</span> <small>{money(partner.cash)}</small>
             </label>
           ))}

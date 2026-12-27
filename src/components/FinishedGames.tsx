@@ -15,7 +15,7 @@ import KeepAlert from './KeepAlert'
 import { WorthChart } from './NetWorthChart'
 import OpenGameFile from './OpenGameFile'
 import OtherGames from './OtherGames'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 import { useSteadyTap } from './useSteadyTap'
 
 const seats = ({ players }: FinishedGame) => [...players].sort((a, b) => a.seat - b.seat)
@@ -50,7 +50,7 @@ export default function FinishedGames({ language, savedGame = null, keepProblem 
               <ol>
                 {game.players.map((player, place) => (
                   <li key={player.seat} className={place === 0 ? 'is-winner' : undefined} style={{ '--player-color': PLAYER_COLORS[player.seat] } as CSSProperties}>
-                    <span className="setup__player-token" data-player-number={player.seat + 1} aria-hidden="true"><TokenFigure figure={player.piece ?? player.seat} /></span>
+                    <Piece className="setup__player-token" seat={player.seat} figure={player.piece ?? player.seat} aria-hidden="true" />
                     <span className="finished-games__name">{player.name}</span>
                     <span className="finished-games__worth">{player.bankrupt ? ui.panel.bankrupt.replace(/[()]/g, '') : formatCurrency(player.netWorth, edition, language)}</span>
                   </li>

@@ -9,7 +9,7 @@ import { interpolate } from '../i18n/ui'
 import AdviceNote from './AdviceNote'
 import GroupProgress from './GroupProgress'
 import RentStrip from './RentStrip'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 
 /** One-tap raises offered in an auction. */
 const AUCTION_RAISES = [10, 50, 100] as const
@@ -159,7 +159,7 @@ export default function AuctionSheet({ game, language, auction, sheetRef, isBank
             if (!participantPlayer) return null
             const number = game.players.indexOf(participantPlayer) + 1
             return <li key={participant.playerId} style={{ '--player-color': participantPlayer.color } as CSSProperties} aria-current={participant.playerId === auction.currentBidderId ? 'step' : undefined} data-status={participant.status === 'dropped' ? 'dropped' : participant.playerId === auction.highestBidderId ? 'leading' : 'active'}>
-              <span className="panel__auction-token" data-player-number={number} aria-hidden="true"><TokenFigure index={number - 1} /></span>
+              <Piece className="panel__auction-token" seat={number - 1} aria-hidden="true" />
               <span className="panel__auction-name">{participantPlayer.name}</span>
               <span className="panel__auction-cash">{money(participantPlayer.cash)}</span>
               <strong>{participant.status === 'dropped' ? ui.panel.withdrawn : participant.playerId === auction.highestBidderId ? ui.panel.leading : ui.panel.inAuction}</strong>

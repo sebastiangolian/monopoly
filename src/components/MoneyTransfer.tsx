@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { GameState } from '../game/state'
 import type { MoneyMove } from './moneyMove'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 
 /** Who pays whom, as pictures; the notification's text says the same in words. */
 export default function MoneyTransfer({ game, move, amount }: { game: GameState; move: MoneyMove; amount: string }) {
@@ -24,8 +24,6 @@ function Party({ game, id }: { game: GameState; id: number | null }) {
     )
   }
   return (
-    <span className="money-transfer__party" style={{ background: game.players[index].color }} data-player-number={index + 1}>
-      <TokenFigure index={index} />
-    </span>
+    <Piece className="money-transfer__party" seat={index} color={game.players[index].color} />
   )
 }

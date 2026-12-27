@@ -7,7 +7,7 @@ import { interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
 import ChangePlayer from './ChangePlayer'
 import { hyphenateSpaceName } from './phoneSpaceLabel'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 
 type Props = {
   game: GameState
@@ -58,7 +58,7 @@ export default function PlayersTab({ game, language, paymentQueue, tradeRevealed
             .reduce((total, payment) => total + payment.amount, 0)
           return (
             <li key={p.id} className={[playerIndex === game.current ? 'is-current' : '', p.bankrupt ? 'is-bankrupt' : ''].filter(Boolean).join(' ') || undefined} aria-current={playerIndex === game.current ? 'true' : undefined}>
-              <span className="token" style={{ background: p.color }} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 }) + (p.controller === 'computer' ? `, ${ui.computerPlayer}, ${p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal}` : '')} data-player-number={playerIndex + 1}><TokenFigure index={playerIndex} /></span>{' '}
+              <Piece className="token" seat={playerIndex} color={p.color} role="img" aria-label={interpolate(ui.panel.playerToken, { player: p.name, number: playerIndex + 1 }) + (p.controller === 'computer' ? `, ${ui.computerPlayer}, ${p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal}` : '')} />{' '}
               <strong>{p.name}</strong>{p.controller === 'computer' && <span className="panel__computer-label"> <span aria-hidden="true">🤖</span> ({ui.computerPlayer} · {p.difficulty === 'easy' ? ui.difficultyEasy : p.difficulty === 'hard' ? ui.difficultyHard : ui.difficultyNormal})</span>}<span className="panel__player-cash"><span className="sr-only"> — </span>{money(p.cash)}</span>{p.bankrupt && <span className="panel__badge panel__badge--bankrupt"> {ui.panel.bankrupt}</span>}
               {p.inJail && (
                 <span className="panel__badge panel__badge--jail">

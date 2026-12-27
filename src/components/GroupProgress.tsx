@@ -4,7 +4,7 @@ import type { GameState } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getUi } from '../i18n/ui'
 import { getNarrowSpaceName } from './phoneSpaceLabel'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 
 /** Who already owns the spaces that belong together with this one: the way to a monopoly at a glance. */
 export default function GroupProgress({ game, index, language }: { game: GameState; index: number; language: Language }) {
@@ -22,9 +22,7 @@ export default function GroupProgress({ game, index, language }: { game: GameSta
         const name = getNarrowSpaceName(spaces[position].name)
         return (
           <li key={position} className={position === index ? 'is-this' : undefined}>
-            <span className="group-progress__mark" style={owner ? { background: owner.color } : undefined} data-player-number={owner ? ownerIndex + 1 : undefined} aria-hidden="true">
-              {owner && <TokenFigure index={ownerIndex} />}
-            </span>
+            {owner ? <Piece className="group-progress__mark" seat={ownerIndex} color={owner.color} aria-hidden="true" /> : <span className="group-progress__mark" aria-hidden="true" />}
             <span className="group-progress__name"><span style={{ '--name-width': name.width } as CSSProperties}>{name.text}</span><span className="sr-only">: {owner ? owner.name : ui.noOwner}</span></span>
           </li>
         )

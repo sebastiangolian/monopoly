@@ -17,7 +17,7 @@ import { describeGameLength } from './gameLength'
 import { SpaceArt } from './SpaceArt'
 import { SpaceIcon } from './SpaceIcon'
 import { getSpaceArt } from './spaceIcons'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 import { isTouchDevice } from './touchDevice'
 import { getTurnRecap, type TurnRecapEntry } from './turnRecap'
 
@@ -64,7 +64,7 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
     <div className="phone-status">
       <div className="phone-status__head">
         <p className="phone-status__turn">
-          <span className="phone-status__token" style={{ background: player.color }} data-player-number={game.current + 1} aria-hidden="true"><TokenFigure index={game.current} /></span>
+          <Piece className="phone-status__token" seat={game.current} color={player.color} aria-hidden="true" />
           <strong>{player.name}</strong>
         </p>
         {length && game.phase !== 'gameOver' && <p className="phone-status__round">{length}</p>}
@@ -72,7 +72,6 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
       <SpaceCard game={game} index={player.position} name={spaceName} language={language} money={(amount) => formatCurrency(amount, edition, language)} />
       <div className="phone-status__roll" data-ready={canRoll}>
         <Dice
-          solid
           className="phone-status__dice"
           dice={dice}
           resting={lastRoll}
@@ -138,7 +137,7 @@ function RecapRow({ game, entry: { playerId, event, paid = 0, colours = [], extr
   })()
   return (
     <li data-event={event.type} data-extra={extra}>
-      <span className="phone-status__token" style={{ background: player.color }} data-player-number={index + 1} aria-hidden="true"><TokenFigure index={index} /></span>
+      <Piece className="phone-status__token" seat={index} color={player.color} aria-hidden="true" />
       <span><span className="sr-only">{player.name} </span>{text}</span>
     </li>
   )

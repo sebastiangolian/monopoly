@@ -6,7 +6,7 @@ import { availableHotelSupply, availableHouseSupply, MAX_HOTELS, MAX_HOUSES, own
 import { interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
 import { getGroupMove, getGroupSale, sellsBuildings, type ChangeGame } from './propertyMoves'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 import { useSteadyTap } from './useSteadyTap'
 
 type Props = {
@@ -50,7 +50,7 @@ export default function PropertiesTab({ game, language, propertyManager, moving,
       <h2 id="manage-properties-heading">
         <span className="sr-only">{interpolate(ui.panel.manageProperties, { player: propertyManager.name })}</span>
         <span className="panel__properties-owner" aria-hidden="true">
-          <span className="token" style={{ background: propertyManager.color }}><TokenFigure index={game.players.indexOf(propertyManager)} /></span>
+          <Piece className="token" seat={game.players.indexOf(propertyManager)} color={propertyManager.color} />
           <span>{propertyManager.name}</span>
         </span>
       </h2>

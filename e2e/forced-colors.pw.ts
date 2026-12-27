@@ -36,11 +36,12 @@ for (const viewport of [{ width: 390, height: 740 }, { width: 844, height: 390 }
       const outline = (card: Locator) => card.evaluate((node) => getComputedStyle(node).outlineStyle)
       expect(await outline(page.locator('.player-hud__card.is-current'))).toBe('solid')
       expect(await outline(page.locator('.player-hud__card:not(.is-current)').first())).not.toBe('solid')
-      const pip = page.locator('.phone-status .die__pip').first()
-      expect(await background(pip)).not.toBe(await background(page.locator('.phone-status .die__face').first()))
+      const fill = (part: string) => page.locator(`.phone-status .die__face[visibility='visible'] ${part}`).first().evaluate((node) => getComputedStyle(node).fill)
+      expect(await fill('.die__pip')).not.toBe(await fill('rect'))
       await page.locator('.mobile-action-bar__trade').tap()
       const partner = page.locator('.trade-form__partner:has(input:checked)').first()
       await expect(partner).toBeVisible()
+      expect(await background(partner.locator('.piece')), 'the piece of the partner keeps its colour').toBe('rgb(30, 136, 229)')
       expect(await partner.evaluate((node) => {
         const { backgroundColor, color } = getComputedStyle(node)
         return { backgroundColor, color }
