@@ -119,7 +119,7 @@ export const ui = {
     rentDependsDice: 'Depende de la tirada de dados', utilityHint: 'El alquiler se calcula tras tirar los dados; el multiplicador depende del número de servicios del propietario.',
     railroadHint: 'El alquiler depende del número de estaciones que tenga el propietario.',
     monopolyHint: 'El propietario de un grupo de color completo cobra el doble de alquiler por una calle sin construir.',
-    houseCost: 'Coste de construcción de una casa', pay: 'Pagar', ownerLabel: 'Propietario: {owner}', ownedBy: 'Propiedad de {owner}',
+    houseCost: 'Coste de cada casa', pay: 'Pagar', ownerLabel: 'Propietario: {owner}', ownedBy: 'Propiedad de {owner}',
     spaceLabel: 'Casilla {number} de 40: {name}{owner}{building}{mortgage}', 
     hotel: 'Hotel', house: 'casa', houses: 'casas', inJail: 'en la cárcel', playerToken: 'Ficha de {player}, jugador {number}',
     showDetails: 'Mostrar detalles: {name}', propertyRentLevels: ['Sin construir', '1 casa', '2 casas', '3 casas', '4 casas', 'Hotel'],

@@ -8,11 +8,13 @@ import { formatCurrency } from '../editions/format'
 import type { BoardSpace } from '../board/types'
 import type { GameState, Player, PropertyDevelopment } from '../game/state'
 import { HOUSE_COST_BY_GROUP, PROPERTY_RENT, RAILROAD_RENT, UTILITY_MULTIPLIERS } from '../game/rents'
+import { getVisitors } from '../game/reach'
 import { calculateRent, isRentWaived } from '../game/rules'
 import { getRentEarned } from '../game/statistics'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import { houseRuleTexts } from '../i18n/houseRules'
+import { reachTexts } from '../i18n/reach'
 import { getUi, interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
 import BackToClose from './BackToClose'
@@ -190,6 +192,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
   const diceTotal = game.dice ? game.dice[0] + game.dice[1] : null
   const currentRent = calculateRent(index, game.owners, diceTotal ?? 0, game.mortgaged, game.buildings, getEdition(game.editionId))
   const earned = getRentEarned(game, index)
+  const visitors = getVisitors(game, index)
   const spaceId = edition.spaces[index]?.id
   const price = edition.pricing.mode === 'custom' && spaceId && edition.pricing.prices?.[spaceId] !== undefined
     ? edition.pricing.prices[spaceId]
@@ -253,6 +256,24 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
           <div><dt>{t.currentRent}</dt><dd>{currentRentLabel}</dd></div>
           {earned !== null && <div data-fact="earned"><dt>{t.rentEarned}</dt><dd>{money(earned)}</dd></div>}
           {space.type === 'property' && <div><dt>{t.houseCost}</dt><dd>{money(edition.pricing.mode === 'custom' ? edition.pricing.houseCosts[space.group] : HOUSE_COST_BY_GROUP[space.group])}</dd></div>}
+          {visitors.length > 0 && (
+            <div data-fact="reach">
+              <dt>{reachTexts[language].title}</dt>
+              <dd>
+                {visitors.map(({ playerId, percent }) => {
+                  const seat = game.players.findIndex((player) => player.id === playerId)
+                  const text = interpolate(reachTexts[language].chance, { player: game.players[seat].name, percent })
+                  return (
+                    <span key={playerId} className="space-dialog__visitor" title={text}>
+                      <span className="space-dialog__visitor-token" style={{ background: game.players[seat].color }} data-player-number={seat + 1} aria-hidden="true"><TokenFigure index={seat} /></span>
+                      <span aria-hidden="true">{percent}%</span>
+                      <span className="space-dialog__sr-only">{text}</span>
+                    </span>
+                  )
+                })}
+              </dd>
+            </div>
+          )}
         </dl>
         {onChangeGame && <PropertyActions game={game} index={index} language={language} onChange={onChangeGame} dialogRef={dialogRef} />}
         {onAskForProperty && canAskForProperty(game, index) && (
@@ -260,7 +281,7 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
             <TabIcon name="trade" /> <span>{getDictionary(language).dialogs.proposeTrade}</span>
           </button>
         )}
-        <h3>{t.rentTable}</h3>
+        <h3 className="space-dialog__sr-only">{t.rentTable}</h3>
         <RentTable space={space} index={index} edition={edition} language={language} currentLevel={currentLevel} />
         {space.type === 'utility' && owner && !mortgaged && diceTotal === null && (
           <p className="space-dialog__hint">{t.utilityHint}</p>

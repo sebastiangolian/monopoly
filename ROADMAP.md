@@ -334,6 +334,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | The order of the players, and anybody can leave the new game form | #376 |
 | The whole name on the ribbon that says whose turn it is | #377 |
 | Words on green buttons stay readable under the mouse, and whole names of trade partners and neighbours | #378 |
+| Who can land on a space with the next roll, and how likely it is | #379 |
 
 ## Definition of done (version 1.0)
 

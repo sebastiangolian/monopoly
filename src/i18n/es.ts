@@ -80,7 +80,7 @@ const es = {
     utilityHint: "El alquiler se calcula después de tirar los dados; el multiplicador depende del número de servicios del propietario.",
     railroadHint: "El alquiler depende del número de estaciones que tenga el propietario.",
     monopolyHint: "El propietario de un grupo de color completo cobra el doble de alquiler por una calle sin construir.",
-    houseCost: "Coste de construcción de una casa",
+    houseCost: "Coste de cada casa",
   },
   dialogs: {
     auction: "Subasta", bid: "Pujar", pass: "Pasar", 

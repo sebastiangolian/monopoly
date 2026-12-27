@@ -3624,10 +3624,6 @@
 .space-dialog:has(.space-dialog__trade) h2 {
   margin-right: 6.8rem;
 }
-.space-dialog h3 {
-  margin: 0.5rem 0 0.25rem;
-  font-size: 0.9rem;
-}
 .space-dialog__facts {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.3rem 0.75rem;
@@ -3644,6 +3640,29 @@
 .space-dialog__facts dd {
   font-size: 0.95rem;
   font-weight: 650;
+}
+/* Who can come here with the next roll: in one line with its name as long as there is room. */
+.space-dialog__facts > [data-fact='reach'] {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.1rem 0.75rem;
+}
+.space-dialog__facts > [data-fact='reach'] dd {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+}
+.space-dialog__visitor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+.space-dialog__rent-table {
+  margin-top: 0.6rem;
 }
 .space-dialog__rent-table th,
 .space-dialog__rent-table td {
