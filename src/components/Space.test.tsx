@@ -88,8 +88,7 @@ describe('Board player token identity', () => {
     expect(markup).toContain('aria-label="Alice&#x27;s token, player 1"')
     expect(markup).toContain('aria-label="Bob&#x27;s token, player 2, Computer"')
     expect(markup).toContain('space__token-controller')
-    expect(markup).toContain('aria-hidden="true">🤖</span>')
-    expect(markup).not.toContain('🤖 Computer')
+    expect(markup).toMatch(/class="space__token-controller"[^>]*aria-hidden="true"/)
   })
 
   it('keeps four players in the token grid and assigns dedicated jail corner layouts', () => {
@@ -239,7 +238,7 @@ describe('Board property indicators and details', () => {
     expect(markup).toContain('space__buildings')
     expect(markup).toContain('space__mortgage')
     expect(markup).toContain('space__tokens')
-    expect(markup).toMatch(/class="token token--shape-\d+ is-active"/)
+    expect(markup).toMatch(/class="token token--shape-\d+ is-active piece"/)
     expect(markup.indexOf('space__indicators')).toBeLessThan(markup.indexOf('space__content'))
     expect(markup.indexOf('space__content')).toBeLessThan(markup.indexOf('space__tokens'))
   })

@@ -16,7 +16,7 @@ import { houseRuleTexts } from '../i18n/houseRules'
 import { logFilterTexts } from '../i18n/logFilter'
 import { buildingRun } from './buildingRun'
 import { eventPlayers } from './eventPlayers'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 
 type GameLogProps = { game: GameState; language?: Language }
 
@@ -156,7 +156,7 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
 function LogToken({ game, actorId }: { game: GameState; actorId: number | null }) {
   const index = game.players.findIndex((player) => player.id === actorId)
   if (index < 0) return null
-  return <span className="game-log__token" style={{ background: game.players[index].color }} data-player-number={index + 1} aria-hidden="true"><TokenFigure index={index} /></span>
+  return <Piece className="game-log__token" seat={index} color={game.players[index].color} aria-hidden="true" />
 }
 
 export default function GameLog({ game, language = 'en' }: GameLogProps) {
@@ -191,7 +191,7 @@ export default function GameLog({ game, language = 'en' }: GameLogProps) {
           <button type="button" aria-pressed={playerId === null} onClick={() => { setPlayerId(null); setShown(LOG_PAGE_SIZE) }}>{logFilterTexts[language].everyone}</button>
           {game.players.map((player, index) => (
             <button key={player.id} type="button" className="game-log__filter-player" aria-pressed={playerId === player.id} aria-label={player.name} title={player.name} onClick={() => { setPlayerId(player.id); setShown(LOG_PAGE_SIZE) }}>
-              <span style={{ background: player.color }} data-player-number={index + 1} aria-hidden="true"><TokenFigure index={index} /></span>
+              <Piece seat={index} color={player.color} aria-hidden="true" />
             </button>
           ))}
         </div>

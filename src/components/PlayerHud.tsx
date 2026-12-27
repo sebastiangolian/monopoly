@@ -6,7 +6,7 @@ import type { Language } from '../i18n/types'
 import { getUi } from '../i18n/ui'
 import { getCashChanges } from './moneyMove'
 import { widthOf } from './phoneSpaceLabel'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 
 /** How long a gain or loss stays on a player's card. */
 const CHANGE_DURATION_MS = 2600
@@ -52,7 +52,7 @@ export default function PlayerHud({ game, language }: { game: GameState; languag
             <span className="player-hud__name-text">{player.name}</span>
           </span>
           {/* In Jail the piece is behind bars, as on the board. */}
-          <span className={player.inJail ? 'player-hud__token is-jailed' : 'player-hud__token'} data-player-number={index + 1} {...(player.inJail ? { role: 'img', 'aria-label': ui.inJail } : { 'aria-hidden': true })}><TokenFigure index={index} /></span>
+          <Piece className={player.inJail ? 'player-hud__token is-jailed' : 'player-hud__token'} seat={index} {...(player.inJail ? { role: 'img', 'aria-label': ui.inJail } : { 'aria-hidden': true })} />
           <span className="player-hud__cash" style={player.bankrupt ? { '--cash-longest': amounts[index].length } as CSSProperties : undefined}>{amounts[index]}</span>
           {/* The notification says the same in words. */}
           {change !== undefined && (

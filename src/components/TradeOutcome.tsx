@@ -2,7 +2,7 @@ import type { GameState, TradeAssets } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getUi, interpolate } from '../i18n/ui'
 import { completedGroups } from './completedGroups'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 
 type TradeOutcomeProps = { game: GameState; language: Language; proposerId: number; recipientId: number; offer: Pick<TradeAssets, 'properties'>; request: Pick<TradeAssets, 'properties'> }
 
@@ -16,7 +16,7 @@ export default function TradeOutcome({ game, language, ...trade }: TradeOutcomeP
         const player = game.players[seat]
         return (
           <li key={group} className={`space--group-${group}`}>
-            <span className="trade-outcome__token" style={{ background: player.color }} data-player-number={seat + 1} aria-hidden="true"><TokenFigure index={seat} /></span>
+            <Piece className="trade-outcome__token" seat={seat} color={player.color} aria-hidden="true" />
             <span>{interpolate(ui.panel.tradeCompletes, { player: player.name, group: ui.colourGroups[group] })}</span>
           </li>
         )

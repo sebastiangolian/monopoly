@@ -5,7 +5,7 @@ import { getDictionary } from '../i18n'
 import { playerOrderTexts } from '../i18n/playerOrder'
 import type { Language } from '../i18n/types'
 import { interpolate } from '../i18n/ui'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 
 type PlayerOrderProps = {
   /** The players at the table, in their order. */
@@ -54,7 +54,7 @@ export default function PlayerOrder({ names, pieces, language, onSwap, onRemove 
           <ol ref={list} className="player-order__list">
             {names.map((name, seat) => (
               <li key={seat} style={{ '--player-color': PLAYER_COLORS[seat] } as CSSProperties}>
-                <span className="setup__player-token" data-player-number={seat + 1} aria-hidden="true"><TokenFigure figure={pieces[seat]} /></span>
+                <Piece className="setup__player-token" seat={seat} figure={pieces[seat]} aria-hidden="true" />
                 <span className="player-order__name">{name}</span>
                 <button type="button" data-action="earlier" aria-label={interpolate(t.earlier, { player: name })} disabled={seat === 0} onClick={() => move(seat, seat - 1, 'earlier')}><Arrow /></button>
                 <button type="button" data-action="later" aria-label={interpolate(t.later, { player: name })} disabled={seat === names.length - 1} onClick={() => move(seat, seat + 1, 'later')}><Arrow down /></button>

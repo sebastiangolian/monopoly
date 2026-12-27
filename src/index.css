@@ -176,57 +176,6 @@ body {
   overflow: hidden;
 }
 
-/* Stage 55: the centre is the game table: brand and edition, current player with token and
-   cash, two dice in every phase (blank before the first roll) and the primary action. */
-
-.dice {
-  display: inline-flex;
-  gap: 0.45em;
-}
-
-.die {
-  display: grid;
-  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-  width: 2.4em;
-  aspect-ratio: 1;
-  padding: 0.3em;
-  box-sizing: border-box;
-  border: 1px solid #52645a;
-  border-radius: 0.4em;
-  background: #fff;
-  box-shadow: 0 0.12em 0 #52645a;
-}
-
-.dice[data-rolled='false'] .die {
-  border-style: dashed;
-  box-shadow: none;
-  opacity: 0.7;
-}
-
-.die__pip {
-  place-self: center;
-  width: 70%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #17231d;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .dice[data-rolled='true'] .die {
-    animation: die-roll 420ms ease-out;
-  }
-
-  .dice[data-rolled='true'] .die + .die {
-    animation-delay: 60ms;
-  }
-}
-
-@keyframes die-roll {
-  0% { transform: translateY(-0.6em) rotate(-200deg) scale(0.8); opacity: 0.3; }
-  70% { transform: translateY(0.1em) rotate(12deg) scale(1.04); opacity: 1; }
-  100% { transform: none; }
-}
-
 /* ---- Board ---- */
 
 .board {
@@ -1177,13 +1126,8 @@ body {
 }
 .setup__player-token {
   display: inline-grid;
-  place-items: center;
   width: 1.5rem;
   height: 1.5rem;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: var(--player-color);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 35%);
 }
 /* The piece on the new game screen opens the choice of pieces. */
 .setup .setup__piece {
@@ -1753,20 +1697,16 @@ body {
   position: relative;
   display: inline-grid;
   grid-template-rows: 1fr auto;
-  place-items: center;
   width: max(20px, 2.8cqw);
   height: max(20px, 2.8cqw);
   min-width: 20px;
   min-height: 20px;
   overflow: visible;
-  border: 2px solid #fff;
-  border-radius: 50%;
   color: #111;
   font-size: clamp(6px, 0.8cqw, 10px);
   font-weight: 900;
   line-height: 1;
   vertical-align: middle;
-  box-shadow: 0 0 0 1px #171717, 0 1px 3px rgb(0 0 0 / 35%);
 }
 .token__shape {
   display: grid;
@@ -1775,15 +1715,32 @@ body {
   width: 100%;
   height: 100%;
 }
+/* Every playing piece, wherever it stands: a token with a light rim, pressed in the middle, where the figure
+   stands out. Its place sets the size, the width of the rim and, for a large one, a longer shadow. */
+.piece {
+  /* White reads on the darker middle of the red, blue, green and violet. */
+  --middle: rgb(0 0 0 / 16%);
+  --light: inset 0 1.5px 0.5px rgb(255 255 255 / 45%), inset 0 -1.5px 1px rgb(0 0 0 / 30%);
+  display: inline-grid;
+  place-items: center;
+  border: var(--rim, 2px) solid;
+  border-color: #fff #e9e9e9 #b9b9b9 #f4f4f4;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--middle) 82%, transparent 92%) var(--player-color);
+  box-shadow: var(--light), 0 0 0 1px #171717, var(--drop, 0 2px 3px rgb(0 0 0 / 45%));
+}
 .token-figure {
   display: block;
-  width: 86%;
-  height: 86%;
+  width: 100%;
+  height: 100%;
   color: #fff;
-  filter: drop-shadow(0 0 1px rgb(0 0 0 / 70%));
+  filter: drop-shadow(0 0.8px 0 rgb(0 0 0 / 55%));
 }
 /* White does not read on the yellow and the orange. */
-:is([data-player-number='4'], [data-player-number='6']) .token-figure,
+.piece:is([data-player-number='4'], [data-player-number='6']) {
+  --middle: rgb(255 255 255 / 14%);
+}
+.piece:is([data-player-number='4'], [data-player-number='6']) .token-figure,
 .space__ownership:is([data-owner-number='4'], [data-owner-number='6']) {
   color: #1f1f1f;
   filter: none;
@@ -1791,17 +1748,24 @@ body {
 }
 .space__token-controller {
   position: absolute;
-  top: -4px;
-  right: -5px;
-  display: grid;
-  place-items: center;
-  width: 11px;
-  height: 11px;
-  border: 1px solid #171717;
-  border-radius: 50%;
-  background: #fff;
-  font-size: 7px;
-  line-height: 1;
+  top: -5px;
+  right: -6px;
+  /* As large as a piece on a crowded space allows: its figure and the next one stay in view. */
+  width: clamp(10px, 58%, 14px);
+  height: auto;
+  fill: none;
+  stroke-linecap: round;
+}
+.computer-mark__head {
+  fill: #20303d;
+  stroke: #20303d;
+  stroke-width: 1.4;
+  /* A light edge parts it from the piece and from the table. */
+  filter: drop-shadow(0 0 0.7px #fff) drop-shadow(0 0 0.7px #fff);
+}
+.computer-mark__eyes {
+  stroke: #7ff0ff;
+  stroke-width: 2;
 }
 .token.is-active {
   position: relative;
@@ -2495,11 +2459,8 @@ button.advice--action {
   overflow-wrap: anywhere;
 }
 .trade-outcome__token {
-  display: grid;
-  place-items: center;
   width: 1.5rem;
   height: 1.5rem;
-  border-radius: 50%;
 }
 .panel__trade-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .panel__trade-sides fieldset, .panel__trade-sides > section {
@@ -2540,8 +2501,8 @@ button.advice--action {
 .trade-form__partner { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 0; }
 .trade-form__partner-token,
 .space-dialog__visitor-token {
-  display: inline-grid; place-items: center;
-  flex: 0 0 1.35rem; width: 1.35rem; height: 1.35rem; border: 1px solid rgb(0 0 0 / 40%); border-radius: 50%;
+  --rim: 1.5px;
+  flex: 0 0 1.35rem; width: 1.35rem; height: 1.35rem;
 }
 .trade-form__partner-name { min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
 .trade-form__partner small { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
@@ -2591,13 +2552,8 @@ button.advice--action {
   box-shadow: inset 0 0 0 2px var(--color-primary);
 }
 .game-log__filter-player > span {
-  display: grid;
-  place-items: center;
   width: 1.9rem;
   height: 1.9rem;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 50%);
 }
 .game-log__entries {
   display: grid;
@@ -2803,15 +2759,10 @@ body {
 .net-worth-chart__plot > svg .net-worth-chart__line { stroke-width: 2; }
 .net-worth-chart__pieces { position: relative; }
 .net-worth-chart .panel__standings-token {
-  display: inline-grid;
   flex: none;
-  place-items: center;
   width: 1.35rem;
   height: 1.35rem;
   margin: 0;
-  border-radius: 50%;
-  background: var(--player-color);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
 }
 .net-worth-chart__pieces .panel__standings-token {
   position: absolute;
@@ -2864,8 +2815,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 @media (forced-colors: active) {
-  .net-worth-chart__plot > svg,
-  .net-worth-chart .panel__standings-token { forced-color-adjust: none; }
+  .net-worth-chart__plot > svg { forced-color-adjust: none; }
 }
 .panel__standings-scroll {
   width: 100%;
@@ -4700,12 +4650,8 @@ fieldset:disabled > legend {
 @media (forced-colors: active) {
   .board,
   .dice,
-  .token,
-  .player-hud__token,
-  .setup__player-token,
-  .start-hero__piece,
+  .piece,
   .setup__edition-strip,
-  .panel__auction-token,
   .panel__auction-band,
   .panel__property-houses,
   .panel__property-swatch,

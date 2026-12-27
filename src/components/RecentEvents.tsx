@@ -4,7 +4,7 @@ import { getUi } from '../i18n/ui'
 import type { Language } from '../i18n/types'
 import { buildingRun } from './buildingRun'
 import { describeGameEvent } from './GameLog'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 
 /** More than the tallest screen has room for; CSS leaves out the oldest that do not fit. */
 const MAX_EVENTS = 12
@@ -49,7 +49,7 @@ export default function RecentEvents({ game, language }: { game: GameState; lang
           const seat = game.players.findIndex(({ id }) => id === event.actorId)
           return (
             <li key={event.id}>
-              <span className="recent-events__token" style={{ background: game.players[seat]?.color }} data-player-number={seat + 1} aria-hidden="true">{seat >= 0 && <TokenFigure index={seat} />}</span>
+              {seat >= 0 ? <Piece className="recent-events__token" seat={seat} color={game.players[seat].color} aria-hidden="true" /> : <span />}
               <span>{describeGameEvent(event, game, language, game.events).replaceAll(` 🤖 (${ui.computerPlayer})`, '')}</span>
             </li>
           )

@@ -94,12 +94,9 @@
   }
 
   .recent-events__token {
-    display: grid;
-    place-items: center;
     width: 1.4rem;
     height: 1.4rem;
-    border: 1px solid #fff;
-    border-radius: 50%;
+    --rim: 1.5px;
   }
 }
 
@@ -133,89 +130,28 @@
   from { opacity: 0; transform: scale(0.3); }
 }
 
-.die--solid {
+.dice {
   --die: 3rem;
+  display: inline-flex;
+}
+
+/* Drawn by dieModel.ts; a die that rolls and its shadow reach over the edges of the picture. */
+.die {
   display: block;
+  flex: none;
   width: var(--die);
   height: var(--die);
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  perspective: calc(var(--die) * 7);
+  overflow: visible;
 }
 
-.die__cube {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform: rotateX(-14deg) rotateY(14deg) rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg));
-  transform-style: preserve-3d;
+.die__rim {
+  pointer-events: none;
+  stroke: #5d5443;
+  stroke-width: 2.4px;
 }
 
-.die--solid + .die--solid .die__cube {
-  transform: rotateX(-14deg) rotateY(-14deg) rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg));
-}
-
-/* Waiting for the first roll. */
-.die--solid[data-value='0'] { --face-y: -90deg; }
-.die--solid + .die--solid[data-value='0'] { --face-y: 180deg; }
-.die--solid[data-value='2'] { --face-y: -90deg; }
-.die--solid[data-value='3'] { --face-x: -90deg; }
-.die--solid[data-value='4'] { --face-x: 90deg; }
-.die--solid[data-value='5'] { --face-y: 90deg; }
-.die--solid[data-value='6'] { --face-y: 180deg; }
-
-.die__face {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-  padding: 14%;
-  border: 1px solid #b9b2a0;
-  border-radius: 18%;
-  background: radial-gradient(circle at 35% 30%, #fff, #efe9da);
-  transform: var(--turn) translateZ(calc(var(--die) / 2 - 1px));
-}
-
-.die__face--1 { --turn: rotateY(0deg); }
-.die__face--2 { --turn: rotateY(90deg); }
-.die__face--3 { --turn: rotateX(90deg); }
-.die__face--4 { --turn: rotateX(-90deg); }
-.die__face--5 { --turn: rotateY(-90deg); }
-.die__face--6 { --turn: rotateY(180deg); }
-
-.die__face .die__pip {
-  width: 78%;
-  background: #1f1f1f;
-}
-
-.die__face--1 .die__pip {
-  width: 110%;
-  background: #c81e1e;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .dice[data-rolled='true'] .die--solid {
-    animation: none;
-  }
-
-  .dice[data-rolled='true'] .die__cube {
-    animation: die-tumble 700ms cubic-bezier(0.2, 0.8, 0.3, 1.05);
-  }
-
-  .dice[data-rolled='true'] .die--solid + .die--solid .die__cube {
-    animation: die-tumble-back 820ms cubic-bezier(0.2, 0.8, 0.3, 1.05);
-  }
-}
-
-@keyframes die-tumble {
-  from { transform: translate(-3rem, -4rem) rotateX(-560deg) rotateY(480deg) rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg)); }
-}
-
-@keyframes die-tumble-back {
-  from { transform: translate(3rem, -5rem) rotateX(520deg) rotateY(-600deg) rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg)); }
+.die__pip {
+  fill: #1c1a17;
 }
 
 .phone-status {
@@ -262,14 +198,10 @@
 }
 
 .phone-status__token {
-  display: grid;
   flex: none;
-  place-items: center;
   width: 1.45em;
   height: 1.45em;
-  border: 1.5px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 50%);
+  --rim: 1.5px;
 }
 
 .phone-status__round {
@@ -348,6 +280,8 @@
 
 .phone-status__roll {
   position: relative;
+  /* The dice roll over the card piles. */
+  z-index: 1;
   display: grid;
   align-self: start;
   justify-items: center;
@@ -359,14 +293,7 @@
 
 .phone-status__dice {
   gap: min(1.4rem, 7cqw);
-}
-
-.phone-status__dice .die--solid {
   --die: clamp(min(2.1rem, 12.5cqw), min(14cqw, 9.5cqh), 3.6rem);
-}
-
-.phone-status__dice[data-rolled='false'] .die--solid {
-  opacity: 1;
 }
 
 .phone-status .phone-status__roll-hint {
@@ -517,15 +444,10 @@
 }
 
 .turn-banner__piece {
-  display: grid;
   flex: none;
-  place-items: center;
   width: min(3.4rem, 14vw);
   height: min(3.4rem, 14vw);
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: var(--player-color);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
+  --rim: 3px;
 }
 
 .turn-banner__text {
@@ -563,22 +485,21 @@
 }
 
 .money-transfer__party {
-  display: grid;
-  place-items: center;
   width: min(2rem, 9vw);
   height: min(2rem, 9vw);
-  border: 2px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
 }
 
 .money-transfer__party--bank {
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
   border-radius: 0.5rem;
   background: #3d4a43;
   color: #fff;
 }
 
-.money-transfer__party svg {
+.money-transfer__party--bank svg {
   width: 82%;
   height: 82%;
 }
@@ -673,7 +594,7 @@
 
 @keyframes phone-token-pulse {
   50% {
-    box-shadow: 0 0 0 1.5px #171717, 0 0 0 4px #fff1b8, 0 0 3px 4px rgb(0 0 0 / 45%);
+    box-shadow: var(--light), 0 0 0 1.5px #171717, 0 0 0 4px #fff1b8, 0 0 3px 4px rgb(0 0 0 / 45%);
   }
 }
 
@@ -1060,9 +981,12 @@
 .space--right:nth-child(10n) .space__tokens { top: auto; bottom: max(var(--ring), 50% - var(--block-down) / 2); }
 .space--left:nth-child(10n) .space__tokens,
 .space--right:nth-child(10n + 2) .space__tokens { top: max(var(--ring), 50% - var(--block-down) / 2); }
-/* The mark of a computer points away from the space as well. */
-.space--top .space__token-controller { top: auto; bottom: -4px; }
-.space--right .space__token-controller { right: auto; left: -5px; }
+/* Pieces that stand close together leave no room for the mark of a computer: it would cover the next figure. */
+.space__tokens:has(> :nth-child(3)) .space__token-controller { display: none; }
+/* The mark of a computer points away from the space as well, but not into the news above the lower side. */
+.space--bottom .space__token-controller { top: 0; right: -9px; }
+.space--top .space__token-controller { top: auto; bottom: -5px; }
+.space--right .space__token-controller { right: auto; left: -6px; }
 /* The corners are large enough to hold everybody: the pieces at the top, the name at the bottom and the drawing
    between them (see the tall corners below). In a low corner it stands beside a name of one line, or beside the pieces. */
 .space--corner {
@@ -1148,7 +1072,7 @@
 .token.is-active {
   z-index: 2;
   outline: 0;
-  box-shadow: 0 0 0 1.5px #171717, 0 0 0 4px #ffd23f, 0 0 3px 4px rgb(0 0 0 / 45%);
+  box-shadow: var(--light), 0 0 0 1.5px #171717, 0 0 0 4px #ffd23f, 0 0 3px 4px rgb(0 0 0 / 45%);
 }
 .space__tokens .token.is-active:not(.token--moving) {
   animation-name: phone-token-pulse;
@@ -1337,7 +1261,7 @@
     display: none;
   }
 
-  .phone-status__dice .die--solid {
+  .phone-status__dice {
     --die: min(13cqw, 9.2cqh);
   }
 
@@ -1802,9 +1726,6 @@
 
   .phone-status__dice {
     gap: min(1.4rem, 5cqw);
-  }
-
-  .phone-status__dice .die--solid {
     --die: clamp(30px, min(8.5cqw, 13cqh), 3.4rem);
   }
 
@@ -2425,16 +2346,11 @@
   }
 }
 .player-hud__token {
-  display: grid;
   flex: none;
-  place-items: center;
   width: var(--piece);
   height: var(--piece);
   margin-inline-start: calc(-1 * var(--overhang));
-  border: 1.5px solid #fff;
-  border-radius: 50%;
-  background: var(--player-color);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
+  --rim: 1.5px;
 }
 .player-hud__cash {
   overflow: hidden;
@@ -2921,16 +2837,13 @@
   box-shadow: 0 0 0 2px #ffc400;
 }
 .group-progress__mark {
-  display: grid;
-  place-items: center;
   width: 1.35rem;
   height: 1.35rem;
+  --rim: 1.5px;
+}
+.group-progress__mark:not(.piece) {
   border: 1.5px dashed #87988d;
   border-radius: 50%;
-}
-.group-progress__mark[data-player-number] {
-  border: 1.5px solid #fff;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
 }
 .group-progress__name {
   container-type: inline-size;
@@ -2962,7 +2875,7 @@
     height: min(1.05rem, 18px);
   }
 
-  ul.group-progress .group-progress__mark:not([data-player-number]) {
+  ul.group-progress .group-progress__mark:not(.piece) {
     display: none;
   }
 }
@@ -3549,12 +3462,8 @@
   display: grid;
   grid-row: 1 / 3;
   grid-column: 1;
-  place-items: center;
   width: 1.9rem;
   height: 1.9rem;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 50%);
 }
 /* Auction: the offer, one-tap raises and everyone's cash on one screen. The turn order and the
    bidder's cash are in the list of participants. */
@@ -3654,15 +3563,9 @@
   filter: grayscale(1);
 }
 .panel__auction-token {
-  display: grid;
   grid-row: 1 / 3;
-  place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: var(--player-color);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
 }
 .panel__auction-name {
   overflow: hidden;
@@ -4238,15 +4141,11 @@ form.setup {
 }
 .start-hero__piece,
 .game-over-hero__piece {
-  display: grid;
+  --rim: 3px;
+  --drop: 0 4px 8px rgb(0 0 0 / 30%);
   flex: none;
-  place-items: center;
   width: min(3rem, 12vw);
   height: min(3rem, 12vw);
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: var(--player-color);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%), 0 4px 8px rgb(0 0 0 / 30%);
 }
 /* Outer pieces stand a little lower than the inner ones. */
 .start-hero__piece:first-child,
@@ -4254,18 +4153,10 @@ form.setup {
   translate: 0 0.6rem;
 }
 .start-hero .dice {
+  --die: min(3rem, 12vw);
   display: flex;
   gap: min(1.1rem, 4.4vw);
   margin-inline: min(0.6rem, 2.4vw);
-}
-.start-hero .die--solid {
-  --die: min(3rem, 12vw);
-}
-.start-hero .die--solid:first-child {
-  rotate: -8deg;
-}
-.start-hero .die--solid:last-child {
-  rotate: 7deg;
 }
 .setup__heading > h2 {
   margin: 0;
@@ -4475,13 +4366,10 @@ form.setup {
   justify-items: center;
 }
 .panel__trade-handover-piece {
-  display: grid;
-  place-items: center;
   width: 7rem;
   height: 7rem;
-  border: 5px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%), 0 0.5rem 1.25rem rgb(0 0 0 / 30%);
+  --rim: 5px;
+  --drop: 0 0.5rem 1.25rem rgb(0 0 0 / 30%);
 }
 .panel__trade-handover-gate .panel__trade-hint {
   font-size: 1.2rem;
@@ -4661,15 +4549,11 @@ form.setup {
   white-space: nowrap;
 }
 .panel__standings-token {
-  display: inline-grid;
-  place-items: center;
   width: 1.2rem;
   height: 1.2rem;
   margin-inline-start: 0.4rem;
-  border-radius: 50%;
-  background: var(--player-color);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
   vertical-align: middle;
+  --rim: 1.5px;
 }
 /* Game over: the winner first, tables without sideways scrolling, New game always in view. */
 /* With very large text a name of ten letters still stands in one line. */

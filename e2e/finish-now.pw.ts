@@ -111,9 +111,14 @@ test.describe('while computers play', () => {
     await page.goto('icon.svg')
     await page.evaluate(() => localStorage.setItem('monopoly.game.save', localStorage.getItem('prepared')!))
     await page.goto('/')
-    await page.locator('.setup--saved .setup__start').click()
-    await page.locator('.header__settings-button').click()
-    await page.locator('.header__finish').click()
+    await expect(page.locator('.setup--saved .setup__start')).toBeVisible()
+    // Inside the page, one tap after another: on a slow computer the game was over before the question was open.
+    await page.evaluate(async () => {
+      for (const selector of ['.setup--saved .setup__start', '.header__settings-button', '.header__finish']) {
+        while (!document.querySelector(selector)) await new Promise((resolve) => { requestAnimationFrame(resolve) })
+        document.querySelector<HTMLElement>(selector)!.click()
+      }
+    })
     await expect(page.getByRole('alertdialog')).toBeVisible()
     await expect(page.locator('.panel__game-over')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('alertdialog')).toHaveCount(0)

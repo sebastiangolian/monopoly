@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties } from 'react'
+import { useId, useState } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import type { GameState } from '../game/state'
@@ -6,7 +6,7 @@ import { netWorthChartTexts } from '../i18n/netWorthChart'
 import type { Language } from '../i18n/types'
 import { interpolate } from '../i18n/ui'
 import { netWorthSeries, niceMaximum, spread } from '../game/netWorthSeries'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 
 const WIDTH = 320
 const HEIGHT = 150
@@ -56,12 +56,12 @@ export function WorthChart({ points, players, editionId, language, heading: Head
         </svg>
         <span className="net-worth-chart__pieces" aria-hidden="true">
           {standing.map((seat, place) => (
-            <span key={seat} className="panel__standings-token" data-player-number={seat + 1} style={{ '--player-color': players[seat].color, top: `${heights[place]}%` } as CSSProperties}><TokenFigure figure={players[seat].piece} /></span>
+            <Piece key={seat} className="panel__standings-token" seat={seat} figure={players[seat].piece} color={players[seat].color} style={{ top: `${heights[place]}%` }} />
           ))}
         </span>
         <span className="net-worth-chart__pieces net-worth-chart__pieces--broke" aria-hidden="true">
           {players.map((player, seat) => ends[seat] < last && (
-            <span key={seat} className="panel__standings-token" data-player-number={seat + 1} style={{ '--player-color': player.color, left: `${(ends[seat] / last) * 100}%` } as CSSProperties}><TokenFigure figure={players[seat].piece} /></span>
+            <Piece key={seat} className="panel__standings-token" seat={seat} figure={player.piece} color={player.color} style={{ left: `${(ends[seat] / last) * 100}%` }} />
           ))}
         </span>
         <input type="range" min={0} max={last} step={1} value={selected} aria-label={t.title} aria-valuetext={`${label(selected)}: ${players.map((player, seat) => `${player.name} ${money(points[selected][seat])}`).join(', ')}`} onChange={(event) => setChosen(Number(event.target.value))} />
@@ -71,7 +71,7 @@ export function WorthChart({ points, players, editionId, language, heading: Head
         <ul>
           {players.map((player, seat) => (
             <li key={seat}>
-              <span className="panel__standings-token" data-player-number={seat + 1} style={{ '--player-color': player.color } as CSSProperties} aria-hidden="true"><TokenFigure figure={players[seat].piece} /></span>
+              <Piece className="panel__standings-token" seat={seat} figure={player.piece} color={player.color} aria-hidden="true" />
               <span className="sr-only">{player.name}</span> {money(points[selected][seat])}
             </li>
           ))}

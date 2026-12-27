@@ -6,7 +6,7 @@ import type { CardStop } from './movements'
 import GameLog from './GameLog'
 import { SpaceIcon } from './SpaceIcon'
 import TabIcon from './TabIcon'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 import TradeProposalForm from './TradeProposalForm'
 import { AUTO_END_TURN_DELAY_MS } from './autoEndTurn'
 import type { PlayerChange } from '../game/change-player'
@@ -588,9 +588,7 @@ export default function GamePanel({
       )}
       <div ref={actionBarRef} tabIndex={-1} className={`mobile-action-bar${computerActs ? ' mobile-action-bar--computer' : ''}`} role="region" aria-label={ui.panel.availableActions}>
         <div className="mobile-action-bar__status">
-          <span className="token" style={{ background: actionPlayer?.color }} data-player-number={game.players.findIndex((player) => player.id === actionPlayer?.id) + 1} aria-hidden="true">
-            <TokenFigure index={game.players.findIndex((player) => player.id === actionPlayer?.id)} />
-          </span>
+          <Piece className="token" seat={game.players.findIndex((player) => player.id === actionPlayer?.id)} color={actionPlayer?.color} aria-hidden="true" />
           <strong>{computerActs && !computerActionsPaused
             ? interpolate(dictionary.game.computerThinking, { player: actionPlayer?.name ?? '' })
             : actionPlayer?.name}</strong>

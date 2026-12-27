@@ -6,7 +6,7 @@ import { describeHouseRule, houseRuleTexts } from '../i18n/houseRules'
 import type { Language } from '../i18n/types'
 import { getUi } from '../i18n/ui'
 import { describeGameLength } from './gameLength'
-import TokenFigure from './TokenFigure'
+import { Piece } from './TokenFigure'
 
 /** What the saved game looks like: the board edition, the round and every player's cash. */
 export default function SavedGame({ game, language }: { game: GameState; language: Language }) {
@@ -28,7 +28,7 @@ export default function SavedGame({ game, language }: { game: GameState; languag
             style={{ '--player-color': player.color } as CSSProperties}
             aria-current={index === game.current ? 'true' : undefined}
           >
-            <span className="setup__player-token" data-player-number={index + 1} aria-hidden="true"><TokenFigure figure={player.piece ?? index} /></span>
+            <Piece className="setup__player-token" seat={index} figure={player.piece ?? index} aria-hidden="true" />
             <span className="saved-game__name">{player.name}</span>
             <span className="saved-game__cash">{player.bankrupt ? ui.panel.bankrupt.replace(/[()]/g, '') : formatCurrency(player.cash, edition, language)}</span>
           </li>

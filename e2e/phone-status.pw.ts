@@ -82,17 +82,15 @@ test.describe('the dice on the table', () => {
     await expect(page.locator('.phone-status__roll-target')).toHaveCount(0)
   })
 
-  test('the cube turns the rolled number to the player', async ({ game, page }) => {
+  test('the die has the rolled number on top', async ({ game, page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await game.startGame()
     await game.roll()
-    // The face nearest to the player is the largest one drawn on the screen.
+    // The rolled face lies on top, where the player looks first.
     const front = await page.locator('.phone-status .die').evaluateAll((dice) => dice.map((die) => {
-      const area = (face: Element) => { const box = face.getBoundingClientRect(); return box.width * box.height }
-      const facing = Array.from(die.querySelectorAll('.die__face')).map((face) => ({ pips: face.children.length, matrix: 0, area: area(face), element: face }))
-      const cube = die.getBoundingClientRect()
-      const top = document.elementFromPoint(cube.left + cube.width / 2, cube.top + cube.height / 2)?.closest('.die__face')
-      return { value: die.getAttribute('data-value'), front: top ? top.children.length : facing.sort((a, b) => b.area - a.area)[0].pips }
+      const box = die.getBoundingClientRect()
+      const face = document.elementFromPoint(box.left + box.width / 2, box.top + box.height * 0.4)?.closest('.die__face')
+      return { value: die.getAttribute('data-value'), front: face?.querySelectorAll('.die__pip').length }
     }))
     expect(front).toEqual([{ value: '2', front: 2 }, { value: '4', front: 4 }])
   })
