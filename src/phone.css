@@ -419,7 +419,8 @@
   grid-row: 4;
   display: -webkit-box;
   overflow: hidden;
-  font-weight: 550;
+  /* Medium where the font has it. Above 450 a font with two weights turns to bold, and the line gets a word longer. */
+  font-weight: 450;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
