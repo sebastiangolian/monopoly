@@ -28,7 +28,7 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
 
         // Saved from the settings.
         await page.locator('.header__settings-button').click()
-        const save = page.getByRole('button', { name: t.save })
+        const save = page.getByRole('button', { name: t.save, exact: true })
         await save.scrollIntoViewIfNeeded()
         await page.screenshot({ path: `test-results/game-file-menu-${viewport.width}-${locale}.png` })
         const [download] = await Promise.all([page.waitForEvent('download'), save.click()])
@@ -110,7 +110,7 @@ test.describe('share sheet', () => {
     await page.goto('/')
     await page.locator('.setup__start').tap()
     await page.locator('.header__settings-button').click()
-    const save = page.getByRole('button', { name: gameFileTexts.en.save })
+    const save = page.getByRole('button', { name: gameFileTexts.en.save, exact: true })
     await save.click()
     await expect.poll(() => page.evaluate(() => (window as unknown as ShareWindow).shared?.name)).toMatch(/^monopoly-.*\.txt$/)
     await page.evaluate(() => { (window as unknown as ShareWindow).cancelShare = true })

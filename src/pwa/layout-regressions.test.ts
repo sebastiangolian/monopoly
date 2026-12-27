@@ -18,7 +18,7 @@ function contrastRatio(foreground: string, background: string): number {
 
 describe('Stage 32 visual regressions', () => {
   it('keeps the wake-lock hint at WCAG AA contrast against the Settings menu (Stage 53)', () => {
-    const hintRule = css.match(/\.pwa-wake-lock__hint\s*\{([^}]+)\}/)?.[1]
+    const hintRule = css.match(/\.header__preference-hint\s*\{([^}]+)\}/)?.[1]
     const variable = hintRule?.match(/color:\s*var\((--[\w-]+)\)/)?.[1]
     // The first value in the file is the light one.
     const foreground = css.match(new RegExp(`${variable}:\\s*(#[\\da-f]{6})`, 'i'))?.[1]

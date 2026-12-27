@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures'
+import { openPlayers } from './helpers'
 
 // Panels over the phone board: houses as pictures, the current rent marked, the log with the players' pieces.
 
@@ -51,6 +52,7 @@ for (const viewport of [{ width: 360, height: 560 }, { width: 412, height: 780 }
         await page.locator('.setup__start').tap()
 
         await page.locator('#mobile-tab-players').tap()
+        await openPlayers(page)
         const deeds = page.locator('.panel__players > li').first().locator('.panel__owned-chip')
         await expect(deeds, label).toHaveCount(14)
         await expect(deeds.nth(0).locator('.building--house'), label).toHaveCount(4)
@@ -59,7 +61,7 @@ for (const viewport of [{ width: 360, height: 560 }, { width: 412, height: 780 }
           const first = document.querySelector('.panel__players > li')!
           const [name, cash] = [first.querySelector('strong')!, first.querySelector('.panel__player-cash')!].map((part) => part.getBoundingClientRect())
           const cut = Array.from(document.querySelectorAll<HTMLElement>('.panel__owned-chip')).filter((deed) => deed.scrollWidth > deed.clientWidth + 1 || deed.scrollHeight > deed.clientHeight + 1)
-          return [...cut.map((deed) => deed.textContent), ...(Math.abs(name.top + name.height / 2 - cash.top - cash.height / 2) > 6 ? ['the cash is not beside the name'] : [])]
+          return [...cut.map((deed) => deed.textContent), ...(Math.abs(name.top + name.height / 2 - cash.top - cash.height / 2) > 6 && Math.abs(cash.top - name.bottom) > 6 ? [`the cash (${cash.top}) is neither beside the name (${name.top}) nor right below it`] : [])]
         })
         expect(problems, label).toEqual([])
 
@@ -68,7 +70,9 @@ for (const viewport of [{ width: 360, height: 560 }, { width: 412, height: 780 }
           const [name, bank] = ['.panel__properties-owner > span:last-child', '.panel__bank-supply'].map((selector) => document.querySelector(selector)!)
           const bankLeft = Math.min(...Array.from(bank.querySelectorAll('.building')).map((icon) => icon.getBoundingClientRect().left))
           const [left, right] = [name.getBoundingClientRect(), bank.getBoundingClientRect()]
-          return { sameLine: Math.abs(left.top + left.height / 2 - right.top - right.height / 2) < 4, nameCut: innerWidth !== 640 && name.scrollWidth > name.clientWidth + 1, clear: left.right <= bankLeft }
+          // The narrowest column has no room for both in a wide font: there the bank has the line below.
+          const below = innerWidth === 640 && right.top >= left.bottom - 1
+          return { sameLine: below || Math.abs(left.top + left.height / 2 - right.top - right.height / 2) < 4, nameCut: name.scrollWidth > name.clientWidth + 1, clear: below || left.right <= bankLeft }
         })
         expect(heading, label).toEqual({ sameLine: true, nameCut: false, clear: true })
       }

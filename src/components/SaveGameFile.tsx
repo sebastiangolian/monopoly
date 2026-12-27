@@ -3,6 +3,7 @@ import { gameFileName, writeGameFile } from '../game/game-file'
 import type { GameState } from '../game/state'
 import { gameFileTexts } from '../i18n/gameFile'
 import type { Language } from '../i18n/types'
+import { WithHint } from './SettingOption'
 
 function download(file: File) {
   const url = URL.createObjectURL(file)
@@ -38,10 +39,11 @@ export default function SaveGameFile({ game, language, share }: { game: GameStat
     download(file)
   }
   return (
-    <div className="header__preference header__game-file">
-      <button type="button" aria-describedby="save-game-file-hint" onClick={() => { void save() }}>{t.save}</button>
-      <span id="save-game-file-hint" className="header__preference-hint">{t.saveHint}</span>
+    <>
+      <WithHint name={t.save} hint={t.saveHint} language={language}>
+        {(hintId) => <button type="button" aria-describedby={hintId} onClick={() => { void save() }}>{t.save}</button>}
+      </WithHint>
       {failed && <span role="alert">{t.saveFailed}</span>}
-    </div>
+    </>
   )
 }

@@ -105,39 +105,50 @@ describe('structured game event localization', () => {
 
 })
 
-describe('computer game log labels', () => {
-  it.each([
-    ['en', 'Computer'],
-    ['pl', 'Komputer'],
-    ['es', 'Ordenador'],
-  ] as const)('marks computer-controlled players in event descriptions in %s', (language, label) => {
-    const baseGame = createGame(['Human', 'Bot'])
-    const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
-    const event = { id: 2, turn: 1, actorId: 1, type: 'diceRolled', dice: [2, 3], total: 5, doubles: false, context: 'turn' } as const
-    expect(describeGameEvent(event, game, language)).toContain(`Bot 🤖 (${label})`)
-  })
+describe('computers in the log', () => {
+  const base = createGame(['Human', 'Bot'])
+  const roll = { id: 2, turn: 1, actorId: 1, type: 'diceRolled' as const, dice: [2, 3] as const, total: 5, doubles: false, context: 'turn' as const }
+  const game = {
+    ...base,
+    players: base.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player),
+    events: [{ id: 1, turn: 1, actorId: null, type: 'gameStarted' as const, playerIds: [0, 1] }, roll],
+  }
 
-  it.each(['usa', 'europe', 'poland'] as const)('preserves computer identity in %s edition event history', (editionId) => {
-    for (const [language, label] of [['en', 'Computer'], ['pl', 'Komputer'], ['es', 'Ordenador']] as const) {
-      const baseGame = createGame(['Human', 'Bot'], { editionId })
-      const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
-      const event = { id: 2, turn: 1, actorId: 1, type: 'diceRolled', dice: [2, 3], total: 5, doubles: false, context: 'turn' } as const
-      expect(describeGameEvent(event, game, language)).toContain(`Bot 🤖 (${label})`)
-    }
+  it.each([['en', 'Computer'], ['pl', 'Komputer'], ['es', 'Ordenador']] as const)('have their mark on the piece and a word for screen readers, not signs inside the sentence, in %s', (language, label) => {
+    expect(describeGameEvent(roll, game, language)).toMatch(/^Bot [^🤖()]+$/u)
+    const markup = renderToStaticMarkup(<GameLog game={game} language={language} />)
+    const [newest, start] = markup.split('<li ').slice(1)
+    expect(newest).toContain('data-actor="1"')
+    expect(newest).toContain(`#2 · ${label}</span>`)
+    expect(newest).toContain('computer-mark__head')
+    expect(start).toContain(`<span class="sr-only"> ${label}: Bot.</span>`)
+    expect(markup).not.toContain('🤖')
   })
 })
 
-describe('computer action highlighting', () => {
-  it.each(['en', 'pl', 'es'] as const)('visually distinguishes computer-generated events in %s', (language) => {
-    const base = createGame(['Human', 'Bot'])
-    const game = {
-      ...base,
-      players: base.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player),
-      events: [{ id: 2, turn: 1, actorId: 1, type: 'diceRolled' as const, dice: [2, 3] as const, total: 5, doubles: false, context: 'turn' as const }],
-    }
-    const markup = renderToStaticMarkup(<GameLog game={game} language={language} />)
-    expect(markup).toContain('game-log__entry--computer')
-    expect(markup).toContain('data-actor="1"')
+describe('an entry at a glance', () => {
+  const base = createGame(['Ann', 'Bob'])
+  const entries = (events: object[]) => renderToStaticMarkup(<GameLog game={{ ...base, events } as typeof base} language="en" />).split('<li ').slice(1)
+
+  it('has the amount from the side of the player whose piece it shows', () => {
+    const [mortgage, rent, start] = entries([
+      { id: 1, turn: 1, actorId: null, type: 'auction', action: 'started', propertyIndex: 5 },
+      { id: 2, turn: 1, actorId: 0, type: 'rentPaid', propertyIndex: 5, debtorId: 0, creditorId: 1, amount: 25, paid: 25, unpaid: 0 },
+      { id: 3, turn: 2, actorId: 1, type: 'propertyFinancing', action: 'mortgaged', propertyIndex: 5, amount: 100 },
+    ])
+    expect(mortgage).toContain('game-log__amount--gain" aria-hidden="true">+$100<')
+    expect(rent).toContain('game-log__amount--loss" aria-hidden="true">−$25<')
+    expect(start).not.toContain('game-log__amount')
+    expect(start).toContain('game-log__table')
+  })
+
+  it('shows the number of a turn once, and tells it with every entry', () => {
+    const shown = entries([
+      { id: 1, turn: 1, actorId: 0, type: 'undone' },
+      { id: 2, turn: 2, actorId: 1, type: 'undone' },
+      { id: 3, turn: 2, actorId: 1, type: 'undone' },
+    ]).map((entry) => [entry.includes('game-log__entry--turn'), /game-log__meta sr-only">Turn \d/.test(entry), /Turn \d/.exec(entry)![0]])
+    expect(shown).toEqual([[true, false, 'Turn 2'], [false, true, 'Turn 2'], [true, false, 'Turn 1']])
   })
 })
 

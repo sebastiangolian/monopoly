@@ -32,7 +32,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 664 
         await expect(page.locator('.player-hud li').filter({ visible: true }).first()).toHaveAttribute('aria-current', 'true')
 
         await page.getByRole('button', { name: locale.settings }).click()
-        await page.getByLabel(locale.option).check()
+        await page.getByRole('checkbox', { name: locale.option }).check()
         await page.keyboard.press('Escape')
         await action.click()
 
@@ -51,7 +51,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 664 
         await page.reload()
         await page.locator('.setup__start').click()
         await page.getByRole('button', { name: locale.settings }).click()
-        await expect(page.getByLabel(locale.option), 'remembered on this device').toBeChecked()
+        await expect(page.getByRole('checkbox', { name: locale.option }), 'remembered on this device').toBeChecked()
       })
     })
   }

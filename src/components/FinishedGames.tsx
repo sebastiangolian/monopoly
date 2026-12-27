@@ -52,7 +52,7 @@ export default function FinishedGames({ language, savedGame = null, keepProblem 
                   <li key={player.seat} className={place === 0 ? 'is-winner' : undefined} style={{ '--player-color': PLAYER_COLORS[player.seat] } as CSSProperties}>
                     <Piece className="setup__player-token" seat={player.seat} figure={player.piece ?? player.seat} aria-hidden="true" />
                     <span className="finished-games__name">{player.name}</span>
-                    <span className="finished-games__worth">{player.bankrupt ? ui.panel.bankrupt.replace(/[()]/g, '') : formatCurrency(player.netWorth, edition, language)}</span>
+                    <span className="finished-games__worth">{player.bankrupt ? ui.panel.bankrupt : formatCurrency(player.netWorth, edition, language)}</span>
                   </li>
                 ))}
               </ol>

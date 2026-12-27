@@ -30,7 +30,7 @@ export default function SavedGame({ game, language }: { game: GameState; languag
           >
             <Piece className="setup__player-token" seat={index} figure={player.piece ?? index} aria-hidden="true" />
             <span className="saved-game__name">{player.name}</span>
-            <span className="saved-game__cash">{player.bankrupt ? ui.panel.bankrupt.replace(/[()]/g, '') : formatCurrency(player.cash, edition, language)}</span>
+            <span className="saved-game__cash">{player.bankrupt ? ui.panel.bankrupt : formatCurrency(player.cash, edition, language)}</span>
           </li>
         ))}
       </ul>

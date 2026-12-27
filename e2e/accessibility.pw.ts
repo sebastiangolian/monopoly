@@ -30,12 +30,13 @@ test('setup and active game have no axe-core accessibility violations', async ({
   expect(gameAudit.violations, JSON.stringify(gameAudit.violations, null, 2)).toEqual([])
 })
 
-test('wake-lock hint meets WCAG AA text contrast in an active game', async ({ game, page }) => {
+test('the hint of a setting meets WCAG AA text contrast in an active game', async ({ game, page }) => {
   await game.startGame({ players: ['Alice', 'Bob'] })
   // Stage 53: the preference lives in the header's Settings menu.
   await page.locator('.header__settings-button').click()
+  await page.locator('.header__preference-more').last().click()
 
-  const contrast = await page.locator('.pwa-wake-lock__hint').evaluate((hint) => {
+  const contrast = await page.locator('.header__preference-hint').last().evaluate((hint) => {
     const parse = (value: string) => value.match(/[\d.]+/g)!.slice(0, 3).map(Number)
     const luminance = (value: string) => {
       const [red, green, blue] = parse(value).map((channel) => {

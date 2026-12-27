@@ -30,13 +30,16 @@ type PieceProps = ComponentPropsWithoutRef<'span'> & {
   figure?: number
   /** Without it the piece has the player colour of the element around it. */
   color?: string
+  /** Adds the head of a robot: a computer plays with it. */
+  computer?: boolean
 }
 
 /** A playing piece: a token with a rim in the colour of its player. The class of its place says only how large it is. */
-export function Piece({ seat, figure, color, className = '', style, ...rest }: PieceProps) {
+export function Piece({ seat, figure, color, computer = false, className = '', style, ...rest }: PieceProps) {
   return (
     <span className={`piece ${className}`.trim()} data-player-number={seat + 1} style={color ? { ...style, '--player-color': color } as CSSProperties : style} {...rest}>
       <TokenFigure index={seat} figure={figure} />
+      {computer && <ComputerMark />}
     </span>
   )
 }
