@@ -55,7 +55,7 @@ for (const { smallest, ...viewport } of viewports) {
             const board = document.querySelector('.board')!.getBoundingClientRect()
             const gap = innerWidth > innerHeight ? innerHeight : document.querySelector('.mobile-action-bar')!.getBoundingClientRect().top - document.querySelector('.player-hud')!.getBoundingClientRect().bottom
             const labels = Array.from(document.querySelectorAll('.space')).map((space) => {
-              const name = Array.from(space.querySelectorAll<HTMLElement>('.space__name-phone, .space__name-abbreviation')).find((text) => text.getClientRects().length > 0)!
+              const name = Array.from(space.querySelectorAll<HTMLElement>('.space__name > *')).find((text) => text.getClientRects().length > 0)!
               const range = document.createRange()
               range.selectNodeContents(name)
               const [text, cell] = [range.getBoundingClientRect(), space.getBoundingClientRect()]

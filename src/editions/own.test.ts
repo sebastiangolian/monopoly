@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getPhoneSpaceLabel, hyphenateSpaceName } from '../components/phoneSpaceLabel'
+import { getLineWidths, getPhoneSpaceLabel, hyphenateSpaceName } from '../components/phoneSpaceLabel'
 import { advanceComputerState } from '../game/ai/driver'
 import { readGameSave, saveGame } from '../game/persistence'
 import { createGame } from '../game/rules'
@@ -111,12 +111,14 @@ describe('long names on the board of a phone', () => {
 
   it('counts a typed hyphen as the end of a line', () => {
     expect(getPhoneSpaceLabel('Bielsko-Biała')).toMatchObject({ lines: 2 })
-    expect(getPhoneSpaceLabel('Bielsko-Biała').width).toBeLessThan(getPhoneSpaceLabel('BielskoBiała1').width + 0.5)
+    const { whole } = getPhoneSpaceLabel('Bielsko-Biała')
+    expect(whole[1]).toBe(getLineWidths('Bielsko-')[0])
+    expect(whole[1]).toBeLessThan(whole[0])
   })
 
   it('needs no more room than the longest printed names', () => {
-    const widest = Math.max(...Object.values(EDITIONS).flatMap(({ spaces }) => spaces.map(({ space }) => getPhoneSpaceLabel(space.name).width)))
+    const widest = Math.max(...Object.values(EDITIONS).flatMap(({ spaces }) => spaces.map(({ space }) => getPhoneSpaceLabel(space.name).broken[3])))
     for (const name of ['Konstantynopolitańcz', 'Donaudampfschifffahrt'.slice(0, 20), 'Wwwwwwwwwwwwwwwwwwww']) expect(getPhoneSpaceLabel(name).lines).toBeGreaterThan(1)
-    expect(getPhoneSpaceLabel('Konstantynopolitańcz').width).toBeLessThanOrEqual(widest + 0.5)
+    expect(getPhoneSpaceLabel('Konstantynopolitańcz').broken[3]).toBeLessThanOrEqual(widest + 0.5)
   })
 })

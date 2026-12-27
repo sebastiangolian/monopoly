@@ -4499,7 +4499,6 @@ fieldset:disabled > legend {
 }
 
 .board .space__name {
-  max-width: 100%;
   min-width: 0;
   font-size: 1em;
   line-height: 1;
@@ -4537,14 +4536,9 @@ fieldset:disabled > legend {
   font-size: calc(9px / var(--board-zoom, 1));
 }
 
-/* Font metrics differ between platforms (Linux renders wider than macOS); give the
-   tightest abbreviations a few percent of headroom on small desktop and tablet boards. */
 .board .space--bottom,
 .board .space--top {
   padding-inline: 1px;
-}
-.board .space__name-abbreviation {
-  letter-spacing: -0.03em;
 }
 
 /* Forced colours (high contrast): the board, the dice, the pieces and the colour groups are pictures that
