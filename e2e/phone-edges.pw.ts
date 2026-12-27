@@ -111,8 +111,8 @@ for (const { viewport, size } of [{ viewport: { width: 390, height: 740 }, size:
       await game.startGame()
       expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(`${size}px`)
       const covered = await page.evaluate(() => {
-        const [piles, event] = ['.phone-status__decks', '.phone-status__event'].map((selector) => document.querySelector(selector)!)
-        return piles.getClientRects().length > 0 && piles.getBoundingClientRect().bottom > event.getBoundingClientRect().top + 1
+        const news = document.querySelector('.phone-status__event')!.getBoundingClientRect()
+        return Array.from(document.querySelectorAll('.card-pile'), (pile) => pile.getBoundingClientRect()).some((pile) => pile.height > 0 && pile.top < news.bottom - 1 && pile.bottom > news.top + 1)
       })
       expect(covered, 'the piles cover the last event').toBe(false)
       await game.roll()

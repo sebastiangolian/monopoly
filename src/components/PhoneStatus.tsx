@@ -63,7 +63,7 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
   return (
     <div className="phone-status">
       <div className="phone-status__head">
-        <p className="phone-status__turn">
+        <p className="phone-status__turn" style={{ '--player-color': player.color } as CSSProperties} data-player-number={game.current + 1}>
           <Piece className="phone-status__token" seat={game.current} color={player.color} aria-hidden="true" />
           <strong>{player.name}</strong>
         </p>
@@ -89,11 +89,6 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
         {/* A shortcut for fingers. Keyboards and screen readers use the same action in the action bar. */}
         {canRoll && <button type="button" className="phone-status__roll-target" tabIndex={-1} aria-hidden="true" onClick={onRoll} />}
       </div>
-      {/* The two card piles, where the table has room for them. */}
-      <div className="phone-status__decks" aria-hidden="true">
-        <span className="card-pile card-pile--chance"><SpaceIcon name="chance" /></span>
-        <span className="card-pile card-pile--communityChest"><SpaceIcon name="community" /></span>
-      </div>
       {recap.length > 0 ? (
         <ul className="phone-status__recap" aria-label={ui.panel.recapTitle}>
           {recap.map((entry) => <RecapRow key={`${entry.event.id}-${entry.playerId}`} game={game} entry={entry} language={language} />)}
@@ -105,6 +100,11 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
         // The cards above the board already name the players, and the pieces show who is a computer.
         <p className="phone-status__event">{latestEvent.type === 'gameStarted' ? startText(latestEvent.opening) : describeGameEvent(latestEvent, game, language, game.events).replaceAll(` 🤖 (${ui.computerPlayer})`, '')}</p>
       )}
+      {/* The two card piles, in what the news leaves of the table. */}
+      <div className="phone-status__decks" aria-hidden="true">
+        <span className="card-pile card-pile--chance"><SpaceIcon name="chance" /></span>
+        <span className="card-pile card-pile--communityChest"><SpaceIcon name="community" /></span>
+      </div>
     </div>
   )
 }

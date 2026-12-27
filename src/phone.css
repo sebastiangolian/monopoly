@@ -154,16 +154,65 @@
   fill: #1c1a17;
 }
 
+/* The table in the middle of the board: lit from above, with a fine frame and a small town of our own along
+   its lower edge. All of it is painted once; nothing here moves. */
+.board__center {
+  /* How far a piece that stands beside its space reaches over the table, with the ring of the current player. */
+  --table-edge: calc(var(--piece-alone) + 9px);
+  --table-top: var(--table-edge);
+  position: relative;
+  background: radial-gradient(ellipse 75% 60% at 50% 36%, #e4f3e4, #cde6d0 62%, #b4d6bb);
+}
+
+.board__center::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgb(11 110 79 / 34%);
+  border-radius: 9px;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 45%), inset 0 0 0 1.5px rgb(255 255 255 / 45%);
+}
+
+.table-scene {
+  position: absolute;
+  inset: auto 5px 5px;
+  width: calc(100% - 10px);
+  border-radius: 0 0 8px 8px;
+  fill: #0b6e4f;
+}
+
+.table-scene__hills {
+  opacity: 0.09;
+}
+
+.table-scene__town,
+.table-scene__smoke {
+  opacity: 0.17;
+}
+
+.table-scene__train {
+  opacity: 0.36;
+}
+
+.table-scene__windows {
+  fill: #fffdf6;
+  opacity: 0.6;
+}
+
 .phone-status {
+  position: relative;
   display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  gap: 1.6cqw;
+  --gap: min(0.55rem, 1.4cqh);
+  gap: var(--gap);
   box-sizing: border-box;
-  /* Wide enough for most names of spaces in one line: a second line pushes the dice under the news. */
   width: calc(100% - 5cqw);
-  height: calc(100% - 11cqw);
+  /* Between the pieces that stand along the upper and the lower row; the gap above the piles may lie among them. */
+  --last-gap: var(--gap);
+  height: calc(100% - var(--table-top) - var(--table-edge) + var(--last-gap));
+  margin-block: var(--table-top) calc(var(--table-edge) - var(--last-gap));
   min-width: 0;
   color: #17231d;
   line-height: 1.15;
@@ -178,16 +227,27 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem 0.75rem;
+  gap: 0.25rem min(0.6rem, 2.2cqw);
   max-width: 100%;
 }
 
+/* Whose turn it is: a plate in the colour of the player. */
 .phone-status__turn {
   display: flex;
   align-items: center;
-  gap: 0.35em;
+  gap: 0.4em;
   min-width: 0;
+  padding: 0.12em 0.6em 0.12em 0.16em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--player-color) 82%, #000);
+  box-shadow: 0 0 0 1.5px #fff, 0 2px 5px 1px rgb(23 35 29 / 40%);
+  color: #fff;
   font-size: clamp(min(0.9rem, 5.4cqw), 4.2cqw, 1.15rem);
+}
+
+.phone-status__turn:is([data-player-number='4'], [data-player-number='6']) {
+  background: var(--player-color);
+  color: #1f1f1f;
 }
 
 .phone-status__turn strong {
@@ -217,13 +277,13 @@
   justify-items: center;
   gap: 0.15rem;
   box-sizing: border-box;
-  width: min(100%, 15rem);
+  width: min(100%, 14.2rem);
   padding: min(0.45rem, 1.7cqh) min(0.6rem, 2.6cqw);
   overflow: hidden;
   border: 1.5px solid #26332c;
   border-radius: 0.6rem;
   background: #fffdf6;
-  box-shadow: 0 0.2rem 0.7rem rgb(23 35 29 / 28%);
+  box-shadow: 0 0.15rem 0.25rem rgb(23 35 29 / 25%), 0 0.4rem 1rem rgb(23 35 29 / 22%);
   text-align: center;
 }
 
@@ -246,7 +306,7 @@
 }
 
 .phone-status__space {
-  font-size: clamp(min(0.95rem, 5.6cqw), 4.6cqw, 1.2rem);
+  font-size: clamp(min(0.95rem, 5.6cqw), 4.8cqw, 1.3rem);
   font-weight: 750;
   overflow-wrap: anywhere;
 }
@@ -257,7 +317,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.1rem 0.45rem;
-  font-size: clamp(min(0.78rem, 4.6cqw), 3.5cqw, 0.92rem);
+  font-size: clamp(min(0.78rem, 4.6cqw), 3.9cqw, 1.05rem);
+  font-weight: 650;
 }
 
 .phone-space-card__owner {
@@ -278,6 +339,7 @@
   color: #1f1f1f;
 }
 
+/* A tray of dark felt, so that the dice stand out. */
 .phone-status__roll {
   position: relative;
   /* The dice roll over the card piles. */
@@ -285,10 +347,12 @@
   display: grid;
   align-self: start;
   justify-items: center;
-  margin-top: 2.5cqh;
   /* Everything on the table grows with the text only as far as the board has room for it. */
-  padding: min(0.6rem, 1.8cqh) min(1rem, 4cqw);
+  padding: min(0.6rem, 1.6cqh) min(1.1rem, 4.4cqw);
+  border: 2px solid #0a4a36;
   border-radius: 1rem;
+  background: radial-gradient(ellipse at 50% 35%, #178061, #0b5f45 85%);
+  box-shadow: inset 0 3px 6px rgb(0 0 0 / 40%), 0 1px 0 1px rgb(255 255 255 / 65%);
 }
 
 .phone-status__dice {
@@ -298,7 +362,7 @@
 
 .phone-status .phone-status__roll-hint {
   margin-top: min(0.7rem, 2.6cqh);
-  color: #0a5a41;
+  color: #fff;
   font-size: clamp(min(0.72rem, 4.3cqw), 3cqw, 0.82rem);
   font-weight: 650;
 }
@@ -314,30 +378,60 @@
   box-shadow: none;
 }
 
-/* The dice wait for the player's finger. */
-
-.phone-status__roll[data-ready='true'] {
-  background: rgb(255 255 255 / 45%);
-  box-shadow: 0 0 0 2px rgb(11 110 79 / 55%);
+/* The dice wait for the player's finger: a ring of gold, which only fades, so that nothing is painted again. */
+.phone-status__roll[data-ready='true']::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 3px solid #ffc400;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px rgb(23 35 29 / 55%);
 }
 
+/* The two card piles lie in what the rest leaves of the table, and only where that is enough for them. */
 .phone-status__decks {
-  display: none;
+  container-type: size;
+  display: flex;
+  grid-row: 5;
+  align-items: center;
+  align-self: stretch;
+  justify-self: stretch;
+  justify-content: center;
+  gap: 12cqw;
+}
+
+/* The latest news lies on paper of its own. Its margin is a border: what is cut by the clamp stays out of it. */
+.phone-status :is(.phone-status__event, .phone-status__recap) {
+  --margin: min(0.6rem, 2.4cqw);
+  /* Its words end where the pieces of the left and the right row begin. */
+  max-width: min(100%, max(9rem, 100% + 5cqw - 2 * var(--table-edge) + 2 * var(--margin)));
+  box-sizing: border-box;
+  border: solid #fffdf6;
+  border-width: min(0.3rem, 0.8cqh) var(--margin);
+  border-radius: 0.5rem;
+  background: #fffdf6;
+  box-shadow: 0 0 0 1px rgb(38 51 44 / 45%), 0 2px 5px rgb(23 35 29 / 22%);
+  font-size: clamp(min(0.75rem, max(12px, 4cqw)), 3.3cqw, 0.88rem);
+  line-height: 1.2;
 }
 
 .phone-status__event {
-  grid-row: 5;
+  grid-row: 4;
   display: -webkit-box;
   overflow: hidden;
-  font-size: clamp(min(0.75rem, 4.5cqw), 3.2cqw, 0.88rem);
+  font-weight: 550;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
 }
 
-/* A hint on the table takes the room it needs, in the size of the news. */
+/* A hint on the table takes the room it needs, in the size of the news and on paper of its own. */
 .phone-status__event:has(> .advice) {
   display: block;
+  max-width: 100%;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .phone-status__event > .advice {
@@ -347,16 +441,18 @@
   line-height: 1.2;
 }
 
-/* What the others did since the player's last turn, a line for each. */
+/* What the others did since the player's last turn, a line for each: enlarged, it needs the whole width. */
+
+.phone-status .phone-status__recap {
+  max-width: min(100%, max(10.5rem, 100% + 5cqw - 2 * var(--table-edge) + 2 * var(--margin)));
+}
 
 .phone-status__recap {
   display: grid;
-  grid-row: 5;
+  grid-row: 4;
   gap: 0.2rem;
-  max-width: 100%;
   margin: 0;
   padding: 0;
-  font-size: clamp(min(0.75rem, 4.5cqw), 3.2cqw, 0.88rem);
   list-style: none;
   text-align: start;
 }
@@ -366,6 +462,11 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 0.35rem;
+}
+
+.phone-status__recap .phone-status__token {
+  width: 1.3em;
+  height: 1.3em;
 }
 
 .phone-status__recap > li > span:last-child {
@@ -517,6 +618,13 @@
   white-space: nowrap;
 }
 
+/* On a tall table it lies where the news was, on the upper part of the card piles. */
+@media (orientation: portrait) and (min-height: 46rem) {
+  .game-notification:not(.game-notification--turn) {
+    bottom: 22%;
+  }
+}
+
 /* Low upright screens: a payment stays below the dice, also with long names. */
 @media (orientation: portrait) and (max-height: 600px) {
   .game-notification:not(.game-notification--turn) {
@@ -555,7 +663,7 @@
     animation: phone-turn-piece 520ms 120ms cubic-bezier(0.2, 0.9, 0.3, 1.4) backwards;
   }
 
-  .phone-status__roll[data-ready='true'] {
+  .phone-status__roll[data-ready='true']::before {
     animation: phone-dice-ready 1.6s ease-in-out infinite;
   }
 }
@@ -589,7 +697,7 @@
 }
 
 @keyframes phone-dice-ready {
-  50% { box-shadow: 0 0 0 6px rgb(11 110 79 / 18%); }
+  50% { opacity: 0.35; }
 }
 
 @keyframes phone-token-pulse {
@@ -909,6 +1017,10 @@
 .space--right.space--property .space__mortgage {
   inset: 0 auto 0 0;
 }
+/* The size of a piece that stands alone. */
+.board {
+  --piece-alone: clamp(24px, 6.4cqw, max(30px, min(5.2cqw, 6cqh)));
+}
 /* The playing pieces stand on the table beside their space: with the ring of the current player they reach
    over the colour band only, so the name, the owner's tag, the price and the houses stay in view.
    Players who share a space stand close behind each other, in a block that is --across pieces wide. */
@@ -916,7 +1028,7 @@
   --ring: 1px;
   --reach: 0px;
   --across: 1;
-  --piece: clamp(24px, 6.4cqw, max(30px, min(5.2cqw, 6cqh)));
+  --piece: var(--piece-alone);
   --step: calc(var(--piece) * 0.7);
   --step-down: var(--step);
   --down: 1;
@@ -1006,7 +1118,7 @@
   --foot: calc(var(--lines) * 1.05 * var(--name-size) + max(10px, min(1.7cqw, 2cqh)) + 3px);
 }
 .space--corner .space__tokens {
-  --piece: min(clamp(24px, 6.4cqw, max(30px, min(5.2cqw, 6cqh))), var(--corner-height) - var(--foot) - 2 * var(--ring) - 4px);
+  --piece: min(var(--piece-alone), var(--corner-height) - var(--foot) - 2 * var(--ring) - 4px);
   /* What the drawing and the name leave for the pieces that stand behind the first one. */
   --shift: 0;
   --step: clamp(7px, (var(--corner-width) - var(--beside) - 4px - 2 * var(--ring) - var(--piece)) / max(1, var(--across) - 1 + var(--shift)), var(--piece) * (0.8 + 0.4 * var(--shift)));
@@ -1092,27 +1204,6 @@
   pointer-events: none;
 }
 
-/* The card piles lie on the free part of a tall table; larger text needs a taller one. */
-@container (min-height: 31.875rem) {
-  /* The pieces that stand on the edge of the table leave the name of the player and the news in view. */
-  .phone-status {
-    height: calc(100% - 13cqw - 8px);
-  }
-
-  .phone-status > .phone-status__decks {
-    display: flex;
-    /* The piles shrink when three lines of news need their room. */
-    align-items: center;
-    align-self: stretch;
-    gap: 12cqw;
-    min-height: 0;
-  }
-
-  .phone-status__decks > .card-pile {
-    max-height: calc(100% - 1rem);
-  }
-}
-
 /* Tall spaces have room for larger drawings. */
 @container (min-height: 31.875rem) {
   .board .space--corner .space__icon {
@@ -1131,7 +1222,7 @@
 /* Where the table is tall, the news may take one more line, so that long names do not cut the amount. */
 @container (min-height: 26rem) and (orientation: portrait) {
   .phone-status__event {
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 4;
   }
 
   .phone-status__recap > li:not([data-event='trade']) > span:last-child {
@@ -1151,23 +1242,44 @@
     clip-path: none;
   }
 
-  /* They take the room of the piles, the hint and the wider gaps, not of the space card. */
+  /* They take the room of the hint and the wider gaps, not of the space card. */
   .phone-status:has(> .phone-status__recap > [data-extra]) {
-    row-gap: min(1.6cqw, 0.4rem);
+    --gap: min(1.6cqw, 0.4rem);
 
-    > .phone-status__decks,
     .phone-status__roll-hint {
       display: none;
     }
-
-    > .phone-status__roll {
-      margin-top: 0;
-    }
   }
 
-  /* So many lines are one line each, but for a trade. */
+}
+
+/* So many lines are one line each, but for a trade, unless the table is as tall as that of a new phone. */
+@container ((min-height: 37.5rem) and (max-height: 39.99rem)) or ((min-height: 34rem) and (max-height: 39.99rem) and (orientation: landscape)) {
   .phone-status__recap:has(> [data-extra]) > li:not([data-event='trade']) > span:last-child {
     -webkit-line-clamp: 1;
+  }
+}
+
+/* The table of a tablet or a computer has room for a larger card of the space. */
+@container (min-width: 600px) and (min-height: 600px) {
+  .phone-status > .phone-space-card {
+    width: min(100%, 18rem);
+  }
+
+  .phone-status__turn {
+    font-size: 1.3rem;
+  }
+
+  .phone-status__space {
+    font-size: 1.55rem;
+  }
+
+  .phone-space-card__detail {
+    font-size: 1.2rem;
+  }
+
+  .phone-status :is(.phone-status__event, .phone-status__recap) {
+    font-size: 1rem;
   }
 }
 
@@ -1203,7 +1315,7 @@
 
 @container (max-height: 36rem) {
   .phone-status:has(> .phone-status__recap) {
-    row-gap: min(1.6cqw, 0.3rem);
+    --gap: min(1.6cqw, 0.3rem);
   }
 
   /* The owner and the rent share a line as long as a few letters of the name have room; the rent is never cut. */
@@ -1217,8 +1329,8 @@
   }
 }
 
-/* On the smallest tables with enlarged text only the two latest moves have room. */
-@container ((max-height: 19.5rem) and (max-width: 18rem)) or (max-height: 17rem) {
+/* On the smallest tables, and on a phone on its side below the address bar, only the two latest moves have room. */
+@container ((max-height: 19.5rem) and ((max-width: 18rem) or (orientation: landscape))) or (max-height: 17rem) {
   .phone-status__recap > li:nth-last-child(n + 3 of :not([data-extra])) {
     position: absolute;
     width: 1px;
@@ -1228,7 +1340,7 @@
   }
 
   .phone-status:has(> .phone-status__recap) {
-    row-gap: 0.15rem;
+    --gap: 0.15rem;
 
     > .phone-status__roll {
       padding-block: 0.5cqh;
@@ -1248,10 +1360,25 @@
   }
 }
 
-/* Two or three lines about the others need the room of the piles, on a low table also of the hint. */
-@container (max-height: 45.625rem) {
-  .phone-status:has(> .phone-status__recap > :nth-child(2)) .phone-status__decks {
-    display: none;
+/* A low table: the name of the player may stand between the pieces of the upper row, to leave the card and the news whole. */
+@container (max-height: 32.5rem) and (orientation: portrait) {
+  .board__center {
+    --table-top: calc(var(--table-edge) - 12px);
+  }
+}
+
+@container (max-height: 30rem) and (orientation: portrait) {
+  .phone-status:has(> .phone-status__recap) > .phone-status__roll {
+    padding-block: 1cqh;
+  }
+
+  .phone-status__space {
+    font-size: min(0.95rem, 5.2cqw);
+  }
+
+  /* Bold letters are wider: here the owner needs the room. */
+  .phone-space-card__detail {
+    font-weight: 400;
   }
 }
 
@@ -1261,13 +1388,16 @@
     display: none;
   }
 
+  .phone-status__turn {
+    font-size: min(0.84rem, 4.8cqw);
+  }
+
   .phone-status__dice {
     --die: min(13cqw, 9.2cqh);
   }
 
   .phone-status .phone-status__roll {
-    margin-top: 0;
-    padding-block: 1.7cqh;
+    padding-block: 1cqh;
   }
 }
 
@@ -1277,26 +1407,34 @@
   }
 }
 
+/* A pile of cards: the back of the upper one, and the edges of those below it. */
 .card-pile {
-  display: grid;
+  --pile-color: #c75300;
+  --pile: min(100cqh - 0.8rem, 6.2rem);
+  display: none;
   place-items: center;
-  /* 3.1rem high on a 510px board, full size from about 610px. */
-  height: clamp(3.1rem, 34cqh - 7.9rem, 5.2rem);
-  aspect-ratio: 3 / 4;
-  border: 0.3rem solid #fffdf6;
-  border-radius: 0.5rem;
-  background: var(--pile-color);
-  box-shadow: 0 0 0 1px #26332c, 2px 3px 0 0 #fffdf6, 2px 3px 0 1px #26332c, 4px 6px 0 0 #fffdf6, 4px 6px 0 1px #26332c, 6px 10px 12px rgb(23 35 29 / 35%);
-  color: #fff;
-  font-size: clamp(1.4rem, 14cqh - 3rem, 2.2rem);
-  rotate: -9deg;
+  height: var(--pile);
+  aspect-ratio: 5 / 7;
+  box-sizing: border-box;
+  border: calc(var(--pile) * 0.06) solid #fffdf6;
+  border-radius: calc(var(--pile) * 0.09);
+  background: radial-gradient(circle, #fffdf6 38%, transparent 39%), repeating-linear-gradient(45deg, rgb(255 255 255 / 16%) 0 2px, transparent 2px 6px), var(--pile-color);
+  box-shadow: 0 0 0 1px #26332c, 1px 2px 0 1px #a89f89, 1px 3px 0 1px #fffdf6, 2px 5px 0 1px #a89f89, 2px 6px 0 1px #fffdf6, 3px 8px 0 1px #6d6757, 5px 12px 9px 1px rgb(23 35 29 / 40%);
+  color: var(--pile-color);
+  font-size: calc(var(--pile) * 0.42);
+  rotate: -7deg;
 }
-
-.card-pile--chance { --pile-color: #c75300; }
 
 .card-pile--communityChest {
   --pile-color: #1a5fb4;
-  rotate: 8deg;
+  font-size: calc(var(--pile) * 0.35);
+  rotate: 6deg;
+}
+
+@container (min-height: 54px) {
+  .phone-status__decks > .card-pile {
+    display: grid;
+  }
 }
 
 /* Upright: one fixed screen that never scrolls. The players' cards are on top, the board takes
@@ -1520,11 +1658,11 @@
     }
 
     .phone-status > .phone-space-card {
-      padding-block: 0.3rem;
+      padding-block: min(0.3rem, 1.2cqh);
     }
 
     .phone-status > .phone-space-card--property {
-      padding-top: 0.85rem;
+      padding-top: min(0.85rem, 3.6cqh);
     }
   }
 
@@ -1699,28 +1837,69 @@
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(min-content, 0.87fr);
     align-items: center;
     column-gap: 0.75rem;
-    width: calc(100% - 8cqw);
-    height: calc(100% - 14cqh);
+    --last-gap: 0px;
+    /* Between the pieces at both sides; enlarged text gets what there is. */
+    width: max(100% - 2 * var(--table-edge) + 8px, min(100% - 8cqw, 19rem));
   }
 
-  /* Their texts must not widen the column of the dice: a long name would squeeze the space card. */
-  .phone-status__head,
-  .phone-status__event,
-  .phone-status__recap {
-    grid-column: 1 / -1;
+  /* The name stands above its space, the dice beside both. A long name must not squeeze the card. */
+  .phone-status__head {
     contain: inline-size;
+    flex-wrap: wrap;
     width: 100%;
+  }
+
+  /* With the address bar in view only some 300px are left: the name stands between the pieces of the upper row, in one line with the time. */
+  @container (max-height: 21.875rem) {
+    .board__center {
+      --table-top: calc(var(--table-edge) - 12px);
+    }
+
+    .phone-status__head {
+      flex-wrap: nowrap;
+    }
+
+    .phone-status__turn {
+      flex: none;
+    }
+
+    .phone-status__round {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .phone-status > .phone-space-card > .phone-space-card__icon {
+      display: none;
+    }
+  }
+
+  .phone-status__turn {
+    font-size: clamp(13px, min(3.2cqw, 4.7cqh), 1.15rem);
+  }
+
+  .phone-status :is(.phone-status__event, .phone-status__recap) {
+    font-size: clamp(12px, min(2.7cqw, 4.8cqh), 0.88rem);
   }
 
   .phone-status__event,
   .phone-status__recap {
     grid-row: 3;
+    grid-column: 1 / -1;
+  }
+
+  .phone-status__decks {
+    display: none;
   }
 
   /* Sized by the table, not by the text: with large text both still fit side by side. */
   .phone-status__roll {
-    align-self: center;
-    margin-top: 0;
+    grid-area: 1 / 2 / 3;
+    /* Below the ribbon that names the next player. */
+    align-self: end;
     padding: min(0.6rem, 2.2cqh) min(0.6rem, 2.2cqw);
   }
 
@@ -1741,15 +1920,44 @@
   /* The narrow card has the owner and the rent on one line, also with enlarged text. */
   .phone-status:has(> .phone-status__recap > :nth-child(3)) .phone-space-card__detail {
     column-gap: 0.25rem;
-    font-size: min(0.78rem, 3.5cqh);
+    font-size: clamp(12px, 3.5cqh, 0.78rem);
   }
 
   .phone-space-card {
-    padding: 0.3rem 0.35rem;
+    padding: min(0.3rem, 1.2cqh) 0.35rem;
   }
 
   .phone-space-card--property {
-    padding-top: 0.9rem;
+    padding-top: min(0.9rem, 4.2cqh);
+  }
+
+  /* The drawing stands beside the name, the owner beside the rent as long as a few letters have room; the rent is never cut. */
+  .phone-space-card:not(.phone-space-card--property) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem 0.35rem;
+  }
+
+  .phone-status > .phone-space-card > .phone-space-card__icon {
+    font-size: 1.2rem;
+
+    & + .phone-status__space {
+      max-width: calc(100% - 1.6rem);
+    }
+  }
+
+  .phone-space-card > .phone-space-card__detail {
+    flex: 0 0 100%;
+    max-width: 100%;
+    column-gap: 0.25rem;
+    font-weight: 400;
+  }
+
+  .phone-space-card__detail > .phone-space-card__owner {
+    flex: 1 1 4em;
+    max-width: max-content;
   }
 
   .phone-space-card__detail,
@@ -2338,7 +2546,7 @@
 }
 @container (max-height: 24rem) and (orientation: portrait) {
   .phone-status:has(> .phone-status__recap > [data-extra]) {
-    row-gap: 1cqw;
+    --gap: 1cqw;
 
     > .phone-status__roll {
       padding-block: 0.5cqh;
@@ -2364,9 +2572,6 @@
 .game-layout > .board-viewport {
   position: relative;
   margin-block: 0;
-}
-.board__center {
-  padding: 1.5cqw;
 }
 /* Pinch or double-tap to zoom. The controls appear over the board only while it is zoomed in
    (or when they get keyboard focus), so they take no space from the board. */
@@ -2659,35 +2864,44 @@
 }
 /* Chance and Community Chest: a card turned over on the table. */
 .panel > .card-draw {
-  --card-colour: #e8710a;
+  --card-colour: #c75300;
   display: grid;
   justify-items: center;
   gap: 0.4rem;
-  padding: 0.9rem;
-  border: 0.45rem solid var(--card-colour);
+  padding: 0 0.9rem 0.9rem;
+  border: 0.45rem solid #fffdf6;
   border-radius: 1rem;
   background: #fffdf6;
+  /* The frame of the back of the card, the paper around it, and the shadow of a card that was picked up. */
+  box-shadow: inset 0 0 0 2px var(--card-colour), 0 0 0 1px #26332c, 0 0.6rem 2rem rgb(0 0 0 / 45%);
   text-align: center;
 }
 .panel > .card-draw--communityChest {
   --from-pile: 4rem;
-  --card-colour: #1e6fc2;
+  --card-colour: #1a5fb4;
 }
+/* The upper part shows the same drawing as the back of its pile. */
 .card-draw .card-draw__figure {
-  display: block;
+  display: grid;
+  place-items: center;
+  justify-self: stretch;
+  margin-inline: -0.9rem;
+  padding-block: 0.8rem;
+  background: radial-gradient(circle, #fffdf6 0 0.78em, transparent calc(0.78em + 1px)), repeating-linear-gradient(45deg, rgb(255 255 255 / 16%) 0 2px, transparent 2px 6px), var(--card-colour);
   color: var(--card-colour);
-  font-size: 3.6rem;
+  font-size: 2.6rem;
   line-height: 1;
 }
 @media (max-height: 600px) {
   .card-draw .card-draw__figure {
-    font-size: 2.4rem;
+    padding-block: 0.55rem;
+    font-size: 1.9rem;
   }
 
   .panel > .card-draw {
     max-height: 70dvh;
     gap: 0.25rem;
-    padding: 0.6rem 0.75rem;
+    padding-bottom: 0.6rem;
   }
 }
 .card-draw .card-draw__deck {
@@ -2714,6 +2928,7 @@
   border-color: var(--color-primary-hover);
   background: var(--color-primary);
   color: #fff;
+  font-size: 1rem;
 }
 /* An open sheet holds its own buttons, so the action bar behind it goes away;
    it keeps its place, so the board does not move. */
@@ -5170,6 +5385,31 @@ form.setup {
 }
 /* An evening game: the panels, sheets and bars of a phone follow a dark system setting. Paper stays light (see index.css). */
 @media (prefers-color-scheme: dark) {
+  /* The middle of the board is the largest light area of the screen: at night the table is of dark felt, with the
+     spaces, the cards and the news as paper around and on it. */
+  .board__center {
+    background: radial-gradient(ellipse 75% 60% at 50% 36%, #1a7a5c, #0f5f46 62%, #0a4535);
+  }
+
+  .board__center::before {
+    border-color: rgb(255 226 122 / 45%);
+    box-shadow: none;
+  }
+
+  .table-scene {
+    fill: #fff;
+  }
+
+  .phone-status__round {
+    color: #fff;
+  }
+
+  .phone-status__roll {
+    border-color: rgb(0 0 0 / 35%);
+    background: rgb(0 0 0 / 24%);
+    box-shadow: inset 0 3px 6px rgb(0 0 0 / 40%);
+  }
+
   :root {
     color-scheme: dark;
     --color-primary-subtle: #1d3d30;
