@@ -1246,6 +1246,48 @@ body {
   width: min(3rem, 14vw);
   height: min(3rem, 14vw);
 }
+/* The players in their order, each with three buttons of the size of a finger. */
+.player-order > p {
+  margin: 0;
+  padding: 0.75rem min(1rem, 4vw) 0;
+}
+.player-order > p[role='status'] {
+  min-height: 1.4em;
+  padding-bottom: 1rem;
+}
+.player-order__list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.75rem min(1rem, 4vw) 0;
+  list-style: none;
+}
+.player-order__list > li {
+  display: grid;
+  /* No wider than a finger needs with enlarged text: the names need the room. */
+  --finger: max(44px, min(2.75rem, 12vw));
+  grid-template-columns: auto minmax(0, 1fr) repeat(3, var(--finger));
+  align-items: center;
+  gap: min(0.35rem, 1.4vw);
+}
+.player-order__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: min(1rem, 4.8vw);
+  font-weight: 650;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.player-order .player-order__list button {
+  display: grid;
+  place-items: center;
+  width: var(--finger);
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+}
 /* A saved game: the edition and every player's piece and cash. */
 .saved-game {
   display: grid;
