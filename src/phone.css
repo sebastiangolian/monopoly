@@ -507,8 +507,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.8rem;
-  padding: 0.7rem 0.9rem;
+  gap: min(0.8rem, 3.3vw);
+  padding: min(0.7rem, 3vw) min(0.9rem, 3.6vw);
 }
 
 .turn-banner:is([data-player-number='4'], [data-player-number='6']) {
@@ -520,8 +520,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 3.4rem;
-  height: 3.4rem;
+  width: min(3.4rem, 14vw);
+  height: min(3.4rem, 14vw);
   border: 3px solid #fff;
   border-radius: 50%;
   background: var(--player-color);
@@ -541,11 +541,14 @@
   text-transform: uppercase;
 }
 
+/* The name is what the ribbon is for: a long one takes a second line, and enlarged text does not cut it. */
 .turn-banner strong {
+  display: -webkit-box;
   overflow: hidden;
-  font-size: 1.45rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: min(1.45rem, 6vw, 6vh);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 /* Who pays whom: two pieces with the amount travelling between them. */

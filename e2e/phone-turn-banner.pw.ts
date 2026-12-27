@@ -45,3 +45,35 @@ for (const viewport of [{ width: 412, height: 780 }, { width: 360, height: 640 }
     })
   })
 }
+
+for (const [width, height, textSize] of [[390, 740, 16], [360, 640, 24], [280, 653, 24], [390, 740, 24], [844, 390, 24], [667, 375, 16], [1280, 800, 24]] as const) {
+  test.describe(`names at ${width}x${height} ${textSize}`, () => {
+    test.use({ viewport: { width, height }, isMobile: width < 1100, e2eConfig: { dice: [1, 3, 1, 3, 1, 3] } })
+    test('the ribbon shows the whole name', async ({ game, page, browserName }) => {
+      test.skip(textSize !== 16 && browserName !== 'chromium', 'Only Chromium lets a test set the text size.')
+      void game
+      if (textSize !== 16) await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: textSize } })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto('/')
+      await page.locator('.setup__add-player').click()
+      // The longest name there is, and one long word.
+      for (const [seat, name] of ['Player 1', 'Aleksandra Konstancj', 'Wielkopolanka'].entries()) await page.locator('.setup__player-name').nth(seat).fill(name)
+      await page.locator('.setup__start').click()
+      const act = page.locator('.mobile-action-bar__actions > button').first()
+      for (let turn = 0; turn < 2; turn++) {
+        await expect(act).toHaveText('Roll dice')
+        await act.click()
+        await expect(act).toHaveText('End turn')
+        await act.click()
+        const banner = page.locator('.turn-banner')
+        await expect(banner).toHaveAttribute('data-player-number', String(turn + 2))
+        await page.screenshot({ path: `test-results/ribbon-${width}-${textSize}-${turn}.png` })
+        expect(await banner.evaluate((ribbon) => {
+          const name = ribbon.querySelector('strong')!, box = ribbon.getBoundingClientRect(), text = name.getBoundingClientRect()
+          const centre = document.querySelector('.board__center')!.getBoundingClientRect()
+          return { cut: name.scrollHeight > name.clientHeight + 1 || name.scrollWidth > name.clientWidth + 1 || text.right > box.right, outside: box.top < centre.top - 1 || box.right > centre.right + 1 || box.left < centre.left - 1 }
+        })).toEqual({ cut: false, outside: false })
+      }
+    })
+  })
+}
