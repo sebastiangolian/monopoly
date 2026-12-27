@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createGame } from '../game/rules'
 import type { GameState } from '../game/state'
-import { getGroupMove, getPropertyMoves } from './propertyMoves'
+import { getGroupMove, getPropertyMoves, ownsWholeColour } from './propertyMoves'
 
 // Ann owns both brown streets (1 and 3) and a railroad (5); Bob owns 6.
 const game = (change: Partial<GameState> = {}): GameState => ({ ...createGame(['Ann', 'Bob']), owners: { 1: 0, 3: 0, 5: 0, 6: 1 }, ...change })
@@ -33,6 +33,14 @@ describe('getPropertyMoves', () => {
     const debt = game({ phase: 'debt', buildings: { 1: 1 }, debt: { debtorId: 0, creditorId: null, amount: 2000, reason: 'tax' } as GameState['debt'] })
     expect(keys(debt, 1)).toEqual(['sell'])
     expect(keys(game({ buildings: { 1: 1 } }), 1)).toEqual([])
+  })
+})
+
+describe('ownsWholeColour', () => {
+  it('needs every street of the colour in one hand; railroads have no colour', () => {
+    expect([1, 3, 5, 6, 8].filter((index) => ownsWholeColour(game(), index))).toEqual([1, 3])
+    expect(ownsWholeColour(game({ owners: { 1: 0, 3: 1 } }), 1)).toBe(false)
+    expect(ownsWholeColour(game({ owners: {} }), 1)).toBe(false)
   })
 })
 

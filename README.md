@@ -45,7 +45,7 @@ If you cannot pay a required amount, the game pauses on the debt screen. It says
 
 ### Play on a phone
 
-A whole turn fits on one screen that never scrolls. The cards at the top show every player's piece and cash, with the current player lit up. The board fills the middle: every space shows its name, its owner's colour and its houses. The button at the bottom is always the next action.
+A whole turn fits on one screen that never scrolls. The cards at the top show every player's piece and cash, with the current player lit up. The board fills the middle: every space shows its name, its owner's tag and its houses, and a whole colour in one hand lights up. The button at the bottom is always the next action.
 
 - Tap the dice, or **Roll dice**, to roll. The piece hops to its space, and every payment shows who pays whom.
 - With a dark system setting the panels and sheets are dark as well; the board and the cards stay light like paper.

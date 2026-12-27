@@ -5,9 +5,9 @@ export default function BuildingIcon({ kind }: { kind: 'house' | 'hotel' }) {
       <path d="M5 .7 9.300 4.600V9.300H.7V4.600z" />
     </svg>
   ) : (
-    <svg className="building building--hotel" viewBox="0 0 16 10" aria-hidden="true" focusable="false">
-      <path d="M8 .7 15.300 4V9.300H.7V4z" />
-      <path className="building__windows" d="M4 5.500h1.600v1.600H4zM7.200 5.500h1.600v1.600H7.200zM10.400 5.500H12v1.600h-1.600z" />
+    <svg className="building building--hotel" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M.8 11.300V4H3.200V.8H8.800V4h2.400v7.300z" />
+      <path className="building__windows" d="M4.200 2.300h1.300v1.700H4.200zM6.500 2.300h1.300v1.700H6.500zM2.200 5.600h1.500v1.700H2.200zM5.250 5.600h1.500v1.700h-1.500zM8.300 5.600h1.500v1.700H8.300zM5 8.600h2v2.700H5z" />
     </svg>
   )
 }

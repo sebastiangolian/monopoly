@@ -702,18 +702,33 @@
   gap: 1px;
   padding: 0;
 }
+/* --band is the depth of the colour, --tag that of the owner's tag, --gap what a name keeps from both. */
+.space {
+  --band: 0.75rem;
+  --tag: min(0.75rem, 2.3cqh);
+  --mark: min(0.7rem, 2.4cqh);
+  --gap: 3px;
+}
+:is(.space--left, .space--right) {
+  --band: 0.5rem;
+  --gap: 2px;
+}
+/* Railroads and utilities have none. */
+.space--owned:not(.space--property) {
+  --band: 0px;
+}
 .space--top .space__band,
 .space--bottom .space__band {
-  height: 0.75rem;
+  height: var(--band);
 }
 .space--left .space__band,
 .space--right .space__band {
-  width: 0.5rem;
+  width: var(--band);
 }
-.board .space--top.space--property { padding-bottom: 0.8rem; }
-.board .space--bottom.space--property { padding-top: 0.8rem; }
-.board .space--left.space--property { padding-right: 0.55rem; }
-.board .space--right.space--property { padding-left: 0.55rem; }
+.board .space--top.space--property { padding-bottom: calc(var(--band) + var(--gap)); }
+.board .space--bottom.space--property { padding-top: calc(var(--band) + var(--gap)); }
+.board .space--left.space--property { padding-right: calc(var(--band) + var(--gap)); }
+.board .space--right.space--property { padding-left: calc(var(--band) + var(--gap)); }
 /* The font follows the longest word and the number of lines, so a name always fits its space
    and never breaks in the wrong place. The room is measured along and across the lines. */
 .board .space--corner {
@@ -781,15 +796,29 @@
 .board :is(.space--left, .space--right) .space__icon {
   font-size: 0.7rem;
 }
-/* An owned space wears its owner's colour, and the owner's tag takes the place of the price,
-   which matters only until somebody buys the space. */
+/* The colour of a space tells its group, never its owner: whoever owns it signs its outer edge, in place of
+   the price, which matters only until somebody buys the space. */
 .board .space--owned {
-  --note-room: 0.75rem;
-  background: color-mix(in srgb, var(--owner-color) 24%, #fff);
-  box-shadow: none;
+  --note-room: var(--tag);
 }
 .board .space--owned :is(.space__note, .space__icon) {
   display: none;
+}
+/* All streets of a colour in one hand: they light up in that colour, and a star waits where the houses will stand. */
+.board .space--whole-colour {
+  background: color-mix(in srgb, var(--group-color) 28%, #fff);
+}
+.space--whole-colour .space__band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--house);
+  height: var(--house);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1 7.500 4.300 11 4.700 8.400 7.100 9.100 10.600 6 8.800 2.900 10.600 3.600 7.100 1 4.700 4.500 4.300z' fill='%23fff' stroke='%2317231d' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.space--whole-colour:has(.space__buildings, .space__mortgage) .space__band::after {
+  content: none;
 }
 .space .space__indicators {
   inset: 0;
@@ -800,66 +829,118 @@
   position: absolute;
   width: auto;
   min-width: 0;
-  height: 0.7rem;
+  height: var(--tag);
   min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
-  inset: auto 1px 1px;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--owner-color) 82%, #000);
+  box-shadow: 0 0 0 1px var(--board-border);
+  text-shadow: none;
+  inset: auto 0 0;
+}
+.space .space__ownership:is([data-owner-number='4'], [data-owner-number='6']) {
+  background: var(--owner-color);
 }
 .space .space__ownership-initials {
-  font-size: 0.6rem;
+  font-size: min(0.65rem, 3cqw, 2.1cqh);
   letter-spacing: 0.02em;
 }
 .space--top .space__ownership {
-  inset: 1px 1px auto;
+  inset: 0 0 auto;
 }
 .space--left.space--property .space__ownership {
-  right: calc(0.5rem + 1px);
+  right: var(--band);
 }
 .space--right.space--property .space__ownership {
-  left: calc(0.5rem + 1px);
+  left: var(--band);
 }
 .board .space--owned:not(.space--top) {
-  padding-bottom: 0.75rem;
+  padding-bottom: calc(var(--tag) + var(--gap));
 }
 .board .space--owned.space--top {
-  padding-top: 0.75rem;
+  padding-top: calc(var(--tag) + var(--gap));
 }
-.board .space--owned.space--bottom:not(.space--property) {
-  padding-top: 1px;
+.board .space--owned.space--bottom {
+  padding-top: calc(var(--band) + var(--gap));
 }
-.board .space--owned.space--top:not(.space--property) {
-  padding-bottom: 1px;
+.board .space--owned.space--top {
+  padding-bottom: calc(var(--band) + var(--gap));
 }
-/* Houses stand on the colour band; on the sides the band widens to hold them. */
+/* Buildings stand on the colour band, which grows for them. A low board has room for one house with their
+   number; on a tall one (see below) every house is drawn. */
+.space {
+  --house: min(0.72rem, 3.6cqw, 3.2cqh);
+  --hotel: calc(var(--house) * 1.15);
+}
+.space:is(.space--whole-colour, :has(.space__buildings)) {
+  --band: calc(var(--house) + 2px);
+}
+.space.space:has(.space__buildings--hotel) {
+  --band: calc(var(--hotel) + 2px);
+}
 .space .space__buildings {
   position: absolute;
-  gap: 0;
-  font-size: min(0.68rem, 1.95cqw);
+  flex-wrap: wrap;
+  place-content: center;
+  gap: 1px;
+  font-size: var(--house);
 }
 .space .space__buildings--hotel {
-  font-size: 0.7rem;
+  font-size: var(--hotel);
 }
 .space--top .space__buildings,
 .space--bottom .space__buildings {
   inset-inline: 0;
-  height: 0.75rem;
+  height: var(--band);
 }
 .space--bottom .space__buildings { top: 0; }
 .space--top .space__buildings { bottom: 0; }
 .space--left .space__buildings,
 .space--right .space__buildings {
   inset-block: 0;
-  width: 0.5rem;
-  font-size: min(0.62rem, 1.9cqh);
+  flex-wrap: nowrap;
+  width: var(--band);
 }
 .space--left .space__buildings { right: 0; }
 .space--right .space__buildings { left: 0; }
-:is(.space--left, .space--right) .building--hotel {
-  width: 1em;
-  rotate: 90deg;
+@container (max-height: 519.9px) {
+  .space__buildings > .building + .building {
+    display: none;
+  }
+
+  .space__buildings[data-houses]::after {
+    content: attr(data-houses);
+    width: 0.8em;
+    height: 1em;
+    border-radius: 2px;
+    background: #fff;
+    color: #10231a;
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+  }
+}
+@container (min-height: 520px) {
+  .space {
+    --house: min((7.8cqh - 6px) / 4, (7.75cqw - 5px) / 2, max(0.75rem, 1.8cqw));
+    --hotel: calc(var(--house) * 1.4);
+  }
+}
+@container (min-height: 520px) and (min-width: 600px) {
+  .space {
+    --house: min((7.8cqh - 6px) / 4, (7.75cqw - 7px) / 4, max(0.75rem, 1.8cqw));
+  }
+}
+/* Narrow spaces above and below the table hold two houses side by side, the next two stand in a second row. */
+@container (min-height: 520px) and (max-width: 599.9px) {
+  :is(.space--top, .space--bottom):has(.space__buildings > :nth-child(3)) {
+    --band: calc(2 * var(--house) + 4px);
+  }
+
+  :is(.space--top, .space--bottom) .space__buildings {
+    padding-inline: calc((100% - 2 * var(--house) - 2px) / 2);
+  }
 }
 /* A mortgaged space is crossed out with stripes and earns nothing; its name stays readable. */
 .board .space--mortgaged {
@@ -877,10 +958,17 @@
   right: 1px;
   bottom: 1px;
   z-index: 1;
-  width: 0.7rem;
-  height: 0.7rem;
+  width: var(--mark);
+  height: var(--mark);
   border-radius: 2px;
-  font-size: 0.55rem;
+  font-size: calc(var(--mark) * 0.8);
+}
+/* Without a colour band the mark shares the tag with the initials. */
+:is(.space--left, .space--right).space--mortgaged:not(.space--property) .space__ownership {
+  padding-right: var(--mark);
+}
+:is(.space--left, .space--right).space--mortgaged.space--property {
+  --band: var(--mark);
 }
 /* A mortgaged street has no houses, so the mark stands on its colour band, clear of the owner's initials. */
 .space--property .space__mortgage,
@@ -893,10 +981,9 @@
 }
 :is(.space--left, .space--right).space--property .space__mortgage {
   inset: 0 0 0 auto;
-  width: 0.5rem;
+  width: var(--band);
   margin-block: auto;
   border-inline-width: 0;
-  font-size: 0.5rem;
 }
 .space--right.space--property .space__mortgage {
   inset: 0 auto 0 0;
@@ -1429,11 +1516,11 @@
   }
 
   .board .space--property {
-    --name-along: calc(15.1cqw - 0.6rem - 4px);
+    --name-along: calc(15.1cqw - var(--band) - 6px);
   }
 
   .board :is(.space--top, .space--bottom) {
-    --name-along: calc(14.8cqh - 1.45rem - var(--note-room));
+    --name-along: calc(14.8cqh - var(--band) - var(--note-room) - 10px);
     --name-across: calc(7.75cqw - 4px);
   }
 
@@ -1450,17 +1537,23 @@
     rotate: 180deg;
   }
 
-  .board .space--owned:is(.space--left, .space--right):not(.space--property) {
-    padding-inline: 1px;
-  }
+  /* The longest words need every pixel of the side spaces of a small phone. */
+  @container (max-width: 330px) {
+    .board :is(.space--left, .space--right) {
+      --gap: 1px;
+      --hotel: var(--house);
+    }
 
-  .board .space--owned:is(.space--top, .space--bottom) {
-    --name-along: calc(14.8cqh - 1.1rem - var(--note-room));
+    .board .space--left { padding-left: 0; }
+    .board .space--right { padding-right: 0; }
+
+    .board :is(.space--left, .space--right) .space__name {
+      letter-spacing: -0.06em;
+    }
   }
 
   /* Without a colour band the mortgage mark stands above the name. */
-  .board .space--bottom.space--mortgaged:not(.space--property) { padding-top: 0.75rem; }
-  .board .space--top.space--mortgaged:not(.space--property) { padding-bottom: 0.75rem; }
+  :is(.space--top, .space--bottom).space--mortgaged:not(.space--property) { --band: calc(var(--mark) + 1px); }
 
   /* Without room for everything, the name matters more than the price or the icon. */
   @container (max-height: 500px) {
@@ -1471,41 +1564,12 @@
     .board .space:not(.space--corner) :is(.space__note, .space__icon) {
       display: none;
     }
-
-    .board .space--owned {
-      --note-room: 0.65rem;
-    }
-
-    .space .space__ownership {
-      height: 0.6rem;
-    }
   }
 
   /* Very short screens: slimmer bands and owner's tags. */
   @container (max-height: 420px) {
-    :is(.space--top, .space--bottom) :is(.space__band, .space__buildings) {
-      height: 0.55rem;
-    }
-
-    .board .space--owned {
-      --note-room: 0.6rem;
-    }
-
-    .board .space:is(.space--top, .space--bottom) {
-      --name-along: calc(14.8cqh - 0.9rem - var(--note-room));
-    }
-
-    .board .space--top.space--property { padding-bottom: 0.6rem; }
-    .board .space--bottom.space--property { padding-top: 0.6rem; }
-    .board .space--owned:not(.space--top) { padding-bottom: 0.6rem; }
-    .board .space--owned.space--top { padding-top: 0.6rem; }
-
-    .space .space__ownership {
-      height: 0.55rem;
-    }
-
-    .space .space__ownership-initials {
-      font-size: 0.5rem;
+    :is(.space--top, .space--bottom):not(.space--whole-colour, :has(.space__buildings)) {
+      --band: 0.55rem;
     }
   }
 
@@ -1850,12 +1914,12 @@
   }
 
   .board .space--property {
-    --name-along: calc(14.5cqw - 0.5rem - 6px);
+    --name-along: calc(14.5cqw - var(--band) - 6px);
   }
 
   .board :is(.space--top, .space--bottom) {
     --name-along: calc(7.8cqw - 4px);
-    --name-across: calc(14.3cqh - 0.8rem - var(--note-room) - 5px);
+    --name-across: calc(14.3cqh - var(--band) - var(--note-room) - 6px);
   }
 
   .board .space:is(.space--left, .space--right):not(.space--owned) :is(.space__note, .space__icon),
@@ -1865,14 +1929,13 @@
   }
 
   .board .space--owned:is(.space--left, .space--right) {
-    --name-along: calc(14.5cqw - 1.8rem - 11px);
+    --tag: 1.25rem;
+    --name-along: calc(14.5cqw - var(--band) - var(--tag) - 8px);
     padding-block: 1px;
   }
 
-  .board .space--owned.space--left { padding-left: 1.35rem; }
-  .board .space--owned.space--right { padding-right: 1.35rem; }
-  .board .space--owned.space--left:not(.space--property) { padding-right: 1px; }
-  .board .space--owned.space--right:not(.space--property) { padding-left: 1px; }
+  .board .space--owned.space--left { padding-left: calc(var(--tag) + var(--gap)); }
+  .board .space--owned.space--right { padding-right: calc(var(--tag) + var(--gap)); }
 
   /* Railroads and utilities have no colour band: the mortgage mark shares the tag with the initials. */
   .space--mortgaged:not(.space--property) .space__mortgage {
@@ -1885,20 +1948,21 @@
   }
 
   :is(.space--top, .space--bottom).space--mortgaged:not(.space--property) .space__ownership {
-    padding-right: 0.7rem;
+    padding-right: var(--mark);
   }
 
   :is(.space--left, .space--right).space--mortgaged:not(.space--property) .space__ownership {
-    padding-bottom: 0.7rem;
+    padding-right: 0;
+    padding-bottom: var(--mark);
   }
 
   .space--left.space--mortgaged:not(.space--property) .space__mortgage {
     inset: auto auto 1px 1px;
-    width: 1.25rem;
+    width: calc(var(--tag) - 2px);
   }
 
   .space--right.space--mortgaged:not(.space--property) .space__mortgage {
-    width: 1.25rem;
+    width: calc(var(--tag) - 2px);
   }
 
   /* Card spaces have only a name, too long for the narrow top and bottom spaces: it runs upwards. */
@@ -1914,15 +1978,15 @@
 
   .space--left .space__ownership,
   .space--left.space--property .space__ownership {
-    inset: 1px auto 1px 1px;
-    width: 1.25rem;
+    inset: 0 auto 0 0;
+    width: var(--tag);
     height: auto;
   }
 
   .space--right .space__ownership,
   .space--right.space--property .space__ownership {
-    inset: 1px 1px 1px auto;
-    width: 1.25rem;
+    inset: 0 0 0 auto;
+    width: var(--tag);
     height: auto;
   }
 
@@ -1954,16 +2018,7 @@
       padding-inline: 0;
     }
 
-    .space .space__ownership-initials {
-      font-size: 0.52rem;
-    }
-
-    .board .space--owned:is(.space--left, .space--right) { --name-along: calc(14.5cqw - 1.55rem - 9px); }
-    .board .space--owned.space--left { padding-left: 1.05rem; }
-    .board .space--owned.space--right { padding-right: 1.05rem; }
-    :is(.space--left, .space--right) .space__ownership,
-    :is(.space--left, .space--right).space--property .space__ownership { width: 1rem; }
-    :is(.space--left, .space--right).space--mortgaged:not(.space--property) .space__mortgage { width: 1rem; }
+    .board .space--owned:is(.space--left, .space--right) { --tag: 1rem; }
   }
 
   @container (max-width: 460px) {

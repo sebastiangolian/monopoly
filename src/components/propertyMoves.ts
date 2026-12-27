@@ -19,6 +19,14 @@ export function isGroupBuiltUp(game: GameState, index: number): boolean {
     space.type === 'property' && space.group === street.group && Object.hasOwn(game.buildings, other))
 }
 
+/** True when one player has every street of this street's colour. */
+export function ownsWholeColour(game: GameState, index: number): boolean {
+  const board = getEdition(game.editionId).spaces
+  const street = board[index]?.space
+  return street?.type === 'property' && game.owners[index] !== undefined && board.every(({ space }, other) =>
+    space.type !== 'property' || space.group !== street.group || game.owners[other] === game.owners[index])
+}
+
 /** True when the acting person can offer another player a trade for this property. */
 export function canAskForProperty(game: GameState, index: number): boolean {
   if (!['jail', 'roll', 'decision', 'endTurn', 'debt'].includes(game.phase) || game.trade) return false

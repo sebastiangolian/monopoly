@@ -20,7 +20,7 @@ import BuildingIcon from './BuildingIcon'
 import BackToClose from './BackToClose'
 import PropertyActions from './PropertyActions'
 import TabIcon from './TabIcon'
-import { canAskForProperty, type ChangeGame } from './propertyMoves'
+import { canAskForProperty, ownsWholeColour, type ChangeGame } from './propertyMoves'
 import { getSpaceArt } from './spaceIcons'
 import TokenFigure from './TokenFigure'
 import { SpaceArt, type SpaceArtName } from './SpaceArt'
@@ -346,6 +346,7 @@ export default function Space({ space, index, side, style, game, pot = game.park
   const classes = ['space', `space--${space.type}`, `space--${side}`, ...(space.type === 'corner' ? [`space--corner-${space.kind}`] : [])]
   if (group) classes.push(`space--group-${group}`)
   if (owner) classes.push('space--owned')
+  if (ownsWholeColour(game, index)) classes.push('space--whole-colour')
   if (mortgaged) classes.push('space--mortgaged')
   if (activePlayerId !== undefined && tokens.some((player) => player.id === activePlayerId)) classes.push('space--active-player')
 
@@ -366,7 +367,7 @@ export default function Space({ space, index, side, style, game, pot = game.park
             const ownerShape = ['●', '▲', '■', '◆', '★', '⬟'][(ownerNumber - 1) % 6]
             return <span className={`space__ownership space__ownership--shape-${(ownerNumber - 1) % 6}`} data-owner-number={ownerNumber} title={interpolate(t.ownedBy, { owner: owner.name })} role="img" aria-label={interpolate(t.ownerLabel, { owner: owner.name })}><span aria-hidden="true">{ownerShape}</span><span className="space__ownership-initials" aria-hidden="true">{getOwnerInitials(game.players).get(owner.id)}</span></span>
           })()}
-          {development && <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} aria-label={buildingLabel(development, language)} title={buildingLabel(development, language)}>{development === 'hotel' ? <BuildingIcon kind="hotel" /> : Array.from({ length: development }, (_, house) => <BuildingIcon key={house} kind="house" />)}</span>}
+          {development && <span className={development === 'hotel' ? 'space__buildings space__buildings--hotel' : 'space__buildings'} data-houses={development === 'hotel' ? undefined : development} aria-label={buildingLabel(development, language)} title={buildingLabel(development, language)}>{development === 'hotel' ? <BuildingIcon kind="hotel" /> : Array.from({ length: development }, (_, house) => <BuildingIcon key={house} kind="house" />)}</span>}
           {mortgaged && <span className="space__mortgage" title={t.mortgaged} aria-label={t.mortgaged}>M</span>}
         </span>
       )}
