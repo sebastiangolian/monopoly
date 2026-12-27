@@ -50,6 +50,7 @@ for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 740 }
         await expect(dialog).toBeVisible()
         await expect(dialog.locator('.is-winner')).toContainText('Maksymilian')
         await expect(dialog.locator('.finished-games__list > li')).toHaveCount(1)
+        await expect(dialog.locator('.finished-games__wins li')).toHaveText([`Maksymilian ${t.record.replace('{wins}', '1').replace('{games}', '1')}`, `Aleksandra ${t.record.replace('{wins}', '0').replace('{games}', '1')}`])
         expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth && element.getBoundingClientRect().right <= innerWidth)).toBe(true)
         await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
         expect((await page.evaluate(() => (window as unknown as AxeWindow).axe.run('.finished-games'))).violations.map(({ id }) => id)).toEqual([])

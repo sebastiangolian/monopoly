@@ -132,9 +132,21 @@ export function clearFinishedGames(storage?: HistoryStorage): void {
   }
 }
 
-/** Wins by name, most first; computers count too, because they sit at the table under a name. */
-export function countWins(games: readonly FinishedGame[]): { name: string; wins: number }[] {
-  const wins = new Map<string, number>()
-  for (const { players } of games) wins.set(players[0].name, (wins.get(players[0].name) ?? 0) + 1)
-  return [...wins].map(([name, count]) => ({ name, wins: count })).sort((a, b) => b.wins - a.wins || a.name.localeCompare(b.name))
+export type PlayerRecord = { name: string; wins: number; games: number }
+
+/**
+ * Wins and games by name, the most wins first and, with as many wins, the fewest games.
+ * Computers sit at the table under a name too, but one that never won says nothing.
+ */
+export function countRecords(games: readonly FinishedGame[]): PlayerRecord[] {
+  const records = new Map<string, PlayerRecord & { person: boolean }>()
+  for (const { players } of games) {
+    players.forEach(({ name, computer }, place) => {
+      const { wins, games: played, person } = records.get(name) ?? { wins: 0, games: 0, person: false }
+      records.set(name, { name, wins: wins + (place === 0 ? 1 : 0), games: played + 1, person: person || !computer })
+    })
+  }
+  return [...records.values()].filter(({ wins, person }) => person || wins > 0)
+    .sort((a, b) => b.wins - a.wins || a.games - b.games || a.name.localeCompare(b.name))
+    .map(({ name, wins, games: played }) => ({ name, wins, games: played }))
 }

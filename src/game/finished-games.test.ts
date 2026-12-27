@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clearFinishedGames, countWins, FINISHED_GAMES_STORAGE_KEY, MAX_FINISHED_GAMES, readFinishedGames, recordFinishedGame } from './finished-games'
+import { clearFinishedGames, countRecords, FINISHED_GAMES_STORAGE_KEY, MAX_FINISHED_GAMES, readFinishedGames, recordFinishedGame, type FinishedGame } from './finished-games'
 import { simulateComputerGame } from './ai/simulation'
 import { createGame } from './rules'
 import type { GameState } from './state'
@@ -61,9 +61,26 @@ describe('finished games', () => {
     recordFinishedGame(finished(1, 0), 1, storage)
     recordFinishedGame(finished(2, 1), 2, storage)
     recordFinishedGame(finished(3, 1), 3, storage)
-    expect(countWins(readFinishedGames(storage))).toEqual([{ name: 'Bob', wins: 2 }, { name: 'Ann', wins: 1 }])
+    expect(countRecords(readFinishedGames(storage))).toEqual([{ name: 'Bob', wins: 2, games: 3 }, { name: 'Ann', wins: 1, games: 3 }])
     clearFinishedGames(storage)
     expect(readFinishedGames(storage)).toEqual([])
+  })
+})
+
+describe('wins and games by name', () => {
+  const game = (...names: string[]): FinishedGame => ({
+    key: names.join(), finishedAt: 1, editionId: 'usa', rounds: 9,
+    players: names.map((name, seat) => ({ name: name.replace('*', ''), seat, computer: name.endsWith('*'), netWorth: 100 - seat, bankrupt: false })),
+  })
+
+  it('puts the most wins first and then the fewest games, and keeps people who never won', () => {
+    expect(countRecords([game('Ann', 'Bob', 'Leo*'), game('Bob', 'Ann', 'Mia*'), game('Mia*', 'Ann', 'Cid'), game('Mia*', 'Cid', 'Leo*')])).toEqual([
+      { name: 'Mia', wins: 2, games: 3 }, { name: 'Bob', wins: 1, games: 2 }, { name: 'Ann', wins: 1, games: 3 }, { name: 'Cid', wins: 0, games: 2 },
+    ])
+  })
+
+  it('counts a person whose place a computer took in another game', () => {
+    expect(countRecords([game('Bob', 'Ann*'), game('Bob', 'Ann')])).toEqual([{ name: 'Bob', wins: 2, games: 2 }, { name: 'Ann', wins: 0, games: 2 }])
   })
 })
 
