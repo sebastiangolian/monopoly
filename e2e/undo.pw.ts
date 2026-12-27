@@ -87,6 +87,20 @@ for (const [width, height] of [[280, 653], [390, 740], [740, 390], [844, 390], [
   })
 })
 
+/**
+ * Taps a button and, as soon as the screen has changed, twice more: at a point or on another button.
+ * It happens inside the page, because on a slow computer taps sent one by one come after the pause that is tested.
+ */
+const tapAgain = (page: Page, first: string, ...then: [string] | [number, number]) => page.evaluate(async ([selector, target]) => {
+  document.querySelector<HTMLElement>(selector)!.click()
+  await new Promise<void>((resolve) => { requestAnimationFrame(() => requestAnimationFrame(() => resolve())) })
+  for (let tap = 0; tap < 2; tap++) {
+    const button = typeof target[0] === 'string' ? document.querySelector<HTMLElement>(target[0]) : document.elementFromPoint(target[0], target[1]!) as HTMLElement
+    if (!button) throw new Error(`nothing to tap at ${target.join()}`)
+    button.click()
+  }
+}, [first, then] as const)
+
 test.describe('a finger that taps once too often', () => {
   test.use({ viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true, e2eConfig: { dice: [2, 4], propertyOwners: { 1: 0, 3: 0 } } })
   test('neither rolls the dice nor starts an auction', async ({ game, page }) => {
@@ -97,18 +111,16 @@ test.describe('a finger that taps once too often', () => {
     await page.locator('#mobile-tab-properties').click()
     await page.locator('.panel__property-item button:not([disabled])').first().click()
     const box = (await undo.boundingBox())!
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+    await tapAgain(page, '.mobile-action-bar__undo', box.x + 8, box.y + box.height / 2)
     await expect(undo).toHaveCount(0)
-    await page.touchscreen.tap(box.x + 8, box.y + box.height / 2)
-    await page.touchscreen.tap(box.x + 8, box.y + box.height / 2)
     expect(await read(page)).toMatchObject({ cash: 1500, phase: 'roll', last: 'undone' })
 
     // A purchase taken back opens the decision again, right under the finger.
     await page.waitForTimeout(600)
     await page.locator('.mobile-action-bar__actions > button').first().tap()
     await page.locator('[data-game-sheet="purchase"] .panel__debt-actions button').first().tap()
-    await undo.tap()
-    await page.locator('[data-game-sheet="purchase"] .panel__debt-actions button').nth(1).dispatchEvent('click')
+    const pass = '[data-game-sheet="purchase"] .panel__debt-actions button:nth-of-type(2)'
+    await tapAgain(page, '.mobile-action-bar__undo', pass)
     expect(await read(page)).toMatchObject({ phase: 'decision', last: 'undone' })
     await page.waitForTimeout(600)
     await page.locator('[data-game-sheet="purchase"] .panel__debt-actions button').nth(1).tap()
