@@ -353,6 +353,7 @@ export default function Space({ space, index, side, style, game, pot = game.park
     <div
       ref={rootRef}
       className={classes.join(' ')}
+      data-side={side}
       style={{ ...style, '--name-width': phoneLabel.width, '--name-lines': phoneLabel.lines, ...(owner ? { '--owner-color': owner.color } : {}) } as CSSProperties}
       role="group"
       aria-label={interpolate(t.spaceLabel, { number: index + 1, name: space.name, owner: owner ? ', ' + interpolate(t.ownedBy, { owner: owner.name }) : '', building: development ? ', ' + buildingLabel(development, language) : '', mortgage: mortgaged ? ', ' + t.mortgaged : '' })}
@@ -402,7 +403,7 @@ export default function Space({ space, index, side, style, game, pot = game.park
             return (
               <span
                 key={p.id}
-                className={['token', `token--shape-${(playerNumber - 1) % 6}`, p.id === activePlayerId && 'is-active', p.id === movingPlayerId && 'token--moving'].filter(Boolean).join(' ')}
+                className={['token', `token--shape-${(playerNumber - 1) % 6}`, p.id === activePlayerId && 'is-active', p.id === movingPlayerId && 'token--moving', p.inJail && classes.includes('space--corner-jail') && 'is-jailed'].filter(Boolean).join(' ')}
                 style={{ background: p.color }}
                 title={p.inJail ? `${p.name} (${t.inJail})` : p.name}
                 role="img"

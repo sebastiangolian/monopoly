@@ -9,4 +9,8 @@ describe('getHopKeyframes', () => {
       { transform: 'none' },
     ])
   })
+
+  it('goes by way of the table, clear of the names on the side it passes', () => {
+    expect(getHopKeyframes({ x: 0, y: 30 }, 10, { x: 1, y: 0 })[1].transform).toBe('translate(10px, 15px) scale(1.18)')
+  })
 })

@@ -3,11 +3,15 @@ import { useLayoutEffect, useRef } from 'react'
 
 type Point = { x: number; y: number }
 
-/** Keyframes of a hop from the previous place (an offset in px) to the current one. */
-export function getHopKeyframes(from: Point, lift: number): Keyframe[] {
+/** Where the table is, seen from each side of the board: a piece hops over the table and not over the names. */
+const TOWARDS_TABLE: Readonly<Record<string, Point>> = { bottom: { x: 0, y: -1 }, top: { x: 0, y: 1 }, left: { x: 1, y: 0 }, right: { x: -1, y: 0 } }
+const UPWARDS: Point = { x: 0, y: -1 }
+
+/** Keyframes of a hop from the previous place (an offset in px) to the current one, by way of a point towards the table. */
+export function getHopKeyframes(from: Point, lift: number, towards: Point = UPWARDS): Keyframe[] {
   return [
     { transform: `translate(${from.x}px, ${from.y}px)` },
-    { transform: `translate(${from.x / 2}px, ${from.y / 2 - lift}px) scale(1.18)`, offset: 0.5 },
+    { transform: `translate(${from.x / 2 + towards.x * lift}px, ${from.y / 2 + towards.y * lift}px) scale(1.18)`, offset: 0.5 },
     { transform: 'none' },
   ]
 }
@@ -38,7 +42,7 @@ export function useTokenMotion(boardRef: RefObject<HTMLElement | null>, position
       const from = { x: previous.x - place.x, y: previous.y - place.y }
       if (Math.abs(from.x) < 1 && Math.abs(from.y) < 1) continue
       const hops = previous.space !== place.space
-      token.animate(getHopKeyframes(from, hops ? 10 : 0), { id: 'token-hop', duration: hops && movingPlayerId !== null ? stepMs : 260, easing: 'ease-out' })
+      token.animate(getHopKeyframes(from, hops ? 10 : 0, TOWARDS_TABLE[token.closest<HTMLElement>('.space')?.dataset.side ?? '']), { id: 'token-hop', duration: hops && movingPlayerId !== null ? stepMs : 260, easing: 'ease-out' })
     }
     places.current = next
   }, [boardRef, positions, movingPlayerId, stepMs])

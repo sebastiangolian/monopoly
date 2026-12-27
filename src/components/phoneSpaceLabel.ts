@@ -97,7 +97,8 @@ function wordParts(words: readonly string[]): string[] {
   return words.flatMap((word) => word.split(SOFT_HYPHEN).flatMap((part, index, all) => afterHyphens(part + (index < all.length - 1 ? '-' : ''))))
 }
 
-function widthOf(text: string): number {
+/** The width in em of a text in bold letters. */
+export function widthOf(text: string): number {
   return Array.from(text).reduce((total, letter) => total + letterWidth(letter), 0)
 }
 

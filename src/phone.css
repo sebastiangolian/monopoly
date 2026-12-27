@@ -673,7 +673,7 @@
 
 @keyframes phone-token-pulse {
   50% {
-    box-shadow: 0 0 0 2px #171717, 0 0 0 8px rgb(255 210 63 / 75%), 0 3px 8px 6px rgb(0 0 0 / 30%);
+    box-shadow: 0 0 0 1.5px #171717, 0 0 0 4px #fff1b8, 0 0 3px 4px rgb(0 0 0 / 45%);
   }
 }
 
@@ -695,6 +695,7 @@
   container-type: size;
 }
 .board .space {
+  --name-size: clamp(6.5px, min(var(--name-along) / var(--name-width), var(--name-across) / (var(--name-lines) * 1.05)), max(11px, min(1.9cqw, 2.3cqh)));
   padding: 1px;
 }
 .board .space .space__content {
@@ -722,7 +723,7 @@
 .board[data-zoom-detail] .space__name {
   display: block;
   width: auto;
-  font-size: clamp(6.5px, min(var(--name-along) / var(--name-width), var(--name-across) / (var(--name-lines) * 1.05)), max(11px, min(1.9cqw, 2.3cqh)));
+  font-size: var(--name-size);
   font-weight: 650;
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -900,88 +901,167 @@
 .space--right.space--property .space__mortgage {
   inset: 0 auto 0 0;
 }
-/* The playing pieces stand on the inner edge of their space, half on the table: the name stays
-   readable. Players who share a space stand close behind each other. */
+/* The playing pieces stand on the table beside their space: with the ring of the current player they reach
+   over the colour band only, so the name, the owner's tag, the price and the houses stay in view.
+   Players who share a space stand close behind each other, in a block that is --across pieces wide. */
 .space .space__tokens {
-  display: flex;
+  --ring: 1px;
+  --reach: 0px;
+  --across: 1;
+  --piece: clamp(24px, 6.4cqw, max(30px, min(5.2cqw, 6cqh)));
+  --step: calc(var(--piece) * 0.7);
+  --step-down: var(--step);
+  --down: 1;
+  --block: calc(var(--piece) + (var(--across) - 1) * var(--step));
+  --block-down: calc(var(--piece) + (var(--down) - 1) * var(--step-down));
+  display: grid;
+  grid-template-columns: repeat(var(--across), var(--step));
+  grid-auto-rows: var(--step-down);
+  place-items: start;
   gap: 0;
-  padding: 0;
+  padding: 0 calc(var(--piece) - var(--step)) calc(var(--piece) - var(--step-down)) 0;
   background: none;
 }
+.space__tokens:has(> .is-active) {
+  --ring: 4px;
+}
 .space__tokens .token {
-  flex: none;
-  width: clamp(24px, 6.8cqw, max(30px, min(5.2cqw, 6cqh)));
-  height: clamp(24px, 6.8cqw, max(30px, min(5.2cqw, 6cqh)));
-}
-.space__tokens .token + .token {
-  margin-left: -9px;
-}
-.space--bottom .space__tokens { bottom: calc(100% - 0.7rem); }
-.space--top .space__tokens { top: calc(100% - 0.7rem); }
-.space--left .space__tokens { left: calc(100% - 0.7rem); }
-.space--right .space__tokens { right: calc(100% - 0.7rem); }
-/* Spaces without a colour band have their name closer to the edge. */
-.space--bottom:not(.space--property) .space__tokens { bottom: calc(100% - 0.3rem); }
-.space--top:not(.space--property) .space__tokens { top: calc(100% - 0.3rem); }
-.space--left:not(.space--property) .space__tokens { left: calc(100% - 0.3rem); }
-.space--right:not(.space--property) .space__tokens { right: calc(100% - 0.3rem); }
-/* The corners are large enough to hold everybody; their name moves down. */
-.space--corner .space__tokens {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  inset: 3px auto auto 50%;
-  translate: -50%;
-}
-.space--corner .space__tokens .token:nth-child(even) {
-  margin-left: -7px;
-}
-.space--corner .space__tokens .token:nth-child(odd) {
-  margin-left: 0;
-}
-.space--corner .space__tokens .token:nth-child(n + 3) {
-  margin-top: -6px;
-}
-/* Three or four pieces are smaller, so that they leave the name of the corner free. */
-.space--corner .space__tokens:has(> :nth-child(3)) {
-  inset-block-start: 2px;
-}
-.space--corner .space__tokens:has(> :nth-child(3)) .token {
-  width: max(20px, min(3.6cqw, 4.2cqh));
-  height: max(20px, min(3.6cqw, 4.2cqh));
-}
-.space--corner .space__tokens:has(> :nth-child(3)) .token:nth-child(even) {
-  margin-left: -2px;
-}
-.space--corner .space__tokens:has(> :nth-child(3)) .token.is-active {
-  box-shadow: 0 0 0 1px #171717, 0 0 0 3px #ffd23f;
-  animation: none;
-}
-/* Five or six stand in two rows of three, closer together. */
-.space--corner .space__tokens:has(> :nth-child(5)) {
-  grid-template-columns: repeat(3, max-content);
-}
-.space--corner .space__tokens:has(> :nth-child(5)) .token:nth-child(n) {
-  --piece: max(18px, min(3.6cqw, 4.2cqh));
-  min-width: 0;
   width: var(--piece);
   height: var(--piece);
-  /* They overlap only as far as the corner is too narrow for three. */
-  margin: 0 min(0px, ((14.5cqw - 8px) / 3 - var(--piece)) / 2);
+  min-width: 0;
+  min-height: 0;
 }
-.space--corner .space__tokens:has(> :nth-child(5)) .token:nth-child(n + 4) {
-  margin-top: -3px;
+.space--property:not(:has(.space__buildings, .space__mortgage, .token + .token)) .space__tokens {
+  --reach: 0.3rem;
+}
+.space__tokens:has(> :nth-child(2)) {
+  --down: 2;
+}
+.space__tokens:has(> :nth-child(3)) {
+  --across: 2;
+  --piece: max(20px, min(3.6cqw, 4.2cqh));
+}
+.space__tokens:has(> :nth-child(5)) {
+  --down: 3;
+  --piece: max(18px, min(3.6cqw, 4.2cqh));
+}
+/* Above and below the table up to four stand in one row, clear of the news and of the name of the player. */
+:is(.space--top, .space--bottom) .space__tokens:has(> :nth-child(2)) {
+  --across: 2;
+}
+:is(.space--top, .space--bottom) .space__tokens:has(> :nth-child(3)) {
+  --across: 3;
+}
+:is(.space--top, .space--bottom) .space__tokens:has(> :nth-child(4)) {
+  --across: 4;
+  --step: calc(var(--piece) * 0.6);
+}
+:is(.space--top, .space--bottom) .space__tokens:has(> :nth-child(5)) {
+  --across: 3;
+  --step-down: calc(var(--piece) * 0.5);
+}
+.space--bottom .space__tokens { bottom: calc(100% - var(--reach) + var(--ring)); left: calc(50% - var(--block) / 2); }
+.space--top .space__tokens { top: calc(100% - var(--reach) + var(--ring)); left: calc(50% - var(--block) / 2); }
+.space--left .space__tokens { left: calc(100% - var(--reach) + var(--ring)); top: calc(50% - var(--block-down) / 2); }
+.space--right .space__tokens { right: calc(100% - var(--reach) + var(--ring)); top: calc(50% - var(--block-down) / 2); }
+/* The first and the last space of a side keep the block away from the spaces round the corner. */
+.space--bottom:nth-child(10n + 2) .space__tokens,
+.space--top:nth-child(10n) .space__tokens { right: max(var(--ring), 50% - var(--block) / 2); left: auto; }
+.space--bottom:nth-child(10n) .space__tokens,
+.space--top:nth-child(10n + 2) .space__tokens { left: max(var(--ring), 50% - var(--block) / 2); }
+.space--left:nth-child(10n + 2) .space__tokens,
+.space--right:nth-child(10n) .space__tokens { top: auto; bottom: max(var(--ring), 50% - var(--block-down) / 2); }
+.space--left:nth-child(10n) .space__tokens,
+.space--right:nth-child(10n + 2) .space__tokens { top: max(var(--ring), 50% - var(--block-down) / 2); }
+/* The mark of a computer points away from the space as well. */
+.space--top .space__token-controller { top: auto; bottom: -4px; }
+.space--right .space__token-controller { right: auto; left: -5px; }
+/* The corners are large enough to hold everybody: the pieces at the top, the name at the bottom and the drawing
+   between them (see the tall corners below). In a low corner it stands beside a name of one line, or beside the pieces. */
+.space--corner {
+  --lines: var(--name-lines);
+  --drawing: clamp(12px, 4cqw, 1rem);
+  --foot: calc(max(var(--lines) * 1.05 * var(--name-size), var(--drawing)) + 2px);
+  --beside: 0px;
+}
+.space--corner-goToJail {
+  --lines: min(var(--name-lines), 2);
+}
+.space--corner:is(.space--corner-freeParking, .space--corner-goToJail) {
+  --foot: calc(var(--lines) * 1.05 * var(--name-size) + 2px);
+  --beside: calc(var(--drawing) + 1px);
+}
+.space--corner.space--corner-freeParking:has(.space__note) {
+  --foot: calc(var(--lines) * 1.05 * var(--name-size) + max(10px, min(1.7cqw, 2cqh)) + 3px);
+}
+.space--corner .space__tokens {
+  --piece: min(clamp(24px, 6.4cqw, max(30px, min(5.2cqw, 6cqh))), var(--corner-height) - var(--foot) - 2 * var(--ring) - 4px);
+  /* What the drawing and the name leave for the pieces that stand behind the first one. */
+  --shift: 0;
+  --step: clamp(7px, (var(--corner-width) - var(--beside) - 4px - 2 * var(--ring) - var(--piece)) / max(1, var(--across) - 1 + var(--shift)), var(--piece) * (0.8 + 0.4 * var(--shift)));
+  --step-down: clamp(8px, var(--corner-height) - var(--foot) - 4px - 2 * var(--ring) - var(--piece), var(--piece) * 0.72);
+  top: calc(2px + var(--ring));
+  right: calc(max(var(--ring) + 2px, (var(--corner-width) - var(--beside) - var(--block) - var(--shift) * var(--step)) / 2) + var(--shift) * var(--step));
+}
+.space--corner .space__tokens:has(> :nth-child(2)) {
+  --across: 2;
+  --down: 1;
+}
+/* The second row of three or four stands between the pieces of the first one, so that a low corner hides none of them. */
+.space--corner .space__tokens:has(> :nth-child(3)) {
+  --down: 2;
+  --shift: 0.5;
+  --piece: max(18px, min(3.6cqw, 4.2cqh));
+}
+.space--corner .space__tokens:has(> :nth-child(5)) {
+  --across: 3;
+  --shift: 0;
+}
+.space--corner .token:nth-child(n + 3) {
+  translate: calc(var(--shift) * var(--step));
 }
 .space--corner:has(> .space__tokens) {
   justify-content: flex-end;
-  padding-bottom: 0.3rem;
+  padding-bottom: 2px;
+}
+.board :is(.space--corner-go, .space--corner-jail):has(> .space__tokens) {
+  --name-along: calc(var(--corner-width) - var(--drawing) - 7px);
+}
+.space--corner:has(> .space__tokens) .space__content {
+  position: static;
+  flex-direction: row-reverse;
+  gap: 2px;
+}
+.space--corner:has(> .space__tokens > .token):has(.space__note) .space__content {
+  flex-wrap: wrap;
 }
 .board .space--corner:has(> .space__tokens) .space__icon {
-  display: none;
+  display: grid;
+  font-size: var(--drawing);
+}
+.board :is(.space--corner-freeParking, .space--corner-goToJail):has(> .space__tokens) .space__icon {
+  position: absolute;
+  top: 3px;
+  left: 2px;
+}
+/* Whoever sits in Jail stands in a square cell behind bars, on the board and in the cards of the players;
+   whoever only visits keeps the round piece. */
+:is(.token, .player-hud__token).is-jailed {
+  position: relative;
+  border-radius: 20%;
+}
+:is(.token, .player-hud__token).is-jailed::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: -1px;
+  border-radius: 12%;
+  background: linear-gradient(90deg, transparent 17%, #171717 17% 25%, transparent 25% 46%, #171717 46% 54%, transparent 54% 75%, #171717 75% 83%, transparent 83%);
 }
 .token.is-active {
   z-index: 2;
   outline: 0;
-  box-shadow: 0 0 0 2px #171717, 0 0 0 5px #ffd23f, 0 3px 8px 4px rgb(0 0 0 / 35%);
+  box-shadow: 0 0 0 1.5px #171717, 0 0 0 4px #ffd23f, 0 0 3px 4px rgb(0 0 0 / 45%);
 }
 .space__tokens .token.is-active:not(.token--moving) {
   animation-name: phone-token-pulse;
@@ -1003,6 +1083,11 @@
 
 /* The card piles lie on the free part of a tall table; larger text needs a taller one. */
 @container (min-height: 31.875rem) {
+  /* The pieces that stand on the edge of the table leave the name of the player and the news in view. */
+  .phone-status {
+    height: calc(100% - 13cqw - 8px);
+  }
+
   .phone-status > .phone-status__decks {
     display: flex;
     /* The piles shrink when three lines of news need their room. */
@@ -1141,7 +1226,7 @@
 }
 
 /* With two rows of players above it only the latest; whose turn it is says the lit card. */
-@container (max-height: 14.5rem) and (max-width: 18rem) {
+@container (max-height: 15.25rem) and (max-width: 18rem) {
   .phone-status__recap > li:nth-last-child(n + 2 of :not([data-extra])),
   .phone-status:has(> .phone-status__recap) > .phone-status__head {
     position: absolute;
@@ -1250,6 +1335,91 @@
   .board-viewport__stage .board {
     grid-template-columns: 1.95fr repeat(9, minmax(0, 1fr)) 1.95fr;
     grid-template-rows: 1.9fr repeat(9, minmax(0, 1fr)) 1.9fr;
+  }
+
+  .space--corner {
+    --corner-width: 15cqw;
+    --corner-height: 14.7cqh;
+  }
+
+  /* A tall corner has the drawing between the pieces and the name. */
+  @container (min-height: 37rem) {
+    .board :is(.space--corner-go, .space--corner-jail):has(> .space__tokens) {
+      --name-along: calc(var(--corner-width) - 5px);
+    }
+
+    .space--corner:has(> .space__tokens) {
+      --foot: calc(var(--lines) * 1.05 * var(--name-size) + 2px);
+      --beside: 0px;
+      --drawing: min(2.3rem, var(--corner-height) - var(--foot) - max(39px, min(5.2cqw, 6cqh) + 13px));
+    }
+
+    .space--corner:has(> .space__tokens > :nth-child(3)) {
+      --drawing: min(2.1rem, var(--corner-height) - var(--foot) - max(55px, min(7.8cqw, 8.9cqh) + 13px));
+    }
+
+    .space--corner .space__tokens:has(> :nth-child(3)) {
+      --piece: max(22px, min(4.2cqw, 4.8cqh));
+      --step-down: calc(var(--piece) * 0.85);
+    }
+
+    .board .space--corner:has(> .space__tokens) .space__icon {
+      position: absolute;
+      top: auto;
+      bottom: calc(var(--foot) + 1px);
+      left: calc((var(--corner-width) - var(--drawing)) / 2);
+    }
+  }
+
+  /* The wide corners of a tablet or a computer hold all the pieces in one row. */
+  @container (min-height: 37rem) and (min-width: 37rem) {
+    .space--corner:has(> .space__tokens > :nth-child(3)) {
+      --drawing: min(2.3rem, var(--corner-height) - var(--foot) - max(39px, min(4.8cqw, 5.5cqh) + 13px));
+    }
+
+    .space--corner .space__tokens:has(> :nth-child(3)) {
+      --across: 3;
+      --down: 1;
+      --shift: 0;
+    }
+
+    .space--corner .space__tokens:has(> :nth-child(4)) {
+      --across: 4;
+    }
+
+    .space--corner .space__tokens:has(> :nth-child(5)) {
+      --across: 6;
+    }
+  }
+
+  /* A low corner is narrow as well: the second piece stands below the first one, clear of the drawing beside them. */
+  @container (max-height: 36.99rem) {
+    .space--corner-freeParking .space__tokens:has(> :nth-child(2):last-child) {
+      --piece: 20px;
+      --across: 1;
+      --down: 2;
+    }
+  }
+
+  /* Too narrow for a piece beside the drawing: both are small, one above the other. */
+  @container (max-width: 280px) {
+    .space--corner-freeParking:has(> .space__tokens) {
+      --beside: 0px;
+    }
+
+    .space--corner-freeParking .space__tokens {
+      --piece: 20px;
+    }
+
+    .space--corner .space__tokens:has(> :nth-child(5)) {
+      --piece: 16px;
+    }
+
+    .board .space--corner-freeParking:has(> .space__tokens) .space__icon {
+      top: auto;
+      bottom: calc(var(--foot) + 1px);
+      left: calc((var(--corner-width) - var(--drawing)) / 2);
+    }
   }
 
   .board .space {
@@ -1653,20 +1823,24 @@
     grid-template-rows: 1.85fr repeat(9, minmax(0, 1fr)) 1.85fr;
   }
 
-  .space--corner .space__tokens {
-    grid-template-columns: repeat(4, max-content);
+  .space--corner {
+    --corner-width: 14.4cqw;
+    --corner-height: 14.4cqh;
   }
 
-  .space--corner .space__tokens:has(> :nth-child(5)) {
-    inset-block-start: 0;
+  /* Its name may take two lines: the pieces stand in one row. */
+  .space--corner-freeParking .space__tokens:has(> :nth-child(3)) {
+    --across: 3;
+    --down: 1;
+    --shift: 0;
   }
 
-  .space--corner .space__tokens .token:nth-child(n + 2) {
-    margin: 0 0 0 -11px;
+  .space--corner-freeParking .space__tokens:has(> :nth-child(4)) {
+    --across: 4;
   }
 
-  .space--corner .space__tokens:has(> :nth-child(3)):not(:has(> :nth-child(5))) .token:nth-child(n + 2) {
-    margin: 0 0 0 -8px;
+  .space--corner-freeParking .space__tokens:has(> :nth-child(5)) {
+    --across: 6;
   }
 
   .board .space {
@@ -1833,7 +2007,11 @@
     padding-block: 0;
   }
 
-  .app:has(.panel[data-mobile-tab-active='game']) .player-hud:has(> :nth-child(5)) > .player-hud__card :is(.player-hud__name, .player-hud__cash) {
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud:has(> :nth-child(5)) > .player-hud__card {
+    --name-largest: min(1rem, 4.6vh);
+  }
+
+  .app:has(.panel[data-mobile-tab-active='game']) .player-hud:has(> :nth-child(5)) > .player-hud__card .player-hud__cash {
     font-size: min(1rem, 4.6vh);
   }
 
@@ -1843,17 +2021,16 @@
   }
 
   .app:has(.panel[data-mobile-tab-active='game']) .player-hud__card {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.45rem;
     min-height: 0;
     padding-inline: 0.5rem;
   }
 
   .app:has(.panel[data-mobile-tab-active='game']) .player-hud__name {
-    gap: 0.45rem;
-    width: auto;
-    min-width: 0;
-    font-size: 1rem;
+    --name-largest: 1rem;
+    grid-row: 1;
+    grid-column: 2;
     letter-spacing: normal;
   }
 
@@ -1865,19 +2042,12 @@
   }
 
   .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) .player-hud__card {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
     column-gap: 0.3rem;
     min-height: 1.35rem;
     padding-block: 0;
   }
 
   .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) .player-hud__name {
-    width: auto;
-    min-width: 0;
-  }
-
-  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud:has(> :nth-child(3)) .player-hud__name-text {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1922,6 +2092,7 @@
   .app:has(.panel[data-mobile-tab-active='game']) .player-hud__token {
     width: 1.7rem;
     height: 1.7rem;
+    margin: 0;
   }
 
   /* The longest word of the next action stays whole in the narrow column, also in a wide font. */
@@ -2045,6 +2216,15 @@
   font-size: 0.75rem;
 }
 .player-hud {
+  /* What the digits of one row share, when the settings, the pieces and the edges of the cards have their room. */
+  --in-row: 3;
+  --piece: min(1.1rem, 4.4vw);
+  --card-padding: min(0.3rem, 1.4vw);
+  /* How far the piece reaches over the padding of its card. */
+  --overhang: 0px;
+  --digits: var(--cash-total);
+  --cash-room: calc(100vw - min(3.8rem, 21.5vw) - var(--in-row) * (2 * var(--card-padding) + min(0.3rem, 1.4vw) + 7px - var(--overhang) + var(--piece)));
+  --cash-size: min(clamp(0.85rem, 4vw, 1.05rem), max(min(0.6rem, 9.2px), var(--cash-room) / (var(--digits) * 0.64)));
   display: grid;
   flex: 1;
   /* A card is never narrower than its cash; the names share what is left. */
@@ -2059,11 +2239,14 @@
 .player-hud__card {
   position: relative;
   display: grid;
+  /* The whole width of the first line is for the name; the piece stands beside the cash. */
+  grid-template-columns: auto minmax(0, 1fr);
   align-content: center;
-  gap: 0.05rem;
+  align-items: center;
+  gap: 0.05rem 3px;
   min-width: 0;
   min-height: 2.75rem;
-  padding: 0.2rem min(0.3rem, 1.4vw);
+  padding: 0.2rem var(--card-padding);
   border: 2px solid transparent;
   border-bottom-color: var(--player-color);
   border-radius: 0.6rem;
@@ -2111,36 +2294,52 @@
   text-decoration: line-through;
 }
 .player-hud__name {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  /* A long name does not widen the card. */
-  width: 0;
-  min-width: 100%;
-  font-size: 0.72rem;
+  /* A long name does not widen the card: its letters follow the room, and only a very long one ends in dots. */
+  container-type: inline-size;
+  grid-column: 1 / -1;
+  letter-spacing: -0.02em;
   font-weight: 600;
 }
 .player-hud__name-text {
+  display: block;
   overflow: hidden;
+  font-size: clamp(min(9px, 0.56rem), 100cqi / (var(--name-width) * 1.05), var(--name-largest, 0.8rem));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Four names: the last letter fades, as dots would take the room of two more letters. */
-.player-hud:has(> :nth-child(4)) .player-hud__name {
-  gap: 0.15rem;
-  letter-spacing: -0.02em;
+.player-hud:has(> :nth-child(4)) {
+  --in-row: 4;
+  --piece: min(0.95rem, 3.7vw);
+  --card-padding: min(0.3rem, 1vw);
 }
-.player-hud:has(> :nth-child(4)) .player-hud__card {
-  padding-inline: min(0.3rem, 1vw);
-}
-.player-hud:has(> :nth-child(4)) .player-hud__name-text {
-  flex: 1;
-  text-overflow: clip;
-  mask-image: linear-gradient(to left, transparent, #000 0.5rem);
+/* On the narrowest phones, or with much larger text, four cards are too narrow for a piece beside the cash:
+   it stands beside the name. */
+@media (orientation: portrait) and (max-width: 300px), (orientation: portrait) and (max-width: 14rem) {
+  .player-hud:has(> :nth-child(4):last-child) {
+    --cash-room: 51vw;
+
+    > .player-hud__card > .player-hud__token {
+      grid-area: 1 / 1;
+    }
+
+    > .player-hud__card > .player-hud__name {
+      grid-area: 1 / 2;
+    }
+
+    > .player-hud__card > .player-hud__cash {
+      grid-column: 1 / -1;
+    }
+  }
 }
 /* Five or six players: two rows of three cards, so that the names can be read. */
 @media (orientation: portrait) {
+  .player-hud:has(> :nth-child(4)) {
+    --overhang: 3px;
+  }
   .player-hud:has(> :nth-child(5)) {
+    --in-row: 3;
+    --overhang: 1px;
+    --digits: 3 * var(--cash-longest);
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-flow: row;
     gap: 0.25rem min(0.3rem, 1.4vw);
@@ -2148,9 +2347,6 @@
   .player-hud:has(> :nth-child(5)) .player-hud__card {
     min-height: 2.2rem;
     padding-block: 0.1rem;
-  }
-  .player-hud:has(> :nth-child(5)) .player-hud__cash {
-    font-size: min(clamp(0.85rem, 4vw, 1.05rem), max(min(0.6rem, 10px, 3.3vw), (100vw - min(6.5rem, 38vw)) / (3 * var(--cash-longest) * 0.66)));
   }
 }
 /* On a low screen the two rows leave the board the height that the news and the space card need. */
@@ -2177,8 +2373,9 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 1.1rem;
-  height: 1.1rem;
+  width: var(--piece);
+  height: var(--piece);
+  margin-inline-start: calc(-1 * var(--overhang));
   border: 1.5px solid #fff;
   border-radius: 50%;
   background: var(--player-color);
@@ -2187,7 +2384,7 @@
 .player-hud__cash {
   overflow: hidden;
   /* The room for the digits of all cards, shared by their number. Enlarged text gets no more than there is. */
-  font-size: min(clamp(0.85rem, 4vw, 1.05rem), max(min(0.6rem, 10px, 3.3vw), (100vw - min(8.5rem, 49vw)) / (var(--cash-total) * 0.66)));
+  font-size: var(--cash-size);
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -4793,7 +4990,7 @@ form.setup {
   }
 
   /* Next to an open tab the cards share one short row: the piece and the cash are enough. */
-  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud__name-text {
+  .app:has(.panel:not([data-mobile-tab-active='game'])) .player-hud__name {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -4822,8 +5019,7 @@ form.setup {
   }
 
   .app:has(.panel[data-mobile-tab-active='game']) .player-hud__name {
-    gap: 0.3rem;
-    font-size: 0.85rem;
+    --name-largest: 0.85rem;
   }
 
   .app:has(.panel[data-mobile-tab-active='game']) .player-hud__token {
