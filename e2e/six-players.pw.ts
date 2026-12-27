@@ -76,7 +76,27 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
         rows: new Set(all.map((partner) => Math.round(partner.getBoundingClientRect().top))).size,
         cut: all.filter((partner) => partner.querySelector('small')!.getBoundingClientRect().right > partner.getBoundingClientRect().right).length,
         low: all.filter((partner) => partner.getBoundingClientRect().height < 44).length,
-      }))).toEqual({ rows: width < 300 || (textSize > 16 && width < 800) ? 3 : width === 568 || width === 768 ? 1 : 2, cut: 0, low: 0 })
+        dots: all.map((partner) => partner.querySelector('.trade-form__partner-name')!).filter((name) => name.scrollWidth > name.clientWidth + 1 || name.scrollHeight > name.clientHeight + 1).map((name) => name.textContent),
+      }))).toEqual({ rows: width < 300 || (textSize > 16 && width < 800) ? 3 : width === 568 || width === 768 ? 1 : 2, cut: 0, low: 0, dots: [] })
+      // The tick of the chosen partner moves nothing and covers neither the name nor the money.
+      const heights = () => partners.evaluateAll((all) => all.map((partner) => Math.round(partner.getBoundingClientRect().height)))
+      const before = await heights()
+      for (let seat = 0; seat < 5; seat++) {
+        await partners.nth(seat).click()
+        await expect(partners.nth(seat).locator('input')).toBeChecked()
+        expect(await heights(), `the cards with partner ${seat} chosen`).toEqual(before)
+        expect(await partners.nth(seat).evaluate((partner) => {
+          const box = partner.getBoundingClientRect()
+          const tick = getComputedStyle(partner, '::after')
+          const right = box.left + partner.clientLeft + parseFloat(tick.left) + parseFloat(tick.width)
+          const top = box.bottom - partner.clientLeft - parseFloat(tick.bottom) - parseFloat(tick.height)
+          return ['.trade-form__partner-token', '.trade-form__partner-name', 'small'].filter((part) => {
+            const covered = partner.querySelector(part)!.getBoundingClientRect()
+            return covered.left < right - 1 && covered.bottom > top + 1
+          })
+        }), `under the tick of partner ${seat}`).toEqual([])
+      }
+      await shot('trade-chosen')
       await page.keyboard.press('Escape')
       await expect(partners).toHaveCount(0)
       await page.locator('#mobile-tab-players').click()

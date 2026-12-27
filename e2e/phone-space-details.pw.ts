@@ -90,3 +90,24 @@ test.describe('the rent earned so far', () => {
     await expect(earned).toHaveCount(0)
   })
 })
+
+test.describe('enlarged text', () => {
+  test.use({ viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true })
+  test('the names of the neighbours stay whole', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium lets a test set the text size.')
+    await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 24 } })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await page.locator('.setup__start').click()
+    await page.locator('.board > .space').nth(1).locator('.space__details-trigger').click()
+    const dialog = page.locator('dialog[open], [role="dialog"]').filter({ has: page.locator('.space-dialog__neighbours') })
+    const next = dialog.locator('.space-dialog__neighbours button').nth(1)
+    const cut: string[] = []
+    for (let step = 0; step < 28; step++) {
+      cut.push(...await dialog.locator('.space-dialog__neighbour-name').evaluateAll((names) => names.filter((name) => name.scrollWidth > name.clientWidth + 1 || name.scrollHeight > name.clientHeight + 1).map((name) => name.textContent!)))
+      await next.click()
+    }
+    await page.screenshot({ path: 'test-results/neighbours.png' })
+    expect([...new Set(cut)]).toEqual([])
+  })
+})

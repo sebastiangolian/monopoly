@@ -3817,6 +3817,7 @@
 .trade-form__partners:has(> .trade-form__partner ~ .trade-form__partner ~ .trade-form__partner ~ .trade-form__partner) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(5.6rem, 40vw), 1fr));
+  align-items: stretch;
 
   > .trade-form__partners-label {
     grid-column: 1 / -1;
@@ -3824,11 +3825,27 @@
 
   > .trade-form__partner {
     display: grid;
+    container-type: inline-size;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0 0.25rem;
     padding: 0.2rem 0.3rem;
     border-radius: 0.8rem;
     line-height: 1.15;
+  }
+
+  /* Under the piece, which moves up a little: the tick takes no row of its own. */
+  > .trade-form__partner:has(> input:checked)::after {
+    position: absolute;
+    inset: auto auto 0.2rem 0.3rem;
+    width: 1.35rem;
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1;
+    text-align: center;
+  }
+
+  > .trade-form__partner:has(> input:checked) > .trade-form__partner-token {
+    align-self: start;
   }
 
   .trade-form__partner-token {
@@ -3841,9 +3858,10 @@
   .trade-form__partner-name {
     display: -webkit-box;
     overflow: hidden;
-    font-size: min(0.85rem, 4.4vw);
+    /* The longest word beside the piece; in a wider font it goes on in the second line. */
+    font-size: clamp(0.62rem, (100cqi - 1.65rem) / (var(--longest) * 0.66), min(0.85rem, 4.4vw));
     letter-spacing: -0.01em;
-    overflow-wrap: normal;
+    overflow-wrap: anywhere;
     text-overflow: ellipsis;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
