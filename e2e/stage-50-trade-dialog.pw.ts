@@ -47,10 +47,11 @@ for (const viewport of viewports) {
     // Anna owns Baltic Avenue and Reading Railroad; Bartek owns nothing.
     test.use({ e2eConfig: { propertyOwners: { 3: 0, 5: 0 } } })
 
-    test('opens only on demand, has no glued labels and returns focus when closed', async ({ game, page }) => {
-      void game // installs the fixture before the app loads
-      await page.setViewportSize({ width: viewport.width, height: viewport.height })
-      for (const locale of locales) {
+    // A test for every language: nine new games in one test took nearly all of its 30 seconds on the CI machines.
+    for (const locale of locales) {
+      test(`${locale} › opens only on demand, has no glued labels and returns focus when closed`, async ({ game, page }) => {
+        void game // installs the fixture before the app loads
+        await page.setViewportSize({ width: viewport.width, height: viewport.height })
         for (const edition of editions) {
           const label = `${viewport.name} ${locale}/${edition}`
           await startGame(page, locale, edition)
@@ -73,7 +74,7 @@ for (const viewport of viewports) {
           await expect(form, `${label}: closed`).toHaveCount(0)
           await expect(opener, `${label}: focus returns to the opener`).toBeFocused()
         }
-      }
-    })
+      })
+    }
   })
 }

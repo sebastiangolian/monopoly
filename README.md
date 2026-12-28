@@ -134,7 +134,7 @@ The pull request title is therefore expected to follow Conventional Commits; put
 
 ## Deployment
 
-Every push to `main` triggers `.github/workflows/deploy.yml`, which builds the app and publishes it to GitHub Pages.
+Every pull request merged to `main` triggers `.github/workflows/deploy.yml` after its version bump: it builds the app and publishes it to GitHub Pages. After a direct push to `main`, start the workflow by hand (Actions → Deploy to GitHub Pages → Run workflow).
 The repository must have Pages enabled with **Source: GitHub Actions** (Settings → Pages). If the deploy job fails with `Failed to create deployment (status: 404)`, Pages is not enabled yet:
 
 ```sh
