@@ -20,6 +20,10 @@ const STATES = {
 const OWN = ['Bielsko-Biała', 'Skarżysko-Kamienna', 'Krakowskie Przedm.', 'Golędzinów-Północ', 'Konstantynopolitańcz', 'Kino / Teatr', 'Wawrzyszewska MAMMA']
 const OWN_BOARD = `own:usa:${JSON.stringify(['Own', ...ALL.map((_, index) => `${OWN[index % 7].slice(0, 19)}${['', 1, 2, 3][Math.floor(index / 7)]}`)])}`
 
+// Without this, Chrome on Linux makes every letter a whole number of pixels wide: up to a tenth wider at this size.
+// Phones do not, and the game takes the size of a name from its width.
+test.use({ launchOptions: { args: ['--font-render-hinting=none'] } })
+
 /** Letters as wide as those of Roboto, the font of Android: Arial and Liberation Sans are a little wider. */
 async function useAndroidLetters(page: Page) {
   await page.addInitScript(() => {

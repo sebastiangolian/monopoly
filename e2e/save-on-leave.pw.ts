@@ -15,9 +15,10 @@ for (const viewport of viewports) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport, e2eConfig: { dice: [1, 2] } })
 
-    test('hiding the tab or closing the page saves the game in every language and edition', async ({ game, page }) => {
-      void game // installs the deterministic dice before the app loads
-      for (const locale of locales) {
+    // A test for every language: nine games in one test take longer than its 30 seconds on a slow machine.
+    for (const locale of locales) {
+      test(`${locale.code} › hiding the tab or closing the page saves the game in every edition`, async ({ game, page }) => {
+        void game // installs the deterministic dice before the app loads
         for (const edition of editions) {
           const label = `${viewport.width} ${locale.code}/${edition}`
           await page.goto('/')
@@ -53,7 +54,7 @@ for (const viewport of viewports) {
           await page.getByRole('button', { name: locale.resume }).click()
           await expect(page.locator('[data-game-sheet="purchase"]'), `${label}: resumed at the purchase decision`).toBeVisible()
         }
-      }
-    })
+      })
+    }
   })
 }

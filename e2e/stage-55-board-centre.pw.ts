@@ -34,10 +34,11 @@ for (const viewport of viewports) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {
     test.use({ e2eConfig: { dice: Array.from({ length: 40 }, (_, index) => (index % 2 === 0 ? 1 : 2)) } })
 
-    test('table is centred with two dice in roll, decision, auction and end-turn phases', async ({ game, page }) => {
-      void game // installs the deterministic dice before the app loads
-      await page.setViewportSize(viewport)
-      for (const locale of locales) {
+    // A test for every language: nine games in one test take longer than its 30 seconds on a slow machine.
+    for (const locale of locales) {
+      test(`${locale} › table is centred with two dice in roll, decision, auction and end-turn phases`, async ({ game, page }) => {
+        void game // installs the deterministic dice before the app loads
+        await page.setViewportSize(viewport)
         for (const edition of editions) {
           const label = `${viewport.width}x${viewport.height} ${locale}/${edition}`
           await page.goto('/')
@@ -65,8 +66,8 @@ for (const viewport of viewports) {
           await expect(auction).toHaveCount(0)
           await expectCentredCardWithDice(page, `${label} end turn`)
         }
-      }
-    })
+      })
+    }
   })
 }
 
