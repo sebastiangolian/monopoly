@@ -344,6 +344,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Players, properties and the log with what matters first, and lighter settings | #388 |
 | Letters on the board that can be read on a phone, upright and on its side | #389 |
 | With a mouse, the turn is ended where the dice are rolled, in the middle of the board | #390 |
+| With a mouse, a purchase opens in the middle of the board, beside the dice | #391 |
 
 ## Definition of done (version 1.0)
 
