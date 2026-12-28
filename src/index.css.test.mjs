@@ -40,7 +40,7 @@ describe('shared visual system', () => {
     }
 
     for (const selector of [
-      'button:not(:disabled):not(.space__details-trigger):hover',
+      'button:not(:disabled):not(.space__details-trigger, .phone-status__roll-target):hover',
       'button:not(.space__details-trigger):focus-visible',
       'button:not(.space__details-trigger):disabled',
       '--color-disabled-bg',

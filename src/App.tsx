@@ -479,7 +479,8 @@ export default function App() {
             }
           }}>
             <PhoneStatus hints={hints} onTrade={still ? (proposal) => setTradeRequest({ index: proposal.propertyIndex, proposal }) : undefined} game={displayGame} language={language} spaceName={space.name} diceRoll={diceRoll}
-              onRoll={still ? () => update((g) => rollAndMove(g, rollAppDice())) : undefined} />
+              onRoll={still ? () => update((g) => rollAndMove(g, rollAppDice())) : undefined}
+              onEndTurn={still ? () => update(endTurn) : undefined} />
           </Board>
           <div className="game-layout__panel">
             <GamePanel

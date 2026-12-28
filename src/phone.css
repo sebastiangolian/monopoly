@@ -388,6 +388,13 @@
   box-shadow: 0 0 0 1px rgb(23 35 29 / 55%);
 }
 
+@media (hover: hover) {
+  /* Under the mouse the ring stays lit. */
+  .phone-status__roll[data-ready='true']:has(> .phone-status__roll-target:hover)::before {
+    animation: none;
+  }
+}
+
 /* The two card piles lie in what the rest leaves of the table, and only where that is enough for them. */
 .phone-status__decks {
   container-type: size;
@@ -1443,6 +1450,12 @@
 /* With enlarged text the space and the latest news need the room; the green button says the same. */
 @container (max-height: 24rem) and (orientation: portrait) {
   .phone-status .phone-status__roll-hint {
+    display: none;
+  }
+
+  /* Without the words nobody would know that a click ends the turn. */
+  .phone-status__roll[data-action='end-turn'] > .phone-status__roll-target,
+  .phone-status__roll[data-action='end-turn']::before {
     display: none;
   }
 
