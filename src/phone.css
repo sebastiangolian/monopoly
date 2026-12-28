@@ -718,14 +718,39 @@
   border-radius: 0.5rem;
 }
 .board-viewport__stage .board {
+  --corner-column: calc(100% * var(--wide-columns) / (9 + 2 * var(--wide-columns)));
+  --corner-row: calc(100% * var(--wide-rows) / (9 + 2 * var(--wide-rows)));
   height: 100%;
   aspect-ratio: auto;
+  grid-template-columns: var(--corner-column) repeat(9, minmax(0, 1fr)) var(--corner-column);
+  grid-template-rows: var(--corner-row) repeat(9, minmax(0, 1fr)) var(--corner-row);
   overflow: hidden;
   border-radius: 0.5rem;
   container-type: size;
 }
 .board .space {
-  --name-size: clamp(6.5px, min(var(--name-along) / var(--name-width), var(--name-across) / (var(--name-lines) * 1.05)), max(11px, min(1.9cqw, 2.3cqh)));
+  /* The largest letters with which the name fits in one, two, three or four lines (its widths are measured by
+     phoneSpaceLabel.ts). A word breaks only when the whole name would be smaller than --name-good. */
+  --whole-1: var(--phone-1);
+  --whole-2: var(--phone-2);
+  --whole-3: var(--phone-3);
+  --name-whole: max(
+    min(var(--name-along) / var(--whole-1), var(--name-across) / 1.05),
+    min(var(--name-along) / var(--whole-2), var(--name-across) / 2.1),
+    min(var(--name-along) / var(--whole-3), var(--name-across) / 3.15));
+  --name-broken: max(
+    min(var(--name-along) / var(--broken-1), var(--name-across) / 1.05),
+    min(var(--name-along) / var(--broken-2), var(--name-across) / 2.1),
+    min(var(--name-along) / var(--broken-3), var(--name-across) / 3.15),
+    min(var(--name-along) / var(--broken-4), var(--name-across) / 4.2));
+  --name-size: clamp(4px, max(var(--name-whole), min(var(--name-broken), var(--name-good) + max(0px, 999 * (var(--name-good) - var(--name-whole))))), var(--name-most));
+  --name-most: max(11px, min(1.9cqw, 2.3cqh));
+  --name-good: 10.5px;
+  /* The nine spaces between two corners share a side; a corner is --wide-columns or --wide-rows times as large. */
+  --column: calc(100cqw / (9 + 2 * var(--wide-columns)));
+  --row: calc(100cqh / (9 + 2 * var(--wide-rows)));
+  --wide-column: calc(var(--column) * var(--wide-columns));
+  --wide-row: calc(var(--row) * var(--wide-rows));
   padding: 1px;
 }
 .board .space .space__content {
@@ -734,17 +759,21 @@
 }
 /* --band is the depth of the colour, --tag that of the owner's tag, --gap what a name keeps from both. */
 .space {
-  --band: 0.75rem;
-  --tag: min(0.75rem, 2.3cqh);
-  --mark: min(0.7rem, 2.4cqh);
+  --band: min(0.75rem, 3cqw);
+  --note: max(10px, min(1.7cqw, 2cqh));
+  --tag: min(0.75rem, 3cqw, 2.3cqh);
+  --mark: min(0.75rem, 3cqw, 2.4cqh);
+  --tag-letters: min(0.65rem, 2.6cqw, 2.1cqh);
+  --mark-letters: calc(var(--mark) * 0.85);
+  --icon: min(1rem, 4cqw, 3cqh);
   --gap: 3px;
 }
 :is(.space--left, .space--right) {
-  --band: 0.5rem;
+  --band: min(0.5rem, 2cqw);
   --gap: 2px;
 }
-/* Railroads and utilities have none. */
-.space--owned:not(.space--property) {
+/* Only streets have one. */
+.space:not(.space--property) {
   --band: 0px;
 }
 .space--top .space__band,
@@ -759,15 +788,17 @@
 .board .space--bottom.space--property { padding-top: calc(var(--band) + var(--gap)); }
 .board .space--left.space--property { padding-right: calc(var(--band) + var(--gap)); }
 .board .space--right.space--property { padding-left: calc(var(--band) + var(--gap)); }
-/* The font follows the longest word and the number of lines, so a name always fits its space
-   and never breaks in the wrong place. The room is measured along and across the lines. */
-.board .space--corner {
-  --name-across: 2.5rem;
+/* The room for the name is measured along and across its lines. */
+.board .space.space--corner {
+  --name-along: calc(var(--corner-width) - 3px);
+  --name-across: calc(2.1 * var(--name-most));
+  padding-inline: 0;
 }
 .board .space__name,
 .board[data-zoom-detail] .space__name {
   display: block;
   width: auto;
+  inline-size: calc(var(--name-along) + 1px);
   font-size: var(--name-size);
   font-weight: 650;
   line-height: 1.05;
@@ -780,12 +811,16 @@
 }
 .board .space__name-phone {
   display: inline;
-  letter-spacing: inherit;
+}
+.space__word {
+  display: inline-block;
+  max-inline-size: 100%;
+  vertical-align: top;
 }
 .board .space__note,
 .board[data-zoom-detail] .space__note {
   display: block;
-  font-size: clamp(8px, 2.35cqw, max(10px, min(1.7cqw, 2cqh)));
+  font-size: var(--note);
   line-height: 1;
   letter-spacing: -0.04em;
   opacity: 1;
@@ -802,16 +837,22 @@
 }
 .board .space__icon,
 .board[data-zoom-detail] .space__icon {
-  font-size: 1rem;
+  font-size: var(--icon);
 }
 /* "Tax" is in the name; the amount needs the room more than an icon. */
 .board .space--tax .space__icon {
   display: none;
 }
 .board .space--corner .space__icon {
-  font-size: 1.6rem;
+  font-size: min(1.6rem, var(--corner-height) - var(--lines) * 1.05 * var(--name-size) - 5px);
 }
-/* Side spaces are low: the icon stands beside the price. */
+/* Side spaces are low: the icon stands beside the price, or takes what two lines of the name leave. */
+:is(.space--left, .space--right) {
+  --icon: var(--note);
+}
+:is(.space--left, .space--right).space--card {
+  --icon: clamp(0px, var(--row) - 2.1 * var(--name-most) - 5px, 1.1rem);
+}
 .board .space--property {
   justify-content: center;
   background-color: #fbfaf2;
@@ -823,12 +864,9 @@
 :is(.space--left, .space--right) .space__name {
   flex: 0 0 100%;
 }
-.board :is(.space--left, .space--right) .space__icon {
-  font-size: 0.7rem;
-}
 /* The colour of a space tells its group, never its owner: whoever owns it signs its outer edge, in place of
    the price, which matters only until somebody buys the space. */
-.board .space--owned {
+.board .space.space--owned {
   --note-room: var(--tag);
 }
 .board .space--owned :is(.space__note, .space__icon) {
@@ -873,7 +911,7 @@
   background: var(--owner-color);
 }
 .space .space__ownership-initials {
-  font-size: min(0.65rem, 3cqw, 2.1cqh);
+  font-size: var(--tag-letters);
   letter-spacing: 0.02em;
 }
 .space--top .space__ownership {
@@ -897,10 +935,23 @@
 .board .space--owned.space--top {
   padding-bottom: calc(var(--band) + var(--gap));
 }
+/* A small board that is as wide as high, of a small phone on its side or with enlarged text, shows the short
+   names of the edition. */
+@container (max-width: 460px) and (min-aspect-ratio: 19/20) {
+  .board .space[data-names~='short']:not(.space--corner) {
+    --whole-1: var(--short-1);
+    --whole-2: var(--short-2);
+    --whole-3: var(--short-3);
+    --name-good: 0px;
+
+    .space__name-abbreviation { display: inline; }
+    .space__name-phone { display: none; }
+  }
+}
 /* Buildings stand on the colour band, which grows for them. A low board has room for one house with their
    number; on a tall one (see below) every house is drawn. */
 .space {
-  --house: min(0.72rem, 3.6cqw, 3.2cqh);
+  --house: min(0.72rem, 3.4cqw, 3.2cqh);
   --hotel: calc(var(--house) * 1.15);
 }
 .space:is(.space--whole-colour, :has(.space__buildings)) {
@@ -953,13 +1004,24 @@
 }
 @container (min-height: 520px) {
   .space {
-    --house: min((7.8cqh - 6px) / 4, (7.75cqw - 5px) / 2, max(0.75rem, 1.8cqw));
+    --house: min((var(--row) - 6px) / 4, (var(--column) - 5px) / 2, max(0.75rem, 1.8cqw));
     --hotel: calc(var(--house) * 1.4);
   }
 }
 @container (min-height: 520px) and (min-width: 600px) {
+  /* Large spaces have room for the names that phones shorten. */
+  .board .space[data-names~='full'] {
+    --whole-1: var(--full-1);
+    --whole-2: var(--full-2);
+    --whole-3: var(--full-3);
+    --name-good: 0px;
+
+    .space__name-full { display: inline; }
+    .space__name-phone { display: none; }
+  }
+
   .space {
-    --house: min((7.8cqh - 6px) / 4, (7.75cqw - 7px) / 4, max(0.75rem, 1.8cqw));
+    --house: min((var(--row) - 6px) / 4, (var(--column) - 7px) / 4, max(0.75rem, 1.8cqw));
   }
 }
 /* Narrow spaces above and below the table hold two houses side by side, the next two stand in a second row. */
@@ -991,7 +1053,7 @@
   width: var(--mark);
   height: var(--mark);
   border-radius: 2px;
-  font-size: calc(var(--mark) * 0.8);
+  font-size: var(--mark-letters);
 }
 /* Without a colour band the mark shares the tag with the initials. */
 :is(.space--left, .space--right).space--mortgaged:not(.space--property) .space__ownership {
@@ -1103,20 +1165,19 @@
 /* The corners are large enough to hold everybody: the pieces at the top, the name at the bottom and the drawing
    between them (see the tall corners below). In a low corner it stands beside a name of one line, or beside the pieces. */
 .space--corner {
-  --lines: var(--name-lines);
+  --corner-width: var(--wide-column);
+  --corner-height: var(--wide-row);
+  --lines: min(var(--name-lines), 2);
   --drawing: clamp(12px, 4cqw, 1rem);
   --foot: calc(max(var(--lines) * 1.05 * var(--name-size), var(--drawing)) + 2px);
   --beside: 0px;
-}
-.space--corner-goToJail {
-  --lines: min(var(--name-lines), 2);
 }
 .space--corner:is(.space--corner-freeParking, .space--corner-goToJail) {
   --foot: calc(var(--lines) * 1.05 * var(--name-size) + 2px);
   --beside: calc(var(--drawing) + 1px);
 }
 .space--corner.space--corner-freeParking:has(.space__note) {
-  --foot: calc(var(--lines) * 1.05 * var(--name-size) + max(10px, min(1.7cqw, 2cqh)) + 3px);
+  --foot: calc(var(--lines) * 1.05 * var(--name-size) + var(--note) + 3px);
 }
 .space--corner .space__tokens {
   --piece: min(var(--piece-alone), var(--corner-height) - var(--foot) - 2 * var(--ring) - 4px);
@@ -1148,7 +1209,7 @@
   justify-content: flex-end;
   padding-bottom: 2px;
 }
-.board :is(.space--corner-go, .space--corner-jail):has(> .space__tokens) {
+.board .space:is(.space--corner-go, .space--corner-jail):has(> .space__tokens) {
   --name-along: calc(var(--corner-width) - var(--drawing) - 7px);
 }
 .space--corner:has(> .space__tokens) .space__content {
@@ -1209,10 +1270,6 @@
 @container (min-height: 31.875rem) {
   .board .space--corner .space__icon {
     font-size: 2.3rem;
-  }
-
-  .board :is(.space--left, .space--right).space--card .space__icon {
-    font-size: 1.1rem;
   }
 
   .phone-space-card > .phone-space-card__icon {
@@ -1483,19 +1540,14 @@
 @media (orientation: portrait),
   (orientation: landscape) and (min-height: 501px) {
   .board-viewport__stage .board {
-    grid-template-columns: 1.95fr repeat(9, minmax(0, 1fr)) 1.95fr;
-    grid-template-rows: 1.9fr repeat(9, minmax(0, 1fr)) 1.9fr;
-  }
-
-  .space--corner {
-    --corner-width: 15cqw;
-    --corner-height: 14.7cqh;
+    --wide-columns: 2.25;
+    --wide-rows: 1.9;
   }
 
   /* A tall corner has the drawing between the pieces and the name. */
   @container (min-height: 37rem) {
-    .board :is(.space--corner-go, .space--corner-jail):has(> .space__tokens) {
-      --name-along: calc(var(--corner-width) - 5px);
+    .board .space:is(.space--corner-go, .space--corner-jail):has(> .space__tokens) {
+      --name-along: calc(var(--corner-width) - 3px);
     }
 
     .space--corner:has(> .space__tokens) {
@@ -1572,24 +1624,29 @@
     }
   }
 
+  /* --note-room is what stands beside the name: the price and the drawing, or the tag of the owner. */
   .board .space {
-    --note-room: 0.7rem;
-    --name-along: calc(15.1cqw - 5px);
-    --name-across: calc(7.8cqh - var(--note-room) - 4px);
+    --note-room: calc(var(--note) + 1px);
+    --name-along: calc(var(--wide-column) - 4px);
+    --name-across: calc(var(--row) - var(--note-room) - 4px);
   }
 
   .board .space--property {
-    --name-along: calc(15.1cqw - var(--band) - 6px);
+    --name-along: calc(var(--wide-column) - var(--band) - var(--gap) - 3px);
   }
 
   .board :is(.space--top, .space--bottom) {
-    --name-along: calc(14.8cqh - var(--band) - var(--note-room) - 10px);
-    --name-across: calc(7.75cqw - 4px);
+    --name-along: calc(var(--wide-row) - var(--band) - var(--note-room) - 8px);
+    --name-across: calc(var(--column) - 4px);
+  }
+
+  .board .space--card {
+    --note-room: calc(var(--icon) + 1px);
   }
 
   @container (min-height: 500.1px) {
     .board :is(.space--top, .space--bottom):is(.space--railroad, .space--utility):not(.space--owned) {
-      --note-room: 1.6rem;
+      --note-room: calc(var(--note) + var(--icon) + 2px);
     }
   }
 
@@ -1609,10 +1666,6 @@
 
     .board .space--left { padding-left: 0; }
     .board .space--right { padding-right: 0; }
-
-    .board :is(.space--left, .space--right) .space__name {
-      letter-spacing: -0.06em;
-    }
   }
 
   /* Without a colour band the mortgage mark stands above the name. */
@@ -1631,8 +1684,17 @@
 
   /* Very short screens: slimmer bands and owner's tags. */
   @container (max-height: 420px) {
-    :is(.space--top, .space--bottom):not(.space--whole-colour, :has(.space__buildings)) {
-      --band: 0.55rem;
+    :is(.space--top, .space--bottom).space--property:not(.space--whole-colour, :has(.space__buildings)) {
+      --band: min(0.55rem, 3cqw);
+    }
+
+    /* The pieces stand between the drawing and the two lines of the name. */
+    .board :is(.space--corner-freeParking, .space--corner-goToJail):has(> .space__tokens) {
+      --name-most: 8px;
+    }
+
+    .space--corner-freeParking .space__tokens:has(> :nth-child(2):last-child) {
+      --piece: 19px;
     }
   }
 
@@ -1856,6 +1918,15 @@
       --table-top: calc(var(--table-edge) - 12px);
     }
 
+    /* Two lines of news need the room of a large name, and a little of the edge. */
+    .board__center:has(.phone-status__recap > :nth-child(2)) {
+      --table-top: calc(var(--table-edge) - 16px);
+    }
+
+    .phone-status:has(> .phone-status__recap > :nth-child(2)) .phone-status__space {
+      font-size: 14px;
+    }
+
     .phone-status__head {
       flex-wrap: nowrap;
     }
@@ -2013,13 +2084,25 @@
   /* Wide and low: names run across every space, and the tags of the owners stand at the outer
      edge of the side spaces, where the row is too low for them. */
   .board-viewport__stage .board {
-    grid-template-columns: 1.85fr repeat(9, minmax(0, 1fr)) 1.85fr;
-    grid-template-rows: 1.85fr repeat(9, minmax(0, 1fr)) 1.85fr;
+    --wide-columns: 1.88;
+    --wide-rows: 2;
   }
 
-  .space--corner {
-    --corner-width: 14.4cqw;
-    --corner-height: 14.4cqh;
+  /* With the address bar in view the upper and the lower row need more of the height for two lines of a name. */
+  @media (max-height: 340px) {
+    .board-viewport__stage .board { --wide-rows: 2.22; }
+
+    /* Two lines of a name fill the low spaces: the frame of the current player stays on their borders. */
+    .space--active-player::after {
+      inset: -1px;
+      border-width: 2px;
+      box-shadow: 0 0 0 1px #171717;
+    }
+  }
+
+  /* The side spaces of a narrow board hold a tag, a name and houses in one row. */
+  @media (max-width: 700px) {
+    .board-viewport__stage .board { --wide-columns: 2.3; }
   }
 
   /* Its name may take two lines: the pieces stand in one row. */
@@ -2038,18 +2121,28 @@
   }
 
   .board .space {
-    --note-room: 0.7rem;
-    --name-along: calc(14.5cqw - 6px);
-    --name-across: calc(7.75cqh - 4px);
+    --name-most: clamp(10px, 3.4cqh, 11px);
+    --name-good: 9px;
+    --note: max(9px, min(10px, 3.2cqh));
+    --tag: calc(var(--note) + 1px);
+    --tag-letters: var(--note);
+    --mark: calc(var(--note) + 1px);
+    --mark-letters: var(--note);
+    --note-room: var(--tag);
+    --name-along: calc(var(--wide-column) - 4px);
+    --name-across: calc(var(--row) - 2.5px);
+    padding-block: 0;
   }
 
   .board .space--property {
-    --name-along: calc(14.5cqw - var(--band) - 6px);
+    --name-along: calc(var(--wide-column) - var(--band) - var(--gap) - 3px);
   }
 
   .board :is(.space--top, .space--bottom) {
-    --name-along: calc(7.8cqw - 4px);
-    --name-across: calc(14.3cqh - var(--band) - var(--note-room) - 6px);
+    --gap: 1px;
+    --band: min(0.75rem, 4cqh);
+    --name-along: calc(var(--column) - 3.5px);
+    --name-across: calc(var(--wide-row) - var(--band) - var(--note-room) - 5px);
   }
 
   .board .space:is(.space--left, .space--right):not(.space--owned) :is(.space__note, .space__icon),
@@ -2059,9 +2152,9 @@
   }
 
   .board .space--owned:is(.space--left, .space--right) {
-    --tag: 1.25rem;
-    --name-along: calc(14.5cqw - var(--band) - var(--tag) - 8px);
-    padding-block: 1px;
+    --tag: min(1.25rem, 3.7cqw);
+    --name-along: calc(var(--wide-column) - var(--band) - var(--tag) - 2 * var(--gap) - 2px);
+    padding-block: 0;
   }
 
   .board .space--owned.space--left { padding-left: calc(var(--tag) + var(--gap)); }
@@ -2097,8 +2190,8 @@
 
   /* Card spaces have only a name, too long for the narrow top and bottom spaces: it runs upwards. */
   .board :is(.space--top, .space--bottom).space--card {
-    --name-along: calc(14.3cqh - 8px);
-    --name-across: calc(7.8cqw - 6px);
+    --name-along: calc(var(--wide-row) - 2px);
+    --name-across: calc(var(--column) - 4px);
   }
 
   :is(.space--top, .space--bottom).space--card .space__name {
@@ -2123,8 +2216,8 @@
   /* Below about 850 px the tax spaces are named, not priced. */
   @container (max-width: 600px) {
     .board :is(.space--top, .space--bottom).space--tax {
-      --name-along: calc(14.3cqh - 8px);
-      --name-across: calc(7.8cqw - 6px);
+      --name-along: calc(var(--wide-row) - 2px);
+      --name-across: calc(var(--column) - 4px);
     }
 
     :is(.space--top, .space--bottom).space--tax .space__name {
@@ -2137,30 +2230,21 @@
     }
   }
 
-  /* Small phones: tighter letters, smaller tags and short names in the narrow top and bottom rows. */
-  @container (max-width: 520px) {
-    .board .space:not(.space--corner) .space__name {
-      font-size: clamp(5.8px, min(var(--name-along) / var(--name-width), var(--name-across) / (var(--name-lines) * 1.05)), max(11px, min(1.9cqw, 2.3cqh)));
-      letter-spacing: -0.06em;
-    }
-
-    .board .space {
-      padding-inline: 0;
-    }
-
-    .board .space--owned:is(.space--left, .space--right) { --tag: 1rem; }
-  }
-
+  /* Small phones: narrow prices and tags. */
   @container (max-width: 460px) {
-    .board :is(.space--top, .space--bottom):not(.space--card, .space--tax) .space__name-phone { display: none; }
-    .board :is(.space--top, .space--bottom):not(.space--card, .space--tax) .space__name-abbreviation { display: inline; }
-    .board :is(.space--top, .space--bottom):not(.space--card, .space--tax) .space__name { font-size: 7.5px; }
+    .board .space {
+      --note: min(10px, 2.5cqw);
+      --tag: 9px;
+      --tag-letters: 8px;
+      --mark: 9px;
+      --mark-letters: 8px;
+    }
+
+    .board .space--owned:is(.space--left, .space--right) { --tag: 16px; }
   }
 
-  /* The smallest screens have room for the short names only. */
+  /* The corners of the smallest screens have no room for a drawing. */
   @container (max-width: 400px) {
-    .board .space:not(.space--corner) .space__name-phone { display: none; }
-    .board .space:not(.space--corner) .space__name-abbreviation { display: inline; }
     .board .space--corner .space__icon { display: none; }
   }
 }

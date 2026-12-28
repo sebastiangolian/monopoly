@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { getOwnerInitials } from './ownerInitials'
-import { getPhoneSpaceLabel } from './phoneSpaceLabel'
+import { getLineWidths, getPhoneSpaceLabel, isShortened } from './phoneSpaceLabel'
 import { useSpaceMotion } from './spaceMotion'
 import { createPortal } from 'react-dom'
 import { getEdition } from '../editions'
@@ -307,6 +307,12 @@ export function PropertyDialog({ space, index, game, onClose, onShow, dialogRef,
   )
 }
 
+/** The widths of a name for the rules in phone.css that find its largest letters: --phone-1 for one line, and so on. */
+const lineWidths = (name: string, widths: readonly number[]) => Object.fromEntries(widths.map((width, index) => [`--${name}-${index + 1}`, width]))
+
+/** A word that may break keeps together: it moves to the next line before it breaks. */
+const wordsOf = (text: string) => text.split(/( )/).map((word, index) => /[\u00ad-]/.test(word) ? <span key={index} className="space__word">{word}</span> : word)
+
 export default function Space({ space, index, side, style, game, pot = game.parkingPot, tokens = [], activePlayerId, movingPlayerId, language = 'en', onChangeGame, onAskForProperty }: SpaceProps) {
   const t = getUi(language)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -333,8 +339,9 @@ export default function Space({ space, index, side, style, game, pot = game.park
     }
   }, [dialogOpen])
   const { art, note, notePrefix } = details(space, index, language, game, pot)
-  const abbreviation = getEdition(game.editionId).spaces[index]?.abbreviation ?? space.name
+  const abbreviation = getEdition(game.editionId).spaces[index]?.abbreviation
   const phoneLabel = getPhoneSpaceLabel(space.name)
+  const fullWidths = isShortened(space.name) ? getLineWidths(space.name) : null
   const group = space.type === 'property' ? space.group : undefined
   const ownerId = game.owners[index]
   const owner = game.players.find((player) => player.id === ownerId)
@@ -355,7 +362,8 @@ export default function Space({ space, index, side, style, game, pot = game.park
       ref={rootRef}
       className={classes.join(' ')}
       data-side={side}
-      style={{ ...style, '--name-width': phoneLabel.width, '--name-lines': phoneLabel.lines, ...(owner ? { '--owner-color': owner.color } : {}) } as CSSProperties}
+      data-names={[abbreviation && 'short', fullWidths && 'full'].filter(Boolean).join(' ')}
+      style={{ ...style, '--name-lines': phoneLabel.lines, ...lineWidths('phone', phoneLabel.whole), ...lineWidths('broken', phoneLabel.broken), ...(fullWidths ? lineWidths('full', fullWidths) : {}), ...(abbreviation ? lineWidths('short', getLineWidths(abbreviation)) : {}), ...(owner ? { '--owner-color': owner.color } : {}) } as CSSProperties}
       role="group"
       aria-label={interpolate(t.spaceLabel, { number: index + 1, name: space.name, owner: owner ? ', ' + interpolate(t.ownedBy, { owner: owner.name }) : '', building: development ? ', ' + buildingLabel(development, language) : '', mortgage: mortgaged ? ', ' + t.mortgaged : '' })}
     >
@@ -376,8 +384,8 @@ export default function Space({ space, index, side, style, game, pot = game.park
           <span className="space__content">
             <span className="space__name" lang={language}>
               <span className="space__name-full">{space.name}</span>
-              <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
-              <span className="space__name-phone" aria-hidden="true">{phoneLabel.text}</span>
+              <span className="space__name-abbreviation" aria-hidden="true">{abbreviation ?? space.name}</span>
+              <span className="space__name-phone" aria-hidden="true">{wordsOf(phoneLabel.text)}</span>
             </span>
             {art && <span className="space__icon" aria-hidden="true"><SpaceArt name={art} /></span>}
             {note && <span className="space__note">{notePrefix && <span className="space__note-prefix">{notePrefix} </span>}{note}</span>}
@@ -387,8 +395,8 @@ export default function Space({ space, index, side, style, game, pot = game.park
         <span className="space__content">
           <span className="space__name" lang={language}>
             <span className="space__name-full">{space.name}</span>
-            <span className="space__name-abbreviation" aria-hidden="true">{abbreviation}</span>
-            <span className="space__name-phone" aria-hidden="true">{phoneLabel.text}</span>
+            <span className="space__name-abbreviation" aria-hidden="true">{abbreviation ?? space.name}</span>
+            <span className="space__name-phone" aria-hidden="true">{wordsOf(phoneLabel.text)}</span>
           </span>
           {art && <span className="space__icon" aria-hidden="true"><SpaceArt name={art} /></span>}
           {note && <span className="space__note">{notePrefix && <span className="space__note-prefix">{notePrefix} </span>}{note}</span>}
