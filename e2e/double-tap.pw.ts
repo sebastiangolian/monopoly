@@ -62,6 +62,17 @@ for (const [width, height] of [[390, 740], [844, 390], [1280, 800]] as const) {
   })
 }
 
+test('on a slow device the time for a double tap begins when the next button is on the screen', async ({ page }) => {
+  await prepare(page, { phase: 'endTurn' })
+  // The answer to the first tap takes half a second.
+  await page.evaluate(() => document.body.addEventListener('click', () => {
+    const end = performance.now() + 500
+    while (performance.now() < end) { /* busy */ }
+  }, { capture: true, once: true }))
+  await doubleTap(page, page.locator(act).first())
+  expect(await read(page)).toMatchObject({ phase: 'roll', current: 1, rolls: 0 })
+})
+
 test('quick taps in other places are not held up', async ({ page }) => {
   await prepare(page, { phase: 'decision' })
   const place = async (button: Locator) => { const box = (await button.boundingBox())!; return [box.x + box.width / 2, box.y + box.height / 2] as const }

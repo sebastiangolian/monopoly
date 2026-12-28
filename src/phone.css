@@ -5467,6 +5467,36 @@ form.setup {
   }
 }
 
+/* With a mouse a purchase is decided in the middle of the board, right where the dice were rolled.
+   Browsers without anchors keep the sheet at the edge. */
+@supports (align-self: anchor-center) and (anchor-name: --table) {
+  @media (pointer: fine) and (min-width: 800px) and (min-height: 600px) {
+    .board__center {
+      anchor-name: --table;
+    }
+
+    .panel > .mobile-game-sheet[role='dialog'][data-game-sheet='purchase'] {
+      position-anchor: --table;
+      inset: 0.5rem;
+      place-self: anchor-center;
+      box-sizing: border-box;
+      width: min(27rem, anchor-size(width) - 1rem);
+      height: fit-content;
+      max-height: calc(100dvh - 1rem);
+      margin: 0;
+      padding: 0.85rem;
+      border: 1px solid #26332c;
+      border-radius: 1rem;
+      animation-name: phone-sheet-appear;
+    }
+  }
+}
+
+@keyframes phone-sheet-appear {
+  from { opacity: 0; transform: scale(0.94); }
+}
+
+
 /* On a low screen the settings use the width, and over the tabs the whole height. */
 @media (orientation: landscape) and (max-height: 500px) {
   .header__settings-menu {

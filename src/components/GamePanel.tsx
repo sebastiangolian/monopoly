@@ -467,6 +467,12 @@ export default function GamePanel({
   return (
     <div className="panel" id="game-panel-content" data-mobile-tab-active={mobileTab} ref={panelRef} tabIndex={-1} onClickCapture={(event) => {
       const target = event.target as HTMLElement
+      // The second half of a double click on the dice: the purchase has just opened over them.
+      if (event.detail > 1 && target.closest('[data-game-sheet="purchase"]')) {
+        event.preventDefault()
+        event.stopPropagation()
+        return
+      }
       const inReach = target.closest('.mobile-action-bar, .mobile-game-sheet') !== null
       const changed = performance.now() - sheetChangedAt.current <= SETTLE_MS
       if (!changed && target.closest('.mobile-action-bar__undo, .panel__sheet-undo')) return

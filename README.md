@@ -47,7 +47,7 @@ If you cannot pay a required amount, the game pauses on the debt screen. It says
 
 A whole turn fits on one screen that never scrolls. The cards at the top show every player's piece and cash, with the current player lit up. The board fills the middle: every space shows its name, its owner's tag and its houses, and a whole colour in one hand lights up. The button at the bottom is always the next action.
 
-- Tap the dice, or **Roll dice**, to roll. With a mouse, a click on the dice after your move also ends the turn. The piece hops to its space, and every payment shows who pays whom.
+- Tap the dice, or **Roll dice**, to roll. With a mouse, a click on the dice after your move also ends the turn. A purchase opens in the middle of the board, so the mouse stays there for the whole turn. The piece hops to its space, and every payment shows who pays whom.
 - With a dark system setting the panels and sheets are dark as well; the board and the cards stay light like paper.
 - When a card sends your piece on, the piece waits on the card space until you have read it and tapped **Continue**.
 - When your turn starts, the table shows in one line for each player what the others did since your last turn; a colour that somebody now owns whole comes first.
