@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
+import { openPlayers } from './helpers'
 import { changePlayerTexts } from '../src/i18n/changePlayer'
 import { getUi } from '../src/i18n/ui'
 
@@ -27,6 +28,7 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       await page.locator(act).first().click()
       await page.locator('[data-game-sheet="purchase"] button').first().click()
       await page.locator('#mobile-tab-players').click()
+      await openPlayers(page)
       const change = page.locator('.change-player__open')
       await expect(change).toHaveCount(2)
       const list = page.locator('.panel__players')
@@ -87,6 +89,7 @@ test.describe('a computer that is thinking', () => {
     await page.locator('.setup__segmented').first().locator('label').last().click()
     await page.locator('.setup__start').click()
     await page.locator('#mobile-tab-players').click()
+    await openPlayers(page)
     await page.locator('.change-player__open').first().click()
     const events = () => page.evaluate(() => JSON.parse(localStorage.getItem('monopoly.game.save')!).game.events.length)
     const before = await events()
@@ -104,6 +107,7 @@ test.describe('while something else happens', () => {
     await page.goto('/')
     await page.locator('.setup__start').click()
     await page.locator('#mobile-tab-players').click()
+    await openPlayers(page)
     await page.locator('.change-player__open').first().click()
     await page.locator('dialog.change-player input[type="text"]').fill('Zoe')
     const other = await context.newPage()
@@ -122,6 +126,7 @@ test.describe('while something else happens', () => {
     await other.goto('/')
     await other.locator('.setup--saved .setup__start').click()
     await page.locator('#mobile-tab-players').click()
+    await openPlayers(page)
     await page.locator('.change-player__open').first().click()
     const name = page.locator('dialog.change-player input[type="text"]')
     await name.fill('Zoe')
@@ -143,6 +148,7 @@ test.describe('while something else happens', () => {
       await page.goto('/')
       await page.locator('.setup__start').click()
       await page.locator('#mobile-tab-players').click()
+      await openPlayers(page)
       await page.locator(act).first().click()
       await page.locator('.change-player__open').first().click()
       // The piece arrives, and the decision to buy opens behind the form.
@@ -164,6 +170,7 @@ test.describe('while something else happens', () => {
       await page.goto('/')
       await page.locator('.setup__start').click()
       await page.locator('#mobile-tab-players').click()
+      await openPlayers(page)
       await page.locator(act).first().click()
       await page.locator('.change-player__open').first().click()
       await expect(page.locator('.card-draw')).toHaveCount(1, { timeout: 10_000 })

@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures'
-import { selectLanguage } from './helpers'
+import { openPlayers, selectLanguage } from './helpers'
 import { selectors } from './selectors'
 
 const locales = [
@@ -35,6 +35,7 @@ for (const viewport of [
       await expect(players).toContainText('Leo')
       await expect(players).toContainText('Mia')
 
+      await openPlayers(page)
       for (const locale of locales) {
         await selectLanguage(page, locale.code)
         await expect(players).toContainText(`${locale.computer} · ${locale.easy}`)
@@ -47,6 +48,7 @@ for (const viewport of [
       await page.getByRole('button', { name: /Resume game|Wznów grę|Reanudar partida/i }).click()
 
       if (await playersTab.isVisible()) await playersTab.click()
+      await openPlayers(page)
       await expect(selectors.players(page)).toContainText(`${locales[2].computer} · ${locales[2].easy}`)
       await expect(selectors.players(page)).toContainText(`${locales[2].computer} · ${locales[2].hard}`)
       // On a phone the turn is on the Game tab, hidden while the Players tab is open.

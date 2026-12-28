@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n'
+import SettingOption from './SettingOption'
 
 const PREFERENCE_KEY = 'monopoly-wake-lock-enabled'
 
@@ -88,20 +89,14 @@ export default function PwaWakeLockControl({ language }: { language: Language })
     }
   }
 
+  if (supported) return <SettingOption label={labels.keepScreenAwake} hint={labels.wakeLockDescription} language={language} checked={enabled} onChange={changePreference} />
   return (
-    <div className="pwa-wake-lock">
+    <div className="header__preference">
       <label>
-        <input
-          type="checkbox"
-          checked={enabled}
-          onChange={(event) => changePreference(event.currentTarget.checked)}
-          disabled={!supported}
-        />
+        <input type="checkbox" checked={enabled} disabled aria-describedby="wake-lock-hint" readOnly />
         <span>{labels.keepScreenAwake}</span>
       </label>
-      <span className="pwa-wake-lock__hint">
-        {supported ? labels.wakeLockDescription : labels.wakeLockUnavailable}
-      </span>
+      <span id="wake-lock-hint" className="header__preference-hint">{labels.wakeLockUnavailable}</span>
     </div>
   )
 }

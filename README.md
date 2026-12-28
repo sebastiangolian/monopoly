@@ -83,7 +83,7 @@ To go on with a game on another device, choose **Save the game to a file** in Se
 
 ### Change a player during a game
 
-When somebody has to go, open **Players** and choose **Change player**: a computer goes on with the same money, spaces and turn. The same form gives a computer's seat to a person, changes a name or the level of a computer. At least one player stays human.
+When somebody has to go, open **Players**, tap the card of the player and choose **Change player**: a computer goes on with the same money, spaces and turn. The same form gives a computer's seat to a person, changes a name or the level of a computer. At least one player stays human.
 
 ## Supported rules
 

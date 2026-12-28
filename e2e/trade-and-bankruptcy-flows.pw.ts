@@ -29,7 +29,7 @@ test.describe('player trades', () => {
     // Check each player's own row: filtering the whole list by a name still matched the other rows.
     const alice = selectors.players(page).getByRole('listitem').filter({ hasText: 'Alice —' })
     const bob = selectors.players(page).getByRole('listitem').filter({ hasText: 'Bob —' })
-    await expect(alice).toContainText('No purchasable properties owned.')
+    await expect(alice).toContainText('No properties.')
     await expect(alice).not.toContainText('Baltic Avenue')
     await expect(bob).toContainText('Baltic Avenue')
   })
@@ -95,7 +95,7 @@ test.describe('bankruptcy and winner', () => {
     await expect(page.getByText('Bob wins!', { exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Bankruptcy: Alice' })).toBeVisible()
     await expect(page.getByText('Creditor: Bob')).toBeVisible()
-    await expect(selectors.players(page)).toContainText('Alice — $0 (Bankrupt)')
+    await expect(selectors.players(page)).toContainText('Alice — $0Bankrupt')
     await expect(selectors.players(page)).toContainText('Bob — $2,540')
     await expect(selectors.players(page).filter({ hasText: 'Bob' })).toContainText('Baltic Avenue')
     await expect(selectors.players(page).filter({ hasText: 'Bob' })).toContainText('Oriental Avenue')

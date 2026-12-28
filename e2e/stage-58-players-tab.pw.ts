@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures'
+import { openPlayers } from './helpers'
 
 // Stage 58: the Players tab shows a readable jail badge and owned properties as colour chips.
 
@@ -57,6 +58,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
           await page.locator('#mobile-tab-players').click()
           const players = page.locator('#mobile-players-panel')
           await expect(players.locator('.panel__badge--jail'), `${label}: jail badge`).toHaveText(new RegExp(locale.jail))
+          await openPlayers(page)
           await expect(players.locator('.panel__owned-chip'), `${label}: Anna's chips`).toHaveCount(2)
           await expect(players.locator('.panel__owned-chip.is-mortgaged'), `${label}: mortgaged chip`).toHaveCount(1)
 

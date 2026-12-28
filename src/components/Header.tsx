@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Language } from '../i18n/types'
 import { getDictionary } from '../i18n/index'
 import BackToClose from './BackToClose'
@@ -54,6 +54,13 @@ function SettingsMenu({ label, children }: { label: string; children: ReactNode 
   const menuId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  // The rows of players above it make the header high or low; the menu ends above the tabs either way.
+  useLayoutEffect(() => {
+    const menu = menuRef.current
+    if (open && menu) menu.style.setProperty('--menu-top', `${menu.getBoundingClientRect().top}px`)
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -85,7 +92,7 @@ function SettingsMenu({ label, children }: { label: string; children: ReactNode 
         </svg>
         <span>{label}</span>
       </button>
-      <div id={menuId} className="header__settings-menu" role="group" aria-label={label} hidden={!open} onClick={(event) => {
+      <div ref={menuRef} id={menuId} className="header__settings-menu" role="group" aria-label={label} hidden={!open} onClick={(event) => {
         // Actions that open their own dialog (e.g. Restart) close the menu first.
         if ((event.target as HTMLElement).closest('[data-closes-menu]')) setOpen(false)
       }}>

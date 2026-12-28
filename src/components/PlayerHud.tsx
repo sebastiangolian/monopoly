@@ -29,7 +29,7 @@ export default function PlayerHud({ game, language }: { game: GameState; languag
     const timeout = window.setTimeout(() => setChanges((current) => ({ ...current, byPlayer: new Map() })), CHANGE_DURATION_MS)
     return () => window.clearTimeout(timeout)
   }, [changes])
-  const amounts = players.map((player) => (player.bankrupt ? ui.panel.bankrupt.replace(/[()]/g, '') : formatCurrency(player.cash, edition, language)))
+  const amounts = players.map((player) => (player.bankrupt ? ui.panel.bankrupt : formatCurrency(player.cash, edition, language)))
   // CSS sizes the digits by their number, so that a rich player's cash is never cut.
   const lengths = {
     '--cash-total': amounts.reduce((sum, amount) => sum + amount.length, 0),

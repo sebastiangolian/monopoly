@@ -352,7 +352,7 @@ body {
 }
 .space--group-pink {
   --group-color: #e0509c;
-  --group-ink: #17231d;
+  --group-ink: #0d1a13;
 }
 .space--group-orange {
   --group-color: #f28c28;
@@ -458,75 +458,12 @@ body {
   display: grid;
   gap: 0.4rem;
 }
-.panel__players li {
-  padding: 0.3rem 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-}
-.panel__players li.is-current {
-  border-color: #1d4ed8;
-  background: rgba(29, 78, 216, 0.08);
-}
-.panel__net-worth {
-  margin-top: 0.2rem;
-  font-size: 0.9rem;
-}
-/* Stage 58: owned properties as colour-group chips with mortgage and building markers. */
-.panel__owned {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.5rem;
-  margin-top: 0.35rem;
-  font-size: 0.75rem;
-}
-.panel__owned-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.panel__owned-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.1rem 0.45rem 0.1rem 0.3rem;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-text-strong);
-}
-.panel__owned-chip.is-mortgaged {
-  border-style: dashed;
-  background: var(--color-surface-muted);
-}
-.panel__owned-swatch {
-  flex: 0 0 0.65rem;
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 2px;
-  background: var(--group-pattern, none), var(--group-color, #6b7280);
-}
-.panel__owned-swatch--plain {
-  border: 1px solid var(--color-border-strong);
-  background: transparent;
-}
-.panel__owned-marker {
-  padding: 0 0.3rem;
-  border-radius: 999px;
-  background: var(--color-surface-muted);
-  color: var(--color-text-strong);
-  font-size: 0.9em;
-  font-weight: 650;
-}
 /* Status badges in the Players tab: readable on the light player cards. */
 .panel__badge {
-  display: inline-block;
-  margin-left: 0.35rem;
-  padding: 0.05rem 0.45rem;
+  padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  font-size: 0.8em;
+  background: var(--color-surface-muted);
+  font-size: 0.8rem;
   font-weight: 700;
 }
 .panel__badge--jail {
@@ -538,10 +475,7 @@ body {
   background: #fee2e2;
   color: #991b1b;
 }
-.panel__players li.is-bankrupt {
-  opacity: 0.75;
-}
-.panel__players li.is-bankrupt > strong {
+.panel__players li.is-bankrupt strong {
   text-decoration: line-through;
 }
 .panel__debt {
@@ -2527,7 +2461,7 @@ button.advice--action {
 .game-log__header h2 { flex: 0 1 auto; min-width: 0; margin: 0; font-size: 1.05rem; }
 .game-log__header span { flex: none; color: var(--color-text-muted); font-size: .85rem; }
 /* The pieces of the players pick whose events the log shows. */
-.game-log__filter { display: flex; flex-wrap: wrap; gap: .4rem; }
+.game-log__filter { display: flex; flex-wrap: wrap; gap: .3rem; }
 .game-log .game-log__filter button {
   min-width: 2.75rem;
   min-height: 2.75rem;
@@ -2558,36 +2492,10 @@ button.advice--action {
   margin: 0;
   padding: 0 .35rem 0 1.8rem;
 }
-.game-log__entry {
-  min-width: 0;
-  padding: .4rem .45rem;
-  border-bottom: 1px solid var(--color-border);
-  overflow-wrap: anywhere;
-}
-.game-log__entry:last-child { border-bottom: 0; }
+.game-log__entry { position: relative; min-width: 0; }
 .game-log__earlier { padding: .6rem 0; list-style: none; text-align: center; }
 .game-log__earlier button { min-height: 2.75rem; padding: .4rem 1rem; }
-.game-log__entry--computer {
-  border-left: 0.25rem solid var(--color-info);
-  border-radius: 0.25rem;
-  background: var(--color-info-subtle);
-  padding-left: 0.65rem;
-}
-.game-log__entry--computer .game-log__meta::after {
-  content: ' · 🤖';
-  color: var(--color-info);
-  font-weight: 700;
-}
 @keyframes computer-thinking-pulse { 50% { opacity: 0.3; } }
-/* Players' pieces belong to the phone log. */
-.game-log__token { display: none; }
-.game-log__meta {
-  display: block;
-  color: var(--color-text-muted);
-  font-size: .75rem;
-  font-variant-numeric: tabular-nums;
-}
-.game-log__entry p { margin: .12rem 0 0; line-height: 1.4; }
 .game-log__empty { margin: 0; color: var(--color-text-muted); }
 .game-log__entries:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 
@@ -3246,7 +3154,7 @@ label:has(> input[type='radio']),
   right: 0;
   display: grid;
   gap: 0.75rem;
-  width: min(20rem, calc(100vw - 1.5rem));
+  width: min(22rem, calc(100vw - 1.5rem));
   padding: 0.85rem 1rem;
   border: 1px solid var(--color-border, #d1d5db);
   border-radius: var(--radius-lg, 10px);
@@ -3852,20 +3760,12 @@ label:has(> input[type='radio']),
    Phones in landscape (up to 500px high) are in phone.css. */
 
 
-/* Stage 53: the wake-lock preference lives in the header's Settings menu (light surface). */
-.pwa-wake-lock {
-  display: grid;
-  gap: 0.25rem;
-  margin: 0;
-  color: var(--color-text-strong, #171717);
-  font-size: 0.9rem;
-  text-align: start;
-}
-
+/* A preference is one row, with a button for its explanation at the end; the explanation opens below. */
 .header__preference {
   display: grid;
-  gap: 0.25rem;
-  font-size: 0.9rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  font-size: min(0.95rem, 5vw);
 }
 
 /* The button fills up while the turn is about to end by itself. */
@@ -3877,30 +3777,50 @@ label:has(> input[type='radio']),
   to { background-size: 100% 100%; }
 }
 
-.header__preference label,
-.pwa-wake-lock label {
-  display: inline-flex;
+.header__preference > label {
+  display: flex;
   align-items: center;
-  gap: 0.45rem;
-  min-height: 2.5rem;
+  gap: min(0.6rem, 2vw);
+  min-height: 2.75rem;
   cursor: pointer;
 }
 
-.pwa-wake-lock input {
-  width: 1.1rem;
-  height: 1.1rem;
-  accent-color: #0b6e4f;
-}
-
-.pwa-wake-lock input:focus-visible {
-  outline: 3px solid #93c5fd;
+.header__preference input:focus-visible {
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 
-.header__preference-hint,
-.pwa-wake-lock__hint {
+.header__preference > .header__preference-more {
+  display: grid;
+  place-items: center;
+  width: max(44px, min(2.75rem, 12vw));
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--color-text-muted);
-  font-size: 0.8rem;
+  box-shadow: none;
+}
+
+.header__preference-more[aria-expanded='true'] {
+  color: var(--color-primary-ink);
+}
+
+.header__preference-more > svg {
+  width: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.header__preference-hint {
+  grid-column: 1 / -1;
+  padding-bottom: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: min(0.85rem, 4.6vw);
+  line-height: 1.35;
 }
 
 
@@ -4497,12 +4417,6 @@ fieldset:disabled > legend {
   background-color: var(--color-surface-raised);
 }
 
-.panel__players li.is-current {
-  border-color: var(--color-focus);
-  background-color: var(--color-primary-subtle);
-  box-shadow: inset 0 0 0 1px var(--color-focus), var(--shadow-sm);
-}
-
 .panel__property-item {
   border-color: var(--color-border);
   background-color: var(--color-surface);
@@ -4577,8 +4491,6 @@ fieldset:disabled > legend {
   border-radius: var(--radius-lg);
 }
 
-.game-log__entry { border-color: var(--color-border); }
-
 
 /* Stage 47: keep board labels readable without forcing long names outside a cell.
    10px is the legibility floor on phones and small desktop boards. */
@@ -4646,6 +4558,8 @@ fieldset:disabled > legend {
   .panel__property-houses,
   .panel__property-swatch,
   .panel__owned-buildings,
+  .panel__owned-swatch,
+  .panel__colour,
   .group-progress,
   .rent-strip svg,
   .card-draw__figure,

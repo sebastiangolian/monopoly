@@ -96,11 +96,9 @@ export default function GameNotifications({ game, language, movementPending = fa
     const partOfLater = new Set(news.flatMap((event) => buildingRun(news, event).slice(0, -1)))
     const colours: string[] = []
     const notifications = news.filter((event) => !partOfLater.has(event as never)).map((event) => {
-      const description = describeGameEvent(event, game, language, news)
+      const message = describeGameEvent(event, game, language, news)
       colours.push(...groupsCompletedBy(event, game).map(({ playerId, group }) =>
         interpolate(ui.panel.ownsColour, { player: game.players.find((player) => player.id === playerId)?.name ?? '', group: ui.colourGroups[group] })))
-      // The lit card and the pieces show who acts; the words stay short.
-      const message = description.replaceAll(` 🤖 (${ui.computerPlayer})`, '')
       return { eventId: event.id, message, move: withTotal(getMoneyMove(event), buildingRun(news, event)), nextPlayerId: event.type === 'turnEnded' ? event.nextPlayerId : undefined }
     })
     lastSeenId.current = latestId

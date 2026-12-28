@@ -16,6 +16,9 @@ import { houseRuleTexts } from '../i18n/houseRules'
 import { logFilterTexts } from '../i18n/logFilter'
 import { buildingRun } from './buildingRun'
 import { eventPlayers } from './eventPlayers'
+import { getMoneyMove } from './moneyMove'
+import { SpaceArt } from './SpaceArt'
+import TabIcon from './TabIcon'
 import { Piece } from './TokenFigure'
 
 type GameLogProps = { game: GameState; language?: Language }
@@ -33,14 +36,10 @@ function interpolate(template: string, values: Record<string, string | number>):
 export function describeGameEvent(event: GameEvent, game: GameState, language: Language, together: readonly GameEvent[] = [event]): string {
   const edition = getEdition(game.editionId)
   const t = getDictionary(language).log
-  const ui = getUi(language)
   const money = (value: number) => formatCurrency(value, edition, language)
   const name = (id: number | null) => id === null
     ? getDictionary(language).common.bank
-    : (() => {
-      const player = game.players.find((candidate) => candidate.id === id)
-      return player ? player.name + (player.controller === 'computer' ? ` 🤖 (${ui.computerPlayer})` : '') : getDictionary(language).common.player + ' ' + (id + 1)
-    })()
+    : game.players.find((candidate) => candidate.id === id)?.name ?? `${getDictionary(language).common.player} ${id + 1}`
   // The bank is not a player: each language has its own words for paying it.
   const toCreditor = (id: number | null) => id === null ? t.toBank : interpolate(t.toPlayer, { player: name(id) })
   const actor = name(event.actorId)
@@ -152,11 +151,32 @@ export function describeGameEvent(event: GameEvent, game: GameState, language: L
   }
 }
 
-/** The piece of the player who acted, for the phone log; wider layouts keep plain text. */
-function LogToken({ game, actorId }: { game: GameState; actorId: number | null }) {
-  const index = game.players.findIndex((player) => player.id === actorId)
-  if (index < 0) return null
-  return <Piece className="game-log__token" seat={index} color={game.players[index].color} aria-hidden="true" />
+/** Whose piece stands beside an event: who acted, else whom it is about, else nobody. */
+function getEventSeat(event: GameEvent, game: GameState): number {
+  return game.players.findIndex(({ id }) => id === (event.actorId ?? eventPlayers(event).find((player) => typeof player === 'number')))
+}
+
+function LogEntry({ event, game, language, startsTurn }: { event: GameEvent; game: GameState; language: Language; startsTurn: boolean }) {
+  const { computerPlayer } = getUi(language)
+  const seat = getEventSeat(event, game)
+  const player = game.players[seat]
+  const move = getMoneyMove(event)
+  const sign = !move || !player ? null : move.to === player.id ? '+' : move.from === player.id ? '−' : null
+  const computers = event.type === 'gameStarted' ? game.players.filter(({ controller }) => controller === 'computer').map(({ name }) => name) : []
+  return (
+    <li className={`game-log__entry${startsTurn ? ' game-log__entry--turn' : ''}`} data-actor={event.actorId ?? undefined}>
+      {/* A new turn has its number in view; the entries under it keep theirs for screen readers. */}
+      <span className={`game-log__meta${startsTurn ? '' : ' sr-only'}`}>
+        {getDictionary(language).common.turn} {event.turn}<span className="sr-only"> · #{event.id}{player?.controller === 'computer' && ` · ${computerPlayer}`}</span>
+      </span>
+      {player
+        ? <Piece className="game-log__token" seat={seat} color={player.color} computer={player.controller === 'computer'} aria-hidden="true" />
+        : <span className="game-log__table" aria-hidden="true">{event.type === 'gameStarted' ? <SpaceArt name="go" /> : <TabIcon name="game" />}</span>}
+      <p>{describeGameEvent(event, game, language)}{computers.length > 0 && <span className="sr-only"> {computerPlayer}: {computers.join(', ')}.</span>}</p>
+      {/* The sentence says it as well: this column is for the eyes. */}
+      {move && sign && <span className={`game-log__amount game-log__amount--${sign === '+' ? 'gain' : 'loss'}`} aria-hidden="true">{sign}{formatCurrency(move.amount, getEdition(game.editionId), language)}</span>}
+    </li>
+  )
 }
 
 export default function GameLog({ game, language = 'en' }: GameLogProps) {
@@ -201,12 +221,8 @@ export default function GameLog({ game, language = 'en' }: GameLogProps) {
       ) : (
         // Newest first: the latest action is at the top without scrolling.
         <ol className="game-log__entries" aria-label={t.newestFirst} reversed start={events.length}>
-          {events.slice(earlier).reverse().map((event) => (
-            <li className={`game-log__entry${event.actorId !== null && game.players.find((player) => player.id === event.actorId)?.controller === 'computer' ? ' game-log__entry--computer' : ''}`} key={event.id} data-actor={event.actorId ?? undefined}>
-              <LogToken game={game} actorId={event.actorId} />
-              <span className="game-log__meta">{getDictionary(language).common.turn} {event.turn} · #{event.id}</span>
-              <p>{describeGameEvent(event, game, language)}</p>
-            </li>
+          {events.slice(earlier).reverse().map((event, index, shownEvents) => (
+            <LogEntry key={event.id} event={event} game={game} language={language} startsTurn={shownEvents[index - 1]?.turn !== event.turn} />
           ))}
           {earlier > 0 && (
             <li className="game-log__earlier">

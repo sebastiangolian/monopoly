@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures'
+import { openPlayers } from './helpers'
 import { selectors } from './selectors'
 
 test.describe('computer player turn automation', () => {
@@ -58,6 +59,7 @@ test.describe('Stage 41 human-versus-computer board-first regression', () => {
     await expect(selectors.turn(page)).toContainText('Alice', { timeout: 15_000 })
     await navigation.getByRole('tab', { name: 'Players' }).click()
     await expect(page.locator('#mobile-players-panel')).toContainText('Bob')
+    await openPlayers(page)
     await expect(page.locator('#mobile-players-panel')).toContainText('Computer')
     await navigation.getByRole('tab', { name: 'Log' }).click()
     await expect(page.locator('#mobile-log-panel')).toContainText('Bob')

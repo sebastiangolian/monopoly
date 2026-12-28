@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
+import { openPlayers } from './helpers'
 import { EDITIONS } from '../src/editions'
 import { NAMED_SPACES, toOwnEditionId } from '../src/editions/own'
 import { boardLink } from '../src/game/shared-board'
@@ -80,6 +81,7 @@ for (const colorScheme of ['light', 'dark'] as const) test.describe(colorScheme,
     await page.locator('#mobile-tab-properties').click()
     expect(await paleButtons(page, '#mobile-properties-panel'), 'the properties').toEqual([])
     await page.locator('#mobile-tab-players').click()
+    await openPlayers(page)
     await page.locator('.change-player__open').first().click()
     expect(await paleButtons(page, 'dialog[open]'), 'another player').toEqual([])
     await page.keyboard.press('Escape')

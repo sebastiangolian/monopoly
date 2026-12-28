@@ -80,3 +80,9 @@ export class GameDriver {
     await selectors.button(this.page, name).click()
   }
 }
+
+/** The names of the streets and the change of the player are behind the arrow of each card. */
+export async function openPlayers(page: Page) {
+  const closed = page.locator('.panel__player-more[aria-expanded="false"]')
+  while (await closed.count() > 0) await closed.first().click()
+}

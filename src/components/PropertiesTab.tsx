@@ -3,6 +3,7 @@ import type { GameState, Player } from '../game/state'
 import type { Language } from '../i18n/types'
 import { getGameView } from './gameView'
 import { availableHotelSupply, availableHouseSupply, MAX_HOTELS, MAX_HOUSES, ownedBy, sellBuilding } from '../game/rules'
+import { ownBoardTexts } from '../i18n/ownBoard'
 import { interpolate } from '../i18n/ui'
 import BuildingIcon from './BuildingIcon'
 import { getGroupMove, getGroupSale, sellsBuildings, type ChangeGame } from './propertyMoves'
@@ -26,7 +27,7 @@ type Props = {
 
 /** The properties of the player who decides: building, selling and mortgages. */
 export default function PropertiesTab({ game, language, propertyManager, moving, onMortgage, onUnmortgage, onBuildHouse, onBuildHotel, onChangeGroup, onSellBuilding }: Props) {
-  const { board, money, priceFor, mortgageValueFor, unmortgageCostFor, houseCostFor, ui, dictionary } = getGameView(game, language)
+  const { board, money, priceFor, mortgageValueFor, unmortgageCostFor, houseCostFor, ui } = getGameView(game, language)
   const isSteady = useSteadyTap()
   const selling = sellsBuildings(game)
   const manageableProperties = ownedBy(game.owners, propertyManager.id).filter((index) => {
@@ -41,27 +42,33 @@ export default function PropertiesTab({ game, language, propertyManager, moving,
     if (existing) existing.indexes.push(index)
     else groups.push({ key, type: space.type, indexes: [index] })
     return groups
-  }, []).sort((a, b) => {
+  }, [])
+  const groupSize = (key: string) => board.filter((space) => (space.type === 'property' ? space.group : space.type) === key).length
+  const isWhole = ({ key, indexes }: { key: string; indexes: number[] }) => indexes.length === groupSize(key)
+  // The whole colours first: only there can one build.
+  propertyGroups.sort((a, b) => {
     const order = { property: 0, railroad: 1, utility: 2 }
-    return order[a.type] - order[b.type]
+    return order[a.type] - order[b.type] || (a.type === 'property' ? Number(isWhole(b)) - Number(isWhole(a)) : 0)
   })
   return (
     <section className="panel__properties" data-mobile-tab="properties" id="mobile-properties-panel" role="tabpanel" aria-labelledby="mobile-tab-properties" tabIndex={0}>
-      <h2 id="manage-properties-heading">
-        <span className="sr-only">{interpolate(ui.panel.manageProperties, { player: propertyManager.name })}</span>
-        <span className="panel__properties-owner" aria-hidden="true">
-          <Piece className="token" seat={game.players.indexOf(propertyManager)} color={propertyManager.color} />
-          <span>{propertyManager.name}</span>
-        </span>
-      </h2>
-      <div className="panel__bank-supply">
-        <span aria-hidden="true">{ui.panel.bank}</span>
-        {([['house', ui.panel.bankHouseSupply, availableHouseSupply(game), MAX_HOUSES], ['hotel', ui.panel.bankHotelSupply, availableHotelSupply(game), MAX_HOTELS]] as const).map(([kind, text, available, total]) => (
-          <p key={kind}>
-            <span aria-hidden="true"><BuildingIcon kind={kind} /> {available}</span>
-            <span className="sr-only">{interpolate(text, { available, total })}</span>
-          </p>
-        ))}
+      <div className="panel__properties-head">
+        <h2 id="manage-properties-heading">
+          <span className="sr-only">{interpolate(ui.panel.manageProperties, { player: propertyManager.name })}</span>
+          <span className="panel__properties-owner" aria-hidden="true">
+            <Piece className="token" seat={game.players.indexOf(propertyManager)} color={propertyManager.color} />
+            <span>{propertyManager.name}</span>
+          </span>
+        </h2>
+        <div className="panel__bank-supply">
+          <span aria-hidden="true">{ui.panel.bank}</span>
+          {([['house', ui.panel.bankHouseSupply, availableHouseSupply(game), MAX_HOUSES], ['hotel', ui.panel.bankHotelSupply, availableHotelSupply(game), MAX_HOTELS]] as const).map(([kind, text, available, total]) => (
+            <p key={kind}>
+              <span aria-hidden="true"><BuildingIcon kind={kind} /> {available}</span>
+              <span className="sr-only">{interpolate(text, { available, total })}</span>
+            </p>
+          ))}
+        </div>
       </div>
       {manageableProperties.length === 0 ? (
         <p>{ui.panel.noProperties}</p>
@@ -70,30 +77,26 @@ export default function PropertiesTab({ game, language, propertyManager, moving,
           {propertyGroups.map((group) => {
             const groupMove = group.type === 'property' && onChangeGroup && !moving
               ? getGroupSale(game, group.indexes[0], language) ?? getGroupMove(game, group.indexes[0], language) : null
+            const groupName = group.type === 'property' ? ui.colourGroups[group.key as PropertyGroup]
+              : group.type === 'railroad' ? ownBoardTexts[language].railroads : ownBoardTexts[language].utilities
             return (
             <section
               key={group.key}
-              className={`panel__property-group panel__property-group--${group.type}`}
+              className={`panel__property-group panel__property-group--${group.type}${group.type === 'property' ? ` space--group-${group.key}${isWhole(group) ? ' is-whole' : ''}` : ''}`}
               data-property-group={group.key}
-              aria-label={group.type === 'property'
-                ? ui.colourGroups[group.key as PropertyGroup]
-                : group.type === 'railroad' ? dictionary.property.railroadCount : dictionary.property.utilityCount}
+              aria-label={groupName}
             >
-              {group.type === 'property' && (
-                <div className="panel__property-group-header">
+              <div className="panel__property-group-header">
                 <h3 className="panel__property-group-title">
-                  {ui.colourGroups[group.key as PropertyGroup]}{' '}
-                  <span className="panel__property-group-count">
-                    {group.indexes.length}/{board.filter((space) => space.type === 'property' && space.group === group.key).length}
-                  </span>
+                  {groupName}{' '}
+                  <span className="panel__property-group-count">{group.indexes.length}/{groupSize(group.key)}</span>
                 </h3>
                 {groupMove && (
                   <button type="button" className="panel__build-group" data-action={groupMove.key} onClick={() => { if (isSteady(groupMove.key)) onChangeGroup?.(groupMove.change) }}>
-                    <span className="sr-only">{ui.colourGroups[group.key as PropertyGroup]}: </span>{groupMove.label}
+                    <span className="sr-only">{groupName}: </span>{groupMove.label}
                   </button>
                 )}
-                </div>
-              )}
+              </div>
               <ul className="panel__property-list">
                 {group.indexes.map((index) => {
             const space = board[index]
@@ -201,8 +204,8 @@ export default function PropertiesTab({ game, language, propertyManager, moving,
                     <strong className="panel__property-name">{space.name}</strong>
                     <span className="panel__property-status">
                       <span className="panel__property-status-plain">{ui.panel.status} {!mortgaged && notMortgagedStatus}{!mortgaged && developmentStatus && ' · '}</span>
-                      {mortgaged ? ui.panel.mortgaged : developmentStatus}
-                      {!mortgaged && space.type === 'property' && (
+                      {mortgaged ? <span className="panel__property-mortgaged">{ui.cardMortgaged}</span> : <span className="sr-only">{developmentStatus}</span>}
+                      {!mortgaged && space.type === 'property' && (isWhole(group) || hasDevelopment) && (
                         <span className="panel__property-houses" aria-hidden="true">
                           {development === 'hotel'
                             ? <BuildingIcon kind="hotel" />

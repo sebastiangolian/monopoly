@@ -50,7 +50,7 @@ export default function RecentEvents({ game, language }: { game: GameState; lang
           return (
             <li key={event.id}>
               {seat >= 0 ? <Piece className="recent-events__token" seat={seat} color={game.players[seat].color} aria-hidden="true" /> : <span />}
-              <span>{describeGameEvent(event, game, language, game.events).replaceAll(` 🤖 (${ui.computerPlayer})`, '')}</span>
+              <span>{describeGameEvent(event, game, language, game.events)}</span>
             </li>
           )
         })}

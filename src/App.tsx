@@ -21,6 +21,7 @@ import PwaUpdatePrompt from './components/PwaUpdatePrompt'
 import PwaWakeLockControl from './components/PwaWakeLockControl'
 import SavedGame from './components/SavedGame'
 import { PiecesContext } from './components/TokenFigure'
+import SettingOption from './components/SettingOption'
 import Setup from './components/Setup'
 import StartHero from './components/StartHero'
 import VibrationControl from './components/VibrationControl'
@@ -437,36 +438,18 @@ export default function App() {
         {game.phase !== 'gameOver' && game.players.some((candidate) => candidate.controller === 'computer' && !candidate.bankrupt) && (
           <ComputerSpeedSelect speed={computerTurnSpeed} language={language} onChange={setComputerTurnSpeed} />
         )}
-        <div className="header__preference">
-          <label>
-            <input type="checkbox" checked={autoEndTurn} aria-describedby="auto-end-turn-hint" onChange={(event) => {
-              setAutoEndTurn(event.target.checked)
-              persistAutoEndTurn(event.target.checked)
-            }} />
-            <span>{ui.panel.autoEndTurn}</span>
-          </label>
-          <span id="auto-end-turn-hint" className="header__preference-hint">{ui.panel.autoEndTurnHint}</span>
-        </div>
-        <div className="header__preference">
-          <label>
-            <input type="checkbox" checked={hints} aria-describedby="hints-hint" onChange={(event) => {
-              setHints(event.target.checked)
-              persistHints(event.target.checked)
-            }} />
-            <span>{adviceTexts[language].setting}</span>
-          </label>
-          <span id="hints-hint" className="header__preference-hint">{adviceTexts[language].settingHint}</span>
-        </div>
-        <div className="header__preference">
-          <label>
-            <input type="checkbox" checked={colourPatterns} aria-describedby="colour-patterns-hint" onChange={(event) => {
-              setColourPatterns(event.target.checked)
-              persistColourPatterns(event.target.checked)
-            }} />
-            <span>{colourPatternTexts[language].setting}</span>
-          </label>
-          <span id="colour-patterns-hint" className="header__preference-hint">{colourPatternTexts[language].hint}</span>
-        </div>
+        <SettingOption label={ui.panel.autoEndTurn} hint={ui.panel.autoEndTurnHint} language={language} checked={autoEndTurn} onChange={(checked) => {
+          setAutoEndTurn(checked)
+          persistAutoEndTurn(checked)
+        }} />
+        <SettingOption label={adviceTexts[language].setting} hint={adviceTexts[language].settingHint} language={language} checked={hints} onChange={(checked) => {
+          setHints(checked)
+          persistHints(checked)
+        }} />
+        <SettingOption label={colourPatternTexts[language].setting} hint={colourPatternTexts[language].hint} language={language} checked={colourPatterns} onChange={(checked) => {
+          setColourPatterns(checked)
+          persistColourPatterns(checked)
+        }} />
         {touch && <VibrationControl events={displayGame.events} rollId={diceRoll.rollId} language={language} />}
         <PwaWakeLockControl language={language} />
         {game.phase !== 'gameOver' && <SaveGameFile game={game} language={language} share={touch} />}

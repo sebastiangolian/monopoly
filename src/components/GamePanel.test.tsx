@@ -103,7 +103,7 @@ describe('Game log', () => {
     expect(markup.indexOf('Bob bought Boardwalk for $400')).toBeLessThan(markup.indexOf('Ann paid $50 rent to Bob'))
     expect(markup.indexOf('Ann paid $50 rent to Bob')).toBeLessThan(markup.indexOf('Ann rolled 2 + 3 = 5'))
     expect(markup.indexOf('Ann rolled 2 + 3 = 5')).toBeLessThan(markup.indexOf('Game started with Ann, Bob'))
-    expect(markup).toContain('Turn 1 · #4')
+    expect(markup).toContain('Turn 1<span class="sr-only"> · #4</span>')
   })
 
   it('shows both dice and their total accessibly, including doubles during a Jail attempt', () => {
@@ -416,7 +416,7 @@ describe('Manage properties panel', () => {
     expect(markup).toContain('Baltic Avenue')
     expect(markup).toContain('<dt>Purchase price:</dt><dd>$60</dd>')
     expect(markup).toContain('<dt>Mortgage value:</dt><dd>$30</dd>')
-    expect(markup).toContain('Status: Not mortgaged · </span>0 of 4 houses')
+    expect(markup).toContain('Status: Not mortgaged · </span><span class="sr-only">0 of 4 houses</span>')
     expect(markup).toContain('Mortgaged')
   })
 
@@ -819,7 +819,7 @@ describe('Manage properties mortgage actions', () => {
   it('shows an empty state when the active player owns no purchasable spaces', () => {
     const markup = renderPanel(createGame(['Ann', 'Bob']), false)
     expect(markup).toContain('Manage properties — Ann')
-    expect(markup).toContain('No purchasable properties owned.')
+    expect(markup).toContain('No properties.')
   })
 })
 
@@ -1047,7 +1047,7 @@ describe('Manage properties unmortgage actions', () => {
       players: base.players.map((player) => player.id === 0 ? { ...player, cash: 32 } : player),
     }
     const markup = renderPanel(game, false)
-    expect(markup).toContain('Status: </span>Mortgaged')
+    expect(markup).toContain('Status: </span><span class="panel__property-mortgaged">Mortgaged</span>')
     expect(markup).toContain('<dt>Unmortgage cost:</dt><dd>')
     expect(markup).toContain('disabled=""')
   })
@@ -1723,7 +1723,7 @@ describe('computer player presentation', () => {
     const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const, difficulty: 'normal' as const } : player) }
     const markup = renderPanel(game, false, false, language)
     expect(markup).toContain(label)
-    expect(markup).toContain('🤖')
+    expect(markup).toContain('computer-mark__head')
     expect(markup).toContain('aria-label=')
     expect(markup).toContain('Bot')
     expect(markup).toContain(difficulty)
@@ -1751,7 +1751,7 @@ describe('computer player presentation', () => {
       const baseGame = createGame(['Human', 'Bot'], { editionId })
       const game = { ...baseGame, players: baseGame.players.map((player) => player.id === 1 ? { ...player, controller: 'computer' as const } : player) }
       const markup = renderPanel(game, false, false, language)
-      expect(markup).toContain('🤖')
+      expect(markup).toContain('computer-mark__head')
       expect(markup).toContain(label)
       expect(markup).toContain('Bot')
     }
@@ -1978,11 +1978,13 @@ describe('Stage 58 Players tab', () => {
     expect(markup).toContain('data-group="brown"')
     expect(markup).toContain('data-group="railroad"')
     expect(markup.indexOf('data-group="brown"')).toBeLessThan(markup.indexOf('data-group="railroad"'))
-    expect(markup).toContain('panel__owned-swatch space--group-brown')
-    expect(markup).toContain('>2 houses</span>')
-    expect(markup).toContain('>hotel</span>')
-    expect(markup).toContain('class="panel__owned-chip is-mortgaged"')
-    expect(markup).toContain('>mortgaged</span>')
+    // Both brown streets make a whole colour; of the railroads three are missing.
+    expect(markup).toContain('class="panel__colour space--group-brown is-whole" data-group="brown" aria-label="Brown 2/2"')
+    expect(markup).toContain('>Mediterranean Avenue, 2 houses</span>')
+    expect(markup).toContain('>Baltic Avenue, hotel</span>')
+    expect(markup).toContain('data-group="railroad" aria-label="Railroads 1/4"')
+    expect(markup).toContain('<li class="is-mortgaged"><span class="sr-only">Reading Railroad, mortgaged</span>')
+    expect(markup.match(/class="is-missing" aria-hidden="true"/g)).toHaveLength(3)
   })
 
   it('highlights the current player by turn position and marks bankrupt players', () => {
@@ -1993,8 +1995,8 @@ describe('Stage 58 Players tab', () => {
       players: base.players.map((player, index) => index === 0 ? { ...player, bankrupt: true } : player),
     }
     const markup = renderPanel(game, false)
-    expect(markup).toMatch(/<li class="is-bankrupt">[\s\S]*?Ann/)
-    expect(markup).toMatch(/<li class="is-current" aria-current="true">[\s\S]*?Bob/)
+    expect(markup).toMatch(/<li class="is-bankrupt"[^>]*>[\s\S]*?Ann/)
+    expect(markup).toMatch(/<li class="is-current" aria-current="true"[^>]*>[\s\S]*?Bob/)
     expect(markup).toContain('class="panel__badge panel__badge--bankrupt"')
   })
 })
@@ -2009,9 +2011,9 @@ describe('net worth on the Players tab', () => {
       mortgaged: [5],
       players: base.players.map((player) => player.id === 2 ? { ...player, bankrupt: true, cash: 0 } : player),
     }, false)
-    expect(markup.match(/Net worth: <strong>[^<]*<\/strong>/g)).toEqual([
-      'Net worth: <strong>$1,720</strong>',
-      'Net worth: <strong>$1,600</strong>',
+    expect(markup.match(/Net worth<span class="sr-only">:<\/span> <strong>[^<]*<\/strong>/g)).toEqual([
+      'Net worth<span class="sr-only">:</span> <strong>$1,720</strong>',
+      'Net worth<span class="sr-only">:</span> <strong>$1,600</strong>',
     ])
   })
 })

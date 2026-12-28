@@ -35,7 +35,7 @@ for (const [width, height, textSize, locale, scheme] of [[390, 740, 16, 'pl', 'l
       await page.locator('.header__settings-button').click()
       const setting = page.getByRole('checkbox', { name: colourPatternTexts[locale].setting })
       await setting.check()
-      await expect(page.locator('#colour-patterns-hint')).toHaveText(colourPatternTexts[locale].hint)
+      await expect(setting).toHaveAccessibleDescription(colourPatternTexts[locale].hint)
       await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
       expect((await page.evaluate(() => (window as unknown as AxeWindow).axe.run('.header__settings'))).violations.map(({ id }) => id)).toEqual([])
       await page.keyboard.press('Escape')

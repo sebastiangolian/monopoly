@@ -341,6 +341,7 @@ Phones showed a small board without names above a form. The board now fills the 
 | Houses that can be counted on all four sides, and owners that no longer look like a colour group | #383 |
 | Dice that look like the real ones, and pieces with a rim, light and shadow | #384 |
 | A middle of the board with a dice tray, a small town and news on paper of its own | #386 |
+| Players, properties and the log with what matters first, and lighter settings | #388 |
 
 ## Definition of done (version 1.0)
 

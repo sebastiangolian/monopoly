@@ -39,7 +39,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       for (const edition of editions) {
         const label = `${viewport.width} ${locale.code}/${edition}`
         await startGame(page, locale.code, edition)
-        const preference = page.getByLabel(locale.keepAwake)
+        const preference = page.getByRole('checkbox', { name: locale.keepAwake, includeHidden: true })
         await expect(preference, `${label}: wake-lock control visible before opening Settings`).toBeHidden()
         const boardTop = (await page.locator('.board-viewport').boundingBox())!.y
         const mainTop = (await page.locator('.app__main').boundingBox())!.y
@@ -61,12 +61,12 @@ test('the wake-lock preference keeps its value after reload', async ({ page }) =
   await stubWakeLock(page)
   await startGame(page, 'en', 'usa')
   await page.getByRole('button', { name: 'Settings' }).click()
-  await page.getByLabel('Keep screen awake during game').check()
+  await page.getByRole('checkbox', { name: 'Keep screen awake during game', includeHidden: true }).check()
   await page.mouse.click(5, 5) // outside the menu
-  await expect(page.getByLabel('Keep screen awake during game')).toBeHidden()
+  await expect(page.getByRole('checkbox', { name: 'Keep screen awake during game', includeHidden: true })).toBeHidden()
 
   await page.reload()
   await page.getByRole('button', { name: 'Resume game' }).click()
   await page.getByRole('button', { name: 'Settings' }).click()
-  await expect(page.getByLabel('Keep screen awake during game')).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Keep screen awake during game', includeHidden: true })).toBeChecked()
 })

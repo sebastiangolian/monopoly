@@ -140,7 +140,7 @@ test.describe('PWA install experience', () => {
     }
     // Stage 53: the preference lives in the header's Settings menu.
     await page.getByRole('button', { name: /settings/i }).click()
-    const preference = page.getByLabel(/keep screen awake during game/i)
+    const preference = page.getByRole('checkbox', { name: /keep screen awake during game/i })
     await expect(preference).toBeVisible()
     await expect(preference).toBeEnabled()
     await preference.check()
