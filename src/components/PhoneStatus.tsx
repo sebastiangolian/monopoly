@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { getEdition } from '../editions'
 import { formatCurrency } from '../editions/format'
 import { getAdvice } from '../game/advice'
@@ -21,6 +21,9 @@ import { Piece } from './TokenFigure'
 import { isTouchDevice } from './touchDevice'
 import { getTurnRecap, type TurnRecapEntry } from './turnRecap'
 
+/** A click so soon after the last one, or after the dice came to mean something else, is not meant for them. */
+const SETTLE_MS = 500
+
 type PhoneStatusProps = {
   game: GameState
   language: Language
@@ -29,6 +32,8 @@ type PhoneStatusProps = {
   diceRoll?: DiceRoll
   /** Rolls the dice when a person taps them; without it the dice only show the last roll. */
   onRoll?: () => void
+  /** Ends the turn when a person clicks the dice after their move, so that the mouse can stay where it rolled. */
+  onEndTurn?: () => void
   /** Beginners see what a hard computer would do. */
   hints?: boolean
   /** Opens the trade form with the proposal of a hint. */
@@ -40,7 +45,7 @@ type PhoneStatusProps = {
  * the dice and the latest event. Everyone's cash is in the cards above the board and the actions
  * are in the bar below it.
  */
-export default function PhoneStatus({ game, language, spaceName, diceRoll = getDiceRoll(game), onRoll, hints = false, onTrade }: PhoneStatusProps) {
+export default function PhoneStatus({ game, language, spaceName, diceRoll = getDiceRoll(game), onRoll, onEndTurn, hints = false, onTrade }: PhoneStatusProps) {
   const ui = getUi(language)
   const dictionary = getDictionary(language)
   const edition = getEdition(game.editionId)
@@ -48,6 +53,17 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
   const { dice, rollId } = diceRoll
   const length = describeGameLength(game, language)
   const canRoll = Boolean(onRoll) && game.phase === 'roll' && player.controller !== 'computer'
+  // Only for a mouse: the button in the bar is under the thumb, and a finger on the board would end turns by accident.
+  const canEndTurn = Boolean(onEndTurn) && game.phase === 'endTurn' && player.controller !== 'computer' && !isTouchDevice()
+  const settledAt = useRef(-Infinity)
+  useEffect(() => { if (canEndTurn) settledAt.current = performance.now() }, [canEndTurn])
+  // A double click neither ends the turn it has just rolled for nor rolls for the next player.
+  const act = () => {
+    if (performance.now() - settledAt.current < SETTLE_MS) return
+    if (!canEndTurn) return onRoll?.()
+    settledAt.current = performance.now()
+    onEndTurn?.()
+  }
   // A proposed trade stays private until its recipient opens it. The end of a turn needs no words: the head names the next player.
   // Spaces dealt before the first turn are on the board; who starts is the news.
   const latestEvent = (game.events ?? [])
@@ -70,7 +86,7 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
         {length && game.phase !== 'gameOver' && <p className="phone-status__round">{length}</p>}
       </div>
       <SpaceCard game={game} index={player.position} name={spaceName} language={language} money={(amount) => formatCurrency(amount, edition, language)} />
-      <div className="phone-status__roll" data-ready={canRoll}>
+      <div className="phone-status__roll" data-ready={canRoll || canEndTurn} data-action={canEndTurn ? 'end-turn' : undefined}>
         <Dice
           className="phone-status__dice"
           dice={dice}
@@ -85,9 +101,9 @@ export default function PhoneStatus({ game, language, spaceName, diceRoll = getD
             })
             : ui.panel.diceNotRolled}
         />
-        {canRoll && <p className="phone-status__roll-hint" aria-hidden="true">{isTouchDevice() ? ui.panel.tapToRoll : ui.panel.clickToRoll}</p>}
-        {/* A shortcut for fingers. Keyboards and screen readers use the same action in the action bar. */}
-        {canRoll && <button type="button" className="phone-status__roll-target" tabIndex={-1} aria-hidden="true" onClick={onRoll} />}
+        {(canRoll || canEndTurn) && <p className="phone-status__roll-hint" aria-hidden="true">{canEndTurn ? ui.panel.clickToEndTurn : isTouchDevice() ? ui.panel.tapToRoll : ui.panel.clickToRoll}</p>}
+        {/* A shortcut for fingers and the mouse. Keyboards and screen readers use the same action in the action bar. */}
+        {(canRoll || canEndTurn) && <button type="button" className="phone-status__roll-target" tabIndex={-1} aria-hidden="true" onClick={act} />}
       </div>
       {recap.length > 0 ? (
         <ul className="phone-status__recap" aria-label={ui.panel.recapTitle}>

@@ -4112,7 +4112,7 @@ button:not(.space__details-trigger) {
 }
 
 @media (hover: hover) {
-  button:not(:disabled):not(.space__details-trigger):hover {
+  button:not(:disabled):not(.space__details-trigger, .phone-status__roll-target):hover {
     background: var(--color-surface-muted);
     border-color: var(--color-text-muted);
   }
